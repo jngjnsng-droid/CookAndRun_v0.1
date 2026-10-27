@@ -1,6 +1,3 @@
 ﻿<Solution>
   <Project Path="Assembly-CSharp.csproj" />
-  <Project Path="Assembly-CSharp-Editor.csproj" />
-  <Project Path="CookAndRun.Progression.Tests.csproj" />
-  <Project Path="CookAndRun.Progression.PlayModeTests.csproj" />
 </Solution>

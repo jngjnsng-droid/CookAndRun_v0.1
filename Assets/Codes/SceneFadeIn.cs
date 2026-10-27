@@ -1,3 +1,4 @@
+
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
@@ -5,57 +6,91 @@ using CookAndRun.Progression;
 
 public class SceneFadeIn : MonoBehaviour
 {
-    public Image fadeImage;          // 어두운 화면을 담당할 Panel의 Image
-    public float fadeDuration = 1f;  // 밝아지는 데 걸리는 시간(초)
+    [Header("페이드 인 설정")]
+    public Image fadeImage;
+    public float fadeDuration = 1.5f;
+
     private GameFlowController flow;
-    private bool holdsLoading;
     private int loadingRunId;
+    private bool holdsLoading;
 
     private void Awake()
     {
         flow = GameFlowController.EnsureExists();
         loadingRunId = flow.BeginLoading();
         holdsLoading = true;
-    }
 
-    private void OnDisable()
-    {
-        if (!holdsLoading) return;
-        holdsLoading = false;
-        if (flow != null) flow.EndLoading(loadingRunId);
+        if (fadeImage == null)
+            fadeImage = GetComponent<Image>();
+
+        if (fadeImage == null)
+        {
+            Debug.LogError("SceneFadeIn: FadePanel Image가 없습니다.");
+            ReleaseLoading();
+            return;
+        }
+
+        // Kitchen 씬 시작 시 검은 화면
+        Color color = Color.black;
+        color.a = 1f;
+        fadeImage.color = color;
+
+        fadeImage.raycastTarget = true;
+
+        // 화면 가장 앞으로 표시
+        fadeImage.transform.SetAsLastSibling();
     }
 
     private void Start()
     {
-        // Inspector에서 연결하지 않았다면 이 오브젝트의 Image를 가져옵니다.
-        if (fadeImage == null)
-            fadeImage = GetComponent<Image>();
+        if (fadeImage == null) return;
 
-        // 씬이 시작되자마자 서서히 밝아지는 코루틴 실행
         StartCoroutine(FadeInRoutine());
     }
 
     private IEnumerator FadeInRoutine()
     {
-        if (fadeImage == null)
-        {
-            OnDisable();
-            yield break;
-        }
         float timer = 0f;
-        Color color = fadeImage.color;
 
         while (timer < fadeDuration)
         {
             timer += Time.unscaledDeltaTime;
-            // 알파(A) 값을 1(검은색)에서 0(투명)으로 줄입니다.
-            color.a = Mathf.Lerp(1f, 0f, timer / fadeDuration);
+
+            Color color = Color.black;
+
+            // 검은색에서 서서히 투명하게
+            color.a = 1f - Mathf.Clamp01(
+                timer / Mathf.Max(fadeDuration, 0.001f)
+            );
+
             fadeImage.color = color;
-            yield return null; // 다음 프레임까지 대기
+
+            yield return null;
         }
 
-        // 완전히 투명해지면 마우스 클릭 등을 방해하지 않도록 패널을 비활성화합니다.
-        OnDisable();
+        Color finalColor = Color.black;
+        finalColor.a = 0f;
+        fadeImage.color = finalColor;
+
+        ReleaseLoading();
+
+        // 페이드 완료 후 클릭 허용
+        fadeImage.raycastTarget = false;
         fadeImage.gameObject.SetActive(false);
+    }
+
+    private void ReleaseLoading()
+    {
+        if (!holdsLoading) return;
+
+        holdsLoading = false;
+
+        if (flow != null)
+            flow.EndLoading(loadingRunId);
+    }
+
+    private void OnDisable()
+    {
+        ReleaseLoading();
     }
 }

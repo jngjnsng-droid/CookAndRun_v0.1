@@ -1,3 +1,4 @@
+
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
@@ -6,57 +7,94 @@ using CookAndRun.Progression;
 
 public class MainMenuManager : MonoBehaviour
 {
-    [Header("페이드 연출 설정")]
-    public Image fadeImage;          // 1단계에서 만든 FadePanel의 Image
-    public float fadeDuration = 2f;  // 어두워지는 데 걸리는 시간(초)
-    private bool isStarting;
+    [Header("페이드 아웃 설정")]
+    public Image fadeImage;
+    public float fadeDuration = 2f;
 
-    // [게임시작] 버튼을 눌렀을 때 실행되는 함수
+    private bool isStarting = false;
+
+    private void Awake()
+    {
+        if (fadeImage != null)
+        {
+            Color color = Color.black;
+            color.a = 0f;
+
+            fadeImage.color = color;
+            fadeImage.raycastTarget = false;
+        }
+    }
+
+    // 게임 시작 버튼
     public void GameStart()
     {
         if (isStarting) return;
+
         isStarting = true;
-        // 씬을 바로 전환하지 않고 페이드 아웃 코루틴을 먼저 실행합니다.
-        StartCoroutine(FadeOutAndLoadScene("Kitchen"));
+        StartCoroutine(FadeOutAndLoadScene());
     }
 
-    // 화면이 서서히 어두워진 후 씬을 전환하는 코루틴
-    private IEnumerator FadeOutAndLoadScene(string sceneName)
+    private IEnumerator FadeOutAndLoadScene()
     {
-        float timer = 0f;
-        Color color = fadeImage != null ? fadeImage.color : Color.black;
-        if (fadeImage != null) fadeImage.gameObject.SetActive(true);
+        if (fadeImage == null)
+        {
+            Debug.LogError("Fade Image를 연결하세요.");
+            isStarting = false;
+            yield break;
+        }
 
+        fadeImage.gameObject.SetActive(true);
+        fadeImage.raycastTarget = true;
+
+        Color color = Color.black;
+        color.a = 0f;
+        fadeImage.color = color;
+
+        float timer = 0f;
+
+        // 메인 메뉴가 점점 어두워짐
         while (timer < fadeDuration)
         {
             timer += Time.unscaledDeltaTime;
-            // Alpha(A) 값을 0(투명)에서 1(불투명 검은색)로 올립니다.
-            color.a = Mathf.Lerp(0f, 1f, timer / fadeDuration);
-            if (fadeImage != null) fadeImage.color = color;
-            yield return null; // 다음 프레임까지 대기
+
+            color.a = Mathf.Clamp01(
+                timer / Mathf.Max(fadeDuration, 0.001f)
+            );
+
+            fadeImage.color = color;
+
+            yield return null;
         }
 
-        // 완전히 검은색이 되면 씬을 변경합니다.
+        // 완전히 검은 화면
+        color.a = 1f;
+        fadeImage.color = color;
+
+        // 게임 시작
         GameFlowController.EnsureExists().StartNewGame();
-        isStarting = false;
+
+        // Kitchen 씬 이동
+        SceneManager.LoadScene("Kitchen");
     }
 
-    // 기타 버튼 함수들...
+    // 게임 종료
     public void GameQuit()
     {
-        #if UNITY_EDITOR
-            UnityEditor.EditorApplication.isPlaying = false;
-        #else
-            Application.Quit();
-        #endif
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
     }
 
+    // 도움말
     public void GameHelp()
     {
         if (isStarting) return;
         SceneManager.LoadScene("Help");
     }
 
+    // 설정
     public void GameSetting()
     {
         if (isStarting) return;
