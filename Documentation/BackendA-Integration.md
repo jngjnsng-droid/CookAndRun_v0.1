@@ -1,136 +1,202 @@
-# 백엔드 A 진행 시스템 연결 안내
+# 백엔드 A 작동 코드 연결 안내
 
+## 작업 저장소와 담당 범위
 
-## 작업할 저장소
+- 저장소: https://github.com/jngjnsng-droid/CookAndRun_v0.1
+- 공유 브랜치: main. Unity Hub와 VS Code에서 같은 CookAndRun_v0.1 폴더를 연다.
+- A: 챕터·3분 시간·정산·보유금·구매 상태·결과 판정.
+- B: 주문 생성, 조리·목적지·전달 조건·현금 결제 판정, 구매한 장비 효과.
+- 프론트: 에셋 제작·배치, Canvas/버튼/텍스트/연출 제작과 아래 작동 코드 연결.
 
-- GitHub: https://github.com/jngjnsng-droid/CookAndRun_v0.1
-- 공유 브랜치: main
-- Unity Hub와 VS Code에서 CookAndRun_v0.1 폴더를 연다. GitHub Desktop의 Current repository도 CookAndRun_v0.1인지 확인한다.
+**백엔드 A는 앞으로 작동 코드와 연결 설명을 작성한다. 화면·에셋·테스트용 화면을 만들지 않는다.**
+공개 함수에는 호출 시점, 인자 단위, 반환값/실패 처리, 담당을 주석으로 남긴다. UI를 만들 필요가 생기면 프론트가 이 안내와 함수 주석을 기준으로 연결한다.
 
-## 이번 구현 범위
+## 2026-10-13 변경
 
-- CH 1~5의 180초 영업, 정산, 상점 준비, 실패/성공 결과, CH 1 재시작.
-- 현재 보유금과 해당 챕터의 정산 수익을 분리한다.
-- 목표 수익: 20,000 / 30,000 / 45,000 / 60,000 / 80,000원. CH 5는 정확도 80% 이상도 필요하다.
-- 초기 보유금 0원, 음수 잔액 허용(2026-10-10 사용자 확정).
-- 완료 주문은 최대 감액률 하나만 적용하고 현금 차액을 별도로 차감한다. 원 미만 지급액은 버린다.
-- 중복 결과 및 지난 회차/챕터의 결과를 거부한다.
-- 일시정지와 로딩 중 시간 정지. 조립/배달/NPC 반응 중 시간 진행.
-- 상점에서는 보유금만 차감. 구매는 다음 챕터에 유지되고 새 회차에서는 초기화된다.
+main의 기존 주방 씬/음식 에셋 변경을 유지하고, visang에 있던 백엔드 A 작동 코드를 복구했다.
+자동으로 그리던 ProgressionHud(타이머·로딩·일시정지·정산·상점·엔딩 화면), 해당 자동 부착 코드, showBasicHud 옵션을 제거했다.
+별도 개발용 BackendATestWindow 화면과 설정 생성 메뉴도 제거했다. 계산/진행 코드와 자동화 테스트는 유지한다.
+기존 팀원의 MainMenuManager/PlayerMovement/SceneFadeIn 및 씬·에셋은 이번 변경에서 수정하지 않는다.
 
-실제 주문 생성·조리·배달 판정은 B가 구현한다. 튜토리얼 실습, 최종 아트/UI, 챕터별 엔딩 컷씬·크레딧, 번역·메모·조리 장비 효과는 아직 연결할 작업이다. 이번 기본 화면은 A의 진행을 확인하기 위한 교체 가능한 화면이다.
+따라서 Play만 눌러도 A가 만든 상점/일시정지/결과 패널은 나타나지 않는다. Esc로 정지는 가능하지만 정지 패널/재개 버튼은 프론트가 제작한다.
+B의 주문 연결 전에는 실제 수익이 생기지 않으며, 정산에서 다음 상태로 넘어가는 버튼도 프론트 연결이 필요하다.
 
-## Unity에서 바로 확인
+## 어디에서 무엇을 연결하나
 
-1. `Assets/Scenes/MainMenuScene.unity`를 열고 Play → 게임 시작.
-2. Kitchen 로딩/페이드 완료 후 CH 1의 03:00 타이머가 시작된다. Kitchen을 직접 Play해도 동일하다.
-3. Esc 또는 일시정지 버튼으로 정지/재개한다.
-4. Unity 상단 **CookAndRun → Backend A → Test Panel**을 연다.
-5. `정확한 배달 +10,000원`을 두 번 누르고 `남은 시간을 1초로`를 누른다.
-6. CH 1 수익 20,000원/통과 확인 → 상점 → 다음 챕터. CH 2 수익은 0원, 보유금은 20,000원으로 유지되어야 한다.
-7. CH 2에서 아무 배달 없이 종료 → 실패 → 새로 시작. CH 1/180초/보유금 0원으로 돌아온다.
-
-테스트 버튼은 Editor 폴더에 있어서 배포 게임에 포함되지 않는다. 실제 게임에는 가짜 주문이나 자동 보상이 없다. 따라서 B의 주문 연결 전에는 일반 플레이만으로 수익이 생기지 않는다.
-
-## 파일 구성
-
-| 위치 | 역할 |
+| 파일 | 사용 방법 |
 | --- | --- |
-| `Assets/Codes/BackendA/Core/GameSession.cs` | Unity와 독립적인 챕터·시간·재화·구매 규칙 |
-| `Core/OrderOutcome.cs` | B가 전달하는 불변 배달 결과, 감액 계산/정산 영수증 |
-| `Core/ChapterRules.cs`, `ChapterResult.cs` | 챕터 조건과 변경되지 않는 종료 결과 |
-| `Runtime/GameFlowController.cs` | Unity 수명 주기, 장면 전환, 이벤트, 시간 마감 |
-| `Runtime/ProgressionSettings.cs` | 챕터 및 상점 설정 |
-| `Runtime/ProgressionHud.cs` | 기본 시간·정산·상점·엔딩 화면 |
-| `Assets/Editor/BackendA/BackendATestWindow.cs` | A 담당 로컬 테스트 창 |
-| `Assets/Tests/BackendA` | EditMode 규칙 테스트 및 PlayMode 연결 테스트 |
+| Assets/Codes/BackendA/Runtime/GameFlowController.cs | 프론트/B의 동작 요청 창구. public 함수와 이벤트 주석을 먼저 읽는다. |
+| Runtime/ProgressionSettings.cs | 제한시간·목표금액·상품 설정 구조. 그림이나 화면 에셋이 아니다. |
+| Core/GameSession.cs | 화면에 표시할 값과 순수 계산. 프론트/B는 읽기만 하고 변경 함수는 관리자를 통한다. |
+| Core/SessionState.cs | 정산/상점/엔딩 등 프론트 화면 선택에 사용할 상태. |
+| Core/OrderOutcome.cs | B가 제출할 주문 결과와 A가 계산한 주문별 영수증. |
+| Core/ChapterResult.cs | 정산/엔딩에서 읽는 변경되지 않는 챕터 결과. |
+| Assets/Tests/BackendA | EditMode 규칙 테스트, PlayMode 연결 테스트. 가짜 배달은 테스트에서만 생성한다. |
 
-기존 MainMenuManager의 시작 버튼은 유지된다. 내부 실행 경로만 GameFlow로 연결했다. SceneFadeIn은 로딩 시간을 등록하고 unscaledDeltaTime으로 페이드한다. PlayerMovement는 진행이 중지된 동안 입력을 받지 않는다. 기존 장면 YAML과 이미지 배치는 수정하지 않는다.
+## 1. 관리자 참조와 화면 갱신
 
-## B 담당 연결 예시
+GameFlowController는 게임 실행 시 자동으로 생성되고 씬 전환에도 유지된다. 씬에 수동으로 여러 개 붙이지 않는다.
+런타임에 생성되므로 프론트 컴포넌트는 Inspector에서 관리자 오브젝트를 드래그하는 대신 아래 방식으로 참조를 얻는다.
+프론트가 만든 버튼·텍스트·이미지는 프론트 스크립트의 Inspector 필드에 연결하면 된다.
+
+아래 코드는 프론트의 기존 MonoBehaviour 안에 넣는 연결 예시다. 화면이나 에셋을 생성하지 않는다.
 
 ```csharp
 using CookAndRun.Progression;
 
-// 주문 생성 시 저장할 값. 완료 시점에 새 토큰을 읽어 넣으면 안 된다.
-var flow = GameFlowController.Instance;
+private GameFlowController flow;
+
+private void OnEnable()
+{
+    flow = GameFlowController.EnsureExists();
+    flow.Changed += RefreshFromBackend;
+    RefreshFromBackend(); // 이미 시작/종료 알림이 지난 뒤 켜진 화면도 즉시 동기화
+}
+
+private void OnDisable()
+{
+    if (flow != null) flow.Changed -= RefreshFromBackend;
+}
+
+private void RefreshFromBackend()
+{
+    if (flow == null) return;
+    var session = flow.Session;
+    // 기존 UI에 아래 표의 값을 표시/숨김 처리한다.
+    // 이 함수에서는 StartNewGame/TryBuy/TryBeginOrder 등을 호출하지 않는다.
+    // Changed는 시간 표시를 위해 매 프레임도 발생한다.
+}
+```
+
+| 표시할 정보/화면 | 읽을 값 |
+| --- | --- |
+| 본편 UI 활성 여부 | flow.HasRun. false이면 영업 화면을 숨긴다. |
+| 챕터/남은 시간 | Session.ChapterNumber / RemainingSeconds(초). 표시할 때만 올림해 분:초로 변환. |
+| 현재 보유금 | Session.Wallet(원). 음수도 정상 데이터다. |
+| 이번 챕터 수익/목표 | Session.ChapterRevenue / CurrentRules.RevenueTarget. 보유금으로 통과를 재판정하지 않는다. |
+| 정확도 | Session.AccuracyPercent(0~100). 표시만 반올림하고 통과는 LastResult.Passed 사용. |
+| 일시정지 패널 | Session.IsPaused. Playing 상태와 함께 확인. |
+| 로딩 연출 | flow.IsSwitchingScene 또는 Session.LoadingDepth > 0. |
+| 조리/배달 입력 | flow.CanAcceptActions. false이면 입력을 거절한다. |
+| 정산 화면 | Session.State == SessionState.Result, LastResult가 null이 아닌지 확인. |
+| 상점 화면 | Session.State == SessionState.Shop. 상품은 flow.Settings.shopItems. |
+| 성공/실패 엔딩 | Session.State == SessionState.Ending, LastResult.Passed로 구분. |
+| 구매 단계 | Session.GetPurchaseLevel(itemId). 미보유는 0. |
+
+로딩을 표시할 때는 중복 행동을 막는다. 정산/상점/엔딩은 timeScale=0이므로 프론트 UI 연출에는 unscaled time을 사용한다.
+상점/정산 버튼은 CanAcceptActions가 false인 상태에서도 필요한 버튼이다. 상태별로 활성화하고 모든 버튼을 이 한 값으로 막지 않는다.
+
+## 2. 프론트 버튼에서 요청할 동작
+
+| 버튼/상황 | 호출 | 결과 처리 |
+| --- | --- | --- |
+| 게임 시작/CH 1 재시작 | StartNewGame() | Kitchen 로딩 완료 후 자동 시작. 회차·구매·재화 초기화. |
+| 일시정지 / 계속하기 | SetPaused(true) / SetPaused(false) | IsPaused에 맞춰 패널 표시. Esc도 같은 상태를 변경한다. |
+| 정산 확인 | ContinueFromResult() | true 후 State를 읽는다. CH 1~4 통과는 Shop, 나머지는 Ending. |
+| 상점 구매 | TryBuy(itemId) | true일 때만 구매 완료 표시. 잔액 차감/단계 증가는 A가 처리. |
+| 상점에서 다음 챕터 | StartNextChapter() | true이면 로딩 후 다음 챕터. 보유금·구매 유지, 챕터 수익 초기화. |
+| 메인 메뉴 | ReturnToMenu() | 현재 회차 초기화 후 MainMenuScene 로드. |
+| 주방/배달 구역 이동 | LoadGameplayScene(sceneName) | 등록된 씬 이름을 전달. false이면 전환되지 않는다. |
+
+관리자의 bool 반환 함수는 프론트의 void 버튼 핸들러에서 호출하여 성공 여부를 처리한다. 런타임 관리자를 Inspector의 OnClick에 직접 끌어놓을 필요는 없다.
+
+```csharp
+// 프론트 컴포넌트의 이 함수를 구매 버튼 OnClick에 연결하고 상품 id를 전달한다.
+public void OnClickBuy(string itemId)
+{
+    bool purchased = flow.TryBuy(itemId);
+    // purchased에 따라 기존 UI의 성공/실패 메시지를 표시한다.
+    // 돈을 직접 차감하거나 장비 단계를 다시 증가시키지 않는다.
+}
+```
+
+상품 ID는 displayName이나 배열 번호가 아니라 ShopItemDefinition.id다.
+현재 TryBuy는 bool만 반환한다. 실패 시 상점 상태/로딩/잔액/최대 단계/상품 설정을 확인할 수 있으나 상세 실패 사유 코드는 아직 없다.
+아이템 목록이 비어 있으면 프론트는 빈 목록을 처리한다. 임의 가격의 상품이나 임시 화면을 자동 생성하지 않는다.
+
+## 3. 이벤트: 구독 위치와 담당
+
+| 이벤트 | 호출 시점 / 연결할 작업 |
+| --- | --- |
+| Changed | 상태·금액 변경 및 매 프레임 표시 갱신. 현재 값을 읽는 용도. |
+| ChapterStarted | 로딩 완료 후 영업 시작. B는 주문 준비, 프론트는 영업 표시. |
+| ChapterEnded(result) | 0초 종료 시 한 번. B는 미완료 조리·주문 중단, 프론트는 result를 표시. |
+| OrderSettled | 주문 정산 성공 후. Session.SettledOrders의 마지막 영수증을 읽고 NPC 반응 연출. |
+| ItemPurchased(itemId) | 구매 상태 반영 후. B/프론트는 구매 단계를 읽어 장비 효과/표시 갱신. |
+| RunReset | 새 회차/메뉴 진입 초기화. B의 음식·주문 데이터와 프론트의 이전 선택·표시 정리. |
+
+OnEnable에서 구독하고 OnDisable에서 반드시 해제한다. 해제할 수 있도록 이름 있는 함수나 저장한 delegate를 사용한다.
+관리자는 씬 사이에도 유지된다. 새 화면이 늦게 열렸다면 이벤트만 기다리지 말고 현재 Session을 즉시 읽는다.
+이벤트 콜백에서는 표시/담당 데이터 정리를 수행하고, 진행을 바꾸는 요청은 해당 버튼/게임 동작 시점에 보낸다.
+
+## 4. B의 주문 결과 연결
+
+```csharp
+using CookAndRun.Progression;
+
+// 주문 생성 시: 이 세 값은 주문 데이터에 보관한다.
+var flow = GameFlowController.EnsureExists();
 int runId = flow.Session.RunId;
 int chapter = flow.Session.ChapterNumber;
 string orderId = "order-001"; // 같은 챕터 안에서 유일한 ID
 if (!flow.TryBeginOrder(orderId)) return;
 
-// 조리/포장 완료 시
+// 나중에 조리·포장이 완료된 시점
 if (!flow.TryBeginDelivery()) return;
-// 배달 장면을 만들고 Build Profiles의 Scene List에 넣은 뒤:
-// flow.LoadGameplayScene("Apartment");
+// flow.LoadGameplayScene("Apartment"); // 실제 배달 씬 등록 후 연결
 
-// 음식 전달 + 필요한 결제까지 판정이 확정되는 순간
+// 나중에 음식 전달 + 요청된 결제의 판정이 확정된 시점
 var outcome = new OrderOutcome(runId, chapter, orderId, 10000,
-    new[] {
-        new OrderViolation("NO_BELL", 50),
-        new OrderViolation("RECIPE", 70)
-    }, changeLoss: 0, timePenaltySeconds: 0);
-bool accepted = flow.TryCompleteOrder(outcome); // 3,000원, 정확하지 않은 주문 1건
-// accepted가 false이면 연출/추가 보상 등을 진행하지 않는다.
+    new[] { new OrderViolation("NO_BELL", 50), new OrderViolation("RECIPE", 70) },
+    changeLoss: 0, timePenaltySeconds: 0);
+bool accepted = flow.TryCompleteOrder(outcome); // 최대 70% 감액 → 3,000원
+// false이면 결과가 거부됐다. 성공 연출/추가 지급을 하지 않는다.
 
-// 결과 확정 이후 NPC 반응을 재생한다. 반응 중에도 시간은 흐른다.
-// 반응이 끝나면 다음 주문을 받을 상태로 전환한다.
+// 결과 확정 뒤 NPC 반응이 끝나면 호출. 연출을 생략해도 다음 주문을 위해 호출한다.
 flow.TryFinishCustomerReaction();
 ```
 
-예시는 시점별 호출을 한 곳에 모아 설명한 것으로 그대로 한 Update에서 실행하는 코드가 아니다. 실수 없는 주문은 violations를 생략한다. 감액률 0%라도 요청 위반이라면 OrderViolation을 반드시 넣는다. 환불은 해당 위반의 감액률 100%로 전달한다. 현금 차액은 플레이어가 부담할 음수가 아닌 금액이다. 미완료 주문에는 TryCompleteOrder를 호출하지 않는다.
+위 코드는 시점별 호출을 모은 설명이며 한 프레임에 전부 실행하는 예제가 아니다.
+미완료 주문에는 TryCompleteOrder를 호출하지 않는다. 정상 주문은 violations를 생략한다.
+모든 위반을 기록하며 감액 0% 위반도 정확도에서 제외한다. 환불 해당 조건은 100%를 전달한다.
+현금 차액은 플레이어가 부담할 0 이상의 금액이다. 기본 보상에서 최대 감액률 하나를 적용한 뒤 별도로 뺀다.
+벨은 '누르기 요청'과 '누르지 않기 요청'을 B가 구분해 판정한다. 누르기 누락의 감액률은 미정이며 A에서 금지 위반의 50%를 임의 적용하지 않는다.
 
-### 종료 및 시간 계약
+### 종료·시간·로딩 약속
 
-- B는 판정이 확정된 프레임의 Update/일반 입력 콜백에서 TryCompleteOrder를 호출한다.
-- A는 실행 순서 10000의 LateUpdate에서 시간을 한 번 차감하고, 0초면 즉시 Result로 전환한다.
-- 같은 갱신 프레임에 확정된 배달을 먼저 반영한다(SFR-022). 다음 프레임까지 이어서 완성하는 유예는 없다.
-- B가 10000 이후 LateUpdate, WaitForEndOfFrame 또는 다음 프레임에 완료 처리를 미루면 종료 후 결과로 거부된다.
-- ChapterEnded 이벤트에서 진행 중 주문·조리·포장 입력/코루틴을 정리한다. 미완료 주문의 보상·완료 건수는 추가하지 않는다.
-- RunReset 이벤트에서 B의 주문·음식·포장 상태를 전부 초기화한다.
-- 입력 처리 전 flow.CanAcceptActions를 검사한다. timeScale=0만으로 Update나 클릭 콜백까지 중지되지는 않는다.
-- 조리 시간은 Time.deltaTime 또는 동일한 일시정지 상태를 따른다. 실제 요리를 중지할 때 B가 스스로 코루틴과 작업 데이터를 정리해야 한다.
-- 실제 장면 전환은 LoadGameplayScene을 이용한다. SceneManager.LoadScene을 직접 부르면 시작 전 로딩 시간을 A가 알 수 없다.
-- 추가 비동기 준비 작업은 `int token = flow.BeginLoading()`으로 회차 토큰을 보관하고, finally에서 `flow.EndLoading(token)`을 호출한다. 이전 회차 작업의 늦은 완료가 새 회차 로딩을 해제하지 못하게 한다. NPC 반응은 로딩으로 표시하지 않는다.
-- 결과/상점/엔딩에서는 다음 챕터 타이머를 시작하지 않는다. 다음 챕터 시작을 선택하고 Kitchen의 로딩이 끝난 후 시작한다.
+- B는 결과가 확정된 프레임의 Update/입력 콜백에서 TryCompleteOrder를 호출한다.
+- A의 실행 순서 10000 LateUpdate가 그 프레임의 완료를 반영한 뒤 시간을 마감한다. 다음 프레임 유예는 없다.
+- 시간 종료 시 진행 중 주문은 즉시 중단하고 수익·완료 건수에서 제외한다. NPC 반응 중 종료된 이미 정산한 주문은 유지한다.
+- B는 ChapterEnded에서 조리/입력/코루틴을 정리한다. timeScale=0만으로 모든 Update/클릭 콜백이 차단되지는 않는다.
+- 조리 시간은 Time.deltaTime 또는 같은 일시정지 상태를 따른다. 정지/로딩에는 멈추고 조립/배달/NPC 반응에는 진행한다.
+- 실제 이동은 LoadGameplayScene을 사용한다. SceneManager.LoadScene을 직접 호출하면 A가 로딩 시작을 알 수 없다.
+- 추가 페이드/비동기 준비는 BeginLoading()의 반환 토큰을 저장하고 finally/OnDisable에서 EndLoading(token)을 한 번 호출한다.
+- NPC 반응을 로딩으로 등록하지 않는다. 결과/상점/엔딩에서는 영업 시간이 흐르지 않는다.
 
-### 이벤트 구독
+## 5. 설정 데이터
 
-OnEnable에서 ChapterStarted, ChapterEnded, RunReset 등을 구독하고 OnDisable에서 해제한다. 장면 로딩 후 구독한 경우에는 이벤트를 놓쳤을 수 있으므로 Session.State/Phase를 한 번 읽어서 화면과 현재 주문 상태를 동기화한다.
+설정 파일 없이도 기본값으로 작동한다. 팀이 값을 편집하려면 Unity Project 창에서 Create > CookAndRun > Progression Settings를 선택하고,
+파일을 Assets/Resources/ProgressionSettings.asset에 둔다. 이는 팀이 만드는 설정 데이터이며 A는 파일을 자동 생성하지 않는다.
+설정 변경 후 Play를 다시 시작한다.
 
-## 프론트 담당 연결
+- 제한시간 180초, 목표 수익 20,000 / 30,000 / 45,000 / 60,000 / 80,000원, CH 5 정확도 80%.
+- 초기 보유금 0원, 손실은 음수까지 기록. 상점 구매는 보유금만 변경하며 통과 판정용 수익은 바꾸지 않는다.
+- 실제 상품 가격은 미정이라 shopItems 기본값은 빈 목록이다.
+- 상품마다 중복되지 않는 id, displayName, effectDescription, price, maxLevel을 팀이 등록한다.
+- 같은 상품은 현재 단일 가격으로 maxLevel까지 구매한다. 구매 상태는 같은 회차에 유지되고 새 게임에서 초기화된다.
+- UI 표현과 장비의 실제 조리 효과는 프론트/B가 연결한다. A는 가격 검증·차감·소유 상태만 처리한다.
+- 튜토리얼 CH 0 화면/씬은 프론트/B가 준비하고 완료 시 StartNewGame으로 본편과 연결한다.
 
-- 읽기: Session.RemainingSeconds, Wallet, ChapterRevenue, ChapterNumber, AccuracyPercent, LastResult.
-- UI 갱신: Changed 이벤트를 구독하거나 UI의 Update에서 읽는다. 돈이나 시간을 UI에서 직접 변경하지 않는다.
-- 버튼: SetPaused, ContinueFromResult, StartNextChapter, StartNewGame, ReturnToMenu, TryBuy(itemId).
-- 실제 UI로 교체할 때 아래 설정에서 showBasicHud를 끈다.
-- 일시정지/결과/상점 UI의 애니메이션은 unscaled time을 사용한다.
+## 6. 테스트와 공유
 
-## 설정 및 미정 값
-
-Unity 메뉴 **CookAndRun → Backend A → Create Settings Asset**에서 `Assets/Resources/ProgressionSettings.asset`을 만든다. 기존 파일이 있으면 선택만 한다. 기본 설정으로도 바로 실행되므로 파일 생성은 선택 사항이다. 설정을 바꾼 뒤 Play를 새로 시작한다.
-
-- 챕터당 기본 180초, 목표 금액, 최종 정확도, 초기 보유금, 음수 잔액, 기본 HUD 표시를 조절할 수 있다.
-- 실제 상점 가격은 문서에서 미정이므로 기본 상품 목록은 비워 뒀다. 테스트용 3,000원을 실제 가격으로 채택하지 않았다.
-- 확정 후 shopItems에 고유 id, 표시 이름, 효과 설명, 가격, 최대 단계를 등록한다. 예: translator, memo, grill, fryer. 같은 id를 중복 등록하지 않는다.
-- B/프론트는 Session.GetPurchaseLevel(id)와 ItemPurchased 이벤트로 소유 상태를 확인하고 번역/메모/조리 효과를 적용한다.
-- 장비 효과 수치와 각 단계별 가격은 팀 합의 후 확장해야 한다. 현재 동일 상품은 설정된 단일 가격으로 maxLevel까지 구매하는 구조다.
-- 미정 감액률·시간 차감은 B가 확정된 규칙으로 전달한다. A에서 임의 비율을 덧붙이지 않는다.
-- Tutorial CH 0은 현재 씬에 없으므로 자동 생성하지 않았다. 완성 후 튜토리얼 종료 지점에서 StartNewGame을 호출해 본편과 연결할 수 있다.
-
-## 테스트 및 Git 공유
-
-Unity의 Window → General → Test Runner에서 EditMode/PlayMode 테스트를 실행한다. PlayMode 테스트는 장면을 전환하므로 저장할 작업을 마치고 실행한다. 현재 작업 검증은 별도 프로젝트 복사본에서 실행한다.
-
-2026-10-10 Unity 6000.0.65f1 검증: EditMode 21개, PlayMode 8개 모두 통과. 실제 프로젝트 화면에서도 시작 → 일시정지/재개 → 테스트 배달 두 건 → 20,000원 통과 정산 → 상점 → CH 2를 확인했다. CH 2 진입 시 정산 수익은 0원, 보유금은 20,000원으로 유지된다.
-
-이 폴더의 코드·테스트·문서와 Unity가 생성한 `.meta`를 함께 공유한다. 씬에 GameFlow를 수동으로 여러 개 붙일 필요는 없다. 게임 실행 시 한 개가 자동 생성되어 씬 전환에도 유지된다. 코드 추가 전부터 있던 ProjectSettings 수정 등은 A의 변경과 별도로 검토한다.
+Unity Window > General > Test Runner에서 EditMode/PlayMode를 실행한다.
+PlayMode는 실제 Kitchen/MainMenuScene을 로드하므로 별도 검증 복사본에서 실행한다. 테스트가 씬/에셋을 저장하지는 않는다.
+테스트는 UI 버튼 없이 관리자를 호출하여 시작·일시정지·로딩·정산·상점·다음 챕터·재시작을 확인한다.
+2026-10-13 Unity 6000.0.65f1 별도 복사본 검증: EditMode 21/21, PlayMode 8/8 통과. 화면 생성 제거 외에 visang 원본의 작동 코드를 유지했는지도 비교 확인했다.
+C#과 .meta를 함께 공유하며 프론트가 작업한 씬/이미지는 변경하지 않는다.
 
 ## 근거
 
-- 사용자 제공 「쿡앤런_요구사항_명세서.pdf」v1.2: SFR-003, 013, 021~025, 027~030.
-- 사용자 제공 「쿡앤런_최종_게임기획서.pdf」v2.0: 챕터/시간/정산/재시작 규칙.
-- 2026-10-10 직접 요청: 즉시 종료, 정산 수익 판정, 일시정지·로딩 중 정지, 초기 0원·음수 기록.
-- Unity 공식 문서: https://docs.unity3d.com/6000.0/Documentation/ScriptReference/SceneManagement.SceneManager.LoadSceneAsync.html
-- Unity 공식 문서: https://docs.unity3d.com/6000.0/Documentation/ScriptReference/MonoBehaviour.LateUpdate.html
-- Unity 공식 문서: https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Time-timeScale.html
+- 사용자 제공 쿡앤런 요구사항 명세서 및 최종 게임기획서의 시간·정산·상점·재시작 규칙.
+- 직접 확정: 즉시 주문 종료, 정산 수익으로 통과 판정, 일시정지/로딩 중 시간 정지, 초기 0원·음수 기록.
+- 2026-10-13: 화면은 프론트 담당. 백엔드 A는 작동 코드와 연결용 주석만 작성.

@@ -1,0 +1,387 @@
+using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.InputSystem;
+
+namespace CookAndRun.Progression
+{
+    /// <summary>B/프론트가 읽는 주문 진행 단계. 단계 변경은 아래 Try... 함수를 통해 요청한다.</summary>
+    public enum OrderPhase { AwaitingOrder, Cooking, Delivery, CustomerReaction }
+
+    /// <summary>
+    /// 백엔드 A의 연결 창구. 프론트는 이 클래스의 함수로 동작을 요청하고 Session/이벤트로 결과를 읽는다.
+    /// 게임 실행 시 자동 생성되므로 씬이나 프리팹에 수동 부착할 필요가 없다.
+    /// Canvas, 버튼, 이미지, 화면은 생성하지 않는다. 화면 제작과 표시/숨김은 프론트 담당이다.
+    /// </summary>
+    // B의 Update에서 확정된 배달 결과를 먼저 받은 후 이 LateUpdate에서 시간을 마감한다.
+    [DefaultExecutionOrder(10000)]
+    public sealed class GameFlowController : MonoBehaviour
+    {
+        /// <summary>자동 생성된 단일 관리자. 프론트 OnEnable에서는 EnsureExists()로 참조를 얻는다.</summary>
+        public static GameFlowController Instance { get; private set; }
+        /// <summary>화면에 표시할 현재 값. 프론트/B는 읽기만 하고 변경 요청은 이 관리자의 함수로 보낸다.</summary>
+        public GameSession Session { get; private set; }
+        /// <summary>상품 표시용 정보/챕터 설정. 플레이 도중 UI에서 가격이나 규칙을 변경하지 않는다.</summary>
+        public ProgressionSettings Settings { get; private set; }
+        /// <summary>주문 화면/조리/배달/NPC 반응 중 현재 단계. 실제 화면 전환은 프론트가 처리한다.</summary>
+        public OrderPhase Phase { get; private set; }
+        /// <summary>현재 처리 중인 주문 ID. 미완료 주문이 없거나 결과가 확정되면 null이다.</summary>
+        public string ActiveOrderId { get; private set; }
+        /// <summary>본편 회차가 시작됐는지 여부. false이면 프론트는 영업용 표시를 숨긴다.</summary>
+        public bool HasRun { get; private set; }
+        /// <summary>씬 전환 중 여부. 프론트는 전환 중 중복 클릭을 막고 원하는 로딩 연출을 표시한다.</summary>
+        public bool IsSwitchingScene { get; private set; }
+        /// <summary>조리/배달 입력 허용 여부. 상점/결과 버튼은 이 값 대신 Session.State를 확인한다.</summary>
+        public bool CanAcceptActions => HasRun && Session.CanAcceptActions && !IsSwitchingScene;
+
+        /// <summary>
+        /// 프론트 표시 갱신 알림. OnEnable에서 구독 후 즉시 한 번 현재 값을 읽고, OnDisable에서 해제한다.
+        /// 시간 표시 때문에 매 프레임도 발생한다. 이 이벤트에서 주문 생성/구매/상태 변경을 반복 호출하지 않는다.
+        /// </summary>
+        public event Action Changed;
+        /// <summary>회차 초기화 알림. B는 주문/조리 데이터를, 프론트는 이전 결과와 선택 표시를 정리한다.</summary>
+        public event Action RunReset;
+        /// <summary>로딩 완료 후 챕터 타이머 시작 알림. B는 첫 주문을 준비하고 프론트는 영업 화면을 표시한다.</summary>
+        public event Action ChapterStarted;
+        /// <summary>시간 종료 시 한 번 전달되는 확정 결과. B는 미완료 작업을 중단하고 프론트는 정산 화면을 표시한다.</summary>
+        public event Action<ChapterResult> ChapterEnded;
+        /// <summary>
+        /// 주문 정산 성공 알림. 마지막 영수증은 Session.SettledOrders의 마지막 항목에서 읽는다.
+        /// 이후 NPC 반응 연출은 프론트/B가 실행하며, 연출 종료 시 TryFinishCustomerReaction()을 호출한다.
+        /// </summary>
+        public event Action OrderSettled;
+        /// <summary>구매 성공한 상품 ID. 잔액/구매 단계 반영 후 발생하며, 실제 장비 효과 적용은 B/프론트 담당이다.</summary>
+        public event Action<string> ItemPurchased;
+
+        private int skipClockThroughFrame = -1;
+        private bool ownsSettings;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ClearStatic() { Instance = null; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void Bootstrap()
+        {
+            EnsureExists();
+        }
+
+        /// <summary>
+        /// 관리자 참조를 얻는다. 없을 때만 작동용 오브젝트를 생성하며 화면은 만들지 않는다.
+        /// 런타임에 생성되므로 프론트는 Inspector 드래그 연결 대신 이 함수로 참조를 얻는다.
+        /// </summary>
+        public static GameFlowController EnsureExists()
+        {
+            if (Instance != null) return Instance;
+            return new GameObject("GameFlow (Backend A)").AddComponent<GameFlowController>();
+        }
+
+        private void Awake()
+        {
+            if (Instance != null && Instance != this) { Destroy(gameObject); return; }
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+            Settings = Resources.Load<ProgressionSettings>("ProgressionSettings");
+            if (Settings == null)
+            {
+                Settings = ScriptableObject.CreateInstance<ProgressionSettings>();
+                ownsSettings = true;
+            }
+            Session = new GameSession(Settings.initialWallet, Settings.allowNegativeWallet, Settings.BuildRules());
+            SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance != this) return;
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            Time.timeScale = 1f;
+            Instance = null;
+            if (ownsSettings) Destroy(Settings);
+        }
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            // Kitchen을 에디터에서 직접 실행해도 동일한 CH 1 초기화 경로를 사용한다.
+            if (scene.name == "Kitchen" && !IsSwitchingScene && !HasRun)
+            {
+                // Awake에서 등록된 페이드 로딩 토큰을 ResetRun으로 지우지 않는다.
+                HasRun = true;
+                Phase = OrderPhase.AwaitingOrder;
+                ActiveOrderId = null;
+                RunReset?.Invoke();
+                Publish();
+                StartCoroutine(StartWhenReady());
+            }
+            else if (scene.name == "MainMenuScene" && !IsSwitchingScene)
+            {
+                HasRun = false;
+                Session.ResetRun();
+                Phase = OrderPhase.AwaitingOrder;
+                ActiveOrderId = null;
+                RunReset?.Invoke();
+                Publish();
+            }
+        }
+
+        private void Update()
+        {
+            if (HasRun && Session.State == SessionState.Playing && !IsSwitchingScene &&
+                Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+                SetPaused(!Session.IsPaused);
+        }
+
+        private void LateUpdate()
+        {
+            if (!HasRun) return;
+            bool wasPlaying = Session.State == SessionState.Playing;
+            // 재개/로딩 완료 프레임의 delta에 정지 구간이 섞이는 것을 막는다.
+            double delta = Time.frameCount <= skipClockThroughFrame ? 0d : Time.unscaledDeltaTime;
+            Session.AdvanceTime(delta);
+            if (wasPlaying && Session.State == SessionState.Result)
+            {
+                ActiveOrderId = null; // 미완료 주문은 정산하지 않는다.
+                Phase = OrderPhase.AwaitingOrder;
+                ApplyTimeScale();
+                ChapterEnded?.Invoke(Session.LastResult); // B는 조리/입력/진행 중 주문을 정리한다.
+            }
+            Publish();
+        }
+
+        private void ApplyTimeScale()
+        {
+            // 조리에서 Time.deltaTime/WaitForSeconds를 사용하면 일시정지와 함께 멈춘다.
+            Time.timeScale = !HasRun || (Session.State == SessionState.Playing &&
+                !Session.IsPaused && Session.LoadingDepth == 0 && !IsSwitchingScene) ? 1f : 0f;
+        }
+
+        private void Publish() { ApplyTimeScale(); Changed?.Invoke(); }
+
+        private void ResetRun()
+        {
+            Session.ResetRun();
+            HasRun = true;
+            ActiveOrderId = null;
+            Phase = OrderPhase.AwaitingOrder;
+            skipClockThroughFrame = Time.frameCount;
+            RunReset?.Invoke();
+            Publish();
+        }
+
+        /// <summary>
+        /// 프론트의 게임 시작/CH 1 재시작 버튼에서 호출한다. 재화/구매/주문을 초기화하고 Kitchen을 로드한다.
+        /// Kitchen은 Scene List에 등록되어 있어야 한다. 로딩이 끝나면 타이머가 자동 시작된다.
+        /// </summary>
+        public void StartNewGame()
+        {
+            if (IsSwitchingScene) return;
+            if (!CanLoad("Kitchen")) return;
+            ResetRun();
+            StartCoroutine(LoadSceneRoutine("Kitchen", true));
+        }
+
+        /// <summary>
+        /// 준비된 챕터를 시작한다. 일반 시작/다음 챕터 흐름에서는 관리자가 자동 호출하므로 UI의 중복 호출은 불필요하다.
+        /// false이면 아직 로딩 중이거나 시작 가능한 상태가 아니다. 프론트가 타이머를 별도로 시작하지 않는다.
+        /// </summary>
+        public bool StartPreparedChapter()
+        {
+            if (!HasRun || IsSwitchingScene || Session.LoadingDepth > 0 || !Session.StartChapter()) return false;
+            Phase = OrderPhase.AwaitingOrder;
+            ActiveOrderId = null;
+            skipClockThroughFrame = Time.frameCount;
+            Publish();
+            ChapterStarted?.Invoke();
+            return true;
+        }
+
+        private IEnumerator StartWhenReady()
+        {
+            int runId = Session.RunId;
+            // sceneLoaded는 다른 오브젝트의 Start보다 먼저 발생할 수 있다.
+            yield return null;
+            while (Session.RunId == runId && Session.LoadingDepth > 0) yield return null;
+            if (!HasRun || Session.RunId != runId || IsSwitchingScene) yield break;
+            StartPreparedChapter();
+        }
+
+        /// <summary>
+        /// 프론트 일시정지 버튼은 true, 계속하기 버튼은 false를 전달한다. Esc 처리도 기존대로 유지된다.
+        /// 화면은 만들지 않으므로 프론트가 Session.IsPaused를 읽어 패널을 표시/숨김 처리한다.
+        /// 정지 중 UI 연출은 unscaled time을 사용한다. 상점/결과/엔딩에서는 무시된다.
+        /// </summary>
+        public void SetPaused(bool paused)
+        {
+            if (!HasRun || Session.State != SessionState.Playing) return;
+            Session.SetPaused(paused);
+            skipClockThroughFrame = Time.frameCount;
+            Publish();
+        }
+
+        /// <summary>
+        /// 프론트의 페이드/비동기 준비가 시작될 때 호출하고 반환된 회차 토큰을 저장한다.
+        /// 완료/취소 시 finally 또는 OnDisable에서 EndLoading(token)을 반드시 한 번 호출한다.
+        /// 중첩 로딩이 모두 끝나야 재개되며 NPC 반응 연출에는 이 함수를 사용하지 않는다.
+        /// </summary>
+        public int BeginLoading() { Session.BeginLoading(); Publish(); return Session.RunId; }
+        /// <summary>BeginLoading에서 보관한 토큰으로 완료 통보. 이전 회차의 늦은 콜백은 현재 로딩을 해제하지 않는다.</summary>
+        public void EndLoading(int runId)
+        {
+            if (Session.RunId == runId) EndLoading();
+        }
+        /// <summary>관리자 내부의 동일 회차 로딩 종료용. 프론트/B의 비동기 작업은 토큰 인자를 받는 버전을 사용한다.</summary>
+        public void EndLoading()
+        {
+            Session.EndLoading();
+            skipClockThroughFrame = Time.frameCount;
+            Publish();
+        }
+
+        /// <summary>
+        /// B가 새 주문을 확정할 때 호출한다. ID는 챕터 안에서 유일해야 하며 회차/챕터 번호도 이 시점에 보관한다.
+        /// true일 때만 주문을 제시하고 조리를 시작한다. false이면 정지/로딩/종료/중복/기존 주문 진행 여부를 확인한다.
+        /// </summary>
+        public bool TryBeginOrder(string orderId)
+        {
+            if (!CanAcceptActions || Phase != OrderPhase.AwaitingOrder || string.IsNullOrWhiteSpace(orderId)) return false;
+            foreach (var settled in Session.SettledOrders)
+                if (settled.Outcome.OrderId == orderId) return false;
+            ActiveOrderId = orderId;
+            Phase = OrderPhase.Cooking;
+            Publish();
+            return true;
+        }
+
+        /// <summary>B가 조리·포장 완료 후 호출. true일 때 배달 이동을 시작하고, false이면 이동/연출을 진행하지 않는다.</summary>
+        public bool TryBeginDelivery()
+        {
+            if (!CanAcceptActions || Phase != OrderPhase.Cooking) return false;
+            Phase = OrderPhase.Delivery;
+            Publish();
+            return true;
+        }
+
+        /// <summary>
+        /// B가 전달과 필요한 결제 판정을 모두 끝낸 프레임의 Update/입력 콜백에서 한 번 호출한다.
+        /// true이면 정산과 이벤트가 반영됐다. false이면 종료/단계/ID/토큰 문제 등으로 거부됐으므로 성공 연출·추가 지급을 하지 않는다.
+        /// 프론트는 보상을 직접 계산하거나 더하지 않고 이벤트에서 확정된 영수증을 읽는다.
+        /// </summary>
+        public bool TryCompleteOrder(OrderOutcome outcome)
+        {
+            if (!CanAcceptActions || Phase != OrderPhase.Delivery || outcome == null ||
+                outcome.OrderId != ActiveOrderId || !Session.TrySettleOrder(outcome)) return false;
+            ActiveOrderId = null;
+            Phase = OrderPhase.CustomerReaction;
+            OrderSettled?.Invoke();
+            Publish();
+            return true;
+        }
+
+        /// <summary>
+        /// 프론트/B의 NPC 반응 연출이 끝났을 때 호출한다. 연출을 생략할 경우에도 한 번 호출해야 다음 주문을 받을 수 있다.
+        /// 반응 중에도 시간은 흐른다. 이미 영업이 끝나 false를 반환하면 다음 주문을 만들지 않는다.
+        /// </summary>
+        public bool TryFinishCustomerReaction()
+        {
+            if (!CanAcceptActions || Phase != OrderPhase.CustomerReaction) return false;
+            Phase = OrderPhase.AwaitingOrder;
+            Publish();
+            return true;
+        }
+
+        /// <summary>
+        /// 프론트 정산 화면의 확인 버튼에서 호출. 통과한 CH 1~4는 Shop, 실패/CH 5는 Ending으로 전환한다.
+        /// true 후 Session.State와 LastResult.Passed로 표시할 화면을 선택한다. 화면/씬은 이 함수가 생성하지 않는다.
+        /// </summary>
+        public bool ContinueFromResult()
+        {
+            if (!Session.ContinueAfterResult()) return false;
+            Publish();
+            return true;
+        }
+
+        /// <summary>
+        /// 프론트 상점의 다음 챕터 버튼에서 호출. 보유금/구매를 유지하며 Kitchen 로딩 후 다음 180초를 시작한다.
+        /// false이면 상점 상태가 아니거나 로딩/씬 등록을 확인한다. UI에서 챕터 번호를 직접 증가시키지 않는다.
+        /// </summary>
+        public bool StartNextChapter()
+        {
+            if (IsSwitchingScene || Session.LoadingDepth > 0 || !CanLoad("Kitchen") || !Session.PrepareNextChapter()) return false;
+            ActiveOrderId = null;
+            Phase = OrderPhase.AwaitingOrder;
+            StartCoroutine(LoadSceneRoutine("Kitchen", true));
+            return true;
+        }
+
+        /// <summary>
+        /// 프론트 구매 버튼에서 Settings.shopItems에 등록된 고유 id를 전달한다(표시 이름/배열 번호가 아님).
+        /// true일 때만 구매 완료를 표시한다. false이면 상태/잔액/최대 단계/상품 설정을 확인하며 실패 사유 코드는 아직 제공하지 않는다.
+        /// 금액 차감과 구매 단계 기록은 여기서 처리하므로 프론트/B가 중복 차감하지 않는다.
+        /// bool 반환 메서드는 프론트의 void 버튼 핸들러에서 호출하고 결과를 처리한다. 연결 예시는 Documentation 참고.
+        /// </summary>
+        public bool TryBuy(string itemId)
+        {
+            if (IsSwitchingScene || Session.State != SessionState.Shop) return false;
+            var items = Settings.shopItems;
+            if (items == null) return false;
+            foreach (var item in items)
+            {
+                if (item == null || item.id != itemId) continue;
+                if (string.IsNullOrWhiteSpace(item.id) || item.price < 0 || item.maxLevel < 1) return false;
+                if (!Session.TryPurchase(new ShopOffer(item.id, item.price, item.maxLevel))) return false;
+                ItemPurchased?.Invoke(item.id);
+                Publish();
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// 프론트/B가 배달 구역 또는 주방으로 이동할 때 호출. 회차/주문/재화를 유지하고 로딩 시간을 타이머에서 제외한다.
+        /// Scene List에 등록된 정확한 씬 이름을 전달한다. 연출은 프론트 담당이며 이 함수는 실제 씬 로딩만 처리한다.
+        /// </summary>
+        public bool LoadGameplayScene(string sceneName)
+        {
+            if (!CanAcceptActions || !CanLoad(sceneName)) return false;
+            StartCoroutine(LoadSceneRoutine(sceneName, false));
+            return true;
+        }
+
+        /// <summary>프론트의 메인 메뉴 버튼에서 호출. 현재 회차를 초기화하고 MainMenuScene을 로드한다.</summary>
+        public void ReturnToMenu()
+        {
+            if (IsSwitchingScene || !CanLoad("MainMenuScene")) return;
+            Session.ResetRun();
+            HasRun = false;
+            ActiveOrderId = null;
+            Phase = OrderPhase.AwaitingOrder;
+            RunReset?.Invoke();
+            StartCoroutine(LoadSceneRoutine("MainMenuScene", false));
+        }
+
+        private static bool CanLoad(string sceneName)
+        {
+            if (!string.IsNullOrWhiteSpace(sceneName) && Application.CanStreamedLevelBeLoaded(sceneName)) return true;
+            Debug.LogError($"장면 '{sceneName}'을 열 수 없습니다. Build Profiles의 Scene List에 등록하세요.");
+            return false;
+        }
+
+        private IEnumerator LoadSceneRoutine(string sceneName, bool startChapter)
+        {
+            IsSwitchingScene = true;
+            BeginLoading();
+            try
+            {
+                var operation = SceneManager.LoadSceneAsync(sceneName);
+                while (operation != null && !operation.isDone) yield return null;
+                yield return null;
+            }
+            finally
+            {
+                IsSwitchingScene = false;
+                EndLoading();
+            }
+            if (startChapter) yield return StartWhenReady();
+        }
+    }
+}
