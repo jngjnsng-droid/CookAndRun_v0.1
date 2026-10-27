@@ -1,3 +1,5 @@
 ﻿<Solution>
+  <Project Path="CookAndRun.Progression.csproj" />
   <Project Path="Assembly-CSharp.csproj" />
+  <Project Path="CookAndRun.Progression.Unity.csproj" />
 </Solution>
