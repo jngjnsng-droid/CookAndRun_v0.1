@@ -1,0 +1,577 @@
+fileFormatVersion: 2
+guid: f4c33bd51514f054ba2916e0028ae457
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4460521063856397410
+    second: tutorial_npc_reactions_0
+  - first:
+      213: -4776347785115007378
+    second: tutorial_npc_reactions_1
+  - first:
+      213: 9028489115987864341
+    second: tutorial_npc_reactions_2
+  - first:
+      213: 2032029590544417068
+    second: tutorial_npc_reactions_3
+  - first:
+      213: 6254162288186922731
+    second: tutorial_npc_reactions_4
+  - first:
+      213: -422092764246089564
+    second: tutorial_npc_reactions_5
+  - first:
+      213: 5196392229652329655
+    second: tutorial_npc_reactions_6
+  - first:
+      213: 5436053376821365050
+    second: tutorial_npc_reactions_7
+  - first:
+      213: 960583707974235045
+    second: tutorial_npc_reactions_8
+  - first:
+      213: -632155358889730206
+    second: tutorial_npc_reactions_9
+  - first:
+      213: -8950579141373228342
+    second: tutorial_npc_reactions_10
+  - first:
+      213: -2055018823035804855
+    second: tutorial_npc_reactions_11
+  - first:
+      213: -808382043022344055
+    second: tutorial_npc_reactions_12
+  - first:
+      213: -6831916194435899989
+    second: tutorial_npc_reactions_13
+  - first:
+      213: -4342263639138810457
+    second: tutorial_npc_reactions_14
+  - first:
+      213: 6142801689348343451
+    second: tutorial_npc_reactions_15
+  - first:
+      213: 4338627614480743718
+    second: tutorial_npc_reactions_16
+  - first:
+      213: 4965739806717268590
+    second: tutorial_npc_reactions_17
+  - first:
+      213: -5410067698549195988
+    second: tutorial_npc_reactions_18
+  - first:
+      213: 7701740608458231530
+    second: tutorial_npc_reactions_19
+  - first:
+      213: -5289394985921959188
+    second: tutorial_npc_reactions_20
+  - first:
+      213: 5805933419282591229
+    second: tutorial_npc_reactions_21
+  - first:
+      213: -4568562045216108344
+    second: tutorial_npc_reactions_22
+  - first:
+      213: 4825421922122691076
+    second: tutorial_npc_reactions_23
+  - first:
+      213: -7281983946888863918
+    second: tutorial_npc_reactions_24
+  - first:
+      213: -4581909693860856709
+    second: tutorial_npc_reactions_25
+  - first:
+      213: -539235611882460884
+    second: tutorial_npc_reactions_26
+  - first:
+      213: -8939180502400399278
+    second: tutorial_npc_reactions_27
+  - first:
+      213: 8289226577734059803
+    second: tutorial_npc_reactions_28
+  - first:
+      213: 7280801344899992245
+    second: tutorial_npc_reactions_29
+  - first:
+      213: -4168973558992915712
+    second: tutorial_npc_reactions_30
+  - first:
+      213: -7971065133422845021
+    second: tutorial_npc_reactions_31
+  - first:
+      213: 3199212786908228893
+    second: tutorial_npc_reactions_32
+  - first:
+      213: -1531668445150687809
+    second: tutorial_npc_reactions_33
+  - first:
+      213: 1900481113579616474
+    second: tutorial_npc_reactions_34
+  - first:
+      213: -9007307121364458233
+    second: tutorial_npc_reactions_35
+  - first:
+      213: 339171172447941156
+    second: tutorial_npc_reactions_36
+  - first:
+      213: -2435731210525447070
+    second: tutorial_npc_reactions_37
+  - first:
+      213: 429136816985736273
+    second: tutorial_npc_reactions_38
+  - first:
+      213: 5766119907577651752
+    second: tutorial_npc_reactions_39
+  - first:
+      213: -7023582583313411836
+    second: tutorial_npc_reactions_40
+  - first:
+      213: -8026656325144917948
+    second: tutorial_npc_reactions_41
+  - first:
+      213: -4129504093256816921
+    second: tutorial_npc_reactions_42
+  - first:
+      213: -5102910972270323263
+    second: tutorial_npc_reactions_43
+  - first:
+      213: 2890390557272552870
+    second: tutorial_npc_reactions_44
+  - first:
+      213: 4185275637509279859
+    second: tutorial_npc_reactions_45
+  - first:
+      213: 9112305362008371160
+    second: tutorial_npc_reactions_46
+  - first:
+      213: 2820883434328100175
+    second: tutorial_npc_reactions_47
+  - first:
+      213: 345974877076756682
+    second: tutorial_npc_reactions_48
+  - first:
+      213: 1661932257380718741
+    second: tutorial_npc_reactions_49
+  - first:
+      213: -8069555042717855998
+    second: tutorial_npc_reactions_50
+  - first:
+      213: -3057188550459929262
+    second: tutorial_npc_reactions_51
+  - first:
+      213: 272317604526353773
+    second: tutorial_npc_reactions_52
+  - first:
+      213: -6302045053609387911
+    second: tutorial_npc_reactions_53
+  - first:
+      213: -8308504161959149311
+    second: tutorial_npc_reactions_54
+  - first:
+      213: 1434951419489284554
+    second: tutorial_npc_reactions_55
+  - first:
+      213: -8939159434108461610
+    second: tutorial_npc_reactions_56
+  - first:
+      213: -6589035589567632856
+    second: tutorial_npc_reactions_57
+  - first:
+      213: 5409620230800897303
+    second: tutorial_npc_reactions_58
+  - first:
+      213: 699726798714629506
+    second: tutorial_npc_reactions_59
+  - first:
+      213: -3661931079161946392
+    second: tutorial_npc_reactions_60
+  - first:
+      213: -4549602644137079415
+    second: tutorial_npc_reactions_61
+  - first:
+      213: -2458221725241754593
+    second: tutorial_npc_reactions_62
+  - first:
+      213: -9086410816326751502
+    second: Happy0
+  - first:
+      213: -190023516589993475
+    second: Happy1
+  - first:
+      213: -7932235764067281787
+    second: Happy2
+  - first:
+      213: 878649051774451925
+    second: Happy3
+  - first:
+      213: 7268606458747637702
+    second: Angry0
+  - first:
+      213: -8355736496211171998
+    second: Angry1
+  - first:
+      213: 5685993520266304434
+    second: Angry2
+  - first:
+      213: 1728342946734933710
+    second: Angry3
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 34.55818
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Happy0
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 438
+        width: 290
+        height: 401
+      alignment: 9
+      pivot: {x: 0.5045355, y: 0.5236995}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2faa391218596e180800000000000000
+      internalID: -9086410816326751502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Happy1
+      rect:
+        serializedVersion: 2
+        x: 525
+        y: 438
+        width: 290
+        height: 401
+      alignment: 9
+      pivot: {x: 0.5183286, y: 0.5236995}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df1dea25e96ec5df0800000000000000
+      internalID: -190023516589993475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Happy2
+      rect:
+        serializedVersion: 2
+        x: 948
+        y: 438
+        width: 292
+        height: 401
+      alignment: 9
+      pivot: {x: 0.50621676, y: 0.5236995}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 584de1079990be190800000000000000
+      internalID: -7932235764067281787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Happy3
+      rect:
+        serializedVersion: 2
+        x: 1377
+        y: 438
+        width: 292
+        height: 401
+      alignment: 9
+      pivot: {x: 0.5147784, y: 0.5236995}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d0004548a6913c00800000000000000
+      internalID: 878649051774451925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Angry0
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 24
+        width: 291
+        height: 394
+      alignment: 9
+      pivot: {x: 0.5028017, y: 0.5330038}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6cf43c140174fd460800000000000000
+      internalID: 7268606458747637702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Angry1
+      rect:
+        serializedVersion: 2
+        x: 525
+        y: 24
+        width: 327
+        height: 394
+      alignment: 9
+      pivot: {x: 0.45815074, y: 0.5330038}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 265e0926de57a0c80800000000000000
+      internalID: -8355736496211171998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Angry2
+      rect:
+        serializedVersion: 2
+        x: 947
+        y: 24
+        width: 326
+        height: 394
+      alignment: 9
+      pivot: {x: 0.4595561, y: 0.5330038}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2bb55a22bf4b8ee40800000000000000
+      internalID: 5685993520266304434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Angry3
+      rect:
+        serializedVersion: 2
+        x: 1377
+        y: 24
+        width: 322
+        height: 394
+      alignment: 9
+      pivot: {x: 0.46681768, y: 0.5330038}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec6003eb0ce4cf710800000000000000
+      internalID: 1728342946734933710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Angry0: 7268606458747637702
+      Angry1: -8355736496211171998
+      Angry2: 5685993520266304434
+      Angry3: 1728342946734933710
+      Happy0: -9086410816326751502
+      Happy1: -190023516589993475
+      Happy2: -7932235764067281787
+      Happy3: 878649051774451925
+      tutorial_npc_reactions_0: -4460521063856397410
+      tutorial_npc_reactions_1: -4776347785115007378
+      tutorial_npc_reactions_10: -8950579141373228342
+      tutorial_npc_reactions_11: -2055018823035804855
+      tutorial_npc_reactions_12: -808382043022344055
+      tutorial_npc_reactions_13: -6831916194435899989
+      tutorial_npc_reactions_14: -4342263639138810457
+      tutorial_npc_reactions_15: 6142801689348343451
+      tutorial_npc_reactions_16: 4338627614480743718
+      tutorial_npc_reactions_17: 4965739806717268590
+      tutorial_npc_reactions_18: -5410067698549195988
+      tutorial_npc_reactions_19: 7701740608458231530
+      tutorial_npc_reactions_2: 9028489115987864341
+      tutorial_npc_reactions_20: -5289394985921959188
+      tutorial_npc_reactions_21: 5805933419282591229
+      tutorial_npc_reactions_22: -4568562045216108344
+      tutorial_npc_reactions_23: 4825421922122691076
+      tutorial_npc_reactions_24: -7281983946888863918
+      tutorial_npc_reactions_25: -4581909693860856709
+      tutorial_npc_reactions_26: -539235611882460884
+      tutorial_npc_reactions_27: -8939180502400399278
+      tutorial_npc_reactions_28: 8289226577734059803
+      tutorial_npc_reactions_29: 7280801344899992245
+      tutorial_npc_reactions_3: 2032029590544417068
+      tutorial_npc_reactions_30: -4168973558992915712
+      tutorial_npc_reactions_31: -7971065133422845021
+      tutorial_npc_reactions_32: 3199212786908228893
+      tutorial_npc_reactions_33: -1531668445150687809
+      tutorial_npc_reactions_34: 1900481113579616474
+      tutorial_npc_reactions_35: -9007307121364458233
+      tutorial_npc_reactions_36: 339171172447941156
+      tutorial_npc_reactions_37: -2435731210525447070
+      tutorial_npc_reactions_38: 429136816985736273
+      tutorial_npc_reactions_39: 5766119907577651752
+      tutorial_npc_reactions_4: 6254162288186922731
+      tutorial_npc_reactions_40: -7023582583313411836
+      tutorial_npc_reactions_41: -8026656325144917948
+      tutorial_npc_reactions_42: -4129504093256816921
+      tutorial_npc_reactions_43: -5102910972270323263
+      tutorial_npc_reactions_44: 2890390557272552870
+      tutorial_npc_reactions_45: 4185275637509279859
+      tutorial_npc_reactions_46: 9112305362008371160
+      tutorial_npc_reactions_47: 2820883434328100175
+      tutorial_npc_reactions_48: 345974877076756682
+      tutorial_npc_reactions_49: 1661932257380718741
+      tutorial_npc_reactions_5: -422092764246089564
+      tutorial_npc_reactions_50: -8069555042717855998
+      tutorial_npc_reactions_51: -3057188550459929262
+      tutorial_npc_reactions_52: 272317604526353773
+      tutorial_npc_reactions_53: -6302045053609387911
+      tutorial_npc_reactions_54: -8308504161959149311
+      tutorial_npc_reactions_55: 1434951419489284554
+      tutorial_npc_reactions_56: -8939159434108461610
+      tutorial_npc_reactions_57: -6589035589567632856
+      tutorial_npc_reactions_58: 5409620230800897303
+      tutorial_npc_reactions_59: 699726798714629506
+      tutorial_npc_reactions_6: 5196392229652329655
+      tutorial_npc_reactions_60: -3661931079161946392
+      tutorial_npc_reactions_61: -4549602644137079415
+      tutorial_npc_reactions_62: -2458221725241754593
+      tutorial_npc_reactions_7: 5436053376821365050
+      tutorial_npc_reactions_8: 960583707974235045
+      tutorial_npc_reactions_9: -632155358889730206
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
