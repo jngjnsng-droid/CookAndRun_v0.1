@@ -67,5 +67,6 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "CookAndRun_0.1.slnx"
+    "dotnet.defaultSolution": "CookAndRun_0.1.slnx",
+    "dotnet.preferCSharpExtension": true
 }
