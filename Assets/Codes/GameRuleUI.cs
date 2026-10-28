@@ -5,6 +5,9 @@ public class GameRuleUI : MonoBehaviour
 {
     [SerializeField] private GameObject gamerule;
 
+    // 조리 담당: 안내/입력 판단 시 읽기 전용. 창이 없거나 닫혔으면 false이며 창 상태를 변경하지 않는다.
+    public bool IsOpen => isActiveAndEnabled && gamerule != null && gamerule.activeInHierarchy;
+
     // 게임방법 창 열기
     public void OpenGameRule()
     {

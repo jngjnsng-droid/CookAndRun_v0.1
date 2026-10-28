@@ -1,0 +1,56 @@
+using UnityEngine;
+
+namespace CookAndRun.Cooking
+{
+    /// <summary>프론트/조리 담당: Resources/KitchenCookingConfig에서 이미지와 배치·시간을 Inspector로 조절한다.</summary>
+    [CreateAssetMenu(menuName = "CookAndRun/Kitchen Cooking Config")]
+    public sealed class KitchenCookingConfig : ScriptableObject
+    {
+        public Sprite inventoryFrame;
+        public Sprite rawPatty, halfPatty, cookedPatty, burntPatty;
+        public Sprite smokeA, smokeB, gaugeFrame, gaugeYellow, gaugeRed;
+        public Sprite cookPrompt, collectPrompt;
+        [Header("Kitchen 배경 이미지 내 철판 범위 (0~1, 아래쪽이 Y=0)")]
+        public Vector2 grillHorizontalRange = new Vector2(0.024f, 0.189f);
+        [Range(0, 1)] public float pattyHeight = 0.455f;
+        [Min(0.01f)] public float interactionDistance = 0.9f;
+        [Min(0.01f)] public float cookSeconds = 8f;
+        [Min(0)] public float burnAfterSeconds = 5f;
+        [Header("월드 표시 크기")]
+        public float pattyWidth = 0.68f;
+        public float promptWidth = 2.3f;
+        public Vector3 promptOffset = new Vector3(0, 1.05f, 0);
+        [Header("감자튀김: 두 바구니, 패티 시간의 1.5배")]
+        public Texture2D fryTexture, fryPromptTexture;
+        public Vector2 frySourceSize = new Vector2(2170, 725);
+        public Rect fryFirstFrameRect = new Rect(0, 240, 2170f / 9f, 190);
+        public Vector2 fryPromptSourceSize = new Vector2(2058, 764);
+        public Rect fryCookPromptRect = new Rect(137, 385, 1785, 341);
+        public Rect fryCollectPromptRect = new Rect(137, 29, 1785, 341);
+        public Vector2 fryerHorizontalRange = new Vector2(0.198f, 0.303f);
+        [Range(0, 1)] public float fryerHeight = 0.465f;
+        [Min(0.01f)] public float fryerBasketWidth = 1.25f;
+        public float fryerPromptWidth = 2.3f;
+        public Vector3 fryerPromptOffset = new Vector3(0, 1.1f, 0);
+        [Header("냉장고: 1 캔 / 2 페트 / 3 제로 캔 / 4 제로 페트")]
+        public Texture2D[] beverageTextures = new Texture2D[4];
+        [Tooltip("1254×1254 원본에서 투명 여백을 제외한 음식 영역. 가져온 텍스처 크기로 자동 환산합니다.")]
+        public Rect[] beverageTextureRects = {
+            new Rect(340, 142, 574, 928), new Rect(430, 72, 394, 1107),
+            new Rect(341, 142, 573, 927), new Rect(429, 70, 397, 1110)
+        };
+        public Texture2D refrigeratorMenuTexture;
+        public Vector2 refrigeratorMenuSourceSize = new Vector2(1199, 1312);
+        public Rect refrigeratorMenuRect = new Rect(29, 107, 1141, 1114);
+        [Tooltip("Kitchen 배경 이미지 내 냉장고 문 앞의 가로 범위 (0~1)")]
+        public Vector2 refrigeratorHorizontalRange = new Vector2(0.855f, 0.985f);
+        [Min(0.01f)] public float refrigeratorInteractionDistance = 0.9f;
+        public float refrigeratorMenuWidth = 1.85f;
+        public Vector3 refrigeratorMenuOffset = new Vector3(0.3f, 3.1f, 0);
+        [Header("화면 하단 인벤토리 (8칸, 한 칸당 음식 하나)")]
+        public Vector2 inventorySize = new Vector2(720, 110);
+        public float inventoryBottomMargin = 22f;
+        [Tooltip("CookInven 원본의 투명 여백을 제외할 픽셀 범위. 원본 에셋은 수정하지 않습니다.")]
+        public Rect inventoryTextureRect = new Rect(32, 225, 2038, 300);
+    }
+}

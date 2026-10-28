@@ -1,0 +1,148 @@
+using UnityEngine;
+using CookAndRun.Progression;
+
+namespace CookAndRun.Cooking
+{
+    /// <summary>기존 튀김기 두 자리에 빈 바구니를 유지하고 각 칸을 독립적으로 조리한다.</summary>
+    public sealed class FryerSystem : MonoBehaviour, ICookingInteraction
+    {
+        private sealed class Slot
+        {
+            public Transform point;
+            public SpriteRenderer basket;
+            public GrillSlotVisual visual;
+            public FryerSlotState state;
+        }
+        private Transform player;
+        private KitchenPattyInventory inventory;
+        private KitchenCookingConfig config;
+        private GameRuleUI[] ruleWindows;
+        private Slot[] slots;
+        private Sprite[] frames;
+        private Sprite cookPrompt, collectPrompt;
+        private SpriteRenderer prompt;
+        private bool inputBlocked;
+        private int selectedSlotIndex = -1;
+        /// <summary>표시 담당이 읽는 선택된 튀김 칸(왼쪽 0, 오른쪽 1). 접근/입력 불가면 -1.</summary>
+        public int SelectedSlotIndex => selectedSlotIndex;
+        /// <summary>조리 담당이 읽는 완성까지의 게임 시간(초). 패티 시간의 1.5배다.</summary>
+        public double CookSeconds => slots != null ? slots[0].state.CookSeconds : 0;
+        /// <summary>표시/검증 담당이 0~1 칸의 현재 조리 상태를 읽는다. 범위 밖은 Empty.</summary>
+        public PattyState GetSlotState(int index) => slots != null && index >= 0 && index < slots.Length ? slots[index].state.State : PattyState.Empty;
+        /// <summary>공유 F 라우터가 접근 가능한 가장 가까운 튀김 칸까지의 거리 제곱을 읽는다. 불가하면 양의 무한대.</summary>
+        public float InteractionDistanceSquared
+        {
+            get
+            {
+                if (!CanInteract()) return float.PositiveInfinity;
+                int index = FindNearestSlot();
+                return index < 0 ? float.PositiveInfinity : ((Vector2)(player.position - slots[index].point.position)).sqrMagnitude;
+            }
+        }
+        /// <summary>주방 설치 담당이 시작 전에 연결한다. 기존 배경의 두 튀김기 범위에 바구니를 자동 배치하며 아이템을 지급하지 않는다.</summary>
+        public void Initialize(Transform character, KitchenPattyInventory target, SpriteRenderer background, KitchenCookingConfig settings)
+        {
+            player = character; inventory = target; config = settings;
+            ruleWindows = FindObjectsByType<GameRuleUI>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            frames = new Sprite[9];
+            for (int i = 0; i < frames.Length; i++) frames[i] = KitchenFoodSprites.FryFrame(config, i);
+            cookPrompt = KitchenFoodSprites.Crop(config.fryPromptTexture, config.fryCookPromptRect, config.fryPromptSourceSize, "FryCookPrompt");
+            collectPrompt = KitchenFoodSprites.Crop(config.fryPromptTexture, config.fryCollectPromptRect, config.fryPromptSourceSize, "FryCollectPrompt");
+            slots = new Slot[2];
+            Bounds bounds = background.sprite.bounds;
+            for (int i = 0; i < slots.Length; i++)
+            {
+                var root = new GameObject("FryerSlot" + (i + 1)); root.transform.SetParent(transform, false);
+                float u = Mathf.Lerp(config.fryerHorizontalRange.x, config.fryerHorizontalRange.y, (i + 0.5f) / slots.Length);
+                Vector3 position = background.transform.TransformPoint(new Vector3(bounds.min.x + bounds.size.x * u,
+                    bounds.min.y + bounds.size.y * config.fryerHeight, 0));
+                var point = new GameObject("InteractionPoint"); point.transform.SetParent(root.transform, false);
+                point.transform.position = new Vector3(position.x, player.position.y, 0);
+                var basket = new GameObject("Basket").AddComponent<SpriteRenderer>(); basket.transform.SetParent(root.transform, false);
+                basket.transform.position = new Vector3(position.x, position.y, 0);
+                basket.sprite = frames[0]; basket.sortingLayerID = background.sortingLayerID; basket.sortingOrder = 6;
+                float scale = config.fryerBasketWidth / frames[0].bounds.size.x;
+                basket.transform.localScale = new Vector3(scale, scale, 1);
+                var visual = new GameObject("FryingVisual").AddComponent<GrillSlotVisual>();
+                visual.transform.SetParent(root.transform, false); visual.transform.position = basket.transform.position;
+                visual.Initialize(config, background.sortingLayerID, 6, config.fryerBasketWidth * 0.8f, -0.6f, 0.65f);
+                slots[i] = new Slot { point = point.transform, basket = basket, visual = visual,
+                    state = new FryerSlotState(config.cookSeconds, config.burnAfterSeconds) };
+            }
+            prompt = new GameObject("FryerPrompt").AddComponent<SpriteRenderer>(); prompt.transform.SetParent(transform, false);
+            prompt.sortingLayerID = background.sortingLayerID; prompt.sortingOrder = 20;
+            RefreshAll();
+        }
+        /// <summary>프론트가 제조/포장 화면을 열고 닫을 때 호출. 조리는 계속되며 F와 안내만 차단한다.</summary>
+        public void SetInputBlocked(bool blocked) { inputBlocked = blocked; selectedSlotIndex = -1; RefreshAll(); }
+        private void OnEnable() { GrillInteractionInput.Register(this); }
+        private void OnDisable() { GrillInteractionInput.Unregister(this); if (prompt != null) prompt.enabled = false; }
+        private bool CanInteract()
+        {
+            if (!isActiveAndEnabled || slots == null || player == null || !player.gameObject.activeInHierarchy ||
+                inventory == null || inputBlocked || Time.timeScale <= 0 || Input.GetKeyDown(KeyCode.Escape)) return false;
+            var flow = GameFlowController.Instance;
+            if (flow != null && (flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions))) return false;
+            foreach (var window in ruleWindows) if (window != null && window.IsOpen) return false;
+            return true;
+        }
+        private int FindNearestSlot()
+        {
+            float best = config.interactionDistance * config.interactionDistance;
+            int result = -1;
+            for (int i = 0; i < slots.Length; i++)
+            {
+                float distance = ((Vector2)(player.position - slots[i].point.position)).sqrMagnitude;
+                if (distance <= best && (result < 0 || distance < best)) { best = distance; result = i; }
+            }
+            return result;
+        }
+        /// <summary>조리 입력 담당의 F 요청. 가장 가까운 조리 기구/칸만 시작·회수·폐기한다. 범위 밖/차단/조리 중/보관함 만원이면 false.</summary>
+        public bool TryInteract()
+        {
+            if (!CanInteract() || !GrillInteractionInput.IsNearest(this)) return false;
+            int index = FindNearestSlot();
+            if (index < 0) return false;
+            bool changed = slots[index].state.TryInteract(() => inventory.TryAddItem(FoodItem.FrenchFries));
+            RefreshAll();
+            return changed;
+        }
+        private void Update()
+        {
+            if (slots == null) return;
+            foreach (var slot in slots) slot.state.Tick(Time.deltaTime);
+            selectedSlotIndex = CanInteract() && GrillInteractionInput.IsNearest(this) ? FindNearestSlot() : -1;
+            if (selectedSlotIndex >= 0 && GrillInteractionInput.TryConsumePress(this)) TryInteract();
+            RefreshAll();
+        }
+        private void RefreshAll()
+        {
+            if (slots == null) return;
+            foreach (var slot in slots)
+            {
+                slot.basket.sprite = frames[slot.state.FrameIndex];
+                slot.visual.Refresh(slot.state.State, slot.state.ElapsedSeconds, (float)slot.state.CookSeconds, (float)slot.state.BurnAfterSeconds);
+            }
+            if (prompt == null) return;
+            prompt.enabled = false;
+            if (selectedSlotIndex < 0) return;
+            var selected = slots[selectedSlotIndex];
+            prompt.sprite = selected.state.State == PattyState.Empty ? cookPrompt : selected.state.State == PattyState.Cooked ? collectPrompt : null;
+            if (prompt.sprite == null) return;
+            float scale = config.fryerPromptWidth / prompt.sprite.bounds.size.x;
+            prompt.transform.localScale = new Vector3(scale, scale, 1);
+            prompt.transform.position = selected.basket.transform.position + config.fryerPromptOffset;
+            prompt.enabled = true;
+        }
+        private void OnDestroy()
+        {
+            if (frames != null) foreach (var sprite in frames) Release(sprite);
+            Release(cookPrompt); Release(collectPrompt);
+        }
+        private static void Release(Sprite sprite)
+        {
+            if (sprite == null) return;
+            if (Application.isPlaying) Destroy(sprite); else DestroyImmediate(sprite);
+        }
+    }
+}

@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a6577938deb4d538f801857659f3a8a, type: 3}
+  m_Name: KitchenCookingConfig
+  m_EditorClassIdentifier: 
+  inventoryFrame: {fileID: 21300000, guid: 43080fb5ab57044fc82a4ecbe580aa54, type: 3}
+  rawPatty: {fileID: 1600825076, guid: 23dd1ba20da0f4e72a81bc8e01b24b84, type: 3}
+  halfPatty: {fileID: 275464447, guid: 23dd1ba20da0f4e72a81bc8e01b24b84, type: 3}
+  cookedPatty: {fileID: -319072695, guid: 23dd1ba20da0f4e72a81bc8e01b24b84, type: 3}
+  burntPatty: {fileID: 1084780278, guid: 23dd1ba20da0f4e72a81bc8e01b24b84, type: 3}
+  smokeA: {fileID: -778417526, guid: 23dd1ba20da0f4e72a81bc8e01b24b84, type: 3}
+  smokeB: {fileID: 430231354, guid: 23dd1ba20da0f4e72a81bc8e01b24b84, type: 3}
+  gaugeFrame: {fileID: 344620357, guid: 23dd1ba20da0f4e72a81bc8e01b24b84, type: 3}
+  gaugeYellow: {fileID: -604856373, guid: 23dd1ba20da0f4e72a81bc8e01b24b84, type: 3}
+  gaugeRed: {fileID: 1362915241, guid: 23dd1ba20da0f4e72a81bc8e01b24b84, type: 3}
+  cookPrompt: {fileID: 2718264980082101899, guid: b0dec88e6b5dc4658b0aa241d36dbb49, type: 3}
+  collectPrompt: {fileID: 5662277735008368879, guid: b0dec88e6b5dc4658b0aa241d36dbb49, type: 3}
+  grillHorizontalRange: {x: 0.024, y: 0.189}
+  pattyHeight: 0.455
+  interactionDistance: 0.9
+  cookSeconds: 8
+  burnAfterSeconds: 5
+  pattyWidth: 0.68
+  promptWidth: 2.3
+  promptOffset: {x: 0, y: 1.05, z: 0}
+  inventorySize: {x: 720, y: 110}
+  inventoryBottomMargin: 22
+  inventoryTextureRect:
+    serializedVersion: 2
+    x: 32
+    y: 225
+    width: 2038
+    height: 300
+  beverageTextures:
+  - {fileID: 2800000, guid: 27d16a9dc7ddf43858a459fbed670843, type: 3}
+  - {fileID: 2800000, guid: d31b78bd8526e49a4b921e58f49c42bc, type: 3}
+  - {fileID: 2800000, guid: 367f1533799f145bbb0fc2a99a8fa22f, type: 3}
+  - {fileID: 2800000, guid: 72a94a55c20a04364bd801e65b433b86, type: 3}
+  refrigeratorMenuTexture: {fileID: 2800000, guid: eb9827ad669ca4ef7b202ec62c00c4e1, type: 3}
+  refrigeratorMenuWidth: 1.85
+  refrigeratorMenuOffset: {x: 0.3, y: 3.1, z: 0}
+  fryTexture: {fileID: 2800000, guid: 570dd632c380a4200a3ab935ac3417af, type: 3}
+  fryPromptTexture: {fileID: 2800000, guid: a400a4940c82a49a98cd8b265b2cc477, type: 3}

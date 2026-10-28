@@ -1,0 +1,55 @@
+using System;
+using UnityEngine;
+
+namespace CookAndRun.Cooking
+{
+    /// <summary>패티/감자튀김/음료가 공유하는 8칸 보관함. 기존 그릴 참조 보존을 위해 컴포넌트 이름은 유지한다.</summary>
+    public sealed class KitchenPattyInventory : CookedPattyReceiver
+    {
+        [SerializeField] private int cookedPattyCount;
+        private readonly KitchenInventoryState storage = new KitchenInventoryState(8);
+        /// <summary>프론트 표시용 전체 사용 칸 수(개). 패티 수는 CookedPattyCount 또는 CountOf로 읽는다.</summary>
+        public int Count => storage.Count;
+        public int Capacity => storage.Capacity;
+        /// <summary>햄버거 제조 담당이 읽는 구운 패티 수(개). 실제 투입 시 TryConsume 성공을 확인한다.</summary>
+        public int CookedPattyCount => storage.CountOf(FoodItem.CookedPatty);
+        /// <summary>제조/포장 표시 담당이 0부터 시작하는 슬롯을 읽는다. 빈 칸/범위 밖이면 None.</summary>
+        public FoodItem GetItem(int slotIndex) => storage.GetItem(slotIndex);
+        /// <summary>제조/포장 담당이 재료별 현재 수량(개)을 읽는다. 표시 값으로 실제 개수를 직접 수정하지 않는다.</summary>
+        public int CountOf(FoodItem item) => storage.CountOf(item);
+        /// <summary>프론트 OnEnable에서 구독 후 슬롯/CountOf를 즉시 읽고 OnDisable에서 해제한다. 종류만 달라져도 발생하며 인자는 전체 사용 칸 수다.</summary>
+        public event Action<int> Changed;
+        /// <summary>그릴 회수 시 호출. 모든 음식의 합계가 8개이면 false이며 철판의 패티를 유지한다.</summary>
+        public override bool TryAddCookedPatty() => TryAddItem(FoodItem.CookedPatty);
+        /// <summary>냉장고 등 획득 담당이 한 개 추가. 만원/잘못된 종류면 false, 성공 시 Changed 한 번.</summary>
+        public bool TryAddItem(FoodItem item)
+        {
+            if (!storage.TryAdd(item)) return false;
+            NotifyChanged();
+            return true;
+        }
+        /// <summary>프론트가 0부터 시작하는 슬롯을 클릭해 한 개 폐기. 빈 칸은 false. 남은 항목은 순서를 유지한다.</summary>
+        public bool TryDiscardItem(int slotIndex)
+        {
+            if (!storage.TryDiscardAt(slotIndex)) return false;
+            NotifyChanged();
+            return true;
+        }
+        /// <summary>기존 패티 전용 호출 호환. 해당 칸이 패티일 때만 폐기하며 음료는 변경하지 않는다.</summary>
+        public bool TryDiscardPatty(int slotIndex) => GetItem(slotIndex) == FoodItem.CookedPatty && TryDiscardItem(slotIndex);
+        /// <summary>제조/포장 담당이 재료 amount개를 투입할 때 호출. 부족하면 일부도 차감하지 않고 false, 성공 시 Changed 한 번. 화면 투입 확정 시 한 번만 호출한다.</summary>
+        public bool TryConsume(FoodItem item, int amount = 1)
+        {
+            if (!storage.TryConsume(item, amount)) return false;
+            NotifyChanged();
+            return true;
+        }
+        private void NotifyChanged()
+        {
+            cookedPattyCount = CookedPattyCount;
+            if (Changed == null) return;
+            foreach (Action<int> listener in Changed.GetInvocationList())
+                try { listener(storage.Count); } catch (Exception error) { Debug.LogException(error, this); }
+        }
+    }
+}
