@@ -48,5 +48,18 @@ MonoBehaviour:
   refrigeratorMenuTexture: {fileID: 2800000, guid: eb9827ad669ca4ef7b202ec62c00c4e1, type: 3}
   refrigeratorMenuWidth: 1.85
   refrigeratorMenuOffset: {x: 0.3, y: 3.1, z: 0}
-  fryTexture: {fileID: 2800000, guid: 570dd632c380a4200a3ab935ac3417af, type: 3}
+  fryTexture: {fileID: 2800000, guid: 00ebaddf9a8404f848d1acb368d18a23, type: 3}
   fryPromptTexture: {fileID: 2800000, guid: a400a4940c82a49a98cd8b265b2cc477, type: 3}
+  frySourceSize: {x: 2172, y: 724}
+  fryerBasketPivot: {x: 0.5, y: 0.35}
+  fryerBasketWidth: 1.12
+  fryFirstFrameRect:
+    serializedVersion: 2
+    x: 12
+    y: 212
+    width: 239
+    height: 276
+  fryerBasketTextures:
+  - {fileID: 2800000, guid: 37b5d35981f3d4f108c659a159e2c0b1, type: 3}
+  - {fileID: 2800000, guid: ddda5ed0828794a4e87ddfabd39e7aae, type: 3}
+  fryInventoryTexture: {fileID: 2800000, guid: 0bb98a79234cc42fdbde0bb5ab9934d3, type: 3}

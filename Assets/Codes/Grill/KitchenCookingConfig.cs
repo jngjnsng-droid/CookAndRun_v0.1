@@ -22,14 +22,21 @@ namespace CookAndRun.Cooking
         public Vector3 promptOffset = new Vector3(0, 1.05f, 0);
         [Header("감자튀김: 두 바구니, 패티 시간의 1.5배")]
         public Texture2D fryTexture, fryPromptTexture;
-        public Vector2 frySourceSize = new Vector2(2170, 725);
-        public Rect fryFirstFrameRect = new Rect(0, 240, 2170f / 9f, 190);
+        [Tooltip("verification 맵에서 추출한 왼쪽/오른쪽 9프레임 시트. 각 칸은 96×112 픽셀입니다.")]
+        public Texture2D[] fryerBasketTextures = new Texture2D[2];
+        public Vector2 fryerMapSourceSize = new Vector2(2048, 682);
+        public Rect[] fryerMapRects = { new Rect(408, 284, 96, 112), new Rect(512, 284, 96, 112) };
+        public Texture2D fryInventoryTexture;
+        public Rect fryInventoryRect = new Rect(284, 256, 686, 726);
+        public Vector2 frySourceSize = new Vector2(2172, 724);
+        public Rect fryFirstFrameRect = new Rect(12, 212, 239, 276);
+        public Vector2 fryerBasketPivot = new Vector2(0.5f, 0.35f);
         public Vector2 fryPromptSourceSize = new Vector2(2058, 764);
         public Rect fryCookPromptRect = new Rect(137, 385, 1785, 341);
         public Rect fryCollectPromptRect = new Rect(137, 29, 1785, 341);
         public Vector2 fryerHorizontalRange = new Vector2(0.198f, 0.303f);
         [Range(0, 1)] public float fryerHeight = 0.465f;
-        [Min(0.01f)] public float fryerBasketWidth = 1.25f;
+        [Min(0.01f)] public float fryerBasketWidth = 1.12f;
         public float fryerPromptWidth = 2.3f;
         public Vector3 fryerPromptOffset = new Vector3(0, 1.1f, 0);
         [Header("냉장고: 1 캔 / 2 페트 / 3 제로 캔 / 4 제로 페트")]

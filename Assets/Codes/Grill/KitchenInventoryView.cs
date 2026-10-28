@@ -63,7 +63,7 @@ namespace CookAndRun.Cooking
             itemSprites = new Sprite[(int)FoodItem.FrenchFries + 1];
             itemSprites[(int)FoodItem.CookedPatty] = croppedPatty;
             for (int i = 0; i < 4; i++) itemSprites[(int)FoodItem.ColaCan + i] = KitchenFoodSprites.Beverage(config, i);
-            itemSprites[(int)FoodItem.FrenchFries] = KitchenFoodSprites.FryFrame(config, 7);
+            itemSprites[(int)FoodItem.FrenchFries] = KitchenFoodSprites.CookedFries(config);
             icons = new Image[inventory.Capacity];
             discardButtons = new Button[inventory.Capacity];
             for (int i = 0; i < icons.Length; i++)

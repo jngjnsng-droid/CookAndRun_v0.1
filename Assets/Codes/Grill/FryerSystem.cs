@@ -18,7 +18,7 @@ namespace CookAndRun.Cooking
         private KitchenCookingConfig config;
         private GameRuleUI[] ruleWindows;
         private Slot[] slots;
-        private Sprite[] frames;
+        private Sprite[][] frames;
         private Sprite cookPrompt, collectPrompt;
         private SpriteRenderer prompt;
         private bool inputBlocked;
@@ -44,8 +44,12 @@ namespace CookAndRun.Cooking
         {
             player = character; inventory = target; config = settings;
             ruleWindows = FindObjectsByType<GameRuleUI>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            frames = new Sprite[9];
-            for (int i = 0; i < frames.Length; i++) frames[i] = KitchenFoodSprites.FryFrame(config, i);
+            frames = new Sprite[2][];
+            for (int side = 0; side < 2; side++)
+            {
+                frames[side] = new Sprite[9];
+                for (int frame = 0; frame < 9; frame++) frames[side][frame] = KitchenFoodSprites.FryerBasket(config, side, frame);
+            }
             cookPrompt = KitchenFoodSprites.Crop(config.fryPromptTexture, config.fryCookPromptRect, config.fryPromptSourceSize, "FryCookPrompt");
             collectPrompt = KitchenFoodSprites.Crop(config.fryPromptTexture, config.fryCollectPromptRect, config.fryPromptSourceSize, "FryCollectPrompt");
             slots = new Slot[2];
@@ -53,19 +57,25 @@ namespace CookAndRun.Cooking
             for (int i = 0; i < slots.Length; i++)
             {
                 var root = new GameObject("FryerSlot" + (i + 1)); root.transform.SetParent(transform, false);
-                float u = Mathf.Lerp(config.fryerHorizontalRange.x, config.fryerHorizontalRange.y, (i + 0.5f) / slots.Length);
-                Vector3 position = background.transform.TransformPoint(new Vector3(bounds.min.x + bounds.size.x * u,
-                    bounds.min.y + bounds.size.y * config.fryerHeight, 0));
+                // 배경에 들어 있는 원래 바구니의 픽셀 영역과 같은 위치·크기로 겹친다.
+                Rect mapped = config.fryerMapRects[i];
+                Vector2 center = mapped.center;
+                Vector3 position = background.transform.TransformPoint(new Vector3(
+                    bounds.min.x + bounds.size.x * center.x / config.fryerMapSourceSize.x,
+                    bounds.min.y + bounds.size.y * center.y / config.fryerMapSourceSize.y, 0));
                 var point = new GameObject("InteractionPoint"); point.transform.SetParent(root.transform, false);
                 point.transform.position = new Vector3(position.x, player.position.y, 0);
                 var basket = new GameObject("Basket").AddComponent<SpriteRenderer>(); basket.transform.SetParent(root.transform, false);
                 basket.transform.position = new Vector3(position.x, position.y, 0);
-                basket.sprite = frames[0]; basket.sortingLayerID = background.sortingLayerID; basket.sortingOrder = 6;
-                float scale = config.fryerBasketWidth / frames[0].bounds.size.x;
-                basket.transform.localScale = new Vector3(scale, scale, 1);
+                basket.sprite = frames[i][0]; basket.sortingLayerID = background.sortingLayerID; basket.sortingOrder = 6;
+                float scaleX = background.transform.TransformVector(Vector3.right * bounds.size.x).magnitude
+                    * mapped.width / config.fryerMapSourceSize.x / frames[i][0].bounds.size.x;
+                float scaleY = background.transform.TransformVector(Vector3.up * bounds.size.y).magnitude
+                    * mapped.height / config.fryerMapSourceSize.y / frames[i][0].bounds.size.y;
+                basket.transform.localScale = new Vector3(scaleX, scaleY, 1);
                 var visual = new GameObject("FryingVisual").AddComponent<GrillSlotVisual>();
                 visual.transform.SetParent(root.transform, false); visual.transform.position = basket.transform.position;
-                visual.Initialize(config, background.sortingLayerID, 6, config.fryerBasketWidth * 0.8f, -0.6f, 0.65f);
+                visual.Initialize(config, background.sortingLayerID, 6, config.pattyWidth, -0.6f, 0.9f);
                 slots[i] = new Slot { point = point.transform, basket = basket, visual = visual,
                     state = new FryerSlotState(config.cookSeconds, config.burnAfterSeconds) };
             }
@@ -118,9 +128,10 @@ namespace CookAndRun.Cooking
         private void RefreshAll()
         {
             if (slots == null) return;
-            foreach (var slot in slots)
+            for (int i = 0; i < slots.Length; i++)
             {
-                slot.basket.sprite = frames[slot.state.FrameIndex];
+                var slot = slots[i];
+                slot.basket.sprite = frames[i][slot.state.FrameIndex];
                 slot.visual.Refresh(slot.state.State, slot.state.ElapsedSeconds, (float)slot.state.CookSeconds, (float)slot.state.BurnAfterSeconds);
             }
             if (prompt == null) return;
@@ -136,7 +147,7 @@ namespace CookAndRun.Cooking
         }
         private void OnDestroy()
         {
-            if (frames != null) foreach (var sprite in frames) Release(sprite);
+            if (frames != null) foreach (var side in frames) foreach (var sprite in side) Release(sprite);
             Release(cookPrompt); Release(collectPrompt);
         }
         private static void Release(Sprite sprite)

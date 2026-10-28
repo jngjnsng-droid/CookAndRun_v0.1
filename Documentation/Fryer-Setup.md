@@ -1,6 +1,10 @@
 # 감자튀김 조리와 연결
 
-Kitchen 씬의 배경 Sprite를 `Assets/Sprites/Backgrounds/kitchen.png`의 `kitchen_0`으로 교체했다. 기존 배경과 크기·피벗이 같음을 Unity에서 확인했고 기존 씬의 Transform, 이동/카메라 배치는 유지했다.
+Kitchen 씬은 현재 `Assets/Sprites/verification_restored.png`를 사용한다. 원본 해상도는 2048×682이며 기존 주방의 가로 월드 크기를 유지하도록 배경에 동일한 X/Y 배율 1.060546875를 적용했다.
+
+왼쪽/오른쪽은 각각 `fryer_left_9frames_fixed.png`, `fryer_right_9frames_fixed.png`를 사용한다. 두 시트는 864×112이며 한 프레임은 96×112다. 배경 원본에서 왼쪽 `(408,284,96,112)`, 오른쪽 `(512,284,96,112)` 픽셀 영역과 일치함을 이미지 픽셀 비교로 확인했다. 해당 영역의 위치와 크기를 배경 Transform에 따라 월드 좌표로 환산하므로 별도 임의 너비 확대 없이 겹친다.
+
+인벤토리 완성품은 `Food/French_fry/ff_suc.png`를 사용하며 투명 여백을 제외한 영역을 중앙에 표시한다. 튀김기의 바구니 이미지와 인벤토리 봉투 이미지는 별도로 관리한다. 게이지 너비는 `pattyWidth`를 공유해 패티 게이지와 같다.
 
 ## 사용
 
@@ -16,7 +20,7 @@ Kitchen 씬의 배경 Sprite를 `Assets/Sprites/Backgrounds/kitchen.png`의 `kit
 
 ## 표시와 설정
 
-`french_fry.png`의 자동 슬라이스는 일부 프레임에 큰 투명 여백이 섞여 있어 원본을 수정하지 않고 같은 폭/높이의 런타임 Sprite 9장을 만든다. 프레임을 바꾸어도 바구니가 움직이거나 크기가 변하지 않는다.
+왼쪽과 오른쪽 시트를 각각 같은 96×112 셀로 잘라 런타임 Sprite 9장씩 만든다. 위치·배율은 프레임을 바꿔도 유지된다. 기존 `ff_s`/`french_fry` 설정은 호환용으로 남지만 현재 연결된 좌우 시트가 우선한다.
 
 | 프레임 | 상태 |
 |---|---|
@@ -27,7 +31,7 @@ Kitchen 씬의 배경 Sprite를 `Assets/Sprites/Backgrounds/kitchen.png`의 `kit
 
 `French_UI.png`에서 두 안내 영역을 잘라 사용한다. 게이지와 연기는 `GrillSlotVisual`을 패티와 공유하며 바구니에 맞는 너비/위아래 오프셋만 별도로 전달한다.
 
-Project → Assets → Resources → KitchenCookingConfig에서 튀김기 가로 범위(기본 0.198~0.303), 바구니 높이(0.465), 크기와 안내 오프셋을 조정할 수 있다. 좌표는 배경 내부의 정규화된 위치이며 두 바구니는 각 절반의 중앙에 놓인다. 조리 시간은 `cookSeconds`(패티 기준)에서 자동으로 1.5배를 계산하므로 별도 튀김 시간을 중복 관리하지 않는다. 설정을 바꾸면 Play를 다시 시작한다.
+Project → Assets → Resources → KitchenCookingConfig의 `Fryer Basket Textures`, `Fryer Map Source Size`, `Fryer Map Rects`가 현재 배치를 결정한다. 사각형 좌표는 verification 이미지의 아래쪽이 Y=0인 원본 픽셀 좌표다. 이전 `fryerHorizontalRange`/`fryerHeight`/`fryerBasketWidth`로 현재의 원본 픽셀 정렬을 중복 조정하지 않는다. 조리 시간은 패티 기준 `cookSeconds`에서 자동으로 1.5배를 계산한다. 설정 변경 후에는 Play를 다시 시작한다.
 
 ## 인벤토리와 포장 화면
 
@@ -51,3 +55,9 @@ if (inventory.TryConsume(FoodItem.FrenchFries, 1))
 - 공용 보관함 만원 시 유지, 회수 후 빈 바구니, 감자튀김 아이콘에 실제 GraphicRaycaster 적중 및 클릭 폐기, 포장용 소비를 확인했다.
 - 그릴/튀김기 겹침에서 가까운 기구 우선, 입력 차단, 중복 설치 방지를 포함한 Unity 검증 42개를 통과했다.
 - 조리 중/완성 화면을 렌더링해 바구니와 안내의 배치도 확인했다.
+
+### 좌우 전용 시트 적용 검증
+
+- verification 맵에서 두 빈 바구니 시트가 일치하는 위치를 픽셀 비교로 찾았다.
+- Unity Play 모드에서 양쪽 별도 텍스처, 원본 맵 사각형과 월드 크기 일치, X/Y 동일 배율, 프레임 교체 시 위치 유지, 패티 너비 게이지를 검증했다.
+- 실제 회수 후 인벤토리의 ff_suc 표시와 클릭 폐기를 검증하고 화면을 렌더링해 배치를 확인했다.

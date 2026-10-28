@@ -86,8 +86,15 @@ public static class KitchenCookingAssets
     private static void EnsureFryer(KitchenCookingConfig config)
     {
         bool changed = false;
-        if (config.fryTexture == null) { config.fryTexture = FindTexture("french_fry"); changed = config.fryTexture != null; }
+        if (config.fryTexture == null) { config.fryTexture = FindTexture("ff_s") ?? FindTexture("french_fry"); changed = config.fryTexture != null; }
         if (config.fryPromptTexture == null) { config.fryPromptTexture = FindTexture("French_UI"); changed |= config.fryPromptTexture != null; }
+        if (config.fryerBasketTextures == null || config.fryerBasketTextures.Length != 2)
+        { config.fryerBasketTextures = new Texture2D[2]; changed = true; }
+        string[] basketNames = { "fryer_left_9frames_fixed", "fryer_right_9frames_fixed" };
+        for (int i = 0; i < 2; i++)
+            if (config.fryerBasketTextures[i] == null)
+            { config.fryerBasketTextures[i] = FindTexture(basketNames[i]); changed |= config.fryerBasketTextures[i] != null; }
+        if (config.fryInventoryTexture == null) { config.fryInventoryTexture = FindTexture("ff_suc"); changed |= config.fryInventoryTexture != null; }
         if (changed) { EditorUtility.SetDirty(config); AssetDatabase.SaveAssetIfDirty(config); }
     }
 }
