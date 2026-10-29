@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -30,7 +30,7 @@ namespace CookAndRun.Delivery
         public string shopScene = "Kitchen";
         DeliverySession session;
         readonly Dictionary<string, DeliveryAction> performed = new Dictionary<string, DeliveryAction>(StringComparer.Ordinal);
-        bool initialized, locked, previousMovement, returning, talking, worldReaction, npcReactionActive, resumeReaction;
+        bool initialized, locked, previousMovement, returning, worldReaction, npcReactionActive, resumeReaction;
         int selectedRevision, stage; // 0 닫힘, 1 캐릭터 옆 메뉴, 2 가방, 4 최종 확인, 5 결과, 6 복귀
         string selectedBag;
         DeliveryAction method;
@@ -44,8 +44,9 @@ namespace CookAndRun.Delivery
         Sprite oldNpcSprite;
         /// <summary>프론트 읽기 전용: 시작 Inside, 호출 후 Emerging/Available, 유효 전달 후 Completed. 화면은 Update 또는 상태 변경 후 읽는다.</summary>
         public DeliveryCustomerState CustomerState => customerState;
-        /// <summary>프론트 표시용: 해당 고객과 F 메뉴에서 말을 건 뒤, 범위 내 대화 중일 때만 true. 등장만으로 해제되지 않는다.</summary>
-        public bool CanReadRequests => talking && (stage == 1 || stage == 2 || stage == 4) && customerState == DeliveryCustomerState.Available && InCustomerRange && CanAct && LastResult == null;
+        /// <summary>표시 담당 읽기 전용: 주문이 있으면 시작부터 요청 원문을 읽을 수 있다.
+        /// 거리·호출·고객 등장·일시정지와 무관하며, 이 값을 읽어도 행동/판정은 변경되지 않는다.</summary>
+        public bool CanReadRequests => data != null && data.order != null;
         /// <summary>프론트/관리자: OnEnable 구독/OnDisable 해제. 늦은 구독자는 LastResult를 읽는다.
         /// 유효 전달 확정 후 성공/실패와 무관하게 한 번 발생. 재화/시간/봉투를 추가 차감하지 않는다.</summary>
         public event Action<DeliveryResult> DeliveryCompleted;
@@ -76,9 +77,8 @@ namespace CookAndRun.Delivery
         void Update()
         {
             if(view==null || session==null || data==null) return;
-            view.SetRequestVisibility(CanReadRequests); view.SetReceiptButton(stage!=5 && stage!=6);
+            view.SetReceiptButton(stage!=5 && stage!=6);
             view.SetPrompt(stage==0 && !ReceiptOpen && CanOpenMenu && CanAct && LastResult==null);
-            if(talking && (!InCustomerRange || customerState!=DeliveryCustomerState.Available)) { talking=false; view.SetRequestVisibility(false); }
             if((stage==1 && !CanOpenMenu) || ((stage==2 || stage==4) && !CanDeliver)) Close();
             if(Keyboard.current==null) return;
             if(Keyboard.current.escapeKey.wasPressedThisFrame) { if(ReceiptOpen) view.CloseReceipts(); else Close(); return; }
@@ -91,7 +91,7 @@ namespace CookAndRun.Delivery
             }
         }
         /// <summary>프론트: 표시된 메뉴의 1~3번 버튼과 키보드가 공유하는 실행 경로.
-        /// 집 안은 노크/벨/문앞, 나온 뒤는 말 걸기/직접 전달/문앞 순서다.
+        /// 집 안은 1 노크/2 벨/3 문앞, 나온 뒤는 1 직접 전달/2 문앞이다. 나온 뒤 3은 무효다.
         /// 같은 프레임 중복, 숨은 메뉴, 다른 창/일시정지/입력 차단/범위 밖은 false이며 소비·호출 기록을 바꾸지 않는다.</summary>
         public bool ActivateInteractionSlot(int slot)
         {
@@ -102,8 +102,8 @@ namespace CookAndRun.Delivery
                 if(slot<3) accepted=ExecuteCall(slot==1?DeliveryAction.Knock:DeliveryAction.Bell);
                 else { ChooseDelivery(DeliveryAction.Door); accepted=stage==2; }
             } else if(customerState==DeliveryCustomerState.Available) {
-                if(slot==1) { if(!talking && InCustomerRange) { Talk(); accepted=talking; } }
-                else { ChooseDelivery(slot==2?DeliveryAction.Hand:DeliveryAction.Door); accepted=stage==2; }
+                if(slot==3) return false;
+                ChooseDelivery(slot==1?DeliveryAction.Hand:DeliveryAction.Door); accepted=stage==2;
             }
             if(accepted) lastMenuActionFrame=Time.frameCount;
             return accepted;
@@ -112,7 +112,7 @@ namespace CookAndRun.Delivery
         void OpenOrder()
         {
             if(stage!=0 || ReceiptOpen || !CanOpenMenu || !CanAct || LastResult!=null) return;
-            stage=1; view.CloseReceipts(); view.ShowInteractionMenu(customerState, false);
+            stage=1; view.CloseReceipts(); view.ShowInteractionMenu(customerState);
         }
         /// <summary>프론트: 캐릭터 옆 메뉴의 벨/노크. 범위/미완료/Inside 검사 통과 시 즉시 기록하고 등장 시작.
         /// 거부 시 false이며 기록/고객 상태/봉투가 바뀌지 않는다. 이미 실행한 행동은 취소로 지우지 않는다.</summary>
@@ -120,7 +120,7 @@ namespace CookAndRun.Delivery
         {
             if(stage!=1 || ReceiptOpen || customerState!=DeliveryCustomerState.Inside || !InDoorRange || !CanAct || LastResult!=null || (action!=DeliveryAction.Bell && action!=DeliveryAction.Knock)) return false;
             performed[data.order.orderId]=PerformedActions(data.order.orderId)|action;
-            customerState=DeliveryCustomerState.Emerging; stage=0; talking=false; view.Hide();
+            customerState=DeliveryCustomerState.Emerging; stage=0; view.Hide();
             emergence=StartCoroutine(Emerge()); return true;
         }
         IEnumerator Emerge()
@@ -134,12 +134,6 @@ namespace CookAndRun.Delivery
             if(npcRenderer!=null) npcRenderer.color=originalNpcColor;
             for(int i=0;i<npcColliders.Length;i++) if(npcColliders[i]!=null) npcColliders[i].enabled=originalColliderEnabled[i];
             customerState=DeliveryCustomerState.Available; emergence=null;
-        }
-        /// <summary>프론트 말 걸기: F로 연 메뉴에서 밖에 있는 해당 고객과 범위 내 대화를 시작. 요청사항 표시만 해제하고 자동 전달하지 않는다.</summary>
-        public void Talk()
-        {
-            if(stage!=1 || ReceiptOpen || customerState!=DeliveryCustomerState.Available || !InCustomerRange || !CanAct || LastResult!=null) return;
-            talking=true; view.ShowInteractionMenu(customerState,true); view.SetRequestVisibility(true);
         }
         /// <summary>프론트 전달 방식 버튼: Door 또는 Hand. 고객/현관 범위를 검사한 후 가방을 연다.
         /// 실패 시 아무것도 소비하지 않는다. 벨/노크는 ExecuteCall을 사용한다.</summary>
@@ -158,11 +152,11 @@ namespace CookAndRun.Delivery
             if(playerAnimator!=null) { playerAnimator.SetBool("isWalking",false); playerAnimator.SetFloat("SpeedY",0); }
         }
         void UnlockPlayer() { if(locked && playerMovement!=null) playerMovement.enabled=previousMovement; locked=false; }
-        /// <summary>프론트 닫기/ESC: 선택·대화만 취소. 호출 기록/고객 등장 진행/주문/봉투는 보존. 결과 단계에서는 무시한다.</summary>
+        /// <summary>프론트 닫기/ESC: 메뉴·봉투 선택만 취소. 호출 기록/고객 등장 진행/주문/봉투는 보존. 결과 단계에서는 무시한다.</summary>
         public void Close()
         {
             if(stage==5 || stage==6 || returning) return;
-            selectedBag=null; method=DeliveryAction.None; talking=false; stage=0; view.Hide(); UnlockPlayer();
+            selectedBag=null; method=DeliveryAction.None; stage=0; view.Hide(); UnlockPlayer();
         }
         /// <summary>프론트 확인 취소/다시 선택: 유효한 전달 방식과 거리일 때만 가방 표시. 소비/재판정 없음.</summary>
         public void OpenBag()
@@ -190,7 +184,7 @@ namespace CookAndRun.Delivery
             if(stage!=4 || ReceiptOpen) return;
             if(!session.TryDeliver(data.order.orderId,selectedBag,SelectedPlan,selectedRevision,CanDeliver,out var result,out var rejection)) { view.SetMessage(rejection); return; }
             worldReaction=customerState==DeliveryCustomerState.Available;
-            customerState=DeliveryCustomerState.Completed; stage=5; talking=false;
+            customerState=DeliveryCustomerState.Completed; stage=5;
             view.BeginHandoff(result); reaction=StartCoroutine(PresentDelivery(result)); DeliveryCompleted?.Invoke(result);
         }
         public bool TryReceiveCookedBag(Bag bag) { Initialize(); return session.AddBag(bag); }

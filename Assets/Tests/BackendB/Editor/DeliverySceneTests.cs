@@ -49,7 +49,7 @@ public sealed class DeliverySceneTests
                 Assert.AreEqual(0, GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(transform.gameObject), transform.name);
         var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab");
         Assert.NotNull(prefab); var presentation=prefab.GetComponent<TutorialDeliveryView>(); Assert.NotNull(presentation);
-        Assert.NotNull(presentation.receiptPanel); Assert.NotNull(presentation.talkButton); Assert.NotNull(presentation.customerPortrait);
+        Assert.NotNull(presentation.receiptPanel); Assert.IsNull(presentation.actionArea.transform.Find("TalkToCustomer")); Assert.NotNull(presentation.customerPortrait);
         Assert.AreEqual(view.art,presentation.art); Assert.IsEmpty(prefab.GetComponentsInChildren<DeliveryMinimap>(true));
         foreach(var transform in prefab.GetComponentsInChildren<Transform>(true))
             Assert.AreEqual(0,GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(transform.gameObject),"공통 UI: "+transform.name);

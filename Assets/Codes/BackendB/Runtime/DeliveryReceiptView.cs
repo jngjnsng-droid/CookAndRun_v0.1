@@ -9,7 +9,9 @@ namespace CookAndRun.Delivery
         public DeliveryRequestBlur blur;
         public ScrollRect requestScroll;
         public bool RequestsRevealed { get; private set; }
-        public void Show(DeliveryOrder order, bool revealed)
+        /// <summary>영수증 상세를 열 때 호출한다. 모든 요청은 주문 접수 시점부터 공개하며
+        /// 고객과의 거리/호출 여부로 가리지 않는다. 주문과 판정 데이터는 변경하지 않는다.</summary>
+        public void Show(DeliveryOrder order)
         {
             foodNames.text = string.Join("\n", order.expected.foods.Select(a => a.label));
             quantities.text = string.Join("\n", order.expected.foods.Select(a => a.count.ToString()));
@@ -19,13 +21,11 @@ namespace CookAndRun.Delivery
             orderNumber.text = order.orderId; requestText.text = order.requestText;
             requestText.rectTransform.sizeDelta = new Vector2(355, Mathf.Max(64, requestText.preferredHeight));
             requestScroll.verticalNormalizedPosition = 1;
-            blur.SetText(order.requestText, requestText.font); SetRequestVisibility(revealed);
-        }
-        public void SetRequestVisibility(bool revealed)
-        {
-            RequestsRevealed = revealed;
-            requestScroll.gameObject.SetActive(revealed); blur.output.gameObject.SetActive(!revealed); hint.gameObject.SetActive(!revealed);
-            if (!revealed && gameObject.activeInHierarchy) blur.RenderBlur();
+            RequestsRevealed = true;
+            requestScroll.gameObject.SetActive(true);
+            // 기존 씬의 블러 참조는 보존하지만 생성/렌더하지 않는다. 안내 문구도 표시하지 않는다.
+            if (blur != null && blur.output != null) blur.output.gameObject.SetActive(false);
+            if (hint != null) hint.gameObject.SetActive(false);
         }
     }
 }

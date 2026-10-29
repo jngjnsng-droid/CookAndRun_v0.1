@@ -41,7 +41,7 @@ namespace CookAndRun.Delivery.Editor
             scaler.referenceResolution = new Vector2(1280, 900); scaler.matchWidthOrHeight = .5f;
             var view = canvasGO.AddComponent<TutorialDeliveryView>(); controller.view = view;
             view.prompt = Box("F Prompt", canvasGO.transform, 0, -340, 360, 64, cream);
-            Label("Text", view.prompt.transform, 0, 0, 350, 60, "F를 눌러 말 걸기", 24, TextAnchor.MiddleCenter);
+            Label("Text", view.prompt.transform, 0, 0, 350, 60, "F를 눌러 상호작용", 24, TextAnchor.MiddleCenter);
             var window = Box("DeliveryWindow", canvasGO.transform, 0, 0, 1180, 820, new Color(.97f, .79f, .30f)); view.window = window;
             view.title = Label("Title", window.transform, 0, 357, 1000, 56, "배달", 32, TextAnchor.MiddleCenter);
             var receipt = Box("Receipt", window.transform, -280, 30, 530, 570, cream);

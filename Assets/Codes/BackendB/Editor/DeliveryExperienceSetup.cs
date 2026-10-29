@@ -1,4 +1,4 @@
-﻿using System.Linq;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -133,10 +133,7 @@ namespace CookAndRun.Delivery.Editor
                 Place(v.actionLabels[i].rectTransform,22,0,160,50); v.actionLabels[i].text=new[]{"벨 누르기","노크하기","문 앞에 두기","직접 전달"}[i];
                 Place(v.actionSelections[i].rectTransform,0,0,230,58); v.actionSelections[i].enabled=false;
             }
-            if(v.talkButton==null) {
-                v.talkButton=Button("TalkToCustomer",v.actionArea.transform,0,0,230,58,"말 걸기");
-                Image("TalkIcon",v.talkButton.transform,-78,0,38,38,v.art.receipt);
-                Place(v.talkButton.GetComponentInChildren<Text>().rectTransform,22,0,160,50);
+            if(v.menuClose==null) {
                 v.menuClose=Button("CloseInteractionMenu",v.actionArea.transform,111,111,26,26,"X");
                 v.menuStatus=Label("InteractionStatus",v.actionArea.transform,-8,108,205,26,"현관",16);
             }

@@ -48,11 +48,14 @@ public sealed class DeliveryPlayTests
                     UnityEngine.InputSystem.InputSystem.Update();c.SendMessage("Update");Assert.AreEqual(action,c.PerformedActions(c.data.order.orderId),"길게 누름은 반복 호출하지 않음");
                     ApplyKeys(c,keyboard);c.player.position=c.customer.position+Vector3.left*.8f;
                     ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.F);ApplyKeys(c,keyboard);yield return null;
-                    ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Digit1);Assert.IsTrue(c.CanReadRequests,"나온 뒤 1은 말 걸기");
-                    Assert.IsFalse(c.ActivateInteractionSlot(2),"말 걸기와 직접 전달이 한 프레임에 이어지지 않음");
+                    Assert.IsTrue(c.CanReadRequests,"고객 등장 전후 요청은 항상 공개");
+                    Assert.IsNull(v.actionArea.transform.Find("TalkToCustomer"));
+                    ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Digit3);Assert.IsFalse(v.bagArea.activeInHierarchy,"나온 뒤 3은 무효");
                     ApplyKeys(c,keyboard);yield return null;
-                    ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Digit2);Assert.IsTrue(v.bagArea.activeInHierarchy,"나온 뒤 2는 직접 전달");
-                    Assert.That(c.SelectedPlan & DeliveryAction.Hand,Is.EqualTo(DeliveryAction.Hand));
+                    var deliveryKey=number==1?UnityEngine.InputSystem.Key.Digit1:UnityEngine.InputSystem.Key.Digit2;
+                    ApplyKeys(c,keyboard,deliveryKey);Assert.IsTrue(v.bagArea.activeInHierarchy,"나온 뒤 1 직접 전달 / 2 문 앞");
+                    Assert.IsFalse(c.ActivateInteractionSlot(number==1?2:1),"같은 프레임 중복 전달 선택 거부");
+                    Assert.That(c.SelectedPlan & (number==1?DeliveryAction.Hand:DeliveryAction.Door),Is.EqualTo(number==1?DeliveryAction.Hand:DeliveryAction.Door));
                 }
                 ApplyKeys(c,keyboard);c.Close();yield return null;
                 ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Digit1);Assert.IsFalse(v.actionArea.activeSelf,"닫힌 메뉴 단축키 무효");

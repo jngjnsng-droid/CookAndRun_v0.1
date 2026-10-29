@@ -1,4 +1,4 @@
-﻿# 배달 공통 UI와 에셋
+# 배달 공통 UI와 에셋
 
 최신 조작·Inspector·고객 상태·조리 연결은 [BackendB-TutorialDelivery.md](BackendB-TutorialDelivery.md)를 따른다.
 
@@ -12,7 +12,7 @@
 - delivery_action_icons.png: 벨/노크/문앞/직접 전달 Sprite.
 - delivery_ui.png: 노랑·크림 도트 패널/버튼/선택 테두리.
 - DeliveryArtwork.asset: Sprite 참조와 ID 매핑.
-- RequestBlur.mat: 요청사항 본문 전용 블러 Material.
+- RequestBlur.mat: 이전 씬 참조 호환용 Material. 요청사항은 처음부터 공개하므로 사용하지 않는다.
 - DeliveryTextStyle.asset: 재사용하는 글꼴/색/크기 스타일.
 
 이전 `Assets/Sprites/Tutorial/Delivery/`의 파일과 .meta를 함께 이동했다. PNG 바이트와 GUID가 이전 Git 버전과 동일한지 검사한다. 원본 폴더는 읽기 전용으로 보존한다. tutorial_npc_reactions.png는 기존 Tutorial/Delivery에, tutorial_npc_idle_v2.png 및 맵은 기존 Tutorial 경로에 유지한다. 씬 참조는 GUID이므로 동일 Sprite 연결을 유지한다.
@@ -33,9 +33,9 @@ UI 이미지에 들어 있는 글자를 폰트처럼 재사용하지 않는다. 
 
 ## 표시와 판정 분리
 
-영수증 목록/뒤로/닫기는 주문을 변경하지 않는다. 요청사항은 본문만 렌더해서 블러하고 제목·음식·수량은 그대로 둔다. 정확한 원문은 유효 대화 중 이 고객에 대해서만 보인다. 제공되지 않은 단가/세금은 빈 값이다.
+영수증 목록/뒤로/닫기는 주문을 변경하지 않는다. 요청사항 원문은 최초 상세 조회부터 보이며 대화·호출·거리와 무관하다. 제공되지 않은 단가/세금은 빈 값이다.
 
-블러용 카메라와 원문 Canvas는 공통 프리팹 안에 저장한다. 중첩 Canvas가 메인 Overlay 설정을 상속해 빈 텍스처가 되는 것을 막기 위해 `DeliveryRequestBlur.RenderBlur`는 오프스크린 렌더 동안에만 저장된 카메라 계층을 독립시킨 뒤 `finally`에서 원래 부모/Transform으로 복원한다. UI나 카메라를 런타임에 생성하지 않는다. 자동화 검증은 블러 출력의 실제 픽셀도 확인하고 `RequestBlurTexture.png`를 남긴다.
+이전 블러용 카메라·Material은 보존하지만 요청 표시 경로에서 SetText/RenderBlur를 호출하지 않는다. 블러 이미지와 가림 안내는 비활성화한다.
 
 재료 패널은 실제 봉투 구성만 보여준다. 동일 재료의 여러 행은 수량을 합산한다. 설정 목록과 실제 목록의 합집합으로 미포함/아이콘 없는 재료도 표시한다. X는 미포함 상태이고 오답 표시가 아니다. 여러 버거는 탭으로 각각 표시하며, 내부 목록이 길면 스크롤하고 저장된 행을 넘으면 페이지를 사용한다.
 
@@ -45,4 +45,4 @@ UI 이미지에 들어 있는 글자를 폰트처럼 재사용하지 않는다. 
 
 최신 검증 결과와 미실행 항목은 작업 완료 시 아래 기록과 XML에 갱신한다. 이전 Art/Delivery/Minimap PNG는 자동화 테스트가 최신 화면으로 다시 렌더한다. 실제 키보드/마우스 조작 검증과 API·렌더 검증은 구분한다.
 
-2026-10-29 최종 실행은 `DeliveryValidation/ResumedDeliveryTests.xml`의 24/24 통과다. 1280×900 / 1920×1080 / 720×1280 렌더, 메뉴 경계/미니맵 비겹침, 실제 블러 픽셀, 합성 F/ESC와 UI 레이캐스트 클릭을 포함한다. 사람이 직접 한 플레이와 독립 빌드는 미실행이다. 자세한 변경·한계·조작 순서는 [Delivery-Work-Status.md](Delivery-Work-Status.md)를 따른다.
+아래 기록은 요청사항 상시 공개 변경 전 실행이다. 2026-10-29 이전 최종 실행은 `DeliveryValidation/ResumedDeliveryTests.xml`의 24/24 통과다. 1280×900 / 1920×1080 / 720×1280 렌더, 메뉴 경계/미니맵 비겹침, 실제 블러 픽셀, 합성 F/ESC와 UI 레이캐스트 클릭을 포함한다. 사람이 직접 한 플레이와 독립 빌드는 미실행이다. 자세한 변경·한계·조작 순서는 [Delivery-Work-Status.md](Delivery-Work-Status.md)를 따른다.

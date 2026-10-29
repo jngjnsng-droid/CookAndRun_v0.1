@@ -63,7 +63,6 @@ namespace CookAndRun.Delivery.Editor
             Configure(v.actionButtons[0],v.actionLabels[0],"벨 누르기",Sprite("icon_action_doorbell.png"),2,12,normal,highlight,pressed);
             Configure(v.actionButtons[2],v.actionLabels[2],"문 앞에 두기",Sprite("icon_action_leave_at_door.png"),3,-64,normal,highlight,pressed);
             Configure(v.actionButtons[3],v.actionLabels[3],"직접 전달",v.art.actions[3],2,12,normal,highlight,pressed);
-            Configure(v.talkButton,v.talkButton.GetComponentInChildren<Text>(true),"말 걸기",v.art.receipt,1,88,normal,highlight,pressed);
             foreach(var image in v.actionSelections) {image.enabled=false;image.raycastTarget=false;image.gameObject.SetActive(false);}
             var close=v.menuClose; Place((RectTransform)close.transform,16,-126,144,32);
             var closeImage=close.GetComponent<Image>();closeImage.sprite=null;closeImage.color=Color.clear;closeImage.raycastTarget=true;
@@ -91,7 +90,7 @@ namespace CookAndRun.Delivery.Editor
             copy.GetComponent<TutorialDeliveryView>().minimapHud=null;
             PrefabUtility.SaveAsPrefabAsset(copy,"Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab");Object.DestroyImmediate(copy);
             EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);AssetDatabase.SaveAssets();
-            Debug.Log("INTERACTION_MENU_SAVED: 1=노크 / 2=벨 / 3=문앞; 밖=말걸기 / 직접전달 / 문앞");
+            Debug.Log("INTERACTION_MENU_SAVED: 1=노크 / 2=벨 / 3=문앞; 밖=1 직접전달 / 2 문앞");
         }
         static void Hud(TutorialDeliveryView v,Sprite background)
         {

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
@@ -30,7 +30,7 @@ namespace CookAndRun.Delivery
         public RectTransform speech;
         public Text speechText;
         public Button skip, resultDetails;
-        public Button talkButton, menuClose;
+        public Button menuClose;
         public Text menuStatus;
         public Text receiptHudLabel, receiptOrderBadge;
         public RectTransform minimapHud;
@@ -43,20 +43,22 @@ namespace CookAndRun.Delivery
         DeliveryResult presentedResult;
         int page, displayedRevision;
         string selectedId, hoveredId;
-        bool resultLayout, showingReceipt, hoverPending, skipHandoff;
+        bool resultLayout, hoverPending, skipHandoff;
         float hideAt;
         bool resumeMenu, resumeWindow;
         Transform handoffDestination;
         Vector3 handoffStart;
         float handoffProgress;
+        Vector2 handMenuPosition, doorMenuPosition;
+        Sprite keyOne, keyTwo, keyThree;
         public void Bind(TutorialDeliveryController owner)
         {
             controller = owner; close.onClick.AddListener(controller.Close);
             receiptButton.onClick.AddListener(controller.OpenTravelReceipt);
             receiptEntry.onClick.AddListener(() => {
                 receiptList.SetActive(false); receiptImage.gameObject.SetActive(true);
-                receiptBack.gameObject.SetActive(true); showingReceipt = true;
-                receipt.Show(order, controller.CanReadRequests && order.customerId == controller.data.order.customerId);
+                receiptBack.gameObject.SetActive(true);
+                receipt.Show(order);
             });
             receiptBack.onClick.AddListener(() => OpenReceiptList(order, controller.LastResult != null));
             receiptClose.onClick.AddListener(CloseReceipts);
@@ -64,9 +66,14 @@ namespace CookAndRun.Delivery
             nextPage.onClick.AddListener(() => { page++; RefreshBags(); });
             actionButtons[0].onClick.AddListener(() => controller.ActivateInteractionSlot(2));
             actionButtons[1].onClick.AddListener(() => controller.ActivateInteractionSlot(1));
-            actionButtons[2].onClick.AddListener(() => controller.ActivateInteractionSlot(3));
-            actionButtons[3].onClick.AddListener(() => controller.ActivateInteractionSlot(2));
-            talkButton.onClick.AddListener(() => controller.ActivateInteractionSlot(1)); menuClose.onClick.AddListener(controller.Close);
+            actionButtons[2].onClick.AddListener(() => controller.ActivateInteractionSlot(controller.CustomerState == DeliveryCustomerState.Inside ? 3 : 2));
+            actionButtons[3].onClick.AddListener(() => controller.ActivateInteractionSlot(1));
+            menuClose.onClick.AddListener(controller.Close);
+            handMenuPosition = ((RectTransform)actionButtons[3].transform).anchoredPosition;
+            doorMenuPosition = ((RectTransform)actionButtons[2].transform).anchoredPosition;
+            keyOne = Keycap(actionButtons[1]).sprite;
+            keyTwo = Keycap(actionButtons[0]).sprite;
+            keyThree = Keycap(actionButtons[2]).sprite;
             skip.onClick.AddListener(() => skipHandoff = true);
             resultDetails.onClick.AddListener(() => ShowResult(presentedResult, controller.RemainingBags));
             contents.catalog = owner.data.ingredientCatalog;
@@ -102,7 +109,7 @@ namespace CookAndRun.Delivery
         public void SetPrompt(bool value) { prompt.SetActive(value); }
         public void CloseReceipts()
         {
-            showingReceipt = false; receipt.SetRequestVisibility(false);
+
             receiptPanel.SetActive(false); receipt.hint.gameObject.SetActive(false);
             if (resumeMenu) { actionArea.SetActive(true); resumeMenu = false; }
             if (resumeWindow) { window.SetActive(true); resumeWindow = false; }
@@ -112,30 +119,30 @@ namespace CookAndRun.Delivery
             resumeMenu = resumeMenu || actionArea.activeSelf;
             resumeWindow = resumeWindow || window.activeSelf;
             actionArea.SetActive(false); window.SetActive(false); HideTooltip(); prompt.SetActive(false);
-            order = value; showingReceipt = false; receiptPanel.SetActive(true);
+            order = value; receiptPanel.SetActive(true);
             receiptList.SetActive(true); receiptImage.gameObject.SetActive(false);
             receipt.hint.gameObject.SetActive(false); receiptBack.gameObject.SetActive(false);
             receiptEntryLabel.text = value.orderId + " · " + value.destinationId + (completed ? " · 완료" : " · 배달 중");
             receiptCount.text = "영수증 1 · 미완료 " + (completed ? "0" : "1");
         }
-        public void SetRequestVisibility(bool value)
-        {
-            bool reveal = value && showingReceipt && order != null && order.customerId == controller.data.order.customerId;
-            receipt.SetRequestVisibility(reveal);
-            receipt.hint.gameObject.SetActive(showingReceipt && !reveal && receiptPanel.activeSelf);
-        }
         public void ShowTravelReceipt(DeliveryOrder value) { OpenReceiptList(value, false); }
-        public void ShowInteractionMenu(DeliveryCustomerState state, bool talking)
+        /// <summary>기존 버튼만 재배치한다. 집 안은 1/2/3, 고객 등장 후는 1 직접 전달/2 문 앞이다.
+        /// 키캡 Sprite는 저장된 노크/벨/문앞 버튼에서 재사용하며 새 UI나 에셋을 만들지 않는다.</summary>
+        public void ShowInteractionMenu(DeliveryCustomerState state)
         {
             window.SetActive(false); HideTooltip(); selectedBagIcon.gameObject.SetActive(false);
             actionArea.SetActive(true); prompt.SetActive(false);
             bool inside = state == DeliveryCustomerState.Inside;
             actionButtons[0].gameObject.SetActive(inside); actionButtons[1].gameObject.SetActive(inside);
             actionButtons[2].gameObject.SetActive(true); actionButtons[3].gameObject.SetActive(!inside);
-            talkButton.gameObject.SetActive(!inside); talkButton.interactable = !talking;
-            menuStatus.text = talking ? "대화 중 · 영수증 확인 가능" : inside ? "현관" : "고객";
+            ((RectTransform)actionButtons[3].transform).anchoredPosition = inside ? handMenuPosition : ((RectTransform)actionButtons[1].transform).anchoredPosition;
+            ((RectTransform)actionButtons[2].transform).anchoredPosition = inside ? doorMenuPosition : handMenuPosition;
+            Keycap(actionButtons[3]).sprite = keyOne;
+            Keycap(actionButtons[2]).sprite = inside ? keyThree : keyTwo;
+            menuStatus.text = inside ? "현관" : "고객";
             for (int i = 0; i < actionSelections.Length; i++) actionSelections[i].enabled = false;
         }
+        static Image Keycap(Button button) => button.transform.Find("NumberKeycap").GetComponent<Image>();
         public void ShowBags(DeliverySession value, DeliveryOrder current, DeliveryAction plan)
         {
             session = value; order = current; page = 0; selectedId = null;
