@@ -1,0 +1,194 @@
+using System.Collections.Generic;
+using CookAndRun.Progression;
+using UnityEngine;
+
+namespace CookAndRun.Cooking
+{
+    /// <summary>F로 밑번부터 쌓고 A/D와 방향키로 재료를 선택한다. 선택한 통에만 노란 하이라이트를 표시한다.</summary>
+    public sealed class BurgerAssemblyController : MonoBehaviour
+    {
+        [SerializeField] private SpriteRenderer background;
+        [SerializeField] private Sprite bottomBun;
+        [SerializeField] private Sprite[] ingredients = new Sprite[10];
+        private readonly List<SpriteRenderer> layers = new List<SpriteRenderer>();
+        private readonly List<LineRenderer> highlights = new List<LineRenderer>();
+        private Sprite runtimeOlives;
+        private GameRuleUI[] ruleWindows;
+        private Transform layerRoot, highlightRoot;
+        private Material highlightMaterial;
+        private int selectedIngredientIndex = 9, initializedFrame;
+        private float accumulatedHeight;
+        private const float SourceWidth = 1672, SourceHeight = 940;
+        private static readonly float[] LayerLifts = { 25, 13, 15, 8, 14, 9, 5, 5, 5, 45 };
+
+        // 원본 이미지의 왼쪽 위를 기준으로 각 통의 외곽을 지정한다. 배경 이미지 자체는 변경하지 않는다.
+        private static readonly Vector2[][] ContainerOutlines =
+        {
+            new[] { new Vector2(103, 425), new Vector2(276, 425), new Vector2(240, 548), new Vector2(25, 548) },
+            new[] { new Vector2(290, 425), new Vector2(457, 425), new Vector2(432, 548), new Vector2(250, 548) },
+            new[] { new Vector2(471, 425), new Vector2(641, 425), new Vector2(624, 548), new Vector2(445, 548) },
+            new[] { new Vector2(657, 425), new Vector2(826, 425), new Vector2(826, 548), new Vector2(638, 548) },
+            new[] { new Vector2(842, 425), new Vector2(1010, 425), new Vector2(1032, 548), new Vector2(835, 548) },
+            new[] { new Vector2(1025, 425), new Vector2(1191, 425), new Vector2(1230, 548), new Vector2(1046, 548) },
+            new[] { new Vector2(1241, 421), new Vector2(1253, 421), new Vector2(1258, 445), new Vector2(1273, 454), new Vector2(1280, 536), new Vector2(1228, 536), new Vector2(1222, 453), new Vector2(1237, 444) },
+            new[] { new Vector2(1299, 421), new Vector2(1310, 421), new Vector2(1316, 445), new Vector2(1329, 454), new Vector2(1334, 536), new Vector2(1285, 536), new Vector2(1279, 454), new Vector2(1294, 445) },
+            new[] { new Vector2(1355, 421), new Vector2(1366, 421), new Vector2(1371, 445), new Vector2(1385, 455), new Vector2(1393, 536), new Vector2(1342, 536), new Vector2(1336, 454), new Vector2(1350, 445) },
+            new[] { new Vector2(1405, 425), new Vector2(1577, 425), new Vector2(1650, 548), new Vector2(1449, 548) }
+        };
+        private Vector3[][] highlightPaths;
+
+        /// <summary>표시 담당이 읽는 현재 재료 번호(왼쪽 패티=0, 오른쪽 번=9). 처음에는 번이 선택된다.</summary>
+        public int SelectedIngredientIndex => selectedIngredientIndex;
+        /// <summary>표시/검증 담당이 읽는 도마 위 레이어 수. 첫 레이어는 항상 밑번이다.</summary>
+        public int LayerCount => layers.Count;
+        private void Awake()
+        {
+            initializedFrame = Time.frameCount;
+            ruleWindows = FindObjectsByType<GameRuleUI>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            layerRoot = new GameObject("BurgerLayers").transform;
+            layerRoot.SetParent(transform, false);
+            // 분리 임포트된 올리브 조각은 원본 텍스처 전체를 한 재료로 표시한다.
+            if (ingredients.Length > 5 && ingredients[5] != null)
+            {
+                Texture2D texture = ingredients[5].texture;
+                runtimeOlives = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
+                    new Vector2(0.5f, 0.5f), 100, 0, SpriteMeshType.FullRect);
+                runtimeOlives.name = "burger_olive_slices_assembly";
+                ingredients[5] = runtimeOlives;
+            }
+            BuildHighlight();
+            RefreshHighlight();
+        }
+
+        private bool CanUseInput()
+        {
+            if (!isActiveAndEnabled ||
+                Time.timeScale <= 0 || Input.GetKeyDown(KeyCode.Escape)) return false;
+            var flow = GameFlowController.Instance;
+            if (flow != null && (flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions))) return false;
+            if (ruleWindows != null)
+                foreach (var window in ruleWindows) if (window != null && window.IsOpen) return false;
+            return true;
+        }
+
+        private void Update()
+        {
+            if (Time.frameCount <= initializedFrame || !CanUseInput()) return;
+            if (Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow)) SelectIngredient(-1);
+            if (Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow)) SelectIngredient(1);
+            if (Input.GetKeyDown(KeyCode.F)) TryPlaceSelectedIngredient();
+        }
+
+        /// <summary>입력 담당이 A/왼쪽=-1, D/오른쪽=1로 호출. 양 끝에서는 멈추며 선택 테두리만 이동한다.</summary>
+        public void SelectIngredient(int direction)
+        {
+            if (!CanUseInput()) return;
+            selectedIngredientIndex = Mathf.Clamp(selectedIngredientIndex + direction, 0, ingredients.Length - 1);
+            RefreshHighlight();
+        }
+
+        /// <summary>F 입력 담당이 호출. 첫 입력은 밑번, 이후 선택 재료를 도마에 추가한다. 실패는 false, 재고 차감은 없다.</summary>
+        public bool TryPlaceSelectedIngredient()
+        {
+            if (!CanUseInput() || background == null || background.sprite == null || layerRoot == null) return false;
+            Sprite sprite = layers.Count == 0 ? bottomBun : ingredients[selectedIngredientIndex];
+            if (sprite == null) return false;
+            var renderer = new GameObject("Layer" + layers.Count + "_" + sprite.name).AddComponent<SpriteRenderer>();
+            renderer.transform.SetParent(layerRoot, false);
+            renderer.sprite = sprite;
+            renderer.sortingLayerID = background.sortingLayerID;
+            renderer.sortingOrder = 10 + layers.Count;
+            float worldWidth = background.bounds.size.x * 280 / SourceWidth;
+            float scale = worldWidth / sprite.bounds.size.x;
+            renderer.transform.localScale = Vector3.one * scale;
+            float pixelHeight = sprite.bounds.size.y / sprite.bounds.size.x * 280;
+            renderer.transform.position = MapPoint(new Vector2(836, 785 - accumulatedHeight - pixelHeight / 2)) -
+                Vector3.Scale(sprite.bounds.center, renderer.transform.localScale);
+            accumulatedHeight += layers.Count == 0 ? 32 : LayerLifts[selectedIngredientIndex];
+            layers.Add(renderer);
+            return true;
+        }
+
+        private Vector3 MapPoint(Vector2 pixel)
+        {
+            Bounds bounds = background.sprite.bounds;
+            return background.transform.TransformPoint(new Vector3(bounds.min.x + pixel.x / SourceWidth * bounds.size.x,
+                bounds.max.y - pixel.y / SourceHeight * bounds.size.y, 0));
+        }
+
+        private void BuildHighlight()
+        {
+            if (background == null || background.sprite == null) return;
+            highlightRoot = new GameObject("SelectionHighlight").transform;
+            highlightRoot.SetParent(transform, false);
+            highlightMaterial = new Material(Shader.Find("Sprites/Default"));
+            highlightPaths = new Vector3[ContainerOutlines.Length][];
+            for (int i = 0; i < ContainerOutlines.Length; i++)
+            {
+                List<Vector2> path = RoundedOutline(ContainerOutlines[i], 3, 10);
+                highlightPaths[i] = new Vector3[path.Count];
+                for (int p = 0; p < path.Count; p++) highlightPaths[i][p] = MapPoint(path[p]);
+            }
+            float[] widths = { 12, 6, 2.5f };
+            Color[] colors = { new Color(1, 0.75f, 0, 0.16f), new Color(1, 0.84f, 0.05f, 0.45f), new Color(1, 0.95f, 0.28f, 1) };
+            for (int i = 0; i < widths.Length; i++)
+            {
+                var line = new GameObject("Glow" + i).AddComponent<LineRenderer>();
+                line.transform.SetParent(highlightRoot, false);
+                line.sharedMaterial = highlightMaterial;
+                line.useWorldSpace = true;
+                line.loop = true;
+                line.numCornerVertices = 8;
+                line.widthMultiplier = background.bounds.size.x / SourceWidth * widths[i];
+                line.startColor = line.endColor = colors[i];
+                line.sortingLayerID = background.sortingLayerID;
+                line.sortingOrder = 100 + i;
+                highlights.Add(line);
+            }
+        }
+
+        private static float Cross(Vector2 a, Vector2 b) => a.x * b.y - a.y * b.x;
+        private static List<Vector2> RoundedOutline(Vector2[] polygon, float gap, float radius)
+        {
+            var offset = new Vector2[polygon.Length];
+            for (int i = 0; i < polygon.Length; i++)
+            {
+                Vector2 before = (polygon[i] - polygon[(i + polygon.Length - 1) % polygon.Length]).normalized;
+                Vector2 after = (polygon[(i + 1) % polygon.Length] - polygon[i]).normalized;
+                Vector2 normalBefore = new Vector2(before.y, -before.x);
+                Vector2 normalAfter = new Vector2(after.y, -after.x);
+                Vector2 a = polygon[i] + normalBefore * gap, b = polygon[i] + normalAfter * gap;
+                float cross = Cross(before, after);
+                offset[i] = Mathf.Abs(cross) < 0.0001f ? (a + b) / 2 : a + before * (Cross(b - a, after) / cross);
+            }
+            var path = new List<Vector2>(polygon.Length * 9);
+            for (int i = 0; i < offset.Length; i++)
+            {
+                Vector2 corner = offset[i];
+                Vector2 before = offset[(i + offset.Length - 1) % offset.Length] - corner;
+                Vector2 after = offset[(i + 1) % offset.Length] - corner;
+                float rounding = Mathf.Min(radius, before.magnitude * 0.3f, after.magnitude * 0.3f);
+                Vector2 start = corner + before.normalized * rounding, end = corner + after.normalized * rounding;
+                for (int step = 0; step <= 8; step++)
+                {
+                    float t = step / 8f;
+                    path.Add((1 - t) * (1 - t) * start + 2 * (1 - t) * t * corner + t * t * end);
+                }
+            }
+            return path;
+        }
+
+        private void RefreshHighlight()
+        {
+            if (highlightPaths == null) return;
+            Vector3[] path = highlightPaths[selectedIngredientIndex];
+            foreach (var line in highlights) { line.positionCount = path.Length; line.SetPositions(path); }
+        }
+
+        private void OnDestroy()
+        {
+            if (highlightMaterial != null) Destroy(highlightMaterial);
+            if (runtimeOlives != null) Destroy(runtimeOlives);
+        }
+    }
+}
