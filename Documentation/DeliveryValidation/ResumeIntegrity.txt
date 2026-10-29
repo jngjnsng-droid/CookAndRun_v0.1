@@ -1,0 +1,11 @@
+Assets/Scenes/Tutorial_delivery.unity: missing local references=[]; missing asset GUIDs=[]
+Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab: missing local references=[]; missing asset GUIDs=[]
+New asset missing .meta: []
+Moved PNGs: exact bytes and GUIDs preserved (5/5); Artwork/Material: same text content and GUIDs (2/2).
+Original scene blocks outside TutorialDelivery: all exactly preserved.
+Original scene blocks removed: 0.
+ProjectSettings: no diff.
+Packages: no diff.
+Assets/Codes/BackendA: no diff.
+Assets/Scenes/Kitchen.unity: no diff.
+New C# scripts: all inside Assets/Codes/BackendB; existing test files extended.

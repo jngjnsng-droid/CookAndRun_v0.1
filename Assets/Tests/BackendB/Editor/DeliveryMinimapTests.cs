@@ -72,7 +72,11 @@ public sealed class DeliveryMinimapTests
             yield return new WaitForFixedUpdate(); yield return null;
             Assert.Greater(map.playerMarker.anchoredPosition.x, previous); previous = map.playerMarker.anchoredPosition.x;
             var uv = map.WorldToNormalized(c.player.position);
-            Assert.That(Mathf.Abs(map.playerMarker.anchoredPosition.x - Mathf.Lerp(map.mapImage.rectTransform.rect.xMin, map.mapImage.rectTransform.rect.xMax, uv.x)), Is.LessThan(.01));
+            // 작은 HUD에서도 마커가 테두리를 넘지 않으므로, 끝 지점은 마커 반폭만큼 안쪽에 표시된다.
+            var imageRect=map.mapImage.rectTransform.rect;
+            float padding=map.playerMarker.rect.width*map.playerMarker.localScale.x*.5f+map.edgePadding;
+            float expected=Mathf.Clamp(Mathf.Lerp(imageRect.xMin,imageRect.xMax,uv.x),imageRect.xMin+padding,imageRect.xMax-padding);
+            Assert.That(Mathf.Abs(map.playerMarker.anchoredPosition.x - expected), Is.LessThan(.01));
             AssertMarkerInside(map.playerMarker, map.mapImage.rectTransform);
             DeliveryPlayTests.Capture(c.view, "MinimapPosition" + i);
         }
@@ -90,18 +94,25 @@ public sealed class DeliveryMinimapTests
         Assert.Greater(c.playerBody.position.x, bodyBefore, "검증용 Rigidbody 시뮬레이션 이동");
         Assert.Greater(map.playerMarker.anchoredPosition.x, before);
         c.playerBody.linearVelocity = Vector2.zero;
-        var destinationUv = map.WorldToNormalized(c.customer.position);
+        var destinationUv = map.WorldToNormalized(c.doorstep.position);
         Assert.That(Mathf.Abs(map.destinationMarker.anchoredPosition.x - Mathf.Lerp(map.mapImage.rectTransform.rect.xMin, map.mapImage.rectTransform.rect.xMax, destinationUv.x)), Is.LessThan(.01));
-        c.playerBody.position = c.customer.position + Vector3.left * 1.2f;
-        yield return new WaitForFixedUpdate(); yield return null;
+        // 이동/물리 추적 검증 후 상호작용 검증 위치는 충돌/보간의 영향을 받지 않도록 고정한다.
+        c.playerBody.simulated = false;
+        c.player.position = c.doorstep.position + Vector3.left * .8f;
+        c.playerBody.linearVelocity = Vector2.zero;
+        Physics2D.SyncTransforms(); yield return null;
+        Assert.IsTrue(c.view.prompt.activeSelf,"현관 안내: 거리="+Vector2.Distance(c.player.position,c.doorstep.position)+", timeScale="+Time.timeScale);
         typeof(TutorialDeliveryController).GetMethod("OpenOrder", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(c, null);
-        c.OpenBag(); yield return null;
+        Assert.IsTrue(c.view.actionArea.activeSelf,"현관 F 메뉴 진입");
+        c.ChooseDelivery(DeliveryAction.Door); yield return null;
+        Assert.IsTrue(c.view.bagArea.activeInHierarchy, "현관 범위에서 문앞 전달 가방 열기");
         foreach (var resolution in new[] { new Vector2Int(1280, 900), new Vector2Int(1920, 1080), new Vector2Int(720, 1280) })
         {
             // RenderTexture 해상도가 적용된 동안 검사한다. Capture 후에는 Editor GameView 크기로 복원된다.
             CaptureAndCheck(c.view, map, "MinimapBag" + resolution.x, resolution.x, resolution.y);
         }
-        c.SelectBag("봉투-03"); c.OpenActions(); c.ToggleAction(DeliveryAction.Door); c.OpenConfirmation(); c.Confirm();
+        c.SelectBag("봉투-03"); c.OpenConfirmation(); c.Confirm();
+        Assert.NotNull(c.LastResult, "유효 전달 완료 후에 미니맵 완료 표시 검사");
         yield return null;
         Assert.IsTrue(map.DestinationCompleted); Assert.AreEqual(map.completedColor, map.destinationColor.color);
         StringAssert.Contains("완료", map.destinationLegend.text); Assert.IsTrue(map.playerMarker.gameObject.activeInHierarchy);
@@ -113,7 +124,11 @@ public sealed class DeliveryMinimapTests
     {
         // EnterPlayMode 도메인 재로드를 넘는 IEnumerator에 캡처 클로저를 보관하지 않는다.
         DeliveryPlayTests.Capture(view, name, width, height,
-            () => Assert.IsFalse(ScreenRect(map.panel).Overlaps(ScreenRect(map.deliveryWindow)), "미니맵/배달창 겹침 " + name));
+            () => {
+                typeof(TutorialDeliveryView).GetMethod("LateUpdate", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(view, null);
+                Canvas.ForceUpdateCanvases();
+                Assert.IsFalse(ScreenRect(map.panel).Overlaps(ScreenRect(view.window.GetComponent<RectTransform>())), "미니맵/배달창 겹침 " + name);
+            });
     }
     static Rect ScreenRect(RectTransform rect)
     {

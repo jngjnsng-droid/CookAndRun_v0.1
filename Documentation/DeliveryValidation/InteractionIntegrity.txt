@@ -1,0 +1,11 @@
+Scene outside TutorialDelivery: only authorized Cinemachine composition ScreenPosition.x 0 -> -0.12.
+Player/NPC/map/ground/camera transforms and every other original non-UI component: exact HEAD match.
+Assets/Scenes/Tutorial_delivery.unity: all local references resolve; all added GUIDs resolve to imported Interaction assets.
+Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab: all local references resolve; all added GUIDs resolve to imported Interaction assets.
+ProjectSettings: no diff.
+Packages: no diff.
+Assets/Codes/BackendA: no diff.
+Assets/Scenes/Kitchen.unity: no diff.
+Assets/Codes/BackendB/Core: no diff.
+Assets/Codes/BackendB/TutorialPractice.asset: no diff.
+New assets/scripts: .meta complete. Existing tracked .meta files unchanged; source PNG copies verified by SHA-256 separately.

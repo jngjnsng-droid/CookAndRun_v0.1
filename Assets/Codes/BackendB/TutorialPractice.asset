@@ -196,3 +196,29 @@ MonoBehaviour:
         - id: tomato
           label: "\uD1A0\uB9C8\uD1A0"
           count: 1
+  ingredientCatalog:
+  - id: bun
+    label: "\uBE75"
+    count: 1
+  - id: patty
+    label: "\uD328\uD2F0"
+    count: 1
+  - id: cheese
+    label: "\uCE58\uC988"
+    count: 1
+  - id: lettuce
+    label: "\uC591\uC0C1\uCD94"
+    count: 1
+  - id: tomato
+    label: "\uD1A0\uB9C8\uD1A0"
+    count: 1
+  - id: onion
+    label: "\uC591\uD30C"
+    count: 1
+  successResponse: "\uAC10\uC0AC\uD574\uC694! \uC798 \uBA39\uC744\uAC8C\uC694."
+  failureResponse: "\uC8FC\uBB38\uACFC \uB2EC\uB77C\uC694. \uD655\uC778\uD574 \uC8FC\uC138\uC694."
+  responses:
+  - reasonContains: "\uC591\uD30C: 1\uAC1C \uCD94\uAC00"
+    response: "\uC591\uD30C\uB294 \uBE7C\uB2EC\uB77C\uACE0 \uD588\uB294\uB370\u2026"
+  - reasonContains: "\uBCA8 \uB204\uB974\uAE30 \uAE08\uC9C0"
+    response: "\uBCA8\uC740 \uB204\uB974\uC9C0 \uB9D0\uC544 \uB2EC\uB77C\uACE0 \uD588\uC796\uC544\uC694."

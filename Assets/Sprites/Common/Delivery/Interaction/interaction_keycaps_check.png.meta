@@ -1,0 +1,325 @@
+fileFormatVersion: 2
+guid: 267a1ecf991b7304fb72baf7f2807d97
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4963031718245745348
+    second: interaction_keycaps_check_0
+  - first:
+      213: -323804124365795725
+    second: interaction_keycaps_check_1
+  - first:
+      213: 5453177798487981659
+    second: interaction_keycaps_check_2
+  - first:
+      213: 1122477716738280687
+    second: interaction_keycaps_check_3
+  - first:
+      213: -1848962750325788547
+    second: interaction_keycaps_check_4
+  - first:
+      213: 4401605090906998769
+    second: interaction_keycaps_check_5
+  - first:
+      213: -7646701451910745810
+    second: interaction_keycaps_check_6
+  - first:
+      213: -2879138227689092510
+    second: interaction_keycaps_check_7
+  - first:
+      213: -4673112692714105889
+    second: interaction_keycaps_check_8
+  - first:
+      213: 7891329874376434848
+    second: interaction_keycaps_check_9
+  - first:
+      213: 6410332727849002010
+    second: interaction_keycaps_check_10
+  - first:
+      213: 3656128778533586496
+    second: interaction_keycaps_check_11
+  - first:
+      213: -3716220806697273569
+    second: interaction_keycaps_check_12
+  - first:
+      213: -6724147595020016450
+    second: Key1
+  - first:
+      213: 5523030435245760469
+    second: Key2
+  - first:
+      213: 855580538264041047
+    second: Key3
+  - first:
+      213: 5058154214294617265
+    second: KeyF
+  - first:
+      213: -5573557466468684500
+    second: KeyEsc
+  - first:
+      213: -1219028487532120351
+    second: CheckBadge
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Key1
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 570
+        width: 336
+        height: 354
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb4e88d63670fa2a0800000000000000
+      internalID: -6724147595020016450
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Key2
+      rect:
+        serializedVersion: 2
+        x: 598
+        y: 570
+        width: 342
+        height: 354
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5df9e782beeb5ac40800000000000000
+      internalID: 5523030435245760469
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Key3
+      rect:
+        serializedVersion: 2
+        x: 1128
+        y: 570
+        width: 342
+        height: 354
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75637fb67f1afdb00800000000000000
+      internalID: 855580538264041047
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: KeyF
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 88
+        width: 340
+        height: 346
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1bcfc2a657c223640800000000000000
+      internalID: 5058154214294617265
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: KeyEsc
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 86
+        width: 542
+        height: 348
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2d68e3a30fb6a2b0800000000000000
+      internalID: -5573557466468684500
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CheckBadge
+      rect:
+        serializedVersion: 2
+        x: 1180
+        y: 120
+        width: 270
+        height: 278
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e6f09d9c04251fe0800000000000000
+      internalID: -1219028487532120351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      CheckBadge: -1219028487532120351
+      Key1: -6724147595020016450
+      Key2: 5523030435245760469
+      Key3: 855580538264041047
+      KeyEsc: -5573557466468684500
+      KeyF: 5058154214294617265
+      interaction_keycaps_check_0: 4963031718245745348
+      interaction_keycaps_check_1: -323804124365795725
+      interaction_keycaps_check_10: 6410332727849002010
+      interaction_keycaps_check_11: 3656128778533586496
+      interaction_keycaps_check_12: -3716220806697273569
+      interaction_keycaps_check_2: 5453177798487981659
+      interaction_keycaps_check_3: 1122477716738280687
+      interaction_keycaps_check_4: -1848962750325788547
+      interaction_keycaps_check_5: 4401605090906998769
+      interaction_keycaps_check_6: -7646701451910745810
+      interaction_keycaps_check_7: -2879138227689092510
+      interaction_keycaps_check_8: -4673112692714105889
+      interaction_keycaps_check_9: 7891329874376434848
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

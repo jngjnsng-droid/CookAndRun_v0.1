@@ -115,6 +115,7 @@ namespace CookAndRun.Delivery.Editor
         {
             var scene = EditorSceneManager.OpenScene("Assets/Scenes/Tutorial_delivery.unity", OpenSceneMode.Single);
             var controller = UnityEngine.Object.FindFirstObjectByType<TutorialDeliveryController>(); var view = controller.view;
+            if (view.receiptPanel != null) { Debug.Log("새 배달 UI가 저장되어 있습니다. 기존 레이아웃 보정을 적용하지 않습니다."); return; }
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (view.receipt != null)
             {

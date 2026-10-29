@@ -36,11 +36,6 @@ namespace CookAndRun.Delivery
 
         /// <summary>프론트/테스트: 현재 목적지 완료 표시. 판정 성공·실패와 무관하게 유효 전달 완료면 true.</summary>
         public bool DestinationCompleted => completed;
-        void Awake()
-        {
-            var font = Font.CreateDynamicFontFromOSFont(new[] { "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR", "Arial" }, 18);
-            if (font != null) foreach (var label in GetComponentsInChildren<Text>(true)) label.font = font;
-        }
         void OnEnable()
         {
             // 이미 완료된 후 화면을 열어도 LastResult로 즉시 동기화한다.

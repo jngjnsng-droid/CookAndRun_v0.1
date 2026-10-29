@@ -15,7 +15,7 @@ public sealed class DeliverySceneTests
         EditorSceneManager.OpenScene("Assets/Scenes/Tutorial_delivery.unity");
         controller = Object.FindFirstObjectByType<TutorialDeliveryController>(); Assert.NotNull(controller);
         view = controller.view;
-        controller.player.position = controller.customer.position;
+        controller.player.position = controller.doorstep.position + Vector3.left * 1.2f;
         Invoke("Awake"); Invoke("Start"); Invoke("OpenOrder");
     }
     [TearDown] public void Cleanup()
@@ -25,17 +25,18 @@ public sealed class DeliverySceneTests
     }
     [Test] public void SceneReferencesAndCancelRestoreMovementWithoutConsumption()
     {
-        Assert.IsTrue(view.window.activeSelf); Assert.IsFalse(controller.playerMovement.enabled);
-        view.primary.onClick.Invoke(); Assert.IsTrue(view.bagArea.activeSelf);
+        Assert.IsTrue(view.actionArea.activeSelf); Assert.IsFalse(view.window.activeSelf);
+        Assert.AreEqual(DeliveryCustomerState.Inside, controller.CustomerState); Assert.IsFalse(controller.npcRenderer.enabled);
+        view.actionButtons[2].onClick.Invoke(); Assert.IsTrue(view.bagArea.activeSelf);
         view.slots[0].button.onClick.Invoke(); Assert.IsTrue(view.slots[0].selection.enabled);
-        view.ShowTooltip(controller.data.practiceBags[0]); Assert.IsTrue(view.tooltip.activeSelf); StringAssert.Contains("양파", view.tooltipText.text);
+        view.ShowTooltip(controller.data.practiceBags[0]); Assert.IsTrue(view.tooltip.activeSelf);
+        Assert.IsTrue(System.Array.Exists(view.contents.rows, r => r.root.activeSelf && r.label.text == "양파"));
         view.close.onClick.Invoke(); Assert.IsFalse(view.window.activeSelf); Assert.IsFalse(view.tooltip.activeSelf);
         Assert.IsTrue(controller.playerMovement.enabled); Assert.AreEqual(5, controller.RemainingBags); Assert.IsNull(controller.LastResult);
     }
     [Test] public void DistantConfirmRejectsAndPreservesSelectedBag()
     {
-        controller.OpenBag(); controller.SelectBag("봉투-03"); controller.OpenActions();
-        controller.ToggleAction(DeliveryAction.Door); controller.OpenConfirmation();
+        controller.ChooseDelivery(DeliveryAction.Door); controller.SelectBag("봉투-03"); controller.OpenConfirmation();
         controller.player.position += Vector3.right * 30;
         controller.Confirm(); Assert.IsNull(controller.LastResult); Assert.AreEqual(5, controller.RemainingBags); Assert.IsNotEmpty(view.message.text);
     }
@@ -46,5 +47,11 @@ public sealed class DeliverySceneTests
         foreach (var root in controller.gameObject.scene.GetRootGameObjects())
             foreach (var transform in root.GetComponentsInChildren<Transform>(true))
                 Assert.AreEqual(0, GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(transform.gameObject), transform.name);
+        var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab");
+        Assert.NotNull(prefab); var presentation=prefab.GetComponent<TutorialDeliveryView>(); Assert.NotNull(presentation);
+        Assert.NotNull(presentation.receiptPanel); Assert.NotNull(presentation.talkButton); Assert.NotNull(presentation.customerPortrait);
+        Assert.AreEqual(view.art,presentation.art); Assert.IsEmpty(prefab.GetComponentsInChildren<DeliveryMinimap>(true));
+        foreach(var transform in prefab.GetComponentsInChildren<Transform>(true))
+            Assert.AreEqual(0,GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(transform.gameObject),"공통 UI: "+transform.name);
     }
 }

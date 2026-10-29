@@ -24,7 +24,7 @@ namespace CookAndRun.Delivery
             button.onClick.AddListener(() => view.SelectBag(bag.id));
         }
         public void OnPointerEnter(PointerEventData e) { if (bag != null) view.ShowTooltip(bag); }
-        public void OnPointerExit(PointerEventData e) { view.HideTooltip(); }
+        public void OnPointerExit(PointerEventData e) { view.ScheduleTooltipHide(); }
         public void OnScroll(PointerEventData e) { view.ScrollTooltip(e); }
     }
 }
