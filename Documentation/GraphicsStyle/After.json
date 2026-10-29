@@ -1,0 +1,1954 @@
+{
+    "scenes": [
+        {
+            "scene": "Assets/Scenes/Kitchen.unity",
+            "cameraOrtho": 5.099999904632568,
+            "cameraPosition": {
+                "x": 0.0030434655491262676,
+                "y": 1.9138000011444092,
+                "z": -10.0
+            },
+            "player": {
+                "name": "ChatGPT 이미지 2026년 9월 30일 오전 11_28_52_0",
+                "path": "Assets/Sprites/Player/Player_Sprite_0.png",
+                "guid": "cab815cd7b50646c899a6126d8404ede",
+                "filter": "Point",
+                "compression": "Uncompressed",
+                "rect": {
+                    "serializedVersion": "2",
+                    "x": 0.0,
+                    "y": 592.0,
+                    "width": 295.0,
+                    "height": 295.0
+                },
+                "pivot": {
+                    "x": 147.5,
+                    "y": 147.5
+                },
+                "ppu": 128.0,
+                "opaqueWorldHeight": 1.921875,
+                "footWorldY": -0.90234375,
+                "rootScale": {
+                    "x": 1.0,
+                    "y": 1.0,
+                    "z": 1.0
+                },
+                "width": 1774,
+                "height": 887,
+                "opaqueColors": 18229,
+                "alphaBounds": {
+                    "x": 63,
+                    "y": 624,
+                    "width": 174,
+                    "height": 246
+                }
+            },
+            "npc": {
+                "name": "",
+                "path": "",
+                "guid": "",
+                "filter": "",
+                "compression": "",
+                "rect": {
+                    "serializedVersion": "2",
+                    "x": 0.0,
+                    "y": 0.0,
+                    "width": 0.0,
+                    "height": 0.0
+                },
+                "pivot": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "ppu": 0.0,
+                "opaqueWorldHeight": 0.0,
+                "footWorldY": 0.0,
+                "rootScale": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "width": 0,
+                "height": 0,
+                "opaqueColors": 0,
+                "alphaBounds": {
+                    "x": 0,
+                    "y": 0,
+                    "width": 0,
+                    "height": 0
+                }
+            },
+            "playerFrames": [
+                {
+                    "name": "ChatGPT 이미지 2026년 9월 30일 오전 11_28_52_0",
+                    "path": "Assets/Sprites/Player/Player_Sprite_0.png",
+                    "guid": "cab815cd7b50646c899a6126d8404ede",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 592.0,
+                        "width": 295.0,
+                        "height": 295.0
+                    },
+                    "pivot": {
+                        "x": 147.5,
+                        "y": 147.5
+                    },
+                    "ppu": 128.0,
+                    "opaqueWorldHeight": 1.921875,
+                    "footWorldY": -0.90234375,
+                    "rootScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "width": 1774,
+                    "height": 887,
+                    "opaqueColors": 18229,
+                    "alphaBounds": {
+                        "x": 63,
+                        "y": 624,
+                        "width": 174,
+                        "height": 246
+                    }
+                },
+                {
+                    "name": "ChatGPT 이미지 2026년 9월 30일 오전 11_28_52_5",
+                    "path": "Assets/Sprites/Player/Player_Sprite_0.png",
+                    "guid": "cab815cd7b50646c899a6126d8404ede",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 1475.0,
+                        "y": 592.0,
+                        "width": 295.0,
+                        "height": 295.0
+                    },
+                    "pivot": {
+                        "x": 153.49998474121095,
+                        "y": 147.5
+                    },
+                    "ppu": 128.0,
+                    "opaqueWorldHeight": 1.921875,
+                    "footWorldY": -0.90234375,
+                    "rootScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "width": 1774,
+                    "height": 887,
+                    "opaqueColors": 18824,
+                    "alphaBounds": {
+                        "x": 1541,
+                        "y": 624,
+                        "width": 175,
+                        "height": 246
+                    }
+                },
+                {
+                    "name": "ChatGPT 이미지 2026년 9월 30일 오전 11_28_52_2",
+                    "path": "Assets/Sprites/Player/Player_Sprite_0.png",
+                    "guid": "cab815cd7b50646c899a6126d8404ede",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 590.0,
+                        "y": 592.0,
+                        "width": 295.0,
+                        "height": 295.0
+                    },
+                    "pivot": {
+                        "x": 151.5,
+                        "y": 147.5
+                    },
+                    "ppu": 128.0,
+                    "opaqueWorldHeight": 1.921875,
+                    "footWorldY": -0.90234375,
+                    "rootScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "width": 1774,
+                    "height": 887,
+                    "opaqueColors": 18779,
+                    "alphaBounds": {
+                        "x": 653,
+                        "y": 624,
+                        "width": 175,
+                        "height": 246
+                    }
+                },
+                {
+                    "name": "ChatGPT 이미지 2026년 9월 30일 오전 11_28_52_3",
+                    "path": "Assets/Sprites/Player/Player_Sprite_0.png",
+                    "guid": "cab815cd7b50646c899a6126d8404ede",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 885.0,
+                        "y": 592.0,
+                        "width": 295.0,
+                        "height": 295.0
+                    },
+                    "pivot": {
+                        "x": 150.5,
+                        "y": 147.5
+                    },
+                    "ppu": 128.0,
+                    "opaqueWorldHeight": 1.921875,
+                    "footWorldY": -0.90234375,
+                    "rootScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "width": 1774,
+                    "height": 887,
+                    "opaqueColors": 19178,
+                    "alphaBounds": {
+                        "x": 948,
+                        "y": 624,
+                        "width": 177,
+                        "height": 246
+                    }
+                },
+                {
+                    "name": "ChatGPT 이미지 2026년 9월 30일 오전 11_28_52_4",
+                    "path": "Assets/Sprites/Player/Player_Sprite_0.png",
+                    "guid": "cab815cd7b50646c899a6126d8404ede",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 1180.0,
+                        "y": 592.0,
+                        "width": 295.0,
+                        "height": 295.0
+                    },
+                    "pivot": {
+                        "x": 150.0,
+                        "y": 147.5
+                    },
+                    "ppu": 128.0,
+                    "opaqueWorldHeight": 1.921875,
+                    "footWorldY": -0.90234375,
+                    "rootScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "width": 1774,
+                    "height": 887,
+                    "opaqueColors": 18976,
+                    "alphaBounds": {
+                        "x": 1244,
+                        "y": 624,
+                        "width": 175,
+                        "height": 246
+                    }
+                },
+                {
+                    "name": "ChatGPT 이미지 2026년 9월 30일 오전 11_28_52_6",
+                    "path": "Assets/Sprites/Player/Player_Sprite_0.png",
+                    "guid": "cab815cd7b50646c899a6126d8404ede",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 297.0,
+                        "width": 295.0,
+                        "height": 295.0
+                    },
+                    "pivot": {
+                        "x": 150.0,
+                        "y": 147.5
+                    },
+                    "ppu": 128.0,
+                    "opaqueWorldHeight": 1.9453125,
+                    "footWorldY": -0.93359375,
+                    "rootScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "width": 1774,
+                    "height": 887,
+                    "opaqueColors": 19273,
+                    "alphaBounds": {
+                        "x": 63,
+                        "y": 325,
+                        "width": 174,
+                        "height": 249
+                    }
+                },
+                {
+                    "name": "ChatGPT 이미지 2026년 9월 30일 오전 11_28_52_7",
+                    "path": "Assets/Sprites/Player/Player_Sprite_0.png",
+                    "guid": "cab815cd7b50646c899a6126d8404ede",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 295.0,
+                        "y": 297.0,
+                        "width": 295.0,
+                        "height": 295.0
+                    },
+                    "pivot": {
+                        "x": 148.0,
+                        "y": 147.5
+                    },
+                    "ppu": 128.0,
+                    "opaqueWorldHeight": 1.9453125,
+                    "footWorldY": -0.93359375,
+                    "rootScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "width": 1774,
+                    "height": 887,
+                    "opaqueColors": 18949,
+                    "alphaBounds": {
+                        "x": 357,
+                        "y": 325,
+                        "width": 176,
+                        "height": 249
+                    }
+                },
+                {
+                    "name": "ChatGPT 이미지 2026년 9월 30일 오전 11_28_52_8",
+                    "path": "Assets/Sprites/Player/Player_Sprite_0.png",
+                    "guid": "cab815cd7b50646c899a6126d8404ede",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 590.0,
+                        "y": 297.0,
+                        "width": 295.0,
+                        "height": 295.0
+                    },
+                    "pivot": {
+                        "x": 152.0,
+                        "y": 147.5
+                    },
+                    "ppu": 128.0,
+                    "opaqueWorldHeight": 1.9453125,
+                    "footWorldY": -0.93359375,
+                    "rootScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "width": 1774,
+                    "height": 887,
+                    "opaqueColors": 18872,
+                    "alphaBounds": {
+                        "x": 653,
+                        "y": 325,
+                        "width": 175,
+                        "height": 249
+                    }
+                },
+                {
+                    "name": "ChatGPT 이미지 2026년 9월 30일 오전 11_28_52_9",
+                    "path": "Assets/Sprites/Player/Player_Sprite_0.png",
+                    "guid": "cab815cd7b50646c899a6126d8404ede",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 885.0,
+                        "y": 297.0,
+                        "width": 295.0,
+                        "height": 295.0
+                    },
+                    "pivot": {
+                        "x": 150.0,
+                        "y": 147.5
+                    },
+                    "ppu": 128.0,
+                    "opaqueWorldHeight": 1.9453125,
+                    "footWorldY": -0.93359375,
+                    "rootScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "width": 1774,
+                    "height": 887,
+                    "opaqueColors": 18783,
+                    "alphaBounds": {
+                        "x": 949,
+                        "y": 325,
+                        "width": 176,
+                        "height": 249
+                    }
+                },
+                {
+                    "name": "ChatGPT 이미지 2026년 9월 30일 오전 11_28_52_10",
+                    "path": "Assets/Sprites/Player/Player_Sprite_0.png",
+                    "guid": "cab815cd7b50646c899a6126d8404ede",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 1180.0,
+                        "y": 297.0,
+                        "width": 295.0,
+                        "height": 295.0
+                    },
+                    "pivot": {
+                        "x": 152.0,
+                        "y": 147.5
+                    },
+                    "ppu": 128.0,
+                    "opaqueWorldHeight": 1.9453125,
+                    "footWorldY": -0.93359375,
+                    "rootScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "width": 1774,
+                    "height": 887,
+                    "opaqueColors": 18537,
+                    "alphaBounds": {
+                        "x": 1244,
+                        "y": 325,
+                        "width": 175,
+                        "height": 249
+                    }
+                },
+                {
+                    "name": "ChatGPT 이미지 2026년 9월 30일 오전 11_28_52_11",
+                    "path": "Assets/Sprites/Player/Player_Sprite_0.png",
+                    "guid": "cab815cd7b50646c899a6126d8404ede",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 1475.0,
+                        "y": 297.0,
+                        "width": 295.0,
+                        "height": 295.0
+                    },
+                    "pivot": {
+                        "x": 153.00001525878907,
+                        "y": 147.5
+                    },
+                    "ppu": 128.0,
+                    "opaqueWorldHeight": 1.953125,
+                    "footWorldY": -0.93359375,
+                    "rootScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "width": 1774,
+                    "height": 887,
+                    "opaqueColors": 19411,
+                    "alphaBounds": {
+                        "x": 1540,
+                        "y": 325,
+                        "width": 176,
+                        "height": 250
+                    }
+                },
+                {
+                    "name": "ChatGPT 이미지 2026년 9월 30일 오후 12_15_28_0",
+                    "path": "Assets/Sprites/Player/Player_Sprite_run0.png",
+                    "guid": "5dd0fe143b0864975ad226598e9a5dac",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 512.0,
+                        "width": 512.0,
+                        "height": 512.0
+                    },
+                    "pivot": {
+                        "x": 275.625,
+                        "y": 236.3125
+                    },
+                    "ppu": 208.0,
+                    "opaqueWorldHeight": 1.889423131942749,
+                    "footWorldY": -0.914963960647583,
+                    "rootScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "width": 1536,
+                    "height": 1024,
+                    "opaqueColors": 25594,
+                    "alphaBounds": {
+                        "x": 128,
+                        "y": 558,
+                        "width": 289,
+                        "height": 393
+                    }
+                },
+                {
+                    "name": "ChatGPT 이미지 2026년 9월 30일 오후 12_15_28_1",
+                    "path": "Assets/Sprites/Player/Player_Sprite_run0.png",
+                    "guid": "5dd0fe143b0864975ad226598e9a5dac",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 512.0,
+                        "y": 512.0,
+                        "width": 512.0,
+                        "height": 512.0
+                    },
+                    "pivot": {
+                        "x": 289.625,
+                        "y": 236.3125
+                    },
+                    "ppu": 208.0,
+                    "opaqueWorldHeight": 1.889423131942749,
+                    "footWorldY": -0.914963960647583,
+                    "rootScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "width": 1536,
+                    "height": 1024,
+                    "opaqueColors": 26329,
+                    "alphaBounds": {
+                        "x": 638,
+                        "y": 558,
+                        "width": 302,
+                        "height": 393
+                    }
+                },
+                {
+                    "name": "ChatGPT 이미지 2026년 9월 30일 오후 12_15_28_2",
+                    "path": "Assets/Sprites/Player/Player_Sprite_run0.png",
+                    "guid": "5dd0fe143b0864975ad226598e9a5dac",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 1024.0,
+                        "y": 512.0,
+                        "width": 512.0,
+                        "height": 512.0
+                    },
+                    "pivot": {
+                        "x": 271.125,
+                        "y": 253.3125
+                    },
+                    "ppu": 208.0,
+                    "opaqueWorldHeight": 1.7836538553237916,
+                    "footWorldY": -0.9245793223381043,
+                    "rootScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "width": 1536,
+                    "height": 1024,
+                    "opaqueColors": 24177,
+                    "alphaBounds": {
+                        "x": 1151,
+                        "y": 573,
+                        "width": 287,
+                        "height": 371
+                    }
+                },
+                {
+                    "name": "ChatGPT 이미지 2026년 9월 30일 오후 12_15_28_3",
+                    "path": "Assets/Sprites/Player/Player_Sprite_run0.png",
+                    "guid": "5dd0fe143b0864975ad226598e9a5dac",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 512.0,
+                        "height": 512.0
+                    },
+                    "pivot": {
+                        "x": 286.625,
+                        "y": 254.3125
+                    },
+                    "ppu": 208.0,
+                    "opaqueWorldHeight": 1.947115421295166,
+                    "footWorldY": -0.914963960647583,
+                    "rootScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "width": 1536,
+                    "height": 1024,
+                    "opaqueColors": 26657,
+                    "alphaBounds": {
+                        "x": 132,
+                        "y": 64,
+                        "width": 297,
+                        "height": 405
+                    }
+                },
+                {
+                    "name": "ChatGPT 이미지 2026년 9월 30일 오후 12_15_28_4",
+                    "path": "Assets/Sprites/Player/Player_Sprite_run0.png",
+                    "guid": "5dd0fe143b0864975ad226598e9a5dac",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 512.0,
+                        "y": 0.0,
+                        "width": 512.0,
+                        "height": 512.0
+                    },
+                    "pivot": {
+                        "x": 299.125,
+                        "y": 258.3125
+                    },
+                    "ppu": 208.0,
+                    "opaqueWorldHeight": 1.8365384340286255,
+                    "footWorldY": -0.914963960647583,
+                    "rootScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "width": 1536,
+                    "height": 1024,
+                    "opaqueColors": 23315,
+                    "alphaBounds": {
+                        "x": 669,
+                        "y": 68,
+                        "width": 284,
+                        "height": 382
+                    }
+                },
+                {
+                    "name": "ChatGPT 이미지 2026년 9월 30일 오후 12_15_28_5",
+                    "path": "Assets/Sprites/Player/Player_Sprite_run0.png",
+                    "guid": "5dd0fe143b0864975ad226598e9a5dac",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 1024.0,
+                        "y": 0.0,
+                        "width": 512.0,
+                        "height": 512.0
+                    },
+                    "pivot": {
+                        "x": 279.625,
+                        "y": 283.3125
+                    },
+                    "ppu": 208.0,
+                    "opaqueWorldHeight": 1.802884578704834,
+                    "footWorldY": -0.9438101053237915,
+                    "rootScale": {
+                        "x": 1.0,
+                        "y": 1.0,
+                        "z": 1.0
+                    },
+                    "width": 1536,
+                    "height": 1024,
+                    "opaqueColors": 23900,
+                    "alphaBounds": {
+                        "x": 1138,
+                        "y": 87,
+                        "width": 306,
+                        "height": 375
+                    }
+                }
+            ],
+            "npcFrames": []
+        },
+        {
+            "scene": "Assets/Scenes/Tutorial_delivery.unity",
+            "cameraOrtho": 3.1500000953674318,
+            "cameraPosition": {
+                "x": -5.284938812255859,
+                "y": -0.7832106351852417,
+                "z": -10.0
+            },
+            "player": {
+                "name": "TutorialDelivery_00",
+                "path": "Assets/Sprites/Tutorial/TutorialPlayer_Delivery.png",
+                "guid": "79351514a11b0ef4e8e83dd810b5b911",
+                "filter": "Point",
+                "compression": "Uncompressed",
+                "rect": {
+                    "serializedVersion": "2",
+                    "x": 0.0,
+                    "y": 592.0,
+                    "width": 295.0,
+                    "height": 295.0
+                },
+                "pivot": {
+                    "x": 148.47959899902345,
+                    "y": 148.44285583496095
+                },
+                "ppu": 129.04489135742188,
+                "opaqueWorldHeight": 1.1842305660247803,
+                "footWorldY": -2.3414907455444338,
+                "rootScale": {
+                    "x": 0.5584999918937683,
+                    "y": 0.6187000274658203,
+                    "z": 1.0
+                },
+                "width": 1774,
+                "height": 887,
+                "opaqueColors": 19520,
+                "alphaBounds": {
+                    "x": 63,
+                    "y": 624,
+                    "width": 176,
+                    "height": 247
+                }
+            },
+            "npc": {
+                "name": "NpcIdle0",
+                "path": "Assets/Sprites/Tutorial/StyleAligned/tutorial_npc_kitchen_style.png",
+                "guid": "fa7aea83cd50c584cacd64bf99e30f73",
+                "filter": "Point",
+                "compression": "Uncompressed",
+                "rect": {
+                    "serializedVersion": "2",
+                    "x": 0.0,
+                    "y": 916.0,
+                    "width": 313.0,
+                    "height": 338.0
+                },
+                "pivot": {
+                    "x": 156.5,
+                    "y": 16.0
+                },
+                "ppu": 24.059492111206056,
+                "opaqueWorldHeight": 1.1430000066757203,
+                "footWorldY": -2.2890000343322756,
+                "rootScale": {
+                    "x": 0.10000000149011612,
+                    "y": 0.10000000149011612,
+                    "z": 1.0
+                },
+                "width": 1254,
+                "height": 1254,
+                "opaqueColors": 21173,
+                "alphaBounds": {
+                    "x": 55,
+                    "y": 932,
+                    "width": 211,
+                    "height": 275
+                }
+            },
+            "playerFrames": [
+                {
+                    "name": "TutorialDelivery_00",
+                    "path": "Assets/Sprites/Tutorial/TutorialPlayer_Delivery.png",
+                    "guid": "79351514a11b0ef4e8e83dd810b5b911",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 592.0,
+                        "width": 295.0,
+                        "height": 295.0
+                    },
+                    "pivot": {
+                        "x": 148.47959899902345,
+                        "y": 148.44285583496095
+                    },
+                    "ppu": 129.04489135742188,
+                    "opaqueWorldHeight": 1.1842305660247803,
+                    "footWorldY": -2.3414907455444338,
+                    "rootScale": {
+                        "x": 0.5584999918937683,
+                        "y": 0.6187000274658203,
+                        "z": 1.0
+                    },
+                    "width": 1774,
+                    "height": 887,
+                    "opaqueColors": 19520,
+                    "alphaBounds": {
+                        "x": 63,
+                        "y": 624,
+                        "width": 176,
+                        "height": 247
+                    }
+                },
+                {
+                    "name": "TutorialDelivery_01",
+                    "path": "Assets/Sprites/Tutorial/TutorialPlayer_Delivery.png",
+                    "guid": "79351514a11b0ef4e8e83dd810b5b911",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 295.0,
+                        "y": 592.0,
+                        "width": 295.0,
+                        "height": 295.0
+                    },
+                    "pivot": {
+                        "x": 147.47959899902345,
+                        "y": 148.44285583496095
+                    },
+                    "ppu": 129.04489135742188,
+                    "opaqueWorldHeight": 1.1842305660247803,
+                    "footWorldY": -2.3414907455444338,
+                    "rootScale": {
+                        "x": 0.5584999918937683,
+                        "y": 0.6187000274658203,
+                        "z": 1.0
+                    },
+                    "width": 1774,
+                    "height": 887,
+                    "opaqueColors": 19959,
+                    "alphaBounds": {
+                        "x": 356,
+                        "y": 624,
+                        "width": 178,
+                        "height": 247
+                    }
+                },
+                {
+                    "name": "TutorialDelivery_02",
+                    "path": "Assets/Sprites/Tutorial/TutorialPlayer_Delivery.png",
+                    "guid": "79351514a11b0ef4e8e83dd810b5b911",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 590.0,
+                        "y": 592.0,
+                        "width": 295.0,
+                        "height": 295.0
+                    },
+                    "pivot": {
+                        "x": 148.47959899902345,
+                        "y": 148.44285583496095
+                    },
+                    "ppu": 129.04489135742188,
+                    "opaqueWorldHeight": 1.1842305660247803,
+                    "footWorldY": -2.3414907455444338,
+                    "rootScale": {
+                        "x": 0.5584999918937683,
+                        "y": 0.6187000274658203,
+                        "z": 1.0
+                    },
+                    "width": 1774,
+                    "height": 887,
+                    "opaqueColors": 19430,
+                    "alphaBounds": {
+                        "x": 653,
+                        "y": 624,
+                        "width": 177,
+                        "height": 247
+                    }
+                },
+                {
+                    "name": "TutorialDelivery_03",
+                    "path": "Assets/Sprites/Tutorial/TutorialPlayer_Delivery.png",
+                    "guid": "79351514a11b0ef4e8e83dd810b5b911",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 885.0,
+                        "y": 592.0,
+                        "width": 295.0,
+                        "height": 295.0
+                    },
+                    "pivot": {
+                        "x": 149.47959899902345,
+                        "y": 148.44285583496095
+                    },
+                    "ppu": 129.04489135742188,
+                    "opaqueWorldHeight": 1.1842305660247803,
+                    "footWorldY": -2.3414907455444338,
+                    "rootScale": {
+                        "x": 0.5584999918937683,
+                        "y": 0.6187000274658203,
+                        "z": 1.0
+                    },
+                    "width": 1774,
+                    "height": 887,
+                    "opaqueColors": 19935,
+                    "alphaBounds": {
+                        "x": 949,
+                        "y": 624,
+                        "width": 177,
+                        "height": 247
+                    }
+                },
+                {
+                    "name": "TutorialDelivery_04",
+                    "path": "Assets/Sprites/Tutorial/TutorialPlayer_Delivery.png",
+                    "guid": "79351514a11b0ef4e8e83dd810b5b911",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 1180.0,
+                        "y": 592.0,
+                        "width": 295.0,
+                        "height": 295.0
+                    },
+                    "pivot": {
+                        "x": 148.97959899902345,
+                        "y": 148.44285583496095
+                    },
+                    "ppu": 129.04489135742188,
+                    "opaqueWorldHeight": 1.1842305660247803,
+                    "footWorldY": -2.3414907455444338,
+                    "rootScale": {
+                        "x": 0.5584999918937683,
+                        "y": 0.6187000274658203,
+                        "z": 1.0
+                    },
+                    "width": 1774,
+                    "height": 887,
+                    "opaqueColors": 20095,
+                    "alphaBounds": {
+                        "x": 1243,
+                        "y": 624,
+                        "width": 177,
+                        "height": 247
+                    }
+                },
+                {
+                    "name": "TutorialDelivery_05",
+                    "path": "Assets/Sprites/Tutorial/TutorialPlayer_Delivery.png",
+                    "guid": "79351514a11b0ef4e8e83dd810b5b911",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 1475.0,
+                        "y": 592.0,
+                        "width": 295.0,
+                        "height": 295.0
+                    },
+                    "pivot": {
+                        "x": 150.4796142578125,
+                        "y": 148.44285583496095
+                    },
+                    "ppu": 129.04489135742188,
+                    "opaqueWorldHeight": 1.1842305660247803,
+                    "footWorldY": -2.3414907455444338,
+                    "rootScale": {
+                        "x": 0.5584999918937683,
+                        "y": 0.6187000274658203,
+                        "z": 1.0
+                    },
+                    "width": 1774,
+                    "height": 887,
+                    "opaqueColors": 19265,
+                    "alphaBounds": {
+                        "x": 1540,
+                        "y": 624,
+                        "width": 176,
+                        "height": 247
+                    }
+                },
+                {
+                    "name": "TutorialDelivery_06",
+                    "path": "Assets/Sprites/Tutorial/TutorialPlayer_Delivery.png",
+                    "guid": "79351514a11b0ef4e8e83dd810b5b911",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 297.0,
+                        "width": 295.0,
+                        "height": 295.0
+                    },
+                    "pivot": {
+                        "x": 148.47959899902345,
+                        "y": 143.44285583496095
+                    },
+                    "ppu": 129.04489135742188,
+                    "opaqueWorldHeight": 1.212997317314148,
+                    "footWorldY": -2.3414907455444338,
+                    "rootScale": {
+                        "x": 0.5584999918937683,
+                        "y": 0.6187000274658203,
+                        "z": 1.0
+                    },
+                    "width": 1774,
+                    "height": 887,
+                    "opaqueColors": 19918,
+                    "alphaBounds": {
+                        "x": 63,
+                        "y": 324,
+                        "width": 176,
+                        "height": 253
+                    }
+                },
+                {
+                    "name": "TutorialDelivery_07",
+                    "path": "Assets/Sprites/Tutorial/TutorialPlayer_Delivery.png",
+                    "guid": "79351514a11b0ef4e8e83dd810b5b911",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 295.0,
+                        "y": 297.0,
+                        "width": 295.0,
+                        "height": 295.0
+                    },
+                    "pivot": {
+                        "x": 147.47959899902345,
+                        "y": 143.44285583496095
+                    },
+                    "ppu": 129.04489135742188,
+                    "opaqueWorldHeight": 1.212997317314148,
+                    "footWorldY": -2.3414907455444338,
+                    "rootScale": {
+                        "x": 0.5584999918937683,
+                        "y": 0.6187000274658203,
+                        "z": 1.0
+                    },
+                    "width": 1774,
+                    "height": 887,
+                    "opaqueColors": 19705,
+                    "alphaBounds": {
+                        "x": 356,
+                        "y": 324,
+                        "width": 178,
+                        "height": 253
+                    }
+                },
+                {
+                    "name": "TutorialDelivery_08",
+                    "path": "Assets/Sprites/Tutorial/TutorialPlayer_Delivery.png",
+                    "guid": "79351514a11b0ef4e8e83dd810b5b911",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 590.0,
+                        "y": 297.0,
+                        "width": 295.0,
+                        "height": 295.0
+                    },
+                    "pivot": {
+                        "x": 148.47959899902345,
+                        "y": 143.44285583496095
+                    },
+                    "ppu": 129.04489135742188,
+                    "opaqueWorldHeight": 1.212997317314148,
+                    "footWorldY": -2.3414907455444338,
+                    "rootScale": {
+                        "x": 0.5584999918937683,
+                        "y": 0.6187000274658203,
+                        "z": 1.0
+                    },
+                    "width": 1774,
+                    "height": 887,
+                    "opaqueColors": 19654,
+                    "alphaBounds": {
+                        "x": 653,
+                        "y": 324,
+                        "width": 177,
+                        "height": 253
+                    }
+                },
+                {
+                    "name": "TutorialDelivery_09",
+                    "path": "Assets/Sprites/Tutorial/TutorialPlayer_Delivery.png",
+                    "guid": "79351514a11b0ef4e8e83dd810b5b911",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 885.0,
+                        "y": 297.0,
+                        "width": 295.0,
+                        "height": 295.0
+                    },
+                    "pivot": {
+                        "x": 149.47959899902345,
+                        "y": 143.44285583496095
+                    },
+                    "ppu": 129.04489135742188,
+                    "opaqueWorldHeight": 1.212997317314148,
+                    "footWorldY": -2.3414907455444338,
+                    "rootScale": {
+                        "x": 0.5584999918937683,
+                        "y": 0.6187000274658203,
+                        "z": 1.0
+                    },
+                    "width": 1774,
+                    "height": 887,
+                    "opaqueColors": 19853,
+                    "alphaBounds": {
+                        "x": 949,
+                        "y": 324,
+                        "width": 177,
+                        "height": 253
+                    }
+                },
+                {
+                    "name": "TutorialDelivery_10",
+                    "path": "Assets/Sprites/Tutorial/TutorialPlayer_Delivery.png",
+                    "guid": "79351514a11b0ef4e8e83dd810b5b911",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 1180.0,
+                        "y": 297.0,
+                        "width": 295.0,
+                        "height": 295.0
+                    },
+                    "pivot": {
+                        "x": 148.97959899902345,
+                        "y": 143.44285583496095
+                    },
+                    "ppu": 129.04489135742188,
+                    "opaqueWorldHeight": 1.212997317314148,
+                    "footWorldY": -2.3414907455444338,
+                    "rootScale": {
+                        "x": 0.5584999918937683,
+                        "y": 0.6187000274658203,
+                        "z": 1.0
+                    },
+                    "width": 1774,
+                    "height": 887,
+                    "opaqueColors": 19303,
+                    "alphaBounds": {
+                        "x": 1243,
+                        "y": 324,
+                        "width": 176,
+                        "height": 253
+                    }
+                },
+                {
+                    "name": "TutorialDelivery_11",
+                    "path": "Assets/Sprites/Tutorial/TutorialPlayer_Delivery.png",
+                    "guid": "79351514a11b0ef4e8e83dd810b5b911",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 1475.0,
+                        "y": 297.0,
+                        "width": 295.0,
+                        "height": 295.0
+                    },
+                    "pivot": {
+                        "x": 150.4796142578125,
+                        "y": 143.44285583496095
+                    },
+                    "ppu": 129.04489135742188,
+                    "opaqueWorldHeight": 1.212997317314148,
+                    "footWorldY": -2.3414907455444338,
+                    "rootScale": {
+                        "x": 0.5584999918937683,
+                        "y": 0.6187000274658203,
+                        "z": 1.0
+                    },
+                    "width": 1774,
+                    "height": 887,
+                    "opaqueColors": 19799,
+                    "alphaBounds": {
+                        "x": 1540,
+                        "y": 324,
+                        "width": 176,
+                        "height": 253
+                    }
+                },
+                {
+                    "name": "TutorialDeliveryRun_00",
+                    "path": "Assets/Sprites/Tutorial/TutorialPlayer_DeliveryRun.png",
+                    "guid": "dc99314f1d751d34298c4613ec71a64e",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 512.0,
+                        "width": 512.0,
+                        "height": 512.0
+                    },
+                    "pivot": {
+                        "x": 260.1717834472656,
+                        "y": 245.9642791748047
+                    },
+                    "ppu": 221.60543823242188,
+                    "opaqueWorldHeight": 1.2228518724441529,
+                    "footWorldY": -2.3414907455444338,
+                    "rootScale": {
+                        "x": 0.5584999918937683,
+                        "y": 0.6187000274658203,
+                        "z": 1.0
+                    },
+                    "width": 1536,
+                    "height": 1024,
+                    "opaqueColors": 28993,
+                    "alphaBounds": {
+                        "x": 77,
+                        "y": 558,
+                        "width": 349,
+                        "height": 438
+                    }
+                },
+                {
+                    "name": "TutorialDeliveryRun_01",
+                    "path": "Assets/Sprites/Tutorial/TutorialPlayer_DeliveryRun.png",
+                    "guid": "dc99314f1d751d34298c4613ec71a64e",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 512.0,
+                        "y": 512.0,
+                        "width": 512.0,
+                        "height": 512.0
+                    },
+                    "pivot": {
+                        "x": 275.1717834472656,
+                        "y": 239.9642791748047
+                    },
+                    "ppu": 221.60543823242188,
+                    "opaqueWorldHeight": 1.2396031618118287,
+                    "footWorldY": -2.3414907455444338,
+                    "rootScale": {
+                        "x": 0.5584999918937683,
+                        "y": 0.6187000274658203,
+                        "z": 1.0
+                    },
+                    "width": 1536,
+                    "height": 1024,
+                    "opaqueColors": 28472,
+                    "alphaBounds": {
+                        "x": 604,
+                        "y": 552,
+                        "width": 347,
+                        "height": 444
+                    }
+                },
+                {
+                    "name": "TutorialDeliveryRun_02",
+                    "path": "Assets/Sprites/Tutorial/TutorialPlayer_DeliveryRun.png",
+                    "guid": "dc99314f1d751d34298c4613ec71a64e",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 1024.0,
+                        "y": 512.0,
+                        "width": 512.0,
+                        "height": 512.0
+                    },
+                    "pivot": {
+                        "x": 268.1717834472656,
+                        "y": 245.9642791748047
+                    },
+                    "ppu": 221.60543823242188,
+                    "opaqueWorldHeight": 1.2228518724441529,
+                    "footWorldY": -2.3414907455444338,
+                    "rootScale": {
+                        "x": 0.5584999918937683,
+                        "y": 0.6187000274658203,
+                        "z": 1.0
+                    },
+                    "width": 1536,
+                    "height": 1024,
+                    "opaqueColors": 27945,
+                    "alphaBounds": {
+                        "x": 1117,
+                        "y": 558,
+                        "width": 348,
+                        "height": 438
+                    }
+                },
+                {
+                    "name": "TutorialDeliveryRun_03",
+                    "path": "Assets/Sprites/Tutorial/TutorialPlayer_DeliveryRun.png",
+                    "guid": "dc99314f1d751d34298c4613ec71a64e",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 512.0,
+                        "height": 512.0
+                    },
+                    "pivot": {
+                        "x": 246.67176818847657,
+                        "y": 262.96429443359377
+                    },
+                    "ppu": 221.60543823242188,
+                    "opaqueWorldHeight": 1.2144761085510255,
+                    "footWorldY": -2.344282627105713,
+                    "rootScale": {
+                        "x": 0.5584999918937683,
+                        "y": 0.6187000274658203,
+                        "z": 1.0
+                    },
+                    "width": 1536,
+                    "height": 1024,
+                    "opaqueColors": 27366,
+                    "alphaBounds": {
+                        "x": 74,
+                        "y": 62,
+                        "width": 352,
+                        "height": 435
+                    }
+                },
+                {
+                    "name": "TutorialDeliveryRun_04",
+                    "path": "Assets/Sprites/Tutorial/TutorialPlayer_DeliveryRun.png",
+                    "guid": "dc99314f1d751d34298c4613ec71a64e",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 512.0,
+                        "y": 0.0,
+                        "width": 512.0,
+                        "height": 512.0
+                    },
+                    "pivot": {
+                        "x": 277.1717834472656,
+                        "y": 254.9642791748047
+                    },
+                    "ppu": 221.60543823242188,
+                    "opaqueWorldHeight": 1.2396031618118287,
+                    "footWorldY": -2.344282627105713,
+                    "rootScale": {
+                        "x": 0.5584999918937683,
+                        "y": 0.6187000274658203,
+                        "z": 1.0
+                    },
+                    "width": 1536,
+                    "height": 1024,
+                    "opaqueColors": 28571,
+                    "alphaBounds": {
+                        "x": 608,
+                        "y": 54,
+                        "width": 347,
+                        "height": 444
+                    }
+                },
+                {
+                    "name": "TutorialDeliveryRun_05",
+                    "path": "Assets/Sprites/Tutorial/TutorialPlayer_DeliveryRun.png",
+                    "guid": "dc99314f1d751d34298c4613ec71a64e",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 1024.0,
+                        "y": 0.0,
+                        "width": 512.0,
+                        "height": 512.0
+                    },
+                    "pivot": {
+                        "x": 273.1717834472656,
+                        "y": 260.96429443359377
+                    },
+                    "ppu": 221.60543823242188,
+                    "opaqueWorldHeight": 1.2228518724441529,
+                    "footWorldY": -2.3414907455444338,
+                    "rootScale": {
+                        "x": 0.5584999918937683,
+                        "y": 0.6187000274658203,
+                        "z": 1.0
+                    },
+                    "width": 1536,
+                    "height": 1024,
+                    "opaqueColors": 29956,
+                    "alphaBounds": {
+                        "x": 1125,
+                        "y": 61,
+                        "width": 342,
+                        "height": 438
+                    }
+                }
+            ],
+            "npcFrames": [
+                {
+                    "name": "NpcIdle0",
+                    "path": "Assets/Sprites/Tutorial/StyleAligned/tutorial_npc_kitchen_style.png",
+                    "guid": "fa7aea83cd50c584cacd64bf99e30f73",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 916.0,
+                        "width": 313.0,
+                        "height": 338.0
+                    },
+                    "pivot": {
+                        "x": 156.5,
+                        "y": 16.0
+                    },
+                    "ppu": 24.059492111206056,
+                    "opaqueWorldHeight": 1.1430000066757203,
+                    "footWorldY": -2.2890000343322756,
+                    "rootScale": {
+                        "x": 0.10000000149011612,
+                        "y": 0.10000000149011612,
+                        "z": 1.0
+                    },
+                    "width": 1254,
+                    "height": 1254,
+                    "opaqueColors": 21173,
+                    "alphaBounds": {
+                        "x": 55,
+                        "y": 932,
+                        "width": 211,
+                        "height": 275
+                    }
+                },
+                {
+                    "name": "NpcIdle1",
+                    "path": "Assets/Sprites/Tutorial/StyleAligned/tutorial_npc_kitchen_style.png",
+                    "guid": "fa7aea83cd50c584cacd64bf99e30f73",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 313.0,
+                        "y": 916.0,
+                        "width": 314.0,
+                        "height": 338.0
+                    },
+                    "pivot": {
+                        "x": 157.0,
+                        "y": 16.0
+                    },
+                    "ppu": 24.059492111206056,
+                    "opaqueWorldHeight": 1.1430000066757203,
+                    "footWorldY": -2.2890000343322756,
+                    "rootScale": {
+                        "x": 0.10000000149011612,
+                        "y": 0.10000000149011612,
+                        "z": 1.0
+                    },
+                    "width": 1254,
+                    "height": 1254,
+                    "opaqueColors": 21267,
+                    "alphaBounds": {
+                        "x": 367,
+                        "y": 932,
+                        "width": 212,
+                        "height": 275
+                    }
+                },
+                {
+                    "name": "NpcIdle2",
+                    "path": "Assets/Sprites/Tutorial/StyleAligned/tutorial_npc_kitchen_style.png",
+                    "guid": "fa7aea83cd50c584cacd64bf99e30f73",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 627.0,
+                        "y": 916.0,
+                        "width": 313.0,
+                        "height": 338.0
+                    },
+                    "pivot": {
+                        "x": 156.5,
+                        "y": 16.0
+                    },
+                    "ppu": 24.059492111206056,
+                    "opaqueWorldHeight": 1.1430000066757203,
+                    "footWorldY": -2.2890000343322756,
+                    "rootScale": {
+                        "x": 0.10000000149011612,
+                        "y": 0.10000000149011612,
+                        "z": 1.0
+                    },
+                    "width": 1254,
+                    "height": 1254,
+                    "opaqueColors": 21275,
+                    "alphaBounds": {
+                        "x": 680,
+                        "y": 932,
+                        "width": 212,
+                        "height": 275
+                    }
+                },
+                {
+                    "name": "NpcIdle3",
+                    "path": "Assets/Sprites/Tutorial/StyleAligned/tutorial_npc_kitchen_style.png",
+                    "guid": "fa7aea83cd50c584cacd64bf99e30f73",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 940.0,
+                        "y": 916.0,
+                        "width": 314.0,
+                        "height": 338.0
+                    },
+                    "pivot": {
+                        "x": 157.0,
+                        "y": 16.0
+                    },
+                    "ppu": 24.059492111206056,
+                    "opaqueWorldHeight": 1.1430000066757203,
+                    "footWorldY": -2.2890000343322756,
+                    "rootScale": {
+                        "x": 0.10000000149011612,
+                        "y": 0.10000000149011612,
+                        "z": 1.0
+                    },
+                    "width": 1254,
+                    "height": 1254,
+                    "opaqueColors": 21096,
+                    "alphaBounds": {
+                        "x": 993,
+                        "y": 932,
+                        "width": 211,
+                        "height": 275
+                    }
+                },
+                {
+                    "name": "NpcIdle4",
+                    "path": "Assets/Sprites/Tutorial/StyleAligned/tutorial_npc_kitchen_style.png",
+                    "guid": "fa7aea83cd50c584cacd64bf99e30f73",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 609.0,
+                        "width": 313.0,
+                        "height": 307.0
+                    },
+                    "pivot": {
+                        "x": 156.5,
+                        "y": 15.999999046325684
+                    },
+                    "ppu": 24.059492111206056,
+                    "opaqueWorldHeight": 1.1430000066757203,
+                    "footWorldY": -2.2890000343322756,
+                    "rootScale": {
+                        "x": 0.10000000149011612,
+                        "y": 0.10000000149011612,
+                        "z": 1.0
+                    },
+                    "width": 1254,
+                    "height": 1254,
+                    "opaqueColors": 21797,
+                    "alphaBounds": {
+                        "x": 53,
+                        "y": 625,
+                        "width": 213,
+                        "height": 275
+                    }
+                },
+                {
+                    "name": "NpcIdle5",
+                    "path": "Assets/Sprites/Tutorial/StyleAligned/tutorial_npc_kitchen_style.png",
+                    "guid": "fa7aea83cd50c584cacd64bf99e30f73",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 313.0,
+                        "y": 609.0,
+                        "width": 314.0,
+                        "height": 307.0
+                    },
+                    "pivot": {
+                        "x": 157.0,
+                        "y": 15.999999046325684
+                    },
+                    "ppu": 24.059492111206056,
+                    "opaqueWorldHeight": 1.1430000066757203,
+                    "footWorldY": -2.2890000343322756,
+                    "rootScale": {
+                        "x": 0.10000000149011612,
+                        "y": 0.10000000149011612,
+                        "z": 1.0
+                    },
+                    "width": 1254,
+                    "height": 1254,
+                    "opaqueColors": 21466,
+                    "alphaBounds": {
+                        "x": 366,
+                        "y": 625,
+                        "width": 213,
+                        "height": 275
+                    }
+                },
+                {
+                    "name": "NpcIdle6",
+                    "path": "Assets/Sprites/Tutorial/StyleAligned/tutorial_npc_kitchen_style.png",
+                    "guid": "fa7aea83cd50c584cacd64bf99e30f73",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 627.0,
+                        "y": 609.0,
+                        "width": 313.0,
+                        "height": 307.0
+                    },
+                    "pivot": {
+                        "x": 156.5,
+                        "y": 15.999999046325684
+                    },
+                    "ppu": 24.059492111206056,
+                    "opaqueWorldHeight": 1.1430000066757203,
+                    "footWorldY": -2.2890000343322756,
+                    "rootScale": {
+                        "x": 0.10000000149011612,
+                        "y": 0.10000000149011612,
+                        "z": 1.0
+                    },
+                    "width": 1254,
+                    "height": 1254,
+                    "opaqueColors": 21286,
+                    "alphaBounds": {
+                        "x": 680,
+                        "y": 625,
+                        "width": 211,
+                        "height": 275
+                    }
+                },
+                {
+                    "name": "NpcIdle7",
+                    "path": "Assets/Sprites/Tutorial/StyleAligned/tutorial_npc_kitchen_style.png",
+                    "guid": "fa7aea83cd50c584cacd64bf99e30f73",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 940.0,
+                        "y": 609.0,
+                        "width": 314.0,
+                        "height": 307.0
+                    },
+                    "pivot": {
+                        "x": 157.0,
+                        "y": 15.999999046325684
+                    },
+                    "ppu": 24.059492111206056,
+                    "opaqueWorldHeight": 1.1430000066757203,
+                    "footWorldY": -2.2890000343322756,
+                    "rootScale": {
+                        "x": 0.10000000149011612,
+                        "y": 0.10000000149011612,
+                        "z": 1.0
+                    },
+                    "width": 1254,
+                    "height": 1254,
+                    "opaqueColors": 21081,
+                    "alphaBounds": {
+                        "x": 993,
+                        "y": 625,
+                        "width": 211,
+                        "height": 275
+                    }
+                },
+                {
+                    "name": "NpcHappy0",
+                    "path": "Assets/Sprites/Tutorial/StyleAligned/tutorial_npc_kitchen_style.png",
+                    "guid": "fa7aea83cd50c584cacd64bf99e30f73",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 310.0,
+                        "width": 313.0,
+                        "height": 299.0
+                    },
+                    "pivot": {
+                        "x": 156.5,
+                        "y": 11.0
+                    },
+                    "ppu": 24.059492111206056,
+                    "opaqueWorldHeight": 1.1346873044967652,
+                    "footWorldY": -2.2890000343322756,
+                    "rootScale": {
+                        "x": 0.10000000149011612,
+                        "y": 0.10000000149011612,
+                        "z": 1.0
+                    },
+                    "width": 1254,
+                    "height": 1254,
+                    "opaqueColors": 21473,
+                    "alphaBounds": {
+                        "x": 53,
+                        "y": 321,
+                        "width": 213,
+                        "height": 273
+                    }
+                },
+                {
+                    "name": "NpcHappy1",
+                    "path": "Assets/Sprites/Tutorial/StyleAligned/tutorial_npc_kitchen_style.png",
+                    "guid": "fa7aea83cd50c584cacd64bf99e30f73",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 313.0,
+                        "y": 310.0,
+                        "width": 314.0,
+                        "height": 299.0
+                    },
+                    "pivot": {
+                        "x": 157.0,
+                        "y": 9.999999046325684
+                    },
+                    "ppu": 24.059492111206056,
+                    "opaqueWorldHeight": 1.1388436555862427,
+                    "footWorldY": -2.2890000343322756,
+                    "rootScale": {
+                        "x": 0.10000000149011612,
+                        "y": 0.10000000149011612,
+                        "z": 1.0
+                    },
+                    "width": 1254,
+                    "height": 1254,
+                    "opaqueColors": 21559,
+                    "alphaBounds": {
+                        "x": 366,
+                        "y": 320,
+                        "width": 213,
+                        "height": 274
+                    }
+                },
+                {
+                    "name": "NpcHappy2",
+                    "path": "Assets/Sprites/Tutorial/StyleAligned/tutorial_npc_kitchen_style.png",
+                    "guid": "fa7aea83cd50c584cacd64bf99e30f73",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 627.0,
+                        "y": 310.0,
+                        "width": 313.0,
+                        "height": 299.0
+                    },
+                    "pivot": {
+                        "x": 156.5,
+                        "y": 11.0
+                    },
+                    "ppu": 24.059492111206056,
+                    "opaqueWorldHeight": 1.1346873044967652,
+                    "footWorldY": -2.2890000343322756,
+                    "rootScale": {
+                        "x": 0.10000000149011612,
+                        "y": 0.10000000149011612,
+                        "z": 1.0
+                    },
+                    "width": 1254,
+                    "height": 1254,
+                    "opaqueColors": 20783,
+                    "alphaBounds": {
+                        "x": 680,
+                        "y": 321,
+                        "width": 212,
+                        "height": 273
+                    }
+                },
+                {
+                    "name": "NpcHappy3",
+                    "path": "Assets/Sprites/Tutorial/StyleAligned/tutorial_npc_kitchen_style.png",
+                    "guid": "fa7aea83cd50c584cacd64bf99e30f73",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 940.0,
+                        "y": 310.0,
+                        "width": 314.0,
+                        "height": 299.0
+                    },
+                    "pivot": {
+                        "x": 157.0,
+                        "y": 11.0
+                    },
+                    "ppu": 24.059492111206056,
+                    "opaqueWorldHeight": 1.1346873044967652,
+                    "footWorldY": -2.2890000343322756,
+                    "rootScale": {
+                        "x": 0.10000000149011612,
+                        "y": 0.10000000149011612,
+                        "z": 1.0
+                    },
+                    "width": 1254,
+                    "height": 1254,
+                    "opaqueColors": 21426,
+                    "alphaBounds": {
+                        "x": 993,
+                        "y": 321,
+                        "width": 211,
+                        "height": 273
+                    }
+                },
+                {
+                    "name": "NpcAngry0",
+                    "path": "Assets/Sprites/Tutorial/StyleAligned/tutorial_npc_kitchen_style.png",
+                    "guid": "fa7aea83cd50c584cacd64bf99e30f73",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 313.0,
+                        "height": 310.0
+                    },
+                    "pivot": {
+                        "x": 156.5,
+                        "y": 30.0
+                    },
+                    "ppu": 24.059492111206056,
+                    "opaqueWorldHeight": 1.12637460231781,
+                    "footWorldY": -2.2890000343322756,
+                    "rootScale": {
+                        "x": 0.10000000149011612,
+                        "y": 0.10000000149011612,
+                        "z": 1.0
+                    },
+                    "width": 1254,
+                    "height": 1254,
+                    "opaqueColors": 21625,
+                    "alphaBounds": {
+                        "x": 53,
+                        "y": 30,
+                        "width": 213,
+                        "height": 271
+                    }
+                },
+                {
+                    "name": "NpcAngry1",
+                    "path": "Assets/Sprites/Tutorial/StyleAligned/tutorial_npc_kitchen_style.png",
+                    "guid": "fa7aea83cd50c584cacd64bf99e30f73",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 313.0,
+                        "y": 0.0,
+                        "width": 314.0,
+                        "height": 310.0
+                    },
+                    "pivot": {
+                        "x": 157.0,
+                        "y": 30.0
+                    },
+                    "ppu": 24.059492111206056,
+                    "opaqueWorldHeight": 1.12637460231781,
+                    "footWorldY": -2.2890000343322756,
+                    "rootScale": {
+                        "x": 0.10000000149011612,
+                        "y": 0.10000000149011612,
+                        "z": 1.0
+                    },
+                    "width": 1254,
+                    "height": 1254,
+                    "opaqueColors": 23122,
+                    "alphaBounds": {
+                        "x": 366,
+                        "y": 30,
+                        "width": 246,
+                        "height": 271
+                    }
+                },
+                {
+                    "name": "NpcAngry2",
+                    "path": "Assets/Sprites/Tutorial/StyleAligned/tutorial_npc_kitchen_style.png",
+                    "guid": "fa7aea83cd50c584cacd64bf99e30f73",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 627.0,
+                        "y": 0.0,
+                        "width": 313.0,
+                        "height": 310.0
+                    },
+                    "pivot": {
+                        "x": 156.5,
+                        "y": 30.0
+                    },
+                    "ppu": 24.059492111206056,
+                    "opaqueWorldHeight": 1.12637460231781,
+                    "footWorldY": -2.2890000343322756,
+                    "rootScale": {
+                        "x": 0.10000000149011612,
+                        "y": 0.10000000149011612,
+                        "z": 1.0
+                    },
+                    "width": 1254,
+                    "height": 1254,
+                    "opaqueColors": 23351,
+                    "alphaBounds": {
+                        "x": 679,
+                        "y": 30,
+                        "width": 245,
+                        "height": 271
+                    }
+                },
+                {
+                    "name": "NpcAngry3",
+                    "path": "Assets/Sprites/Tutorial/StyleAligned/tutorial_npc_kitchen_style.png",
+                    "guid": "fa7aea83cd50c584cacd64bf99e30f73",
+                    "filter": "Point",
+                    "compression": "Uncompressed",
+                    "rect": {
+                        "serializedVersion": "2",
+                        "x": 940.0,
+                        "y": 0.0,
+                        "width": 314.0,
+                        "height": 310.0
+                    },
+                    "pivot": {
+                        "x": 157.0,
+                        "y": 30.0
+                    },
+                    "ppu": 24.059492111206056,
+                    "opaqueWorldHeight": 1.12637460231781,
+                    "footWorldY": -2.2890000343322756,
+                    "rootScale": {
+                        "x": 0.10000000149011612,
+                        "y": 0.10000000149011612,
+                        "z": 1.0
+                    },
+                    "width": 1254,
+                    "height": 1254,
+                    "opaqueColors": 22966,
+                    "alphaBounds": {
+                        "x": 992,
+                        "y": 30,
+                        "width": 247,
+                        "height": 271
+                    }
+                }
+            ]
+        }
+    ]
+}

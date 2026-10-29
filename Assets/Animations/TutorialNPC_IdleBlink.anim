@@ -21,25 +21,25 @@ AnimationClip:
   - serializedVersion: 2
     curve:
     - time: 0
-      value: {fileID: 2570020325514005717, guid: 9f1eb43bde9a8824ea0f5c5a11ed9a08, type: 3}
+      value: {fileID: 6988501204335482975, guid: fa7aea83cd50c584cacd64bf99e30f73, type: 3}
     - time: 0.64
-      value: {fileID: 3017539203441412056, guid: 9f1eb43bde9a8824ea0f5c5a11ed9a08, type: 3}
+      value: {fileID: 6149357261816767786, guid: fa7aea83cd50c584cacd64bf99e30f73, type: 3}
     - time: 1.2
-      value: {fileID: 1950183423678366651, guid: 9f1eb43bde9a8824ea0f5c5a11ed9a08, type: 3}
+      value: {fileID: 7485089868991604346, guid: fa7aea83cd50c584cacd64bf99e30f73, type: 3}
     - time: 1.28
-      value: {fileID: -2872503276273548713, guid: 9f1eb43bde9a8824ea0f5c5a11ed9a08, type: 3}
+      value: {fileID: -1461343102051543402, guid: fa7aea83cd50c584cacd64bf99e30f73, type: 3}
     - time: 1.36
-      value: {fileID: 1950183423678366651, guid: 9f1eb43bde9a8824ea0f5c5a11ed9a08, type: 3}
+      value: {fileID: 7485089868991604346, guid: fa7aea83cd50c584cacd64bf99e30f73, type: 3}
     - time: 1.44
-      value: {fileID: -8228141806527492764, guid: 9f1eb43bde9a8824ea0f5c5a11ed9a08, type: 3}
+      value: {fileID: -9008139222073532624, guid: fa7aea83cd50c584cacd64bf99e30f73, type: 3}
     - time: 1.8
-      value: {fileID: 7399789386459841757, guid: 9f1eb43bde9a8824ea0f5c5a11ed9a08, type: 3}
+      value: {fileID: -7457429472554609521, guid: fa7aea83cd50c584cacd64bf99e30f73, type: 3}
     - time: 2.2
-      value: {fileID: -7313695218449400241, guid: 9f1eb43bde9a8824ea0f5c5a11ed9a08, type: 3}
+      value: {fileID: -3364222995493858428, guid: fa7aea83cd50c584cacd64bf99e30f73, type: 3}
     - time: 2.6
-      value: {fileID: 3377052125339581774, guid: 9f1eb43bde9a8824ea0f5c5a11ed9a08, type: 3}
+      value: {fileID: -8742031144558029286, guid: fa7aea83cd50c584cacd64bf99e30f73, type: 3}
     - time: 2.96
-      value: {fileID: 2570020325514005717, guid: 9f1eb43bde9a8824ea0f5c5a11ed9a08, type: 3}
+      value: {fileID: 6988501204335482975, guid: fa7aea83cd50c584cacd64bf99e30f73, type: 3}
     attribute: m_Sprite
     path: 
     classID: 212
@@ -62,16 +62,16 @@ AnimationClip:
       isIntCurve: 0
       isSerializeReferenceCurve: 0
     pptrCurveMapping:
-    - {fileID: 2570020325514005717, guid: 9f1eb43bde9a8824ea0f5c5a11ed9a08, type: 3}
-    - {fileID: 3017539203441412056, guid: 9f1eb43bde9a8824ea0f5c5a11ed9a08, type: 3}
-    - {fileID: 1950183423678366651, guid: 9f1eb43bde9a8824ea0f5c5a11ed9a08, type: 3}
-    - {fileID: -2872503276273548713, guid: 9f1eb43bde9a8824ea0f5c5a11ed9a08, type: 3}
-    - {fileID: 1950183423678366651, guid: 9f1eb43bde9a8824ea0f5c5a11ed9a08, type: 3}
-    - {fileID: -8228141806527492764, guid: 9f1eb43bde9a8824ea0f5c5a11ed9a08, type: 3}
-    - {fileID: 7399789386459841757, guid: 9f1eb43bde9a8824ea0f5c5a11ed9a08, type: 3}
-    - {fileID: -7313695218449400241, guid: 9f1eb43bde9a8824ea0f5c5a11ed9a08, type: 3}
-    - {fileID: 3377052125339581774, guid: 9f1eb43bde9a8824ea0f5c5a11ed9a08, type: 3}
-    - {fileID: 2570020325514005717, guid: 9f1eb43bde9a8824ea0f5c5a11ed9a08, type: 3}
+    - {fileID: 6988501204335482975, guid: fa7aea83cd50c584cacd64bf99e30f73, type: 3}
+    - {fileID: 6149357261816767786, guid: fa7aea83cd50c584cacd64bf99e30f73, type: 3}
+    - {fileID: 7485089868991604346, guid: fa7aea83cd50c584cacd64bf99e30f73, type: 3}
+    - {fileID: -1461343102051543402, guid: fa7aea83cd50c584cacd64bf99e30f73, type: 3}
+    - {fileID: 7485089868991604346, guid: fa7aea83cd50c584cacd64bf99e30f73, type: 3}
+    - {fileID: -9008139222073532624, guid: fa7aea83cd50c584cacd64bf99e30f73, type: 3}
+    - {fileID: -7457429472554609521, guid: fa7aea83cd50c584cacd64bf99e30f73, type: 3}
+    - {fileID: -3364222995493858428, guid: fa7aea83cd50c584cacd64bf99e30f73, type: 3}
+    - {fileID: -8742031144558029286, guid: fa7aea83cd50c584cacd64bf99e30f73, type: 3}
+    - {fileID: 6988501204335482975, guid: fa7aea83cd50c584cacd64bf99e30f73, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}

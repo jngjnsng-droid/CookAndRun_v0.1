@@ -1,0 +1,23 @@
+Assets/Scenes/Kitchen.unity: unchanged
+Assets/Sprites/Player: unchanged
+Assets/Sprites/Tutorial/TutorialPlayer_Delivery.png: unchanged
+Assets/Sprites/Tutorial/TutorialPlayer_DeliveryRun.png: unchanged
+Assets/Sprites/Tutorial/tutorial_npc_idle_v2.png: unchanged
+Assets/Sprites/Tutorial/Delivery/tutorial_npc_reactions.png: unchanged
+Assets/Animations/Player*: unchanged
+Assets/Codes/PlayerMovement.cs: unchanged
+Assets/Codes/BackendA: unchanged
+Assets/Codes/Grill: unchanged
+Assets/Codes/BackendB/Core: unchanged
+Assets/Codes/BackendB/Runtime/TutorialDeliveryController.cs: unchanged
+Assets/Codes/BackendB/Runtime/TutorialDeliveryView.cs: unchanged
+ProjectSettings: unchanged
+Packages: unchanged
+Assets/Scenes/Tutorial_delivery.unity: local references and all new GUIDs resolve
+Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab: local references and all new GUIDs resolve
+Assets/Animations/TutorialNPC_IdleBlink.anim: local references and all new GUIDs resolve
+Existing .meta files/GUIDs unchanged.
+No duplicate GUIDs; new asset/script .meta complete.
+Player Rigidbody/Collider/Animator/movement and physical root transform exact original; NPC root transform/controller unchanged.
+HEAD unchanged: 573d7a207eba101c7ba8f8b87bab43abff7fe1f6
+Final 280x280 Sprite trim and 138x138 portrait checked after final 58/58 test pass. Physics/camera blocks rechecked unchanged.
