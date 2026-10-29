@@ -8,6 +8,59 @@ using UnityEngine.TestTools;
 
 public sealed class DeliveryPlayTests
 {
+    [UnityTest] public IEnumerator KeyboardAndPointerRoutingUseSavedUi()
+    {
+        yield return new EnterPlayMode();
+        yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Tutorial_delivery.unity",new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+        yield return null;
+        var c=Object.FindFirstObjectByType<TutorialDeliveryController>();var v=c.view;
+        c.playerMovement.enabled=false;c.playerBody.simulated=false;c.player.position=c.doorstep.position+Vector3.left*.8f;
+        var previousSettings=UnityEngine.InputSystem.InputSystem.settings;
+        var inputSettings=Object.Instantiate(previousSettings);
+        inputSettings.backgroundBehavior=UnityEngine.InputSystem.InputSettings.BackgroundBehavior.IgnoreFocus;
+        inputSettings.editorInputBehaviorInPlayMode=UnityEngine.InputSystem.InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        UnityEngine.InputSystem.InputSystem.settings=inputSettings;
+        var keyboard=UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
+        UnityEngine.InputSystem.InputSystem.EnableDevice(keyboard); keyboard.MakeCurrent();
+        try {
+            ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.F);
+            Assert.IsTrue(v.actionArea.activeSelf,"합성 F 입력으로 저장된 메뉴 열기");
+            ApplyKeys(c,keyboard);
+            ClickSavedUi(v,(RectTransform)v.actionButtons[2].transform.Find("ActionIcon"));
+            Assert.IsTrue(v.bagArea.activeInHierarchy,"아이콘 영역도 전달 버튼 전체로 연결");
+            ClickSavedUi(v,(RectTransform)v.slots[2].transform); Assert.IsTrue(v.slots[2].selection.enabled);
+            ClickSavedUi(v,(RectTransform)v.receiptButton.transform);Assert.IsTrue(v.IsReceiptOpen);Assert.IsFalse(v.window.activeSelf);
+            ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Escape);
+            Assert.IsFalse(v.IsReceiptOpen);Assert.IsTrue(v.window.activeSelf,"첫 ESC는 영수증만 닫고 가방 복원");
+            ApplyKeys(c,keyboard);
+            ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Escape);
+            Assert.IsFalse(v.window.activeSelf);Assert.IsNull(c.LastResult);Assert.AreEqual(5,c.RemainingBags);
+        } finally { UnityEngine.InputSystem.InputSystem.RemoveDevice(keyboard); UnityEngine.InputSystem.InputSystem.settings=previousSettings;Object.Destroy(inputSettings); }
+        yield return new ExitPlayMode();
+    }
+    static void ApplyKeys(TutorialDeliveryController c,UnityEngine.InputSystem.Keyboard keyboard,params UnityEngine.InputSystem.Key[] keys)
+    {
+        // 배치 Test Runner의 코루틴/입력 갱신 순서와 무관하게 합성 입력을 처리한 같은 프레임의 Update를 검증한다.
+        UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard,new UnityEngine.InputSystem.LowLevel.KeyboardState(keys));
+        UnityEngine.InputSystem.InputSystem.Update();
+        foreach(var key in keys) Assert.IsTrue(keyboard[key].wasPressedThisFrame,"합성 키 상태: "+key);
+        c.SendMessage("Update");
+    }
+    static void ClickSavedUi(TutorialDeliveryView view,RectTransform rect)
+    {
+        Capture(view,"SyntheticRouting",1280,900,()=> { Camera.main.Render(); ClickAt(rect); });
+    }
+    static void ClickAt(RectTransform rect)
+    {
+        Canvas.ForceUpdateCanvases();
+        var events=UnityEngine.EventSystems.EventSystem.current;
+        var canvas=rect.GetComponentInParent<Canvas>().rootCanvas;
+        var pointer=new UnityEngine.EventSystems.PointerEventData(events) { position=RectTransformUtility.WorldToScreenPoint(canvas.renderMode==RenderMode.ScreenSpaceOverlay?null:canvas.worldCamera,rect.position),button=UnityEngine.EventSystems.PointerEventData.InputButton.Left };
+        var hits=new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>(); events.RaycastAll(pointer,hits);
+        var graphic=rect.GetComponentInParent<UnityEngine.UI.Button>().targetGraphic;
+        Assert.IsNotEmpty(hits,"저장된 UI의 포인터 입력 대상: "+rect.name+", point="+pointer.position+", canvas="+canvas.name+", raycaster="+canvas.GetComponent<UnityEngine.UI.GraphicRaycaster>()+", active="+graphic.isActiveAndEnabled+", cull="+graphic.canvasRenderer.cull+", raycast="+graphic.raycastTarget);
+        Assert.NotNull(UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(hits[0].gameObject,pointer,UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler),"최상위 레이캐스트 대상의 클릭 전달: "+hits[0].gameObject.name);
+    }
     [UnityTest] public IEnumerator SavedSceneCanCompleteSuccessAndFailureExactlyOnce()
     {
         yield return new EnterPlayMode();
@@ -18,22 +71,27 @@ public sealed class DeliveryPlayTests
             var c = Object.FindFirstObjectByType<TutorialDeliveryController>();
             Assert.NotNull(c); var v = c.view;
             // NPC와 겹치지 않는 상호작용 거리에서 검증하여 반응 영역도 확인한다.
-            c.player.position = c.customer.position + Vector3.left * 1.2f;
+            c.player.position = c.doorstep.position + Vector3.left * 1.2f;
             yield return null;
             Assert.IsTrue(v.prompt.activeSelf);
             typeof(TutorialDeliveryController).GetMethod("OpenOrder", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(c, null);
-            v.primary.onClick.Invoke(); Assert.IsTrue(v.bagArea.activeSelf);
+            Assert.IsTrue(v.actionArea.activeSelf); Assert.IsFalse(c.npcRenderer.enabled);
+            v.actionButtons[2].onClick.Invoke(); Assert.IsTrue(v.bagArea.activeSelf);
             var bagId = attempt == 0 ? "봉투-03" : "봉투-01";
             c.SelectBag(bagId); v.ShowTooltip(c.data.practiceBags[attempt == 0 ? 2 : 0]);
             if (attempt == 0) { yield return null; Capture(v, "DeliveryBag"); }
-            v.primary.onClick.Invoke(); c.ToggleAction(DeliveryAction.Door); v.primary.onClick.Invoke();
+            v.primary.onClick.Invoke();
             int events = 0; System.Action<DeliveryResult> handler = result => events++;
             c.DeliveryCompleted += handler;
             v.primary.onClick.Invoke(); c.Confirm();
             Assert.NotNull(c.LastResult); Assert.AreEqual(attempt == 0, c.LastResult.Success);
             Assert.AreEqual(4, c.RemainingBags); Assert.AreEqual(1, events);
-            Assert.IsFalse(v.primary.interactable);
-            yield return new WaitForSecondsRealtime(c.reactionSeconds + .2f);
+            Assert.IsFalse(v.window.activeSelf);
+            float deadline=Time.realtimeSinceStartup+8;
+            while(!c.ReactionFinished && Time.realtimeSinceStartup<deadline) yield return null;
+            Assert.IsTrue(c.ReactionFinished);
+            Assert.IsFalse(c.npcRenderer.enabled, "고객을 부르지 않은 배달은 초상만 사용");
+            Assert.IsTrue(v.customerPortrait.gameObject.activeSelf);
             Assert.IsTrue(v.primary.interactable);
             if (attempt == 0) { yield return null; Capture(v, "DeliveryResult"); }
             v.primary.onClick.Invoke(); Assert.AreEqual("가게로 돌아가기", v.primaryLabel.text);
@@ -66,6 +124,8 @@ public sealed class DeliveryPlayTests
             camera.targetTexture = target;
             scaler.enabled = false;
             canvas.scaleFactor = Mathf.Sqrt((width / scaler.referenceResolution.x) * (height / scaler.referenceResolution.y));
+            Canvas.ForceUpdateCanvases();
+            typeof(TutorialDeliveryView).GetMethod("LateUpdate", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(view,null);
             Canvas.ForceUpdateCanvases();
             var minimap = Object.FindFirstObjectByType<DeliveryMinimap>();
             if (minimap != null) minimap.Refresh();

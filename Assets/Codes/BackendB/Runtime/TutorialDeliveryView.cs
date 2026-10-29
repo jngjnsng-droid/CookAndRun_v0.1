@@ -1,10 +1,11 @@
-using System;
-using System.Linq;
+﻿using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 namespace CookAndRun.Delivery
 {
-    /// <summary>씬에 저장된 이미지 UI만 갱신. 판정·소비·이동 요청은 기존 Controller로 위임한다.</summary>
+    /// <summary>편집 시점에 저장한 UI를 갱신. 데이터 판정/소비는 Controller만 담당한다.</summary>
     public sealed class TutorialDeliveryView : MonoBehaviour
     {
         public GameObject window, prompt, bagArea, actionArea, tooltip;
@@ -22,45 +23,66 @@ namespace CookAndRun.Delivery
         public Image resultIcon, selectedBagIcon;
         public Text contentsTitle;
         public Image[] actionSelections, confirmationActions;
+        public GameObject receiptPanel, receiptList;
+        public Button receiptEntry, receiptBack, receiptClose;
+        public Text receiptEntryLabel, receiptCount;
+        public Image handoffIcon;
+        public RectTransform speech;
+        public Text speechText;
+        public Button skip, resultDetails;
+        public Button talkButton, menuClose;
+        public Text menuStatus;
+        public Image customerPortrait;
+        public ScrollRect resultScroll;
+        public bool IsReceiptOpen => receiptPanel.activeSelf;
         TutorialDeliveryController controller;
         DeliverySession session;
         DeliveryOrder order;
-        int page;
-        string selectedId;
-        bool resultLayout;
-        void Awake()
-        {
-            var font = Font.CreateDynamicFontFromOSFont(new[] { "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR", "Arial" }, 22);
-            if (font != null) foreach (var text in GetComponentsInChildren<Text>(true)) text.font = font;
-        }
+        DeliveryResult presentedResult;
+        int page, displayedRevision;
+        string selectedId, hoveredId;
+        bool resultLayout, showingReceipt, hoverPending, skipHandoff;
+        float hideAt;
+        bool resumeMenu, resumeWindow;
+        Transform handoffDestination;
+        Vector3 handoffStart;
+        float handoffProgress;
         public void Bind(TutorialDeliveryController owner)
         {
             controller = owner; close.onClick.AddListener(controller.Close);
             receiptButton.onClick.AddListener(controller.OpenTravelReceipt);
-            ingredientsButton.onClick.AddListener(() => { details.gameObject.SetActive(!details.gameObject.activeSelf); if (details.gameObject.activeSelf) details.Show(order.expected, false); });
-            previousPage.onClick.AddListener(() => { page--; RefreshBags(); }); nextPage.onClick.AddListener(() => { page++; RefreshBags(); });
-            for (int i = 0; i < actionButtons.Length; i++)
-            { var action = (DeliveryAction)(1 << i); actionButtons[i].onClick.AddListener(() => controller.ToggleAction(action)); }
+            receiptEntry.onClick.AddListener(() => {
+                receiptList.SetActive(false); receiptImage.gameObject.SetActive(true);
+                receiptBack.gameObject.SetActive(true); showingReceipt = true;
+                receipt.Show(order, controller.CanReadRequests && order.customerId == controller.data.order.customerId);
+            });
+            receiptBack.onClick.AddListener(() => OpenReceiptList(order, controller.LastResult != null));
+            receiptClose.onClick.AddListener(CloseReceipts);
+            previousPage.onClick.AddListener(() => { page--; RefreshBags(); });
+            nextPage.onClick.AddListener(() => { page++; RefreshBags(); });
+            actionButtons[0].onClick.AddListener(() => controller.ExecuteCall(DeliveryAction.Bell));
+            actionButtons[1].onClick.AddListener(() => controller.ExecuteCall(DeliveryAction.Knock));
+            actionButtons[2].onClick.AddListener(() => controller.ChooseDelivery(DeliveryAction.Door));
+            actionButtons[3].onClick.AddListener(() => controller.ChooseDelivery(DeliveryAction.Hand));
+            talkButton.onClick.AddListener(controller.Talk); menuClose.onClick.AddListener(controller.Close);
+            skip.onClick.AddListener(() => skipHandoff = true);
+            resultDetails.onClick.AddListener(() => ShowResult(presentedResult, controller.RemainingBags));
+            contents.catalog = owner.data.ingredientCatalog;
         }
         void Base(string heading, string content)
         {
-            resultLayout = false;
-            var rect = window.GetComponent<RectTransform>(); rect.sizeDelta = new Vector2(1180, 820);
-            window.GetComponent<Image>().sprite = art.confirmation;
-            receiptImage.gameObject.SetActive(true); receiptImage.rectTransform.anchoredPosition = new Vector2(-310, 10);
-            title.rectTransform.anchoredPosition = new Vector2(0, 325); title.rectTransform.sizeDelta = new Vector2(1000, 52);
-            body.rectTransform.anchoredPosition = new Vector2(270, 195); body.rectTransform.sizeDelta = new Vector2(540, 120);
-            body.alignment = TextAnchor.UpperLeft;
-            primary.GetComponent<RectTransform>().anchoredPosition = new Vector2(270, -365);
-            count.rectTransform.anchoredPosition = new Vector2(270, -275);
-            window.SetActive(true); prompt.SetActive(false); receiptButton.gameObject.SetActive(false);
-            bagArea.SetActive(false); actionArea.SetActive(false); tooltip.SetActive(false); details.gameObject.SetActive(false);
+            resultLayout = false; window.SetActive(true); prompt.SetActive(false);
+            bagArea.SetActive(false); actionArea.SetActive(false); HideTooltip();
+            details.gameObject.SetActive(false); ingredientsButton.gameObject.SetActive(false);
             resultIcon.gameObject.SetActive(false); selectedBagIcon.gameObject.SetActive(false);
             foreach (var image in confirmationActions) image.gameObject.SetActive(false);
-            ingredientsButton.gameObject.SetActive(true);
             title.text = heading; body.text = content; message.text = ""; count.text = "";
+            resultScroll.gameObject.SetActive(!string.IsNullOrEmpty(content));
+            resultScroll.verticalNormalizedPosition = 1;
+            body.gameObject.SetActive(true); title.color = new Color(1,.96f,.83f);
             previousPage.gameObject.SetActive(false); nextPage.gameObject.SetActive(false);
-            primary.gameObject.SetActive(true); primary.interactable = true; secondary.gameObject.SetActive(true); close.gameObject.SetActive(true);
+            primary.gameObject.SetActive(true); primary.interactable = true;
+            secondary.gameObject.SetActive(true); close.gameObject.SetActive(true);
             primary.onClick.RemoveAllListeners(); secondary.onClick.RemoveAllListeners();
         }
         void Buttons(string first, Action onFirst, string second, Action onSecond)
@@ -70,96 +92,209 @@ namespace CookAndRun.Delivery
         }
         public void Hide()
         {
-            receipt.SetRequestVisibility(false); window.SetActive(false); tooltip.SetActive(false); prompt.SetActive(false);
-            receiptButton.gameObject.SetActive(controller == null || controller.LastResult == null);
+            CloseReceipts(); window.SetActive(false); HideTooltip(); prompt.SetActive(false);
+            selectedBagIcon.gameObject.SetActive(false);
+            actionArea.SetActive(false);
         }
         public void SetReceiptButton(bool value) { receiptButton.gameObject.SetActive(value); }
         public void SetPrompt(bool value) { prompt.SetActive(value); }
+        public void CloseReceipts()
+        {
+            showingReceipt = false; receipt.SetRequestVisibility(false);
+            receiptPanel.SetActive(false); receipt.hint.gameObject.SetActive(false);
+            if (resumeMenu) { actionArea.SetActive(true); resumeMenu = false; }
+            if (resumeWindow) { window.SetActive(true); resumeWindow = false; }
+        }
+        public void OpenReceiptList(DeliveryOrder value, bool completed)
+        {
+            resumeMenu = resumeMenu || actionArea.activeSelf;
+            resumeWindow = resumeWindow || window.activeSelf;
+            actionArea.SetActive(false); window.SetActive(false); HideTooltip(); prompt.SetActive(false);
+            order = value; showingReceipt = false; receiptPanel.SetActive(true);
+            receiptList.SetActive(true); receiptImage.gameObject.SetActive(false);
+            receipt.hint.gameObject.SetActive(false); receiptBack.gameObject.SetActive(false);
+            receiptEntryLabel.text = value.orderId + " · " + value.destinationId + (completed ? " · 완료" : " · 배달 중");
+            receiptCount.text = "영수증 1 · 미완료 " + (completed ? "0" : "1");
+        }
         public void SetRequestVisibility(bool value)
         {
-            if (receipt == null) return;
-            bool showing = window.activeSelf && receiptImage.gameObject.activeSelf;
-            receipt.SetRequestVisibility(value && !resultLayout && showing);
-            receipt.hint.gameObject.SetActive(showing && !value);
+            bool reveal = value && showingReceipt && order != null && order.customerId == controller.data.order.customerId;
+            receipt.SetRequestVisibility(reveal);
+            receipt.hint.gameObject.SetActive(showingReceipt && !reveal && receiptPanel.activeSelf);
         }
-        public void ShowTravelReceipt(DeliveryOrder value)
+        public void ShowTravelReceipt(DeliveryOrder value) { OpenReceiptList(value, false); }
+        public void ShowInteractionMenu(DeliveryCustomerState state, bool talking)
         {
-            order = value; Base("배달 영수증", "주문 음식과 재료를 확인할 수 있습니다.\n단가·세금의 — 표시는 데이터 미제공입니다.");
-            receipt.Show(value, false); details.Show(value.expected, false); ingredientsButton.gameObject.SetActive(false);
-            Buttons("닫기", controller.Close, "닫기", controller.Close); secondary.gameObject.SetActive(false);
+            window.SetActive(false); HideTooltip(); selectedBagIcon.gameObject.SetActive(false);
+            actionArea.SetActive(true); prompt.SetActive(false);
+            bool inside = state == DeliveryCustomerState.Inside;
+            actionButtons[0].gameObject.SetActive(inside); actionButtons[1].gameObject.SetActive(inside);
+            actionButtons[2].gameObject.SetActive(true); actionButtons[3].gameObject.SetActive(!inside);
+            talkButton.gameObject.SetActive(!inside); talkButton.interactable = !talking;
+            menuStatus.text = talking ? "대화 중 · 영수증 확인 가능" : inside ? "현관" : "고객";
+            for (int i = 0; i < actionSelections.Length; i++) actionSelections[i].enabled = false;
         }
-        public void ShowOrder(DeliveryOrder value)
-        {
-            order = value; Base("고객 주문 확인", "주문 음식과 요청사항을 확인하세요.\n단가·세금의 — 표시는 데이터 미제공입니다.");
-            receipt.Show(value, controller.CanReadRequests); details.Show(value.expected, false);
-            ingredientsButton.gameObject.SetActive(false); Buttons("배달 가방 열기", controller.OpenBag, "닫기", controller.Close);
-        }
-        public void ShowBags(DeliverySession value, DeliveryOrder current)
+        public void ShowBags(DeliverySession value, DeliveryOrder current, DeliveryAction plan)
         {
             session = value; order = current; page = 0; selectedId = null;
-            Base("배달 가방", ""); receipt.Show(current, controller.CanReadRequests);
-            bagArea.SetActive(true); Buttons("행동 선택", controller.OpenActions, "취소", controller.Close); RefreshBags();
+            CloseReceipts(); Base("배달 가방", "봉투와 행동을 선택하세요.");
+            bagArea.SetActive(true);
+            body.gameObject.SetActive(false); resultScroll.gameObject.SetActive(false);
+            Buttons("전달 확인", controller.OpenConfirmation, "닫기", controller.Close);
+            currentActions = plan; RefreshBags(); UpdateActions(plan);
         }
         void RefreshBags()
         {
             HideTooltip(); var ids = session.BagIds;
+            displayedRevision = session.Revision;
             page = Mathf.Clamp(page, 0, Mathf.Max(0, (ids.Length - 1) / slots.Length));
             for (int i = 0; i < slots.Length; i++) { int index = page * slots.Length + i; slots[i].Bind(this, index < ids.Length ? session.ReadBag(ids[index]) : null); }
-            Highlight(selectedId); count.text = $"남은 봉투 {session.BagCount}개 · {page + 1}페이지";
+            Highlight(selectedId); count.text = "남은 봉투 " + session.BagCount;
             previousPage.gameObject.SetActive(page > 0); nextPage.gameObject.SetActive((page + 1) * slots.Length < ids.Length);
         }
-        public void SelectBag(string id) { HideTooltip(); controller.SelectBag(id); }
-        public void Highlight(string id) { selectedId = id; foreach (var slot in slots) slot.selection.enabled = id != null && slot.BagId == id; }
+        public void SelectBag(string id) { controller.SelectBag(id); }
+        public void Highlight(string id)
+        {
+            selectedId = id; foreach (var slot in slots) slot.selection.enabled = id != null && slot.BagId == id;
+            selectedBagIcon.gameObject.SetActive(id != null);
+            UpdateActions(currentActions);
+        }
+        DeliveryAction currentActions;
         public void ShowTooltip(Bag bag)
         {
-            tooltipText.text = bag.id + "\n" + DeliveryJudge.Describe(bag.contents);
-            if (contentsTitle != null) contentsTitle.text = bag.id + " · 실제 구성";
+            hoverPending = false; hoveredId = bag.id;
+            tooltipText.text = bag.id;
+            contentsTitle.text = bag.id + " · 구성품";
             contents.Show(bag.contents, true); tooltip.SetActive(true);
         }
-        public void HideTooltip() { tooltip.SetActive(false); }
-        public void ScrollTooltip(UnityEngine.EventSystems.PointerEventData e) { if (tooltip.activeSelf) contents.Scroll(e); }
-        public void ShowActions(DeliveryAction plan)
+        public void ScheduleTooltipHide() { hoverPending = true; hideAt = Time.unscaledTime + .15f; }
+        public void KeepTooltip() { hoverPending = false; }
+        public void HideTooltip() { tooltip.SetActive(false); hoverPending = false; hoveredId = null; }
+        public void ScrollTooltip(PointerEventData e) { if (tooltip.activeSelf) contents.Scroll(e); }
+        public void ShowActions(DeliveryAction plan) { UpdateActions(plan); }
+        public void UpdateActions(DeliveryAction plan)
         {
-            Base("배달 행동 선택", "");
-            receipt.Show(order, controller.CanReadRequests); actionArea.SetActive(true);
-            for (int i = 0; i < actionLabels.Length; i++)
-            { var a = (DeliveryAction)(1 << i); actionLabels[i].text = DeliveryJudge.ActionName(a); actionSelections[i].enabled = (plan & a) != 0; }
-            Buttons("최종 확인", controller.OpenConfirmation, "봉투 다시 선택", controller.OpenBag); primary.interactable = DeliverySession.ValidPlan(plan);
+            currentActions = plan;
+            for (int i = 0; i < actionSelections.Length; i++) actionSelections[i].enabled = (plan & (DeliveryAction)(1 << i)) != 0;
+            if (!resultLayout) primary.interactable = selectedId != null && DeliverySession.ValidPlan(plan);
         }
         public void ShowConfirmation(Bag bag, DeliveryAction actions)
         {
-            Base("이대로 전달할까요?", bag.id + " · 실제 봉투 구성"); receipt.Show(order, controller.CanReadRequests);
-            details.Show(bag.contents, true); ingredientsButton.gameObject.SetActive(false); selectedBagIcon.gameObject.SetActive(true);
-            for (int i = 0; i < confirmationActions.Length; i++) confirmationActions[i].gameObject.SetActive((actions & (DeliveryAction)(1 << i)) != 0);
-            Buttons("전달 확정", controller.Confirm, "취소 / 다시 선택", controller.OpenBag);
+            CloseReceipts(); Base("이대로 전달할까요?", bag.id + "\n" + DeliveryJudge.Describe(actions));
+            selectedBagIcon.gameObject.SetActive(true);
+            Buttons("전달 확정", controller.Confirm, "다시 선택", controller.OpenBag);
         }
         public void SetMessage(string value) { message.text = value; }
+        public void BeginHandoff(DeliveryResult result)
+        {
+            presentedResult = result; selectedId = null; CloseReceipts(); HideTooltip();
+            window.SetActive(false); selectedBagIcon.gameObject.SetActive(false);
+            handoffIcon.gameObject.SetActive(true); skipHandoff = false;
+            skip.gameObject.SetActive(true); resultDetails.gameObject.SetActive(false);
+            actionArea.SetActive(false);
+            speech.gameObject.SetActive(false); customerPortrait.gameObject.SetActive(false);
+        }
+        public IEnumerator AnimateHandoff(Transform destination)
+        {
+            handoffStart = controller.player.position + Vector3.up;
+            handoffDestination = destination;
+            float t = 0;
+            while (t < .45f && !skipHandoff) {
+                handoffProgress = Mathf.Clamp01(t / .45f); UpdateHandoffPosition();
+                t += Time.unscaledDeltaTime; yield return null;
+            }
+            handoffProgress = 1; UpdateHandoffPosition();
+            if ((presentedResult.Actions & DeliveryAction.Door) != 0) yield return new WaitForSecondsRealtime(.2f);
+            handoffIcon.gameObject.SetActive(false); skip.gameObject.SetActive(false);
+        }
+        void UpdateHandoffPosition()
+        {
+            if (handoffDestination == null) return;
+            handoffIcon.rectTransform.anchoredPosition = Vector2.Lerp(WorldPoint(handoffStart), WorldPoint(handoffDestination.position), handoffProgress)
+                + Vector2.up * Mathf.Sin(handoffProgress * Mathf.PI) * 45;
+        }
+        bool portraitReaction;
+        public void ShowReaction(DeliveryResult result, string response, bool portrait)
+        {
+            presentedResult = result; Base(result.Success ? "배달 성공" : "배달 실패", ""); resultLayout = true;
+            portraitReaction = portrait; customerPortrait.gameObject.SetActive(portrait);
+            speech.gameObject.SetActive(false); speechText.text = response;
+            resultDetails.gameObject.SetActive(true);
+            Buttons("반응 확인", controller.AcknowledgeResult, "", () => {});
+            primary.interactable = false; secondary.gameObject.SetActive(false); close.gameObject.SetActive(false);
+            title.color = result.Success ? new Color(.15f,.4f,.17f) : new Color(.65f,.14f,.1f);
+        }
         public void ShowResult(DeliveryResult result, int remaining)
         {
-            selectedId = null; if (session != null) RefreshBags();
-            Base(result.Success ? "배달 성공" : "배달 실패", ""); resultLayout = true;
-            window.GetComponent<Image>().sprite = art.result;
-            var rect = window.GetComponent<RectTransform>(); rect.sizeDelta = new Vector2(560, 820);
-            receiptImage.gameObject.SetActive(false); receipt.hint.gameObject.SetActive(false); ingredientsButton.gameObject.SetActive(false);
-            title.rectTransform.sizeDelta = new Vector2(500, 52);
-            body.rectTransform.anchoredPosition = new Vector2(0, 5); body.rectTransform.sizeDelta = new Vector2(450, 355);
-            primary.GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -365);
-            count.rectTransform.anchoredPosition = new Vector2(0, -280);
-            var food = result.Reasons.Where(r => r.StartsWith("음식") || r.Contains("재료")).ToArray();
-            var requests = result.Reasons.Except(food).ToArray();
-            body.text = result.Success ? "주문한 음식과 요청사항이 모두 일치합니다." :
-                (food.Length > 0 ? "음식 확인\n" + string.Join("\n", food) + "\n\n" : "") + (requests.Length > 0 ? "요청사항 확인\n" + string.Join("\n", requests) : "");
-            resultIcon.sprite = art.Food(result.Success ? "success" : "failure"); resultIcon.gameObject.SetActive(true);
-            count.text = "남은 봉투 " + remaining + "개";
-            Buttons("결과 확인", controller.AcknowledgeResult, "", () => { });
-            secondary.gameObject.SetActive(false); close.gameObject.SetActive(false); primary.interactable = false;
+            customerPortrait.gameObject.SetActive(false);
+            body.text = result.Success ? "주문과 요청사항이 모두 일치합니다." : string.Join("\n", result.Reasons);
+            body.gameObject.SetActive(true); resultScroll.gameObject.SetActive(true);
+            body.rectTransform.sizeDelta = new Vector2(body.rectTransform.sizeDelta.x, Mathf.Max(130, body.preferredHeight));
+            resultScroll.verticalNormalizedPosition = 1;
+            primary.interactable = controller.ReactionFinished;
+            resultDetails.gameObject.SetActive(false);
         }
+        public void SetPortraitFrame(Sprite sprite) { if (portraitReaction) customerPortrait.sprite = sprite; }
+        public void ShowCustomerResponse(string response) { speechText.text = response; speech.gameObject.SetActive(true); }
         public void AllowResultAcknowledge() { primary.interactable = true; }
         public void ShowReturn()
         {
-            Base("배달 완료", "가게로 돌아갈 수 있습니다."); receiptImage.gameObject.SetActive(false); receipt.hint.gameObject.SetActive(false);
-            ingredientsButton.gameObject.SetActive(false);
-            Buttons("가게로 돌아가기", controller.ReturnToShop, "", () => { }); secondary.gameObject.SetActive(false); close.gameObject.SetActive(false);
+            Base("배달 완료", ""); resultLayout = true;
+            speech.gameObject.SetActive(false); customerPortrait.gameObject.SetActive(false);
+            resultDetails.gameObject.SetActive(false);
+            Buttons("가게로 돌아가기", controller.ReturnToShop, "", () => {});
+            secondary.gameObject.SetActive(false); close.gameObject.SetActive(false);
+        }
+        Vector2 WorldPoint(Vector3 position)
+        {
+            var canvas = GetComponent<Canvas>(); Vector2 point;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform,
+                RectTransformUtility.WorldToScreenPoint(Camera.main, position), canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera, out point);
+            return point;
+        }
+        Vector2 FitBesidePlayer(RectTransform rect, Rect area)
+        {
+            Vector2 playerPoint = WorldPoint(controller.player.position + Vector3.up * .6f);
+            Vector2 target = WorldPoint(controller.doorstep.position);
+            var half = rect.rect.size * .5f;
+            float side = target.x >= playerPoint.x ? -1 : 1;
+            float x = playerPoint.x + side * (half.x + 48);
+            if (x - half.x < area.xMin + 12 || x + half.x > area.xMax - 12) x = playerPoint.x - side * (half.x + 48);
+            float topReserved = 220;
+            return new Vector2(Mathf.Clamp(x, area.xMin + half.x + 12, area.xMax - half.x - 12),
+                Mathf.Clamp(playerPoint.y + half.y * .6f, area.yMin + half.y + 12, area.yMax - topReserved - half.y));
+        }
+        void LateUpdate()
+        {
+            if (hoverPending && Time.unscaledTime >= hideAt) HideTooltip();
+            if (session != null && bagArea.activeInHierarchy && displayedRevision != session.Revision) RefreshBags();
+            if (tooltip.activeSelf && session != null && session.ReadBag(hoveredId) == null) HideTooltip();
+            if (selectedId != null && session != null && session.ReadBag(selectedId) == null) Highlight(null);
+            if (controller == null) return;
+            if (handoffIcon.gameObject.activeSelf) UpdateHandoffPosition();
+            receiptButton.GetComponentInChildren<Text>().text = "영수증 " + (controller.LastResult == null ? "1" : "0") ;
+            var area = ((RectTransform)transform).rect;
+            ((RectTransform)skip.transform).anchoredPosition = new Vector2(0, area.yMin + 42);
+            var r = window.GetComponent<RectTransform>();
+            float scale = Mathf.Min(1, (area.width - 32) / 380f, (area.height - 240) / 390f);
+            r.localScale = Vector3.one * Mathf.Max(.3f, scale);
+            r.anchoredPosition = new Vector2(area.xMin + 16 + 190 * scale, area.yMin + 16 + 195 * scale);
+            if (actionArea.activeSelf) ((RectTransform)actionArea.transform).anchoredPosition = FitBesidePlayer((RectTransform)actionArea.transform, area);
+            if (prompt.activeSelf) {
+                Vector2 p = WorldPoint(controller.player.position + Vector3.up * 2.2f);
+                ((RectTransform)prompt.transform).anchoredPosition = new Vector2(Mathf.Clamp(p.x,area.xMin+170,area.xMax-170),Mathf.Clamp(p.y,area.yMin+45,area.yMax-245));
+            }
+            var tr = tooltip.GetComponent<RectTransform>();
+            float w = Mathf.Min(245, Mathf.Max(190, area.width * .20f)); tr.sizeDelta = new Vector2(245, 390);
+            tr.localScale = Vector3.one * (w / 245f);
+            tr.anchoredPosition = new Vector2(-16, -225);
+            var rr = receiptPanel.GetComponent<RectTransform>();
+            float rs = Mathf.Min(1, (area.height - 100) / 740f, (area.width - 32) / 470f);
+            rr.localScale = Vector3.one * rs;
+            if (speech.gameObject.activeSelf && controller.customer != null) {
+                Vector2 p = WorldPoint((portraitReaction ? controller.doorstep.position : controller.customer.position) + Vector3.up * 2.2f);
+                speech.anchoredPosition = new Vector2(Mathf.Clamp(p.x, area.xMin + 165, area.xMax - 165), Mathf.Clamp(p.y, area.yMin + 50, area.yMax - 110));
+            }
         }
     }
 }

@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30059e6b8aa21d94cbacd2871cb41776, type: 3}
+  m_Name: DeliveryTextStyle
+  m_EditorClassIdentifier: 
+  font: {fileID: 12800000, guid: d1e8259064e713d4ca9dec020da5db4e, type: 3}
+  ink: {r: 0.22, g: 0.14, b: 0.08, a: 1}
+  cream: {r: 1, g: 0.96, b: 0.83, a: 1}
+  titleSize: 28
+  buttonSize: 22
+  bodySize: 20
+  numberSize: 20

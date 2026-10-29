@@ -13,9 +13,9 @@ namespace CookAndRun.Delivery
         {
             foodNames.text = string.Join("\n", order.expected.foods.Select(a => a.label));
             quantities.text = string.Join("\n", order.expected.foods.Select(a => a.count.ToString()));
-            unitPrices.text = linePrices.text = string.Join("\n", order.expected.foods.Select(a => "—"));
+            unitPrices.text = linePrices.text = "";
             total.text = payment.text = order.displayPrice.ToString("N0") + "원";
-            tax.text = taxable.text = "—";
+            tax.text = taxable.text = "";
             orderNumber.text = order.orderId; requestText.text = order.requestText;
             requestText.rectTransform.sizeDelta = new Vector2(355, Mathf.Max(64, requestText.preferredHeight));
             requestScroll.verticalNormalizedPosition = 1;

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
@@ -7,32 +8,51 @@ namespace CookAndRun.Delivery
     /// <summary>편집 시점에 저장한 행을 재사용. 음식과 각 버거의 실제 재료를 보여주며 정답을 판정하지 않는다.</summary>
     public sealed class DeliveryItemList : MonoBehaviour
     {
-        [System.Serializable] public sealed class Row { public GameObject root; public Image icon; public Text label; }
+        [System.Serializable] public sealed class Row { public GameObject root; public Image icon; public Text label; public Text quantity; public Image status; }
         public DeliveryArtAssets art;
         public Row[] rows;
         public RectTransform content;
         public ScrollRect scroll;
         public Button previous, next;
         public Text pageLabel;
+        public List<Amount> catalog = new List<Amount>();
+        public Button burgerPrevious, burgerNext;
+        public Text burgerLabel;
+        Meal shown;
+        bool actualContents;
+        int burgerIndex;
         readonly List<Entry> entries = new List<Entry>();
-        struct Entry { public string id, text; public Entry(string id, string text) { this.id = id; this.text = text; } }
+        struct Entry { public string id, text; public int quantity; public bool ingredient; public Entry(string id, string text, int quantity, bool ingredient = false) { this.id = id; this.text = text; this.quantity = quantity; this.ingredient = ingredient; } }
         int page;
         void Awake()
         {
             previous.onClick.AddListener(() => { page--; Render(); }); next.onClick.AddListener(() => { page++; Render(); });
+            if (burgerPrevious != null) burgerPrevious.onClick.AddListener(() => { burgerIndex--; BuildEntries(); });
+            if (burgerNext != null) burgerNext.onClick.AddListener(() => { burgerIndex++; BuildEntries(); });
         }
         public void Show(Meal meal, bool actual)
         {
-            entries.Clear(); page = 0;
-            foreach (var food in meal.foods) entries.Add(new Entry(food.id, food.label + "  × " + food.count));
-            for (int i = 0; i < meal.burgers.Count; i++)
-            {
-                entries.Add(new Entry("burger", "햄버거 " + (i + 1) + (actual ? " · 실제 포함 재료" : " · 주문 재료")));
-                foreach (var ingredient in meal.burgers[i].ingredients)
-                    entries.Add(new Entry(ingredient.id, (actual ? "✓ " : "") + ingredient.label + "  × " + ingredient.count));
-            }
-            Render(); gameObject.SetActive(true);
+            shown = meal; actualContents = actual; burgerIndex = 0; BuildEntries(); gameObject.SetActive(true);
         }
+        void BuildEntries()
+        {
+            entries.Clear(); page = 0;
+            foreach (var food in shown.foods.GroupBy(f => f.id)) entries.Add(new Entry(food.Key, DisplayName(food), food.Sum(f => f.count)));
+            burgerIndex = Mathf.Clamp(burgerIndex, 0, Mathf.Max(0, shown.burgers.Count - 1));
+            if (shown.burgers.Count > 0)
+            {
+                var ingredients = shown.burgers[burgerIndex].ingredients;
+                foreach (var ingredient in catalog.Concat(ingredients).GroupBy(a => a.id)) {
+                    int quantity = ingredients.Where(a => a.id == ingredient.Key).Sum(a => a.count);
+                    entries.Add(new Entry(ingredient.Key, DisplayName(ingredient), quantity, actualContents));
+                }
+            }
+            if (burgerLabel != null) burgerLabel.text = shown.burgers.Count > 0 ? "햄버거 " + (burgerIndex + 1) + " / " + shown.burgers.Count : "구성품";
+            if (burgerPrevious != null) burgerPrevious.gameObject.SetActive(burgerIndex > 0);
+            if (burgerNext != null) burgerNext.gameObject.SetActive(burgerIndex + 1 < shown.burgers.Count);
+            Render();
+        }
+        static string DisplayName(IEnumerable<Amount> values) => values.Select(a => a.label).FirstOrDefault(label => !string.IsNullOrWhiteSpace(label)) ?? values.First().id;
         void Render()
         {
             page = Mathf.Clamp(page, 0, Mathf.Max(0, (entries.Count - 1) / rows.Length));
@@ -43,6 +63,8 @@ namespace CookAndRun.Delivery
                 if (i >= visible) continue;
                 var entry = entries[page * rows.Length + i]; rows[i].label.text = entry.text;
                 rows[i].icon.sprite = art.Food(entry.id); rows[i].icon.enabled = rows[i].icon.sprite != null;
+                if (rows[i].quantity != null) rows[i].quantity.text = entry.quantity > 0 ? "×" + entry.quantity : "—";
+                if (rows[i].status != null) { rows[i].status.gameObject.SetActive(entry.ingredient); rows[i].status.sprite = art.Food(entry.quantity > 0 ? "success" : "failure"); }
             }
             content.sizeDelta = new Vector2(content.sizeDelta.x, Mathf.Max(1, visible * 46));
             scroll.verticalNormalizedPosition = 1;
