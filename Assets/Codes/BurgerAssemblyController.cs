@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using CookAndRun.Progression;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace CookAndRun.Cooking
 {
@@ -10,6 +11,9 @@ namespace CookAndRun.Cooking
         [SerializeField] private SpriteRenderer background;
         [SerializeField] private Sprite bottomBun;
         [SerializeField] private Sprite[] ingredients = new Sprite[10];
+        [SerializeField] private Button finishButton;
+        private PattyTrayStock stock;
+        private readonly BurgerCompletionState completion = new BurgerCompletionState();
         private readonly List<SpriteRenderer> layers = new List<SpriteRenderer>();
         private readonly List<LineRenderer> highlights = new List<LineRenderer>();
         private Sprite runtimeOlives;
@@ -41,6 +45,45 @@ namespace CookAndRun.Cooking
         public int SelectedIngredientIndex => selectedIngredientIndex;
         /// <summary>표시/검증 담당이 읽는 도마 위 레이어 수. 첫 레이어는 항상 밑번이다.</summary>
         public int LayerCount => layers.Count;
+        /// <summary>완성 버튼 표시 담당이 읽는다. 조립 레이어 1개 이상·트레이 패티 1개 이상·입력 허용 상태에서만 true다.</summary>
+        public bool CanCompleteBurger => CanUseInput() && stock != null && completion.CanComplete(layers.Count, stock.Count);
+        /// <summary>프론트가 읽는 현재 버거의 완성 확정 여부. true이면 같은 버거를 다시 조립하거나 차감하지 않는다.</summary>
+        public bool IsCompleted => completion.IsCompleted;
+
+        private void OnEnable()
+        {
+            stock = PattyTrayStock.Instance;
+            stock.Changed += OnStockChanged;
+            if (finishButton != null) finishButton.onClick.AddListener(OnFinishClicked);
+            RefreshFinishButton();
+        }
+
+        private void OnDisable()
+        {
+            if (stock != null) stock.Changed -= OnStockChanged;
+            if (finishButton != null)
+            {
+                finishButton.onClick.RemoveListener(OnFinishClicked);
+                finishButton.interactable = false;
+            }
+        }
+
+        private void OnStockChanged(int count) { RefreshFinishButton(); }
+        private void OnFinishClicked() { TryCompleteBurger(); }
+        private void RefreshFinishButton() { if (finishButton != null) finishButton.interactable = CanCompleteBurger; }
+
+        /// <summary>
+        /// 완성 버튼 담당이 클릭 시 호출. 기존 트레이 저장소에서 패티를 정확히 1개 차감한 뒤 완성을 확정한다.
+        /// 조립 없음/패티 부족/입력 차단/이미 확정/처리 중이면 false이며 추가 차감하지 않는다. 화면은 별도로 차감하지 않는다.
+        /// </summary>
+        public bool TryCompleteBurger()
+        {
+            if (!CanCompleteBurger) return false;
+            bool completed = completion.TryComplete(layers.Count, stock.Count, () => stock.TryConsume(1));
+            RefreshFinishButton();
+            return completed;
+        }
+
         private void Awake()
         {
             initializedFrame = Time.frameCount;
@@ -62,7 +105,7 @@ namespace CookAndRun.Cooking
 
         private bool CanUseInput()
         {
-            if (!isActiveAndEnabled ||
+            if (!isActiveAndEnabled || completion.IsLocked ||
                 Time.timeScale <= 0 || Input.GetKeyDown(KeyCode.Escape)) return false;
             var flow = GameFlowController.Instance;
             if (flow != null && (flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions))) return false;
@@ -73,6 +116,7 @@ namespace CookAndRun.Cooking
 
         private void Update()
         {
+            RefreshFinishButton();
             if (Time.frameCount <= initializedFrame || !CanUseInput()) return;
             if (Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow)) SelectIngredient(-1);
             if (Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow)) SelectIngredient(1);
@@ -106,6 +150,7 @@ namespace CookAndRun.Cooking
                 Vector3.Scale(sprite.bounds.center, renderer.transform.localScale);
             accumulatedHeight += layers.Count == 0 ? 32 : LayerLifts[selectedIngredientIndex];
             layers.Add(renderer);
+            RefreshFinishButton();
             return true;
         }
 
