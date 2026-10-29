@@ -34,6 +34,7 @@ namespace CookAndRun.Delivery
         int selectedRevision, stage; // 0 닫힘, 1 캐릭터 옆 메뉴, 2 가방, 4 최종 확인, 5 결과, 6 복귀
         string selectedBag;
         DeliveryAction method;
+        int lastMenuActionFrame = -1;
         DeliveryCustomerState customerState = DeliveryCustomerState.Inside;
         Coroutine emergence, reaction;
         Collider2D[] npcColliders;
@@ -81,7 +82,31 @@ namespace CookAndRun.Delivery
             if((stage==1 && !CanOpenMenu) || ((stage==2 || stage==4) && !CanDeliver)) Close();
             if(Keyboard.current==null) return;
             if(Keyboard.current.escapeKey.wasPressedThisFrame) { if(ReceiptOpen) view.CloseReceipts(); else Close(); return; }
-            if(stage==0 && Keyboard.current.fKey.wasPressedThisFrame) OpenOrder();
+            if(stage==0 && Keyboard.current.fKey.wasPressedThisFrame) { OpenOrder(); return; }
+            if(stage==1 && !ReceiptOpen && view.actionArea.activeInHierarchy && CanAct) {
+                var keys=Keyboard.current;
+                if(keys.digit1Key.wasPressedThisFrame || keys.numpad1Key.wasPressedThisFrame) ActivateInteractionSlot(1);
+                else if(keys.digit2Key.wasPressedThisFrame || keys.numpad2Key.wasPressedThisFrame) ActivateInteractionSlot(2);
+                else if(keys.digit3Key.wasPressedThisFrame || keys.numpad3Key.wasPressedThisFrame) ActivateInteractionSlot(3);
+            }
+        }
+        /// <summary>프론트: 표시된 메뉴의 1~3번 버튼과 키보드가 공유하는 실행 경로.
+        /// 집 안은 노크/벨/문앞, 나온 뒤는 말 걸기/직접 전달/문앞 순서다.
+        /// 같은 프레임 중복, 숨은 메뉴, 다른 창/일시정지/입력 차단/범위 밖은 false이며 소비·호출 기록을 바꾸지 않는다.</summary>
+        public bool ActivateInteractionSlot(int slot)
+        {
+            if(slot<1 || slot>3 || stage!=1 || ReceiptOpen || !CanAct || !CanOpenMenu || LastResult!=null ||
+                !view.actionArea.activeInHierarchy || lastMenuActionFrame==Time.frameCount) return false;
+            bool accepted=false;
+            if(customerState==DeliveryCustomerState.Inside) {
+                if(slot<3) accepted=ExecuteCall(slot==1?DeliveryAction.Knock:DeliveryAction.Bell);
+                else { ChooseDelivery(DeliveryAction.Door); accepted=stage==2; }
+            } else if(customerState==DeliveryCustomerState.Available) {
+                if(slot==1) { if(!talking && InCustomerRange) { Talk(); accepted=talking; } }
+                else { ChooseDelivery(slot==2?DeliveryAction.Hand:DeliveryAction.Door); accepted=stage==2; }
+            }
+            if(accepted) lastMenuActionFrame=Time.frameCount;
+            return accepted;
         }
         // F 입력과 테스트가 공유하는 단일 진입. 영수증/가방을 자동으로 열지 않는다.
         void OpenOrder()

@@ -8,6 +8,59 @@ using UnityEngine.TestTools;
 
 public sealed class DeliveryPlayTests
 {
+    [UnityTest] public IEnumerator NumberShortcutsRespectStateHoldModalsAndMouseDeduplication()
+    {
+        yield return new EnterPlayMode();
+        var previousSettings=UnityEngine.InputSystem.InputSystem.settings;
+        var settings=Object.Instantiate(previousSettings);
+        settings.backgroundBehavior=UnityEngine.InputSystem.InputSettings.BackgroundBehavior.IgnoreFocus;
+        settings.editorInputBehaviorInPlayMode=UnityEngine.InputSystem.InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        UnityEngine.InputSystem.InputSystem.settings=settings;
+        var keyboard=UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();keyboard.MakeCurrent();
+        try {
+            for(int number=1;number<=3;number++) {
+                yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Tutorial_delivery.unity",new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));yield return null;
+                var c=Object.FindFirstObjectByType<TutorialDeliveryController>();var v=c.view;
+                c.playerMovement.enabled=false;c.playerBody.simulated=false;c.player.position=c.doorstep.position+Vector3.left*.8f;
+                ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.F,UnityEngine.InputSystem.Key.Digit1);
+                Assert.IsTrue(v.actionArea.activeSelf);Assert.AreEqual(DeliveryAction.None,c.PerformedActions(c.data.order.orderId),"F와 숫자를 함께 눌러도 메뉴만 열기");
+                ApplyKeys(c,keyboard);yield return null;
+                c.OpenTravelReceipt();ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Digit2);
+                Assert.AreEqual(DeliveryCustomerState.Inside,c.CustomerState);Assert.IsFalse(c.ActivateInteractionSlot(1));
+                ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Escape);ApplyKeys(c,keyboard);yield return null;
+                Time.timeScale=0;ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Digit1);
+                Assert.AreEqual(DeliveryAction.None,c.PerformedActions(c.data.order.orderId));
+                ApplyKeys(c,keyboard);Time.timeScale=1;yield return null;
+                var key=number==1?UnityEngine.InputSystem.Key.Digit1:number==2?UnityEngine.InputSystem.Key.Digit2:UnityEngine.InputSystem.Key.Digit3;
+                ApplyKeys(c,keyboard,key);
+                Assert.IsFalse(c.ActivateInteractionSlot(number),"같은 프레임 마우스/키보드 중복 거부");
+                if(number==3) {
+                    Assert.IsTrue(v.bagArea.activeInHierarchy);Assert.AreEqual(DeliveryCustomerState.Inside,c.CustomerState);
+                    ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Digit2);Assert.AreEqual(DeliveryAction.None,c.PerformedActions(c.data.order.orderId));
+                    c.SelectBag("봉투-03");c.OpenConfirmation();ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.F);
+                    Assert.IsNull(c.LastResult);Assert.AreEqual(5,c.RemainingBags,"F는 최종 확인으로 전달되지 않음");
+                } else {
+                    var action=number==1?DeliveryAction.Knock:DeliveryAction.Bell;
+                    Assert.AreEqual(action,c.PerformedActions(c.data.order.orderId));
+                    float until=Time.realtimeSinceStartup+6;
+                    while(c.CustomerState!=DeliveryCustomerState.Available && Time.realtimeSinceStartup<until) yield return null;
+                    Assert.AreEqual(DeliveryCustomerState.Available,c.CustomerState);
+                    UnityEngine.InputSystem.InputSystem.Update();c.SendMessage("Update");Assert.AreEqual(action,c.PerformedActions(c.data.order.orderId),"길게 누름은 반복 호출하지 않음");
+                    ApplyKeys(c,keyboard);c.player.position=c.customer.position+Vector3.left*.8f;
+                    ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.F);ApplyKeys(c,keyboard);yield return null;
+                    ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Digit1);Assert.IsTrue(c.CanReadRequests,"나온 뒤 1은 말 걸기");
+                    Assert.IsFalse(c.ActivateInteractionSlot(2),"말 걸기와 직접 전달이 한 프레임에 이어지지 않음");
+                    ApplyKeys(c,keyboard);yield return null;
+                    ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Digit2);Assert.IsTrue(v.bagArea.activeInHierarchy,"나온 뒤 2는 직접 전달");
+                    Assert.That(c.SelectedPlan & DeliveryAction.Hand,Is.EqualTo(DeliveryAction.Hand));
+                }
+                ApplyKeys(c,keyboard);c.Close();yield return null;
+                ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Digit1);Assert.IsFalse(v.actionArea.activeSelf,"닫힌 메뉴 단축키 무효");
+                ApplyKeys(c,keyboard);yield return null;
+            }
+        } finally {Time.timeScale=1;UnityEngine.InputSystem.InputSystem.RemoveDevice(keyboard);UnityEngine.InputSystem.InputSystem.settings=previousSettings;Object.Destroy(settings);}
+        yield return new ExitPlayMode();
+    }
     [UnityTest] public IEnumerator KeyboardAndPointerRoutingUseSavedUi()
     {
         yield return new EnterPlayMode();

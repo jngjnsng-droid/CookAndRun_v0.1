@@ -72,7 +72,11 @@ public sealed class DeliveryMinimapTests
             yield return new WaitForFixedUpdate(); yield return null;
             Assert.Greater(map.playerMarker.anchoredPosition.x, previous); previous = map.playerMarker.anchoredPosition.x;
             var uv = map.WorldToNormalized(c.player.position);
-            Assert.That(Mathf.Abs(map.playerMarker.anchoredPosition.x - Mathf.Lerp(map.mapImage.rectTransform.rect.xMin, map.mapImage.rectTransform.rect.xMax, uv.x)), Is.LessThan(.01));
+            // 작은 HUD에서도 마커가 테두리를 넘지 않으므로, 끝 지점은 마커 반폭만큼 안쪽에 표시된다.
+            var imageRect=map.mapImage.rectTransform.rect;
+            float padding=map.playerMarker.rect.width*map.playerMarker.localScale.x*.5f+map.edgePadding;
+            float expected=Mathf.Clamp(Mathf.Lerp(imageRect.xMin,imageRect.xMax,uv.x),imageRect.xMin+padding,imageRect.xMax-padding);
+            Assert.That(Mathf.Abs(map.playerMarker.anchoredPosition.x - expected), Is.LessThan(.01));
             AssertMarkerInside(map.playerMarker, map.mapImage.rectTransform);
             DeliveryPlayTests.Capture(c.view, "MinimapPosition" + i);
         }

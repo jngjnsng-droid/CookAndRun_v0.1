@@ -32,6 +32,8 @@ namespace CookAndRun.Delivery
         public Button skip, resultDetails;
         public Button talkButton, menuClose;
         public Text menuStatus;
+        public Text receiptHudLabel, receiptOrderBadge;
+        public RectTransform minimapHud;
         public Image customerPortrait;
         public ScrollRect resultScroll;
         public bool IsReceiptOpen => receiptPanel.activeSelf;
@@ -60,11 +62,11 @@ namespace CookAndRun.Delivery
             receiptClose.onClick.AddListener(CloseReceipts);
             previousPage.onClick.AddListener(() => { page--; RefreshBags(); });
             nextPage.onClick.AddListener(() => { page++; RefreshBags(); });
-            actionButtons[0].onClick.AddListener(() => controller.ExecuteCall(DeliveryAction.Bell));
-            actionButtons[1].onClick.AddListener(() => controller.ExecuteCall(DeliveryAction.Knock));
-            actionButtons[2].onClick.AddListener(() => controller.ChooseDelivery(DeliveryAction.Door));
-            actionButtons[3].onClick.AddListener(() => controller.ChooseDelivery(DeliveryAction.Hand));
-            talkButton.onClick.AddListener(controller.Talk); menuClose.onClick.AddListener(controller.Close);
+            actionButtons[0].onClick.AddListener(() => controller.ActivateInteractionSlot(2));
+            actionButtons[1].onClick.AddListener(() => controller.ActivateInteractionSlot(1));
+            actionButtons[2].onClick.AddListener(() => controller.ActivateInteractionSlot(3));
+            actionButtons[3].onClick.AddListener(() => controller.ActivateInteractionSlot(2));
+            talkButton.onClick.AddListener(() => controller.ActivateInteractionSlot(1)); menuClose.onClick.AddListener(controller.Close);
             skip.onClick.AddListener(() => skipHandoff = true);
             resultDetails.onClick.AddListener(() => ShowResult(presentedResult, controller.RemainingBags));
             contents.catalog = owner.data.ingredientCatalog;
@@ -175,7 +177,8 @@ namespace CookAndRun.Delivery
         public void UpdateActions(DeliveryAction plan)
         {
             currentActions = plan;
-            for (int i = 0; i < actionSelections.Length; i++) actionSelections[i].enabled = (plan & (DeliveryAction)(1 << i)) != 0;
+            // 메뉴 포커스는 Button의 절제된 SpriteSwap 테두리다. 실행 기록을 큰 O로 표시하지 않는다.
+            foreach (var selection in actionSelections) selection.enabled = false;
             if (!resultLayout) primary.interactable = selectedId != null && DeliverySession.ValidPlan(plan);
         }
         public void ShowConfirmation(Bag bag, DeliveryAction actions)
@@ -255,14 +258,26 @@ namespace CookAndRun.Delivery
         Vector2 FitBesidePlayer(RectTransform rect, Rect area)
         {
             Vector2 playerPoint = WorldPoint(controller.player.position + Vector3.up * .6f);
-            Vector2 target = WorldPoint(controller.doorstep.position);
-            var half = rect.rect.size * .5f;
-            float side = target.x >= playerPoint.x ? -1 : 1;
-            float x = playerPoint.x + side * (half.x + 48);
-            if (x - half.x < area.xMin + 12 || x + half.x > area.xMax - 12) x = playerPoint.x - side * (half.x + 48);
-            float topReserved = 220;
+            float scale = Mathf.Min(1, (area.width - 24) / rect.rect.width, (area.height - 190) / rect.rect.height);
+            rect.localScale = Vector3.one * Mathf.Max(.3f, scale);
+            var half = rect.rect.size * rect.localScale.x * .5f;
+            float gap = 58;
+            float rightEdge = playerPoint.x + gap;
+            var doorPoint=WorldPoint(controller.doorstep.position);
+            if(doorPoint.x>=playerPoint.x) rightEdge=Mathf.Max(rightEdge,doorPoint.x+60);
+            if(controller.CustomerState==DeliveryCustomerState.Available) {
+                var npcPoint=WorldPoint(controller.customer.position+Vector3.up);
+                if(npcPoint.x>=playerPoint.x) rightEdge=Mathf.Max(rightEdge,npcPoint.x+60);
+            }
+            float x = rightEdge + half.x; // 기본은 오른쪽, 가능하면 현관/고객 표현 너머에 둔다.
+            if (x + half.x > area.xMax - 12) x = playerPoint.x - half.x - gap;
+            // 나온 고객을 가릴 때에는 왼쪽 여유 공간을 사용한다.
+            if (controller.CustomerState == DeliveryCustomerState.Available) {
+                Vector2 npc = WorldPoint(controller.customer.position + Vector3.up);
+                if (Mathf.Abs(npc.x-x) < half.x+45 && playerPoint.x-half.x*2-gap >= area.xMin+12) x=playerPoint.x-half.x-gap;
+            }
             return new Vector2(Mathf.Clamp(x, area.xMin + half.x + 12, area.xMax - half.x - 12),
-                Mathf.Clamp(playerPoint.y + half.y * .6f, area.yMin + half.y + 12, area.yMax - topReserved - half.y));
+                Mathf.Clamp(playerPoint.y + 30, area.yMin + half.y + 12, area.yMax - 175 - half.y));
         }
         void LateUpdate()
         {
@@ -272,7 +287,8 @@ namespace CookAndRun.Delivery
             if (selectedId != null && session != null && session.ReadBag(selectedId) == null) Highlight(null);
             if (controller == null) return;
             if (handoffIcon.gameObject.activeSelf) UpdateHandoffPosition();
-            receiptButton.GetComponentInChildren<Text>().text = "영수증 " + (controller.LastResult == null ? "1" : "0") ;
+            if (receiptHudLabel != null) receiptHudLabel.text = "영수증";
+            if (receiptOrderBadge != null) receiptOrderBadge.text = controller.LastResult == null ? "1" : "0";
             var area = ((RectTransform)transform).rect;
             ((RectTransform)skip.transform).anchoredPosition = new Vector2(0, area.yMin + 42);
             var r = window.GetComponent<RectTransform>();
@@ -287,7 +303,7 @@ namespace CookAndRun.Delivery
             var tr = tooltip.GetComponent<RectTransform>();
             float w = Mathf.Min(245, Mathf.Max(190, area.width * .20f)); tr.sizeDelta = new Vector2(245, 390);
             tr.localScale = Vector3.one * (w / 245f);
-            tr.anchoredPosition = new Vector2(-16, -225);
+            tr.anchoredPosition = new Vector2(-16, minimapHud != null ? -minimapHud.rect.height-30 : -225);
             var rr = receiptPanel.GetComponent<RectTransform>();
             float rs = Mathf.Min(1, (area.height - 100) / 740f, (area.width - 32) / 470f);
             rr.localScale = Vector3.one * rs;

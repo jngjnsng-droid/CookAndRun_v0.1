@@ -116,6 +116,16 @@ public sealed class DeliveryArtworkTests
             Assert.That(AssetDatabase.GetAssetPath(v.art.bag), Does.StartWith("Assets/Sprites/Common/Delivery/"));
             Assert.That(AssetDatabase.GetAssetPath(v.title.font), Does.StartWith("Assets/Fonts/Common/"));
             Assert.AreEqual(v.art.receipt, v.receiptImage.sprite); Assert.AreEqual(v.art.bag, v.bagImage.sprite);
+            Assert.AreEqual(9,AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/Common/Delivery/Interaction/interaction_action_buttons.png").OfType<Sprite>().Count());
+            Assert.AreEqual(2172,AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/Common/Delivery/Interaction/interaction_action_buttons.png").width,"버튼 원본 해상도 유지");
+            Assert.AreEqual(6,AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/Common/Delivery/Interaction/interaction_keycaps_check.png").OfType<Sprite>().Count());
+            foreach(var button in v.actionButtons.Concat(new[]{v.talkButton})) {
+                Assert.AreEqual(Selectable.Transition.SpriteSwap,button.transition);Assert.NotNull(button.spriteState.highlightedSprite);Assert.NotNull(button.spriteState.pressedSprite);
+                Assert.AreEqual(new Vector2(51,51),((RectTransform)button.transform.Find("ActionIcon")).sizeDelta);
+                Assert.IsFalse(button.transform.Find("ActionIcon").GetComponent<Image>().raycastTarget);
+                Assert.NotNull(button.transform.Find("NumberKeycap").GetComponent<Image>().sprite);
+            }
+            Assert.IsTrue(v.actionSelections.All(image=>!image.gameObject.activeSelf));Assert.NotNull(v.receiptOrderBadge);Assert.NotNull(v.minimapHud);
             foreach (var sprite in v.art.foods)
                 foreach (var other in v.art.foods.Where(s => s != sprite)) Assert.IsFalse(sprite.rect.Overlaps(other.rect), sprite.name + "/" + other.name);
         }
@@ -140,7 +150,9 @@ public sealed class DeliveryArtworkTests
             c.playerBody.simulated=false;
             c.player.position=c.doorstep.position+Vector3.left*1.2f; Physics2D.SyncTransforms(); yield return null;
             OpenDialogue(c); Assert.IsTrue(v.actionArea.activeSelf); Assert.IsFalse(v.window.activeSelf);
+            yield return new WaitForSecondsRealtime(.6f);
             DeliveryPlayTests.Capture(v,"DoorInsideMenu");
+            if(attempt==0) CaptureInteractionStates(v);
             var call=attempt==0?DeliveryAction.Knock:DeliveryAction.Bell;
             Assert.IsTrue(c.ExecuteCall(call)); Assert.IsFalse(c.ExecuteCall(call));
             Assert.AreEqual(call,c.PerformedActions(c.data.order.orderId));
@@ -213,6 +225,17 @@ public sealed class DeliveryArtworkTests
             Assert.Less(darkest,.95f,"블러 텍스처가 배경색으로만 비어 있으면 안 된다");
             System.IO.File.WriteAllBytes("Documentation/DeliveryValidation/RequestBlurTexture.png",image.EncodeToPNG());
         } finally {RenderTexture.active=previous;Object.Destroy(image);}
+    }
+    static void CaptureInteractionStates(TutorialDeliveryView v)
+    {
+        var button=v.actionButtons[1];var pointer=new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current){button=UnityEngine.EventSystems.PointerEventData.InputButton.Left};
+        UnityEngine.EventSystems.ExecuteEvents.Execute(button.gameObject,pointer,UnityEngine.EventSystems.ExecuteEvents.pointerEnterHandler);
+        Assert.AreEqual(button.spriteState.highlightedSprite,button.image.overrideSprite);DeliveryPlayTests.Capture(v,"InteractionMenuHover");
+        UnityEngine.EventSystems.ExecuteEvents.Execute(button.gameObject,pointer,UnityEngine.EventSystems.ExecuteEvents.pointerDownHandler);
+        Assert.AreEqual(button.spriteState.pressedSprite,button.image.overrideSprite);DeliveryPlayTests.Capture(v,"InteractionMenuPressed");
+        UnityEngine.EventSystems.ExecuteEvents.Execute(button.gameObject,pointer,UnityEngine.EventSystems.ExecuteEvents.pointerUpHandler);
+        UnityEngine.EventSystems.ExecuteEvents.Execute(button.gameObject,pointer,UnityEngine.EventSystems.ExecuteEvents.pointerExitHandler);
+        DeliveryPlayTests.Capture(v,"InteractionMenuNormal");
     }
     static float VisibleFoot(SpriteRenderer renderer)
     {

@@ -1,7 +1,92 @@
 ﻿# 배달 시스템 작업 상태
 
 기록일: 2026-10-29 (Asia/Seoul)
-상태: **재개 작업 완료. 구현·씬/공통 UI 연결 저장, 최종 배달 자동화 테스트 24/24 통과.**
+상태: **캐릭터 옆 상호작용 메뉴 에셋·키보드 연결 완료. 최종 자동화 테스트 25/25 통과.**
+
+## 최신 작업 기준
+
+- 시작 시 Git 작업 트리는 깨끗했으며 HEAD는 `a2fa74d`(튜토리얼 배달), 브랜치는 Deliver였다. 이전 배달 흐름과 상태 문서를 읽고 실제 씬·코드·에셋을 대조해 재사용했다.
+- Unity 6000.0.65f1. 범위는 BackendB 배달 UI/기존 테스트, 공통 Interaction 에셋, Tutorial_delivery 씬/공통 UI 프리팹과 문서다.
+- 새 버튼 디자인을 기다리지 않고 현재 에셋으로 완료했다. 행동·입력은 이미지와 분리했으며 새 Sprite 교체가 Controller 변경을 요구하지 않는다.
+- 커밋·푸시·병합은 하지 않았다. 기존 .meta/GUID·맵·NPC·Player·이동·Kitchen·Backend A·Core 판정·주문 원본·프로젝트 설정·패키지를 보존했다.
+
+## 이번 단계 완료 사항
+
+1. 집 안 메뉴는 위에서부터 **1 노크하기 / 2 벨 누르기 / 3 문 앞에 두기**다. 고객 등장 후에는 **1 말 걸기 / 2 직접 전달 / 3 문 앞에 두기**다. 숫자열/숫자패드와 기존 마우스 클릭 모두 지원한다.
+2. F로 메뉴를 열고 Esc로 닫는다. F와 숫자를 같이 누른 프레임은 메뉴만 열고, 가방/확인 화면으로 F를 전달하지 않는다. 길게 누름, 동시 숫자, 같은 프레임의 키보드/마우스 중복 행동을 차단한다.
+3. 영수증·가방·확인 창 및 닫힌 메뉴에서는 숫자 단축키를 처리하지 않는다. 기존 GameFlow의 입력 허용 상태와 일시정지를 존중한다.
+4. 크림색 바탕/갈색 도트 테두리/붉은 모서리의 세로 버튼, 왼쪽 숫자 키캡, 아래 Esc 안내를 기존 actionArea에 연결했다. 큰 노란 메뉴 패널과 큰 O 포커스 표시는 메뉴에서 제거했다. 기본/강조/눌림은 SpriteSwap으로 구분한다.
+5. 독립 아이콘은 60 Canvas 단위 기준의 약 15% 축소인 51×51로 표시한다. 텍스트 24와 키캡 44×48은 별도 크기이며 함께 축소하지 않았다. 아이콘/글자 포함 시트 전체를 다시 겹치거나 9-slice로 늘리지 않는다.
+6. 메뉴는 오른쪽을 우선하고 가능하면 현관/고객 표시 너머에 둔다. 가장자리에서는 왼쪽으로 옮기고 화면 안으로 제한한다. 카메라/해상도 변화마다 Canvas 위치를 다시 계산한다.
+7. 상단 영수증 아이콘/짧은 글자/별도 주문 수 배지와 작은 미니맵(246×136)을 저장했다. 기존 목록/블러/실시간 위치/완료 표시를 유지한다. 재료 패널은 미니맵 아래로 배치한다.
+8. 튜토리얼 Cinemachine Position Composer의 화면 위치 x만 0 → -0.12로 조정했다. Player 크기·속도·Collider·맵 그림·기타 카메라 설정은 바꾸지 않았다.
+9. 집 안 시작/호출 등장/호출 기록/미호출 문앞 배달/봉투 선택·취소·한 번 차감·중복 완료 차단/반응·말풍선·Kitchen 복귀는 기존 흐름을 유지한다.
+
+## 변경·추가 파일과 참조
+
+| 파일 | 변경 역할 |
+| --- | --- |
+| Assets/Codes/BackendB/Runtime/TutorialDeliveryController.cs | 숫자 입력과 상태별 ActivateInteractionSlot(1~3), 프레임 중복/모달/입력 차단 경계 |
+| Assets/Codes/BackendB/Runtime/TutorialDeliveryView.cs | 마우스를 공통 실행 함수에 연결, 이미지와 행동 분리, 오른쪽 우선 메뉴 배치, HUD 참조/주문 수, O 포커스 제거 |
+| 새 Assets/Codes/BackendB/Editor/DeliveryInteractionSetup.cs 및 .meta | 편집 시점 임포트·실제 경계 분할·에셋/씬/프리팹 연결·카메라 구도 저장 |
+| Assets/Scenes/Tutorial_delivery.unity | 기존 Button/Player/NPC/현관 연결 유지, 새 Sprite/키캡/Esc/HUD 참조와 카메라 화면 위치 저장 |
+| Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab | 동일 메뉴/HUD를 공통 표시 UI에 저장, 월드 미니맵 참조는 분리 |
+| 새 Assets/Sprites/Common/Delivery/Interaction 및 .meta | 원본 PNG 5개, Sprite 분할, 빈 버튼 3상태 최소 보조 PNG와 각 .meta |
+| Assets/Tests/BackendB/Editor/DeliveryPlayTests.cs | 1/2/3 매핑, F 동시 누름/길게 누름/일시정지/모달/프레임 중복, 등장 후 매핑 회귀 검증 |
+| Assets/Tests/BackendB/Editor/DeliveryArtworkTests.cs | 실제 원본 해상도/분할 수/참조/아이콘 크기/기본·강조·눌림 렌더 검증 |
+| Assets/Tests/BackendB/Editor/DeliveryMinimapTests.cs | 작은 미니맵의 가장자리 마커 제한을 포함하는 기대 위치 검사 |
+| Documentation/BackendB-InteractionMenu.md | 에셋 분할·입력 계약·추후 새 디자인 교체 절차 |
+| Documentation/BackendB-TutorialDelivery.md | 새 키 번호와 공통 실행 경로 안내 |
+| Documentation/DeliveryValidation | 최신 XML, 기본/강조/눌림·화면 비율·상태별 PNG, 원본 해시/무결성 기록 |
+
+에셋의 기본/강조/눌림 Sprite는 Button Image/Sprite State, 독립 아이콘은 ActionIcon, 숫자는 NumberKeycap, Esc는 EscKeycap, HUD는 receiptHudLabel/receiptOrderBadge/minimapHud에 연결돼 있다. 숫자와 마우스는 Controller.ActivateInteractionSlot을 사용하며 Sprite 이름이나 이미지 문구로 행동을 판정하지 않는다. **필수 수동 Inspector 연결은 남아 있지 않다.**
+
+## 원본과 에셋 교체
+
+- 원본 `C:\Users\김재우\Desktop\소설기 프로젝트\에셋\상호작용_1단계`는 읽기만 했다. PNG 5개는 프로젝트 복사본과 SHA-256이 모두 같다. InteractionAssetHashes.json에 기록했다.
+- 버튼 시트 2172×724는 알파 경계를 확인해 9개로 분할했다. 예: 노크 기본 (48,485,662,177), 벨 기본 (48,268,662,182), 문앞 기본 (48,53,662,182). 균등 분할로 테두리를 자르지 않았다.
+- 키캡 1536×1024는 1/2/3/F/Esc/체크를 각각 분할했다. 넓은 Esc 경계도 개별 지정했다. 독립 아이콘은 실제 알파 여백을 제외했다.
+- 원본 버튼 시트에는 아이콘/문구가 이미 있으므로 실제 메뉴는 별도 빈 배경 보조 PNG + 독립 아이콘 + 한글 Text로 조합했다. 같은 아이콘/문구를 중복 그리지 않는다.
+- 새 디자인 교체 시 Inspector의 Sprite/Sprite State와 필요 시 자식 아이콘/문구 표시만 바꾸면 된다. 문구 포함 이미지라면 해당 Text/Icon을 숨겨 중복을 피한다. 슬롯 번호/Controller 연결은 유지한다.
+- 현재 에셋을 재적용하는 DeliveryInteractionSetup.Build를 추후 새 디자인 위에서 재실행할 필요는 없다. 자세한 단계는 BackendB-InteractionMenu.md를 따른다.
+
+## 실제 최종 검증
+
+- Unity 6000.0.65f1 배치 Editor, CookAndRun.Delivery.Tests, EditMode + EnterPlayMode 통합 실행.
+- **InteractionMenuTests.xml: 2026-10-29 17:51:31~17:51:38 KST, 총 25 / 통과 25 / 실패 0 / 건너뜀 0.** 로그 InteractionMenuTests.log의 통과 종료 코드 0과 정리 완료를 확인했다.
+- InteractionSetup.log에서 씬/공통 프리팹 저장 완료 및 종료 코드 0 확인. 최신 저장 후 최종 25개 검증을 다시 실행했다. 과거 24개 결과나 첫 24/25 실패 결과를 최신 결과로 취급하지 않는다.
+- 합성 Keyboard 장치로 F/1/2/3/Esc, F+숫자, 길게 누름, 프레임 중복, 영수증/가방/확인/닫힘/일시정지 입력 차단, 등장 후 말 걸기/직접 전달 매핑을 검사했다. 임시 입력 설정은 복제 적용 후 복원했다.
+- 마우스 경로는 저장된 UI를 렌더한 뒤 EventSystem.RaycastAll 최상위 대상의 pointerClickHandler로 검사한다. 기본/강조/눌림은 실제 Button 포인터 상태와 SpriteSwap 결과를 검사·캡처했다.
+- 기존 음식/재료/행동 판정, 봉투 버전/거리/소비/중복 완료, 고객 등장/반응/비활성화 복구, 영수증 블러 실제 픽셀, 미니맵/실제 Kitchen 로드 검사도 전체 통과했다.
+- 1280×900 / 1920×1080 / 720×1280 좌우 가장자리 메뉴와 미니맵 비겹침·화면 경계, 가방/미니맵 비겹침 검증 통과.
+- InteractionMenuNormal/Hover/Pressed, CustomerOutsideMenu, DoorMenu720Edge1 PNG 등을 직접 열어 확인했다. 현재 스크린샷은 목표 시안을 배경으로 붙인 것이 아니라 실제 씬 UI의 렌더다.
+- InteractionIntegrity.txt: 씬/프리팹 로컬 fileID와 새 GUID 참조 정상, 새 .meta 누락 없음, 기존 .meta diff 없음. TutorialDelivery 외에는 허용된 카메라 Composition.x 하나만 변경됐고 그 외 기존 블록은 HEAD와 정확히 같다.
+- Backend A/Core/주문 데이터/Kitchen/설정/패키지 diff 없음. 새 C#은 BackendB 안에만 있다.
+
+## 미실행 검증·목표 화면과의 차이
+
+- 사람의 실제 키보드/마우스 장시간 플레이와 독립 플레이어 빌드는 미실행이다. 합성 입력·UI 레이캐스트·실제 씬 렌더/PlayMode 통합으로 대체 검증했다.
+- 원본 맵의 지붕 형태·집/창문/문·램프·정원/울타리 비율은 참고 시안과 다르다. 카메라의 주인공 화면 위치와 메뉴/HUD는 조정했지만 건물 그림을 일치시키려면 별도 배경 에셋이 필요하다. 원본 맵과 Player 물리는 보존했다.
+- 말 걸기/직접 전달에는 기존의 정확한 동작에 맞는 공통 아이콘과 한글 Text를 사용했다. 다른 행동에 노크 고정 이미지를 잘못 쓰지 않는다.
+- 필수 구현·에셋 연결·저장 작업은 남아 있지 않다. 새 디자인 교체는 이번 완료를 막는 의존성이 아니다.
+
+## Unity 확인 순서
+
+1. Tutorial_delivery 씬을 직접 열고 Play한다. 처음 고객은 집 안 상태다.
+2. 현관으로 이동해 F → 오른쪽 메뉴(가장자리에서는 왼쪽), 1/2/3 키캡과 Esc 안내를 확인한다.
+3. 1로 노크하거나 2로 벨을 눌러 고객 등장 → 다시 F → 1 말 걸기, 상단 영수증 상세에서 요청사항 확인 → Esc.
+4. 나온 고객 메뉴의 2로 직접 전달 또는 3으로 문앞 배달 → 봉투 선택/확인/확정 → 반응·결과 → Kitchen 복귀.
+5. 재실행 후 호출 없이 F → 3 → 봉투-03 선택 → 확정해 기존 미호출 문앞 배달을 확인한다.
+6. 버튼 위에 마우스를 올리고 누른 상태에서 강조/눌림을 확인한다. 아이콘/문구를 클릭해도 같은 행동을 실행한다.
+7. 영수증/가방/확인 창에서 1/2/3으로 뒤쪽 메뉴가 실행되지 않는지, F가 최종 확인을 대신하지 않는지 확인한다.
+8. Game View의 1280×900 / 1920×1080 / 720×1280과 화면 가장자리에서 배치를 확인한다.
+
+---
+이하 내용은 이전 배달 흐름 개선 단계의 보존 기록이다. 이전 기록의 24개 검증/브랜치 기준/화면 표현은 당시 상태이며, 최신 메뉴·검증·에셋 교체 계약은 위 내용과 BackendB-InteractionMenu.md를 따른다.
+## 이전 단계 기록 — 배달 흐름 개선
+
+기록일: 2026-10-29 (Asia/Seoul)
+상태: **이전 단계의 기록(당시 24/24). 현재 최신 결과는 위 25/25를 따른다.**
 
 ## 1. 작업 기준과 보호 범위
 
@@ -123,3 +208,4 @@ DoorInsideMenu, CustomerOutsideMenu, DoorMenu720/1920Edge, ArtTravelBlur, ArtCon
 - Tutorial_delivery 빌드 목록/진입 설정은 요청대로 변경하지 않았다. Editor에서 직접 열어 Play한다. 기존 Kitchen 복귀는 자동화에서 확인했다.
 - 테스트 Editor 프로세스는 정상 종료했고 기존 Unity Hub 프로세스는 유지했다.
 - DeliveryExperienceSetup.Build 재실행은 레이아웃과 기본 등장 지연을 다시 적용하므로 이미 연결된 씬에서 재실행할 필요가 없다.
+
