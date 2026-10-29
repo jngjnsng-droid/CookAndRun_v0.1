@@ -1,11 +1,19 @@
 fileFormatVersion: 2
-guid: 4d347ee3147f44af89fdad08de938dd7
+guid: d31b78bd8526e49a4b921e58f49c42bc
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -5865907533359183923
-    second: "\u1107\u1161\u1109\u1173\u110F\u1166\u11BA\u110B\u1173\u11AF \u110C\u1166\u1100\u1165\u1112\u1161\u11AB
-      \u1110\u1173\u110B\u1171\u11AB \u1110\u1171\u1100\u1175\u11B7\u1100\u1175-2_0"
+      213: -7191052776825931905
+    second: coke_bottle_0
+  - first:
+      213: 4554651130519386922
+    second: coke_bottle_1
+  - first:
+      213: -7067568077927904570
+    second: coke_bottle_2
+  - first:
+      213: -6906245794275534855
+    second: coke_bottle_3
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -114,14 +122,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: "\u1107\u1161\u1109\u1173\u110F\u1166\u11BA\u110B\u1173\u11AF \u110C\u1166\u1100\u1165\u1112\u1161\u11AB
-        \u1110\u1173\u110B\u1171\u11AB \u1110\u1171\u1100\u1175\u11B7\u1100\u1175-2_0"
+      name: coke_bottle_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 2172
-        height: 724
+        x: 32
+        y: 21
+        width: 1181
+        height: 1163
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,8 +137,74 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: dc786d46d2c189ea0800000000000000
-      internalID: -5865907533359183923
+      spriteID: f77343c699f343c90800000000000000
+      internalID: -7191052776825931905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: coke_bottle_1
+      rect:
+        serializedVersion: 2
+        x: 981
+        y: 441
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2b7076521f553f30800000000000000
+      internalID: 4554651130519386922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: coke_bottle_2
+      rect:
+        serializedVersion: 2
+        x: 906
+        y: 247
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ca87395744faed90800000000000000
+      internalID: -7067568077927904570
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: coke_bottle_3
+      rect:
+        serializedVersion: 2
+        x: 786
+        y: 16
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f7dbac7a061820a0800000000000000
+      internalID: -6906245794275534855
       vertices: []
       indices: 
       edges: []
@@ -150,7 +223,10 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      "\u1107\u1161\u1109\u1173\u110F\u1166\u11BA\u110B\u1173\u11AF \u110C\u1166\u1100\u1165\u1112\u1161\u11AB \u1110\u1173\u110B\u1171\u11AB \u1110\u1171\u1100\u1175\u11B7\u1100\u1175-2_0": -5865907533359183923
+      coke_bottle_0: -7191052776825931905
+      coke_bottle_1: 4554651130519386922
+      coke_bottle_2: -7067568077927904570
+      coke_bottle_3: -6906245794275534855
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

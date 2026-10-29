@@ -20,7 +20,7 @@ Kitchen 씬은 현재 `Assets/Sprites/verification_restored.png`를 사용한다
 
 ## 표시와 설정
 
-왼쪽과 오른쪽 시트를 각각 같은 96×112 셀로 잘라 런타임 Sprite 9장씩 만든다. 위치·배율은 프레임을 바꿔도 유지된다. 기존 `ff_s`/`french_fry` 설정은 호환용으로 남지만 현재 연결된 좌우 시트가 우선한다.
+왼쪽과 오른쪽 시트를 각각 같은 96×112 셀로 잘라 런타임 Sprite 9장씩 만든다. 위치·배율은 프레임을 바꿔도 유지된다. 좌우 시트는 `Assets/Sprites/Food/French_fry/`에 둔다. 기존 `ff_s`/`french_fry` 설정은 호환용이며, 좌우 시트가 모두 연결되어 있으면 이전 이미지를 삭제해도 튀김기를 설치한다. 조리·회수 안내용 `Button_UI/French_UI.png`와 완성품 `Food/French_fry/ff_suc.png`는 계속 필요하다.
 
 | 프레임 | 상태 |
 |---|---|

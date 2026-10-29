@@ -24,6 +24,8 @@ MonoBehaviour:
   gaugeRed: {fileID: 1362915241, guid: 23dd1ba20da0f4e72a81bc8e01b24b84, type: 3}
   cookPrompt: {fileID: 2718264980082101899, guid: b0dec88e6b5dc4658b0aa241d36dbb49, type: 3}
   collectPrompt: {fileID: 5662277735008368879, guid: b0dec88e6b5dc4658b0aa241d36dbb49, type: 3}
+  pattyTrayCenter: {x: 696, y: 310}
+  pattyTrayPromptTexture: {fileID: 2800000, guid: 1e0a35850ad2a49c6b1c984f30eece53, type: 3}
   grillHorizontalRange: {x: 0.024, y: 0.189}
   pattyHeight: 0.455
   interactionDistance: 0.9
@@ -41,14 +43,35 @@ MonoBehaviour:
     width: 2038
     height: 300
   beverageTextures:
-  - {fileID: 2800000, guid: 27d16a9dc7ddf43858a459fbed670843, type: 3}
-  - {fileID: 2800000, guid: d31b78bd8526e49a4b921e58f49c42bc, type: 3}
-  - {fileID: 2800000, guid: 367f1533799f145bbb0fc2a99a8fa22f, type: 3}
-  - {fileID: 2800000, guid: 72a94a55c20a04364bd801e65b433b86, type: 3}
+  - {fileID: 2800000, guid: 926a9cd66d4b2491092b5628a862e11e, type: 3}
+  - {fileID: 2800000, guid: 4e5d5a90cf8d64dfa88aebbaf28ee73c, type: 3}
+  - {fileID: 2800000, guid: f4ed162943c1d4b56ac425b6198e464e, type: 3}
+  - {fileID: 2800000, guid: 0105ab3057ebc4287823be9c5d72374c, type: 3}
+  beverageTextureRects:
+  - serializedVersion: 2
+    x: 327.000000
+    y: 192.000000
+    width: 600.000000
+    height: 817.000000
+  - serializedVersion: 2
+    x: 338.325967
+    y: 122.975138
+    width: 577.348066
+    height: 969.078729
+  - serializedVersion: 2
+    x: 328.000000
+    y: 192.000000
+    width: 599.000000
+    height: 817.000000
+  - serializedVersion: 2
+    x: 337.171271
+    y: 122.109116
+    width: 579.657459
+    height: 969.944751
   refrigeratorMenuTexture: {fileID: 2800000, guid: eb9827ad669ca4ef7b202ec62c00c4e1, type: 3}
   refrigeratorMenuWidth: 1.85
   refrigeratorMenuOffset: {x: 0.3, y: 3.1, z: 0}
-  fryTexture: {fileID: 2800000, guid: 00ebaddf9a8404f848d1acb368d18a23, type: 3}
+  fryTexture: {fileID: 0}
   fryPromptTexture: {fileID: 2800000, guid: a400a4940c82a49a98cd8b265b2cc477, type: 3}
   frySourceSize: {x: 2172, y: 724}
   fryerBasketPivot: {x: 0.5, y: 0.35}

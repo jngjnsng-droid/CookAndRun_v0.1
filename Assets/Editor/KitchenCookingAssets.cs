@@ -15,7 +15,7 @@ public static class KitchenCookingAssets
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling) return;
         var existing = AssetDatabase.LoadAssetAtPath<KitchenCookingConfig>(ConfigPath);
-        if (existing != null) { EnsureBeverages(existing); EnsureFryer(existing); return; }
+        if (existing != null) { EnsureBeverages(existing); EnsureFryer(existing); EnsureTray(existing); return; }
         var patties = AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/Food/Patty/patty.png").OfType<Sprite>().ToArray();
         var prompts = AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/Button_UI/patty_UI.png").OfType<Sprite>().ToArray();
         if (prompts.Length == 0) prompts = AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/Food/Patty/patty_UI.png").OfType<Sprite>().ToArray();
@@ -39,8 +39,23 @@ public static class KitchenCookingAssets
         AssetDatabase.CreateAsset(config, ConfigPath);
         EnsureBeverages(config);
         EnsureFryer(config);
+        EnsureTray(config);
         AssetDatabase.SaveAssetIfDirty(config);
         Debug.Log("그릴/인벤토리 이미지 연결 완료. Kitchen을 Play하면 KitchenCooking이 자동 생성됩니다.");
+    }
+    private static void EnsureTray(KitchenCookingConfig config)
+    {
+        if (config.pattyTrayPromptTexture != null) return;
+        foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Sprites/Button_UI" }))
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            string name = System.IO.Path.GetFileNameWithoutExtension(path).Normalize(System.Text.NormalizationForm.FormC);
+            if (name != "햄버거 패티 서빙 트레이 버튼") continue;
+            config.pattyTrayPromptTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            EditorUtility.SetDirty(config);
+            AssetDatabase.SaveAssetIfDirty(config);
+            break;
+        }
     }
     private static void EnsureBeverages(KitchenCookingConfig config)
     {

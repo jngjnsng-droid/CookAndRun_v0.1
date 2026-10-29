@@ -13,6 +13,8 @@ Kitchen에서 오른쪽 냉장고 문 앞에 가까이 가면 제공된 네 줄 
 | 3 | 제로콜라 캔 | ZeroColaCan |
 | 4 | 제로콜라 페트 | ZeroColaBottle |
 
+음료 이미지는 `Assets/Sprites/Food/Coke`의 `coke_can`, `coke_bottle`, `coke_can_zero`, `coke_bottle_zero`를 사용한다. `Z` 표기가 제로콜라다. 이전 PNG와 meta는 같은 폴더의 `Archive/previous_*`에 보관한다. `KitchenCookingConfig`의 `beverageTextureRects`는 실제 이미지의 투명 여백을 제외한 영역을 1254×1254 기준 좌표로 환산한 값이다. 캔 원본은 1254×1254, 병 원본은 1086×1448이며 표시 시 각 텍스처 해상도로 환산한다.
+
 캔/페트에 S/L을 고정하지 않는다. 포장 크기 규칙은 이후 포장 화면에서 별도로 연결한다. 감자튀김 획득은 [Fryer-Setup.md](Fryer-Setup.md)에 따라 추가했다. 제조·포장 화면 자체와 씬 간 보관 유지는 별도 구현 범위다.
 
 거리 밖에서는 안내와 획득이 차단된다. 일시정지·로딩·게임방법 창에서도 획득/클릭 폐기가 차단된다. 8칸이 모두 차면 추가 지급하지 않으며 냉장고 안내가 잠시 붉게 표시된다. 음식 하나를 버리면 다시 가져올 수 있다. 음료로 가득 찼을 때 그릴 패티를 회수하면 패티는 철판에 남는다.
@@ -68,3 +70,7 @@ Project → Assets → Resources → KitchenCookingConfig에서 냉장고 문 �
 - 제공된 이미지로 메뉴와 슬롯 중앙 정렬을 렌더링해 확인. 검증은 별도 프로젝트에서 수행했으며 사용자의 실행 중인 씬은 수정하지 않았다.
 
 감자튀김은 `FoodItem.FrenchFries`로 구분하며 `CountOf`/`TryConsume`으로 포장 수량을 읽고 사용한다. 제조·포장 화면에서는 그릴/튀김기의 `SetInputBlocked`도 함께 설정해 F 입력을 차단한다.
+
+## 완성 패티 트레이
+
+완성 패티는 채소 왼쪽 트레이 앞에서 F로 모두 내려놓을 수 있다. 이동한 패티는 공용 인벤토리에서 빠지고 별도의 저장 수량으로 유지한다. 조립 담당은 [Patty-Tray-Integration.md](Patty-Tray-Integration.md)의 PattyTrayStock을 사용한다.

@@ -10,6 +10,13 @@ namespace CookAndRun.Cooking
         public Sprite rawPatty, halfPatty, cookedPatty, burntPatty;
         public Sprite smokeA, smokeB, gaugeFrame, gaugeYellow, gaugeRed;
         public Sprite cookPrompt, collectPrompt;
+        [Header("완성 패티 트레이: 원본 2048×682 맵 픽셀 좌표")]
+        public Texture2D pattyTrayPromptTexture;
+        public Rect pattyTrayPromptRect = new Rect(45, 165, 2040, 445);
+        public Vector2 pattyTrayCenter = new Vector2(696, 310);
+        public float pattyTrayPattyWidth = 52;
+        public float pattyTrayColumnSpacing = 54;
+        public float pattyTrayLayerHeight = 10;
         [Header("Kitchen 배경 이미지 내 철판 범위 (0~1, 아래쪽이 Y=0)")]
         public Vector2 grillHorizontalRange = new Vector2(0.024f, 0.189f);
         [Range(0, 1)] public float pattyHeight = 0.455f;
@@ -41,10 +48,12 @@ namespace CookAndRun.Cooking
         public Vector3 fryerPromptOffset = new Vector3(0, 1.1f, 0);
         [Header("냉장고: 1 캔 / 2 페트 / 3 제로 캔 / 4 제로 페트")]
         public Texture2D[] beverageTextures = new Texture2D[4];
-        [Tooltip("1254×1254 원본에서 투명 여백을 제외한 음식 영역. 가져온 텍스처 크기로 자동 환산합니다.")]
+        [Tooltip("1254×1254 기준 좌표로 환산한 음식 영역. 캔/병의 실제 원본 해상도에 맞춰 자동 환산합니다.")]
         public Rect[] beverageTextureRects = {
-            new Rect(340, 142, 574, 928), new Rect(430, 72, 394, 1107),
-            new Rect(341, 142, 573, 927), new Rect(429, 70, 397, 1110)
+            new Rect(327.000000f, 192.000000f, 600.000000f, 817.000000f),
+            new Rect(338.325967f, 122.975138f, 577.348066f, 969.078729f),
+            new Rect(328.000000f, 192.000000f, 599.000000f, 817.000000f),
+            new Rect(337.171271f, 122.109116f, 579.657459f, 969.944751f)
         };
         public Texture2D refrigeratorMenuTexture;
         public Vector2 refrigeratorMenuSourceSize = new Vector2(1199, 1312);

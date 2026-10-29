@@ -44,6 +44,16 @@ namespace CookAndRun.Cooking
             NotifyChanged();
             return true;
         }
+        /// <summary>트레이 담당이 F 내려놓기 때 호출. 완성 패티 전부를 target에 옮겨 저장하며 이동 개수를 반환. null/빈 인벤토리는 0. 양쪽 상태 반영 후 이벤트가 발생하므로 화면은 추가 차감하지 않는다.</summary>
+        public int MoveAllCookedPattiesTo(PattyTrayStock target)
+        {
+            if (target == null) return 0;
+            int moved = target.Deposit(storage);
+            if (moved == 0) return 0;
+            target.NotifyChanged();
+            NotifyChanged();
+            return moved;
+        }
         private void NotifyChanged()
         {
             cookedPattyCount = CookedPattyCount;

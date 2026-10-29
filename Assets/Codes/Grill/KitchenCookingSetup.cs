@@ -56,13 +56,22 @@ namespace CookAndRun.Cooking
             var hud = new GameObject("InventoryHUD", typeof(RectTransform));
             hud.transform.SetParent(container.transform, false);
             hud.AddComponent<KitchenInventoryView>().Initialize(inventory, config);
+            if (config.pattyTrayPromptTexture != null)
+            {
+                var tray = new GameObject("PattyTrayStation");
+                tray.transform.SetParent(container.transform, false);
+                tray.AddComponent<PattyTrayStation>().Initialize(character.transform, inventory, background, config);
+            }
             if (config.refrigeratorMenuTexture != null)
             {
                 var fridge = new GameObject("RefrigeratorStation");
                 fridge.transform.SetParent(container.transform, false);
                 fridge.AddComponent<RefrigeratorStation>().Initialize(character.transform, inventory, background, config);
             }
-            if (config.fryTexture != null && config.fryPromptTexture != null)
+            // 좌우 전용 시트가 있으면 이전 ff_s/french_fry 이미지 없이도 튀김기를 설치한다.
+            bool hasBasketSheets = config.fryerBasketTextures != null && config.fryerBasketTextures.Length == 2 &&
+                config.fryerBasketTextures[0] != null && config.fryerBasketTextures[1] != null;
+            if ((hasBasketSheets || config.fryTexture != null) && config.fryPromptTexture != null)
             {
                 var fryer = new GameObject("FryerSystem");
                 fryer.transform.SetParent(container.transform, false);

@@ -1,0 +1,106 @@
+using System.Collections.Generic;
+using CookAndRun.Progression;
+using UnityEngine;
+
+namespace CookAndRun.Cooking
+{
+    /// <summary>기존 빈 트레이 위에 완성 패티를 두 개씩 쌓고, 가장 가까운 F 요청으로 인벤토리에서 이동한다.</summary>
+    public sealed class PattyTrayStation : MonoBehaviour, ICookingInteraction
+    {
+        private Transform player;
+        private KitchenPattyInventory inventory;
+        private PattyTrayStock stock;
+        private KitchenCookingConfig config;
+        private SpriteRenderer background, prompt;
+        private Sprite promptSprite;
+        private GameRuleUI[] ruleWindows;
+        private Vector2 interactionPoint;
+        private readonly List<SpriteRenderer> patties = new List<SpriteRenderer>();
+        private bool inputBlocked;
+        /// <summary>공유 F 담당이 읽는 접근 거리 제곱(월드 단위²). 입력 차단/패티 없음/범위 밖은 양의 무한대.</summary>
+        public float InteractionDistanceSquared
+        {
+            get
+            {
+                if (!CanInteract()) return float.PositiveInfinity;
+                float distance = ((Vector2)player.position - interactionPoint).sqrMagnitude;
+                return distance <= config.interactionDistance * config.interactionDistance ? distance : float.PositiveInfinity;
+            }
+        }
+        /// <summary>설치 담당이 Kitchen 로드 직후 한 번 호출. 기존 패티/안내 이미지를 연결하며 저장된 트레이 개수로 표시를 복원한다.</summary>
+        public void Initialize(Transform character, KitchenPattyInventory source, SpriteRenderer map, KitchenCookingConfig settings)
+        {
+            player = character; inventory = source; background = map; config = settings;
+            stock = PattyTrayStock.Instance;
+            ruleWindows = FindObjectsByType<GameRuleUI>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            Vector3 center = MapPoint(config.pattyTrayCenter);
+            interactionPoint = new Vector2(center.x, player.position.y);
+            prompt = new GameObject("PattyTrayPrompt").AddComponent<SpriteRenderer>();
+            prompt.transform.SetParent(transform, false);
+            prompt.sortingLayerID = background.sortingLayerID; prompt.sortingOrder = 30;
+            var texture = config.pattyTrayPromptTexture;
+            promptSprite = KitchenFoodSprites.Crop(texture, config.pattyTrayPromptRect, new Vector2(2135, 737), "PattyTrayPrompt");
+            prompt.sprite = promptSprite;
+            if (promptSprite != null) prompt.transform.localScale = Vector3.one * (config.promptWidth / promptSprite.bounds.size.x);
+            prompt.transform.position = center + config.promptOffset;
+            Subscribe(); RefreshStack(); RefreshPrompt();
+        }
+        private Vector3 MapPoint(Vector2 pixels)
+        {
+            Bounds b = background.sprite.bounds;
+            return background.transform.TransformPoint(new Vector3(b.min.x + b.size.x * pixels.x / 2048,
+                b.min.y + b.size.y * pixels.y / 682, 0));
+        }
+        private void Subscribe() { if (stock != null) { stock.Changed -= OnStockChanged; stock.Changed += OnStockChanged; } }
+        private void OnEnable() { GrillInteractionInput.Register(this); Subscribe(); if (stock != null) RefreshStack(); }
+        private void OnDisable() { GrillInteractionInput.Unregister(this); if (stock != null) stock.Changed -= OnStockChanged; if (prompt != null) prompt.enabled = false; }
+        private void OnStockChanged(int count) { RefreshStack(); }
+        private bool CanInteract()
+        {
+            if (!isActiveAndEnabled || config == null || inventory == null || inventory.CookedPattyCount == 0 ||
+                player == null || !player.gameObject.activeInHierarchy || inputBlocked || Time.timeScale <= 0 || Input.GetKeyDown(KeyCode.Escape)) return false;
+            var flow = GameFlowController.Instance;
+            if (flow != null && (flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions))) return false;
+            foreach (var window in ruleWindows) if (window != null && window.IsOpen) return false;
+            return true;
+        }
+        /// <summary>프론트가 제조/포장 창을 열 때 true, 닫을 때 false. F 이동과 안내만 차단하며 저장된 패티는 유지한다.</summary>
+        public void SetInputBlocked(bool blocked) { inputBlocked = blocked; RefreshPrompt(); }
+        /// <summary>입력 담당이 F 요청 때 호출. 근접/가장 가까운 기구/입력 가능 조건일 때 완성 패티 전부 이동. 실패·빈 보관함은 0, 성공은 이동 개수(개).</summary>
+        public int TryDeposit()
+        {
+            if (!CanInteract() || !GrillInteractionInput.IsNearest(this)) return 0;
+            int moved = inventory.MoveAllCookedPattiesTo(stock);
+            RefreshPrompt();
+            return moved;
+        }
+        private void Update()
+        {
+            if (CanInteract() && GrillInteractionInput.TryConsumePress(this)) TryDeposit();
+            RefreshPrompt();
+        }
+        private void RefreshPrompt() { if (prompt != null) prompt.enabled = promptSprite != null && CanInteract() && GrillInteractionInput.IsNearest(this); }
+        private void RefreshStack()
+        {
+            for (int i = patties.Count - 1; i >= stock.Count; i--) { Release(patties[i].gameObject); patties.RemoveAt(i); }
+            while (patties.Count < stock.Count)
+            {
+                var renderer = new GameObject("StoredPatty" + patties.Count).AddComponent<SpriteRenderer>();
+                renderer.transform.SetParent(transform, false); renderer.sprite = config.cookedPatty;
+                renderer.sortingLayerID = background.sortingLayerID;
+                patties.Add(renderer);
+            }
+            float width = background.transform.TransformVector(Vector3.right * background.sprite.bounds.size.x).magnitude * config.pattyTrayPattyWidth / 2048;
+            for (int i = 0; i < patties.Count; i++)
+            {
+                int row = i / 2;
+                Vector2 pixels = config.pattyTrayCenter + new Vector2((i % 2 == 0 ? -0.5f : 0.5f) * config.pattyTrayColumnSpacing, row * config.pattyTrayLayerHeight);
+                patties[i].transform.position = MapPoint(pixels);
+                patties[i].transform.localScale = Vector3.one * (width / config.cookedPatty.bounds.size.x);
+                patties[i].sortingOrder = 10 + Mathf.Min(row, 32000);
+            }
+        }
+        private static void Release(Object value) { if (Application.isPlaying) Destroy(value); else DestroyImmediate(value); }
+        private void OnDestroy() { if (stock != null) stock.Changed -= OnStockChanged; if (promptSprite != null) Release(promptSprite); }
+    }
+}

@@ -1,10 +1,19 @@
 fileFormatVersion: 2
-guid: 6f09d770877094b9a9237e3acd69cfa6
+guid: 1e0a35850ad2a49c6b1c984f30eece53
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -6762806206646994688
-    second: kitchen_0
+      213: -5668288335899449344
+    second: "\u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u1111\u1162\u1110\u1175
+      \u1109\u1165\u1107\u1175\u11BC \u1110\u1173\u1105\u1166\u110B\u1175 \u1107\u1165\u1110\u1173\u11AB_0"
+  - first:
+      213: -5319481641408081521
+    second: "\u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u1111\u1162\u1110\u1175
+      \u1109\u1165\u1107\u1175\u11BC \u1110\u1173\u1105\u1166\u110B\u1175 \u1107\u1165\u1110\u1173\u11AB_1"
+  - first:
+      213: -7028908773167154307
+    second: "\u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u1111\u1162\u1110\u1175
+      \u1109\u1165\u1107\u1175\u11BC \u1110\u1173\u1105\u1166\u110B\u1175 \u1107\u1165\u1110\u1173\u11AB_2"
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -113,13 +122,14 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: kitchen_0
+      name: "\u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u1111\u1162\u1110\u1175
+        \u1109\u1165\u1107\u1175\u11BC \u1110\u1173\u1105\u1166\u110B\u1175 \u1107\u1165\u1110\u1173\u11AB_0"
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 2172
-        height: 724
+        x: 50
+        y: 55
+        width: 2030
+        height: 541
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -128,8 +138,54 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 009bffff59fa522a0800000000000000
-      internalID: -6762806206646994688
+      spriteID: 00829365ac13651b0800000000000000
+      internalID: -5668288335899449344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "\u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u1111\u1162\u1110\u1175
+        \u1109\u1165\u1107\u1175\u11BC \u1110\u1173\u1105\u1166\u110B\u1175 \u1107\u1165\u1110\u1173\u11AB_1"
+      rect:
+        serializedVersion: 2
+        x: 463
+        y: 135
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f81d8a681a76d26b0800000000000000
+      internalID: -5319481641408081521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: "\u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u1111\u1162\u1110\u1175
+        \u1109\u1165\u1107\u1175\u11BC \u1110\u1173\u1105\u1166\u110B\u1175 \u1107\u1165\u1110\u1173\u11AB_2"
+      rect:
+        serializedVersion: 2
+        x: 470
+        y: 130
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7bbeb826bc447e90800000000000000
+      internalID: -7028908773167154307
       vertices: []
       indices: 
       edges: []
@@ -148,7 +204,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      kitchen_0: -6762806206646994688
+      "\u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u1111\u1162\u1110\u1175 \u1109\u1165\u1107\u1175\u11BC \u1110\u1173\u1105\u1166\u110B\u1175 \u1107\u1165\u1110\u1173\u11AB_0": -5668288335899449344
+      "\u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u1111\u1162\u1110\u1175 \u1109\u1165\u1107\u1175\u11BC \u1110\u1173\u1105\u1166\u110B\u1175 \u1107\u1165\u1110\u1173\u11AB_1": -5319481641408081521
+      "\u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u1111\u1162\u1110\u1175 \u1109\u1165\u1107\u1175\u11BC \u1110\u1173\u1105\u1166\u110B\u1175 \u1107\u1165\u1110\u1173\u11AB_2": -7028908773167154307
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
