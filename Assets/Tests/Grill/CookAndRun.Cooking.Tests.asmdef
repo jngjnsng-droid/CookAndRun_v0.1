@@ -1,0 +1,6 @@
+{
+  "name": "CookAndRun.Cooking.Tests",
+  "references": ["CookAndRun.Cooking.Core"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

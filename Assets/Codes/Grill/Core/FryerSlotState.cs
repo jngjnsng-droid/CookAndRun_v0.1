@@ -1,0 +1,28 @@
+using System;
+
+namespace CookAndRun.Cooking
+{
+    /// <summary>튀김 한 칸. 검증된 그릴 조리 판정을 공유하며 패티 조리 시간의 1.5배를 사용한다.</summary>
+    public sealed class FryerSlotState
+    {
+        private readonly GrillSlotState cooking = new GrillSlotState();
+        /// <summary>조리/표시 담당이 읽는 상태와 누적 게임 시간(초). 직접 수정하지 않는다.</summary>
+        public PattyState State => cooking.State;
+        public double ElapsedSeconds => cooking.ElapsedSeconds;
+        public double CookSeconds { get; }
+        public double BurnAfterSeconds { get; }
+        /// <summary>설치 담당이 패티 기준 조리 시간과 완성 후 타기까지의 시간(초)을 전달한다.</summary>
+        public FryerSlotState(double pattyCookSeconds, double burnAfterSeconds)
+        {
+            CookSeconds = Math.Max(0.01, pattyCookSeconds) * 1.5;
+            BurnAfterSeconds = Math.Max(0, burnAfterSeconds);
+        }
+        /// <summary>표시 담당이 읽는 9장 시트 인덱스. 빈 바구니 0, 조리 1~6, 완성 7, 탄 상태 8.</summary>
+        public int FrameIndex => State == PattyState.Empty ? 0 : State == PattyState.Burnt ? 8
+            : State == PattyState.Cooked ? 7 : 1 + Math.Min(5, (int)(ElapsedSeconds / CookSeconds * 6));
+        /// <summary>조리 담당이 프레임마다 게임 시간 delta(초)를 전달한다. 일시정지 0에서는 진행하지 않는다.</summary>
+        public void Tick(double delta) => cooking.Tick(delta, CookSeconds, BurnAfterSeconds);
+        /// <summary>선택한 칸 F 요청. 시작/완성 회수/탄 음식 폐기. 회수 콜백이 false면 음식과 상태를 유지한다.</summary>
+        public bool TryInteract(Func<bool> tryStore) => cooking.TryInteract(tryStore);
+    }
+}
