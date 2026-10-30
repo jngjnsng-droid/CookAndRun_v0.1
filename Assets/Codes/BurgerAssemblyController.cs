@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using CookAndRun.Progression;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace CookAndRun.Cooking
@@ -71,7 +72,11 @@ namespace CookAndRun.Cooking
         }
 
         private void OnStockChanged(int count) { RefreshFinishButton(); }
-        private void OnFinishClicked() { TryCompleteBurger(); }
+        private void OnFinishClicked()
+        {
+            if (!Application.CanStreamedLevelBeLoaded("Kitchen") || !TryCompleteBurger()) return;
+            SceneManager.LoadSceneAsync("Kitchen", LoadSceneMode.Single);
+        }
         private void RefreshFinishButton() { if (finishButton != null) finishButton.interactable = CanCompleteBurger; }
 
         /// <summary>
