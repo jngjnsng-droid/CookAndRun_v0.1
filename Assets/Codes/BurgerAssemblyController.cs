@@ -29,6 +29,15 @@ namespace CookAndRun.Cooking
         private const float DefaultLayerSpacing = 25, ThinLayerSpacing = 5;
         private const float OnionLayerSpacing = 14, CheeseLayerSpacing = 8;
 
+        // 현재 원본 스프라이트의 보이는 영역 중심(스프라이트 사각형 기준 정규화). 올리브, 케첩, 머스터드, 마요네즈 순.
+        private static readonly Vector2[] OverlayVisibleCenters =
+        {
+            new Vector2(882.5f / 1774, 425.5f / 887),
+            new Vector2(633f / 1266, 74f / 149),
+            new Vector2(634f / 1268, 76f / 151),
+            new Vector2(635.5f / 1271, 76.5f / 153)
+        };
+
         // 원본 이미지의 왼쪽 위를 기준으로 각 통의 외곽을 지정한다. 배경 이미지 자체는 변경하지 않는다.
         private static readonly Vector2[][] ContainerOutlines =
         {
@@ -173,6 +182,18 @@ namespace CookAndRun.Cooking
             float pixelHeight = sprite.bounds.size.y / sprite.bounds.size.x * 280;
             renderer.transform.position = MapPoint(new Vector2(836, 785 - accumulatedHeight - pixelHeight / 2)) -
                 Vector3.Scale(sprite.bounds.center, renderer.transform.localScale);
+            if (selectedIngredientIndex >= 5 && selectedIngredientIndex <= 8 && bottomBun != null)
+            {
+                // 올리브·소스의 보이는 중심을 번 표면 안쪽에 맞춘다. 기존 층 높이와 이미지 배율은 그대로 사용한다.
+                Vector2 center = OverlayVisibleCenters[selectedIngredientIndex - 5];
+                Vector3 visibleCenter = new Vector3(center.x * sprite.rect.width - sprite.pivot.x,
+                    center.y * sprite.rect.height - sprite.pivot.y, 0) / sprite.pixelsPerUnit;
+                float surfaceCenterHeight = bottomBun.bounds.size.y / bottomBun.bounds.size.x * 140;
+                // 얇고 넓은 소스는 타원형 표면의 중앙 쪽으로 15픽셀 보정한다.
+                if (selectedIngredientIndex >= 6) surfaceCenterHeight -= 15;
+                renderer.transform.position = MapPoint(new Vector2(836, 785 - accumulatedHeight - surfaceCenterHeight)) -
+                    Vector3.Scale(visibleCenter, renderer.transform.localScale);
+            }
             layers.Add(renderer);
             recipeLayers.Add(addingBottomBun ? BurgerIngredient.BottomBun : (BurgerIngredient)selectedIngredientIndex);
             pendingBurger = null;
