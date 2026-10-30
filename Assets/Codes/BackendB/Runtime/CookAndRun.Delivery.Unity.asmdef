@@ -1,0 +1,10 @@
+{
+  "name": "CookAndRun.Delivery.Unity",
+  "references": [
+    "CookAndRun.Delivery",
+    "CookAndRun.Progression.Unity",
+    "Unity.InputSystem",
+    "Unity.ugui",
+    "CookAndRun.Cooking.Core"
+  ]
+}

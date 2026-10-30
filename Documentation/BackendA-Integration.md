@@ -197,6 +197,13 @@ C#과 .meta를 함께 공유하며 프론트가 작업한 씬/이미지는 변�
 
 ## 근거
 
+### 2026-10-28 튜토리얼 배달 B 연결
+
+Tutorial_delivery의 B 결과는 독립 튜토리얼 결과다. CH1 시작/OrderOutcome 제출이나 돈·시간 변경을 하지 않는다.
+TutorialDeliveryController.DeliveryCompleted를 OnEnable 구독/OnDisable 해제하고 늦게 연 화면은 LastResult를 읽는다.
+본편 연결은 주문 등록·결제·감액률·시간 종료 중단 계약이 필요하다. 본편 실행 중 복귀는 LoadGameplayScene에 위임한다.
+인계 API, 씬 참조, 검증은 [BackendB-TutorialDelivery.md](BackendB-TutorialDelivery.md)를 참조한다.
+
 - 사용자 제공 쿡앤런 요구사항 명세서 및 최종 게임기획서의 시간·정산·상점·재시작 규칙.
 - 직접 확정: 즉시 주문 종료, 정산 수익으로 통과 판정, 일시정지/로딩 중 시간 정지, 초기 0원·음수 기록.
 - 2026-10-13: 화면은 프론트 담당. 백엔드 A는 작동 코드와 연결용 주석만 작성.
@@ -210,3 +217,14 @@ C#과 .meta를 함께 공유하며 프론트가 작업한 씬/이미지는 변�
 ## 포장 화면 연결 (2026-10-30)
 
 포장 기능의 프론트/B 연결은 [Packing-Integration.md](Packing-Integration.md)를 따른다. 포장은 완성 음식을 이동·묶어 기록만 보존하며 주문/재화/시간을 변경하거나 배달 성공을 판정하지 않는다. 포장 창은 기존 Assembly-CSharp 화면 로딩 관리자의 토큰으로 입력을 막고 닫을 때 해제한다. BackendA 런타임의 같은 이름 관리자와 혼용하지 않는다.
+
+
+## Test 브랜치의 조리·튜토리얼 배달 연결
+
+GameFlowController는 `Assets/Codes/BackendA/Runtime/GameFlowController.cs`의 단일 구현을 사용한다. 기존 조리 호출용 `IsLoading`은 `IsSwitchingScene || Session.LoadingDepth > 0`을 읽는다. `Assets/Codes/GameFlowController.cs`의 중복 구현을 제거하고 파일 GUID는 보존했다. 메뉴의 StartNewGame은 관리자가 Kitchen 로딩까지 처리하므로 메뉴에서 별도 LoadScene을 다시 호출하지 않는다.
+
+포장 창은 기존 BeginLoading/EndLoading 회차 토큰으로 입력/시간을 잠근다. 창 내부의 선택/포장만 자신의 단일 잠금 중 허용하며 외부 로딩/일시정지에서는 거절한다. 관리자의 Esc 일시정지는 로딩 잠금이 없는 때만 처리하여 포장 창 닫기와 중복되지 않는다.
+
+포장 완료 후 창을 닫고 포장대 근처 G 또는 `PackingController.TryStartTutorialDelivery()`로 출발한다. 이 요청은 A의 `LoadGameplayScene("Tutorial_delivery")`를 사용한다. A의 회차/시간/재화는 씬 이동에 유지하고 로딩 시간만 제외한다. 프론트는 Session 값을 조회만 하며 직접 봉투/시간/재화를 중복 변경하지 않는다. 실제 봉투 연결·전달 소비는 [Packing-Integration.md](Packing-Integration.md)를 따른다.
+
+기존 튜토리얼 배달 판정은 연습 주문을 사용하며 본편 주문 정산/재화 지급으로 연결하지 않는다. 본편 결제 규칙이나 미정 수치를 이 작업에서 확정하지 않는다.

@@ -1,0 +1,34 @@
+using UnityEngine;
+
+namespace CookAndRun.Delivery
+{
+    /// <summary>배달 전용 시각 표시. 기존 Player/Animator/Collider와 입력은 원래 오브젝트에 유지한다.</summary>
+    [ExecuteAlways, DefaultExecutionOrder(21000)]
+    public sealed class DeliveryCharacterPresentation : MonoBehaviour
+    {
+        [Tooltip("기존 이동·애니메이션·고객 반응이 제어하는 원본 Renderer. 기능 연결을 옮기지 않습니다.")]
+        public SpriteRenderer source;
+        [Tooltip("편집 시점에 저장한 자식 Renderer. UI나 캐릭터를 런타임에 생성하지 않습니다.")]
+        public SpriteRenderer display;
+        [Tooltip("시각 표시의 균일한 월드 배율. 부모의 기존 비등방 물리 배율은 그대로 보존합니다.")]
+        public float uniformWorldScale = 1;
+        [Tooltip("기존 발 접지점을 유지하는 월드 Y 오프셋(Unity 단위).")]
+        public float footOffset;
+        bool originalForceRenderingOff;
+        void OnEnable() { if(source!=null) originalForceRenderingOff=source.forceRenderingOff; RefreshPresentation(); }
+        void LateUpdate() { RefreshPresentation(); }
+        /// <summary>표시/검증 담당: Animator 또는 반응 Sprite 변경 뒤 현재 시각 상태를 복사한다. 판정·거리·이동·재화는 변경하지 않는다.</summary>
+        public void RefreshPresentation()
+        {
+            if(source==null || display==null || display==source) return;
+            var parent=display.transform.parent.lossyScale;
+            display.transform.localScale=new Vector3(uniformWorldScale/Mathf.Max(.0001f,Mathf.Abs(parent.x)),uniformWorldScale/Mathf.Max(.0001f,Mathf.Abs(parent.y)),1);
+            display.transform.localPosition=new Vector3(0,footOffset/Mathf.Max(.0001f,Mathf.Abs(parent.y)),0);
+            display.sprite=source.sprite;display.flipX=source.flipX;display.flipY=source.flipY;
+            display.color=source.color;display.enabled=source.enabled;
+            display.sortingLayerID=source.sortingLayerID;display.sortingOrder=source.sortingOrder;
+            display.sharedMaterial=source.sharedMaterial;source.forceRenderingOff=true;
+        }
+        void OnDisable() { if(source!=null) source.forceRenderingOff=originalForceRenderingOff; if(display!=null) display.enabled=false; }
+    }
+}

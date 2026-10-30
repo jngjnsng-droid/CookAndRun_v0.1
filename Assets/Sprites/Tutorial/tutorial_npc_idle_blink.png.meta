@@ -1,0 +1,353 @@
+fileFormatVersion: 2
+guid: 0c4b1c3a5d7959a40805c2c8111938a6
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4570160021970978837
+    second: tutorial_npc_idle_blink_0
+  - first:
+      213: 4827547825131228158
+    second: tutorial_npc_idle_blink_1
+  - first:
+      213: -5952030534506617878
+    second: tutorial_npc_idle_blink_2
+  - first:
+      213: -2172377601769902387
+    second: tutorial_npc_idle_blink_3
+  - first:
+      213: 7329506761225106865
+    second: tutorial_npc_idle_blink_4
+  - first:
+      213: -7570614637683792088
+    second: tutorial_npc_idle_blink_5
+  - first:
+      213: -818399543910244012
+    second: tutorial_npc_idle_blink_6
+  - first:
+      213: -8967301461782110793
+    second: TutorialNPC_IdleBlink_01
+  - first:
+      213: 6932145786764022383
+    second: TutorialNPC_IdleBlink_02
+  - first:
+      213: 1951731014640253904
+    second: TutorialNPC_IdleBlink_03
+  - first:
+      213: 2689427239021921673
+    second: TutorialNPC_IdleBlink_04
+  - first:
+      213: 6830439379713960377
+    second: TutorialNPC_IdleBlink_05
+  - first:
+      213: -6870201863537882828
+    second: TutorialNPC_IdleBlink_06
+  - first:
+      213: 2154798841712552762
+    second: TutorialNPC_IdleBlink_07
+  - first:
+      213: -3150739998150546961
+    second: TutorialNPC_IdleBlink_08
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 43.657043
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: TutorialNPC_IdleBlink_01
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 543
+        width: 362
+        height: 543
+      alignment: 9
+      pivot: {x: 0.53338116, y: 0.48343587}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7bdd2a0d4debd8380800000000000000
+      internalID: -8967301461782110793
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TutorialNPC_IdleBlink_02
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 543
+        width: 362
+        height: 543
+      alignment: 9
+      pivot: {x: 0.52647513, y: 0.48343587}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f625a4f6ddde33060800000000000000
+      internalID: 6932145786764022383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TutorialNPC_IdleBlink_03
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 543
+        width: 362
+        height: 543
+      alignment: 9
+      pivot: {x: 0.51404417, y: 0.48343587}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0dbbeb06401f51b10800000000000000
+      internalID: 1951731014640253904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TutorialNPC_IdleBlink_04
+      rect:
+        serializedVersion: 2
+        x: 1086
+        y: 543
+        width: 362
+        height: 543
+      alignment: 9
+      pivot: {x: 0.5250939, y: 0.48343587}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 985492f13d3c25520800000000000000
+      internalID: 2689427239021921673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TutorialNPC_IdleBlink_05
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 362
+        height: 543
+      alignment: 9
+      pivot: {x: 0.53199995, y: 0.54236776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b9a0b73d689ace50800000000000000
+      internalID: 6830439379713960377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TutorialNPC_IdleBlink_06
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 0
+        width: 362
+        height: 543
+      alignment: 9
+      pivot: {x: 0.5250939, y: 0.54236776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43909941ec328a0a0800000000000000
+      internalID: -6870201863537882828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TutorialNPC_IdleBlink_07
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 0
+        width: 362
+        height: 543
+      alignment: 9
+      pivot: {x: 0.52095026, y: 0.54236776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3b23b2412267ed10800000000000000
+      internalID: 2154798841712552762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TutorialNPC_IdleBlink_08
+      rect:
+        serializedVersion: 2
+        x: 1086
+        y: 0
+        width: 362
+        height: 543
+      alignment: 9
+      pivot: {x: 0.53199995, y: 0.54236776}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe92f9e3aa25644d0800000000000000
+      internalID: -3150739998150546961
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      TutorialNPC_IdleBlink_01: -8967301461782110793
+      TutorialNPC_IdleBlink_02: 6932145786764022383
+      TutorialNPC_IdleBlink_03: 1951731014640253904
+      TutorialNPC_IdleBlink_04: 2689427239021921673
+      TutorialNPC_IdleBlink_05: 6830439379713960377
+      TutorialNPC_IdleBlink_06: -6870201863537882828
+      TutorialNPC_IdleBlink_07: 2154798841712552762
+      TutorialNPC_IdleBlink_08: -3150739998150546961
+      tutorial_npc_idle_blink_0: -4570160021970978837
+      tutorial_npc_idle_blink_1: 4827547825131228158
+      tutorial_npc_idle_blink_2: -5952030534506617878
+      tutorial_npc_idle_blink_3: -2172377601769902387
+      tutorial_npc_idle_blink_4: 7329506761225106865
+      tutorial_npc_idle_blink_5: -7570614637683792088
+      tutorial_npc_idle_blink_6: -818399543910244012
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

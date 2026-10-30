@@ -32,6 +32,8 @@ namespace CookAndRun.Progression
         public bool HasRun { get; private set; }
         /// <summary>씬 전환 중 여부. 프론트는 전환 중 중복 클릭을 막고 원하는 로딩 연출을 표시한다.</summary>
         public bool IsSwitchingScene { get; private set; }
+        /// <summary>조리/프론트 입력 담당이 매 프레임 읽는 로딩 여부. 변경은 BeginLoading/EndLoading으로 요청한다.</summary>
+        public bool IsLoading => IsSwitchingScene || Session.LoadingDepth > 0;
         /// <summary>조리/배달 입력 허용 여부. 상점/결과 버튼은 이 값 대신 Session.State를 확인한다.</summary>
         public bool CanAcceptActions => HasRun && Session.CanAcceptActions && !IsSwitchingScene;
 
@@ -126,7 +128,7 @@ namespace CookAndRun.Progression
 
         private void Update()
         {
-            if (HasRun && Session.State == SessionState.Playing && !IsSwitchingScene &&
+            if (HasRun && Session.State == SessionState.Playing && !IsLoading &&
                 Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
                 SetPaused(!Session.IsPaused);
         }

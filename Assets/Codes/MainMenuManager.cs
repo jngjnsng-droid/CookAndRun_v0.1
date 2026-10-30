@@ -75,7 +75,7 @@ public class MainMenuManager : MonoBehaviour
         CookAndRun.Opening.KitchenOpening.AllowReplay();
 
         // Kitchen 씬 이동
-        SceneManager.LoadScene("Kitchen");
+        // StartNewGame이 로딩과 Kitchen 전환을 함께 처리한다.
     }
 
     // 게임 종료

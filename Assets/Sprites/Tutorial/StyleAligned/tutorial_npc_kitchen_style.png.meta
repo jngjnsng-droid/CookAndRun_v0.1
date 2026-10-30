@@ -1,0 +1,1021 @@
+fileFormatVersion: 2
+guid: fa7aea83cd50c584cacd64bf99e30f73
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -263052243368959496
+    second: tutorial_npc_kitchen_style_0
+  - first:
+      213: -5738757666687715353
+    second: tutorial_npc_kitchen_style_1
+  - first:
+      213: -9100924257683031570
+    second: tutorial_npc_kitchen_style_2
+  - first:
+      213: 6025745136611148833
+    second: tutorial_npc_kitchen_style_3
+  - first:
+      213: 1605826026662798965
+    second: tutorial_npc_kitchen_style_4
+  - first:
+      213: -2948838314039575399
+    second: tutorial_npc_kitchen_style_5
+  - first:
+      213: 1015574514765192854
+    second: tutorial_npc_kitchen_style_6
+  - first:
+      213: 3283222676819447674
+    second: tutorial_npc_kitchen_style_7
+  - first:
+      213: 5801408369576981835
+    second: tutorial_npc_kitchen_style_8
+  - first:
+      213: -8526052023291955443
+    second: tutorial_npc_kitchen_style_9
+  - first:
+      213: -3526832511542714502
+    second: tutorial_npc_kitchen_style_10
+  - first:
+      213: -6144389579757406031
+    second: tutorial_npc_kitchen_style_11
+  - first:
+      213: 6982905930158627743
+    second: tutorial_npc_kitchen_style_12
+  - first:
+      213: -2635770189215348345
+    second: tutorial_npc_kitchen_style_13
+  - first:
+      213: -3240827448181704405
+    second: tutorial_npc_kitchen_style_14
+  - first:
+      213: 4683384705362063150
+    second: tutorial_npc_kitchen_style_15
+  - first:
+      213: 7880405333430957657
+    second: tutorial_npc_kitchen_style_16
+  - first:
+      213: 619397016151225693
+    second: tutorial_npc_kitchen_style_17
+  - first:
+      213: 7606430655298759153
+    second: tutorial_npc_kitchen_style_18
+  - first:
+      213: 1176600571495159890
+    second: tutorial_npc_kitchen_style_19
+  - first:
+      213: 1716341973451801074
+    second: tutorial_npc_kitchen_style_20
+  - first:
+      213: -2183123940267649219
+    second: tutorial_npc_kitchen_style_21
+  - first:
+      213: -7152038611512409773
+    second: tutorial_npc_kitchen_style_22
+  - first:
+      213: -6583613673081626624
+    second: tutorial_npc_kitchen_style_23
+  - first:
+      213: -6458234728735000482
+    second: tutorial_npc_kitchen_style_24
+  - first:
+      213: -7009563239702909799
+    second: tutorial_npc_kitchen_style_25
+  - first:
+      213: 2432997254258120182
+    second: tutorial_npc_kitchen_style_26
+  - first:
+      213: -6462816861963466625
+    second: tutorial_npc_kitchen_style_27
+  - first:
+      213: 1589653702686878007
+    second: tutorial_npc_kitchen_style_28
+  - first:
+      213: -4147096866401709608
+    second: tutorial_npc_kitchen_style_29
+  - first:
+      213: 5954384155142358295
+    second: tutorial_npc_kitchen_style_30
+  - first:
+      213: 6820894453076373258
+    second: tutorial_npc_kitchen_style_31
+  - first:
+      213: -5783799260565963629
+    second: tutorial_npc_kitchen_style_32
+  - first:
+      213: -6748715853935686473
+    second: tutorial_npc_kitchen_style_33
+  - first:
+      213: -795075317726706311
+    second: tutorial_npc_kitchen_style_34
+  - first:
+      213: -7631654589049067170
+    second: tutorial_npc_kitchen_style_35
+  - first:
+      213: 6536568529707479320
+    second: tutorial_npc_kitchen_style_36
+  - first:
+      213: 3030647428090784813
+    second: tutorial_npc_kitchen_style_37
+  - first:
+      213: -1423552527933704676
+    second: tutorial_npc_kitchen_style_38
+  - first:
+      213: 886557904107767260
+    second: tutorial_npc_kitchen_style_39
+  - first:
+      213: -8143260682576385753
+    second: tutorial_npc_kitchen_style_40
+  - first:
+      213: 2577747856658861889
+    second: tutorial_npc_kitchen_style_41
+  - first:
+      213: -7177278886133882507
+    second: tutorial_npc_kitchen_style_42
+  - first:
+      213: -1904178535789745065
+    second: tutorial_npc_kitchen_style_43
+  - first:
+      213: -5625384129417059020
+    second: tutorial_npc_kitchen_style_44
+  - first:
+      213: 5184418516902611883
+    second: tutorial_npc_kitchen_style_45
+  - first:
+      213: 4996305006983728987
+    second: tutorial_npc_kitchen_style_46
+  - first:
+      213: -7920720745943278996
+    second: tutorial_npc_kitchen_style_47
+  - first:
+      213: -876693880886565047
+    second: tutorial_npc_kitchen_style_48
+  - first:
+      213: 5931842917290014686
+    second: tutorial_npc_kitchen_style_49
+  - first:
+      213: -8740263230994978129
+    second: tutorial_npc_kitchen_style_50
+  - first:
+      213: -87685127379287531
+    second: tutorial_npc_kitchen_style_51
+  - first:
+      213: -2994241571045083325
+    second: tutorial_npc_kitchen_style_52
+  - first:
+      213: -1235666591581036166
+    second: tutorial_npc_kitchen_style_53
+  - first:
+      213: 1028580619001980135
+    second: tutorial_npc_kitchen_style_54
+  - first:
+      213: 2313566656254959550
+    second: tutorial_npc_kitchen_style_55
+  - first:
+      213: 3931161154524828598
+    second: tutorial_npc_kitchen_style_56
+  - first:
+      213: 5415604524179845826
+    second: tutorial_npc_kitchen_style_57
+  - first:
+      213: 6055709635139501370
+    second: tutorial_npc_kitchen_style_58
+  - first:
+      213: -7427863660662497172
+    second: tutorial_npc_kitchen_style_59
+  - first:
+      213: 2640230908081447266
+    second: tutorial_npc_kitchen_style_60
+  - first:
+      213: -2263288944934037988
+    second: tutorial_npc_kitchen_style_61
+  - first:
+      213: 3079945486490665050
+    second: tutorial_npc_kitchen_style_62
+  - first:
+      213: 7274126004856952483
+    second: tutorial_npc_kitchen_style_63
+  - first:
+      213: -1220360171616915250
+    second: tutorial_npc_kitchen_style_64
+  - first:
+      213: 5017261111866308986
+    second: tutorial_npc_kitchen_style_65
+  - first:
+      213: -2366869438434067315
+    second: tutorial_npc_kitchen_style_66
+  - first:
+      213: -3930868396968958076
+    second: tutorial_npc_kitchen_style_67
+  - first:
+      213: 2201057986985539016
+    second: tutorial_npc_kitchen_style_68
+  - first:
+      213: -4348015506016298217
+    second: tutorial_npc_kitchen_style_69
+  - first:
+      213: 6811016274603522737
+    second: tutorial_npc_kitchen_style_70
+  - first:
+      213: -8333631672854470278
+    second: tutorial_npc_kitchen_style_71
+  - first:
+      213: -2014607834740605096
+    second: tutorial_npc_kitchen_style_72
+  - first:
+      213: 1194999318508396948
+    second: tutorial_npc_kitchen_style_73
+  - first:
+      213: 2586454946580316890
+    second: tutorial_npc_kitchen_style_74
+  - first:
+      213: 6773861809717281135
+    second: tutorial_npc_kitchen_style_75
+  - first:
+      213: -2926632370965868666
+    second: tutorial_npc_kitchen_style_76
+  - first:
+      213: 8828279996980878208
+    second: tutorial_npc_kitchen_style_77
+  - first:
+      213: -5909431302323517676
+    second: tutorial_npc_kitchen_style_78
+  - first:
+      213: 3974044817116370586
+    second: tutorial_npc_kitchen_style_79
+  - first:
+      213: -2263966907521836326
+    second: tutorial_npc_kitchen_style_80
+  - first:
+      213: 532165844127673567
+    second: tutorial_npc_kitchen_style_81
+  - first:
+      213: 5594654350433225688
+    second: tutorial_npc_kitchen_style_82
+  - first:
+      213: -9098520044423891658
+    second: tutorial_npc_kitchen_style_83
+  - first:
+      213: 2980251028710782286
+    second: tutorial_npc_kitchen_style_84
+  - first:
+      213: 8519182168670973487
+    second: tutorial_npc_kitchen_style_85
+  - first:
+      213: -5242811959130329121
+    second: tutorial_npc_kitchen_style_86
+  - first:
+      213: 6851521879161877183
+    second: tutorial_npc_kitchen_style_87
+  - first:
+      213: -883900905449074746
+    second: tutorial_npc_kitchen_style_88
+  - first:
+      213: -6862878113225552572
+    second: tutorial_npc_kitchen_style_89
+  - first:
+      213: -7251126472668147208
+    second: tutorial_npc_kitchen_style_90
+  - first:
+      213: -1347902794544742301
+    second: tutorial_npc_kitchen_style_91
+  - first:
+      213: -4489673968041924169
+    second: tutorial_npc_kitchen_style_92
+  - first:
+      213: -3893837590137742692
+    second: tutorial_npc_kitchen_style_93
+  - first:
+      213: -1570211781486539961
+    second: tutorial_npc_kitchen_style_94
+  - first:
+      213: -8124338917307039291
+    second: tutorial_npc_kitchen_style_95
+  - first:
+      213: 604528775392494582
+    second: tutorial_npc_kitchen_style_96
+  - first:
+      213: -7845588035084849515
+    second: tutorial_npc_kitchen_style_97
+  - first:
+      213: 2838516875323595540
+    second: tutorial_npc_kitchen_style_98
+  - first:
+      213: -3257809958184345441
+    second: tutorial_npc_kitchen_style_99
+  - first:
+      213: 4485144397314147150
+    second: tutorial_npc_kitchen_style_100
+  - first:
+      213: 2639788519713763368
+    second: tutorial_npc_kitchen_style_101
+  - first:
+      213: -4757451280126325214
+    second: tutorial_npc_kitchen_style_102
+  - first:
+      213: 4313354620906263337
+    second: tutorial_npc_kitchen_style_103
+  - first:
+      213: 7152885052943879207
+    second: tutorial_npc_kitchen_style_104
+  - first:
+      213: 7891172559707811939
+    second: tutorial_npc_kitchen_style_105
+  - first:
+      213: -174873431102446079
+    second: tutorial_npc_kitchen_style_106
+  - first:
+      213: 2646238024586926678
+    second: tutorial_npc_kitchen_style_107
+  - first:
+      213: 1114682413645875567
+    second: tutorial_npc_kitchen_style_108
+  - first:
+      213: -5155884432911886787
+    second: tutorial_npc_kitchen_style_109
+  - first:
+      213: 2029143710007387822
+    second: tutorial_npc_kitchen_style_110
+  - first:
+      213: -7327949091459732281
+    second: tutorial_npc_kitchen_style_111
+  - first:
+      213: -7342776255415676284
+    second: tutorial_npc_kitchen_style_112
+  - first:
+      213: -2226018990865398519
+    second: tutorial_npc_kitchen_style_113
+  - first:
+      213: -6736008771703358715
+    second: tutorial_npc_kitchen_style_114
+  - first:
+      213: -6715641043153873943
+    second: tutorial_npc_kitchen_style_115
+  - first:
+      213: 4421683077690140624
+    second: tutorial_npc_kitchen_style_116
+  - first:
+      213: -7347936503572670518
+    second: tutorial_npc_kitchen_style_117
+  - first:
+      213: -1745540612443865213
+    second: tutorial_npc_kitchen_style_118
+  - first:
+      213: 4175716474627390939
+    second: tutorial_npc_kitchen_style_119
+  - first:
+      213: -3648847327802590383
+    second: tutorial_npc_kitchen_style_120
+  - first:
+      213: 2318328663710424278
+    second: tutorial_npc_kitchen_style_121
+  - first:
+      213: 6988501204335482975
+    second: NpcIdle0
+  - first:
+      213: 6149357261816767786
+    second: NpcIdle1
+  - first:
+      213: 7485089868991604346
+    second: NpcIdle2
+  - first:
+      213: -1461343102051543402
+    second: NpcIdle3
+  - first:
+      213: -9008139222073532624
+    second: NpcIdle4
+  - first:
+      213: -7457429472554609521
+    second: NpcIdle5
+  - first:
+      213: -3364222995493858428
+    second: NpcIdle6
+  - first:
+      213: -8742031144558029286
+    second: NpcIdle7
+  - first:
+      213: -3956227745044184121
+    second: NpcHappy0
+  - first:
+      213: 7433604131137575680
+    second: NpcHappy1
+  - first:
+      213: -3073122412074543358
+    second: NpcHappy2
+  - first:
+      213: 1334974128812250617
+    second: NpcHappy3
+  - first:
+      213: -4593932512404612678
+    second: NpcAngry0
+  - first:
+      213: -1203483656597250199
+    second: NpcAngry1
+  - first:
+      213: -4650508136457552725
+    second: NpcAngry2
+  - first:
+      213: 528605209405992767
+    second: NpcAngry3
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 24.059492
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: NpcIdle0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 916
+        width: 313
+        height: 338
+      alignment: 9
+      pivot: {x: 0.5, y: 0.04733728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f585ec491d42cf060800000000000000
+      internalID: 6988501204335482975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NpcIdle1
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 916
+        width: 314
+        height: 338
+      alignment: 9
+      pivot: {x: 0.5, y: 0.04733728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a25ae8359d7e65550800000000000000
+      internalID: 6149357261816767786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NpcIdle2
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 916
+        width: 313
+        height: 338
+      alignment: 9
+      pivot: {x: 0.5, y: 0.04733728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a76ae11049160e760800000000000000
+      internalID: 7485089868991604346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NpcIdle3
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 916
+        width: 314
+        height: 338
+      alignment: 9
+      pivot: {x: 0.5, y: 0.04733728}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6961043f03448bbe0800000000000000
+      internalID: -1461343102051543402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NpcIdle4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 609
+        width: 313
+        height: 307
+      alignment: 9
+      pivot: {x: 0.5, y: 0.052117262}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03f1b0dca19acf280800000000000000
+      internalID: -9008139222073532624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NpcIdle5
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 609
+        width: 314
+        height: 307
+      alignment: 9
+      pivot: {x: 0.5, y: 0.052117262}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f849ad6e763e18890800000000000000
+      internalID: -7457429472554609521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NpcIdle6
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 609
+        width: 313
+        height: 307
+      alignment: 9
+      pivot: {x: 0.5, y: 0.052117262}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48353609201ef41d0800000000000000
+      internalID: -3364222995493858428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NpcIdle7
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 609
+        width: 314
+        height: 307
+      alignment: 9
+      pivot: {x: 0.5, y: 0.052117262}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a169735cdf01ea680800000000000000
+      internalID: -8742031144558029286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NpcHappy0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 310
+        width: 313
+        height: 299
+      alignment: 9
+      pivot: {x: 0.5, y: 0.036789298}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c3c81ea3d7a819c0800000000000000
+      internalID: -3956227745044184121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NpcHappy1
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 310
+        width: 314
+        height: 299
+      alignment: 9
+      pivot: {x: 0.5, y: 0.033444814}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00bd4558297792760800000000000000
+      internalID: 7433604131137575680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NpcHappy2
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 310
+        width: 313
+        height: 299
+      alignment: 9
+      pivot: {x: 0.5, y: 0.036789298}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2075105c2731a55d0800000000000000
+      internalID: -3073122412074543358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NpcHappy3
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 310
+        width: 314
+        height: 299
+      alignment: 9
+      pivot: {x: 0.5, y: 0.036789298}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f5d03ca5e7c68210800000000000000
+      internalID: 1334974128812250617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NpcAngry0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 313
+        height: 310
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09677419}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab9510c38b21f30c0800000000000000
+      internalID: -4593932512404612678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NpcAngry1
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 0
+        width: 314
+        height: 310
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09677419}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96f588b9dfd5c4fe0800000000000000
+      internalID: -1203483656597250199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NpcAngry2
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 0
+        width: 313
+        height: 310
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09677419}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bac32654d73167fb0800000000000000
+      internalID: -4650508136457552725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: NpcAngry3
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 0
+        width: 314
+        height: 310
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09677419}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3fa01523abf55700800000000000000
+      internalID: 528605209405992767
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      NpcAngry0: -4593932512404612678
+      NpcAngry1: -1203483656597250199
+      NpcAngry2: -4650508136457552725
+      NpcAngry3: 528605209405992767
+      NpcHappy0: -3956227745044184121
+      NpcHappy1: 7433604131137575680
+      NpcHappy2: -3073122412074543358
+      NpcHappy3: 1334974128812250617
+      NpcIdle0: 6988501204335482975
+      NpcIdle1: 6149357261816767786
+      NpcIdle2: 7485089868991604346
+      NpcIdle3: -1461343102051543402
+      NpcIdle4: -9008139222073532624
+      NpcIdle5: -7457429472554609521
+      NpcIdle6: -3364222995493858428
+      NpcIdle7: -8742031144558029286
+      tutorial_npc_kitchen_style_0: -263052243368959496
+      tutorial_npc_kitchen_style_1: -5738757666687715353
+      tutorial_npc_kitchen_style_10: -3526832511542714502
+      tutorial_npc_kitchen_style_100: 4485144397314147150
+      tutorial_npc_kitchen_style_101: 2639788519713763368
+      tutorial_npc_kitchen_style_102: -4757451280126325214
+      tutorial_npc_kitchen_style_103: 4313354620906263337
+      tutorial_npc_kitchen_style_104: 7152885052943879207
+      tutorial_npc_kitchen_style_105: 7891172559707811939
+      tutorial_npc_kitchen_style_106: -174873431102446079
+      tutorial_npc_kitchen_style_107: 2646238024586926678
+      tutorial_npc_kitchen_style_108: 1114682413645875567
+      tutorial_npc_kitchen_style_109: -5155884432911886787
+      tutorial_npc_kitchen_style_11: -6144389579757406031
+      tutorial_npc_kitchen_style_110: 2029143710007387822
+      tutorial_npc_kitchen_style_111: -7327949091459732281
+      tutorial_npc_kitchen_style_112: -7342776255415676284
+      tutorial_npc_kitchen_style_113: -2226018990865398519
+      tutorial_npc_kitchen_style_114: -6736008771703358715
+      tutorial_npc_kitchen_style_115: -6715641043153873943
+      tutorial_npc_kitchen_style_116: 4421683077690140624
+      tutorial_npc_kitchen_style_117: -7347936503572670518
+      tutorial_npc_kitchen_style_118: -1745540612443865213
+      tutorial_npc_kitchen_style_119: 4175716474627390939
+      tutorial_npc_kitchen_style_12: 6982905930158627743
+      tutorial_npc_kitchen_style_120: -3648847327802590383
+      tutorial_npc_kitchen_style_121: 2318328663710424278
+      tutorial_npc_kitchen_style_13: -2635770189215348345
+      tutorial_npc_kitchen_style_14: -3240827448181704405
+      tutorial_npc_kitchen_style_15: 4683384705362063150
+      tutorial_npc_kitchen_style_16: 7880405333430957657
+      tutorial_npc_kitchen_style_17: 619397016151225693
+      tutorial_npc_kitchen_style_18: 7606430655298759153
+      tutorial_npc_kitchen_style_19: 1176600571495159890
+      tutorial_npc_kitchen_style_2: -9100924257683031570
+      tutorial_npc_kitchen_style_20: 1716341973451801074
+      tutorial_npc_kitchen_style_21: -2183123940267649219
+      tutorial_npc_kitchen_style_22: -7152038611512409773
+      tutorial_npc_kitchen_style_23: -6583613673081626624
+      tutorial_npc_kitchen_style_24: -6458234728735000482
+      tutorial_npc_kitchen_style_25: -7009563239702909799
+      tutorial_npc_kitchen_style_26: 2432997254258120182
+      tutorial_npc_kitchen_style_27: -6462816861963466625
+      tutorial_npc_kitchen_style_28: 1589653702686878007
+      tutorial_npc_kitchen_style_29: -4147096866401709608
+      tutorial_npc_kitchen_style_3: 6025745136611148833
+      tutorial_npc_kitchen_style_30: 5954384155142358295
+      tutorial_npc_kitchen_style_31: 6820894453076373258
+      tutorial_npc_kitchen_style_32: -5783799260565963629
+      tutorial_npc_kitchen_style_33: -6748715853935686473
+      tutorial_npc_kitchen_style_34: -795075317726706311
+      tutorial_npc_kitchen_style_35: -7631654589049067170
+      tutorial_npc_kitchen_style_36: 6536568529707479320
+      tutorial_npc_kitchen_style_37: 3030647428090784813
+      tutorial_npc_kitchen_style_38: -1423552527933704676
+      tutorial_npc_kitchen_style_39: 886557904107767260
+      tutorial_npc_kitchen_style_4: 1605826026662798965
+      tutorial_npc_kitchen_style_40: -8143260682576385753
+      tutorial_npc_kitchen_style_41: 2577747856658861889
+      tutorial_npc_kitchen_style_42: -7177278886133882507
+      tutorial_npc_kitchen_style_43: -1904178535789745065
+      tutorial_npc_kitchen_style_44: -5625384129417059020
+      tutorial_npc_kitchen_style_45: 5184418516902611883
+      tutorial_npc_kitchen_style_46: 4996305006983728987
+      tutorial_npc_kitchen_style_47: -7920720745943278996
+      tutorial_npc_kitchen_style_48: -876693880886565047
+      tutorial_npc_kitchen_style_49: 5931842917290014686
+      tutorial_npc_kitchen_style_5: -2948838314039575399
+      tutorial_npc_kitchen_style_50: -8740263230994978129
+      tutorial_npc_kitchen_style_51: -87685127379287531
+      tutorial_npc_kitchen_style_52: -2994241571045083325
+      tutorial_npc_kitchen_style_53: -1235666591581036166
+      tutorial_npc_kitchen_style_54: 1028580619001980135
+      tutorial_npc_kitchen_style_55: 2313566656254959550
+      tutorial_npc_kitchen_style_56: 3931161154524828598
+      tutorial_npc_kitchen_style_57: 5415604524179845826
+      tutorial_npc_kitchen_style_58: 6055709635139501370
+      tutorial_npc_kitchen_style_59: -7427863660662497172
+      tutorial_npc_kitchen_style_6: 1015574514765192854
+      tutorial_npc_kitchen_style_60: 2640230908081447266
+      tutorial_npc_kitchen_style_61: -2263288944934037988
+      tutorial_npc_kitchen_style_62: 3079945486490665050
+      tutorial_npc_kitchen_style_63: 7274126004856952483
+      tutorial_npc_kitchen_style_64: -1220360171616915250
+      tutorial_npc_kitchen_style_65: 5017261111866308986
+      tutorial_npc_kitchen_style_66: -2366869438434067315
+      tutorial_npc_kitchen_style_67: -3930868396968958076
+      tutorial_npc_kitchen_style_68: 2201057986985539016
+      tutorial_npc_kitchen_style_69: -4348015506016298217
+      tutorial_npc_kitchen_style_7: 3283222676819447674
+      tutorial_npc_kitchen_style_70: 6811016274603522737
+      tutorial_npc_kitchen_style_71: -8333631672854470278
+      tutorial_npc_kitchen_style_72: -2014607834740605096
+      tutorial_npc_kitchen_style_73: 1194999318508396948
+      tutorial_npc_kitchen_style_74: 2586454946580316890
+      tutorial_npc_kitchen_style_75: 6773861809717281135
+      tutorial_npc_kitchen_style_76: -2926632370965868666
+      tutorial_npc_kitchen_style_77: 8828279996980878208
+      tutorial_npc_kitchen_style_78: -5909431302323517676
+      tutorial_npc_kitchen_style_79: 3974044817116370586
+      tutorial_npc_kitchen_style_8: 5801408369576981835
+      tutorial_npc_kitchen_style_80: -2263966907521836326
+      tutorial_npc_kitchen_style_81: 532165844127673567
+      tutorial_npc_kitchen_style_82: 5594654350433225688
+      tutorial_npc_kitchen_style_83: -9098520044423891658
+      tutorial_npc_kitchen_style_84: 2980251028710782286
+      tutorial_npc_kitchen_style_85: 8519182168670973487
+      tutorial_npc_kitchen_style_86: -5242811959130329121
+      tutorial_npc_kitchen_style_87: 6851521879161877183
+      tutorial_npc_kitchen_style_88: -883900905449074746
+      tutorial_npc_kitchen_style_89: -6862878113225552572
+      tutorial_npc_kitchen_style_9: -8526052023291955443
+      tutorial_npc_kitchen_style_90: -7251126472668147208
+      tutorial_npc_kitchen_style_91: -1347902794544742301
+      tutorial_npc_kitchen_style_92: -4489673968041924169
+      tutorial_npc_kitchen_style_93: -3893837590137742692
+      tutorial_npc_kitchen_style_94: -1570211781486539961
+      tutorial_npc_kitchen_style_95: -8124338917307039291
+      tutorial_npc_kitchen_style_96: 604528775392494582
+      tutorial_npc_kitchen_style_97: -7845588035084849515
+      tutorial_npc_kitchen_style_98: 2838516875323595540
+      tutorial_npc_kitchen_style_99: -3257809958184345441
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

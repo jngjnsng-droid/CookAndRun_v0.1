@@ -62,6 +62,7 @@ namespace CookAndRun.Cooking
             if (settings == null || player == null || inventory == null || background == null || background.sprite == null)
             { Debug.LogError("PackingStation: 포장 설정/플레이어/인벤토리/배경 연결을 확인하세요."); enabled = false; return; }
             if (shared == null) shared = new PackingState(settings.bagCapacity);
+            CookAndRun.Delivery.KitchenDeliveryTransfer.Packing = shared;
             flow = GameFlowController.EnsureExists(); windows = FindObjectsByType<GameRuleUI>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             Bounds bounds = background.sprite.bounds;
             table = background.transform.TransformPoint(new Vector3(bounds.min.x + bounds.size.x * settings.tablePoint.x / 2048,
@@ -92,6 +93,7 @@ namespace CookAndRun.Cooking
         private void Update()
         {
             if (view == null) return;
+            if (Input.GetKeyDown(KeyCode.G)) { TryStartTutorialDelivery(); return; }
             if (Input.GetKeyDown(KeyCode.C)) SetOpen(!IsOpen);
             else if (IsOpen && Input.GetKeyDown(KeyCode.Escape)) SetOpen(false);
             if (!IsOpen && CanAct() && GrillInteractionInput.TryConsumePress(this)) TryDeposit();
@@ -120,12 +122,15 @@ namespace CookAndRun.Cooking
             else ReleaseLoading();
             view.SetOpen(open); NotifyChanged(); return true;
         }
+        private bool CanUseOpenWindow() => IsOpen && holdsLoading && flow != null &&
+            !flow.IsSwitchingScene && !flow.Session.IsPaused && flow.Session.RunId == loadingId &&
+            flow.Session.LoadingDepth == 1;
         /// <summary>선택 표시 담당이 0 기반 대기 슬롯의 선택 여부를 읽는다.</summary>
         public bool IsSelected(int index) => selected.Contains(index);
         /// <summary>열린 포장 창의 음식 클릭 담당이 선택/해제를 요청한다. 잘못된 번호/닫힌 창은 false, 변경 성공은 true다.</summary>
         public bool ToggleSelection(int index)
         {
-            if (!IsOpen || Time.timeScale <= 0 || index < 0 || index >= shared.Count) return false;
+            if (!CanUseOpenWindow() || index < 0 || index >= shared.Count) return false;
             if (!selected.Add(index)) selected.Remove(index);
             NotifyChanged(); return true;
         }
@@ -133,10 +138,18 @@ namespace CookAndRun.Cooking
         /// 성공 시 선택 음식만 종이봉투 하나로 저장하고 선택을 비운다. 실제 주문/재화/시간 판정은 변경하지 않는다.</summary>
         public bool TryPackSelected()
         {
-            if (!IsOpen || Time.timeScale <= 0) return false;
+            if (!CanUseOpenWindow()) return false;
             if (!shared.TryPack(new SortedSet<int>(selected), out var bag))
             { view.ShowMessage(shared.Bags.Count >= shared.BagCapacity ? "배달 가방이 가득 찼어요. 음식은 그대로 유지됩니다." : "봉투에 함께 담을 음식을 먼저 선택해 주세요."); return false; }
             selected.Clear(); NotifyChanged(); view.ShowMessage(bag.Contents.Count + "개를 종이봉투에 담았어요."); return true;
+        }
+        /// <summary>프론트 출발 요청 또는 포장대 근처 G 키에서 호출. 봉투가 있어야 Tutorial_delivery로 이동한다.
+        /// 포장 창을 닫은 뒤 호출한다. 범위 밖/로딩/일시정지/빈 가방/미등록 씬이면 false이며 모든 음식을 보존한다.
+        /// 실제 로딩과 시간 잠금은 A가 처리하므로 프론트가 봉투나 시간을 추가 변경하지 않는다.</summary>
+        public bool TryStartTutorialDelivery()
+        {
+            if (IsOpen || !CanAct() || !IsNearTable() || shared == null || shared.Bags.Count == 0) return false;
+            return flow.LoadGameplayScene("Tutorial_delivery");
         }
         private void NotifyChanged()
         {

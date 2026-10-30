@@ -1,0 +1,27 @@
+﻿[
+    {
+        "File":  "interaction_action_buttons.png",
+        "ExactCopy":  true,
+        "SHA256":  "148E5A5EC458AE508FFD815F4CA2C148532A8313C9B4CBAF9B2AC177808F0BCF"
+    },
+    {
+        "File":  "interaction_keycaps_check.png",
+        "ExactCopy":  true,
+        "SHA256":  "5CCB3233C864A892DEC38D130B7BFB5693205EE695DF145303F28A01C6A17E77"
+    },
+    {
+        "File":  "icon_action_knock.png",
+        "ExactCopy":  true,
+        "SHA256":  "2B5474930732061653F88BA08165BCC7EA2DF7979F4B87F822A456C0D29D478D"
+    },
+    {
+        "File":  "icon_action_doorbell.png",
+        "ExactCopy":  true,
+        "SHA256":  "DB04084FA906A5535C50AF1338C1FEAF93FD7C2C6966BA47F976CCAAA544CC66"
+    },
+    {
+        "File":  "icon_action_leave_at_door.png",
+        "ExactCopy":  true,
+        "SHA256":  "A7899DC89BB948C3C9839D9221CF5F01C2FAA7DF75D1B9857ECDC2D383087689"
+    }
+]

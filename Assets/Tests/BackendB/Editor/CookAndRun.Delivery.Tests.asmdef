@@ -1,0 +1,17 @@
+{
+  "name": "CookAndRun.Delivery.Tests",
+  "references": [
+    "CookAndRun.Delivery",
+    "CookAndRun.Delivery.Unity",
+    "Unity.ugui",
+    "Unity.InputSystem",
+    "CookAndRun.Progression.Unity",
+    "CookAndRun.Cooking.Core"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

@@ -21,6 +21,13 @@ namespace CookAndRun.Cooking
     /// <summary>포장 대기 음식과 완성 봉투의 단일 상태. 씬/화면/키 입력에 의존하지 않는다.</summary>
     public sealed class PackingState
     {
+        /// <summary>배달 확정 담당이 전달된 봉투 ID를 한 번 소비한다. 없으면 false, 다른 봉투/대기 음식은 보존한다. UI에서 중복 차감하지 않는다.</summary>
+        public bool TryConsumeBag(string id)
+        {
+            int index = bags.FindIndex(b => b.Id == id);
+            if (index < 0) return false;
+            bags.RemoveAt(index); return true;
+        }
         private readonly KitchenInventoryState loose = new KitchenInventoryState(int.MaxValue);
         private readonly List<PackedBag> bags = new List<PackedBag>();
         private readonly ReadOnlyCollection<PackedBag> readOnlyBags;

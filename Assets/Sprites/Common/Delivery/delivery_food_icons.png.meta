@@ -1,0 +1,489 @@
+fileFormatVersion: 2
+guid: fc27a3cafe6d55e488d14798807f9a01
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5152439519715614170
+    second: delivery_food_icons_0
+  - first:
+      213: -517167846959458438
+    second: delivery_food_icons_1
+  - first:
+      213: -4442337277532348
+    second: delivery_food_icons_2
+  - first:
+      213: -3247877742039079703
+    second: delivery_food_icons_3
+  - first:
+      213: 542157189937242894
+    second: delivery_food_icons_4
+  - first:
+      213: -6048999659432013470
+    second: delivery_food_icons_5
+  - first:
+      213: 6514859908246597759
+    second: delivery_food_icons_6
+  - first:
+      213: 7059910134113983620
+    second: delivery_food_icons_7
+  - first:
+      213: 7795678315525001143
+    second: delivery_food_icons_8
+  - first:
+      213: 6831255355425444932
+    second: delivery_food_icons_9
+  - first:
+      213: 7446027479362034637
+    second: delivery_food_icons_10
+  - first:
+      213: 7083293661353379051
+    second: delivery_food_icons_11
+  - first:
+      213: 5802864590088409380
+    second: delivery_food_icons_12
+  - first:
+      213: -4182010026606771574
+    second: delivery_food_icons_13
+  - first:
+      213: 9140736484318421227
+    second: delivery_food_icons_14
+  - first:
+      213: 894945321173968318
+    second: bag
+  - first:
+      213: 2723470325857134067
+    second: burger
+  - first:
+      213: 4945966756411365230
+    second: cola
+  - first:
+      213: -6310566099063760236
+    second: fries
+  - first:
+      213: 8025914914561271434
+    second: bun
+  - first:
+      213: 2758380064378757861
+    second: patty
+  - first:
+      213: 7430060209169138312
+    second: cheese
+  - first:
+      213: -1723209081889193482
+    second: lettuce
+  - first:
+      213: -2381562135814434103
+    second: tomato
+  - first:
+      213: 7267681879834141547
+    second: onion
+  - first:
+      213: -8904337814017497617
+    second: success
+  - first:
+      213: -4538270821372407447
+    second: failure
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: bag
+      rect:
+        serializedVersion: 2
+        x: 53
+        y: 659
+        width: 302
+        height: 308
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb5e8f9270c7b6c00800000000000000
+      internalID: 894945321173968318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: burger
+      rect:
+        serializedVersion: 2
+        x: 412
+        y: 658
+        width: 311
+        height: 290
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f52801f4d5bbc520800000000000000
+      internalID: 2723470325857134067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cola
+      rect:
+        serializedVersion: 2
+        x: 799
+        y: 649
+        width: 222
+        height: 369
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e675ac26f8a93a440800000000000000
+      internalID: 4945966756411365230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: fries
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 653
+        width: 267
+        height: 306
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49a9ea5519d5c68a0800000000000000
+      internalID: -6310566099063760236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bun
+      rect:
+        serializedVersion: 2
+        x: 73
+        y: 358
+        width: 282
+        height: 257
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a862fe77717c16f60800000000000000
+      internalID: 8025914914561271434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: patty
+      rect:
+        serializedVersion: 2
+        x: 425
+        y: 379
+        width: 283
+        height: 197
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e2a0d4dd0cb74620800000000000000
+      internalID: 2758380064378757861
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cheese
+      rect:
+        serializedVersion: 2
+        x: 757
+        y: 360
+        width: 307
+        height: 209
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8828a43e460ec1760800000000000000
+      internalID: 7430060209169138312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: lettuce
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 358
+        width: 279
+        height: 245
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f18440587ee518e0800000000000000
+      internalID: -1723209081889193482
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: tomato
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 59
+        width: 307
+        height: 223
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c292440bddf2fed0800000000000000
+      internalID: -2381562135814434103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: onion
+      rect:
+        serializedVersion: 2
+        x: 430
+        y: 76
+        width: 302
+        height: 217
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b63ae04f92efbd460800000000000000
+      internalID: 7267681879834141547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: success
+      rect:
+        serializedVersion: 2
+        x: 779
+        y: 62
+        width: 273
+        height: 225
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe5a8637fef6d6480800000000000000
+      internalID: -8904337814017497617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: failure
+      rect:
+        serializedVersion: 2
+        x: 1140
+        y: 52
+        width: 243
+        height: 239
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 961d3959bb2d401c0800000000000000
+      internalID: -4538270821372407447
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      bag: 894945321173968318
+      bun: 8025914914561271434
+      burger: 2723470325857134067
+      cheese: 7430060209169138312
+      cola: 4945966756411365230
+      delivery_food_icons_0: -5152439519715614170
+      delivery_food_icons_1: -517167846959458438
+      delivery_food_icons_10: 7446027479362034637
+      delivery_food_icons_11: 7083293661353379051
+      delivery_food_icons_12: 5802864590088409380
+      delivery_food_icons_13: -4182010026606771574
+      delivery_food_icons_14: 9140736484318421227
+      delivery_food_icons_2: -4442337277532348
+      delivery_food_icons_3: -3247877742039079703
+      delivery_food_icons_4: 542157189937242894
+      delivery_food_icons_5: -6048999659432013470
+      delivery_food_icons_6: 6514859908246597759
+      delivery_food_icons_7: 7059910134113983620
+      delivery_food_icons_8: 7795678315525001143
+      delivery_food_icons_9: 6831255355425444932
+      failure: -4538270821372407447
+      fries: -6310566099063760236
+      lettuce: -1723209081889193482
+      onion: 7267681879834141547
+      patty: 2758380064378757861
+      success: -8904337814017497617
+      tomato: -2381562135814434103
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
