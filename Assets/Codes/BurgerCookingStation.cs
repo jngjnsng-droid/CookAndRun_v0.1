@@ -67,7 +67,7 @@ namespace CookAndRun.Cooking
             RefreshPrompt();
         }
 
-        /// <summary>공유 F 담당이 읽는 거리 제곱(월드 단위²). 패티 없음/차단/범위 밖이면 양의 무한대다.</summary>
+        /// <summary>공유 F 담당이 읽는 거리 제곱(월드 단위²). 차단/범위 밖이면 양의 무한대다.</summary>
         public float InteractionDistanceSquared
         {
             get
@@ -79,12 +79,12 @@ namespace CookAndRun.Cooking
             }
         }
 
-        /// <summary>버튼 표시 담당이 매 프레임 읽는다. 근접·최단 거리·트레이 패티·기존 입력 허용 조건을 모두 만족해야 true다.</summary>
+        /// <summary>버튼 표시 담당이 매 프레임 읽는다. 근접·최단 거리·기존 입력 허용 조건을 모두 만족해야 true다.</summary>
         public bool CanEnterBurger => !float.IsPositiveInfinity(InteractionDistanceSquared) && GrillInteractionInput.IsNearest(this);
 
         private bool CanInteract()
         {
-            if (!isActiveAndEnabled || config == null || stock == null || stock.Count <= 0 || player == null ||
+            if (!isActiveAndEnabled || config == null || stock == null || player == null ||
                 !player.gameObject.activeInHierarchy || inputBlocked || entering || Time.timeScale <= 0 ||
                 Input.GetKeyDown(KeyCode.Escape)) return false;
             var flow = GameFlowController.Instance;

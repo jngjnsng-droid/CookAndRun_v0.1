@@ -21,8 +21,8 @@ namespace CookAndRun.Cooking
             PattyCount++;
             return true;
         }
-        /// <summary>표시 담당이 읽는 완성 조건. layerCount는 전체 조립 레이어 수, pattyCount는 현재 트레이 재고(개)다. 기존 빈 조립/빈 트레이 조건과 사용 예정 수량 부족을 검사한다.</summary>
-        public bool CanComplete(int layerCount, int pattyCount) => !IsLocked && layerCount > 0 && pattyCount > 0 && PattyCount <= pattyCount;
+        /// <summary>표시 담당이 읽는 완성 조건. layerCount는 전체 조립 레이어 수, pattyCount는 현재 트레이 재고(개)다. 빈 조립과 사용 예정 패티의 재고 부족을 검사하며, 패티를 사용하지 않았으면 재고 0개도 허용한다.</summary>
+        public bool CanComplete(int layerCount, int pattyCount) => !IsLocked && layerCount > 0 && PattyCount <= pattyCount;
 
         /// <summary>
         /// 조립 담당이 완성 클릭 시 호출. consumePatties는 전달받은 사용 예정 수량(개)을 기존 저장소에서 한 번에 차감하고 성공 여부를 반환한다.

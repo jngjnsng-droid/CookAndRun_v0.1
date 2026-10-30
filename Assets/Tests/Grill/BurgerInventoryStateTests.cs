@@ -211,18 +211,22 @@ public sealed class BurgerInventoryStateTests
     }
 
     [Test]
-    public void ZeroPattyBurgerIsStoredWithoutCallingPattyConsumer()
+    public void EmptyTrayBurgerStoresAndTransitionsOnlyOnceWithoutCallingPattyConsumer()
     {
         var inventory = new KitchenInventoryState(8);
-        var tray = new PattyTrayState(2);
+        var tray = new PattyTrayState();
         var completion = new BurgerCompletionState();
         var burger = Recipe(BurgerIngredient.BottomBun, BurgerIngredient.Cheese, BurgerIngredient.TopBun);
-        int calls = 0;
-        Assert.That(completion.TryCompleteWithCommit(3, tray.Count, amount =>
-            inventory.TryAddBurger(burger, used => { calls++; return tray.TryConsume(used); })), Is.True);
+        int calls = 0, transitions = 0;
+        for (int i = 0; i < 100; i++)
+            if (completion.TryCompleteWithCommit(3, tray.Count, amount =>
+                amount == burger.PattyCount && inventory.TryAddBurger(burger, used => { calls++; return tray.TryConsume(used); }))) transitions++;
+        Assert.That(transitions, Is.EqualTo(1));
         Assert.That(calls, Is.Zero);
+        Assert.That(inventory.Count, Is.EqualTo(1));
         Assert.That(inventory.GetBurger(0), Is.SameAs(burger));
-        Assert.That(tray.Count, Is.EqualTo(2));
+        Assert.That(inventory.GetBurger(0).Layers, Is.EqualTo(burger.Layers));
+        Assert.That(tray.Count, Is.Zero);
     }
 
     [Test]

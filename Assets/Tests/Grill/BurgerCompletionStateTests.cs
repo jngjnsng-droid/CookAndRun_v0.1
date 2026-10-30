@@ -15,14 +15,44 @@ public sealed class BurgerCompletionStateTests
     }
 
     [Test]
-    public void EmptyTrayDoesNotInvokeConsumer()
+    public void EmptyTrayAllowsPattyFreeCompletionWithoutInvokingConsumer()
+    {
+        var completion = new BurgerCompletionState();
+        var tray = new PattyTrayState();
+        int calls = 0;
+        Assert.That(completion.CanComplete(1, tray.Count), Is.True);
+        Assert.That(completion.TryComplete(1, tray.Count, amount => { calls++; return tray.TryConsume(amount); }), Is.True);
+        Assert.That(calls, Is.Zero);
+        Assert.That(tray.Count, Is.Zero);
+        Assert.That(completion.IsCompleted && completion.IsLocked, Is.True);
+    }
+
+    [Test]
+    public void EmptyTrayStillRequiresAtLeastOneIngredient()
     {
         var completion = new BurgerCompletionState();
         int calls = 0;
-        Assert.That(completion.CanComplete(1, 0), Is.False);
-        Assert.That(completion.TryComplete(1, 0, amount => { calls++; return true; }), Is.False);
+        Assert.That(completion.CanComplete(0, 0), Is.False);
+        Assert.That(completion.TryCompleteWithCommit(0, 0, amount => { calls++; return true; }), Is.False);
         Assert.That(calls, Is.Zero);
-        Assert.That(completion.IsLocked, Is.False);
+        Assert.That(completion.IsCompleted, Is.False);
+    }
+
+    [Test]
+    public void ReservedPattyCannotCompleteAfterTrayRunsOut()
+    {
+        var completion = new BurgerCompletionState();
+        var tray = new PattyTrayState(1);
+        Assert.That(completion.TryAddPatty(tray.Count), Is.True);
+        Assert.That(tray.TryConsume(1), Is.True);
+        int calls = 0;
+        Assert.That(completion.TryAddPatty(tray.Count), Is.False);
+        Assert.That(completion.CanComplete(2, tray.Count), Is.False);
+        Assert.That(completion.TryCompleteWithCommit(2, tray.Count, amount => { calls++; return tray.TryConsume(amount); }), Is.False);
+        Assert.That(calls, Is.Zero);
+        Assert.That(tray.Count, Is.Zero);
+        Assert.That(completion.PattyCount, Is.EqualTo(1));
+        Assert.That(completion.IsCompleted, Is.False);
     }
 
     [Test]
