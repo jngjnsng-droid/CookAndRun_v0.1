@@ -26,7 +26,7 @@ namespace CookAndRun.Cooking
         private int selectedIngredientIndex = 9, initializedFrame;
         private float accumulatedHeight;
         private const float SourceWidth = 1672, SourceHeight = 940;
-        private static readonly float[] LayerLifts = { 25, 13, 15, 8, 14, 9, 5, 5, 5, 45 };
+        private const float DefaultLayerSpacing = 25, ThinLayerSpacing = 5;
 
         // 원본 이미지의 왼쪽 위를 기준으로 각 통의 외곽을 지정한다. 배경 이미지 자체는 변경하지 않는다.
         private static readonly Vector2[][] ContainerOutlines =
@@ -159,10 +159,17 @@ namespace CookAndRun.Cooking
             float worldWidth = background.bounds.size.x * 280 / SourceWidth;
             float scale = worldWidth / sprite.bounds.size.x;
             renderer.transform.localScale = Vector3.one * scale;
+            if (recipeLayers.Count > 0)
+            {
+                // 바로 아래 재료가 소스·올리브일 때만 간격을 줄인다. 단위는 배경 원본 이미지의 픽셀이다.
+                BurgerIngredient below = recipeLayers[recipeLayers.Count - 1];
+                bool thinLayer = below == BurgerIngredient.Olives || below == BurgerIngredient.Ketchup ||
+                    below == BurgerIngredient.Mustard || below == BurgerIngredient.Mayonnaise;
+                accumulatedHeight += thinLayer ? ThinLayerSpacing : DefaultLayerSpacing;
+            }
             float pixelHeight = sprite.bounds.size.y / sprite.bounds.size.x * 280;
             renderer.transform.position = MapPoint(new Vector2(836, 785 - accumulatedHeight - pixelHeight / 2)) -
                 Vector3.Scale(sprite.bounds.center, renderer.transform.localScale);
-            accumulatedHeight += addingBottomBun ? 32 : LayerLifts[selectedIngredientIndex];
             layers.Add(renderer);
             recipeLayers.Add(addingBottomBun ? BurgerIngredient.BottomBun : (BurgerIngredient)selectedIngredientIndex);
             pendingBurger = null;
