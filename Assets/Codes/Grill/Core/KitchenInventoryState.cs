@@ -73,6 +73,23 @@ namespace CookAndRun.Cooking
             items.RemoveAt(slotIndex);
             return true;
         }
+        /// <summary>포장 담당이 완성 음식만 target으로 옮긴다. 패티는 남기고 순서/버거 재료 기록을 보존한다.
+        /// 공간 부족/null/동일 보관함/저장 처리 중이면 0이며 양쪽 상태를 유지한다. 반환 단위는 음식 개수다.</summary>
+        public int MoveFinishedFoodsTo(KitchenInventoryState target)
+        {
+            if (target == null || ReferenceEquals(this, target) || committingBurger || target.committingBurger) return 0;
+            var moving = items.FindAll(e => e.Item != FoodItem.CookedPatty);
+            if (moving.Count == 0 || moving.Count > target.Capacity - target.Count) return 0;
+            foreach (var entry in moving)
+                if (entry.Burger != null && target.storedBurgerIds.Contains(entry.Burger.Id)) return 0;
+            foreach (var entry in moving)
+            {
+                target.items.Add(entry);
+                if (entry.Burger != null) target.storedBurgerIds.Add(entry.Burger.Id);
+            }
+            items.RemoveAll(e => e.Item != FoodItem.CookedPatty);
+            return moving.Count;
+        }
         /// <summary>제조/포장 담당이 재료를 amount개 사용. 부족/0 이하/미지원이면 일부도 소모하지 않고 false.</summary>
         public bool TryConsume(FoodItem item, int amount)
         {

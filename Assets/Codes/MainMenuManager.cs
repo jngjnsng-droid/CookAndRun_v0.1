@@ -72,6 +72,7 @@ public class MainMenuManager : MonoBehaviour
 
         // 게임 시작
         GameFlowController.EnsureExists().StartNewGame();
+        CookAndRun.Opening.KitchenOpening.AllowReplay();
 
         // Kitchen 씬 이동
         SceneManager.LoadScene("Kitchen");

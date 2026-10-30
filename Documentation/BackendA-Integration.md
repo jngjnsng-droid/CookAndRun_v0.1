@@ -200,3 +200,13 @@ C#과 .meta를 함께 공유하며 프론트가 작업한 씬/이미지는 변�
 - 사용자 제공 쿡앤런 요구사항 명세서 및 최종 게임기획서의 시간·정산·상점·재시작 규칙.
 - 직접 확정: 즉시 주문 종료, 정산 수익으로 통과 판정, 일시정지/로딩 중 시간 정지, 초기 0원·음수 기록.
 - 2026-10-13: 화면은 프론트 담당. 백엔드 A는 작동 코드와 연결용 주석만 작성.
+
+## Kitchen 오프닝 연결 (2026-10-30)
+
+프론트 연출 `KitchenOpening`을 추가했다. 연결과 미정 사항은 [Tutorial-Opening.md](Tutorial-Opening.md)를 따른다. 연출의 '동전 몇 개' 표시는 실제 Session 재화가 아니며, 첫 주문서 클릭은 `OrderChecked` 알림만 발생시킨다. 실제 주문 생성/튜토리얼 완료/본편 시작으로 자동 해석하지 않는다.
+
+현재 Cooking 기반 브랜치에는 `Assets/Codes/GameFlowController.cs`와 `BackendA/Runtime/GameFlowController.cs`에 같은 전체 이름의 관리자가 별도로 존재한다. 오프닝과 기존 조리 코드는 Assembly-CSharp의 화면 로딩 관리자 `BeginLoading/EndLoading/IsLoading`을 사용한다. 이 토큰을 BackendA 런타임 관리자의 토큰과 혼용하지 않는다. 관리자 통합은 이번 변경에 포함하지 않았다.
+
+## 포장 화면 연결 (2026-10-30)
+
+포장 기능의 프론트/B 연결은 [Packing-Integration.md](Packing-Integration.md)를 따른다. 포장은 완성 음식을 이동·묶어 기록만 보존하며 주문/재화/시간을 변경하거나 배달 성공을 판정하지 않는다. 포장 창은 기존 Assembly-CSharp 화면 로딩 관리자의 토큰으로 입력을 막고 닫을 때 해제한다. BackendA 런타임의 같은 이름 관리자와 혼용하지 않는다.

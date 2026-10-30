@@ -77,6 +77,15 @@ namespace CookAndRun.Cooking
             NotifySharedChanged();
             return moved;
         }
+        /// <summary>포장대 담당이 F 확정 시 한 번 호출. 완성 음식만 이동하며 패티는 남긴다.
+        /// 반환값은 이동한 개수(0이면 변경 없음). 양쪽 저장 후 Changed를 알리므로 화면에서 추가 차감하지 않는다.</summary>
+        public int MoveFinishedFoodsTo(PackingState target)
+        {
+            if (target == null) return 0;
+            int moved = target.Deposit(storage);
+            if (moved > 0) NotifySharedChanged();
+            return moved;
+        }
         private static void NotifySharedChanged()
         {
             if (StorageChanged == null) return;
