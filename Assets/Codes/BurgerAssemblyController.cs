@@ -15,6 +15,8 @@ namespace CookAndRun.Cooking
         [SerializeField] private Button finishButton;
         private PattyTrayStock stock;
         private readonly BurgerCompletionState completion = new BurgerCompletionState();
+        private readonly List<BurgerIngredient> recipeLayers = new List<BurgerIngredient>();
+        private BurgerRecipe pendingBurger;
         private readonly List<SpriteRenderer> layers = new List<SpriteRenderer>();
         private readonly List<LineRenderer> highlights = new List<LineRenderer>();
         private Sprite runtimeOlives;
@@ -49,7 +51,7 @@ namespace CookAndRun.Cooking
         /// <summary>도마에 올린 패티 수(개). 완성 전에는 사용 예정으로 집계하며 트레이 재고는 차감하지 않는다.</summary>
         public int PlacedPattyCount => completion.PattyCount;
         /// <summary>완성 버튼 표시 담당이 읽는다. 기존 조립·입력 조건과 사용 예정 패티 수를 충족해야 true다.</summary>
-        public bool CanCompleteBurger => CanUseInput() && stock != null && completion.CanComplete(layers.Count, stock.Count);
+        public bool CanCompleteBurger => CanUseInput() && stock != null && KitchenPattyInventory.CanStoreBurger && completion.CanComplete(layers.Count, stock.Count);
         /// <summary>프론트가 읽는 현재 버거의 완성 확정 여부. true이면 같은 버거를 다시 조립하거나 차감하지 않는다.</summary>
         public bool IsCompleted => completion.IsCompleted;
 
@@ -80,13 +82,15 @@ namespace CookAndRun.Cooking
         private void RefreshFinishButton() { if (finishButton != null) finishButton.interactable = CanCompleteBurger; }
 
         /// <summary>
-        /// 완성 버튼 담당이 클릭 시 호출. 기존 트레이 저장소에서 도마에 올린 패티 수만큼 한 번에 차감한 뒤 완성을 확정한다.
-        /// 조립 없음/패티 부족/입력 차단/이미 확정/처리 중이면 false이며 추가 차감하지 않는다. 화면은 별도로 차감하지 않는다.
+        /// 완성 버튼 담당이 클릭 시 호출. 조립한 재료 기록을 기존 인벤토리에 저장하고 사용한 패티 수만큼 한 번 차감한 뒤 완성을 확정한다.
+        /// 조립 없음/인벤토리 가득 참/패티 부족/입력 차단/이미 확정/처리 중이면 false이며 추가 등록·차감하지 않는다. 화면은 별도로 차감하지 않는다.
         /// </summary>
         public bool TryCompleteBurger()
         {
             if (!CanCompleteBurger) return false;
-            bool completed = completion.TryComplete(layers.Count, stock.Count, stock.TryConsume);
+            if (pendingBurger == null) pendingBurger = new BurgerRecipe(recipeLayers);
+            bool completed = completion.TryCompleteWithCommit(layers.Count, stock.Count,
+                amount => amount == pendingBurger.PattyCount && KitchenPattyInventory.TryStoreBurger(pendingBurger, stock.TryConsume));
             RefreshFinishButton();
             return completed;
         }
@@ -160,6 +164,8 @@ namespace CookAndRun.Cooking
                 Vector3.Scale(sprite.bounds.center, renderer.transform.localScale);
             accumulatedHeight += addingBottomBun ? 32 : LayerLifts[selectedIngredientIndex];
             layers.Add(renderer);
+            recipeLayers.Add(addingBottomBun ? BurgerIngredient.BottomBun : (BurgerIngredient)selectedIngredientIndex);
+            pendingBurger = null;
             RefreshFinishButton();
             return true;
         }

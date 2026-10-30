@@ -30,11 +30,21 @@ namespace CookAndRun.Cooking
         /// </summary>
         public bool TryComplete(int layerCount, int pattyCount, Func<int, bool> consumePatties)
         {
-            if (!CanComplete(layerCount, pattyCount) || consumePatties == null) return false;
+            if (consumePatties == null) return false;
+            return TryCompleteWithCommit(layerCount, pattyCount, amount => amount == 0 || consumePatties(amount));
+        }
+
+        /// <summary>
+        /// 완성 담당이 저장·차감을 함께 확정하는 함수로 호출한다. commitBurger에는 실제 패티 수(개)를 전달하며 0개여도 한 번 호출한다.
+        /// 함수가 false면 미확정 상태를 유지하고, 성공 후 또는 처리 중 재호출이면 추가 저장/차감 없이 false다.
+        /// </summary>
+        public bool TryCompleteWithCommit(int layerCount, int pattyCount, Func<int, bool> commitBurger)
+        {
+            if (!CanComplete(layerCount, pattyCount) || commitBurger == null) return false;
             completing = true;
             try
             {
-                if (PattyCount > 0 && !consumePatties(PattyCount)) return false;
+                if (!commitBurger(PattyCount)) return false;
                 IsCompleted = true;
                 return true;
             }
