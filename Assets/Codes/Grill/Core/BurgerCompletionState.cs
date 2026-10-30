@@ -2,28 +2,39 @@ using System;
 
 namespace CookAndRun.Cooking
 {
-    /// <summary>같은 버거의 완성 확정을 한 번만 받는다. 화면·씬·트레이 저장 방식에는 의존하지 않는다.</summary>
+    /// <summary>같은 버거의 사용 예정 패티 수를 세고 완성 확정을 한 번만 받는다. 실제 재고는 기존 저장소가 관리한다.</summary>
     public sealed class BurgerCompletionState
     {
         private bool completing;
+        /// <summary>조립/표시 담당이 읽는 도마 위 패티 수(개). 완성 전에는 사용 예정 수량이며 실제 재고를 변경하지 않는다.</summary>
+        public int PattyCount { get; private set; }
         /// <summary>프론트 표시 담당이 읽는 완성 확정 여부. 성공 후 같은 버거에서는 초기화하지 않는다.</summary>
         public bool IsCompleted { get; private set; }
         /// <summary>입력 담당이 읽는 조립·재확정 차단 상태. 차감 알림 중 재호출도 차단한다.</summary>
         public bool IsLocked => completing || IsCompleted;
-        /// <summary>표시 담당이 읽는 완성 조건. layerCount와 pattyCount는 개수이며 하나라도 0 이하면 false다.</summary>
-        public bool CanComplete(int layerCount, int pattyCount) => !IsLocked && layerCount > 0 && pattyCount > 0;
+        /// <summary>조립 담당이 읽는 패티 추가 가능 여부. pattyCount는 현재 트레이 재고(개)이며 사용 예정 수량이 재고에 도달하면 false다.</summary>
+        public bool CanAddPatty(int pattyCount) => !IsLocked && PattyCount < pattyCount;
+        /// <summary>조립 담당이 유효한 패티를 도마에 추가할 때 한 번 호출. 현재 재고(개)를 넘지 않을 때 사용 예정 수량만 1개 증가하고 true, 불가는 false다. 트레이에서 차감하지 않는다.</summary>
+        public bool TryAddPatty(int pattyCount)
+        {
+            if (!CanAddPatty(pattyCount)) return false;
+            PattyCount++;
+            return true;
+        }
+        /// <summary>표시 담당이 읽는 완성 조건. layerCount는 전체 조립 레이어 수, pattyCount는 현재 트레이 재고(개)다. 기존 빈 조립/빈 트레이 조건과 사용 예정 수량 부족을 검사한다.</summary>
+        public bool CanComplete(int layerCount, int pattyCount) => !IsLocked && layerCount > 0 && pattyCount > 0 && PattyCount <= pattyCount;
 
         /// <summary>
-        /// 조립 담당이 완성 클릭 시 호출. consumePatty는 기존 저장소에서 패티 1개만 차감하고 성공 여부를 반환하는 함수다.
-        /// 이미 완성/처리 중 재호출/조립 없음/패티 없음은 false이며 차감 함수를 호출하지 않는다. 차감 실패 시 재시도할 수 있다.
+        /// 조립 담당이 완성 클릭 시 호출. consumePatties는 전달받은 사용 예정 수량(개)을 기존 저장소에서 한 번에 차감하고 성공 여부를 반환한다.
+        /// 이미 완성/처리 중 재호출/조립 없음/패티 부족은 false이며 차감 함수를 호출하지 않는다. 패티를 올리지 않았으면 차감 없이 확정하고, 차감 실패 시 사용 예정 수량을 보존해 재시도할 수 있다.
         /// </summary>
-        public bool TryComplete(int layerCount, int pattyCount, Func<bool> consumePatty)
+        public bool TryComplete(int layerCount, int pattyCount, Func<int, bool> consumePatties)
         {
-            if (!CanComplete(layerCount, pattyCount) || consumePatty == null) return false;
+            if (!CanComplete(layerCount, pattyCount) || consumePatties == null) return false;
             completing = true;
             try
             {
-                if (!consumePatty()) return false;
+                if (PattyCount > 0 && !consumePatties(PattyCount)) return false;
                 IsCompleted = true;
                 return true;
             }

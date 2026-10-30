@@ -45,7 +45,9 @@ namespace CookAndRun.Cooking
         public int SelectedIngredientIndex => selectedIngredientIndex;
         /// <summary>표시/검증 담당이 읽는 도마 위 레이어 수. 첫 레이어는 항상 밑번이다.</summary>
         public int LayerCount => layers.Count;
-        /// <summary>완성 버튼 표시 담당이 읽는다. 조립 레이어 1개 이상·트레이 패티 1개 이상·입력 허용 상태에서만 true다.</summary>
+        /// <summary>도마에 올린 패티 수(개). 완성 전에는 사용 예정으로 집계하며 트레이 재고는 차감하지 않는다.</summary>
+        public int PlacedPattyCount => completion.PattyCount;
+        /// <summary>완성 버튼 표시 담당이 읽는다. 기존 조립·입력 조건과 사용 예정 패티 수를 충족해야 true다.</summary>
         public bool CanCompleteBurger => CanUseInput() && stock != null && completion.CanComplete(layers.Count, stock.Count);
         /// <summary>프론트가 읽는 현재 버거의 완성 확정 여부. true이면 같은 버거를 다시 조립하거나 차감하지 않는다.</summary>
         public bool IsCompleted => completion.IsCompleted;
@@ -73,13 +75,13 @@ namespace CookAndRun.Cooking
         private void RefreshFinishButton() { if (finishButton != null) finishButton.interactable = CanCompleteBurger; }
 
         /// <summary>
-        /// 완성 버튼 담당이 클릭 시 호출. 기존 트레이 저장소에서 패티를 정확히 1개 차감한 뒤 완성을 확정한다.
+        /// 완성 버튼 담당이 클릭 시 호출. 기존 트레이 저장소에서 도마에 올린 패티 수만큼 한 번에 차감한 뒤 완성을 확정한다.
         /// 조립 없음/패티 부족/입력 차단/이미 확정/처리 중이면 false이며 추가 차감하지 않는다. 화면은 별도로 차감하지 않는다.
         /// </summary>
         public bool TryCompleteBurger()
         {
             if (!CanCompleteBurger) return false;
-            bool completed = completion.TryComplete(layers.Count, stock.Count, () => stock.TryConsume(1));
+            bool completed = completion.TryComplete(layers.Count, stock.Count, stock.TryConsume);
             RefreshFinishButton();
             return completed;
         }
@@ -131,12 +133,14 @@ namespace CookAndRun.Cooking
             RefreshHighlight();
         }
 
-        /// <summary>F 입력 담당이 호출. 첫 입력은 밑번, 이후 선택 재료를 도마에 추가한다. 실패는 false, 재고 차감은 없다.</summary>
+        /// <summary>F 입력 담당이 호출. 첫 입력은 밑번, 이후 선택 재료를 추가한다. 패티는 트레이 수량까지만 사용 예정으로 집계하며 실제 차감은 완성 시에만 한다. 실패는 false다.</summary>
         public bool TryPlaceSelectedIngredient()
         {
             if (!CanUseInput() || background == null || background.sprite == null || layerRoot == null) return false;
             Sprite sprite = layers.Count == 0 ? bottomBun : ingredients[selectedIngredientIndex];
             if (sprite == null) return false;
+            bool addingPatty = layers.Count > 0 && selectedIngredientIndex == 0;
+            if (addingPatty && (stock == null || !completion.TryAddPatty(stock.Count))) return false;
             var renderer = new GameObject("Layer" + layers.Count + "_" + sprite.name).AddComponent<SpriteRenderer>();
             renderer.transform.SetParent(layerRoot, false);
             renderer.sprite = sprite;
