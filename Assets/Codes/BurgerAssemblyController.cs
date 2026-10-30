@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace CookAndRun.Cooking
 {
-    /// <summary>F로 밑번부터 쌓고 A/D와 방향키로 재료를 선택한다. 선택한 통에만 노란 하이라이트를 표시한다.</summary>
+    /// <summary>F로 선택한 재료를 쌓고 A/D와 방향키로 재료를 선택한다. 선택한 통에만 노란 하이라이트를 표시한다.</summary>
     public sealed class BurgerAssemblyController : MonoBehaviour
     {
         [SerializeField] private SpriteRenderer background;
@@ -43,7 +43,7 @@ namespace CookAndRun.Cooking
 
         /// <summary>표시 담당이 읽는 현재 재료 번호(왼쪽 패티=0, 오른쪽 번=9). 처음에는 번이 선택된다.</summary>
         public int SelectedIngredientIndex => selectedIngredientIndex;
-        /// <summary>표시/검증 담당이 읽는 도마 위 레이어 수. 첫 레이어는 항상 밑번이다.</summary>
+        /// <summary>표시/검증 담당이 읽는 도마 위 레이어 수. 선택한 재료가 입력 순서대로 쌓인다.</summary>
         public int LayerCount => layers.Count;
         /// <summary>도마에 올린 패티 수(개). 완성 전에는 사용 예정으로 집계하며 트레이 재고는 차감하지 않는다.</summary>
         public int PlacedPattyCount => completion.PattyCount;
@@ -133,13 +133,14 @@ namespace CookAndRun.Cooking
             RefreshHighlight();
         }
 
-        /// <summary>F 입력 담당이 호출. 첫 입력은 밑번, 이후 선택 재료를 추가한다. 패티는 트레이 수량까지만 사용 예정으로 집계하며 실제 차감은 완성 시에만 한다. 실패는 false다.</summary>
+        /// <summary>F 입력 담당이 호출. 선택한 재료를 추가하며, 첫 레이어로 번을 선택하면 밑번, 이후 번은 윗번을 사용한다. 패티는 트레이 수량까지만 사용 예정으로 집계하며 실제 차감은 완성 시에만 한다. 실패는 false다.</summary>
         public bool TryPlaceSelectedIngredient()
         {
             if (!CanUseInput() || background == null || background.sprite == null || layerRoot == null) return false;
-            Sprite sprite = layers.Count == 0 ? bottomBun : ingredients[selectedIngredientIndex];
+            bool addingBottomBun = layers.Count == 0 && selectedIngredientIndex == ingredients.Length - 1;
+            Sprite sprite = addingBottomBun ? bottomBun : ingredients[selectedIngredientIndex];
             if (sprite == null) return false;
-            bool addingPatty = layers.Count > 0 && selectedIngredientIndex == 0;
+            bool addingPatty = selectedIngredientIndex == 0;
             if (addingPatty && (stock == null || !completion.TryAddPatty(stock.Count))) return false;
             var renderer = new GameObject("Layer" + layers.Count + "_" + sprite.name).AddComponent<SpriteRenderer>();
             renderer.transform.SetParent(layerRoot, false);
@@ -152,7 +153,7 @@ namespace CookAndRun.Cooking
             float pixelHeight = sprite.bounds.size.y / sprite.bounds.size.x * 280;
             renderer.transform.position = MapPoint(new Vector2(836, 785 - accumulatedHeight - pixelHeight / 2)) -
                 Vector3.Scale(sprite.bounds.center, renderer.transform.localScale);
-            accumulatedHeight += layers.Count == 0 ? 32 : LayerLifts[selectedIngredientIndex];
+            accumulatedHeight += addingBottomBun ? 32 : LayerLifts[selectedIngredientIndex];
             layers.Add(renderer);
             RefreshFinishButton();
             return true;
