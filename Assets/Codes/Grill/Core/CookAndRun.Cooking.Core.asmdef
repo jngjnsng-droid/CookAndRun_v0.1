@@ -1,0 +1,5 @@
+{
+  "name": "CookAndRun.Cooking.Core",
+  "rootNamespace": "CookAndRun.Cooking",
+  "noEngineReferences": true
+}

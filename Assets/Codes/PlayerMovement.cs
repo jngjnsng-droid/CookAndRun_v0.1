@@ -1,15 +1,17 @@
+
 using UnityEngine;
-using CookAndRun.Progression;
 
 public class PlayerMovement : MonoBehaviour
 {
     public float walkSpeed = 5f;
     public float runSpeed = 10f;
+
     private float currentSpeed;
 
     private Rigidbody2D rb;
     private SpriteRenderer spriteRenderer;
     private Animator animator;
+
     private float moveX;
     private float lastMoveX;
 
@@ -18,52 +20,69 @@ public class PlayerMovement : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         spriteRenderer = GetComponent<SpriteRenderer>();
         animator = GetComponent<Animator>();
+
         currentSpeed = walkSpeed;
     }
 
     private void Update()
     {
-        var flow = GameFlowController.Instance;
-        if (flow != null && !flow.CanAcceptActions)
+        if (CookAndRun.Progression.GameFlowController.Instance != null &&
+            CookAndRun.Progression.GameFlowController.Instance.IsLoading)
         {
             moveX = 0f;
-            if (animator != null)
-            {
-                animator.SetBool("isWalking", false);
-                animator.SetFloat("SpeedY", 0f);
-            }
+            if (animator != null) { animator.SetBool("isWalking", false); animator.SetFloat("SpeedY", 0f); }
             return;
         }
-
+        // 좌우 이동 입력
         moveX = Input.GetAxisRaw("Horizontal");
+
         bool isMoving = Mathf.Abs(moveX) > 0.01f;
-        bool isRunning = isMoving && Input.GetKey(KeyCode.LeftShift);
+        bool isRunning = isMoving &&
+                         Input.GetKey(KeyCode.LeftShift);
+
         currentSpeed = isRunning ? runSpeed : walkSpeed;
 
+        // 방향 전환
         if (moveX > 0f)
         {
-            if (spriteRenderer != null) spriteRenderer.flipX = false;
-            if (lastMoveX < 0f && animator != null) animator.Play("Player_Walk", -1, 0f);
+            if (spriteRenderer != null)
+                spriteRenderer.flipX = false;
         }
         else if (moveX < 0f)
         {
-            if (spriteRenderer != null) spriteRenderer.flipX = true;
-            if (lastMoveX > 0f && animator != null) animator.Play("Player_Walk", -1, 0f);
+            if (spriteRenderer != null)
+                spriteRenderer.flipX = true;
         }
 
+        // 애니메이션
         if (animator != null)
         {
             animator.SetBool("isWalking", isMoving);
-            animator.SetFloat("SpeedY", !isMoving ? 0f : (isRunning ? 1f : 0.5f));
+
+            animator.SetFloat(
+                "SpeedY",
+                !isMoving ? 0f : (isRunning ? 1f : 0.5f)
+            );
         }
-        if (isMoving) lastMoveX = moveX;
+
+        if (isMoving)
+            lastMoveX = moveX;
     }
 
     private void FixedUpdate()
     {
         if (rb == null) return;
-        var flow = GameFlowController.Instance;
-        bool canMove = flow == null || flow.CanAcceptActions;
-        rb.linearVelocity = new Vector2(canMove ? moveX * currentSpeed : 0f, rb.linearVelocity.y);
+
+        if (CookAndRun.Progression.GameFlowController.Instance != null &&
+            CookAndRun.Progression.GameFlowController.Instance.IsLoading)
+        {
+            rb.linearVelocity = new Vector2(0, rb.linearVelocity.y);
+            return;
+        }
+
+        rb.linearVelocity = new Vector2(
+            moveX * currentSpeed,
+            rb.linearVelocity.y
+        );
     }
 }

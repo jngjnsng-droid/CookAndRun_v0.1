@@ -10,6 +10,11 @@ namespace CookAndRun.Progression
         public bool HasRun { get; private set; } = false;
         public bool CanAcceptActions => HasRun && loadingCount == 0;
 
+        // 조리/프론트 담당: 매 프레임 입력 허용 판단 시 읽는다. true면 페이드/로딩 중이다.
+        // Kitchen 직접 Play에서는 HasRun이 false일 수 있으므로 로딩 여부를 별도로 확인한다.
+        // 읽기 전용이며 로딩 수치는 BeginLoading/EndLoading으로만 변경한다.
+        public bool IsLoading => loadingCount > 0;
+
         private int loadingCount = 0;
         private int runId = 0;
 

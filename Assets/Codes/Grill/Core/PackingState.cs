@@ -1,0 +1,60 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+
+namespace CookAndRun.Cooking
+{
+    /// <summary>배달/B 담당이 읽는 봉투 안 음식 한 개. 종류와 버거 재료 기록을 보존하며 수정할 수 없다.</summary>
+    public sealed class PackedFood
+    {
+        public FoodItem Item { get; }
+        public BurgerRecipe Burger { get; }
+        internal PackedFood(FoodItem item, BurgerRecipe burger) { Item = item; Burger = burger; }
+    }
+    /// <summary>배달/B 담당이 읽는 완성 종이봉투. Id는 봉투 고유값이며 Contents는 읽기 전용이다. 주문 정답 여부는 여기서 판정하지 않는다.</summary>
+    public sealed class PackedBag
+    {
+        public string Id { get; } = Guid.NewGuid().ToString("N");
+        public IReadOnlyList<PackedFood> Contents { get; }
+        internal PackedBag(List<PackedFood> contents) { Contents = contents.AsReadOnly(); }
+    }
+    /// <summary>포장 대기 음식과 완성 봉투의 단일 상태. 씬/화면/키 입력에 의존하지 않는다.</summary>
+    public sealed class PackingState
+    {
+        private readonly KitchenInventoryState loose = new KitchenInventoryState(int.MaxValue);
+        private readonly List<PackedBag> bags = new List<PackedBag>();
+        private readonly ReadOnlyCollection<PackedBag> readOnlyBags;
+        /// <summary>프론트가 화면을 열 때 읽는 대기 음식 수와 가방의 봉투 최대 개수(개). 공간은 생성 시 지정한다.</summary>
+        public int Count => loose.Count;
+        public int BagCapacity { get; }
+        public IReadOnlyList<PackedBag> Bags => readOnlyBags;
+        public PackingState(int bagCapacity = 5)
+        {
+            if (bagCapacity < 1) throw new ArgumentOutOfRangeException(nameof(bagCapacity));
+            BagCapacity = bagCapacity; readOnlyBags = bags.AsReadOnly();
+        }
+        /// <summary>포장대가 원본 보관함을 넘겨 완성 음식만 일괄 이동. 실패는 0, 성공은 개수. 패티와 버거 기록은 보존한다.</summary>
+        public int Deposit(KitchenInventoryState source) => source == null ? 0 : source.MoveFinishedFoodsTo(loose);
+        /// <summary>표시 담당이 0 기반 대기 슬롯을 조회. 범위 밖이면 None/null이다.</summary>
+        public FoodItem GetItem(int index) => loose.GetItem(index);
+        public BurgerRecipe GetBurger(int index) => loose.GetBurger(index);
+        /// <summary>포장 버튼 담당이 선택된 대기 슬롯 번호(0 기반)를 전달한다. 중복/잘못된 번호/빈 선택/가방 만원이면
+        /// 상태를 바꾸지 않고 false와 bag=null. 성공하면 선택 음식만 한 봉투로 묶는다. 화면은 재차 차감하지 않는다.</summary>
+        public bool TryPack(IEnumerable<int> selectedIndices, out PackedBag bag)
+        {
+            bag = null;
+            if (selectedIndices == null || bags.Count >= BagCapacity) return false;
+            var indices = new List<int>(); var unique = new HashSet<int>(); var contents = new List<PackedFood>();
+            foreach (int index in selectedIndices)
+            {
+                if (index < 0 || index >= loose.Count || !unique.Add(index)) return false;
+                indices.Add(index); contents.Add(new PackedFood(loose.GetItem(index), loose.GetBurger(index)));
+            }
+            if (indices.Count == 0) return false;
+            bag = new PackedBag(contents);
+            indices.Sort();
+            for (int i = indices.Count - 1; i >= 0; i--) loose.TryDiscardAt(indices[i]);
+            bags.Add(bag); return true;
+        }
+    }
+}
