@@ -27,6 +27,7 @@ namespace CookAndRun.Cooking
         private float accumulatedHeight;
         private const float SourceWidth = 1672, SourceHeight = 940;
         private const float DefaultLayerSpacing = 25, ThinLayerSpacing = 5;
+        private const float OnionLayerSpacing = 14, CheeseLayerSpacing = 8;
 
         // 원본 이미지의 왼쪽 위를 기준으로 각 통의 외곽을 지정한다. 배경 이미지 자체는 변경하지 않는다.
         private static readonly Vector2[][] ContainerOutlines =
@@ -161,11 +162,13 @@ namespace CookAndRun.Cooking
             renderer.transform.localScale = Vector3.one * scale;
             if (recipeLayers.Count > 0)
             {
-                // 바로 아래 재료가 소스·올리브일 때만 간격을 줄인다. 단위는 배경 원본 이미지의 픽셀이다.
+                // 바로 아래 재료의 두께에 맞춰 간격을 적용한다. 단위는 배경 원본 이미지의 픽셀이다.
                 BurgerIngredient below = recipeLayers[recipeLayers.Count - 1];
                 bool thinLayer = below == BurgerIngredient.Olives || below == BurgerIngredient.Ketchup ||
                     below == BurgerIngredient.Mustard || below == BurgerIngredient.Mayonnaise;
-                accumulatedHeight += thinLayer ? ThinLayerSpacing : DefaultLayerSpacing;
+                accumulatedHeight += thinLayer ? ThinLayerSpacing :
+                    below == BurgerIngredient.Onion ? OnionLayerSpacing :
+                    below == BurgerIngredient.Cheese ? CheeseLayerSpacing : DefaultLayerSpacing;
             }
             float pixelHeight = sprite.bounds.size.y / sprite.bounds.size.x * 280;
             renderer.transform.position = MapPoint(new Vector2(836, 785 - accumulatedHeight - pixelHeight / 2)) -
