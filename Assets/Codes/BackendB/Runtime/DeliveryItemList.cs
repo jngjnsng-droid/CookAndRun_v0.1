@@ -1,0 +1,99 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.EventSystems;
+namespace CookAndRun.Delivery
+{
+    /// <summary>편집 시점에 저장한 행을 재사용. 음식과 각 버거의 실제 재료를 보여주며 정답을 판정하지 않는다.</summary>
+    public sealed class DeliveryItemList : MonoBehaviour
+    {
+        [System.Serializable] public sealed class Row { public GameObject root; public Image icon; public Text label; public Text quantity; public Image status; }
+        public DeliveryArtAssets art;
+        public Row[] rows;
+        [Tooltip("새 에셋의 음식 영역용 저장된 행. 미연결이면 기존 통합 목록 표시.")]
+        public Row[] foodRows;
+        public RectTransform foodContent;
+        public float rowHeight=46;
+        public RectTransform content;
+        public ScrollRect scroll;
+        public Button previous, next;
+        public Text pageLabel;
+        public List<Amount> catalog = new List<Amount>();
+        public Button burgerPrevious, burgerNext;
+        public Text burgerLabel;
+        Meal shown;
+        bool actualContents;
+        int burgerIndex;
+        readonly List<Entry> entries = new List<Entry>();
+        struct Entry { public string id, text; public int quantity; public bool ingredient; public Entry(string id, string text, int quantity, bool ingredient = false) { this.id = id; this.text = text; this.quantity = quantity; this.ingredient = ingredient; } }
+        int page;
+        readonly List<Entry> foodEntries=new List<Entry>();
+        void Awake()
+        {
+            previous.onClick.AddListener(() => { page--; Render(); }); next.onClick.AddListener(() => { page++; Render(); });
+            if (burgerPrevious != null) burgerPrevious.onClick.AddListener(() => { burgerIndex--; BuildEntries(); });
+            if (burgerNext != null) burgerNext.onClick.AddListener(() => { burgerIndex++; BuildEntries(); });
+        }
+        public void Show(Meal meal, bool actual)
+        {
+            shown = meal; actualContents = actual; burgerIndex = 0; BuildEntries(); gameObject.SetActive(true);
+        }
+        void BuildEntries()
+        {
+            entries.Clear(); foodEntries.Clear(); page = 0;
+            foreach (var food in shown.foods.GroupBy(f => f.id)) entries.Add(new Entry(food.Key, DisplayName(food), food.Sum(f => f.count)));
+            if(foodRows!=null && foodRows.Length>0) { foodEntries.AddRange(entries); entries.Clear(); }
+            burgerIndex = Mathf.Clamp(burgerIndex, 0, Mathf.Max(0, shown.burgers.Count - 1));
+            if (shown.burgers.Count > 0)
+            {
+                var ingredients = shown.burgers[burgerIndex].ingredients;
+                foreach (var ingredient in catalog.Concat(ingredients).GroupBy(a => a.id)) {
+                    int quantity = ingredients.Where(a => a.id == ingredient.Key).Sum(a => a.count);
+                    entries.Add(new Entry(ingredient.Key, DisplayName(ingredient), quantity, actualContents));
+                }
+            }
+            if (burgerLabel != null) burgerLabel.text = shown.burgers.Count > 0 ? "햄버거 " + (burgerIndex + 1) + " / " + shown.burgers.Count : "구성품";
+            if (burgerPrevious != null) burgerPrevious.gameObject.SetActive(burgerIndex > 0);
+            if (burgerNext != null) burgerNext.gameObject.SetActive(burgerIndex + 1 < shown.burgers.Count);
+            Render();
+        }
+        static string DisplayName(IEnumerable<Amount> values) => values.Select(a => a.label).FirstOrDefault(label => !string.IsNullOrWhiteSpace(label)) ?? values.First().id;
+        void Render()
+        {
+            int total=Mathf.Max(entries.Count,foodEntries.Count);
+            page = Mathf.Clamp(page, 0, Mathf.Max(0, (total - 1) / rows.Length));
+            if(foodRows!=null && foodRows.Length>0) {
+                for(int i=0;i<foodRows.Length;i++) {
+                    int index=page*rows.Length+i;var row=foodRows[i];row.root.SetActive(index<foodEntries.Count);
+                    if(index>=foodEntries.Count) continue;
+                    var food=foodEntries[index];row.label.text=food.text;row.quantity.text="×"+food.quantity;
+                    row.icon.sprite=art.Food(food.id);row.icon.enabled=row.icon.sprite!=null;
+                    ((RectTransform)row.root.transform).anchoredPosition=new Vector2(0,-i*24);
+                }
+                foodContent.sizeDelta=new Vector2(foodContent.sizeDelta.x,Mathf.Max(1,Mathf.Min(rows.Length,foodEntries.Count-page*rows.Length)*24));
+            }
+            int visible = Mathf.Max(0,Mathf.Min(rows.Length, entries.Count - page * rows.Length));
+            for (int i = 0; i < rows.Length; i++)
+            {
+                rows[i].root.SetActive(i < visible);
+                if (i >= visible) continue;
+                var entry = entries[page * rows.Length + i]; rows[i].label.text = entry.text;
+                if(foodRows!=null && foodRows.Length>0) ((RectTransform)rows[i].root.transform).anchoredPosition=new Vector2(0,-i*rowHeight);
+                rows[i].icon.sprite = art.Food(entry.id); rows[i].icon.enabled = rows[i].icon.sprite != null;
+                if (rows[i].quantity != null) rows[i].quantity.text = entry.quantity > 0 ? "×" + entry.quantity : "—";
+                if (rows[i].status != null) { rows[i].status.gameObject.SetActive(entry.ingredient); rows[i].status.sprite = art.Food(entry.quantity > 0 ? "success" : "failure"); }
+            }
+            content.sizeDelta = new Vector2(content.sizeDelta.x, Mathf.Max(1, visible * rowHeight));
+            scroll.verticalNormalizedPosition = 1;
+            previous.gameObject.SetActive(page > 0); next.gameObject.SetActive((page + 1) * rows.Length < total);
+            pageLabel.text = total > rows.Length ? (page + 1) + "페이지" : "";
+        }
+        public void Scroll(PointerEventData e)
+        {
+            if (e.scrollDelta.y < 0 && scroll.verticalNormalizedPosition <= .001f && (page + 1) * rows.Length < entries.Count) { page++; Render(); }
+            else if (e.scrollDelta.y > 0 && scroll.verticalNormalizedPosition >= .999f && page > 0) { page--; Render(); scroll.verticalNormalizedPosition = 0; }
+            else scroll.OnScroll(e);
+        }
+    }
+}

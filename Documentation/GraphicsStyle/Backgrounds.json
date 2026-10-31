@@ -1,0 +1,20 @@
+[
+  {
+    "scene": "Assets/Scenes/Kitchen.unity",
+    "background": "Assets\\Sprites\\verification_restored.png",
+    "sourceWidth": 2048,
+    "sourceHeight": 682,
+    "ppu": 100.0,
+    "filterMode": "1",
+    "scale": "{x: 1.060546875, y: 1.060546875, z: 1}"
+  },
+  {
+    "scene": "Assets/Scenes/Tutorial_delivery.unity",
+    "background": "Assets\\Sprites\\Tutorial\\tutorial_map.png",
+    "sourceWidth": 2172,
+    "sourceHeight": 724,
+    "ppu": 100.0,
+    "filterMode": "1",
+    "scale": "{x: 1, y: 1, z: 1}"
+  }
+]

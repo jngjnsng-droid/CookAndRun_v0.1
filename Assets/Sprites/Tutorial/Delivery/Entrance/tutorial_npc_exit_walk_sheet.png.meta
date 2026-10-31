@@ -1,0 +1,301 @@
+fileFormatVersion: 2
+guid: b9ca6976a737ac347afcfcf67d9f0a6a
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4288972371546447188
+    second: tutorial_npc_exit_walk_sheet_0
+  - first:
+      213: -3777799082371418681
+    second: tutorial_npc_exit_walk_sheet_1
+  - first:
+      213: -467401389082468511
+    second: tutorial_npc_exit_walk_sheet_2
+  - first:
+      213: 54818136631460987
+    second: tutorial_npc_exit_walk_sheet_3
+  - first:
+      213: -2277476822419481813
+    second: tutorial_npc_exit_walk_sheet_4
+  - first:
+      213: 7737942433870685297
+    second: tutorial_npc_exit_walk_sheet_5
+  - first:
+      213: 5699789703961177519
+    second: tutorial_npc_exit_walk_sheet_6
+  - first:
+      213: 2659904739532003484
+    second: tutorial_npc_exit_walk_sheet_7
+  - first:
+      213: -5428601223876664166
+    second: tutorial_npc_exit_walk_sheet_8
+  - first:
+      213: 1176755367188167756
+    second: tutorial_npc_exit_walk_sheet_9
+  - first:
+      213: 4428431675329929699
+    second: tutorial_npc_exit_walk_sheet_10
+  - first:
+      213: -2428974179725625255
+    second: tutorial_npc_exit_walk_sheet_11
+  - first:
+      213: 1638691518479094567
+    second: tutorial_npc_exit_walk_sheet_12
+  - first:
+      213: -8947719299562147053
+    second: tutorial_npc_exit_walk_sheet_13
+  - first:
+      213: -4080037257057498626
+    second: tutorial_npc_exit_walk_sheet_14
+  - first:
+      213: -2272584230130655362
+    second: tutorial_npc_exit_walk_sheet_15
+  - first:
+      213: -7517121065343383972
+    second: tutorial_npc_exit_walk_sheet_16
+  - first:
+      213: -5111641790249248024
+    second: tutorial_npc_exit_walk_sheet_17
+  - first:
+      213: -4186928443503354324
+    second: tutorial_npc_exit_walk_sheet_18
+  - first:
+      213: 4667312839381674517
+    second: tutorial_npc_exit_walk_sheet_19
+  - first:
+      213: -5683186590626985760
+    second: walk0
+  - first:
+      213: -3378974416564506321
+    second: walk1
+  - first:
+      213: -2585544401508706954
+    second: walk2
+  - first:
+      213: 7196974237123102074
+    second: walk3
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 51.268593
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: walk0
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 59
+        width: 403
+        height: 586
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e84a6918e34121b0800000000000000
+      internalID: -5683186590626985760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: walk1
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 59
+        width: 398
+        height: 586
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f213a83bba87b11d0800000000000000
+      internalID: -3378974416564506321
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: walk2
+      rect:
+        serializedVersion: 2
+        x: 1141
+        y: 60
+        width: 408
+        height: 585
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 675d21dc01d4e1cd0800000000000000
+      internalID: -2585544401508706954
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: walk3
+      rect:
+        serializedVersion: 2
+        x: 1697
+        y: 60
+        width: 395
+        height: 585
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a754c5dffe9c0e360800000000000000
+      internalID: 7196974237123102074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      tutorial_npc_exit_walk_sheet_0: 4288972371546447188
+      tutorial_npc_exit_walk_sheet_1: -3777799082371418681
+      tutorial_npc_exit_walk_sheet_10: 4428431675329929699
+      tutorial_npc_exit_walk_sheet_11: -2428974179725625255
+      tutorial_npc_exit_walk_sheet_12: 1638691518479094567
+      tutorial_npc_exit_walk_sheet_13: -8947719299562147053
+      tutorial_npc_exit_walk_sheet_14: -4080037257057498626
+      tutorial_npc_exit_walk_sheet_15: -2272584230130655362
+      tutorial_npc_exit_walk_sheet_16: -7517121065343383972
+      tutorial_npc_exit_walk_sheet_17: -5111641790249248024
+      tutorial_npc_exit_walk_sheet_18: -4186928443503354324
+      tutorial_npc_exit_walk_sheet_19: 4667312839381674517
+      tutorial_npc_exit_walk_sheet_2: -467401389082468511
+      tutorial_npc_exit_walk_sheet_3: 54818136631460987
+      tutorial_npc_exit_walk_sheet_4: -2277476822419481813
+      tutorial_npc_exit_walk_sheet_5: 7737942433870685297
+      tutorial_npc_exit_walk_sheet_6: 5699789703961177519
+      tutorial_npc_exit_walk_sheet_7: 2659904739532003484
+      tutorial_npc_exit_walk_sheet_8: -5428601223876664166
+      tutorial_npc_exit_walk_sheet_9: 1176755367188167756
+      walk0: -5683186590626985760
+      walk1: -3378974416564506321
+      walk2: -2585544401508706954
+      walk3: 7196974237123102074
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

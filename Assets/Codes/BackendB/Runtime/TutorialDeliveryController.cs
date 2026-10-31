@@ -1,0 +1,260 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using Flow = CookAndRun.Progression.GameFlowController;
+namespace CookAndRun.Delivery
+{
+    public enum DeliveryCustomerState { Inside, Emerging, Available, Completed }
+    /// <summary>튜토리얼 연결. 기존 순수 판정/봉투 소비를 재사용하며 A의 재화/시간/정산은 변경하지 않는다.</summary>
+    public sealed class TutorialDeliveryController : MonoBehaviour, IDeliveryViewContext
+    {
+        public TutorialDeliveryData data;
+        TutorialDeliveryData IDeliveryViewContext.PresentationData => data;
+        Transform IDeliveryViewContext.Player => player;
+        Transform IDeliveryViewContext.Customer => customer;
+        Transform IDeliveryViewContext.Doorstep => doorstep;
+        int IDeliveryViewContext.PendingOrderCount => LastResult==null?1:0;
+        public Transform player, customer;
+        public Behaviour playerMovement;
+        public Rigidbody2D playerBody;
+        public Animator playerAnimator;
+        [Min(.1f)] public float interactionRadius = 2f;
+        public TutorialDeliveryView view;
+        [Tooltip("제공 문/걷기 에셋을 연결한 선택적 표시 컴포넌트. 없으면 기존 페이드 등장 사용.")]
+        public TutorialEntrancePresentation entrance;
+        public SpriteRenderer npcRenderer;
+        public Animator npcAnimator;
+        [Header("편집 시점에 배치한 현관/등장/전달 기준점")]
+        public Transform doorstep, customerArrival, interactionAnchor;
+        [Min(.1f)] public float doorRadius = 2f;
+        [Min(0)] public float emergenceDelay = .6f;
+        [Min(.05f)] public float fadeSeconds = .35f;
+        public Sprite[] happyFrames, angryFrames;
+        [Min(.1f)] public float reactionSeconds = 2f;
+        public string shopScene = "Kitchen";
+        DeliverySession session;
+        readonly Dictionary<string, DeliveryAction> performed = new Dictionary<string, DeliveryAction>(StringComparer.Ordinal);
+        bool initialized, locked, previousMovement, returning, worldReaction, npcReactionActive, resumeReaction;
+        int selectedRevision, stage; // 0 닫힘, 1 캐릭터 옆 메뉴, 2 가방, 4 최종 확인, 5 결과, 6 복귀
+        string selectedBag;
+        DeliveryAction method;
+        int lastMenuActionFrame = -1;
+        DeliveryCustomerState customerState = DeliveryCustomerState.Inside;
+        Coroutine emergence, reaction;
+        Collider2D[] npcColliders;
+        bool[] originalColliderEnabled;
+        Color originalNpcColor;
+        bool oldNpcEnabled;
+        Sprite oldNpcSprite;
+        /// <summary>프론트 읽기 전용: 시작 Inside, 호출 후 Emerging/Available, 유효 전달 후 Completed. 화면은 Update 또는 상태 변경 후 읽는다.</summary>
+        public DeliveryCustomerState CustomerState => customerState;
+        /// <summary>표시 담당 읽기 전용: 주문이 있으면 시작부터 요청 원문을 읽을 수 있다.
+        /// 거리·호출·고객 등장·일시정지와 무관하며, 이 값을 읽어도 행동/판정은 변경되지 않는다.</summary>
+        public bool CanReadRequests => data != null && data.order != null;
+        /// <summary>프론트/관리자: OnEnable 구독/OnDisable 해제. 늦은 구독자는 LastResult를 읽는다.
+        /// 유효 전달 확정 후 성공/실패와 무관하게 한 번 발생. 재화/시간/봉투를 추가 차감하지 않는다.</summary>
+        public event Action<DeliveryResult> DeliveryCompleted;
+        public DeliveryResult LastResult => session == null || data == null ? null : session.GetResult(data.order.orderId);
+        public int RemainingBags => session?.BagCount ?? 0;
+        public bool ReactionFinished => reaction == null;
+        public DeliveryAction SelectedPlan => PerformedActions(data == null ? null : data.order.orderId) | method;
+        public bool ReceiptOpen => view != null && view.receiptPanel.activeSelf;
+        /// <summary>프론트/B 읽기: 주문 ID별 실제 실행된 벨/노크 비트. 없는 ID는 None. 취소로 지워지지 않는다.</summary>
+        public DeliveryAction PerformedActions(string orderId) => orderId != null && performed.TryGetValue(orderId, out var value) ? value : DeliveryAction.None;
+        bool InRange(Transform target, float radius) => player != null && target != null && player.gameObject.activeInHierarchy && target.gameObject.activeInHierarchy && Vector2.Distance(player.position,target.position) <= radius;
+        bool InDoorRange => InRange(doorstep, doorRadius);
+        bool InCustomerRange => InRange(customer, interactionRadius);
+        bool CanOpenMenu => customerState == DeliveryCustomerState.Inside ? InDoorRange : customerState == DeliveryCustomerState.Available && (InDoorRange || InCustomerRange);
+        bool CanDeliver => CanAct && LastResult == null && (method == DeliveryAction.Door ? InDoorRange && customerState == DeliveryCustomerState.Inside : method == DeliveryAction.Hand && customerState == DeliveryCustomerState.Available && InCustomerRange);
+        bool CanAct { get { var flow=Flow.Instance; return isActiveAndEnabled && Time.timeScale>0 && (flow==null || !flow.HasRun || flow.CanAcceptActions); } }
+        void Awake() { Initialize(); }
+        void Initialize()
+        {
+            if(initialized) return; initialized=true; session=new DeliverySession();
+            if(data==null || !session.AddOrder(data.order) || doorstep==null || customerArrival==null || interactionAnchor==null) { Debug.LogError("배달 주문/현관/고객 등장/전달 기준점 연결을 확인하세요.",this); enabled=false; return; }
+            if(data.usePracticeBags) foreach(var bag in data.practiceBags) if(!session.AddBag(bag)) Debug.LogError("잘못된/중복 연습용 봉투: "+bag?.id,this);
+            npcColliders=customer.GetComponentsInChildren<Collider2D>(true); originalColliderEnabled=new bool[npcColliders.Length];
+            for(int i=0;i<npcColliders.Length;i++) { originalColliderEnabled[i]=npcColliders[i].enabled; npcColliders[i].enabled=false; }
+            if(npcRenderer!=null) { originalNpcColor=npcRenderer.color; npcRenderer.enabled=false; }
+        }
+        void Start() { if(!enabled) return; view.Bind(this); view.Hide(); }
+        void Update()
+        {
+            if(view==null || session==null || data==null) return;
+            view.SetReceiptButton(stage!=5 && stage!=6);
+            view.SetPrompt(stage==0 && !ReceiptOpen && CanOpenMenu && CanAct && LastResult==null);
+            if((stage==1 && !CanOpenMenu) || ((stage==2 || stage==4) && !CanDeliver)) Close();
+            if(Keyboard.current==null) return;
+            if(Keyboard.current.escapeKey.wasPressedThisFrame) { if(ReceiptOpen) view.CloseReceipts(); else Close(); return; }
+            if(stage==0 && Keyboard.current.fKey.wasPressedThisFrame) { OpenOrder(); return; }
+            if(stage==1 && !ReceiptOpen && view.actionArea.activeInHierarchy && CanAct) {
+                var keys=Keyboard.current;
+                view.SetMenuKeyboardState(keys.digit1Key.isPressed || keys.numpad1Key.isPressed ? 1 : keys.digit2Key.isPressed || keys.numpad2Key.isPressed ? 2 : keys.digit3Key.isPressed || keys.numpad3Key.isPressed ? 3 : 0);
+                if(keys.digit1Key.wasPressedThisFrame || keys.numpad1Key.wasPressedThisFrame) ActivateInteractionSlot(1);
+                else if(keys.digit2Key.wasPressedThisFrame || keys.numpad2Key.wasPressedThisFrame) ActivateInteractionSlot(2);
+                else if(keys.digit3Key.wasPressedThisFrame || keys.numpad3Key.wasPressedThisFrame) ActivateInteractionSlot(3);
+            }
+        }
+        /// <summary>프론트: 표시된 메뉴의 1~3번 버튼과 키보드가 공유하는 실행 경로.
+        /// 집 안은 1 노크/2 벨/3 문앞, 나온 뒤는 1 직접 전달만 허용한다. 나온 뒤 2/3은 무효다.
+        /// 같은 프레임 중복, 숨은 메뉴, 다른 창/일시정지/입력 차단/범위 밖은 false이며 소비·호출 기록을 바꾸지 않는다.</summary>
+        public bool ActivateInteractionSlot(int slot)
+        {
+            if(slot<1 || slot>3 || stage!=1 || ReceiptOpen || !CanAct || !CanOpenMenu || LastResult!=null ||
+                !view.actionArea.activeInHierarchy || lastMenuActionFrame==Time.frameCount) return false;
+            bool accepted=false;
+            if(customerState==DeliveryCustomerState.Inside) {
+                if(slot<3) accepted=ExecuteCall(slot==1?DeliveryAction.Knock:DeliveryAction.Bell);
+                else { ChooseDelivery(DeliveryAction.Door); accepted=stage==2; }
+            } else if(customerState==DeliveryCustomerState.Available) {
+                if(slot!=1) return false;
+                ChooseDelivery(DeliveryAction.Hand); accepted=stage==2;
+            }
+            if(accepted) lastMenuActionFrame=Time.frameCount;
+            return accepted;
+        }
+        // F 입력과 테스트가 공유하는 단일 진입. 영수증/가방을 자동으로 열지 않는다.
+        void OpenOrder()
+        {
+            if(stage!=0 || ReceiptOpen || !CanOpenMenu || !CanAct || LastResult!=null) return;
+            stage=1; view.CloseReceipts(); view.ShowInteractionMenu(customerState);
+        }
+        /// <summary>프론트: 캐릭터 옆 메뉴의 벨/노크. 범위/미완료/Inside 검사 통과 시 즉시 기록하고 등장 시작.
+        /// 거부 시 false이며 기록/고객 상태/봉투가 바뀌지 않는다. 이미 실행한 행동은 취소로 지우지 않는다.</summary>
+        public bool ExecuteCall(DeliveryAction action)
+        {
+            if(stage!=1 || ReceiptOpen || customerState!=DeliveryCustomerState.Inside || !InDoorRange || !CanAct || LastResult!=null || (action!=DeliveryAction.Bell && action!=DeliveryAction.Knock)) return false;
+            performed[data.order.orderId]=PerformedActions(data.order.orderId)|action;
+            customerState=DeliveryCustomerState.Emerging; stage=0; view.Hide();
+            emergence=StartCoroutine(Emerge()); return true;
+        }
+        IEnumerator Emerge()
+        {
+            if(entrance!=null) {
+                yield return entrance.PlayExit(this);
+                npcRenderer.color=originalNpcColor;
+                for(int i=0;i<npcColliders.Length;i++) npcColliders[i].enabled=originalColliderEnabled[i];
+                customerState=DeliveryCustomerState.Available; emergence=null; yield break;
+            }
+            float elapsed=0;
+            while(elapsed<emergenceDelay) { elapsed+=Time.deltaTime; yield return null; }
+            customer.position=customerArrival.position;
+            if(npcRenderer!=null) { npcRenderer.enabled=true; npcRenderer.color=new Color(originalNpcColor.r,originalNpcColor.g,originalNpcColor.b,0); }
+            elapsed=0;
+            while(elapsed<fadeSeconds) { if(npcRenderer!=null) npcRenderer.color=new Color(originalNpcColor.r,originalNpcColor.g,originalNpcColor.b,originalNpcColor.a*Mathf.Clamp01(elapsed/fadeSeconds)); elapsed+=Time.deltaTime; yield return null; }
+            if(npcRenderer!=null) npcRenderer.color=originalNpcColor;
+            for(int i=0;i<npcColliders.Length;i++) if(npcColliders[i]!=null) npcColliders[i].enabled=originalColliderEnabled[i];
+            customerState=DeliveryCustomerState.Available; emergence=null;
+        }
+        /// <summary>프론트 전달 방식 버튼: Door 또는 Hand. 고객/현관 범위를 검사한 후 가방을 연다.
+        /// 문 앞 두기는 고객이 집 안에 있을 때만 허용한다. 나온 고객에게는 직접 전달만 가능하다.
+        /// 실패 시 아무것도 소비하지 않는다. 벨/노크는 ExecuteCall을 사용한다.</summary>
+        public void ChooseDelivery(DeliveryAction value)
+        {
+            if(stage!=1 || ReceiptOpen || !CanAct || LastResult!=null || (value!=DeliveryAction.Door && value!=DeliveryAction.Hand)) return;
+            if(value==DeliveryAction.Door ? !InDoorRange || customerState!=DeliveryCustomerState.Inside : customerState!=DeliveryCustomerState.Available || !InCustomerRange) return;
+            method=value; OpenBag();
+        }
+        public void OpenTravelReceipt() { if(CanAct && stage!=5 && stage!=6) view.OpenReceiptList(data.order,LastResult!=null); }
+        void LockPlayer()
+        {
+            if(locked) return; locked=true;
+            if(playerMovement!=null) { previousMovement=playerMovement.enabled; playerMovement.enabled=false; }
+            if(playerBody!=null) playerBody.linearVelocity=new Vector2(0,playerBody.linearVelocity.y);
+            if(playerAnimator!=null) { playerAnimator.SetBool("isWalking",false); playerAnimator.SetFloat("SpeedY",0); }
+        }
+        void UnlockPlayer() { if(locked && playerMovement!=null) playerMovement.enabled=previousMovement; locked=false; }
+        /// <summary>프론트 닫기/ESC: 메뉴·봉투 선택만 취소. 호출 기록/고객 등장 진행/주문/봉투는 보존. 결과 단계에서는 무시한다.</summary>
+        public void Close()
+        {
+            if(stage==5 || stage==6 || returning) return;
+            selectedBag=null; method=DeliveryAction.None; stage=0; view.Hide(); UnlockPlayer();
+        }
+        /// <summary>프론트 확인 취소/다시 선택: 유효한 전달 방식과 거리일 때만 가방 표시. 소비/재판정 없음.</summary>
+        public void OpenBag()
+        {
+            if(ReceiptOpen || !CanDeliver || (stage!=1 && stage!=2 && stage!=4)) return;
+            stage=2; LockPlayer(); view.ShowBags(session,data.order,SelectedPlan);
+            if(selectedBag!=null && session.ReadBag(selectedBag)!=null) view.Highlight(selectedBag);
+        }
+        public void SelectBag(string id)
+        {
+            if(stage!=2 || ReceiptOpen || !CanDeliver || session.ReadBag(id)==null) return;
+            selectedBag=id; selectedRevision=session.Revision; view.Highlight(id);
+        }
+        /// <summary>프론트 최종 확인: 선택 봉투/실제 행동 기록/전달 방식만 표시. 아직 소비하지 않는다.</summary>
+        public void OpenConfirmation()
+        {
+            if(stage!=2 || ReceiptOpen || selectedBag==null || !CanDeliver) return;
+            var bag=session.ReadBag(selectedBag); if(bag==null) { selectedBag=null; OpenBag(); return; }
+            stage=4; view.ShowConfirmation(bag,SelectedPlan);
+        }
+        /// <summary>프론트 확정: 최신 거리·고객 상태·봉투 버전·완료 여부 재검사. 유효 전달만 봉투 하나 소비.
+        /// 거부 시 메시지와 기존 주문/봉투를 유지한다. 연타/오래된 콜백은 단계 검사로 무시한다.</summary>
+        public void Confirm()
+        {
+            if(stage!=4 || ReceiptOpen) return;
+            if(!session.TryDeliver(data.order.orderId,selectedBag,SelectedPlan,selectedRevision,CanDeliver,out var result,out var rejection)) { view.SetMessage(rejection); return; }
+            worldReaction=customerState==DeliveryCustomerState.Available;
+            customerState=DeliveryCustomerState.Completed; stage=5;
+            view.BeginHandoff(result); reaction=StartCoroutine(PresentDelivery(result)); DeliveryCompleted?.Invoke(result);
+        }
+        public bool TryReceiveCookedBag(Bag bag) { Initialize(); return session.AddBag(bag); }
+        public bool TryRemoveBag(string id) { Initialize(); return session.RemoveBag(id); }
+        IEnumerator PresentDelivery(DeliveryResult result)
+        {
+            yield return view.AnimateHandoff((result.Actions & DeliveryAction.Door)!=0 ? doorstep : interactionAnchor);
+            view.ShowReaction(result,data.GetResponse(result),!worldReaction);
+            yield return React(result.Success);
+            view.ShowCustomerResponse(data.GetResponse(result));
+            reaction=null; view.AllowResultAcknowledge();
+        }
+        IEnumerator React(bool success)
+        {
+            var frames=success?happyFrames:angryFrames;
+            bool available=frames!=null && frames.Length>0 && Array.TrueForAll(frames,s=>s!=null);
+            oldNpcEnabled=npcAnimator!=null && npcAnimator.enabled; oldNpcSprite=npcRenderer!=null?npcRenderer.sprite:null;
+            npcReactionActive=worldReaction;
+            if(worldReaction && available && npcAnimator!=null) npcAnimator.enabled=false;
+            float elapsed=0;
+            while(elapsed<Mathf.Max(.1f,reactionSeconds)) {
+                if(available) { var frame=frames[Mathf.Min(frames.Length-1,(int)(elapsed*6)%frames.Length)]; if(worldReaction && npcRenderer!=null) npcRenderer.sprite=frame; view.SetPortraitFrame(frame); }
+                elapsed+=Time.unscaledDeltaTime; yield return null;
+            }
+            RestoreNpc();
+        }
+        void RestoreNpc() { if(!npcReactionActive) return; if(npcRenderer!=null && oldNpcSprite!=null) npcRenderer.sprite=oldNpcSprite; if(npcAnimator!=null) npcAnimator.enabled=oldNpcEnabled; npcReactionActive=false; }
+        public void AcknowledgeResult() { if(!isActiveAndEnabled || stage!=5 || reaction!=null || resumeReaction) return; stage=6; view.ShowReturn(); }
+        public void ReturnToShop()
+        {
+            if(!isActiveAndEnabled || stage!=6 || returning) return;
+            if(string.IsNullOrWhiteSpace(shopScene) || !Application.CanStreamedLevelBeLoaded(shopScene)) { view.SetMessage("가게 씬을 빌드 목록에 등록하세요: "+shopScene); return; }
+            returning=true;
+            try {
+                var flow=Flow.Instance;
+                if(flow!=null && flow.HasRun) { if(!flow.LoadGameplayScene(shopScene)) { returning=false; view.SetMessage("현재 A 상태에서 씬 전환이 거절되었습니다. 재시도하세요."); } }
+                else { var operation=SceneManager.LoadSceneAsync(shopScene); if(operation==null) throw new InvalidOperationException("씬 로드 요청 실패"); }
+            } catch(Exception e) { returning=false; view.SetMessage("복귀 실패: "+e.Message); }
+        }
+        void OnDisable()
+        {
+            UnlockPlayer();
+            if(reaction!=null) { StopCoroutine(reaction); RestoreNpc(); reaction=null; resumeReaction=true; }
+            if(view!=null && stage<5) Close();
+            // 일시 비활성화로 호출 기록/상태를 초기화하지 않는다. 진행 중 등장은 재활성화 시 재개한다.
+            if(emergence!=null) { StopCoroutine(emergence); emergence=null; }
+        }
+        void OnEnable()
+        {
+            if(!initialized) return;
+            if(stage==5 || stage==6) LockPlayer();
+            if(customerState==DeliveryCustomerState.Emerging && emergence==null) emergence=StartCoroutine(Emerge());
+            // 전달은 이미 완료됐다. 표현만 재시작하며 소비/완료 이벤트를 다시 호출하지 않는다.
+            if(resumeReaction && stage==5 && LastResult!=null) { resumeReaction=false; LockPlayer(); view.BeginHandoff(LastResult); reaction=StartCoroutine(PresentDelivery(LastResult)); }
+        }
+        void OnDrawGizmosSelected() { if(doorstep!=null) { Gizmos.color=Color.yellow; Gizmos.DrawWireSphere(doorstep.position,doorRadius); } }
+    }
+}

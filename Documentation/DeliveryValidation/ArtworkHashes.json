@@ -1,0 +1,37 @@
+[
+  {
+    "file": "delivery_receipt.png",
+    "sha256": "d5d488e231f24f1b7cec966a713c27ae52ffdb2956a2bd1f636c65372bc2faa3",
+    "identicalToSource": true
+  },
+  {
+    "file": "delivery_bag.png",
+    "sha256": "b501dc3747ee600da9da2d94adeb3bb7399554e07300180eb9ccb783d2268092",
+    "identicalToSource": true
+  },
+  {
+    "file": "delivery_food_icons.png",
+    "sha256": "bf21b0d989c636c940af7b261ff61edcdd56d1a03db930613bcaf74aebca9153",
+    "identicalToSource": true
+  },
+  {
+    "file": "delivery_action_icons.png",
+    "sha256": "5a8acca397b5968a5640e76e49ba40c61ae564a149e723c66efa8545102c1641",
+    "identicalToSource": true
+  },
+  {
+    "file": "delivery_ui.png",
+    "sha256": "248abd3aebb225d3de25c6fbef095dbf2c0d125d8feec3305879ed0f86dfd7c5",
+    "identicalToSource": true
+  },
+  {
+    "file": "tutorial_npc_reactions.png",
+    "sha256": "6124950c244550f6d3492aae771d62fddb6acfe85a092d721922d721acc95eb1",
+    "identicalToSource": true
+  },
+  {
+    "file": "Assets\\Sprites\\Tutorial\\tutorial_npc_idle_v2.png",
+    "sha256": "28645c593a0b2df852fca40250321a90c955095798506a27c29a1e6f32a61583",
+    "reused": true
+  }
+]

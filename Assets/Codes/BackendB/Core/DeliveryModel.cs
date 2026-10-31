@@ -1,0 +1,185 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CookAndRun.Delivery
+{
+    [Flags] public enum DeliveryAction { None = 0, Bell = 1, Knock = 2, Door = 4, Hand = 8 }
+    [Serializable] public sealed class Amount
+    {
+        public string id;
+        public string label;
+        public int count = 1;
+        public Amount() { }
+        public Amount(string id, string label, int count = 1) { this.id = id; this.label = label; this.count = count; }
+    }
+    [Serializable] public sealed class Burger
+    {
+        public List<Amount> ingredients = new List<Amount>();
+    }
+    [Serializable] public sealed class Meal
+    {
+        // burger 항목 수량과 burgers.Count는 일치해야 한다. 각 버거를 개별 비교한다.
+        public List<Amount> foods = new List<Amount>();
+        public List<Burger> burgers = new List<Burger>();
+    }
+    [Serializable] public sealed class Bag
+    {
+        public string id;
+        public Meal contents = new Meal();
+    }
+    [Serializable] public sealed class DeliveryOrder
+    {
+        public string customerId;
+        public string destinationId;
+        public string orderId;
+        public int displayPrice;
+        public string requestText;
+        public Meal expected = new Meal();
+        public DeliveryAction required;
+        public DeliveryAction forbidden;
+    }
+    public sealed class DeliveryResult
+    {
+        public string OrderId { get; }
+        public string CustomerId { get; }
+        public string DestinationId { get; }
+        public string BagId { get; }
+        public DeliveryAction Actions { get; }
+        public IReadOnlyList<string> Reasons { get; }
+        public bool Success => Reasons.Count == 0;
+        internal DeliveryResult(DeliveryOrder order, string bagId, DeliveryAction actions, List<string> reasons)
+        {
+            OrderId = order.orderId; CustomerId = order.customerId; DestinationId = order.destinationId;
+            BagId = bagId; Actions = actions; Reasons = reasons.AsReadOnly();
+        }
+    }
+    /// <summary>UI/씬/재화에 의존하지 않는 봉투 보관 및 전달. 외부 데이터는 복사해 보관한다.</summary>
+    public sealed class DeliverySession
+    {
+        readonly Dictionary<string, Bag> bags = new Dictionary<string, Bag>(StringComparer.Ordinal);
+        readonly Dictionary<string, DeliveryOrder> orders = new Dictionary<string, DeliveryOrder>(StringComparer.Ordinal);
+        readonly Dictionary<string, DeliveryResult> results = new Dictionary<string, DeliveryResult>(StringComparer.Ordinal);
+        bool committing;
+        int revision;
+        public int Revision => revision;
+        public int BagCount => bags.Count;
+        public string[] BagIds => bags.Keys.OrderBy(x => x, StringComparer.Ordinal).ToArray();
+        public bool IsCompleted(string orderId) => orderId != null && results.ContainsKey(orderId);
+        public DeliveryResult GetResult(string orderId) => results.TryGetValue(orderId, out var result) ? result : null;
+        public Bag ReadBag(string id) => id != null && bags.TryGetValue(id, out var bag) ? Copy(bag) : null;
+        public DeliveryOrder ReadOrder(string id) => id != null && orders.TryGetValue(id, out var o) ? Copy(o) : null;
+
+        public bool AddOrder(DeliveryOrder order)
+        {
+            if (committing || order == null || string.IsNullOrWhiteSpace(order.orderId) || string.IsNullOrWhiteSpace(order.customerId) ||
+                string.IsNullOrWhiteSpace(order.destinationId) || !ValidMeal(order.expected) || orders.ContainsKey(order.orderId) ||
+                !ValidMask(order.required | order.forbidden) || (order.required & order.forbidden) != 0 ||
+                (order.required & (DeliveryAction.Door | DeliveryAction.Hand)) == (DeliveryAction.Door | DeliveryAction.Hand)) return false;
+            orders.Add(order.orderId, Copy(order)); revision++; return true;
+        }
+        public bool AddBag(Bag bag)
+        {
+            if (committing || bag == null || string.IsNullOrWhiteSpace(bag.id) || !ValidMeal(bag.contents) || bags.ContainsKey(bag.id)) return false;
+            bags.Add(bag.id, Copy(bag)); revision++; return true;
+        }
+        public bool RemoveBag(string id)
+        {
+            if (committing || id == null || !bags.Remove(id)) return false;
+            revision++; return true;
+        }
+        public static bool ValidPlan(DeliveryAction plan)
+        {
+            var method = plan & (DeliveryAction.Door | DeliveryAction.Hand);
+            return ValidMask(plan) && (method == DeliveryAction.Door || method == DeliveryAction.Hand);
+        }
+        static bool ValidMask(DeliveryAction a) => (a & ~(DeliveryAction.Bell | DeliveryAction.Knock | DeliveryAction.Door | DeliveryAction.Hand)) == 0;
+        public bool TryDeliver(string orderId, string bagId, DeliveryAction plan, int expectedRevision,
+            bool canInteract, out DeliveryResult result, out string rejection)
+        {
+            return TryDeliverAccepted(orderId,bagId,plan,expectedRevision,canInteract,null,null,out result,out rejection);
+        }
+        /// <summary>정산 담당 콜백이 true일 때만 봉투/완료를 함께 확정. false·오래된 입력·재진입은 소비하지 않는다.</summary>
+        public bool TryDeliverAccepted(string orderId,string bagId,DeliveryAction plan,int expectedRevision,bool canInteract,
+            Func<DeliveryResult,bool> accept,string extraReason,out DeliveryResult result,out string rejection)
+        {
+            result = null;
+            rejection = "";
+            if(committing) {rejection="처리 중입니다.";return false;}
+            if (!canInteract) rejection = "지금은 전달할 수 없습니다. 거리·일시정지 상태를 확인하세요.";
+            else if (expectedRevision != revision) rejection = "주문 또는 봉투 상태가 바뀌었습니다. 다시 선택하세요.";
+            else if (orderId == null || !orders.ContainsKey(orderId) || IsCompleted(orderId)) rejection = "유효한 미완료 주문이 아닙니다.";
+            else if (bagId == null || !bags.ContainsKey(bagId)) rejection = "선택한 봉투가 없습니다.";
+            else if (!ValidPlan(plan)) rejection = "문 앞에 두기 또는 직접 전달 중 하나를 선택하세요.";
+            if (rejection.Length != 0) return false;
+            var order = orders[orderId];
+            var reasons = DeliveryJudge.Compare(order, bags[bagId].contents, plan);
+            if(!string.IsNullOrEmpty(extraReason))reasons.Add(extraReason);
+            result = new DeliveryResult(order, bagId, plan, reasons);
+            committing=true;
+            try {if(accept!=null && !accept(result)) {result=null;rejection="종료되었거나 정산이 거부되었습니다.";return false;}}
+            finally {committing=false;}
+            // 이벤트 호출 전에 상태를 원자적으로 확정. 오배달도 한 번 소비한다.
+            bags.Remove(bagId); results.Add(orderId, result); revision++;
+            return true;
+        }
+        internal static bool ValidMeal(Meal meal) => meal != null && ValidAmounts(meal.foods) && meal.burgers != null &&
+            meal.burgers.All(b => b != null && ValidAmounts(b.ingredients)) &&
+            meal.foods.Where(f => f.id == "burger").Sum(f => (long)f.count) == meal.burgers.Count;
+        static bool ValidAmounts(List<Amount> amounts) => amounts != null && amounts.All(a => a != null && !string.IsNullOrWhiteSpace(a.id) && a.count > 0) &&
+            amounts.GroupBy(a => a.id).All(g => g.Sum(a => (long)a.count) <= int.MaxValue);
+        internal static List<Amount> CopyAmounts(List<Amount> values) => values.Select(a => new Amount(a.id, a.label, a.count)).ToList();
+        internal static Meal Copy(Meal meal) => new Meal { foods = CopyAmounts(meal.foods), burgers = meal.burgers.Select(b => new Burger { ingredients = CopyAmounts(b.ingredients) }).ToList() };
+        static Bag Copy(Bag bag) => new Bag { id = bag.id, contents = Copy(bag.contents) };
+        static DeliveryOrder Copy(DeliveryOrder o) => new DeliveryOrder { orderId = o.orderId, customerId = o.customerId, destinationId = o.destinationId,
+            displayPrice = o.displayPrice, requestText = o.requestText, required = o.required, forbidden = o.forbidden, expected = Copy(o.expected) };
+    }
+    public static class DeliveryJudge
+    {
+        static Dictionary<string, int> Counts(IEnumerable<Amount> values) => values.GroupBy(x => x.id).ToDictionary(g => g.Key, g => g.Sum(x => x.count));
+        static string Signature(Burger b) => string.Join("|", Counts(b.ingredients).OrderBy(x => x.Key, StringComparer.Ordinal).Select(x => x.Key.Length + ":" + x.Key + "=" + x.Value));
+        static void CompareAmounts(List<Amount> expected, List<Amount> actual, string prefix, List<string> reasons)
+        {
+            var e = Counts(expected); var a = Counts(actual);
+            foreach (var id in e.Keys.Union(a.Keys).OrderBy(x => x, StringComparer.Ordinal))
+            {
+                int delta = (a.TryGetValue(id, out var av) ? av : 0) - (e.TryGetValue(id, out var ev) ? ev : 0);
+                var label = expected.Concat(actual).First(x => x.id == id).label;
+                if (string.IsNullOrEmpty(label)) label = id;
+                if (delta < 0) reasons.Add($"{prefix}{label}: {-delta}개 부족합니다.");
+                if (delta > 0) reasons.Add($"{prefix}{label}: {delta}개 추가되어 있습니다.");
+            }
+        }
+        public static List<string> Compare(DeliveryOrder order, Meal actual, DeliveryAction plan)
+        {
+            var reasons = new List<string>();
+            CompareAmounts(order.expected.foods, actual.foods, "음식 · ", reasons);
+            // 동일 레시피를 먼저 소거하므로 버거/재료 배열 순서와 무관하다.
+            var unmatched = actual.burgers.ToList();
+            var missing = new List<Burger>();
+            foreach (var burger in order.expected.burgers)
+            {
+                int i = unmatched.FindIndex(b => Signature(b) == Signature(burger));
+                if (i >= 0) unmatched.RemoveAt(i); else missing.Add(burger);
+            }
+            missing = missing.OrderBy(Signature, StringComparer.Ordinal).ToList();
+            unmatched = unmatched.OrderBy(Signature, StringComparer.Ordinal).ToList();
+            for (int i = 0; i < Math.Min(missing.Count, unmatched.Count); i++)
+                CompareAmounts(missing[i].ingredients, unmatched[i].ingredients, $"불일치 햄버거 {i + 1} 재료 · ", reasons);
+            foreach (DeliveryAction action in new[] { DeliveryAction.Bell, DeliveryAction.Knock, DeliveryAction.Door, DeliveryAction.Hand })
+            {
+                if ((order.required & action) != 0 && (plan & action) == 0) reasons.Add(ActionName(action) + " 필수 요청을 지키지 않았습니다.");
+                if ((order.forbidden & action) != 0 && (plan & action) != 0) reasons.Add(ActionName(action) + " 금지 요청을 지키지 않았습니다.");
+            }
+            return reasons;
+        }
+        public static string ActionName(DeliveryAction a)
+        {
+            switch (a) { case DeliveryAction.Bell: return "벨 누르기"; case DeliveryAction.Knock: return "노크하기";
+                case DeliveryAction.Door: return "문 앞에 두기"; case DeliveryAction.Hand: return "직접 전달하기"; default: return "선택 없음"; }
+        }
+        public static string Describe(Meal meal) => string.Join("\n", meal.foods.Select(x => $"{x.label} {x.count}개").Concat(
+            meal.burgers.Select((b, i) => $"햄버거 {i + 1} 재료: " + string.Join(", ", b.ingredients.Select(x => $"{x.label} {x.count}")))));
+        public static string Describe(DeliveryAction plan) => string.Join(" / ", new[] { DeliveryAction.Bell, DeliveryAction.Knock, DeliveryAction.Door, DeliveryAction.Hand }.Where(a => (plan & a) != 0).Select(ActionName));
+    }
+}

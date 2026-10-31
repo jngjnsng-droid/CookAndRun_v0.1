@@ -1,0 +1,412 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="103" result="Passed" total="103" passed="103" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-10-31 04:10:59Z" end-time="2026-10-31 04:11:01Z" duration="2.2040324">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="103" result="Passed" start-time="2026-10-31 04:10:59Z" end-time="2026-10-31 04:11:01Z" duration="2.204032" total="103" passed="103" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1072" name="CookAndRun.Cooking.Tests.dll" fullname="C:/Users/user/Documents/Codex/2026-09-15/new-chat/work/delivery-requests-validation/Library/ScriptAssemblies/CookAndRun.Cooking.Tests.dll" runstate="Runnable" testcasecount="64" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.059564" total="64" passed="64" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="18292" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1001" name="BurgerCompletionStateTests" fullname="BurgerCompletionStateTests" classname="BurgerCompletionStateTests" runstate="Runnable" testcasecount="16" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.029901" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1015" name="AssemblyWithoutPattyDoesNotSpendStockOnCompletion" fullname="BurgerCompletionStateTests.AssemblyWithoutPattyDoesNotSpendStockOnCompletion" methodname="AssemblyWithoutPattyDoesNotSpendStockOnCompletion" classname="BurgerCompletionStateTests" runstate="Runnable" seed="533206815" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.011335" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1009" name="CompletedBurgerStaysLockedWhenStockChanges" fullname="BurgerCompletionStateTests.CompletedBurgerStaysLockedWhenStockChanges" methodname="CompletedBurgerStaysLockedWhenStockChanges" classname="BurgerCompletionStateTests" runstate="Runnable" seed="370703425" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.001076" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1002" name="EmptyAssemblyDoesNotConsumePatty" fullname="BurgerCompletionStateTests.EmptyAssemblyDoesNotConsumePatty" methodname="EmptyAssemblyDoesNotConsumePatty" classname="BurgerCompletionStateTests" runstate="Runnable" seed="2141059846" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000201" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1012" name="EmptyTrayAllowsNoPattyPlacements" fullname="BurgerCompletionStateTests.EmptyTrayAllowsNoPattyPlacements" methodname="EmptyTrayAllowsNoPattyPlacements" classname="BurgerCompletionStateTests" runstate="Runnable" seed="387921247" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000133" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1003" name="EmptyTrayAllowsPattyFreeCompletionWithoutInvokingConsumer" fullname="BurgerCompletionStateTests.EmptyTrayAllowsPattyFreeCompletionWithoutInvokingConsumer" methodname="EmptyTrayAllowsPattyFreeCompletionWithoutInvokingConsumer" classname="BurgerCompletionStateTests" runstate="Runnable" seed="512240877" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000229" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1004" name="EmptyTrayStillRequiresAtLeastOneIngredient" fullname="BurgerCompletionStateTests.EmptyTrayStillRequiresAtLeastOneIngredient" methodname="EmptyTrayStillRequiresAtLeastOneIngredient" classname="BurgerCompletionStateTests" runstate="Runnable" seed="1162080782" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000165" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1008" name="FailedStockConsumptionPreservesUsageForRetry" fullname="BurgerCompletionStateTests.FailedStockConsumptionPreservesUsageForRetry" methodname="FailedStockConsumptionPreservesUsageForRetry" classname="BurgerCompletionStateTests" runstate="Runnable" seed="88029612" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000395" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1013" name="LeavingUnfinishedAssemblyReleasesPlannedUsageWithoutSpendingStock" fullname="BurgerCompletionStateTests.LeavingUnfinishedAssemblyReleasesPlannedUsageWithoutSpendingStock" methodname="LeavingUnfinishedAssemblyReleasesPlannedUsageWithoutSpendingStock" classname="BurgerCompletionStateTests" runstate="Runnable" seed="2144820073" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000185" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1010" name="NewBurgerUsesRemainingSharedTrayStock" fullname="BurgerCompletionStateTests.NewBurgerUsesRemainingSharedTrayStock" methodname="NewBurgerUsesRemainingSharedTrayStock" classname="BurgerCompletionStateTests" runstate="Runnable" seed="1483708634" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000323" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1016" name="OtherIngredientLayersDoNotIncreasePattyConsumption" fullname="BurgerCompletionStateTests.OtherIngredientLayersDoNotIncreasePattyConsumption" methodname="OtherIngredientLayersDoNotIncreasePattyConsumption" classname="BurgerCompletionStateTests" runstate="Runnable" seed="1348117953" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000152" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1006" name="RapidRepeatedCompletionConsumesUsedPattiesExactlyOnce" fullname="BurgerCompletionStateTests.RapidRepeatedCompletionConsumesUsedPattiesExactlyOnce" methodname="RapidRepeatedCompletionConsumesUsedPattiesExactlyOnce" classname="BurgerCompletionStateTests" runstate="Runnable" seed="508941574" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.001930" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1007" name="ReentrantStockNotificationCannotCompleteTwice" fullname="BurgerCompletionStateTests.ReentrantStockNotificationCannotCompleteTwice" methodname="ReentrantStockNotificationCannotCompleteTwice" classname="BurgerCompletionStateTests" runstate="Runnable" seed="1285402706" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000433" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1005" name="ReservedPattyCannotCompleteAfterTrayRunsOut" fullname="BurgerCompletionStateTests.ReservedPattyCannotCompleteAfterTrayRunsOut" methodname="ReservedPattyCannotCompleteAfterTrayRunsOut" classname="BurgerCompletionStateTests" runstate="Runnable" seed="573111262" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000280" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1014" name="StockDecreaseBlocksPlacementAndCompletionUntilEnoughStockReturns" fullname="BurgerCompletionStateTests.StockDecreaseBlocksPlacementAndCompletionUntilEnoughStockReturns" methodname="StockDecreaseBlocksPlacementAndCompletionUntilEnoughStockReturns" classname="BurgerCompletionStateTests" runstate="Runnable" seed="843863573" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000309" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1017" name="StockIncreaseAllowsOnlyNewlyAvailablePattyPlacements" fullname="BurgerCompletionStateTests.StockIncreaseAllowsOnlyNewlyAvailablePattyPlacements" methodname="StockIncreaseAllowsOnlyNewlyAvailablePattyPlacements" classname="BurgerCompletionStateTests" runstate="Runnable" seed="580770612" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000182" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1011" name="TwoTrayPattiesAllowOnlyTwoPlacementsWithoutSpendingStock" fullname="BurgerCompletionStateTests.TwoTrayPattiesAllowOnlyTwoPlacementsWithoutSpendingStock" methodname="TwoTrayPattiesAllowOnlyTwoPlacementsWithoutSpendingStock" classname="BurgerCompletionStateTests" runstate="Runnable" seed="1702976376" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000237" asserts="0">
+          <properties />
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1018" name="BurgerInventoryStateTests" fullname="BurgerInventoryStateTests" classname="BurgerInventoryStateTests" runstate="Runnable" testcasecount="16" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.012966" total="16" passed="16" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1022" name="BurgerUsesOneExistingSlotAndChargesActualPattyCount" fullname="BurgerInventoryStateTests.BurgerUsesOneExistingSlotAndChargesActualPattyCount" methodname="BurgerUsesOneExistingSlotAndChargesActualPattyCount" classname="BurgerInventoryStateTests" runstate="Runnable" seed="466911670" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.002136" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1030" name="DiscardKeepsRemainingBurgerAttachedToCorrectSlot" fullname="BurgerInventoryStateTests.DiscardKeepsRemainingBurgerAttachedToCorrectSlot" methodname="DiscardKeepsRemainingBurgerAttachedToCorrectSlot" classname="BurgerInventoryStateTests" runstate="Runnable" seed="685321974" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000333" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1032" name="EmptyTrayBurgerStoresAndTransitionsOnlyOnceWithoutCallingPattyConsumer" fullname="BurgerInventoryStateTests.EmptyTrayBurgerStoresAndTransitionsOnlyOnceWithoutCallingPattyConsumer" methodname="EmptyTrayBurgerStoresAndTransitionsOnlyOnceWithoutCallingPattyConsumer" classname="BurgerInventoryStateTests" runstate="Runnable" seed="265959754" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000430" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1029" name="ExistingPattyTransferPreservesBurgerMetadataAndOtherFood" fullname="BurgerInventoryStateTests.ExistingPattyTransferPreservesBurgerMetadataAndOtherFood" methodname="ExistingPattyTransferPreservesBurgerMetadataAndOtherFood" classname="BurgerInventoryStateTests" runstate="Runnable" seed="223524391" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000240" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1028" name="FailedConsumerKeepsSlotAndBurgerIdAvailableForRetry" fullname="BurgerInventoryStateTests.FailedConsumerKeepsSlotAndBurgerIdAvailableForRetry" methodname="FailedConsumerKeepsSlotAndBurgerIdAvailableForRetry" classname="BurgerInventoryStateTests" runstate="Runnable" seed="837466820" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000246" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1024" name="FullInventoryDoesNotConsumeOrComplete" fullname="BurgerInventoryStateTests.FullInventoryDoesNotConsumeOrComplete" methodname="FullInventoryDoesNotConsumeOrComplete" classname="BurgerInventoryStateTests" runstate="Runnable" seed="623325213" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000322" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1021" name="IdenticalRecipesStillHaveDistinctBurgerIds" fullname="BurgerInventoryStateTests.IdenticalRecipesStillHaveDistinctBurgerIds" methodname="IdenticalRecipesStillHaveDistinctBurgerIds" classname="BurgerInventoryStateTests" runstate="Runnable" seed="1052926928" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.001659" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1025" name="InsufficientPattyStockCannotPartiallyRegisterBurger" fullname="BurgerInventoryStateTests.InsufficientPattyStockCannotPartiallyRegisterBurger" methodname="InsufficientPattyStockCannotPartiallyRegisterBurger" classname="BurgerInventoryStateTests" runstate="Runnable" seed="1659132457" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000253" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1020" name="InvalidRecipesCannotBeStored" fullname="BurgerInventoryStateTests.InvalidRecipesCannotBeStored" methodname="InvalidRecipesCannotBeStored" classname="BurgerInventoryStateTests" runstate="Runnable" seed="2138069699" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.001954" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1023" name="MultipleBurgersKeepSeparateIngredientOrders" fullname="BurgerInventoryStateTests.MultipleBurgersKeepSeparateIngredientOrders" methodname="MultipleBurgersKeepSeparateIngredientOrders" classname="BurgerInventoryStateTests" runstate="Runnable" seed="999461329" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000451" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1031" name="RapidCompletionRegistersConsumesAndTransitionsOnce" fullname="BurgerInventoryStateTests.RapidCompletionRegistersConsumesAndTransitionsOnce" methodname="RapidCompletionRegistersConsumesAndTransitionsOnce" classname="BurgerInventoryStateTests" runstate="Runnable" seed="1276993499" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000338" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1019" name="RecipeCopiesExactOrderCountsAndNames" fullname="BurgerInventoryStateTests.RecipeCopiesExactOrderCountsAndNames" methodname="RecipeCopiesExactOrderCountsAndNames" classname="BurgerInventoryStateTests" runstate="Runnable" seed="1780723583" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000881" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1034" name="ReentrantCompletionCannotRegisterSecondBurger" fullname="BurgerInventoryStateTests.ReentrantCompletionCannotRegisterSecondBurger" methodname="ReentrantCompletionCannotRegisterSecondBurger" classname="BurgerInventoryStateTests" runstate="Runnable" seed="2067935339" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000360" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1027" name="ReentrantStockNotificationCannotTakeReservedSlotOrChangeItems" fullname="BurgerInventoryStateTests.ReentrantStockNotificationCannotTakeReservedSlotOrChangeItems" methodname="ReentrantStockNotificationCannotTakeReservedSlotOrChangeItems" classname="BurgerInventoryStateTests" runstate="Runnable" seed="1982489386" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000358" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1026" name="SameBurgerIdCannotBeRegisteredTwiceEvenAfterRemoval" fullname="BurgerInventoryStateTests.SameBurgerIdCannotBeRegisteredTwiceEvenAfterRemoval" methodname="SameBurgerIdCannotBeRegisteredTwiceEvenAfterRemoval" classname="BurgerInventoryStateTests" runstate="Runnable" seed="138353881" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000223" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1033" name="UnfinishedAssemblyDoesNotRegisterOrConsumeAnything" fullname="BurgerInventoryStateTests.UnfinishedAssemblyDoesNotRegisterOrConsumeAnything" methodname="UnfinishedAssemblyDoesNotRegisterOrConsumeAnything" classname="BurgerInventoryStateTests" runstate="Runnable" seed="969584172" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000186" asserts="0">
+          <properties />
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1035" name="FryerSlotStateTests" fullname="FryerSlotStateTests" classname="FryerSlotStateTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.005036" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1042" name="BurntFriesDiscardWithoutInventoryAndReturnEmptyBasket" fullname="FryerSlotStateTests.BurntFriesDiscardWithoutInventoryAndReturnEmptyBasket" methodname="BurntFriesDiscardWithoutInventoryAndReturnEmptyBasket" classname="FryerSlotStateTests" runstate="Runnable" seed="2046098621" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.001103" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1039" name="CollectionStoresOnePackableFriesItemAndRestoresEmptyBasket" fullname="FryerSlotStateTests.CollectionStoresOnePackableFriesItemAndRestoresEmptyBasket" methodname="CollectionStoresOnePackableFriesItemAndRestoresEmptyBasket" classname="FryerSlotStateTests" runstate="Runnable" seed="1963310333" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000266" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1040" name="CookingCannotBeCollectedOrStartedAgain" fullname="FryerSlotStateTests.CookingCannotBeCollectedOrStartedAgain" methodname="CookingCannotBeCollectedOrStartedAgain" classname="FryerSlotStateTests" runstate="Runnable" seed="365662288" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000691" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1037" name="DifferentPattySettingsKeepOnePointFiveRatio" fullname="FryerSlotStateTests.DifferentPattySettingsKeepOnePointFiveRatio" methodname="DifferentPattySettingsKeepOnePointFiveRatio" classname="FryerSlotStateTests" runstate="Runnable" seed="1812488334" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000494" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1036" name="FryingTakesTwelveSecondsWhenPattyTakesEight" fullname="FryerSlotStateTests.FryingTakesTwelveSecondsWhenPattyTakesEight" methodname="FryingTakesTwelveSecondsWhenPattyTakesEight" classname="FryerSlotStateTests" runstate="Runnable" seed="544549759" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000262" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1041" name="FullMixedInventoryKeepsFriesUntilSpaceIsFreed" fullname="FryerSlotStateTests.FullMixedInventoryKeepsFriesUntilSpaceIsFreed" methodname="FullMixedInventoryKeepsFriesUntilSpaceIsFreed" classname="FryerSlotStateTests" runstate="Runnable" seed="1840268312" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000325" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1038" name="ProgressFramesChangeWithoutUsingCookedOrBurntFramesEarly" fullname="FryerSlotStateTests.ProgressFramesChangeWithoutUsingCookedOrBurntFramesEarly" methodname="ProgressFramesChangeWithoutUsingCookedOrBurntFramesEarly" classname="FryerSlotStateTests" runstate="Runnable" seed="1669593337" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000178" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1043" name="TwoBasketsCookIndependentlyAndPauseDoesNotAdvanceTime" fullname="FryerSlotStateTests.TwoBasketsCookIndependentlyAndPauseDoesNotAdvanceTime" methodname="TwoBasketsCookIndependentlyAndPauseDoesNotAdvanceTime" classname="FryerSlotStateTests" runstate="Runnable" seed="1797330049" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000222" asserts="0">
+          <properties />
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1044" name="GrillSlotStateTests" fullname="GrillSlotStateTests" classname="GrillSlotStateTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.003038" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1049" name="BurntDiscardsWithoutEverCallingInventory" fullname="GrillSlotStateTests.BurntDiscardsWithoutEverCallingInventory" methodname="BurntDiscardsWithoutEverCallingInventory" classname="GrillSlotStateTests" runstate="Runnable" seed="1009517637" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000281" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1045" name="EmptyStartsCookingAndCannotBeCollectedEarly" fullname="GrillSlotStateTests.EmptyStartsCookingAndCannotBeCollectedEarly" methodname="EmptyStartsCookingAndCannotBeCollectedEarly" classname="GrillSlotStateTests" runstate="Runnable" seed="993614325" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000194" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1046" name="ExactBoundariesBecomeCookedThenBurnt" fullname="GrillSlotStateTests.ExactBoundariesBecomeCookedThenBurnt" methodname="ExactBoundariesBecomeCookedThenBurnt" classname="GrillSlotStateTests" runstate="Runnable" seed="151023138" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000146" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1050" name="FourSlotsCookIndependently" fullname="GrillSlotStateTests.FourSlotsCookIndependently" methodname="FourSlotsCookIndependently" classname="GrillSlotStateTests" runstate="Runnable" seed="1883532799" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000261" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1048" name="FullInventoryLeavesCookedPattyAndItCanStillBurn" fullname="GrillSlotStateTests.FullInventoryLeavesCookedPattyAndItCanStillBurn" methodname="FullInventoryLeavesCookedPattyAndItCanStillBurn" classname="GrillSlotStateTests" runstate="Runnable" seed="970580071" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000186" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1052" name="InspectorTimesCanUseDifferentThresholds" fullname="GrillSlotStateTests.InspectorTimesCanUseDifferentThresholds" methodname="InspectorTimesCanUseDifferentThresholds" classname="GrillSlotStateTests" runstate="Runnable" seed="219688289" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000150" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1053" name="MissingReceiverDoesNotRemoveCookedPatty" fullname="GrillSlotStateTests.MissingReceiverDoesNotRemoveCookedPatty" methodname="MissingReceiverDoesNotRemoveCookedPatty" classname="GrillSlotStateTests" runstate="Runnable" seed="1742848832" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000110" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1051" name="PauseAndEmptySlotsDoNotAccumulateTime" fullname="GrillSlotStateTests.PauseAndEmptySlotsDoNotAccumulateTime" methodname="PauseAndEmptySlotsDoNotAccumulateTime" classname="GrillSlotStateTests" runstate="Runnable" seed="1528590284" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000113" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1047" name="SuccessfulCollectionStoresExactlyOneAndClearsSlot" fullname="GrillSlotStateTests.SuccessfulCollectionStoresExactlyOneAndClearsSlot" methodname="SuccessfulCollectionStoresExactlyOneAndClearsSlot" classname="GrillSlotStateTests" runstate="Runnable" seed="658124580" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000200" asserts="0">
+          <properties />
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1054" name="KitchenInventoryStateTests" fullname="KitchenInventoryStateTests" classname="KitchenInventoryStateTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.002755" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1056" name="DiscardMiddleDrinkKeepsOtherItemsAndTheirOrder" fullname="KitchenInventoryStateTests.DiscardMiddleDrinkKeepsOtherItemsAndTheirOrder" methodname="DiscardMiddleDrinkKeepsOtherItemsAndTheirOrder" classname="KitchenInventoryStateTests" runstate="Runnable" seed="1399179268" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000217" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1061" name="DrinkFilledInventoryKeepsGrilledPattyUntilSpaceIsFreed" fullname="KitchenInventoryStateTests.DrinkFilledInventoryKeepsGrilledPattyUntilSpaceIsFreed" methodname="DrinkFilledInventoryKeepsGrilledPattyUntilSpaceIsFreed" classname="KitchenInventoryStateTests" runstate="Runnable" seed="1978620892" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000309" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1059" name="InsufficientOrInvalidConsumptionNeverPartiallyRemovesFood" fullname="KitchenInventoryStateTests.InsufficientOrInvalidConsumptionNeverPartiallyRemovesFood" methodname="InsufficientOrInvalidConsumptionNeverPartiallyRemovesFood" classname="KitchenInventoryStateTests" runstate="Runnable" seed="2111667358" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000187" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1060" name="InvalidItemAndSlotRequestsDoNotChangeStorage" fullname="KitchenInventoryStateTests.InvalidItemAndSlotRequestsDoNotChangeStorage" methodname="InvalidItemAndSlotRequestsDoNotChangeStorage" classname="KitchenInventoryStateTests" runstate="Runnable" seed="151612282" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000308" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1057" name="ManufacturingConsumesOnlyRequestedPattyQuantity" fullname="KitchenInventoryStateTests.ManufacturingConsumesOnlyRequestedPattyQuantity" methodname="ManufacturingConsumesOnlyRequestedPattyQuantity" classname="KitchenInventoryStateTests" runstate="Runnable" seed="1260859196" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000153" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1058" name="PackingDoesNotSubstituteNormalZeroOrCanBottle" fullname="KitchenInventoryStateTests.PackingDoesNotSubstituteNormalZeroOrCanBottle" methodname="PackingDoesNotSubstituteNormalZeroOrCanBottle" classname="KitchenInventoryStateTests" runstate="Runnable" seed="1653920626" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000154" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1055" name="PattiesAndAllFourDrinksShareEightCells" fullname="KitchenInventoryStateTests.PattiesAndAllFourDrinksShareEightCells" methodname="PattiesAndAllFourDrinksShareEightCells" classname="KitchenInventoryStateTests" runstate="Runnable" seed="743331284" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000245" asserts="0">
+          <properties />
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1062" name="PattyInventoryStateTests" fullname="PattyInventoryStateTests" classname="PattyInventoryStateTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.002093" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1067" name="AllEightPattiesCanBeDiscardedWithoutNegativeCount" fullname="PattyInventoryStateTests.AllEightPattiesCanBeDiscardedWithoutNegativeCount" methodname="AllEightPattiesCanBeDiscardedWithoutNegativeCount" classname="PattyInventoryStateTests" runstate="Runnable" seed="1899351198" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000269" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1065" name="DiscardFromFullInventoryFreesSpaceForAnotherPatty" fullname="PattyInventoryStateTests.DiscardFromFullInventoryFreesSpaceForAnotherPatty" methodname="DiscardFromFullInventoryFreesSpaceForAnotherPatty" classname="PattyInventoryStateTests" runstate="Runnable" seed="1229892256" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000207" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1063" name="EightCellsStoreEightPattiesAndRejectNinth" fullname="PattyInventoryStateTests.EightCellsStoreEightPattiesAndRejectNinth" methodname="EightCellsStoreEightPattiesAndRejectNinth" classname="PattyInventoryStateTests" runstate="Runnable" seed="981226193" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000171" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1066" name="EmptyAndInvalidSlotsDoNotDiscardAnotherPatty" fullname="PattyInventoryStateTests.EmptyAndInvalidSlotsDoNotDiscardAnotherPatty" methodname="EmptyAndInvalidSlotsDoNotDiscardAnotherPatty" classname="PattyInventoryStateTests" runstate="Runnable" seed="818127734" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000228" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1064" name="GrillAndInventoryTransferOnceAndFullInventoryKeepsPatty" fullname="PattyInventoryStateTests.GrillAndInventoryTransferOnceAndFullInventoryKeepsPatty" methodname="GrillAndInventoryTransferOnceAndFullInventoryKeepsPatty" classname="PattyInventoryStateTests" runstate="Runnable" seed="901474043" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000291" asserts="0">
+          <properties />
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1068" name="PattyTrayStateTests" fullname="PattyTrayStateTests" classname="PattyTrayStateTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.001348" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1070" name="AssemblyConsumptionAndRestorePreserveCount" fullname="PattyTrayStateTests.AssemblyConsumptionAndRestorePreserveCount" methodname="AssemblyConsumptionAndRestorePreserveCount" classname="PattyTrayStateTests" runstate="Runnable" seed="203013657" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000231" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1069" name="DepositAllMovesOnlyPattiesAndPreservesOtherFoodOrder" fullname="PattyTrayStateTests.DepositAllMovesOnlyPattiesAndPreservesOtherFoodOrder" methodname="DepositAllMovesOnlyPattiesAndPreservesOtherFoodOrder" classname="PattyTrayStateTests" runstate="Runnable" seed="603178623" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000235" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1071" name="InvalidRestoreAndOverflowCannotLoseInventory" fullname="PattyTrayStateTests.InvalidRestoreAndOverflowCannotLoseInventory" methodname="InvalidRestoreAndOverflowCannotLoseInventory" classname="PattyTrayStateTests" runstate="Runnable" seed="1917460896" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:19Z" duration="0.000156" asserts="0">
+          <properties />
+        </test-case>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1120" name="CookAndRun.Delivery.Tests.dll" fullname="C:/Users/user/Documents/Codex/2026-09-15/new-chat/work/delivery-requests-validation/Library/ScriptAssemblies/CookAndRun.Delivery.Tests.dll" runstate="Runnable" testcasecount="39" result="Passed" start-time="2026-10-31 04:10:59Z" end-time="2026-10-31 04:11:01Z" duration="2.104725" total="39" passed="39" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="18292" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1073" name="DeliveryArtworkTests" fullname="DeliveryArtworkTests" classname="DeliveryArtworkTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-10-31 04:09:41Z" end-time="2026-10-31 04:09:52Z" duration="10.946952" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1074" name="GraphicsStyleKeepsPhysicsAndAllAnimatedFeetGrounded" fullname="DeliveryArtworkTests.GraphicsStyleKeepsPhysicsAndAllAnimatedFeetGrounded" methodname="GraphicsStyleKeepsPhysicsAndAllAnimatedFeetGrounded" classname="DeliveryArtworkTests" runstate="Runnable" seed="419755674" result="Passed" start-time="2026-10-31 04:09:19Z" end-time="2026-10-31 04:09:28Z" duration="9.102463" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1076" name="ImportedArtworkAndSceneReferencesAreComplete" fullname="DeliveryArtworkTests.ImportedArtworkAndSceneReferencesAreComplete" methodname="ImportedArtworkAndSceneReferencesAreComplete" classname="DeliveryArtworkTests" runstate="Runnable" seed="1738435825" result="Passed" start-time="2026-10-31 04:09:28Z" end-time="2026-10-31 04:09:28Z" duration="0.262450" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1075" name="ReceiptSuspensionContentsAndInterruptedPresentation" fullname="DeliveryArtworkTests.ReceiptSuspensionContentsAndInterruptedPresentation" methodname="ReceiptSuspensionContentsAndInterruptedPresentation" classname="DeliveryArtworkTests" runstate="Runnable" seed="1832183167" result="Passed" start-time="2026-10-31 04:09:28Z" end-time="2026-10-31 04:09:38Z" duration="9.729608" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1077" name="RequestsVisibleFromStartAndActualReactions" fullname="DeliveryArtworkTests.RequestsVisibleFromStartAndActualReactions" methodname="RequestsVisibleFromStartAndActualReactions" classname="DeliveryArtworkTests" runstate="Runnable" seed="1237690904" result="Passed" start-time="2026-10-31 04:09:38Z" end-time="2026-10-31 04:09:52Z" duration="13.773458" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1078" name="DeliveryAssetPackTests" fullname="DeliveryAssetPackTests" classname="DeliveryAssetPackTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-10-31 04:09:55Z" end-time="2026-10-31 04:09:58Z" duration="3.101688" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1080" name="EntrancePauseResumeUsesOneCustomerAndOneCall" fullname="DeliveryAssetPackTests.EntrancePauseResumeUsesOneCustomerAndOneCall" methodname="EntrancePauseResumeUsesOneCustomerAndOneCall" classname="DeliveryAssetPackTests" runstate="Runnable" seed="906422966" result="Passed" start-time="2026-10-31 04:09:52Z" end-time="2026-10-31 04:09:58Z" duration="5.826700" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1079" name="SavedPackHasCompleteFramesAndNoDuplicatePrintedLabels" fullname="DeliveryAssetPackTests.SavedPackHasCompleteFramesAndNoDuplicatePrintedLabels" methodname="SavedPackHasCompleteFramesAndNoDuplicatePrintedLabels" classname="DeliveryAssetPackTests" runstate="Runnable" seed="1364192435" result="Passed" start-time="2026-10-31 04:09:58Z" end-time="2026-10-31 04:09:58Z" duration="0.259274" asserts="0">
+          <properties />
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1081" name="DeliveryMinimapTests" fullname="DeliveryMinimapTests" classname="DeliveryMinimapTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-10-31 04:10:01Z" end-time="2026-10-31 04:10:03Z" duration="2.349398" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1084" name="LivePositionsCompletionAndDialogLayout" fullname="DeliveryMinimapTests.LivePositionsCompletionAndDialogLayout" methodname="LivePositionsCompletionAndDialogLayout" classname="DeliveryMinimapTests" runstate="Runnable" seed="163260447" result="Passed" start-time="2026-10-31 04:09:58Z" end-time="2026-10-31 04:10:03Z" duration="4.994648" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1083" name="MappingRespectsCropTransformAndSpriteFlip" fullname="DeliveryMinimapTests.MappingRespectsCropTransformAndSpriteFlip" methodname="MappingRespectsCropTransformAndSpriteFlip" classname="DeliveryMinimapTests" runstate="Runnable" seed="797689145" result="Passed" start-time="2026-10-31 04:10:03Z" end-time="2026-10-31 04:10:03Z" duration="0.236842" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1082" name="SavedMapUsesActualSpriteBoundsAndClampsBothEdges" fullname="DeliveryMinimapTests.SavedMapUsesActualSpriteBoundsAndClampsBothEdges" methodname="SavedMapUsesActualSpriteBoundsAndClampsBothEdges" classname="DeliveryMinimapTests" runstate="Runnable" seed="2065604879" result="Passed" start-time="2026-10-31 04:10:03Z" end-time="2026-10-31 04:10:03Z" duration="0.236509" asserts="0">
+          <properties />
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1085" name="DeliveryPlayTests" fullname="DeliveryPlayTests" classname="DeliveryPlayTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-10-31 04:10:19Z" end-time="2026-10-31 04:10:26Z" duration="6.851492" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1087" name="KeyboardAndPointerRoutingUseSavedUi" fullname="DeliveryPlayTests.KeyboardAndPointerRoutingUseSavedUi" methodname="KeyboardAndPointerRoutingUseSavedUi" classname="DeliveryPlayTests" runstate="Runnable" seed="1429605775" result="Passed" start-time="2026-10-31 04:10:03Z" end-time="2026-10-31 04:10:08Z" duration="4.983810" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1086" name="NumberShortcutsRespectStateHoldModalsAndMouseDeduplication" fullname="DeliveryPlayTests.NumberShortcutsRespectStateHoldModalsAndMouseDeduplication" methodname="NumberShortcutsRespectStateHoldModalsAndMouseDeduplication" classname="DeliveryPlayTests" runstate="Runnable" seed="1646786301" result="Passed" start-time="2026-10-31 04:10:08Z" end-time="2026-10-31 04:10:16Z" duration="7.669252" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1088" name="SavedSceneCanCompleteSuccessAndFailureExactlyOnce" fullname="DeliveryPlayTests.SavedSceneCanCompleteSuccessAndFailureExactlyOnce" methodname="SavedSceneCanCompleteSuccessAndFailureExactlyOnce" classname="DeliveryPlayTests" runstate="Runnable" seed="1233555583" result="Passed" start-time="2026-10-31 04:10:16Z" end-time="2026-10-31 04:10:26Z" duration="10.013381" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1089" name="DeliverySceneTests" fullname="DeliverySceneTests" classname="DeliverySceneTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-10-31 04:10:26Z" end-time="2026-10-31 04:10:27Z" duration="0.805826" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1091" name="DistantConfirmRejectsAndPreservesSelectedBag" fullname="DeliverySceneTests.DistantConfirmRejectsAndPreservesSelectedBag" methodname="DistantConfirmRejectsAndPreservesSelectedBag" classname="DeliverySceneTests" runstate="Runnable" seed="596090834" result="Passed" start-time="2026-10-31 04:10:26Z" end-time="2026-10-31 04:10:26Z" duration="0.329255" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1092" name="SceneContainsNoMissingScriptsAndUsesExistingPlayerAndNpc" fullname="DeliverySceneTests.SceneContainsNoMissingScriptsAndUsesExistingPlayerAndNpc" methodname="SceneContainsNoMissingScriptsAndUsesExistingPlayerAndNpc" classname="DeliverySceneTests" runstate="Runnable" seed="1886532274" result="Passed" start-time="2026-10-31 04:10:26Z" end-time="2026-10-31 04:10:27Z" duration="0.235068" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1090" name="SceneReferencesAndCancelRestoreMovementWithoutConsumption" fullname="DeliverySceneTests.SceneReferencesAndCancelRestoreMovementWithoutConsumption" methodname="SceneReferencesAndCancelRestoreMovementWithoutConsumption" classname="DeliverySceneTests" runstate="Runnable" seed="1637664498" result="Passed" start-time="2026-10-31 04:10:27Z" end-time="2026-10-31 04:10:27Z" duration="0.239034" asserts="0">
+          <properties />
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1093" name="DeliveryTests" fullname="DeliveryTests" classname="DeliveryTests" runstate="Runnable" testcasecount="13" result="Passed" start-time="2026-10-31 04:10:27Z" end-time="2026-10-31 04:10:27Z" duration="0.010002" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1105" name="CopiesPreventMutationAndDuplicateIdsReject" fullname="DeliveryTests.CopiesPreventMutationAndDuplicateIdsReject" methodname="CopiesPreventMutationAndDuplicateIdsReject" classname="DeliveryTests" runstate="Runnable" seed="117224079" result="Passed" start-time="2026-10-31 04:10:27Z" end-time="2026-10-31 04:10:27Z" duration="0.001039" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1094" name="CorrectDeliveryConsumesOnlySelectedBagAndStoresResult" fullname="DeliveryTests.CorrectDeliveryConsumesOnlySelectedBagAndStoresResult" methodname="CorrectDeliveryConsumesOnlySelectedBagAndStoresResult" classname="DeliveryTests" runstate="Runnable" seed="798461268" result="Passed" start-time="2026-10-31 04:10:27Z" end-time="2026-10-31 04:10:27Z" duration="0.000622" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1106" name="InvalidDataAndContradictoryRequirementsReject" fullname="DeliveryTests.InvalidDataAndContradictoryRequirementsReject" methodname="InvalidDataAndContradictoryRequirementsReject" classname="DeliveryTests" runstate="Runnable" seed="1779775484" result="Passed" start-time="2026-10-31 04:10:27Z" end-time="2026-10-31 04:10:27Z" duration="0.000228" asserts="0">
+          <properties />
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1101" name="InvalidPlanRejected" fullname="DeliveryTests.InvalidPlanRejected" classname="DeliveryTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-10-31 04:10:27Z" end-time="2026-10-31 04:10:27Z" duration="0.001491" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1098" name="InvalidPlanRejected(None)" fullname="DeliveryTests.InvalidPlanRejected(None)" methodname="InvalidPlanRejected" classname="DeliveryTests" runstate="Runnable" seed="359701073" result="Passed" start-time="2026-10-31 04:10:27Z" end-time="2026-10-31 04:10:27Z" duration="0.000342" asserts="0">
+            <properties />
+          </test-case>
+          <test-case id="1099" name="InvalidPlanRejected(Door, Hand)" fullname="DeliveryTests.InvalidPlanRejected(Door, Hand)" methodname="InvalidPlanRejected" classname="DeliveryTests" runstate="Runnable" seed="1188420337" result="Passed" start-time="2026-10-31 04:10:27Z" end-time="2026-10-31 04:10:27Z" duration="0.000099" asserts="0">
+            <properties />
+          </test-case>
+          <test-case id="1100" name="InvalidPlanRejected(32)" fullname="DeliveryTests.InvalidPlanRejected(32)" methodname="InvalidPlanRejected" classname="DeliveryTests" runstate="Runnable" seed="1254038486" result="Passed" start-time="2026-10-31 04:10:27Z" end-time="2026-10-31 04:10:27Z" duration="0.000077" asserts="0">
+            <properties />
+          </test-case>
+        </test-suite>
+        <test-case id="1103" name="MissingAndExtraIngredientsAreSeparated" fullname="DeliveryTests.MissingAndExtraIngredientsAreSeparated" methodname="MissingAndExtraIngredientsAreSeparated" classname="DeliveryTests" runstate="Runnable" seed="469981290" result="Passed" start-time="2026-10-31 04:10:27Z" end-time="2026-10-31 04:10:27Z" duration="0.000592" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1102" name="MissingExtraAndUnknownFoodReasonsAreAccurate" fullname="DeliveryTests.MissingExtraAndUnknownFoodReasonsAreAccurate" methodname="MissingExtraAndUnknownFoodReasonsAreAccurate" classname="DeliveryTests" runstate="Runnable" seed="812152565" result="Passed" start-time="2026-10-31 04:10:27Z" end-time="2026-10-31 04:10:27Z" duration="0.000411" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1104" name="MultipleBurgersAndDuplicateQuantitiesIgnoreArrayOrder" fullname="DeliveryTests.MultipleBurgersAndDuplicateQuantitiesIgnoreArrayOrder" methodname="MultipleBurgersAndDuplicateQuantitiesIgnoreArrayOrder" classname="DeliveryTests" runstate="Runnable" seed="1748708672" result="Passed" start-time="2026-10-31 04:10:27Z" end-time="2026-10-31 04:10:27Z" duration="0.001054" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1096" name="RejectedDistanceAndStaleRevisionPreserveBag" fullname="DeliveryTests.RejectedDistanceAndStaleRevisionPreserveBag" methodname="RejectedDistanceAndStaleRevisionPreserveBag" classname="DeliveryTests" runstate="Runnable" seed="1863855759" result="Passed" start-time="2026-10-31 04:10:27Z" end-time="2026-10-31 04:10:27Z" duration="0.000269" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1097" name="RemovedBagAndInvalidOrderRejectWithoutConsumingOtherBag" fullname="DeliveryTests.RemovedBagAndInvalidOrderRejectWithoutConsumingOtherBag" methodname="RemovedBagAndInvalidOrderRejectWithoutConsumingOtherBag" classname="DeliveryTests" runstate="Runnable" seed="2125946960" result="Passed" start-time="2026-10-31 04:10:27Z" end-time="2026-10-31 04:10:27Z" duration="0.000249" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1107" name="SelectionAndCancellationDoNotMutateSession" fullname="DeliveryTests.SelectionAndCancellationDoNotMutateSession" methodname="SelectionAndCancellationDoNotMutateSession" classname="DeliveryTests" runstate="Runnable" seed="2133313725" result="Passed" start-time="2026-10-31 04:10:27Z" end-time="2026-10-31 04:10:27Z" duration="0.000246" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1095" name="WrongFoodAndActionsCompleteOnceWithAllReasons" fullname="DeliveryTests.WrongFoodAndActionsCompleteOnceWithAllReasons" methodname="WrongFoodAndActionsCompleteOnceWithAllReasons" classname="DeliveryTests" runstate="Runnable" seed="304881409" result="Passed" start-time="2026-10-31 04:10:27Z" end-time="2026-10-31 04:10:27Z" duration="0.000353" asserts="0">
+          <properties />
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1108" name="Stage1DeliveryTests" fullname="Stage1DeliveryTests" classname="Stage1DeliveryTests" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-10-31 04:10:59Z" end-time="2026-10-31 04:11:01Z" duration="2.098864" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1109" name="BatchesHaveStableUniqueRoomsAndOnlySatisfiableRequests" fullname="Stage1DeliveryTests.BatchesHaveStableUniqueRoomsAndOnlySatisfiableRequests" methodname="BatchesHaveStableUniqueRoomsAndOnlySatisfiableRequests" classname="Stage1DeliveryTests" runstate="Runnable" seed="1365039441" result="Passed" start-time="2026-10-31 04:10:27Z" end-time="2026-10-31 04:10:27Z" duration="0.004625" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1117" name="DeliveryReactionIsClearedBeforeOtherDoorsAndRemainingBags" fullname="Stage1DeliveryTests.DeliveryReactionIsClearedBeforeOtherDoorsAndRemainingBags" methodname="DeliveryReactionIsClearedBeforeOtherDoorsAndRemainingBags" classname="Stage1DeliveryTests" runstate="Runnable" seed="537208950" result="Passed" start-time="2026-10-31 04:10:27Z" end-time="2026-10-31 04:10:32Z" duration="4.741069" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1112" name="EarlyClearAndRetryRestoreStageEntryWalletWithFreshToken" fullname="Stage1DeliveryTests.EarlyClearAndRetryRestoreStageEntryWalletWithFreshToken" methodname="EarlyClearAndRetryRestoreStageEntryWalletWithFreshToken" classname="Stage1DeliveryTests" runstate="Runnable" seed="300820320" result="Passed" start-time="2026-10-31 04:10:32Z" end-time="2026-10-31 04:10:32Z" duration="0.001995" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1119" name="HudRemainsInsideWideShortAndPortraitGameViews" fullname="Stage1DeliveryTests.HudRemainsInsideWideShortAndPortraitGameViews" methodname="HudRemainsInsideWideShortAndPortraitGameViews" classname="Stage1DeliveryTests" runstate="Runnable" seed="1410008228" result="Passed" start-time="2026-10-31 04:10:32Z" end-time="2026-10-31 04:10:35Z" duration="3.774268" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1114" name="ModalClockSceneRoundTripDeadlineAndRetryAreIndependent" fullname="Stage1DeliveryTests.ModalClockSceneRoundTripDeadlineAndRetryAreIndependent" methodname="ModalClockSceneRoundTripDeadlineAndRetryAreIndependent" classname="Stage1DeliveryTests" runstate="Runnable" seed="553981148" result="Passed" start-time="2026-10-31 04:10:35Z" end-time="2026-10-31 04:10:41Z" duration="5.460591" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1111" name="PenaltiesUseHighestRateAndWrongDeliveryStillCompletes" fullname="Stage1DeliveryTests.PenaltiesUseHighestRateAndWrongDeliveryStillCompletes" methodname="PenaltiesUseHighestRateAndWrongDeliveryStillCompletes" classname="Stage1DeliveryTests" runstate="Runnable" seed="295213514" result="Passed" start-time="2026-10-31 04:10:41Z" end-time="2026-10-31 04:10:41Z" duration="0.010458" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1116" name="ProductionEntryStartsOneThreeMinuteClockBeforeKitchen" fullname="Stage1DeliveryTests.ProductionEntryStartsOneThreeMinuteClockBeforeKitchen" methodname="ProductionEntryStartsOneThreeMinuteClockBeforeKitchen" classname="Stage1DeliveryTests" runstate="Runnable" seed="12386619" result="Passed" start-time="2026-10-31 04:10:41Z" end-time="2026-10-31 04:10:44Z" duration="3.517299" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1118" name="ReceiptClockIsIndependentOfMovementPauseAndBagModal" fullname="Stage1DeliveryTests.ReceiptClockIsIndependentOfMovementPauseAndBagModal" methodname="ReceiptClockIsIndependentOfMovementPauseAndBagModal" classname="Stage1DeliveryTests" runstate="Runnable" seed="628678192" result="Passed" start-time="2026-10-31 04:10:44Z" end-time="2026-10-31 04:10:49Z" duration="4.328608" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1110" name="SettlementRefusalAndReentrantCallbackNeverConsumeOrDoublePay" fullname="Stage1DeliveryTests.SettlementRefusalAndReentrantCallbackNeverConsumeOrDoublePay" methodname="SettlementRefusalAndReentrantCallbackNeverConsumeOrDoublePay" classname="Stage1DeliveryTests" runstate="Runnable" seed="704216973" result="Passed" start-time="2026-10-31 04:10:49Z" end-time="2026-10-31 04:10:49Z" duration="0.007358" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1113" name="ThreeCustomersShareBagsAndIncomeAndClearOnlyByButton" fullname="Stage1DeliveryTests.ThreeCustomersShareBagsAndIncomeAndClearOnlyByButton" methodname="ThreeCustomersShareBagsAndIncomeAndClearOnlyByButton" classname="Stage1DeliveryTests" runstate="Runnable" seed="1820033838" result="Passed" start-time="2026-10-31 04:10:49Z" end-time="2026-10-31 04:10:56Z" duration="7.141667" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1115" name="WrongRoomAndFoodCompleteOnceWithoutRecreatingConsumedBag" fullname="Stage1DeliveryTests.WrongRoomAndFoodCompleteOnceWithoutRecreatingConsumedBag" methodname="WrongRoomAndFoodCompleteOnceWithoutRecreatingConsumedBag" classname="Stage1DeliveryTests" runstate="Runnable" seed="1413617306" result="Passed" start-time="2026-10-31 04:10:56Z" end-time="2026-10-31 04:11:01Z" duration="4.828399" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:/Users/user/AppData/LocalLow/DefaultCompany/CookAndRun_0_1\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

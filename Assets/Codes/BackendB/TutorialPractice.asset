@@ -1,0 +1,226 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bebb2bcb2c146a24ab2271628c25c607, type: 3}
+  m_Name: TutorialPractice
+  m_EditorClassIdentifier: 
+  order:
+    customerId: tutorial-customer
+    destinationId: tutorial-door
+    orderId: practice-001
+    displayPrice: 8000
+    requestText: "\uC591\uD30C \uC5C6\uC774 \uB9CC\uB4E4\uC5B4\uC8FC\uC138\uC694.
+      \uBCA8\uC744 \uB204\uB974\uC9C0 \uB9D0\uACE0 \uBB38 \uC55E\uC5D0 \uB193\uC544\uC8FC\uC138\uC694."
+    expected:
+      foods:
+      - id: burger
+        label: "\uD584\uBC84\uAC70"
+        count: 1
+      - id: cola
+        label: "\uCF5C\uB77C"
+        count: 1
+      - id: fries
+        label: "\uAC10\uC790\uD280\uAE40"
+        count: 1
+      burgers:
+      - ingredients:
+        - id: bun
+          label: "\uBE75"
+          count: 2
+        - id: patty
+          label: "\uD328\uD2F0"
+          count: 1
+        - id: cheese
+          label: "\uCE58\uC988"
+          count: 1
+        - id: lettuce
+          label: "\uC591\uC0C1\uCD94"
+          count: 1
+        - id: tomato
+          label: "\uD1A0\uB9C8\uD1A0"
+          count: 1
+    required: 4
+    forbidden: 1
+  customerDisplayName: "\uC8FC\uBB38 \uACE0\uAC1D"
+  destinationDisplayName: "\uD29C\uD1A0\uB9AC\uC5BC \uC8FC\uD0DD"
+  usePracticeBags: 1
+  practiceBags:
+  - id: "\uBD09\uD22C-01"
+    contents:
+      foods:
+      - id: burger
+        label: "\uD584\uBC84\uAC70"
+        count: 1
+      - id: cola
+        label: "\uCF5C\uB77C"
+        count: 1
+      - id: fries
+        label: "\uAC10\uC790\uD280\uAE40"
+        count: 1
+      burgers:
+      - ingredients:
+        - id: bun
+          label: "\uBE75"
+          count: 2
+        - id: patty
+          label: "\uD328\uD2F0"
+          count: 1
+        - id: cheese
+          label: "\uCE58\uC988"
+          count: 1
+        - id: lettuce
+          label: "\uC591\uC0C1\uCD94"
+          count: 1
+        - id: tomato
+          label: "\uD1A0\uB9C8\uD1A0"
+          count: 1
+        - id: onion
+          label: "\uC591\uD30C"
+          count: 1
+  - id: "\uBD09\uD22C-02"
+    contents:
+      foods:
+      - id: burger
+        label: "\uD584\uBC84\uAC70"
+        count: 1
+      - id: fries
+        label: "\uAC10\uC790\uD280\uAE40"
+        count: 1
+      burgers:
+      - ingredients:
+        - id: bun
+          label: "\uBE75"
+          count: 2
+        - id: patty
+          label: "\uD328\uD2F0"
+          count: 1
+        - id: cheese
+          label: "\uCE58\uC988"
+          count: 1
+        - id: lettuce
+          label: "\uC591\uC0C1\uCD94"
+          count: 1
+        - id: tomato
+          label: "\uD1A0\uB9C8\uD1A0"
+          count: 1
+  - id: "\uBD09\uD22C-03"
+    contents:
+      foods:
+      - id: burger
+        label: "\uD584\uBC84\uAC70"
+        count: 1
+      - id: cola
+        label: "\uCF5C\uB77C"
+        count: 1
+      - id: fries
+        label: "\uAC10\uC790\uD280\uAE40"
+        count: 1
+      burgers:
+      - ingredients:
+        - id: bun
+          label: "\uBE75"
+          count: 2
+        - id: patty
+          label: "\uD328\uD2F0"
+          count: 1
+        - id: cheese
+          label: "\uCE58\uC988"
+          count: 1
+        - id: lettuce
+          label: "\uC591\uC0C1\uCD94"
+          count: 1
+        - id: tomato
+          label: "\uD1A0\uB9C8\uD1A0"
+          count: 1
+  - id: "\uBD09\uD22C-04"
+    contents:
+      foods:
+      - id: burger
+        label: "\uD584\uBC84\uAC70"
+        count: 1
+      - id: cola
+        label: "\uCF5C\uB77C"
+        count: 1
+      - id: fries
+        label: "\uAC10\uC790\uD280\uAE40"
+        count: 1
+      - id: cola
+        label: "\uCF5C\uB77C"
+        count: 1
+      burgers:
+      - ingredients:
+        - id: bun
+          label: "\uBE75"
+          count: 2
+        - id: patty
+          label: "\uD328\uD2F0"
+          count: 1
+        - id: cheese
+          label: "\uCE58\uC988"
+          count: 1
+        - id: lettuce
+          label: "\uC591\uC0C1\uCD94"
+          count: 1
+        - id: tomato
+          label: "\uD1A0\uB9C8\uD1A0"
+          count: 1
+  - id: "\uBD09\uD22C-05"
+    contents:
+      foods:
+      - id: burger
+        label: "\uD584\uBC84\uAC70"
+        count: 1
+      - id: cola
+        label: "\uCF5C\uB77C"
+        count: 1
+      - id: fries
+        label: "\uAC10\uC790\uD280\uAE40"
+        count: 1
+      burgers:
+      - ingredients:
+        - id: bun
+          label: "\uBE75"
+          count: 2
+        - id: patty
+          label: "\uD328\uD2F0"
+          count: 1
+        - id: lettuce
+          label: "\uC591\uC0C1\uCD94"
+          count: 1
+        - id: tomato
+          label: "\uD1A0\uB9C8\uD1A0"
+          count: 1
+  ingredientCatalog:
+  - id: bun
+    label: "\uBE75"
+    count: 1
+  - id: patty
+    label: "\uD328\uD2F0"
+    count: 1
+  - id: cheese
+    label: "\uCE58\uC988"
+    count: 1
+  - id: lettuce
+    label: "\uC591\uC0C1\uCD94"
+    count: 1
+  - id: tomato
+    label: "\uD1A0\uB9C8\uD1A0"
+    count: 1
+  - id: onion
+    label: "\uC591\uD30C"
+    count: 1
+  successResponse: "\uAC10\uC0AC\uD574\uC694! \uC798 \uBA39\uC744\uAC8C\uC694."
+  failureResponse: "\uC8FC\uBB38\uACFC \uB2EC\uB77C\uC694. \uD655\uC778\uD574 \uC8FC\uC138\uC694."
+  responses:
+  - reasonContains: "\uC591\uD30C: 1\uAC1C \uCD94\uAC00"
+    response: "\uC591\uD30C\uB294 \uBE7C\uB2EC\uB77C\uACE0 \uD588\uB294\uB370\u2026"
+  - reasonContains: "\uBCA8 \uB204\uB974\uAE30 \uAE08\uC9C0"
+    response: "\uBCA8\uC740 \uB204\uB974\uC9C0 \uB9D0\uC544 \uB2EC\uB77C\uACE0 \uD588\uC796\uC544\uC694."
