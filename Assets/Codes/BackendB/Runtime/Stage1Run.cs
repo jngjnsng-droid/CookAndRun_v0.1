@@ -23,6 +23,9 @@ namespace CookAndRun.Delivery
         public bool Ended {get;private set;}
         public float? ReturnPositionX {get;set;}
         public int AttemptToken => Flow.EnsureExists().Session.RunId;
+        /// <summary>현재 Kitchen 연결 담당이 등록하고 OnDisable에서 해제한다. 출발 전에 실제 포장 봉투를 인계한다.
+        /// true면 출발 가능, false면 현재 씬을 유지한다. 씬 이동/시간 차감은 이 콜백에서 하지 않는다.</summary>
+        public Func<bool> PrepareDeparture {get;set;}
         bool started;
         int practiceSerial;
         readonly System.Collections.Generic.HashSet<string> receivedBagIds=new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
@@ -37,7 +40,7 @@ namespace CookAndRun.Delivery
         void Start() {EnsureStarted();}
         void OnLoaded(Scene s,LoadSceneMode m)
         {
-            if(s.name=="MainMenuScene") {Destroy(gameObject);return;}
+            if(s.name=="MainMenuScene" || s.name=="MainPlay") {Destroy(gameObject);return;}
             if(hud!=null)hud.CloseOrders();
         }
         /// <summary>STAGE1 씬 시작 담당이 한 번 호출한다. 기존 인스턴스는 주문/시간을 초기화하지 않는다.</summary>
@@ -59,7 +62,7 @@ namespace CookAndRun.Delivery
             if(Ended || recipeSource==null || !Batch.Next(recipeSource.order.expected,orderReward))return false;
             SelectedOrder=0;
             if(practiceMode)SupplyPracticeBags();
-            Changed?.Invoke();return true;
+            NotifyChanged();return true;
         }
         void SupplyPracticeBags()
         {
@@ -71,8 +74,8 @@ namespace CookAndRun.Delivery
         /// 요리팀이 모든 재료 차감을 준비한 뒤 동기 호출하고, 성공 뒤에만 포장 연출을 한다.</summary>
         public bool TryReceiveCookedBag(Bag bag,int attemptToken)
         {
-            if(!started || Ended || attemptToken!=AttemptToken || !Flow.Instance.CanAcceptActions || bag==null || receivedBagIds.Contains(bag.id))return false;
-            bool accepted=Batch.Delivery.AddBag(bag);if(accepted) {receivedBagIds.Add(bag.id);Changed?.Invoke();}return accepted;
+            if(!started || Ended || attemptToken!=AttemptToken || !Flow.Instance.CanAcceptActions || bag==null || Batch.Delivery.BagCount>=5 || receivedBagIds.Contains(bag.id))return false;
+            bool accepted=Batch.Delivery.AddBag(bag);if(accepted) {receivedBagIds.Add(bag.id);NotifyChanged();}return accepted;
         }
         /// <summary>배달 Controller 원자적 수락 콜백. 음식/행동/호수 감액을 A의 최대비율 정산에 단 한 번 전달한다.</summary>
         public bool Settle(DeliveryResult result,int room,int token)
@@ -91,7 +94,7 @@ namespace CookAndRun.Delivery
             Ended=true;
             foreach(var id in Batch.Delivery.BagIds)Batch.Delivery.RemoveBag(id);
             if(result.Passed)UnlockedStage=Math.Max(UnlockedStage,2);
-            Changed?.Invoke();
+            NotifyChanged();
         }
         /// <summary>목표 달성 후 클리어 버튼. 미완료 주문의 추가 감액 없이 마감하고 확정 수익을 보존한다.</summary>
         public bool Clear() => !Ended && Flow.Instance.TryClearStage1();
@@ -99,11 +102,22 @@ namespace CookAndRun.Delivery
         public void Retry()
         {
             if(!Ended || !Flow.Instance.RetryStage1())return;
-            FreshAttempt();Flow.Instance.LoadGameplayScene("Stage1_Delivery");
+            FreshAttempt();Flow.Instance.LoadGameplayScene(practiceMode?"Stage1_Delivery":"Kitchen");
         }
         /// <summary>저장된 이동 버튼 연결. 씬 왕복에서 주문·가방·시간은 보존하며 로딩만 타이머에서 제외한다.</summary>
-        public bool Travel(string scene) => !Ended && Flow.Instance.LoadGameplayScene(scene);
-        public void NotifyChanged() {Changed?.Invoke();}
+        public bool Travel(string scene)
+        {
+            if(Ended || !Flow.Instance.CanAcceptActions)return false;
+            if(scene=="Stage1_Delivery" && SceneManager.GetActiveScene().name=="Kitchen" && !practiceMode) {
+                if(PrepareDeparture==null || !PrepareDeparture() || Batch.Delivery.BagCount==0)return false;
+            }
+            return Flow.Instance.LoadGameplayScene(scene);
+        }
+        public void NotifyChanged()
+        {
+            if(Changed==null)return;
+            foreach(Action listener in Changed.GetInvocationList())try{listener();}catch(Exception error){Debug.LogException(error,this);}
+        }
         void OnDestroy()
         {
             if(Instance!=this)return;

@@ -109,7 +109,7 @@ private void RefreshFromBackend()
 | 정산 확인 | ContinueFromResult() | true 후 State를 읽는다. CH 1~4 통과는 Shop, 나머지는 Ending. |
 | 상점 구매 | TryBuy(itemId) | true일 때만 구매 완료 표시. 잔액 차감/단계 증가는 A가 처리. |
 | 상점에서 다음 챕터 | StartNextChapter() | true이면 로딩 후 다음 챕터. 보유금·구매 유지, 챕터 수익 초기화. |
-| 메인 메뉴 | ReturnToMenu() | 현재 회차 초기화 후 MainMenuScene 로드. |
+| 메인 메뉴 | ReturnToMenu() | 현재 회차 초기화 후 시작 메뉴(MenuSceneName: MainPlay 또는 MainMenuScene) 로드. |
 | 주방/배달 구역 이동 | LoadGameplayScene(sceneName) | 등록된 씬 이름을 전달. false이면 전환되지 않는다. |
 
 관리자의 bool 반환 함수는 프론트의 void 버튼 핸들러에서 호출하여 성공 여부를 처리한다. 런타임 관리자를 Inspector의 OnClick에 직접 끌어놓을 필요는 없다.
@@ -229,3 +229,25 @@ TutorialDeliveryController.DeliveryCompleted를 OnEnable 구독/OnDisable 해제
 - 가방 선택·전달 확인·배달 결과·일시정지·로딩은 기존 정지 정책을 유지한다. STAGE1 제한시간은 180초다.
 - UI가 ESC로 창을 닫을 때 `ConsumePauseShortcut()`을 같은 프레임의 Update에서 먼저 호출한다. 실행 순서 10000인 A 관리자가 같은 ESC로 일시정지를 켜지 않게 한다. 이 API는 시간을 정지하지 않는다.
 - 조회 중 시간 종료 시 영수증과 전체 주문 창을 닫고 기존 정산/재도전 처리를 사용한다.
+## Kitchen 오프닝 연결 (2026-10-30)
+
+프론트 연출 `KitchenOpening`을 추가했다. 연결은 [Tutorial-Opening.md](Tutorial-Opening.md)를 따른다. 연출의 '동전 몇 개' 표시는 실제 Session 재화가 아니다. 10월 31일 연결 이후 첫 주문서 클릭은 `OrderChecked` 알림과 함께 현재 STAGE1 전체 주문을 표시한다. 주문 생성 자체는 Stage1_Start가 담당한다.
+
+`Assets/Codes/GameFlowController.cs`와 `BackendA/Runtime/GameFlowController.cs`에 같은 전체 이름의 관리자가 별도로 존재한다. 오프닝과 기존 조리 코드는 Assembly-CSharp의 화면 로딩 관리자 `BeginLoading/EndLoading/IsLoading`을 사용한다. 현재 이 관리자는 GameplayLoadingBridge를 통해 A의 영업 시간도 정지/복원한다. 호출자는 자신이 받은 토큰을 같은 관리자에 반환하며 중복 해제하지 않는다. 관리자 통합은 포함하지 않았다.
+
+## 포장 화면 연결 (2026-10-30)
+
+포장 기능의 프론트/B 연결은 [Packing-Integration.md](Packing-Integration.md)를 따른다. 포장은 완성 음식을 이동·묶어 기록만 보존하며 주문/재화/시간을 변경하거나 배달 성공을 판정하지 않는다. 포장 창은 기존 Assembly-CSharp 화면 로딩 관리자의 토큰으로 입력을 막고 닫을 때 해제한다. BackendA 런타임의 같은 이름 관리자와 혼용하지 않는다.
+
+## 2026-10-31 시작 화면·튜토리얼·주방·STAGE1 연결
+
+전체 실행 방법과 인계 계약은 [GameFlow-Integration.md](GameFlow-Integration.md)를 따른다. 튜토리얼은 정확히 배달해야 통과하고, 실패 시 연습을 다시 시작한다. 성공 후 본편 주문과 180초 세션을 만들고 Cooking의 기존 포장/오프닝을 연결한다. 포장 창은 타이머를 정지하되 내부 선택은 허용하고, 영수증/전체 주문에서는 시간이 흐른다. 본편 재도전은 주방으로 복귀해 이전 시도 음식 데이터를 비운다. 일반 왕복은 그대로 보존한다.
+
+### 2026-10-31 메뉴 분리 / 요리 HUD
+전체 흐름 시작 씬은 MainPlay, 기존 MainMenuScene은 Kitchen 직접 진입을 유지합니다. GameFlowController.MenuSceneName이 시작 메뉴를 기억하여 복귀합니다. Stage1HUD는 조립 완료 버튼과 CookInven 영역을 피해서 표시합니다. 상세 실행 방법은 GameFlow-Integration.md를 참고하세요.
+
+### STAGE1 주문 조합 / 주문 창 자동 표시 수정
+- 주방 최초 진입(또는 새 재도전)의 주문 안내만 자동 표시한다. 조립 완료나 배달 후 주방 복귀 때는 전체 주문 확인 버튼으로 직접 연다.
+- 한 묶음의 첫 주문은 기존 기본 조합(빵 2개, 패티·치즈·양상추·토마토 각 1개)이다.
+- 나머지 두 주문은 기본 재료 중 빵을 제외한 1~2종을 각각 1개 추가/제외한다. 패티는 최소 1개를 유지한다. 0개인 재료는 목록에서 제외한다.
+- 새 묶음 생성 시 조합을 추첨하며, 영수증 조회·조립·배달 왕복 중에는 변경하지 않는다. 기존 튜토리얼 레시피와 음식/사이드 수량은 유지한다.

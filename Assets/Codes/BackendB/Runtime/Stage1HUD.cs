@@ -20,6 +20,8 @@ namespace CookAndRun.Delivery
         public Sprite passed,failed;
         Stage1Run run;
         Stage1DeliveryController delivery;
+        RectTransform kitchenInventory, burgerFinish;
+        readonly Vector3[] reservedCorners=new Vector3[4];
         void LateUpdate() {RefreshResponsiveLayout();}
         /// <summary>화면 표시 담당: 해상도/Free Aspect 변경 시 상단·하단 여백과 모달 배율만 갱신한다.
         /// Canvas 루트나 주인공/맵 Scale은 변경하지 않는다. 시간·돈·주문 상태에는 영향이 없다.</summary>
@@ -29,13 +31,30 @@ namespace CookAndRun.Delivery
             float width=root.rect.width,height=root.rect.height;
             if(width<1 || height<1)return;
             var top=(RectTransform)status.transform.parent;
+            bool kitchen=SceneManager.GetActiveScene().name=="Kitchen";
+            bool assembly=SceneManager.GetActiveScene().name=="Making_Burger";
             top.anchorMin=new Vector2(0,1);top.anchorMax=new Vector2(1,1);top.pivot=new Vector2(.5f,1);
             top.anchoredPosition=new Vector2(0,-12);top.sizeDelta=new Vector2(-32,72);
             TopText(status,6,32,26);TopText(modeLabel,40,24,18);
+            modeLabel.gameObject.SetActive(!assembly);
+            if(assembly) {
+                if(burgerFinish==null)burgerFinish=GameObject.Find("Finish_Making_Burger_UI")?.transform as RectTransform;
+                float available=width*.5f;
+                if(burgerFinish!=null)available=Mathf.Min(available,InHudSpace(burgerFinish,root).xMin+width*.5f-32);
+                top.anchorMin=top.anchorMax=top.pivot=new Vector2(0,1);
+                top.anchoredPosition=new Vector2(16,-12);top.sizeDelta=new Vector2(Mathf.Max(120,available),48);
+                TopText(status,6,34,24);
+            }
             if(navigation!=null) {
                 var nav=(RectTransform)navigation.transform;
                 nav.anchorMin=Vector2.zero;nav.anchorMax=new Vector2(1,0);nav.pivot=new Vector2(.5f,0);
-                nav.anchoredPosition=new Vector2(0,12);nav.sizeDelta=new Vector2(0,56);
+                float bottom=12;
+                if(kitchen) {
+                    if(kitchenInventory==null)kitchenInventory=GameObject.Find("CookInven")?.transform as RectTransform;
+                    // 별도 Canvas 배율도 고려해 실제 보관함 윗변보다 위에 배치한다. 요리 UI 자체는 이동하지 않는다.
+                    if(kitchenInventory!=null)bottom=Mathf.Max(bottom,InHudSpace(kitchenInventory,root).yMax+height*.5f+12);
+                }
+                nav.anchoredPosition=new Vector2(0,bottom);nav.sizeDelta=new Vector2(0,56);
                 var buttons=new[]{travel,orders,clear};
                 float buttonWidth=Mathf.Min(260,(width-56)/3);
                 for(int i=0;i<buttons.Length;i++) {
@@ -55,6 +74,16 @@ namespace CookAndRun.Delivery
                 if(background!=null) {background.anchorMin=background.anchorMax=background.pivot=Vector2.one;background.anchoredPosition=rect.anchoredPosition;background.sizeDelta=rect.sizeDelta;}
             }
         }
+        Rect InHudSpace(RectTransform target,RectTransform root)
+        {
+            target.GetWorldCorners(reservedCorners);
+            var source=target.GetComponentInParent<Canvas>();var destination=GetComponent<Canvas>();
+            Camera from=source!=null && source.renderMode!=RenderMode.ScreenSpaceOverlay?source.worldCamera:null;
+            Camera to=destination!=null && destination.renderMode!=RenderMode.ScreenSpaceOverlay?destination.worldCamera:null;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(root,RectTransformUtility.WorldToScreenPoint(from,reservedCorners[0]),to,out var min);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(root,RectTransformUtility.WorldToScreenPoint(from,reservedCorners[2]),to,out var max);
+            return Rect.MinMaxRect(min.x,min.y,max.x,max.y);
+        }
         static void TopText(Text text,float offset,float height,int maximum)
         {
             var rect=text.rectTransform;rect.anchorMin=new Vector2(0,1);rect.anchorMax=Vector2.one;rect.pivot=new Vector2(.5f,1);
@@ -73,6 +102,8 @@ namespace CookAndRun.Delivery
         }
         /// <summary>씬 전환/닫기 버튼에서 호출. 주문 조회는 시간을 멈추지 않으며 이전 정지 토큰도 해제한다.</summary>
         public void CloseOrders() {ordersPanel.SetActive(false);if(Flow.Instance!=null)Flow.Instance.SetBusinessClockSuspended(this,false);}
+        /// <summary>첫 주문 확인 연결에서 호출. 현재 주문을 기존 전체 주문 창에 표시하며 조회 중 영업 시간은 흐른다.</summary>
+        public void OpenOrders() {ordersPanel.SetActive(true);}
         void Update()
         {
             if(run==null || run.Batch==null)return;
@@ -83,14 +114,19 @@ namespace CookAndRun.Delivery
                 UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame) {
                 f.ConsumePauseShortcut();CloseOrders();
             }
+            var canvas=GetComponent<Canvas>();
+            if(canvas!=null)canvas.enabled=!f.IsSwitchingScene && s.LoadingDepth==0;
+            bool kitchen=SceneManager.GetActiveScene().name=="Kitchen";
             bool apartment=SceneManager.GetActiveScene().name.StartsWith("Stage1_Delivery");
             int seconds=(int)Math.Ceiling(s.RemainingSeconds);
             status.text=$"STAGE 1   {seconds/60:00}:{seconds%60:00}   수익 {s.ChapterRevenue:N0} / {s.CurrentRules.RevenueTarget:N0}원   보유 {s.Wallet:N0}원";
+            if(SceneManager.GetActiveScene().name=="Making_Burger")
+                status.text=$"STAGE 1   {seconds/60:00}:{seconds%60:00}   수익 {s.ChapterRevenue:N0} / {s.CurrentRules.RevenueTarget:N0}원";
             modeLabel.text=run.practiceMode?"배달 연습 모드 · 연습용 봉투 사용":"조리·포장한 음식을 골라 요청대로 배달하세요.";
             travelLabel.text=apartment?"가게로 돌아가기":"아파트로 배달";
-            travel.interactable=playing && f.CanAcceptActions;
+            travel.interactable=playing && f.CanAcceptActions && (apartment || kitchen);
             clear.interactable=playing && f.CanAcceptActions && s.ChapterRevenue>=s.CurrentRules.RevenueTarget;
-            orders.interactable=playing && !s.IsPaused;
+            orders.interactable=playing && f.CanAcceptActions;
             pausePanel.SetActive(playing && s.IsPaused);
             resultPanel.SetActive(s.State==SessionState.Result);
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();

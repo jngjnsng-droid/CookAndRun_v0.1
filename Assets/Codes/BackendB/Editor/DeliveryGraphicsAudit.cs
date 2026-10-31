@@ -93,6 +93,7 @@ namespace CookAndRun.Delivery.Editor
                 Canvas.ForceUpdateCanvases();
                 foreach(var view in Object.FindObjectsByType<TutorialDeliveryView>(FindObjectsSortMode.None))view.SendMessage("LateUpdate");
                 foreach(var map in Object.FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))map.Refresh();
+                foreach(var hud in Object.FindObjectsByType<Stage1HUD>(FindObjectsSortMode.None))hud.RefreshResponsiveLayout();
                 Canvas.ForceUpdateCanvases();camera.Render();RenderTexture.active=target;image.ReadPixels(new Rect(0,0,width,height),0,0);image.Apply();
                 Directory.CreateDirectory(Path.GetDirectoryName(path));File.WriteAllBytes(path,image.EncodeToPNG());
             } finally {

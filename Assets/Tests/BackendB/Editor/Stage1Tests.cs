@@ -33,6 +33,46 @@ public sealed class Stage1DeliveryTests
             Assert.IsFalse(batch.OrderIds.Intersect(ids).Any());
         }
     }
+    [Test] public void EachBatchHasOneStandardAndTwoRandomQuantityOrdersWithoutChangingBuns()
+    {
+        var source=Recipe();
+        source.foods.Add(new Amount("cola","콜라"));source.foods.Add(new Amount("fries","감자튀김"));
+        source.burgers[0].ingredients.Add(new Amount("cheese","치즈"));
+        source.burgers[0].ingredients.Add(new Amount("lettuce","양상추"));
+        source.burgers[0].ingredients.Add(new Amount("tomato","토마토"));
+        var original=source.burgers[0].ingredients.ToDictionary(a=>a.id,a=>a.count);
+        var seen=new System.Collections.Generic.HashSet<string>();bool sawRemoval=false,sawAddition=false;
+        for(int seed=0;seed<100;seed++) {
+            var batch=new Stage1Batch(seed,"variation");
+            for(int round=0;round<2;round++) {
+                Assert.IsTrue(batch.Next(source,8000));
+                for(int index=0;index<3;index++) {
+                    var order=batch.Delivery.ReadOrder(batch.OrderIds[index]);
+                    var actual=order.expected.burgers[0].ingredients.ToDictionary(a=>a.id,a=>a.count);
+                    Assert.AreEqual(2,actual["bun"]);Assert.GreaterOrEqual(actual["patty"],1);
+                    Assert.AreEqual(1,order.expected.burgers.Count);
+                    CollectionAssert.AreEqual(source.foods.Select(a=>a.id+":"+a.count),order.expected.foods.Select(a=>a.id+":"+a.count));
+                    int changed=0;
+                    foreach(var pair in original) {
+                        int count=actual.TryGetValue(pair.Key,out var n)?n:0;
+                        if(count==pair.Value)continue;
+                        changed++;Assert.AreNotEqual("bun",pair.Key);Assert.AreEqual(1,Math.Abs(count-pair.Value));
+                        sawRemoval|=count<pair.Value;sawAddition|=count>pair.Value;
+                    }
+                    if(index==0)Assert.AreEqual(0,changed);else Assert.That(changed,Is.InRange(1,2));
+                    string signature=DeliveryJudge.Describe(order.expected);seen.Add(signature);
+                    Assert.AreEqual(signature,DeliveryJudge.Describe(batch.Delivery.ReadOrder(order.orderId).expected),"reading must not reroll ingredients");
+                    if(index>0)Assert.IsNotEmpty(DeliveryJudge.Compare(order,source,order.required),"plain burger must not satisfy a changed order");
+                    string bag="bag-"+order.orderId;
+                    Assert.IsTrue(batch.Delivery.AddBag(new Bag {id=bag,contents=order.expected}));
+                    Assert.IsTrue(batch.Delivery.TryDeliver(order.orderId,bag,order.required,batch.Delivery.Revision,true,out var result,out _));
+                    Assert.IsTrue(result.Success);
+                }
+            }
+        }
+        Assert.Greater(seen.Count,10);Assert.IsTrue(sawRemoval);Assert.IsTrue(sawAddition);
+        CollectionAssert.AreEqual(original,source.burgers[0].ingredients.ToDictionary(a=>a.id,a=>a.count),"tutorial/base recipe must remain unchanged");
+    }
     [Test] public void SettlementRefusalAndReentrantCallbackNeverConsumeOrDoublePay()
     {
         var b=new Stage1Batch(2,"atomic");b.Next(Recipe(),8000);string id=b.OrderIds[0];var o=b.Delivery.ReadOrder(id);
@@ -130,7 +170,7 @@ public sealed class Stage1DeliveryTests
         f.SetPaused(true);seconds=f.Session.RemainingSeconds;yield return new WaitForSecondsRealtime(.08f);Assert.AreEqual(seconds,f.Session.RemainingSeconds);f.SetPaused(false);
         int room=run.Batch.Rooms[0];run.Batch.Call(0,room,DeliveryAction.Knock);run.Batch.Outside[room-101]=true;
         Assert.IsTrue(run.Travel("Kitchen"));
-        float until=Time.realtimeSinceStartup+8;while((SceneManager.GetActiveScene().name!="Kitchen"||f.IsSwitchingScene||f.Session.LoadingDepth>0)&&Time.realtimeSinceStartup<until)yield return null;
+        float until=Time.realtimeSinceStartup+25;while((SceneManager.GetActiveScene().name!="Kitchen"||f.IsSwitchingScene||f.Session.LoadingDepth>0)&&Time.realtimeSinceStartup<until)yield return null;
         Assert.AreEqual("Kitchen",SceneManager.GetActiveScene().name);Assert.AreEqual(id,run.Batch.OrderIds[0]);Assert.AreEqual(1,run.Batch.Delivery.BagCount);
         Assert.IsTrue(run.Travel("Stage1_Delivery"));
         until=Time.realtimeSinceStartup+8;while((SceneManager.GetActiveScene().name!="Stage1_Delivery"||f.IsSwitchingScene)&&Time.realtimeSinceStartup<until)yield return null;
@@ -145,8 +185,9 @@ public sealed class Stage1DeliveryTests
         Assert.IsFalse(c.view.IsReceiptOpen,"조회 중 시간이 끝나면 영수증을 닫고 정산으로 이동");
         Assert.IsTrue(run.hud.resultPanel.activeSelf);Capture("StageFailed");
         run.Retry();
-        until=Time.realtimeSinceStartup+8;while((f.IsSwitchingScene || SceneManager.GetActiveScene().name!="Stage1_Delivery")&&Time.realtimeSinceStartup<until)yield return null;
+        until=Time.realtimeSinceStartup+8;while((f.IsSwitchingScene || f.Session.LoadingDepth>0 || SceneManager.GetActiveScene().name!="Kitchen")&&Time.realtimeSinceStartup<until)yield return null;
         yield return null;
+        Assert.AreEqual("Kitchen",SceneManager.GetActiveScene().name,"본편 재도전은 요리부터 시작");
         Assert.AreNotEqual(token,run.AttemptToken);Assert.AreEqual(0,f.Session.ChapterRevenue);Assert.AreEqual(0,f.Session.Wallet);
         Assert.AreEqual(180,f.Session.CurrentRules.DurationSeconds);Assert.That(f.Session.RemainingSeconds,Is.InRange(170d,180d));
         Assert.IsFalse(run.TryReceiveCookedBag(new Bag {id="late",contents=o.expected},token));

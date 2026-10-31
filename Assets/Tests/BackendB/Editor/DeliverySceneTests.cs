@@ -43,7 +43,7 @@ public sealed class DeliverySceneTests
     [Test] public void SceneContainsNoMissingScriptsAndUsesExistingPlayerAndNpc()
     {
         Assert.AreEqual("Player", controller.player.name); Assert.AreEqual("tutorial_NPC", controller.customer.name);
-        Assert.AreEqual("Kitchen", controller.shopScene); Assert.AreEqual(5, view.slots.Length);
+        Assert.AreEqual("Stage1_Start", controller.shopScene); Assert.AreEqual(5, view.slots.Length);
         foreach (var root in controller.gameObject.scene.GetRootGameObjects())
             foreach (var transform in root.GetComponentsInChildren<Transform>(true))
                 Assert.AreEqual(0, GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(transform.gameObject), transform.name);

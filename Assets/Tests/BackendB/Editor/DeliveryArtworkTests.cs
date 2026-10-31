@@ -18,6 +18,10 @@ public sealed class DeliveryArtworkTests
         yield return new EnterPlayMode();
         yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Kitchen.unity",new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));yield return null;
         Assert.IsEmpty(Object.FindObjectsByType<DeliveryCharacterPresentation>(FindObjectsSortMode.None),"주방에 배달 표시 보정을 추가하지 않음");
+        // Cooking의 오프닝은 카메라를 의도적으로 확대하므로 종료 후 기존 구도 복원을 검증한다.
+        float openingDeadline=Time.realtimeSinceStartup+25;
+        while(CookAndRun.Progression.GameplayLoadingBridge.IsLoading && Time.realtimeSinceStartup<openingDeadline)yield return null;
+        Assert.IsFalse(CookAndRun.Progression.GameplayLoadingBridge.IsLoading);
         var kitchenPlayer=Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).First(b=>b.GetType().Name=="PlayerMovement");
         Assert.AreEqual(Vector3.one,kitchenPlayer.transform.localScale);Assert.AreEqual(5.1f,Camera.main.orthographicSize,.001);
         yield return new WaitForSecondsRealtime(1.2f);
@@ -123,7 +127,7 @@ public sealed class DeliveryArtworkTests
         Assert.IsTrue(c.ReactionFinished); Assert.IsTrue(c.npcAnimator.enabled); Assert.IsTrue(v.primary.interactable);
         Assert.AreEqual(1,resumedEvents); Assert.AreEqual(3,c.RemainingBags);
         c.Confirm(); Assert.AreEqual(1,resumedEvents); c.AcknowledgeResult();
-        Assert.AreEqual("가게로 돌아가기",v.primaryLabel.text);
+        Assert.AreEqual("튜토리얼 다시 하기",v.primaryLabel.text);
         yield return new ExitPlayMode();
     }
     static void CaptureMenuEdges(TutorialDeliveryView v, Vector2Int size)

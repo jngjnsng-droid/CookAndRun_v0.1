@@ -107,6 +107,9 @@ namespace CookAndRun.Progression
             if (ownsSettings) Destroy(Settings);
         }
 
+        /// <summary>표시/복귀 담당이 읽는 이번 실행의 시작 메뉴. MainPlay와 기존 메뉴의 경로를 섞지 않는다.</summary>
+        public string MenuSceneName { get; private set; } = "MainMenuScene";
+
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             // Kitchen을 에디터에서 직접 실행해도 동일한 CH 1 초기화 경로를 사용한다.
@@ -120,8 +123,9 @@ namespace CookAndRun.Progression
                 Publish();
                 StartCoroutine(StartWhenReady());
             }
-            else if (scene.name == "MainMenuScene" && !IsSwitchingScene)
+            else if ((scene.name == "MainMenuScene" || scene.name == "MainPlay") && !IsSwitchingScene)
             {
+                MenuSceneName=scene.name;
                 HasRun = false;
                 Stage1Mode=false;clockHolders.Clear();
                 Session.ResetRun();
@@ -361,17 +365,17 @@ namespace CookAndRun.Progression
             return true;
         }
 
-        /// <summary>프론트의 메인 메뉴 버튼에서 호출. 현재 회차를 초기화하고 MainMenuScene을 로드한다.</summary>
+        /// <summary>프론트의 메인 메뉴 버튼에서 호출. 현재 회차를 초기화하고 시작했던 메뉴(MainPlay/기존 MainMenuScene)를 로드한다.</summary>
         public void ReturnToMenu()
         {
-            if (IsSwitchingScene || !CanLoad("MainMenuScene")) return;
+            if (IsSwitchingScene || !CanLoad(MenuSceneName)) return;
             Session.ResetRun();
             Stage1Mode=false;clockHolders.Clear();
             HasRun = false;
             ActiveOrderId = null;
             Phase = OrderPhase.AwaitingOrder;
             RunReset?.Invoke();
-            StartCoroutine(LoadSceneRoutine("MainMenuScene", false));
+            StartCoroutine(LoadSceneRoutine(MenuSceneName, false));
         }
 
         /// <summary>STAGE1 세션 담당이 최초 진입 시 한 번 호출. STAGE1은 180초로 시작하며 기존 타이머를 재사용한다.

@@ -17,6 +17,8 @@ namespace CookAndRun.Cooking
             StorageChanged = null;
         }
 
+        /// <summary>새 게임/본편 재도전 연결에서만 호출. 이전 시도의 음식과 버거 기록을 비우며 일반 씬 이동에서는 호출하지 않는다.</summary>
+        public static void ResetForNewAttempt() { storage=new KitchenInventoryState(8);NotifySharedChanged(); }
         private void OnEnable() { StorageChanged += NotifyChanged; NotifyChanged(); }
         private void OnDisable() { StorageChanged -= NotifyChanged; }
 
@@ -75,6 +77,15 @@ namespace CookAndRun.Cooking
             if (moved == 0) return 0;
             target.NotifyChanged();
             NotifySharedChanged();
+            return moved;
+        }
+        /// <summary>포장대 담당이 F 확정 시 한 번 호출. 완성 음식만 이동하며 패티는 남긴다.
+        /// 반환값은 이동한 개수(0이면 변경 없음). 양쪽 저장 후 Changed를 알리므로 화면에서 추가 차감하지 않는다.</summary>
+        public int MoveFinishedFoodsTo(PackingState target)
+        {
+            if (target == null) return 0;
+            int moved = target.Deposit(storage);
+            if (moved > 0) NotifySharedChanged();
             return moved;
         }
         private static void NotifySharedChanged()

@@ -12431,7 +12431,7 @@ MonoBehaviour:
   - {fileID: -4650508136457552725, guid: fa7aea83cd50c584cacd64bf99e30f73, type: 3}
   - {fileID: 528605209405992767, guid: fa7aea83cd50c584cacd64bf99e30f73, type: 3}
   reactionSeconds: 2
-  shopScene: Kitchen
+  shopScene: Stage1_Start
 --- !u!4 &917748589
 Transform:
   m_ObjectHideFlags: 0
