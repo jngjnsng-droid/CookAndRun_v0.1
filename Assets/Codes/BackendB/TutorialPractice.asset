@@ -49,6 +49,8 @@ MonoBehaviour:
           count: 1
     required: 4
     forbidden: 1
+  customerDisplayName: "\uC8FC\uBB38 \uACE0\uAC1D"
+  destinationDisplayName: "\uD29C\uD1A0\uB9AC\uC5BC \uC8FC\uD0DD"
   usePracticeBags: 1
   practiceBags:
   - id: "\uBD09\uD22C-01"

@@ -8,6 +8,9 @@ namespace CookAndRun.Delivery
     {
         [Tooltip("연습용 주문/봉투. 본편 기획 확정값이나 조리 완료 데이터가 아닙니다.")]
         public DeliveryOrder order = new DeliveryOrder();
+        [Tooltip("표시용 고객/배달지 이름. 주문 식별자와 판정은 변경하지 않습니다.")]
+        public string customerDisplayName, destinationDisplayName;
+        public string DestinationLabel => string.IsNullOrWhiteSpace(destinationDisplayName) ? order.destinationId : destinationDisplayName;
         public bool usePracticeBags = true;
         public List<Bag> practiceBags = new List<Bag>();
         [Tooltip("표시용 재료 목록. 없는 재료도 X로 표시하며 판정에는 사용하지 않습니다.")]

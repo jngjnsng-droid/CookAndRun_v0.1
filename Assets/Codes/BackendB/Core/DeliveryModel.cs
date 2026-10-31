@@ -60,6 +60,7 @@ namespace CookAndRun.Delivery
         readonly Dictionary<string, Bag> bags = new Dictionary<string, Bag>(StringComparer.Ordinal);
         readonly Dictionary<string, DeliveryOrder> orders = new Dictionary<string, DeliveryOrder>(StringComparer.Ordinal);
         readonly Dictionary<string, DeliveryResult> results = new Dictionary<string, DeliveryResult>(StringComparer.Ordinal);
+        bool committing;
         int revision;
         public int Revision => revision;
         public int BagCount => bags.Count;
@@ -71,7 +72,7 @@ namespace CookAndRun.Delivery
 
         public bool AddOrder(DeliveryOrder order)
         {
-            if (order == null || string.IsNullOrWhiteSpace(order.orderId) || string.IsNullOrWhiteSpace(order.customerId) ||
+            if (committing || order == null || string.IsNullOrWhiteSpace(order.orderId) || string.IsNullOrWhiteSpace(order.customerId) ||
                 string.IsNullOrWhiteSpace(order.destinationId) || !ValidMeal(order.expected) || orders.ContainsKey(order.orderId) ||
                 !ValidMask(order.required | order.forbidden) || (order.required & order.forbidden) != 0 ||
                 (order.required & (DeliveryAction.Door | DeliveryAction.Hand)) == (DeliveryAction.Door | DeliveryAction.Hand)) return false;
@@ -79,12 +80,12 @@ namespace CookAndRun.Delivery
         }
         public bool AddBag(Bag bag)
         {
-            if (bag == null || string.IsNullOrWhiteSpace(bag.id) || !ValidMeal(bag.contents) || bags.ContainsKey(bag.id)) return false;
+            if (committing || bag == null || string.IsNullOrWhiteSpace(bag.id) || !ValidMeal(bag.contents) || bags.ContainsKey(bag.id)) return false;
             bags.Add(bag.id, Copy(bag)); revision++; return true;
         }
         public bool RemoveBag(string id)
         {
-            if (id == null || !bags.Remove(id)) return false;
+            if (committing || id == null || !bags.Remove(id)) return false;
             revision++; return true;
         }
         public static bool ValidPlan(DeliveryAction plan)
@@ -96,8 +97,15 @@ namespace CookAndRun.Delivery
         public bool TryDeliver(string orderId, string bagId, DeliveryAction plan, int expectedRevision,
             bool canInteract, out DeliveryResult result, out string rejection)
         {
+            return TryDeliverAccepted(orderId,bagId,plan,expectedRevision,canInteract,null,null,out result,out rejection);
+        }
+        /// <summary>정산 담당 콜백이 true일 때만 봉투/완료를 함께 확정. false·오래된 입력·재진입은 소비하지 않는다.</summary>
+        public bool TryDeliverAccepted(string orderId,string bagId,DeliveryAction plan,int expectedRevision,bool canInteract,
+            Func<DeliveryResult,bool> accept,string extraReason,out DeliveryResult result,out string rejection)
+        {
             result = null;
             rejection = "";
+            if(committing) {rejection="처리 중입니다.";return false;}
             if (!canInteract) rejection = "지금은 전달할 수 없습니다. 거리·일시정지 상태를 확인하세요.";
             else if (expectedRevision != revision) rejection = "주문 또는 봉투 상태가 바뀌었습니다. 다시 선택하세요.";
             else if (orderId == null || !orders.ContainsKey(orderId) || IsCompleted(orderId)) rejection = "유효한 미완료 주문이 아닙니다.";
@@ -106,7 +114,11 @@ namespace CookAndRun.Delivery
             if (rejection.Length != 0) return false;
             var order = orders[orderId];
             var reasons = DeliveryJudge.Compare(order, bags[bagId].contents, plan);
+            if(!string.IsNullOrEmpty(extraReason))reasons.Add(extraReason);
             result = new DeliveryResult(order, bagId, plan, reasons);
+            committing=true;
+            try {if(accept!=null && !accept(result)) {result=null;rejection="종료되었거나 정산이 거부되었습니다.";return false;}}
+            finally {committing=false;}
             // 이벤트 호출 전에 상태를 원자적으로 확정. 오배달도 한 번 소비한다.
             bags.Remove(bagId); results.Add(orderId, result); revision++;
             return true;

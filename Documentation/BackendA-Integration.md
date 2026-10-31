@@ -1,5 +1,19 @@
 # 백엔드 A 작동 코드 연결 안내
 
+## 2026-10-30 STAGE1 전용 추가 연결
+
+STAGE1은 `Stage1_Start` 진입 → 기존 Kitchen → `Stage1_Delivery` 왕복을 사용한다. 기존 단건 모드의 기본 챕터 설정과 상점은 보존하고, `StartStage1Session`에서만 300초 규칙을 복사한다.
+
+- STAGE1 UI는 `SetBusinessClockSuspended(owner, true/false)`로 영업 시계만 중첩 정지한다. OnDisable에서 반드시 해제하며 돈/시간을 화면에서 직접 변경하지 않는다.
+- 실제 주문 판정은 `Stage1Run.Settle`이 `TrySettleStage1Order`에 전달한다. 봉투/완료까지 확정한 뒤 `PublishStage1Settlement`를 호출해 정산 이벤트를 발행한다. 금액을 두 번 더하지 않는다.
+- 수동 클리어는 `TryClearStage1`, 실패한 같은 스테이지 재도전은 `RetryStage1`이다. 재도전은 진입 당시 보유금을 복구하고 회차 토큰을 바꿔 이전 콜백을 거부한다.
+- 기존 별도 동명 GameFlowController의 페이드 로딩은 `GameplayLoadingBridge`를 통해 A의 로딩 토큰에도 연결한다. 기존 조리 기능은 보존한다.
+- STAGE1의 결과/상점은 영업 시간 밖이며 개별 영수증·가방·확인·배달 결과도 타이머가 멈춘다. 기존 단건 모드의 시간 정책을 전역으로 바꾸지 않는다.
+- [실행·설정·실제 포장 API와 남은 연결](Stage1/README_KO.md)
+
+이하 설명은 기존 단건 모드 연결 기록이다.
+
+
 ## 작업 저장소와 담당 범위
 
 - 저장소: https://github.com/jngjnsng-droid/CookAndRun_v0.1
@@ -207,3 +221,11 @@ TutorialDeliveryController.DeliveryCompleted를 OnEnable 구독/OnDisable 해제
 - 사용자 제공 쿡앤런 요구사항 명세서 및 최종 게임기획서의 시간·정산·상점·재시작 규칙.
 - 직접 확정: 즉시 주문 종료, 정산 수익으로 통과 판정, 일시정지/로딩 중 시간 정지, 초기 0원·음수 기록.
 - 2026-10-13: 화면은 프론트 담당. 백엔드 A는 작동 코드와 연결용 주석만 작성.
+
+
+## 2026-10-31 STAGE1 영수증 시간 정책
+
+- STAGE1의 영수증 목록·상세 및 전체 주문 조회에서는 `SetBusinessClockSuspended` 정지 토큰을 잡지 않는다. UI 입력/이동 잠금과 시간 정지는 별도다.
+- 가방 선택·전달 확인·배달 결과·일시정지·로딩은 기존 정지 정책을 유지한다. STAGE1 제한시간은 180초다.
+- UI가 ESC로 창을 닫을 때 `ConsumePauseShortcut()`을 같은 프레임의 Update에서 먼저 호출한다. 실행 순서 10000인 A 관리자가 같은 ESC로 일시정지를 켜지 않게 한다. 이 API는 시간을 정지하지 않는다.
+- 조회 중 시간 종료 시 영수증과 전체 주문 창을 닫고 기존 정산/재도전 처리를 사용한다.

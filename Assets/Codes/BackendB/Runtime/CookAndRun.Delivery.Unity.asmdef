@@ -1,1 +1,1 @@
-{"name":"CookAndRun.Delivery.Unity","references":["CookAndRun.Delivery","CookAndRun.Progression.Unity","Unity.InputSystem","Unity.ugui"]}
+﻿{"name":"CookAndRun.Delivery.Unity","references":["CookAndRun.Delivery","CookAndRun.Progression.Unity","Unity.InputSystem","Unity.ugui","CookAndRun.Progression"]}

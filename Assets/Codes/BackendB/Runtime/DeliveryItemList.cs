@@ -11,6 +11,10 @@ namespace CookAndRun.Delivery
         [System.Serializable] public sealed class Row { public GameObject root; public Image icon; public Text label; public Text quantity; public Image status; }
         public DeliveryArtAssets art;
         public Row[] rows;
+        [Tooltip("새 에셋의 음식 영역용 저장된 행. 미연결이면 기존 통합 목록 표시.")]
+        public Row[] foodRows;
+        public RectTransform foodContent;
+        public float rowHeight=46;
         public RectTransform content;
         public ScrollRect scroll;
         public Button previous, next;
@@ -24,6 +28,7 @@ namespace CookAndRun.Delivery
         readonly List<Entry> entries = new List<Entry>();
         struct Entry { public string id, text; public int quantity; public bool ingredient; public Entry(string id, string text, int quantity, bool ingredient = false) { this.id = id; this.text = text; this.quantity = quantity; this.ingredient = ingredient; } }
         int page;
+        readonly List<Entry> foodEntries=new List<Entry>();
         void Awake()
         {
             previous.onClick.AddListener(() => { page--; Render(); }); next.onClick.AddListener(() => { page++; Render(); });
@@ -36,8 +41,9 @@ namespace CookAndRun.Delivery
         }
         void BuildEntries()
         {
-            entries.Clear(); page = 0;
+            entries.Clear(); foodEntries.Clear(); page = 0;
             foreach (var food in shown.foods.GroupBy(f => f.id)) entries.Add(new Entry(food.Key, DisplayName(food), food.Sum(f => f.count)));
+            if(foodRows!=null && foodRows.Length>0) { foodEntries.AddRange(entries); entries.Clear(); }
             burgerIndex = Mathf.Clamp(burgerIndex, 0, Mathf.Max(0, shown.burgers.Count - 1));
             if (shown.burgers.Count > 0)
             {
@@ -55,21 +61,33 @@ namespace CookAndRun.Delivery
         static string DisplayName(IEnumerable<Amount> values) => values.Select(a => a.label).FirstOrDefault(label => !string.IsNullOrWhiteSpace(label)) ?? values.First().id;
         void Render()
         {
-            page = Mathf.Clamp(page, 0, Mathf.Max(0, (entries.Count - 1) / rows.Length));
-            int visible = Mathf.Min(rows.Length, entries.Count - page * rows.Length);
+            int total=Mathf.Max(entries.Count,foodEntries.Count);
+            page = Mathf.Clamp(page, 0, Mathf.Max(0, (total - 1) / rows.Length));
+            if(foodRows!=null && foodRows.Length>0) {
+                for(int i=0;i<foodRows.Length;i++) {
+                    int index=page*rows.Length+i;var row=foodRows[i];row.root.SetActive(index<foodEntries.Count);
+                    if(index>=foodEntries.Count) continue;
+                    var food=foodEntries[index];row.label.text=food.text;row.quantity.text="×"+food.quantity;
+                    row.icon.sprite=art.Food(food.id);row.icon.enabled=row.icon.sprite!=null;
+                    ((RectTransform)row.root.transform).anchoredPosition=new Vector2(0,-i*24);
+                }
+                foodContent.sizeDelta=new Vector2(foodContent.sizeDelta.x,Mathf.Max(1,Mathf.Min(rows.Length,foodEntries.Count-page*rows.Length)*24));
+            }
+            int visible = Mathf.Max(0,Mathf.Min(rows.Length, entries.Count - page * rows.Length));
             for (int i = 0; i < rows.Length; i++)
             {
                 rows[i].root.SetActive(i < visible);
                 if (i >= visible) continue;
                 var entry = entries[page * rows.Length + i]; rows[i].label.text = entry.text;
+                if(foodRows!=null && foodRows.Length>0) ((RectTransform)rows[i].root.transform).anchoredPosition=new Vector2(0,-i*rowHeight);
                 rows[i].icon.sprite = art.Food(entry.id); rows[i].icon.enabled = rows[i].icon.sprite != null;
                 if (rows[i].quantity != null) rows[i].quantity.text = entry.quantity > 0 ? "×" + entry.quantity : "—";
                 if (rows[i].status != null) { rows[i].status.gameObject.SetActive(entry.ingredient); rows[i].status.sprite = art.Food(entry.quantity > 0 ? "success" : "failure"); }
             }
-            content.sizeDelta = new Vector2(content.sizeDelta.x, Mathf.Max(1, visible * 46));
+            content.sizeDelta = new Vector2(content.sizeDelta.x, Mathf.Max(1, visible * rowHeight));
             scroll.verticalNormalizedPosition = 1;
-            previous.gameObject.SetActive(page > 0); next.gameObject.SetActive((page + 1) * rows.Length < entries.Count);
-            pageLabel.text = entries.Count > rows.Length ? (page + 1) + "페이지" : "";
+            previous.gameObject.SetActive(page > 0); next.gameObject.SetActive((page + 1) * rows.Length < total);
+            pageLabel.text = total > rows.Length ? (page + 1) + "페이지" : "";
         }
         public void Scroll(PointerEventData e)
         {

@@ -1,0 +1,826 @@
+{
+  "files": [
+    {
+      "path": "Assets/Sprites/Common/Delivery/Process/delivery_bag_empty.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "art",
+          "x": 36,
+          "y": 63,
+          "w": 1255,
+          "h": 1080,
+          "px": 0.5,
+          "py": 0.5
+        }
+      ],
+      "sha256": "9c1a426fbd30d6173ac1823ada08f866591f85647ca25b47aaeee6565f1ea41c"
+    },
+    {
+      "path": "Assets/Sprites/Common/Delivery/Process/delivery_envelope.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "art",
+          "x": 273,
+          "y": 139,
+          "w": 819,
+          "h": 813,
+          "px": 0.5,
+          "py": 0.5
+        }
+      ],
+      "sha256": "a36df2773ee426247af2191bc53441aa4d918e8d3d50e20edf55865c96d02c62"
+    },
+    {
+      "path": "Assets/Sprites/Tutorial/Delivery/Entrance/tutorial_door_opening_sheet.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "door0",
+          "x": 242,
+          "y": 681,
+          "w": 290,
+          "h": 449,
+          "px": 0.034482758620689655,
+          "py": 0
+        },
+        {
+          "name": "door1",
+          "x": 826,
+          "y": 658,
+          "w": 204,
+          "h": 495,
+          "px": 0.049019607843137254,
+          "py": 0
+        },
+        {
+          "name": "door2",
+          "x": 275,
+          "y": 54,
+          "w": 171,
+          "h": 506,
+          "px": 0.05847953216374269,
+          "py": 0
+        },
+        {
+          "name": "door3",
+          "x": 826,
+          "y": 55,
+          "w": 86,
+          "h": 503,
+          "px": 0.11627906976744186,
+          "py": 0
+        }
+      ],
+      "sha256": "240da57e4174517424ee236c60e12099368af5c4ad8774c55cbd5a7637248959"
+    },
+    {
+      "path": "Assets/Sprites/Tutorial/Delivery/Entrance/tutorial_doorframe_foreground.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "art",
+          "x": 295,
+          "y": 97,
+          "w": 728,
+          "h": 991,
+          "px": 0.5,
+          "py": 0
+        }
+      ],
+      "sha256": "dc00deb3d604acec6e678f023a3ffd4324b075fa467b1ae6d5b4560869877ae6"
+    },
+    {
+      "path": "Assets/Sprites/Tutorial/Delivery/Entrance/tutorial_doorway_base.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "art",
+          "x": 336,
+          "y": 130,
+          "w": 644,
+          "h": 887,
+          "px": 0.5,
+          "py": 0
+        }
+      ],
+      "sha256": "160cea5029006f26cdbaf643da656a681c41269fbde562f1df89c7afd05b1a93"
+    },
+    {
+      "path": "Assets/Sprites/Tutorial/Delivery/Entrance/tutorial_npc_exit_walk_sheet.png",
+      "ppu": 51.268591426071744,
+      "slices": [
+        {
+          "name": "walk0",
+          "x": 65,
+          "y": 59,
+          "w": 403,
+          "h": 586,
+          "px": 0.5,
+          "py": 0
+        },
+        {
+          "name": "walk1",
+          "x": 608,
+          "y": 59,
+          "w": 398,
+          "h": 586,
+          "px": 0.5,
+          "py": 0
+        },
+        {
+          "name": "walk2",
+          "x": 1141,
+          "y": 60,
+          "w": 408,
+          "h": 585,
+          "px": 0.5,
+          "py": 0
+        },
+        {
+          "name": "walk3",
+          "x": 1697,
+          "y": 60,
+          "w": 395,
+          "h": 585,
+          "px": 0.5,
+          "py": 0
+        }
+      ],
+      "sha256": "17e5814e9c4bd40139230040f14b485362f1ec78aa1ce1d7c14524da329e3af3"
+    },
+    {
+      "path": "Assets/Sprites/Common/Delivery/Interaction/ui_action_bell_2_states.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "normal",
+          "x": 111,
+          "y": 628,
+          "w": 1421,
+          "h": 288,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "highlighted",
+          "x": 110,
+          "y": 324,
+          "w": 1422,
+          "h": 290,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "pressed",
+          "x": 110,
+          "y": 17,
+          "w": 1422,
+          "h": 292,
+          "px": 0.5,
+          "py": 0.5
+        }
+      ],
+      "sha256": "b78f65c17dd01f3dfb6842236654e3d6f420df7d33caf904259be4310b8e650b"
+    },
+    {
+      "path": "Assets/Sprites/Common/Delivery/Interaction/ui_action_hand_over_1_states.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "normal",
+          "x": 477,
+          "y": 489,
+          "w": 1181,
+          "h": 219,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "highlighted",
+          "x": 477,
+          "y": 260,
+          "w": 1181,
+          "h": 218,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "pressed",
+          "x": 477,
+          "y": 28,
+          "w": 1181,
+          "h": 220,
+          "px": 0.5,
+          "py": 0.5
+        }
+      ],
+      "sha256": "bfd835b4730f15c831ceaccd8db9106e48f6a63f428ff36d0b26d3769b63155d"
+    },
+    {
+      "path": "Assets/Sprites/Common/Delivery/Interaction/ui_action_knock_1_states.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "normal",
+          "x": 232,
+          "y": 588,
+          "w": 1310,
+          "h": 262,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "highlighted",
+          "x": 232,
+          "y": 315,
+          "w": 1310,
+          "h": 260,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "pressed",
+          "x": 232,
+          "y": 37,
+          "w": 1310,
+          "h": 263,
+          "px": 0.5,
+          "py": 0.5
+        }
+      ],
+      "sha256": "4435439e698e832ef71840444a9bba557d95cde75fff258ad6e3f2ba2a85e793"
+    },
+    {
+      "path": "Assets/Sprites/Common/Delivery/Interaction/ui_action_leave_at_door_2_states.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "normal",
+          "x": 496,
+          "y": 491,
+          "w": 1144,
+          "h": 222,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "highlighted",
+          "x": 496,
+          "y": 257,
+          "w": 1144,
+          "h": 223,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "pressed",
+          "x": 496,
+          "y": 27,
+          "w": 1144,
+          "h": 224,
+          "px": 0.5,
+          "py": 0.5
+        }
+      ],
+      "sha256": "ea8ac71387333bd142db15b37d3d3f02c672f836fb116aaabb6819871e8e8434"
+    },
+    {
+      "path": "Assets/Sprites/Common/Delivery/Interaction/ui_action_leave_at_door_3_states.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "normal",
+          "x": 484,
+          "y": 493,
+          "w": 1161,
+          "h": 222,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "highlighted",
+          "x": 484,
+          "y": 255,
+          "w": 1161,
+          "h": 223,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "pressed",
+          "x": 484,
+          "y": 20,
+          "w": 1161,
+          "h": 223,
+          "px": 0.5,
+          "py": 0.5
+        }
+      ],
+      "sha256": "8603c96d9a51f126be5e97ba04f4557653c13a42aa8255eb46c0bcbb71735e78"
+    },
+    {
+      "path": "Assets/Sprites/Common/Delivery/Process/ui_delivery_bag_panel.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "art",
+          "x": 71,
+          "y": 94,
+          "w": 1013,
+          "h": 1175,
+          "px": 0.5,
+          "py": 0.5
+        }
+      ],
+      "sha256": "7414e3caf29fe2e404d50c450ae7f7ae9e62f2e2f4d1a43770925e0126e55445"
+    },
+    {
+      "path": "Assets/Sprites/Common/Delivery/Process/ui_delivery_confirm_button_states.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "normal",
+          "x": 384,
+          "y": 496,
+          "w": 1367,
+          "h": 230,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "highlighted",
+          "x": 384,
+          "y": 255,
+          "w": 1367,
+          "h": 230,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "pressed",
+          "x": 384,
+          "y": 14,
+          "w": 1367,
+          "h": 230,
+          "px": 0.5,
+          "py": 0.5
+        }
+      ],
+      "sha256": "07e607e15870a70e42cecca76137ef566778d5681a294feda52943b2e3691cef"
+    },
+    {
+      "path": "Assets/Sprites/Common/Delivery/Process/ui_delivery_confirm_panel.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "art",
+          "x": 42,
+          "y": 41,
+          "w": 1060,
+          "h": 1277,
+          "px": 0.5,
+          "py": 0.5
+        }
+      ],
+      "sha256": "e7e3fc36a71ab71434bbe91c4a2a1756443abe4bc4bba4f2ef990115206d7798"
+    },
+    {
+      "path": "Assets/Sprites/Common/Delivery/Process/ui_delivery_details_button_states.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "normal",
+          "x": 361,
+          "y": 531,
+          "w": 1261,
+          "h": 245,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "highlighted",
+          "x": 361,
+          "y": 273,
+          "w": 1261,
+          "h": 247,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "pressed",
+          "x": 361,
+          "y": 17,
+          "w": 1261,
+          "h": 246,
+          "px": 0.5,
+          "py": 0.5
+        }
+      ],
+      "sha256": "2fdd2ddf02987a1a0bc3e95edfc6e3a4acdd83073ddde6bf821ad9caae2e50e3"
+    },
+    {
+      "path": "Assets/Sprites/Common/Delivery/Process/ui_delivery_reaction_button_states.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "normal",
+          "x": 350,
+          "y": 491,
+          "w": 1435,
+          "h": 228,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "highlighted",
+          "x": 347,
+          "y": 249,
+          "w": 1441,
+          "h": 230,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "pressed",
+          "x": 350,
+          "y": 14,
+          "w": 1435,
+          "h": 224,
+          "px": 0.5,
+          "py": 0.5
+        }
+      ],
+      "sha256": "dd22c3bcd12760048a10bb791b24f2d9b6ce88dc7798ea14339d7b1dd94e802d"
+    },
+    {
+      "path": "Assets/Sprites/Common/Delivery/Process/ui_delivery_reselect_button_states.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "normal",
+          "x": 275,
+          "y": 532,
+          "w": 1431,
+          "h": 246,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "highlighted",
+          "x": 275,
+          "y": 271,
+          "w": 1431,
+          "h": 248,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "pressed",
+          "x": 275,
+          "y": 10,
+          "w": 1431,
+          "h": 247,
+          "px": 0.5,
+          "py": 0.5
+        }
+      ],
+      "sha256": "8ce52724c54b2a077ab0786815f69ff2708d78610d14d045108bdc65b9211973"
+    },
+    {
+      "path": "Assets/Sprites/Common/Delivery/Process/ui_delivery_result_panel.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "art",
+          "x": 68,
+          "y": 95,
+          "w": 1019,
+          "h": 1180,
+          "px": 0.5,
+          "py": 0.5
+        }
+      ],
+      "sha256": "a5efbfc672adadc6f77aa3f3f50a215cdbd06b01954b5db4ec1c280cb787db64"
+    },
+    {
+      "path": "Assets/Sprites/Common/Delivery/Process/ui_delivery_return_button_states.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "normal",
+          "x": 384,
+          "y": 486,
+          "w": 1367,
+          "h": 234,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "highlighted",
+          "x": 383,
+          "y": 245,
+          "w": 1368,
+          "h": 233,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "pressed",
+          "x": 383,
+          "y": 6,
+          "w": 1368,
+          "h": 232,
+          "px": 0.5,
+          "py": 0.5
+        }
+      ],
+      "sha256": "4ca443e58333118aeaf486fc65d90e348ba158c9322375f83fb97ab337778cf5"
+    },
+    {
+      "path": "Assets/Sprites/Common/Delivery/Process/ui_delivery_review_button_states.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "normal",
+          "x": 277,
+          "y": 487,
+          "w": 1588,
+          "h": 235,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "highlighted",
+          "x": 277,
+          "y": 244,
+          "w": 1588,
+          "h": 235,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "pressed",
+          "x": 277,
+          "y": 6,
+          "w": 1588,
+          "h": 231,
+          "px": 0.5,
+          "py": 0.5
+        }
+      ],
+      "sha256": "51be1648835e50e7cd1131754c4cd0fb698d7fa68f99749a3505771d486845a3"
+    },
+    {
+      "path": "Assets/Sprites/Common/Delivery/Process/ui_envelope_contents_panel.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "art",
+          "x": 29,
+          "y": 41,
+          "w": 1010,
+          "h": 1414,
+          "px": 0.5,
+          "py": 0.5
+        }
+      ],
+      "sha256": "ae67612fa676747629712ce205e1e5e798fd6675d918bf186be7437d99b9a945"
+    },
+    {
+      "path": "Assets/Sprites/Common/Delivery/Interaction/ui_prompt_f_interact_states.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "normal",
+          "x": 391,
+          "y": 478,
+          "w": 1353,
+          "h": 242,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "highlighted",
+          "x": 391,
+          "y": 225,
+          "w": 1353,
+          "h": 239,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "pressed",
+          "x": 391,
+          "y": 5,
+          "w": 1353,
+          "h": 210,
+          "px": 0.5,
+          "py": 0.5
+        }
+      ],
+      "sha256": "ce01476f4f44cf2953f919a868a1b18b9e3bfdb168011612de6c96b383e13f97"
+    },
+    {
+      "path": "Assets/Sprites/Common/Delivery/Receipt/ui_receipt_back_button_states.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "normal",
+          "x": 459,
+          "y": 491,
+          "w": 1217,
+          "h": 229,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "highlighted",
+          "x": 459,
+          "y": 253,
+          "w": 1217,
+          "h": 227,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "pressed",
+          "x": 459,
+          "y": 16,
+          "w": 1217,
+          "h": 230,
+          "px": 0.5,
+          "py": 0.5
+        }
+      ],
+      "sha256": "d6fe050c1f185ce75295b5d2dfe0ae2f9c28fc504236d2e9752947ceb3e6bb35"
+    },
+    {
+      "path": "Assets/Sprites/Common/Delivery/Receipt/ui_receipt_button_states.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "normal",
+          "x": 488,
+          "y": 490,
+          "w": 1082,
+          "h": 249,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "highlighted",
+          "x": 488,
+          "y": 245,
+          "w": 1082,
+          "h": 242,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "pressed",
+          "x": 488,
+          "y": 16,
+          "w": 1082,
+          "h": 229,
+          "px": 0.5,
+          "py": 0.5
+        }
+      ],
+      "sha256": "b22a27feca551a7f063b0717188d97fbefd0fc2dc4c75541dee8e463dbfcdf58"
+    },
+    {
+      "path": "Assets/Sprites/Common/Delivery/Receipt/ui_receipt_close_button_states.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "normal",
+          "x": 127,
+          "y": 1492,
+          "w": 471,
+          "h": 459,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "highlighted",
+          "x": 125,
+          "y": 825,
+          "w": 475,
+          "h": 464,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "pressed",
+          "x": 124,
+          "y": 165,
+          "w": 477,
+          "h": 465,
+          "px": 0.5,
+          "py": 0.5
+        }
+      ],
+      "sha256": "e0bc6b2fa66975b76201468fb91c8bc46edda6dd314e275674b7157ddd81e77d"
+    },
+    {
+      "path": "Assets/Sprites/Common/Delivery/Receipt/ui_receipt_detail_panel.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "art",
+          "x": 30,
+          "y": 29,
+          "w": 965,
+          "h": 1477,
+          "px": 0.5,
+          "py": 0.5
+        }
+      ],
+      "sha256": "5bc26fd1cee2e6c1a6483319846727d6262a0809e2be44efd5d030c0d6c7159a"
+    },
+    {
+      "path": "Assets/Sprites/Common/Delivery/Receipt/ui_receipt_list_item_states.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "normal",
+          "x": 47,
+          "y": 575,
+          "w": 1680,
+          "h": 244,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "highlighted",
+          "x": 47,
+          "y": 316,
+          "w": 1680,
+          "h": 245,
+          "px": 0.5,
+          "py": 0.5
+        },
+        {
+          "name": "pressed",
+          "x": 47,
+          "y": 58,
+          "w": 1680,
+          "h": 244,
+          "px": 0.5,
+          "py": 0.5
+        }
+      ],
+      "sha256": "a90f48d2271f149458866a74751c8711bc51632e63cb1037aecc062ba824ab6d"
+    },
+    {
+      "path": "Assets/Sprites/Common/Delivery/Receipt/ui_receipt_list_panel.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "art",
+          "x": 75,
+          "y": 57,
+          "w": 915,
+          "h": 1384,
+          "px": 0.5,
+          "py": 0.5
+        }
+      ],
+      "sha256": "768461cd642f47d21b2851c052dc60bf1cbba7d3cf1e6ab4f54ec763461e540b"
+    },
+    {
+      "path": "Assets/Sprites/Common/Delivery/Process/ui_selected_slot_frame.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "art",
+          "x": 95,
+          "y": 121,
+          "w": 1064,
+          "h": 1012,
+          "px": 0.5,
+          "py": 0.5
+        }
+      ],
+      "sha256": "df6672fc8b6f02d26dd6ed3babff75257872add73fdc14b628fe272ab88e13c0"
+    },
+    {
+      "path": "Assets/Sprites/Common/Delivery/Process/ui_selection_check.png",
+      "ppu": 100,
+      "slices": [
+        {
+          "name": "art",
+          "x": 293,
+          "y": 261,
+          "w": 719,
+          "h": 695,
+          "px": 0.5,
+          "py": 0.5
+        }
+      ],
+      "sha256": "f31a829920e9d2fa192b88ef983eda15be16764afa88d2f19b6daac7ee8e20a4"
+    }
+  ]
+}

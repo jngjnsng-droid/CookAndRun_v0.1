@@ -52,10 +52,12 @@ public sealed class DeliveryPlayTests
                     Assert.IsNull(v.actionArea.transform.Find("TalkToCustomer"));
                     ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Digit3);Assert.IsFalse(v.bagArea.activeInHierarchy,"나온 뒤 3은 무효");
                     ApplyKeys(c,keyboard);yield return null;
-                    var deliveryKey=number==1?UnityEngine.InputSystem.Key.Digit1:UnityEngine.InputSystem.Key.Digit2;
-                    ApplyKeys(c,keyboard,deliveryKey);Assert.IsTrue(v.bagArea.activeInHierarchy,"나온 뒤 1 직접 전달 / 2 문 앞");
+                    ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Digit2);Assert.IsFalse(v.bagArea.activeInHierarchy,"나온 뒤 2 문 앞 두기도 무효");
+                    ApplyKeys(c,keyboard);yield return null;
+                    Assert.IsFalse(v.actionButtons[2].gameObject.activeSelf);
+                    ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Digit1);Assert.IsTrue(v.bagArea.activeInHierarchy,"나온 뒤 1 직접 전달만 허용");
                     Assert.IsFalse(c.ActivateInteractionSlot(number==1?2:1),"같은 프레임 중복 전달 선택 거부");
-                    Assert.That(c.SelectedPlan & (number==1?DeliveryAction.Hand:DeliveryAction.Door),Is.EqualTo(number==1?DeliveryAction.Hand:DeliveryAction.Door));
+                    Assert.That(c.SelectedPlan & DeliveryAction.Hand,Is.EqualTo(DeliveryAction.Hand));
                 }
                 ApplyKeys(c,keyboard);c.Close();yield return null;
                 ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Digit1);Assert.IsFalse(v.actionArea.activeSelf,"닫힌 메뉴 단축키 무효");

@@ -1,0 +1,114 @@
+using System;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using CookAndRun.Progression;
+using Flow=CookAndRun.Progression.GameFlowController;
+
+namespace CookAndRun.Delivery
+{
+    /// <summary>씬 왕복 중 보존하는 STAGE1 배달 상태. 화면은 저장된 HUD만 사용하고 시간/돈은 A에 위임한다.</summary>
+    public sealed class Stage1Run : MonoBehaviour
+    {
+        public static Stage1Run Instance {get;private set;}
+        public TutorialDeliveryData recipeSource;
+        [Tooltip("미확정 조정값. 원 단위이며 세 주문 성공 시 달성 가능한 기존 20,000원 목표를 재사용.")]
+        public int revenueTarget=20000, orderReward=8000;
+        [Tooltip("별도 연습 씬에서만 true. 실제 요리 데이터처럼 사용하지 않는다.")]
+        public bool practiceMode;
+        public Stage1HUD hud;
+        public Stage1Batch Batch {get;private set;}
+        public int SelectedOrder {get;set;}
+        public int UnlockedStage {get;private set;}=1;
+        public bool Ended {get;private set;}
+        public float? ReturnPositionX {get;set;}
+        public int AttemptToken => Flow.EnsureExists().Session.RunId;
+        bool started;
+        int practiceSerial;
+        readonly System.Collections.Generic.HashSet<string> receivedBagIds=new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
+        /// <summary>UI는 OnEnable에서 구독, OnDisable에서 해제한다. 구독 직후 Batch/Session을 읽고 금액을 별도 가산하지 않는다.</summary>
+        public event Action Changed;
+        void Awake()
+        {
+            if(Instance!=null && Instance!=this) {Destroy(gameObject);return;}
+            Instance=this;DontDestroyOnLoad(gameObject);
+            SceneManager.sceneLoaded+=OnLoaded;
+        }
+        void Start() {EnsureStarted();}
+        void OnLoaded(Scene s,LoadSceneMode m)
+        {
+            if(s.name=="MainMenuScene") {Destroy(gameObject);return;}
+            if(hud!=null)hud.CloseOrders();
+        }
+        /// <summary>STAGE1 씬 시작 담당이 한 번 호출한다. 기존 인스턴스는 주문/시간을 초기화하지 않는다.</summary>
+        public void EnsureStarted()
+        {
+            if(started)return;started=true;
+            var f=Flow.EnsureExists();f.StartStage1Session(revenueTarget);f.ChapterEnded+=OnEnded;
+            FreshAttempt();
+        }
+        void FreshAttempt()
+        {
+            Ended=false;SelectedOrder=0;ReturnPositionX=null;receivedBagIds.Clear();
+            Batch=new Stage1Batch(unchecked(Environment.TickCount+AttemptToken),AttemptToken.ToString());
+            NextBatch();
+        }
+        /// <summary>모든 주문 결과 확인 후 호출한다. 남은 음식 봉투·금액·시간을 유지하고 새 주문 ID를 발급한다.</summary>
+        public bool NextBatch()
+        {
+            if(Ended || recipeSource==null || !Batch.Next(recipeSource.order.expected,orderReward))return false;
+            SelectedOrder=0;
+            if(practiceMode)SupplyPracticeBags();
+            Changed?.Invoke();return true;
+        }
+        void SupplyPracticeBags()
+        {
+            foreach(var id in Batch.OrderIds) Batch.Delivery.AddBag(new Bag {
+                id="연습-"+ (++practiceSerial),contents=Batch.Delivery.ReadOrder(id).expected});
+        }
+        /// <summary>요리팀 포장 완료 연결: 실제 구성과 고유 봉투 ID, 포장 시작 당시 AttemptToken을 전달.
+        /// true일 때만 요리팀에서 보관함 제거를 확정한다. 재도전 이전/종료/중복/잘못된 봉투는 false로 무소비.
+        /// 요리팀이 모든 재료 차감을 준비한 뒤 동기 호출하고, 성공 뒤에만 포장 연출을 한다.</summary>
+        public bool TryReceiveCookedBag(Bag bag,int attemptToken)
+        {
+            if(!started || Ended || attemptToken!=AttemptToken || !Flow.Instance.CanAcceptActions || bag==null || receivedBagIds.Contains(bag.id))return false;
+            bool accepted=Batch.Delivery.AddBag(bag);if(accepted) {receivedBagIds.Add(bag.id);Changed?.Invoke();}return accepted;
+        }
+        /// <summary>배달 Controller 원자적 수락 콜백. 음식/행동/호수 감액을 A의 최대비율 정산에 단 한 번 전달한다.</summary>
+        public bool Settle(DeliveryResult result,int room,int token)
+        {
+            if(Ended || token!=AttemptToken)return false;
+            var order=Batch.Delivery.ReadOrder(result.OrderId);var bag=Batch.Delivery.ReadBag(result.BagId);
+            if(order==null || bag==null)return false;
+            int penalty=Stage1Batch.Penalty(order,bag,result.Actions,room);
+            var violations=penalty==0?null:new[]{new OrderViolation("DELIVERY_REQUEST",penalty)};
+            var outcome=new OrderOutcome(token,1,order.orderId,order.displayPrice,violations);
+            return Flow.Instance.TrySettleStage1Order(outcome);
+        }
+        void OnEnded(ChapterResult result)
+        {
+            if(!started || !Flow.Instance.Stage1Mode)return;
+            Ended=true;
+            foreach(var id in Batch.Delivery.BagIds)Batch.Delivery.RemoveBag(id);
+            if(result.Passed)UnlockedStage=Math.Max(UnlockedStage,2);
+            Changed?.Invoke();
+        }
+        /// <summary>목표 달성 후 클리어 버튼. 미완료 주문의 추가 감액 없이 마감하고 확정 수익을 보존한다.</summary>
+        public bool Clear() => !Ended && Flow.Instance.TryClearStage1();
+        /// <summary>현재는 같은 STAGE1을 재도전한다. A가 실패 시도 수익을 취소하고 이전 비동기 콜백은 토큰으로 거부한다.</summary>
+        public void Retry()
+        {
+            if(!Ended || !Flow.Instance.RetryStage1())return;
+            FreshAttempt();Flow.Instance.LoadGameplayScene("Stage1_Delivery");
+        }
+        /// <summary>저장된 이동 버튼 연결. 씬 왕복에서 주문·가방·시간은 보존하며 로딩만 타이머에서 제외한다.</summary>
+        public bool Travel(string scene) => !Ended && Flow.Instance.LoadGameplayScene(scene);
+        public void NotifyChanged() {Changed?.Invoke();}
+        void OnDestroy()
+        {
+            if(Instance!=this)return;
+            if(Flow.Instance!=null)Flow.Instance.ChapterEnded-=OnEnded;
+            SceneManager.sceneLoaded-=OnLoaded;Instance=null;
+        }
+    }
+}
