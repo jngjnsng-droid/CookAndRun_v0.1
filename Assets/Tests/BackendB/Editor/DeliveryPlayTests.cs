@@ -152,16 +152,23 @@ public sealed class DeliveryPlayTests
             Assert.IsTrue(v.customerPortrait.gameObject.activeSelf);
             Assert.IsTrue(v.primary.interactable);
             if (attempt == 0) { yield return null; Capture(v, "DeliveryResult"); }
-            v.primary.onClick.Invoke(); Assert.AreEqual("가게로 돌아가기", v.primaryLabel.text);
+            v.primary.onClick.Invoke(); Assert.AreEqual(attempt==0?"가게에서 시작하기":"튜토리얼 다시 하기", v.primaryLabel.text);
             Assert.AreEqual(4, c.RemainingBags); Assert.AreEqual(1, events);
             c.DeliveryCompleted -= handler;
-            if (attempt == 1)
+            if (attempt == 0)
             {
                 c.shopScene = "missing-shop"; c.ReturnToShop(); StringAssert.Contains("빌드 목록", v.message.text);
-                c.shopScene = "Kitchen"; c.ReturnToShop(); c.ReturnToShop();
+                c.shopScene = "Kitchen";
+            }
+            else
+            {
+                c.ReturnToShop(); c.ReturnToShop();
                 yield return null;
-                for (int i = 0; i < 300 && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "Kitchen"; i++) yield return null;
-                Assert.AreEqual("Kitchen", UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+                for (int i = 0; i < 300 && c!=null; i++) yield return null;
+                Assert.IsTrue(c==null,"실패한 튜토리얼을 새로 로드한다");
+                Assert.AreEqual("Tutorial_delivery", UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+                var retried=Object.FindFirstObjectByType<TutorialDeliveryController>();
+                Assert.IsNull(retried.LastResult);Assert.AreEqual(5,retried.RemainingBags);
             }
         }
         yield return new ExitPlayMode();

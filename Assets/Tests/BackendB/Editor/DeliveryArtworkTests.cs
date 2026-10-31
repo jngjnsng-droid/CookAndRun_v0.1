@@ -123,7 +123,7 @@ public sealed class DeliveryArtworkTests
         Assert.IsTrue(c.ReactionFinished); Assert.IsTrue(c.npcAnimator.enabled); Assert.IsTrue(v.primary.interactable);
         Assert.AreEqual(1,resumedEvents); Assert.AreEqual(3,c.RemainingBags);
         c.Confirm(); Assert.AreEqual(1,resumedEvents); c.AcknowledgeResult();
-        Assert.AreEqual("가게로 돌아가기",v.primaryLabel.text);
+        Assert.AreEqual("튜토리얼 다시 하기",v.primaryLabel.text);
         yield return new ExitPlayMode();
     }
     static void CaptureMenuEdges(TutorialDeliveryView v, Vector2Int size)

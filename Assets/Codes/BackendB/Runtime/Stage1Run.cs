@@ -59,7 +59,7 @@ namespace CookAndRun.Delivery
             if(Ended || recipeSource==null || !Batch.Next(recipeSource.order.expected,orderReward))return false;
             SelectedOrder=0;
             if(practiceMode)SupplyPracticeBags();
-            Changed?.Invoke();return true;
+            NotifyChanged();return true;
         }
         void SupplyPracticeBags()
         {
@@ -71,8 +71,8 @@ namespace CookAndRun.Delivery
         /// 요리팀이 모든 재료 차감을 준비한 뒤 동기 호출하고, 성공 뒤에만 포장 연출을 한다.</summary>
         public bool TryReceiveCookedBag(Bag bag,int attemptToken)
         {
-            if(!started || Ended || attemptToken!=AttemptToken || !Flow.Instance.CanAcceptActions || bag==null || receivedBagIds.Contains(bag.id))return false;
-            bool accepted=Batch.Delivery.AddBag(bag);if(accepted) {receivedBagIds.Add(bag.id);Changed?.Invoke();}return accepted;
+            if(!started || Ended || attemptToken!=AttemptToken || !Flow.Instance.CanAcceptActions || bag==null || Batch.Delivery.BagCount>=5 || receivedBagIds.Contains(bag.id))return false;
+            bool accepted=Batch.Delivery.AddBag(bag);if(accepted) {receivedBagIds.Add(bag.id);NotifyChanged();}return accepted;
         }
         /// <summary>배달 Controller 원자적 수락 콜백. 음식/행동/호수 감액을 A의 최대비율 정산에 단 한 번 전달한다.</summary>
         public bool Settle(DeliveryResult result,int room,int token)
@@ -91,7 +91,7 @@ namespace CookAndRun.Delivery
             Ended=true;
             foreach(var id in Batch.Delivery.BagIds)Batch.Delivery.RemoveBag(id);
             if(result.Passed)UnlockedStage=Math.Max(UnlockedStage,2);
-            Changed?.Invoke();
+            NotifyChanged();
         }
         /// <summary>목표 달성 후 클리어 버튼. 미완료 주문의 추가 감액 없이 마감하고 확정 수익을 보존한다.</summary>
         public bool Clear() => !Ended && Flow.Instance.TryClearStage1();
@@ -103,7 +103,12 @@ namespace CookAndRun.Delivery
         }
         /// <summary>저장된 이동 버튼 연결. 씬 왕복에서 주문·가방·시간은 보존하며 로딩만 타이머에서 제외한다.</summary>
         public bool Travel(string scene) => !Ended && Flow.Instance.LoadGameplayScene(scene);
-        public void NotifyChanged() {Changed?.Invoke();}
+        public void NotifyChanged()
+        {
+            // 화면 구독자 하나가 실패해도 다른 화면 갱신과 봉투 인계 결과는 유지한다.
+            if(Changed==null)return;
+            foreach(Action listener in Changed.GetInvocationList())try{listener();}catch(Exception error){Debug.LogException(error,this);}
+        }
         void OnDestroy()
         {
             if(Instance!=this)return;

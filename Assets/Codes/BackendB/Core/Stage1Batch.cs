@@ -18,7 +18,7 @@ namespace CookAndRun.Delivery
         public bool AllCompleted => OrderIds.Length == 3 && OrderIds.All(Delivery.IsCompleted);
         public Stage1Batch(int seed, string attemptId) { random=new Random(seed); attempt=attemptId; }
 
-        /// <summary>최초 또는 이전 세 주문 완료 후에만 새 묶음을 만든다. 남은 봉투는 보존한다.</summary>
+        /// <summary>최초 또는 이전 세 주문 완료 후에만 새 묶음을 만든다. 첫 주문은 기본 조합, 나머지는 빵을 제외한 재료 1~2종을 ±1개 변경한다. 남은 봉투는 보존한다.</summary>
         public bool Next(Meal recipe, int reward)
         {
             if(OrderIds.Length!=0 && !AllCompleted || !DeliverySession.ValidMeal(recipe) || reward<0) return false;
@@ -30,13 +30,37 @@ namespace CookAndRun.Delivery
                 int request=random.Next(3);
                 OrderIds[i]=$"s1-{attempt}-b{BatchNumber}-c{i}";
                 var o=new DeliveryOrder {orderId=OrderIds[i],customerId="stage1-customer-"+i,
-                    destinationId=Rooms[i].ToString(),displayPrice=reward,expected=DeliverySession.Copy(recipe),
+                    destinationId=Rooms[i].ToString(),displayPrice=reward,expected=OrderMeal(recipe,i!=0),
                     required=request==0?DeliveryAction.Door:DeliveryAction.Hand|(request==1?DeliveryAction.Bell:DeliveryAction.Knock),
                     forbidden=request==0?DeliveryAction.Bell|DeliveryAction.Knock:request==2?DeliveryAction.Bell:DeliveryAction.None,
                     requestText=request==0?"벨·노크 없이 문 앞에 놓아주세요.":request==1?"벨을 누르고 직접 전달해주세요.":"벨 대신 노크한 뒤 직접 전달해주세요."};
+                foreach(var food in o.expected.foods)if(food.id=="cola")food.label="일반 콜라(캔)";
                 if(!Delivery.AddOrder(o)) throw new InvalidOperationException("STAGE1 주문 생성 실패");
             }
             return true;
+        }
+        // 생성 시에만 추첨한다. 영수증 조회/주방 왕복에는 저장된 expected를 읽어 동일 조합을 유지한다.
+        // 원본 튜토리얼 레시피를 복사한 후 변경하므로 튜토리얼 및 기본 주문에는 영향이 없다.
+        Meal OrderMeal(Meal recipe,bool vary)
+        {
+            var meal=DeliverySession.Copy(recipe);
+            if(!vary || meal.burgers.Count==0)return meal;
+            var burger=meal.burgers[0];
+            var candidates=burger.ingredients.Where(a=>a.id!="bun").ToArray();
+            for(int i=candidates.Length-1;i>0;i--) {
+                int j=random.Next(i+1);var item=candidates[i];candidates[i]=candidates[j];candidates[j]=item;
+            }
+            int changes=candidates.Length==0?0:random.Next(1,Math.Min(2,candidates.Length)+1);
+            for(int i=0;i<changes;i++) {
+                var item=candidates[i];
+                int delta=random.Next(2)==0?-1:1;
+                if(item.id=="patty" && item.count<=1)delta=1;
+                if(item.count==int.MaxValue)delta=-1;
+                item.count+=delta;
+                // 0개는 재료 제외로 표현한다. 기존 전달 판정에는 양수 수량만 전달한다.
+                if(item.count==0)burger.ingredients.Remove(item);
+            }
+            return meal;
         }
         /// <summary>현재 주문의 실제 벨/노크 기록. 창 닫기·씬 왕복으로 지우지 않는다.</summary>
         public DeliveryAction Calls(int index) => index>=0 && index<3?calls[index]:DeliveryAction.None;

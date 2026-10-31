@@ -227,16 +227,18 @@ namespace CookAndRun.Delivery
             RestoreNpc();
         }
         void RestoreNpc() { if(!npcReactionActive) return; if(npcRenderer!=null && oldNpcSprite!=null) npcRenderer.sprite=oldNpcSprite; if(npcAnimator!=null) npcAnimator.enabled=oldNpcEnabled; npcReactionActive=false; }
-        public void AcknowledgeResult() { if(!isActiveAndEnabled || stage!=5 || reaction!=null || resumeReaction) return; stage=6; view.ShowReturn(); }
+        public void AcknowledgeResult() { if(!isActiveAndEnabled || stage!=5 || reaction!=null || resumeReaction) return; stage=6; view.ShowTutorialContinue(LastResult != null && LastResult.Success); }
         public void ReturnToShop()
         {
-            if(!isActiveAndEnabled || stage!=6 || returning) return;
-            if(string.IsNullOrWhiteSpace(shopScene) || !Application.CanStreamedLevelBeLoaded(shopScene)) { view.SetMessage("가게 씬을 빌드 목록에 등록하세요: "+shopScene); return; }
+            if(!isActiveAndEnabled || stage!=6 || returning || LastResult==null) return;
+            // 실패는 연습 씬 전체를 재시작해 호출 기록/연습 봉투를 복원한다.
+            string nextScene=LastResult.Success?shopScene:"Tutorial_delivery";
+            if(string.IsNullOrWhiteSpace(nextScene) || !Application.CanStreamedLevelBeLoaded(nextScene)) { view.SetMessage("가게 씬을 빌드 목록에 등록하세요: "+nextScene); return; }
             returning=true;
             try {
                 var flow=Flow.Instance;
-                if(flow!=null && flow.HasRun) { if(!flow.LoadGameplayScene(shopScene)) { returning=false; view.SetMessage("현재 A 상태에서 씬 전환이 거절되었습니다. 재시도하세요."); } }
-                else { var operation=SceneManager.LoadSceneAsync(shopScene); if(operation==null) throw new InvalidOperationException("씬 로드 요청 실패"); }
+                if(flow!=null && flow.HasRun) { if(!flow.LoadGameplayScene(nextScene)) { returning=false; view.SetMessage("현재 A 상태에서 씬 전환이 거절되었습니다. 재시도하세요."); } }
+                else { var operation=SceneManager.LoadSceneAsync(nextScene); if(operation==null) throw new InvalidOperationException("씬 로드 요청 실패"); }
             } catch(Exception e) { returning=false; view.SetMessage("복귀 실패: "+e.Message); }
         }
         void OnDisable()
