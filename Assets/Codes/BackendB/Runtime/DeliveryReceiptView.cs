@@ -7,6 +7,7 @@ namespace CookAndRun.Delivery
     {
         public Text foodNames, quantities, unitPrices, linePrices, total, payment, tax, taxable, orderNumber, requestText, hint;
         public DeliveryRequestBlur blur;
+        public Text destination, options;
         public ScrollRect requestScroll;
         public bool RequestsRevealed { get; private set; }
         /// <summary>영수증 상세를 열 때 호출한다. 모든 요청은 주문 접수 시점부터 공개하며
@@ -19,6 +20,8 @@ namespace CookAndRun.Delivery
             total.text = payment.text = order.displayPrice.ToString("N0") + "원";
             tax.text = taxable.text = "";
             orderNumber.text = order.orderId; requestText.text = order.requestText;
+            if(destination!=null) destination.text=order.destinationId;
+            if(options!=null) options.text=string.Join("\n",order.expected.burgers.Select((burger,index)=>"햄버거 "+(index+1)+": "+string.Join(", ",burger.ingredients.Where(a=>a.count>0).Select(a=>a.label+" ×"+a.count))));
             requestText.rectTransform.sizeDelta = new Vector2(355, Mathf.Max(64, requestText.preferredHeight));
             requestScroll.verticalNormalizedPosition = 1;
             RequestsRevealed = true;

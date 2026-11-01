@@ -26,6 +26,13 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
+        if (CookAndRun.Progression.GameFlowController.Instance != null &&
+            CookAndRun.Progression.GameFlowController.Instance.IsLoading)
+        {
+            moveX = 0f;
+            if (animator != null) { animator.SetBool("isWalking", false); animator.SetFloat("SpeedY", 0f); }
+            return;
+        }
         // 좌우 이동 입력
         moveX = Input.GetAxisRaw("Horizontal");
 
@@ -65,6 +72,13 @@ public class PlayerMovement : MonoBehaviour
     private void FixedUpdate()
     {
         if (rb == null) return;
+
+        if (CookAndRun.Progression.GameFlowController.Instance != null &&
+            CookAndRun.Progression.GameFlowController.Instance.IsLoading)
+        {
+            rb.linearVelocity = new Vector2(0, rb.linearVelocity.y);
+            return;
+        }
 
         rb.linearVelocity = new Vector2(
             moveX * currentSpeed,

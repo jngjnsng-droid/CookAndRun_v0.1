@@ -52,10 +52,12 @@ public sealed class DeliveryPlayTests
                     Assert.IsNull(v.actionArea.transform.Find("TalkToCustomer"));
                     ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Digit3);Assert.IsFalse(v.bagArea.activeInHierarchy,"나온 뒤 3은 무효");
                     ApplyKeys(c,keyboard);yield return null;
-                    var deliveryKey=number==1?UnityEngine.InputSystem.Key.Digit1:UnityEngine.InputSystem.Key.Digit2;
-                    ApplyKeys(c,keyboard,deliveryKey);Assert.IsTrue(v.bagArea.activeInHierarchy,"나온 뒤 1 직접 전달 / 2 문 앞");
+                    ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Digit2);Assert.IsFalse(v.bagArea.activeInHierarchy,"나온 뒤 2 문 앞 두기도 무효");
+                    ApplyKeys(c,keyboard);yield return null;
+                    Assert.IsFalse(v.actionButtons[2].gameObject.activeSelf);
+                    ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Digit1);Assert.IsTrue(v.bagArea.activeInHierarchy,"나온 뒤 1 직접 전달만 허용");
                     Assert.IsFalse(c.ActivateInteractionSlot(number==1?2:1),"같은 프레임 중복 전달 선택 거부");
-                    Assert.That(c.SelectedPlan & (number==1?DeliveryAction.Hand:DeliveryAction.Door),Is.EqualTo(number==1?DeliveryAction.Hand:DeliveryAction.Door));
+                    Assert.That(c.SelectedPlan & DeliveryAction.Hand,Is.EqualTo(DeliveryAction.Hand));
                 }
                 ApplyKeys(c,keyboard);c.Close();yield return null;
                 ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Digit1);Assert.IsFalse(v.actionArea.activeSelf,"닫힌 메뉴 단축키 무효");
@@ -150,16 +152,23 @@ public sealed class DeliveryPlayTests
             Assert.IsTrue(v.customerPortrait.gameObject.activeSelf);
             Assert.IsTrue(v.primary.interactable);
             if (attempt == 0) { yield return null; Capture(v, "DeliveryResult"); }
-            v.primary.onClick.Invoke(); Assert.AreEqual("가게로 돌아가기", v.primaryLabel.text);
+            v.primary.onClick.Invoke(); Assert.AreEqual(attempt==0?"가게에서 시작하기":"튜토리얼 다시 하기", v.primaryLabel.text);
             Assert.AreEqual(4, c.RemainingBags); Assert.AreEqual(1, events);
             c.DeliveryCompleted -= handler;
-            if (attempt == 1)
+            if (attempt == 0)
             {
                 c.shopScene = "missing-shop"; c.ReturnToShop(); StringAssert.Contains("빌드 목록", v.message.text);
-                c.shopScene = "Kitchen"; c.ReturnToShop(); c.ReturnToShop();
+                c.shopScene = "Stage1_Start";
+            }
+            else
+            {
+                c.ReturnToShop(); c.ReturnToShop();
                 yield return null;
-                for (int i = 0; i < 300 && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "Kitchen"; i++) yield return null;
-                Assert.AreEqual("Kitchen", UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+                for (int i = 0; i < 300 && c!=null; i++) yield return null;
+                Assert.IsTrue(c==null,"실패한 튜토리얼을 새로 로드한다");
+                Assert.AreEqual("Tutorial_delivery", UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+                var retried=Object.FindFirstObjectByType<TutorialDeliveryController>();
+                Assert.IsNull(retried.LastResult);Assert.AreEqual(5,retried.RemainingBags);
             }
         }
         yield return new ExitPlayMode();

@@ -63,6 +63,9 @@ namespace CookAndRun.Cooking
         [Min(0.01f)] public float refrigeratorInteractionDistance = 0.9f;
         public float refrigeratorMenuWidth = 1.85f;
         public Vector3 refrigeratorMenuOffset = new Vector3(0.3f, 3.1f, 0);
+        [Header("완성 햄버거 인벤토리와 상세 보기")]
+        public Texture2D burgerInventoryTexture;
+        public Sprite burgerDetailsCloseIcon;
         [Header("화면 하단 인벤토리 (8칸, 한 칸당 음식 하나)")]
         public Vector2 inventorySize = new Vector2(720, 110);
         public float inventoryBottomMargin = 22f;

@@ -21,6 +21,7 @@ namespace CookAndRun.Progression
         private readonly HashSet<string> settledOrderIds = new HashSet<string>(StringComparer.Ordinal);
         private readonly Dictionary<string, int> purchases = new Dictionary<string, int>(StringComparer.Ordinal);
         private readonly ReadOnlyCollection<OrderSettlement> readOnlyOrders;
+        private long chapterStartWallet;
         private long baseRewardTotal;
         private long discountTotal;
         private long changeLossTotal;
@@ -78,6 +79,7 @@ namespace CookAndRun.Progression
         {
             if (State != SessionState.Ready || LoadingDepth > 0) return false;
             IsPaused = false;
+            chapterStartWallet = Wallet;
             State = SessionState.Playing;
             return true;
         }
@@ -221,6 +223,19 @@ namespace CookAndRun.Progression
             settledOrderIds.Clear();
         }
 
+        /// <summary>목표 달성 후 수동 마감. 미달/정지/로딩 중에는 상태를 바꾸지 않는다.</summary>
+        public bool TryFinishEarly()
+        {
+            if(!CanAcceptActions || ChapterRevenue<CurrentRules.RevenueTarget) return false;
+            FinishChapter();return true;
+        }
+        /// <summary>실패한 현재 챕터만 재준비. 시도 중 수익을 취소하고 진입 당시 보유금을 복구한다.</summary>
+        public bool RetryChapter()
+        {
+            if(State!=SessionState.Result || LastResult.Passed || LoadingDepth>0) return false;
+            RunId=Interlocked.Increment(ref nextRunId); Wallet=chapterStartWallet;
+            ClearChapter(); State=SessionState.Ready; return true;
+        }
         private void FinishChapter()
         {
             RemainingSeconds = 0;

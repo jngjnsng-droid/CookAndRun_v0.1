@@ -1,0 +1,263 @@
+fileFormatVersion: 2
+guid: 68663607378f26f42a030acc1875d514
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 365232670174817767
+    second: delivery_envelope_0
+  - first:
+      213: -862473709309028743
+    second: delivery_envelope_1
+  - first:
+      213: -113797687470200047
+    second: delivery_envelope_2
+  - first:
+      213: 4921969150722011460
+    second: delivery_envelope_3
+  - first:
+      213: -3428647431340229664
+    second: delivery_envelope_4
+  - first:
+      213: -8089529552215349644
+    second: delivery_envelope_5
+  - first:
+      213: 5555271826284287036
+    second: delivery_envelope_6
+  - first:
+      213: -5504532408914085253
+    second: delivery_envelope_7
+  - first:
+      213: 7895531960336690623
+    second: delivery_envelope_8
+  - first:
+      213: 7434810888544851437
+    second: delivery_envelope_9
+  - first:
+      213: 8706590024500165291
+    second: delivery_envelope_10
+  - first:
+      213: -5194061202314995111
+    second: delivery_envelope_11
+  - first:
+      213: 2734472806425441749
+    second: delivery_envelope_12
+  - first:
+      213: 4264409595863746283
+    second: delivery_envelope_13
+  - first:
+      213: 6825852003191277865
+    second: delivery_envelope_14
+  - first:
+      213: -5304880866934632978
+    second: delivery_envelope_15
+  - first:
+      213: -4597058965505085253
+    second: delivery_envelope_16
+  - first:
+      213: -7079978649155649344
+    second: delivery_envelope_17
+  - first:
+      213: -76123026841853946
+    second: delivery_envelope_18
+  - first:
+      213: 8854361624972975625
+    second: delivery_envelope_19
+  - first:
+      213: -2653519394523017119
+    second: delivery_envelope_20
+  - first:
+      213: -6278249455038590794
+    second: delivery_envelope_21
+  - first:
+      213: 1253703394817392116
+    second: delivery_envelope_22
+  - first:
+      213: 4825102019459620419
+    second: delivery_envelope_23
+  - first:
+      213: -7909338697390621619
+    second: delivery_envelope_24
+  - first:
+      213: 1754999884809066275
+    second: delivery_envelope_25
+  - first:
+      213: 7792754842113904721
+    second: delivery_envelope_26
+  - first:
+      213: -8475815950225853280
+    second: delivery_envelope_27
+  - first:
+      213: -3010999569778333002
+    second: delivery_envelope_28
+  - first:
+      213: -4452718641929832286
+    second: delivery_envelope_29
+  - first:
+      213: 3077349581799921495
+    second: art
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: art
+      rect:
+        serializedVersion: 2
+        x: 273
+        y: 139
+        width: 819
+        height: 813
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75791e0e321f4ba20800000000000000
+      internalID: 3077349581799921495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      art: 3077349581799921495
+      delivery_envelope_0: 365232670174817767
+      delivery_envelope_1: -862473709309028743
+      delivery_envelope_10: 8706590024500165291
+      delivery_envelope_11: -5194061202314995111
+      delivery_envelope_12: 2734472806425441749
+      delivery_envelope_13: 4264409595863746283
+      delivery_envelope_14: 6825852003191277865
+      delivery_envelope_15: -5304880866934632978
+      delivery_envelope_16: -4597058965505085253
+      delivery_envelope_17: -7079978649155649344
+      delivery_envelope_18: -76123026841853946
+      delivery_envelope_19: 8854361624972975625
+      delivery_envelope_2: -113797687470200047
+      delivery_envelope_20: -2653519394523017119
+      delivery_envelope_21: -6278249455038590794
+      delivery_envelope_22: 1253703394817392116
+      delivery_envelope_23: 4825102019459620419
+      delivery_envelope_24: -7909338697390621619
+      delivery_envelope_25: 1754999884809066275
+      delivery_envelope_26: 7792754842113904721
+      delivery_envelope_27: -8475815950225853280
+      delivery_envelope_28: -3010999569778333002
+      delivery_envelope_29: -4452718641929832286
+      delivery_envelope_3: 4921969150722011460
+      delivery_envelope_4: -3428647431340229664
+      delivery_envelope_5: -8089529552215349644
+      delivery_envelope_6: 5555271826284287036
+      delivery_envelope_7: -5504532408914085253
+      delivery_envelope_8: 7895531960336690623
+      delivery_envelope_9: 7434810888544851437
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

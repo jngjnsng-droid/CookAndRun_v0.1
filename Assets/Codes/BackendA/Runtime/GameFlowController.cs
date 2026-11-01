@@ -54,7 +54,14 @@ namespace CookAndRun.Progression
         /// <summary>구매 성공한 상품 ID. 잔액/구매 단계 반영 후 발생하며, 실제 장비 효과 적용은 B/프론트 담당이다.</summary>
         public event Action<string> ItemPurchased;
 
+        private readonly System.Collections.Generic.HashSet<UnityEngine.Object> clockHolders = new System.Collections.Generic.HashSet<UnityEngine.Object>();
+        /// <summary>STAGE1 연결 모드. 기존 단건 튜토리얼/주방 흐름은 별도로 유지한다.</summary>
+        public bool Stage1Mode {get;private set;}
+        private int publishedStage1Orders;
+        /// <summary>표시 전용: 모달 UI가 영업 타이머를 멈추었는지 여부. 동작 입력과 Time.timeScale은 유지한다.</summary>
+        public bool IsClockSuspended => clockHolders.Count>0;
         private int skipClockThroughFrame = -1;
+        private int consumedPauseShortcutFrame = -1;
         private bool ownsSettings;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -100,6 +107,9 @@ namespace CookAndRun.Progression
             if (ownsSettings) Destroy(Settings);
         }
 
+        /// <summary>표시/복귀 담당이 읽는 이번 실행의 시작 메뉴. MainPlay와 기존 메뉴의 경로를 섞지 않는다.</summary>
+        public string MenuSceneName { get; private set; } = "MainMenuScene";
+
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             // Kitchen을 에디터에서 직접 실행해도 동일한 CH 1 초기화 경로를 사용한다.
@@ -113,9 +123,11 @@ namespace CookAndRun.Progression
                 Publish();
                 StartCoroutine(StartWhenReady());
             }
-            else if (scene.name == "MainMenuScene" && !IsSwitchingScene)
+            else if ((scene.name == "MainMenuScene" || scene.name == "MainPlay") && !IsSwitchingScene)
             {
+                MenuSceneName=scene.name;
                 HasRun = false;
+                Stage1Mode=false;clockHolders.Clear();
                 Session.ResetRun();
                 Phase = OrderPhase.AwaitingOrder;
                 ActiveOrderId = null;
@@ -126,10 +138,14 @@ namespace CookAndRun.Progression
 
         private void Update()
         {
-            if (HasRun && Session.State == SessionState.Playing && !IsSwitchingScene &&
-                Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            if (HasRun && Session.State == SessionState.Playing && !IsSwitchingScene && (!Stage1Mode || !IsClockSuspended || Session.IsPaused) &&
+                consumedPauseShortcutFrame != Time.frameCount && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
                 SetPaused(!Session.IsPaused);
         }
+
+        /// <summary>UI가 Update에서 ESC로 창을 닫을 때 먼저 호출한다. 같은 프레임의 일시정지 토글만
+        /// 소비하며 영업 시간은 정지하지 않는다. 이 관리자는 UI보다 뒤에 Update한다.</summary>
+        public void ConsumePauseShortcut() {consumedPauseShortcutFrame=Time.frameCount;}
 
         private void LateUpdate()
         {
@@ -137,7 +153,8 @@ namespace CookAndRun.Progression
             bool wasPlaying = Session.State == SessionState.Playing;
             // 재개/로딩 완료 프레임의 delta에 정지 구간이 섞이는 것을 막는다.
             double delta = Time.frameCount <= skipClockThroughFrame ? 0d : Time.unscaledDeltaTime;
-            Session.AdvanceTime(delta);
+            clockHolders.RemoveWhere(owner=>owner==null);
+            Session.AdvanceTime(IsClockSuspended?0:delta);
             if (wasPlaying && Session.State == SessionState.Result)
             {
                 ActiveOrderId = null; // 미완료 주문은 정산하지 않는다.
@@ -160,6 +177,7 @@ namespace CookAndRun.Progression
         private void ResetRun()
         {
             Session.ResetRun();
+            Stage1Mode=false;clockHolders.Clear();
             HasRun = true;
             ActiveOrderId = null;
             Phase = OrderPhase.AwaitingOrder;
@@ -347,18 +365,60 @@ namespace CookAndRun.Progression
             return true;
         }
 
-        /// <summary>프론트의 메인 메뉴 버튼에서 호출. 현재 회차를 초기화하고 MainMenuScene을 로드한다.</summary>
+        /// <summary>프론트의 메인 메뉴 버튼에서 호출. 현재 회차를 초기화하고 시작했던 메뉴(MainPlay/기존 MainMenuScene)를 로드한다.</summary>
         public void ReturnToMenu()
         {
-            if (IsSwitchingScene || !CanLoad("MainMenuScene")) return;
+            if (IsSwitchingScene || !CanLoad(MenuSceneName)) return;
             Session.ResetRun();
+            Stage1Mode=false;clockHolders.Clear();
             HasRun = false;
             ActiveOrderId = null;
             Phase = OrderPhase.AwaitingOrder;
             RunReset?.Invoke();
-            StartCoroutine(LoadSceneRoutine("MainMenuScene", false));
+            StartCoroutine(LoadSceneRoutine(MenuSceneName, false));
         }
 
+        /// <summary>STAGE1 세션 담당이 최초 진입 시 한 번 호출. STAGE1은 180초로 시작하며 기존 타이머를 재사용한다.
+        /// 재도전도 같은 규칙을 사용하고, 요리·배달 씬 왕복은 시간을 초기화하지 않는다.</summary>
+        public bool StartStage1Session(long target)
+        {
+            if(IsSwitchingScene || Stage1Mode || target<0)return false;
+            Session=new GameSession(Session.Wallet,true,new[]{new ChapterRules(1,180,target),new ChapterRules(2,300,target),new ChapterRules(3,300,target)});
+            Stage1Mode=true;publishedStage1Orders=0;HasRun=true;Phase=OrderPhase.AwaitingOrder;ActiveOrderId=null;clockHolders.Clear();
+            Session.StartChapter();skipClockThroughFrame=Time.frameCount;Publish();return true;
+        }
+        /// <summary>STAGE1 UI 소유자가 OnDisable에서 false로 반드시 해제. 중첩 창은 소유자별로 독립 유지한다.</summary>
+        public void SetBusinessClockSuspended(UnityEngine.Object owner,bool held)
+        {
+            if(owner==null)return;
+            bool changed=held?clockHolders.Add(owner):clockHolders.Remove(owner);
+            if(changed)skipClockThroughFrame=Time.frameCount;
+        }
+        /// <summary>STAGE1 공유 주문 판정의 원자적 수락 콜백. 시간/토큰/중복을 재검사하며 재화 계산은 기존 모델에 위임한다.</summary>
+        public bool TrySettleStage1Order(OrderOutcome outcome)
+        {
+            if(!Stage1Mode || !CanAcceptActions || !Session.TrySettleOrder(outcome))return false;
+            return true;
+        }
+        /// <summary>배달 세션의 봉투/완료까지 확정한 뒤 한 번 호출한다. 정산 콜백 중 재진입 종료를 막기 위해 알림을 분리한다.</summary>
+        public void PublishStage1Settlement()
+        {
+            if(!Stage1Mode || Session.CompletedOrders<=publishedStage1Orders)return;
+            publishedStage1Orders=Session.CompletedOrders;OrderSettled?.Invoke();Publish();
+        }
+        /// <summary>STAGE1 클리어 버튼 전용. 목표 미달이면 false, 통과하면 기존 ChapterEnded를 한 번 통지한다.</summary>
+        public bool TryClearStage1()
+        {
+            if(!Stage1Mode || !CanAcceptActions || !Session.TryFinishEarly())return false;
+            ActiveOrderId=null;Phase=OrderPhase.AwaitingOrder;Publish();ChapterEnded?.Invoke(Session.LastResult);return true;
+        }
+        /// <summary>실패 결과의 재도전 버튼. 같은 챕터를 복구하며 UI/배달 데이터는 호출자가 새 시도로 초기화한다.</summary>
+        public bool RetryStage1()
+        {
+            if(!Stage1Mode || IsSwitchingScene || !Session.RetryChapter())return false;
+            clockHolders.Clear();publishedStage1Orders=0;Phase=OrderPhase.AwaitingOrder;ActiveOrderId=null;
+            Session.StartChapter();skipClockThroughFrame=Time.frameCount;Publish();return true;
+        }
         private static bool CanLoad(string sceneName)
         {
             if (!string.IsNullOrWhiteSpace(sceneName) && Application.CanStreamedLevelBeLoaded(sceneName)) return true;

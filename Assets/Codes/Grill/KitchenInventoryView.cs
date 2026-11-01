@@ -7,6 +7,8 @@ namespace CookAndRun.Cooking
     public sealed class KitchenInventoryView : MonoBehaviour
     {
         private KitchenPattyInventory inventory;
+        private KitchenCookingConfig settings;
+        private BurgerDetailsPanel burgerDetails;
         private Image[] icons;
         private Button[] discardButtons;
         private GameRuleUI[] ruleWindows;
@@ -18,6 +20,7 @@ namespace CookAndRun.Cooking
         public void Initialize(KitchenPattyInventory target, KitchenCookingConfig config)
         {
             inventory = target;
+            settings = config;
             ruleWindows = FindObjectsByType<GameRuleUI>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             var canvas = gameObject.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -60,10 +63,12 @@ namespace CookAndRun.Cooking
             croppedPatty = Sprite.Create(patty.texture,
                 new Rect(pattyRect.x + 40, pattyRect.y + 6, 431, 203), new Vector2(0.5f, 0.5f), patty.pixelsPerUnit);
             croppedPatty.name = "CookedPatty_RuntimeCrop";
-            itemSprites = new Sprite[(int)FoodItem.FrenchFries + 1];
+            itemSprites = new Sprite[(int)FoodItem.Burger + 1];
             itemSprites[(int)FoodItem.CookedPatty] = croppedPatty;
             for (int i = 0; i < 4; i++) itemSprites[(int)FoodItem.ColaCan + i] = KitchenFoodSprites.Beverage(config, i);
             itemSprites[(int)FoodItem.FrenchFries] = KitchenFoodSprites.CookedFries(config);
+            itemSprites[(int)FoodItem.Burger] = KitchenFoodSprites.Crop(config.burgerInventoryTexture,
+                new Rect(1688, 230, 350, 310), new Vector2(2170, 725), "CompletedBurger_Inventory");
             icons = new Image[inventory.Capacity];
             discardButtons = new Button[inventory.Capacity];
             for (int i = 0; i < icons.Length; i++)
@@ -84,19 +89,32 @@ namespace CookAndRun.Cooking
                 button.transition = Selectable.Transition.None;
                 button.navigation = new Navigation { mode = Navigation.Mode.None };
                 int slotIndex = i;
-                button.onClick.AddListener(() => Discard(slotIndex));
+                button.onClick.AddListener(() => SelectSlot(slotIndex));
                 discardButtons[i] = button;
             }
             Subscribe();
             Refresh(inventory.Count);
         }
-        private void Discard(int slotIndex)
+        private void SelectSlot(int slotIndex)
         {
             if (inventory == null || Time.timeScale <= 0) return;
             var flow = CookAndRun.Progression.GameFlowController.Instance;
             if (flow != null && (flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions))) return;
             foreach (var window in ruleWindows)
                 if (window != null && window.IsOpen) return;
+            var burger = inventory.GetBurger(slotIndex);
+            if (burger != null)
+            {
+                if (burgerDetails == null)
+                {
+                    var details = new GameObject("BurgerDetails", typeof(RectTransform));
+                    details.transform.SetParent(transform, false);
+                    burgerDetails = details.AddComponent<BurgerDetailsPanel>();
+                    burgerDetails.Initialize(settings.burgerDetailsCloseIcon);
+                }
+                burgerDetails.Show(burger, slotIndex + 1);
+                return;
+            }
             inventory.TryDiscardItem(slotIndex);
         }
         private void OnEnable() { Subscribe(); if (inventory != null && icons != null) Refresh(inventory.Count); }

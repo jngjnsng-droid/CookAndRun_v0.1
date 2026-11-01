@@ -1,0 +1,311 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using Unity.Cinemachine;
+using CookAndRun.Progression;
+
+namespace CookAndRun.Opening
+{
+    /// <summary>프론트 연출 전용. Kitchen 원본 씬을 변경하지 않고 첫 진입에 14초 오프닝을 연결한다.</summary>
+    public sealed class KitchenOpening : MonoBehaviour
+    {
+        private static bool played;
+        private readonly List<Sprite> ownedSprites = new List<Sprite>();
+        private readonly Dictionary<Sprite, float> frameReferenceHeights = new Dictionary<Sprite, float>();
+        private readonly Dictionary<Canvas, bool> inventoryVisibility = new Dictionary<Canvas, bool>();
+        private Camera view;
+        private CinemachineBrain brain;
+        private bool brainWasEnabled, animatorWasEnabled, holding, restored;
+        private Animator animator;
+        private SpriteRenderer actor, playerRenderer;
+        private bool playerWasVisible;
+        private float actorHeight;
+        private Sprite originalSprite;
+        private Vector3 cameraPosition;
+        private float cameraSize;
+        
+        private Sprite[] sigh, resolve;
+        private GameFlowController flow;
+        private int loadingId;
+        private Canvas canvas;
+        private Image blocker, bubble;
+        private Text dialogue, money, notice, hint;
+        private Button receipt;
+        private Font font;
+        private AudioSource sound;
+        private AudioClip chime;
+
+        /// <summary>프론트/튜토리얼 담당: 주문서 클릭 완료 때 호출된다. OnEnable에서 구독, OnDisable에서 해제한다.
+        /// 새 화면은 IsOrderChecked를 읽는다. 재화/시간/주문 판정은 변경하지 않으므로 실제 상태 요청은 GameFlowController를 사용한다.</summary>
+        public event Action OrderChecked;
+        /// <summary>프론트 담당: 화면을 열 때 읽는 주문서 확인 여부. false면 아직 첫 주문서를 누르지 않은 상태다.</summary>
+        public bool IsOrderChecked { get; private set; }
+        /// <summary>메뉴 담당: 새 게임을 시작한 직후 호출. 다음 Kitchen에서 오프닝 재생을 허용하며 진행 데이터는 변경하지 않는다.</summary>
+        public static void AllowReplay() { played = false; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetState() { played = false; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void Register()
+        {
+            SceneManager.sceneLoaded -= SceneLoaded;
+            SceneManager.sceneLoaded += SceneLoaded;
+        }
+        private static void SceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (scene.name != "Kitchen" || played) return;
+            foreach (var root in scene.GetRootGameObjects())
+                if (root.GetComponentInChildren<KitchenOpening>(true) != null) return;
+            var rootObject = new GameObject("KitchenOpening");
+            SceneManager.MoveGameObjectToScene(rootObject, scene);
+            rootObject.AddComponent<KitchenOpening>();
+        }
+
+        private IEnumerator Start()
+        {
+            var player = FindFirstObjectByType<PlayerMovement>();
+            view = Camera.main;
+            actor = player == null ? null : player.GetComponent<SpriteRenderer>();
+            var sighTexture = Resources.Load<Texture2D>("Opening/ChefSigh");
+            var resolveTexture = Resources.Load<Texture2D>("Opening/ChefResolve");
+            var bubbleTexture = Resources.Load<Texture2D>("Opening/SpeechBubble");
+            if (actor == null || view == null || sighTexture == null || resolveTexture == null || bubbleTexture == null)
+            {
+                Debug.LogError("KitchenOpening: Player/Main Camera/Opening 이미지가 없어 연출을 건너뜁니다.");
+                Destroy(gameObject); yield break;
+            }
+            played = true;
+            playerRenderer = actor;
+            playerWasVisible = actor.enabled;
+            // Player_Sprite_0의 첫 칸(295×295)에서 실제 캐릭터 영역은 (63,32,174,245).
+            // 프레임 전체의 투명 여백을 키에 포함하지 않는다. 원본 에셋은 변경하지 않는다.
+            bool knownPlayer = actor.sprite.texture.name == "Player_Sprite_0";
+            float visibleHeightRatio = knownPlayer ? 245f / 295f : 1f;
+            actorHeight = actor.bounds.size.y * visibleHeightRatio;
+            originalSprite = actor.sprite;
+            animator = actor.GetComponent<Animator>();
+            animatorWasEnabled = animator != null && animator.enabled;
+            if (animator != null) animator.enabled = false;
+            var visual = new GameObject("OpeningActor");
+            visual.transform.SetParent(player.transform, false);
+            visual.transform.localPosition = new Vector3(
+                originalSprite.bounds.min.x + originalSprite.bounds.size.x * (knownPlayer ? 150f / 295f : 0.5f),
+                originalSprite.bounds.min.y + originalSprite.bounds.size.y * (knownPlayer ? 32f / 295f : 0f), 0);
+            actor = visual.AddComponent<SpriteRenderer>();
+            actor.sortingLayerID = playerRenderer.sortingLayerID;
+            actor.sortingOrder = playerRenderer.sortingOrder;
+            playerRenderer.enabled = false;
+            brain = view.GetComponent<CinemachineBrain>();
+            brainWasEnabled = brain != null && brain.enabled;
+            // 기존 카메라의 첫 프레임 계산 후 복귀 구도를 보관한다.
+            flow = GameFlowController.EnsureExists();
+            loadingId = flow.BeginLoading(); holding = true;
+            HideInventory();
+            yield return null;
+            if (view == null || actor == null) yield break;
+            cameraPosition = view.transform.position;
+            cameraSize = view.orthographicSize;
+            if (brain != null) brain.enabled = false;
+            // 시트의 불투명 몸체를 측정한 발 중심/바닥과 기준 키(원본 픽셀 단위).
+            // 한숨 입김은 몸체 측정에서 제외한다. 같은 시트 안에서는 키를 고정해 숙이는 동작을 보존한다.
+            sigh = Frames(sighTexture, new[] { 263f, 240.5f, 223.5f, 209.5f }, 82f, 503f);
+            resolve = Frames(resolveTexture, new[] { 273f, 279.5f, 279.5f, 279f }, 62f, 566f);
+            BuildUI(bubbleTexture);
+            var closePosition = new Vector3(playerRenderer.bounds.center.x, playerRenderer.bounds.center.y + 0.4f, cameraPosition.z);
+            float closeSize = Mathf.Max(1.3f, actorHeight * 0.9f);
+            view.transform.position = closePosition;
+            view.orthographicSize = closeSize;
+            SetFrame(sigh[0]);
+            // 페이드 인 동안에는 대사 시간을 소모하지 않는다.
+            yield return new WaitForSecondsRealtime(1.6f);
+            Say("남은 돈이… 이것뿐이네."); money.gameObject.SetActive(true);
+            SetFrame(sigh[0]); yield return new WaitForSecondsRealtime(0.5f);
+            SetFrame(sigh[1]); yield return new WaitForSecondsRealtime(0.6f);
+            SetFrame(sigh[2]); yield return new WaitForSecondsRealtime(0.6f);
+            SetFrame(sigh[3]); yield return new WaitForSecondsRealtime(0.7f);
+            Say("가게 준비에 다 써버렸잖아…\n배달 기사를 구할 돈도 없는데.");
+            yield return new WaitForSecondsRealtime(3.2f);
+            Say(null); money.gameObject.SetActive(false);
+            // 같은 공간의 배경 전체가 들어오도록 실제 카메라를 뒤로 이동한다.
+            Bounds shop = ShopBounds();
+            var widePosition = new Vector3(shop.center.x, shop.center.y, cameraPosition.z);
+            float wideSize = Mathf.Max(shop.extents.y, shop.extents.x / Mathf.Max(0.1f, view.aspect)) * 1.03f;
+            yield return MoveCamera(closePosition, closeSize, widePosition, wideSize, 2.5f);
+            SetFrame(resolve[1]); notice.text = "!"; receipt.gameObject.SetActive(true);
+            sound.PlayOneShot(chime);
+            Say("앗, 첫 주문이다!");
+            yield return new WaitForSecondsRealtime(1.5f);
+            notice.text = "";
+            Say("좋아! 요리도 배달도\n내가 직접 하자!");
+            SetFrame(resolve[2]); yield return new WaitForSecondsRealtime(0.45f);
+            SetFrame(resolve[3]); yield return new WaitForSecondsRealtime(1.85f);
+            Say(null);
+            yield return MoveCamera(widePosition, wideSize, cameraPosition, cameraSize, 0.8f);
+            Restore();
+            hint.text = "먼저 주문서를 확인해 보세요!";
+            blocker.raycastTarget = false;
+            receipt.interactable = true;
+            // 첫 주문 데이터는 미정: 확인 동작만 연결하고 임의의 레시피/보상을 지급하지 않는다.
+        }
+
+        private Sprite[] Frames(Texture2D texture, float[] footCenters, float footY, float referenceHeight)
+        {
+            var frames = new Sprite[4];
+            float width = texture.width / 4f;
+            for (int i = 0; i < 4; i++)
+            {
+                // 가져오기 해상도가 바뀌어도 원본 2172×724 기준 비율을 유지한다.
+                frames[i] = MakeSprite(texture, new Rect(i * width, 0, width, texture.height),
+                    new Vector2(footCenters[i] / 543f, footY / 724f));
+                frameReferenceHeights.Add(frames[i], referenceHeight / 724f * texture.height / 100f);
+            }
+            return frames;
+        }
+        private Sprite MakeSprite(Texture2D texture, Rect rect, Vector2 pivot)
+        {
+            var sprite = Sprite.Create(texture, rect, pivot, 100, 0, SpriteMeshType.FullRect);
+            ownedSprites.Add(sprite); return sprite;
+        }
+        private void SetFrame(Sprite sprite)
+        {
+            actor.sprite = sprite; actor.flipX = false;
+            float scale = actorHeight / frameReferenceHeights[sprite];
+            // 부모의 비균등 스케일을 상쇄하고 x/y에 같은 월드 배율을 적용한다.
+            Vector3 parentScale = actor.transform.parent.lossyScale;
+            actor.transform.localScale = new Vector3(scale / Mathf.Max(0.0001f, Mathf.Abs(parentScale.x)),
+                scale / Mathf.Max(0.0001f, Mathf.Abs(parentScale.y)), 1);
+        }
+        private void HideInventory()
+        {
+            // Canvas만 숨겨 보관함 데이터, 구독, 기존 활성 상태를 그대로 유지한다.
+            foreach (var inventory in FindObjectsByType<CookAndRun.Cooking.KitchenInventoryView>(
+                FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (inventory.gameObject.scene != gameObject.scene) continue;
+                foreach (var hud in inventory.GetComponentsInChildren<Canvas>(true))
+                {
+                    if (inventoryVisibility.ContainsKey(hud)) continue;
+                    inventoryVisibility.Add(hud, hud.enabled);
+                    hud.enabled = false;
+                }
+            }
+        }
+        private Bounds ShopBounds()
+        {
+            foreach (var renderer in FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None))
+                if (renderer.gameObject.scene == gameObject.scene && renderer.name == "Kitchen" && renderer.sprite != null)
+                    return renderer.bounds;
+            return new Bounds(cameraPosition + Vector3.forward * 10, new Vector3(cameraSize * 2 * view.aspect, cameraSize * 2, 0));
+        }
+        private IEnumerator MoveCamera(Vector3 from, float fromSize, Vector3 to, float toSize, float duration)
+        {
+            float elapsed = 0;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.SmoothStep(0, 1, Mathf.Clamp01(elapsed / duration));
+                view.transform.position = Vector3.Lerp(from, to, t);
+                view.orthographicSize = Mathf.Lerp(fromSize, toSize, t);
+                yield return null;
+            }
+        }
+        private void BuildUI(Texture2D bubbleTexture)
+        {
+            font = Font.CreateDynamicFontFromOSFont(new[] { "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR" }, 32);
+            var ui = new GameObject("OpeningCanvas", typeof(RectTransform));
+            ui.transform.SetParent(transform, false);
+            canvas = ui.AddComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 20;
+            ui.AddComponent<GraphicRaycaster>();
+            var scaler = ui.AddComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080); scaler.matchWidthOrHeight = 0.5f;
+            blocker = Rect("InputBlocker", ui.transform, Vector2.one * 0.5f, Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
+            blocker.rectTransform.anchorMin = Vector2.zero; blocker.rectTransform.anchorMax = Vector2.one;
+            blocker.color = Color.clear;
+            var bubbleRect = Rect("Speech", ui.transform, new Vector2(0.5f, 1), new Vector2(0, -205), new Vector2(1180, 350));
+            bubble = bubbleRect.gameObject.AddComponent<Image>(); bubble.raycastTarget = false;
+            bubble.sprite = MakeSprite(bubbleTexture, new Rect(35, 110, bubbleTexture.width - 70, bubbleTexture.height - 250), Vector2.one * 0.5f);
+            dialogue = Label("Dialogue", bubbleRect, Vector2.one * 0.5f, new Vector2(0, 20), new Vector2(1040, 195), 36);
+            money = Label("MoneyPlaceholder", ui.transform, new Vector2(0.5f, 0), new Vector2(0, 200), new Vector2(820, 80), 32);
+            money.text = "남은 돈: 동전 몇 개"; money.color = new Color(1, 0.88f, 0.45f); money.gameObject.SetActive(false);
+            hint = Label("TutorialHint", ui.transform, new Vector2(0.5f, 0), new Vector2(0, 120), new Vector2(1400, 90), 32);
+            hint.color = Color.white; hint.gameObject.AddComponent<Outline>().effectDistance = new Vector2(2, -2);
+            notice = Label("Surprise", ui.transform, new Vector2(0.5f, 0.6f), Vector2.zero, new Vector2(100, 100), 72);
+            notice.color = new Color(1, 0.8f, 0.2f);
+            var receiptRect = Rect("FirstOrderReceipt", ui.transform, new Vector2(1, 0.5f), new Vector2(-190, 0), new Vector2(290, 260));
+            var paper = receiptRect.gameObject.AddComponent<Image>(); paper.color = new Color(1, 0.95f, 0.8f);
+            receipt = receiptRect.gameObject.AddComponent<Button>(); receipt.targetGraphic = paper; receipt.interactable = false;
+            receiptRect.gameObject.AddComponent<Outline>().effectColor = new Color(1, 0.6f, 0.1f);
+            var text = Label("OrderLabel", receiptRect, Vector2.one * 0.5f, Vector2.zero, new Vector2(250, 230), 30);
+            text.text = "첫 주문\n────────\n주문서 확인";
+            receipt.onClick.AddListener(CheckOrder); receipt.gameObject.SetActive(false);
+            sound = gameObject.AddComponent<AudioSource>(); sound.playOnAwake = false;
+            chime = AudioClip.Create("TemporaryDoorChime", 22050, 1, 22050, false);
+            var samples = new float[22050];
+            for (int i = 0; i < samples.Length; i++)
+            {
+                float time = i / 22050f; float local = time < 0.38f ? time : time - 0.38f;
+                samples[i] = Mathf.Sin(2 * Mathf.PI * (time < 0.38f ? 880 : 659.25f) * local) * Mathf.Exp(-local * 7) * Mathf.Min(1, local * 100) * 0.18f;
+            }
+            chime.SetData(samples, 0); Say(null);
+        }
+        private static RectTransform Rect(string name, Transform parent, Vector2 anchor, Vector2 position, Vector2 size)
+        {
+            var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
+            rect.SetParent(parent, false); rect.anchorMin = rect.anchorMax = anchor;
+            rect.anchoredPosition = position; rect.sizeDelta = size; return rect;
+        }
+        private Text Label(string name, Transform parent, Vector2 anchor, Vector2 position, Vector2 size, int fontSize)
+        {
+            var text = Rect(name, parent, anchor, position, size).gameObject.AddComponent<Text>();
+            text.font = font; text.fontSize = fontSize; text.alignment = TextAnchor.MiddleCenter;
+            text.color = new Color(0.22f, 0.1f, 0.04f); text.raycastTarget = false; return text;
+        }
+        private void Say(string text) { bubble.gameObject.SetActive(!string.IsNullOrEmpty(text)); dialogue.text = text ?? ""; }
+        private void Update()
+        {
+            if (notice != null && actor != null && view != null)
+            {
+                Vector3 point = view.WorldToViewportPoint(actor.bounds.max + Vector3.up * 0.15f);
+                notice.rectTransform.anchorMin = notice.rectTransform.anchorMax = new Vector2(point.x, point.y);
+            }
+            if (receipt != null && receipt.interactable && !IsOrderChecked)
+                receipt.transform.localScale = Vector3.one * (1 + Mathf.Sin(Time.unscaledTime * 4) * 0.035f);
+        }
+        private void CheckOrder()
+        {
+            if (IsOrderChecked) return;
+            IsOrderChecked = true; receipt.gameObject.SetActive(false);
+            hint.text = "주문서 확인 완료! 조리대 앞으로 이동해 보세요. (이동: ← → / A D)";
+            OrderChecked?.Invoke();
+            var run=CookAndRun.Delivery.Stage1Run.Instance;
+            if(run!=null && run.hud!=null) {
+                run.hud.OpenOrders();
+                if(canvas!=null)canvas.gameObject.SetActive(false);
+            }
+        }
+        private void Restore()
+        {
+            if (restored) return; restored = true;
+            foreach (var entry in inventoryVisibility)
+                if (entry.Key != null) entry.Key.enabled = entry.Value;
+            inventoryVisibility.Clear();
+            if (actor != null && actor != playerRenderer) actor.gameObject.SetActive(false);
+            if (playerRenderer != null) playerRenderer.enabled = playerWasVisible;
+            if (animator != null) animator.enabled = animatorWasEnabled;
+            if (view != null && cameraSize > 0) { view.transform.position = cameraPosition; view.orthographicSize = cameraSize; }
+            if (brain != null) brain.enabled = brainWasEnabled;
+            if (holding && flow != null) flow.EndLoading(loadingId);
+            holding = false;
+        }
+        private void OnDisable() { StopAllCoroutines(); Restore(); if (canvas != null) canvas.gameObject.SetActive(false); }
+        private void OnDestroy()
+        {
+            foreach (var sprite in ownedSprites) if (sprite != null) Destroy(sprite);
+            if (chime != null) Destroy(chime);
+            if (font != null) Destroy(font);
+        }
+    }
+}

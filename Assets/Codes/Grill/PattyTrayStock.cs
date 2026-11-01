@@ -31,6 +31,8 @@ namespace CookAndRun.Cooking
             PlayerPrefs.DeleteKey("CookAndRun.PattyTray.Count.v1");
             PlayerPrefs.Save();
         }
+        /// <summary>새 게임/본편 재도전 연결에서만 호출. 패티 트레이를 0개로 초기화하고 현재 화면에 알린다.</summary>
+        public static void ResetForNewAttempt() { state=new PattyTrayState();if(instance!=null)instance.NotifyChanged(); }
         private void Awake()
         {
             if (instance != null && instance != this) { Destroy(gameObject); return; }

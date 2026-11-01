@@ -1,0 +1,393 @@
+fileFormatVersion: 2
+guid: edf1debcfe5708f449b45a79f8d5e15b
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8655675067817931371
+    second: tutorial_door_opening_sheet_0
+  - first:
+      213: 8956470728596970273
+    second: tutorial_door_opening_sheet_1
+  - first:
+      213: 1398784420065286948
+    second: tutorial_door_opening_sheet_2
+  - first:
+      213: 2796513499850211248
+    second: tutorial_door_opening_sheet_3
+  - first:
+      213: -6662516019761010433
+    second: tutorial_door_opening_sheet_4
+  - first:
+      213: -3300788829901579992
+    second: tutorial_door_opening_sheet_5
+  - first:
+      213: 644765993993677347
+    second: tutorial_door_opening_sheet_6
+  - first:
+      213: -3825425890907885484
+    second: tutorial_door_opening_sheet_7
+  - first:
+      213: 3955261999101142000
+    second: tutorial_door_opening_sheet_8
+  - first:
+      213: 2003344236908019771
+    second: tutorial_door_opening_sheet_9
+  - first:
+      213: 7355585388945938279
+    second: tutorial_door_opening_sheet_10
+  - first:
+      213: 1817799957228746937
+    second: tutorial_door_opening_sheet_11
+  - first:
+      213: -6233577163582246415
+    second: tutorial_door_opening_sheet_12
+  - first:
+      213: -3616131530716003445
+    second: tutorial_door_opening_sheet_13
+  - first:
+      213: 4177890795727481292
+    second: tutorial_door_opening_sheet_14
+  - first:
+      213: -2120567440732684231
+    second: tutorial_door_opening_sheet_15
+  - first:
+      213: 5801526645651352349
+    second: tutorial_door_opening_sheet_16
+  - first:
+      213: -8550949451514375284
+    second: tutorial_door_opening_sheet_17
+  - first:
+      213: -3410920890344330741
+    second: tutorial_door_opening_sheet_18
+  - first:
+      213: -5580987704513882320
+    second: tutorial_door_opening_sheet_19
+  - first:
+      213: 4517343131443019960
+    second: tutorial_door_opening_sheet_20
+  - first:
+      213: -2666188992217373569
+    second: tutorial_door_opening_sheet_21
+  - first:
+      213: -6296957617194979187
+    second: tutorial_door_opening_sheet_22
+  - first:
+      213: 2119506118585432985
+    second: tutorial_door_opening_sheet_23
+  - first:
+      213: 3647867887688714060
+    second: tutorial_door_opening_sheet_24
+  - first:
+      213: -8658844917755656407
+    second: tutorial_door_opening_sheet_25
+  - first:
+      213: -8378058518839717561
+    second: tutorial_door_opening_sheet_26
+  - first:
+      213: -6624230414001539544
+    second: tutorial_door_opening_sheet_27
+  - first:
+      213: 7633516949535644249
+    second: tutorial_door_opening_sheet_28
+  - first:
+      213: 7755441339396786580
+    second: tutorial_door_opening_sheet_29
+  - first:
+      213: -8335117766511644209
+    second: tutorial_door_opening_sheet_30
+  - first:
+      213: -8007063769375626122
+    second: tutorial_door_opening_sheet_31
+  - first:
+      213: 8489565611934199850
+    second: tutorial_door_opening_sheet_32
+  - first:
+      213: 5691006236224805154
+    second: tutorial_door_opening_sheet_33
+  - first:
+      213: 5772929530321033895
+    second: tutorial_door_opening_sheet_34
+  - first:
+      213: -7770182876934582492
+    second: tutorial_door_opening_sheet_35
+  - first:
+      213: 2410423298783355279
+    second: tutorial_door_opening_sheet_36
+  - first:
+      213: -5393932331003811306
+    second: tutorial_door_opening_sheet_37
+  - first:
+      213: -2500424431126801986
+    second: tutorial_door_opening_sheet_38
+  - first:
+      213: -4411356589713631916
+    second: tutorial_door_opening_sheet_39
+  - first:
+      213: 7037084132052053063
+    second: tutorial_door_opening_sheet_40
+  - first:
+      213: -6018730986695843673
+    second: tutorial_door_opening_sheet_41
+  - first:
+      213: 7700572045196011377
+    second: tutorial_door_opening_sheet_42
+  - first:
+      213: 5553498074208340942
+    second: door0
+  - first:
+      213: -1590901961983980844
+    second: door1
+  - first:
+      213: 6507648222238292473
+    second: door2
+  - first:
+      213: -5548072383600701443
+    second: door3
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: door0
+      rect:
+        serializedVersion: 2
+        x: 242
+        y: 681
+        width: 290
+        height: 449
+      alignment: 9
+      pivot: {x: 0.03448276, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ecb0106231df11d40800000000000000
+      internalID: 5553498074208340942
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: door1
+      rect:
+        serializedVersion: 2
+        x: 826
+        y: 658
+        width: 204
+        height: 495
+      alignment: 9
+      pivot: {x: 0.04901961, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4da0973381bfbe9e0800000000000000
+      internalID: -1590901961983980844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: door2
+      rect:
+        serializedVersion: 2
+        x: 275
+        y: 54
+        width: 171
+        height: 506
+      alignment: 9
+      pivot: {x: 0.058479533, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f937b1449fcf4a50800000000000000
+      internalID: 6507648222238292473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: door3
+      rect:
+        serializedVersion: 2
+        x: 826
+        y: 55
+        width: 86
+        height: 503
+      alignment: 9
+      pivot: {x: 0.11627907, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dff4353ef894103b0800000000000000
+      internalID: -5548072383600701443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      door0: 5553498074208340942
+      door1: -1590901961983980844
+      door2: 6507648222238292473
+      door3: -5548072383600701443
+      tutorial_door_opening_sheet_0: 8655675067817931371
+      tutorial_door_opening_sheet_1: 8956470728596970273
+      tutorial_door_opening_sheet_10: 7355585388945938279
+      tutorial_door_opening_sheet_11: 1817799957228746937
+      tutorial_door_opening_sheet_12: -6233577163582246415
+      tutorial_door_opening_sheet_13: -3616131530716003445
+      tutorial_door_opening_sheet_14: 4177890795727481292
+      tutorial_door_opening_sheet_15: -2120567440732684231
+      tutorial_door_opening_sheet_16: 5801526645651352349
+      tutorial_door_opening_sheet_17: -8550949451514375284
+      tutorial_door_opening_sheet_18: -3410920890344330741
+      tutorial_door_opening_sheet_19: -5580987704513882320
+      tutorial_door_opening_sheet_2: 1398784420065286948
+      tutorial_door_opening_sheet_20: 4517343131443019960
+      tutorial_door_opening_sheet_21: -2666188992217373569
+      tutorial_door_opening_sheet_22: -6296957617194979187
+      tutorial_door_opening_sheet_23: 2119506118585432985
+      tutorial_door_opening_sheet_24: 3647867887688714060
+      tutorial_door_opening_sheet_25: -8658844917755656407
+      tutorial_door_opening_sheet_26: -8378058518839717561
+      tutorial_door_opening_sheet_27: -6624230414001539544
+      tutorial_door_opening_sheet_28: 7633516949535644249
+      tutorial_door_opening_sheet_29: 7755441339396786580
+      tutorial_door_opening_sheet_3: 2796513499850211248
+      tutorial_door_opening_sheet_30: -8335117766511644209
+      tutorial_door_opening_sheet_31: -8007063769375626122
+      tutorial_door_opening_sheet_32: 8489565611934199850
+      tutorial_door_opening_sheet_33: 5691006236224805154
+      tutorial_door_opening_sheet_34: 5772929530321033895
+      tutorial_door_opening_sheet_35: -7770182876934582492
+      tutorial_door_opening_sheet_36: 2410423298783355279
+      tutorial_door_opening_sheet_37: -5393932331003811306
+      tutorial_door_opening_sheet_38: -2500424431126801986
+      tutorial_door_opening_sheet_39: -4411356589713631916
+      tutorial_door_opening_sheet_4: -6662516019761010433
+      tutorial_door_opening_sheet_40: 7037084132052053063
+      tutorial_door_opening_sheet_41: -6018730986695843673
+      tutorial_door_opening_sheet_42: 7700572045196011377
+      tutorial_door_opening_sheet_5: -3300788829901579992
+      tutorial_door_opening_sheet_6: 644765993993677347
+      tutorial_door_opening_sheet_7: -3825425890907885484
+      tutorial_door_opening_sheet_8: 3955261999101142000
+      tutorial_door_opening_sheet_9: 2003344236908019771
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
