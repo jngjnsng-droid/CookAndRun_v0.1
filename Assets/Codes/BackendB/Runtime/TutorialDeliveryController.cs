@@ -30,7 +30,8 @@ namespace CookAndRun.Delivery
         public Animator npcAnimator;
         [Header("편집 시점에 배치한 현관/등장/전달 기준점")]
         public Transform doorstep, customerArrival, interactionAnchor;
-        [Min(.1f)] public float doorRadius = 2f;
+        [Tooltip("문 기준 F 안내/메뉴 진입 반경(월드 단위). 플레이어 몸통 폭 약 1 기준 가까운 문 앞에서만 허용한다.")]
+        [Min(.1f)] public float doorRadius = .75f;
         [Min(0)] public float emergenceDelay = .6f;
         [Min(.05f)] public float fadeSeconds = .35f;
         public Sprite[] happyFrames, angryFrames;
@@ -70,7 +71,11 @@ namespace CookAndRun.Delivery
         bool InRange(Transform target, float radius) => player != null && target != null && player.gameObject.activeInHierarchy && target.gameObject.activeInHierarchy && Vector2.Distance(player.position,target.position) <= radius;
         bool InDoorRange => InRange(doorstep, doorRadius);
         bool InCustomerRange => InRange(customer, interactionRadius);
-        bool CanOpenMenu => customerState == DeliveryCustomerState.Inside ? InDoorRange : customerState == DeliveryCustomerState.Available && (InDoorRange || InCustomerRange);
+        bool CanOpenMenu => InDoorRange && (customerState == DeliveryCustomerState.Inside || customerState == DeliveryCustomerState.Available);
+        /// <summary>프론트/B가 매 프레임 읽는 F 안내/메뉴 진입 가능 여부. NPC 표시와 무관하게 문 반경을 검사하며
+        /// 영수증·가방·전체 주문·일시정지·로딩·등장·완료 중은 false다. 시간/판정 상태를 변경하지 않는다.</summary>
+        public bool CanStartInteraction => view!=null && stage==0 && !ReceiptOpen && !view.window.activeSelf &&
+            CanOpenMenu && CanAct && LastResult==null && (run==null || run.hud==null || !run.hud.ordersPanel.activeSelf);
         bool CanDeliver => CanAct && LastResult == null && (method == DeliveryAction.Door ? InDoorRange && customerState == DeliveryCustomerState.Inside : method == DeliveryAction.Hand && customerState == DeliveryCustomerState.Available && InCustomerRange);
         bool CanAct { get { var flow=Flow.Instance; return isActiveAndEnabled && Time.timeScale>0 && (flow==null || !flow.HasRun || flow.CanAcceptActions); } }
         void Awake() { Initialize(); }
@@ -108,7 +113,7 @@ namespace CookAndRun.Delivery
         {
             if(view==null || session==null || data==null) return;
             view.SetReceiptButton(stage!=5 && stage!=6);
-            view.SetPrompt(stage==0 && !ReceiptOpen && CanOpenMenu && CanAct && LastResult==null);
+            view.SetPrompt(CanStartInteraction);
             if((stage==1 && !CanOpenMenu) || ((stage==2 || stage==4) && !CanDeliver)) Close();
             if(Keyboard.current==null) return;
             if(Keyboard.current.escapeKey.wasPressedThisFrame) { if(ReceiptOpen || stage!=0)Flow.Instance?.ConsumePauseShortcut();if(ReceiptOpen) view.CloseReceipts(); else Close(); return; }
@@ -142,7 +147,7 @@ namespace CookAndRun.Delivery
         // F 입력과 테스트가 공유하는 단일 진입. 영수증/가방을 자동으로 열지 않는다.
         void OpenOrder()
         {
-            if(stage!=0 || ReceiptOpen || !CanOpenMenu || !CanAct || LastResult!=null) return;
+            if(!CanStartInteraction) return;
             stage=1; view.CloseReceipts(); view.ShowInteractionMenu(customerState);
         }
         /// <summary>프론트: 캐릭터 옆 메뉴의 벨/노크. 범위/미완료/Inside 검사 통과 시 즉시 기록하고 등장 시작.

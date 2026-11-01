@@ -3237,6 +3237,7 @@ MonoBehaviour:
   selectedReceiptLabel: {fileID: 207700602}
   plainButton: {fileID: -2749684059645114799, guid: 8504cc72c1489b745b1e595e8cdf1c86, type: 3}
   interactionRadius: 1.15
+  doorInteractionRadius: 0.75
 --- !u!4 &1156669527
 Transform:
   m_ObjectHideFlags: 0
