@@ -18,6 +18,14 @@ namespace CookAndRun.Delivery
         public bool AllCompleted => OrderIds.Length == 3 && OrderIds.All(Delivery.IsCompleted);
         public Stage1Batch(int seed, string attemptId) { random=new Random(seed); attempt=attemptId; }
 
+        /// <summary>0번 시작 담당이 기존 튜토리얼 주문 하나를 실제 배달 세션에 등록한다. 연습 봉투/본편 세 주문은 생성하지 않는다.
+        /// 중복/잘못된 주문이면 false로 무변경이다. 표시 담당은 OrderIds/Delivery를 읽는다.</summary>
+        public bool InitializeTutorial(DeliveryOrder source)
+        {
+            if (OrderIds.Length != 0 || !Delivery.AddOrder(source)) return false;
+            OrderIds = new[] { source.orderId }; return true;
+        }
+
         /// <summary>최초 또는 이전 세 주문 완료 후에만 새 묶음을 만든다. 첫 주문은 기본 조합, 나머지는 빵을 제외한 재료 1~2종을 ±1개 변경한다. 남은 봉투는 보존한다.</summary>
         public bool Next(Meal recipe, int reward)
         {

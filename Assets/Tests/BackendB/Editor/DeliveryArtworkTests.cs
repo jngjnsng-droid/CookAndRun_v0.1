@@ -82,7 +82,7 @@ public sealed class DeliveryArtworkTests
         c.SelectBag("봉투-01"); c.OpenConfirmation(); c.Confirm();
         Assert.IsNull(c.LastResult); Assert.AreEqual(5,c.RemainingBags);
         v.CloseReceipts(); Assert.IsTrue(v.window.activeSelf);
-        c.OpenConfirmation(); StringAssert.Contains("봉투-03",v.body.text);
+        c.OpenConfirmation(); StringAssert.DoesNotContain("봉투-03",v.body.text);StringAssert.Contains("제로 콜라 캔 ×1",v.confirmationBag.text);
         c.OpenBag();
         // 실제 중복 수량, 빈 표시명, 아이콘 없는 재료, 개별 버거와 페이지/스크롤을 검증한다.
         var meal=new Meal(); meal.foods.Add(new Amount("burger","햄버거",2));

@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
@@ -49,6 +50,12 @@ namespace CookAndRun.Delivery
         bool resultLayout, hoverPending, skipHandoff;
         float hideAt;
         bool resumeMenu, resumeWindow;
+        bool confirmationScrollLayout;
+        Transform confirmationBagParent;
+        int confirmationBagSibling;
+        int savedConfirmationFontSize;
+        float savedScrollSensitivity;
+        Vector2 savedBagMin,savedBagMax,savedBagPivot,savedBagPosition,savedBagSize,savedScrollPosition,savedScrollSize;
         Transform handoffDestination;
         Vector3 handoffStart;
         float handoffProgress;
@@ -86,6 +93,7 @@ namespace CookAndRun.Delivery
         }
         void Base(string heading, string content)
         {
+            RestoreConfirmationScroll();
             HideResultPresentation();
             resultLayout = false; window.SetActive(true); prompt.SetActive(false);
             bagArea.SetActive(false); actionArea.SetActive(false); HideTooltip();
@@ -109,6 +117,7 @@ namespace CookAndRun.Delivery
         }
         public void Hide()
         {
+            RestoreConfirmationScroll();
             HideResultPresentation();
             CloseReceipts(); window.SetActive(false); HideTooltip(); prompt.SetActive(false);
             selectedBagIcon.gameObject.SetActive(false);
@@ -225,17 +234,69 @@ namespace CookAndRun.Delivery
             foreach (var selection in actionSelections) selection.enabled = false;
             if (!resultLayout) primary.interactable = selectedId != null && DeliverySession.ValidPlan(plan);
         }
+        /// <summary>프론트/B의 유효 봉투 선택 후 최종 확인 연결. bag의 실제 음식과 개수(개), 실제 행동 비트를 표시한다.
+        /// 내부 ID는 표시하지 않고 판정/봉투 소비는 하지 않는다. 재선택 시 다시 호출하면 내용을 교체하고 긴 목록은 기존 스크롤로 읽는다.</summary>
         public void ShowConfirmation(Bag bag, DeliveryAction actions)
         {
-            CloseReceipts(); Base("이대로 전달할까요?", bag.id + "\n" + DeliveryJudge.Describe(actions));
+            string actualContents=DescribeSelectedFoods(bag);
+            CloseReceipts(); Base("이대로 전달할까요?", actualContents + "\n" + DeliveryJudge.Describe(actions));
+            body.rectTransform.sizeDelta=new Vector2(body.rectTransform.sizeDelta.x,Mathf.Max(150,body.preferredHeight));
             selectedBagIcon.gameObject.SetActive(true);
             Buttons("전달 확정", controller.Confirm, "다시 선택", controller.OpenBag);
             if(assetPack!=null) {
                 PackWindow(assetPack.confirmPanel,assetPack.confirm,assetPack.reselect);
                 title.gameObject.SetActive(false); body.gameObject.SetActive(false); resultScroll.gameObject.SetActive(false);
-                confirmationDestination.text=controller.PresentationData.DestinationLabel; confirmationBag.text=bag.id; confirmationPlan.text=DeliveryJudge.Describe(actions);
+                confirmationDestination.text=controller.PresentationData.DestinationLabel; confirmationBag.text=actualContents; confirmationPlan.text=DeliveryJudge.Describe(actions);
                 confirmationDestination.gameObject.SetActive(true); confirmationBag.gameObject.SetActive(true); confirmationPlan.gameObject.SetActive(true);
+                UseConfirmationScroll();
             }
+        }
+        // 실제 봉투의 음식 ID로만 합산한다. 주문·봉투 ID/요구 음식으로 표시를 대체하지 않는다.
+        static string DescribeSelectedFoods(Bag bag)
+        {
+            return string.Join("\n",bag.contents.foods.GroupBy(food=>food.id).Select(group=> {
+                string name;
+                switch(group.Key) {
+                    case "cola":name="일반 콜라 캔";break;
+                    case "cola-bottle":name="일반 콜라 페트";break;
+                    case "zero-cola":name="제로 콜라 캔";break;
+                    case "zero-cola-bottle":name="제로 콜라 페트";break;
+                    default:name=group.Select(food=>food.label).FirstOrDefault(label=>!string.IsNullOrWhiteSpace(label))??"음식";break;
+                }
+                return name+" ×"+group.Sum(food=>(long)food.count);
+            }));
+        }
+        void UseConfirmationScroll()
+        {
+            // 저장된 결과용 스크롤/마스크를 선택 봉투 칸에 재사용한다. 새 UI를 만들지 않는다.
+            var bag=confirmationBag.rectTransform;var scroll=(RectTransform)resultScroll.transform;
+            confirmationBagParent=bag.parent;confirmationBagSibling=bag.GetSiblingIndex();
+            savedBagMin=bag.anchorMin;savedBagMax=bag.anchorMax;savedBagPivot=bag.pivot;
+            savedBagPosition=bag.anchoredPosition;savedBagSize=bag.sizeDelta;
+            savedConfirmationFontSize=confirmationBag.fontSize;confirmationBag.fontSize=14;
+            savedScrollPosition=scroll.anchoredPosition;savedScrollSize=scroll.sizeDelta;
+            savedScrollSensitivity=resultScroll.scrollSensitivity;resultScroll.scrollSensitivity=18;
+            confirmationScrollLayout=true;
+            scroll.anchoredPosition=new Vector2(-22,-50);scroll.sizeDelta=new Vector2(246,44);
+            resultScroll.gameObject.SetActive(true);resultScroll.StopMovement();
+            bag.SetParent(resultScroll.viewport,false);
+            bag.anchorMin=bag.anchorMax=bag.pivot=new Vector2(0,1);bag.anchoredPosition=Vector2.zero;
+            bag.sizeDelta=new Vector2(246,44);
+            bag.sizeDelta=new Vector2(246,Mathf.Max(44,confirmationBag.preferredHeight));
+            resultScroll.content=bag;resultScroll.verticalNormalizedPosition=1;
+        }
+        void RestoreConfirmationScroll()
+        {
+            if(!confirmationScrollLayout)return;
+            confirmationScrollLayout=false;
+            var bag=confirmationBag.rectTransform;var scroll=(RectTransform)resultScroll.transform;
+            resultScroll.StopMovement();resultScroll.content=body.rectTransform;
+            resultScroll.scrollSensitivity=savedScrollSensitivity;
+            confirmationBag.fontSize=savedConfirmationFontSize;
+            bag.SetParent(confirmationBagParent,false);bag.SetSiblingIndex(confirmationBagSibling);
+            bag.anchorMin=savedBagMin;bag.anchorMax=savedBagMax;bag.pivot=savedBagPivot;
+            bag.anchoredPosition=savedBagPosition;bag.sizeDelta=savedBagSize;
+            scroll.anchoredPosition=savedScrollPosition;scroll.sizeDelta=savedScrollSize;
         }
         public void SetMessage(string value) { message.text = value; }
         public void BeginHandoff(DeliveryResult result)

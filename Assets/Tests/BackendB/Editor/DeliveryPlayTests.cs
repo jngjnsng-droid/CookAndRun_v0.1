@@ -206,7 +206,8 @@ public sealed class DeliveryPlayTests
             camera.targetTexture = oldTarget; RenderTexture.active = oldActive;
             canvas.renderMode = mode; canvas.worldCamera = oldCamera; canvas.planeDistance = oldDistance;
             canvas.scaleFactor = oldScale; scaler.enabled = scalerEnabled;
-            Object.Destroy(image); Object.Destroy(target);
+            if(Application.isPlaying) {Object.Destroy(image);Object.Destroy(target);}
+            else {Object.DestroyImmediate(image);Object.DestroyImmediate(target);}
         }
     }
 }

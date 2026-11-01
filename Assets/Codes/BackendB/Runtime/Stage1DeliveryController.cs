@@ -240,8 +240,9 @@ namespace CookAndRun.Delivery
             if(run.Ended) {AbortForEnd();return;}
             bool modal=!run.Ended && (view.IsReceiptOpen || view.window.activeSelf || stage==5 || run.hud.ordersPanel.activeSelf);
             if(modal && run.hud.navigation!=null)run.hud.navigation.SetActive(false);
-            // 영수증/전체 주문은 읽는 중에도 시간 진행. 이동 잠금과 영업 시간 정지는 별개다.
-            bool holdClock=!view.IsReceiptOpen && !run.hud.ordersPanel.activeSelf && (view.window.activeSelf || stage==5);
+            // 영수증/전체 주문과 NPC 전달·반응·결과 확인 중에는 영업 시간 진행.
+            // stage 5의 이동 잠금은 유지하고, 가방 선택/전달 확인 창의 기존 정지만 보존한다.
+            bool holdClock=stage!=5 && !view.IsReceiptOpen && !run.hud.ordersPanel.activeSelf && view.window.activeSelf;
             Flow.Instance.SetBusinessClockSuspended(this,holdClock);
             if(modal && !locked) {
                 locked=true;oldMovement=playerMovement.enabled;playerMovement.enabled=false;

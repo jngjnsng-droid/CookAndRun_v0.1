@@ -57,6 +57,9 @@ namespace CookAndRun.Progression
         private readonly System.Collections.Generic.HashSet<UnityEngine.Object> clockHolders = new System.Collections.Generic.HashSet<UnityEngine.Object>();
         /// <summary>STAGE1 연결 모드. 기존 단건 튜토리얼/주방 흐름은 별도로 유지한다.</summary>
         public bool Stage1Mode {get;private set;}
+        /// <summary>프론트/B 읽기: 실제 A 챕터 번호가 0인 조리·배달 튜토리얼. 화면 표시에만 0을 덧씌우지 않는다.</summary>
+        public bool TutorialMode => HasRun && Session.ChapterNumber == 0;
+        private bool tutorialSucceeded, tutorialDeliveryReported;
         private int publishedStage1Orders;
         /// <summary>표시 전용: 모달 UI가 영업 타이머를 멈추었는지 여부. 동작 입력과 Time.timeScale은 유지한다.</summary>
         public bool IsClockSuspended => clockHolders.Count>0;
@@ -126,6 +129,8 @@ namespace CookAndRun.Progression
             else if ((scene.name == "MainMenuScene" || scene.name == "MainPlay") && !IsSwitchingScene)
             {
                 MenuSceneName=scene.name;
+                // 진행 중 MainPlay를 다시 열면 현재 단계/시계를 보존하고 메뉴 동안 일시정지한다.
+                if (HasRun) { SetPaused(true); return; }
                 HasRun = false;
                 Stage1Mode=false;clockHolders.Clear();
                 Session.ResetRun();
@@ -176,6 +181,7 @@ namespace CookAndRun.Progression
 
         private void ResetRun()
         {
+            if(Session.ChapterNumber==0)Session=new GameSession(Settings.initialWallet,Settings.allowNegativeWallet,Settings.BuildRules());
             Session.ResetRun();
             Stage1Mode=false;clockHolders.Clear();
             HasRun = true;
@@ -196,6 +202,53 @@ namespace CookAndRun.Progression
             if (!CanLoad("Kitchen")) return;
             ResetRun();
             StartCoroutine(LoadSceneRoutine("Kitchen", true));
+        }
+
+        /// <summary>MainPlay 새 게임 담당이 호출. 실제 0번·제한 미설정 세션으로 시작 씬을 로드한다.
+        /// 진행 중이면 false로 보존하며 재개는 ResumeMainPlay를 사용한다. 본편 수익/완료 기록은 시작하지 않는다.</summary>
+        public bool StartTutorialGame()
+        {
+            if (HasRun || IsSwitchingScene || !CanLoad("Stage1_Start")) return false;
+            Session = new GameSession(Settings.initialWallet, Settings.allowNegativeWallet, new[] { new ChapterRules(0, 0, 0) });
+            Stage1Mode = false; tutorialSucceeded = false; tutorialDeliveryReported = false; clockHolders.Clear();
+            HasRun = true; Phase = OrderPhase.AwaitingOrder; ActiveOrderId = null;
+            RunReset?.Invoke(); Session.StartChapter(); skipClockThroughFrame = Time.frameCount;
+            StartCoroutine(LoadSceneRoutine("Stage1_Start", false));
+            return true;
+        }
+
+        /// <summary>MainPlay의 계속 시작 담당: 진행 회차가 있을 때 주방을 다시 연다. 단계/음식/시계를 초기화하지 않는다.
+        /// 로딩/진행 없음이면 false. 메뉴 재호출 시의 일시정지만 해제한다.</summary>
+        public bool ResumeMainPlay()
+        {
+            if (!HasRun || IsSwitchingScene || (Session.State != SessionState.Playing && Session.State != SessionState.Result) || !CanLoad("Kitchen")) return false;
+            SetPaused(false);
+            StartCoroutine(LoadSceneRoutine("Kitchen", false));return true;
+        }
+
+        /// <summary>B의 실제 전달 확정 직후 호출. 현재 0번 회차 토큰과 성공 판정을 전달하며 보상/본편 완료 건수는 가산하지 않는다.
+        /// 결과·NPC 반응 중에도 A 시계는 진행한다. 잘못된 회차/중복 결과는 false다.</summary>
+        public bool ReportTutorialDelivery(int token, bool success)
+        {
+            if (!TutorialMode || !CanAcceptActions || token != Session.RunId || tutorialDeliveryReported) return false;
+            tutorialDeliveryReported = true; tutorialSucceeded = success; Phase = OrderPhase.CustomerReaction; Publish(); return true;
+        }
+
+        /// <summary>0번 B가 실패 결과 확인 후 주방 재조리를 요청할 때 현재 토큰으로 호출한다.
+        /// 확인한 실패에서만 다음 실제 전달 보고를 허용한다. 시간/재화/회차는 유지하며 성공/중복 요청은 false다.</summary>
+        public bool PrepareTutorialRetry(int token)
+        {
+            if(!TutorialMode || !CanAcceptActions || token!=Session.RunId || !tutorialDeliveryReported || tutorialSucceeded || Phase!=OrderPhase.AwaitingOrder)return false;
+            tutorialDeliveryReported=false;return true;
+        }
+
+        /// <summary>B가 성공 결과의 NPC 반응·확인을 마친 뒤 복귀 버튼에서 호출. true일 때만 0→1 전환을 확정한다.
+        /// 현재 토큰/성공/반응 종료를 검증하고, 기존 본편 초기 설정으로 새 A 세션을 준비한다. 실패/중복은 무변경 false.</summary>
+        public bool CompleteTutorialStage(int token, long target)
+        {
+            if (!TutorialMode || !CanAcceptActions || token != Session.RunId || !tutorialSucceeded || Phase != OrderPhase.AwaitingOrder || target<0 || !CanLoad("Kitchen")) return false;
+            tutorialSucceeded = false;
+            return StartStage1Session(target);
         }
 
         /// <summary>
