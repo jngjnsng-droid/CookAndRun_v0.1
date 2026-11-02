@@ -109,11 +109,11 @@ namespace CookAndRun.Delivery.Editor
         }
         static TutorialDeliveryData Sample()
         {
-            const string path = "Assets/Codes/BackendB/TutorialPractice.asset";
+            const string path = "Assets/Codes/BackendB/TutorialZeroCola.asset";
             var existing = AssetDatabase.LoadAssetAtPath<TutorialDeliveryData>(path); if (existing != null) return existing;
             var data = ScriptableObject.CreateInstance<TutorialDeliveryData>();
             var recipe = new List<Amount> { new Amount("bun", "빵", 2), new Amount("patty", "패티"), new Amount("cheese", "치즈"), new Amount("lettuce", "양상추"), new Amount("tomato", "토마토") };
-            var meal = new Meal { foods = new List<Amount> { new Amount("burger", "햄버거"), new Amount("cola", "콜라"), new Amount("fries", "감자튀김") },
+            var meal = new Meal { foods = new List<Amount> { new Amount("burger", "햄버거"), new Amount("zero-cola", "제로 콜라 캔"), new Amount("fries", "감자튀김") },
                 burgers = new List<Burger> { new Burger { ingredients = recipe } } };
             data.order = new DeliveryOrder { customerId = "tutorial-customer", destinationId = "tutorial-door", orderId = "practice-001", displayPrice = 8000,
                 expected = meal, requestText = "양파 없이 만들어주세요. 벨을 누르지 말고 문 앞에 놓아주세요.", required = DeliveryAction.Door, forbidden = DeliveryAction.Bell };
@@ -122,8 +122,8 @@ namespace CookAndRun.Delivery.Editor
             {
                 var copy = JsonUtility.FromJson<Meal>(JsonUtility.ToJson(meal));
                 if (i == 0) copy.burgers[0].ingredients.Add(new Amount("onion", "양파"));
-                if (i == 1) copy.foods.RemoveAll(a => a.id == "cola");
-                if (i == 3) copy.foods.Add(new Amount("cola", "콜라"));
+                if (i == 1) copy.foods.RemoveAll(a => a.id == "zero-cola");
+                if (i == 3) copy.foods.Add(new Amount("zero-cola", "제로 콜라 캔"));
                 if (i == 4) copy.burgers[0].ingredients.RemoveAll(a => a.id == "cheese");
                 data.practiceBags.Add(new Bag { id = "봉투-" + (i + 1).ToString("00"), contents = copy });
             }

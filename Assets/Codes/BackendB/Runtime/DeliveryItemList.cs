@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
@@ -25,6 +25,7 @@ namespace CookAndRun.Delivery
         Meal shown;
         bool actualContents;
         int burgerIndex;
+        string inspectedFood="burger";
         readonly List<Entry> entries = new List<Entry>();
         struct Entry { public string id, text; public int quantity; public bool ingredient; public Entry(string id, string text, int quantity, bool ingredient = false) { this.id = id; this.text = text; this.quantity = quantity; this.ingredient = ingredient; } }
         int page;
@@ -37,7 +38,7 @@ namespace CookAndRun.Delivery
         }
         public void Show(Meal meal, bool actual)
         {
-            shown = meal; actualContents = actual; burgerIndex = 0; BuildEntries(); gameObject.SetActive(true);
+            shown = meal; actualContents = actual; burgerIndex = 0; inspectedFood="burger"; BuildEntries(); gameObject.SetActive(true);
         }
         void BuildEntries()
         {
@@ -45,7 +46,7 @@ namespace CookAndRun.Delivery
             foreach (var food in shown.foods.GroupBy(f => f.id)) entries.Add(new Entry(food.Key, DisplayName(food), food.Sum(f => f.count)));
             if(foodRows!=null && foodRows.Length>0) { foodEntries.AddRange(entries); entries.Clear(); }
             burgerIndex = Mathf.Clamp(burgerIndex, 0, Mathf.Max(0, shown.burgers.Count - 1));
-            if (shown.burgers.Count > 0)
+            if (shown.burgers.Count > 0 && inspectedFood=="burger")
             {
                 var ingredients = shown.burgers[burgerIndex].ingredients;
                 foreach (var ingredient in catalog.Concat(ingredients).GroupBy(a => a.id)) {
@@ -53,9 +54,13 @@ namespace CookAndRun.Delivery
                     entries.Add(new Entry(ingredient.Key, DisplayName(ingredient), quantity, actualContents));
                 }
             }
-            if (burgerLabel != null) burgerLabel.text = shown.burgers.Count > 0 ? "햄버거 " + (burgerIndex + 1) + " / " + shown.burgers.Count : "구성품";
-            if (burgerPrevious != null) burgerPrevious.gameObject.SetActive(burgerIndex > 0);
-            if (burgerNext != null) burgerNext.gameObject.SetActive(burgerIndex + 1 < shown.burgers.Count);
+            if(inspectedFood!="burger") {
+                foreach(var food in shown.foods.Where(f=>f.id==inspectedFood).GroupBy(f=>f.id))
+                    entries.Add(new Entry(food.Key,DisplayName(food),food.Sum(f=>f.count)));
+            }
+            if (burgerLabel != null) burgerLabel.text = inspectedFood!="burger"?"선택한 음식":shown.burgers.Count > 0 ? "햄버거 " + (burgerIndex + 1) + " / " + shown.burgers.Count : "구성품";
+            if (burgerPrevious != null) burgerPrevious.gameObject.SetActive(inspectedFood=="burger" && burgerIndex > 0);
+            if (burgerNext != null) burgerNext.gameObject.SetActive(inspectedFood=="burger" && burgerIndex + 1 < shown.burgers.Count);
             Render();
         }
         static string DisplayName(IEnumerable<Amount> values) => values.Select(a => a.label).FirstOrDefault(label => !string.IsNullOrWhiteSpace(label)) ?? values.First().id;
@@ -67,7 +72,10 @@ namespace CookAndRun.Delivery
                 for(int i=0;i<foodRows.Length;i++) {
                     int index=page*rows.Length+i;var row=foodRows[i];row.root.SetActive(index<foodEntries.Count);
                     if(index>=foodEntries.Count) continue;
-                    var food=foodEntries[index];row.label.text=food.text;row.quantity.text="×"+food.quantity;
+                    var food=foodEntries[index];
+                    var hit=row.root.GetComponent<Image>();if(hit==null)hit=row.root.AddComponent<Image>();hit.color=Color.clear;hit.raycastTarget=true;
+                    var hover=row.root.GetComponent<DeliveryFoodHover>();if(hover==null)hover=row.root.AddComponent<DeliveryFoodHover>();hover.Bind(this,food.id);
+                    row.label.text=food.text;row.quantity.text="×"+food.quantity;
                     row.icon.sprite=art.Food(food.id);row.icon.enabled=row.icon.sprite!=null;
                     ((RectTransform)row.root.transform).anchoredPosition=new Vector2(0,-i*24);
                 }
@@ -88,6 +96,12 @@ namespace CookAndRun.Delivery
             scroll.verticalNormalizedPosition = 1;
             previous.gameObject.SetActive(page > 0); next.gameObject.SetActive((page + 1) * rows.Length < total);
             pageLabel.text = total > rows.Length ? (page + 1) + "페이지" : "";
+        }
+        /// <summary>고정한 봉투의 음식에 마우스를 올리면 실제 재료/수량만 보여준다. 주문이나 봉투는 변경하지 않는다.</summary>
+        public void InspectFood(string id)
+        {
+            if(shown==null || inspectedFood==id)return;
+            inspectedFood=id;BuildEntries();
         }
         public void Scroll(PointerEventData e)
         {

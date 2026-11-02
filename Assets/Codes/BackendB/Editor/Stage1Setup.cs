@@ -34,7 +34,9 @@ namespace CookAndRun.Delivery.Editor
             EditorSceneManager.OpenScene("Assets/Scenes/Tutorial_delivery.unity");
             var tutorial=Object.FindFirstObjectByType<TutorialDeliveryController>();
             PrefabUtility.SaveAsPrefabAsset(tutorial.player.gameObject,"Assets/Prefabs/Stage1/Stage1Player.prefab");
-            var recipe=tutorial.data;
+            // 튜토리얼 음료 원본과 본편의 기존 일반 캔 레시피를 분리한다.
+            var recipe=AssetDatabase.LoadAssetAtPath<TutorialDeliveryData>("Assets/Codes/BackendB/TutorialPractice.asset");
+            var tutorialRecipe=tutorial.data;
             var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
             var map=Renderer("Apartment",SpriteAt(mapPath),Vector3.zero,0);
             var player=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Stage1/Stage1Player.prefab"));
@@ -45,7 +47,7 @@ namespace CookAndRun.Delivery.Editor
             var camera=new GameObject("Main Camera",typeof(Camera),typeof(AudioListener),typeof(Stage1CameraFollow));camera.tag="MainCamera";
             var cam=camera.GetComponent<Camera>();cam.orthographic=true;cam.orthographicSize=3;cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=Color.black;
             camera.transform.position=new Vector3(-5,0,-10);var follow=camera.GetComponent<Stage1CameraFollow>();follow.target=player.transform;follow.map=map;
-            var runtime=new GameObject("Stage1Session").AddComponent<Stage1Run>();runtime.recipeSource=recipe;
+            var runtime=new GameObject("Stage1Session").AddComponent<Stage1Run>();runtime.recipeSource=recipe;runtime.tutorialSource=tutorialRecipe;
             BuildHUD(runtime);
             var world=new GameObject("Stage1Delivery").AddComponent<Stage1DeliveryController>();
             world.player=player.transform;world.playerBody=body;world.playerAnimator=player.GetComponent<Animator>();

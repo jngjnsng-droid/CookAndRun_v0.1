@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
@@ -55,12 +55,12 @@ namespace CookAndRun.Delivery
                     if(kitchenInventory!=null)bottom=Mathf.Max(bottom,InHudSpace(kitchenInventory,root).yMax+height*.5f+12);
                 }
                 nav.anchoredPosition=new Vector2(0,bottom);nav.sizeDelta=new Vector2(0,56);
-                var buttons=new[]{travel,orders,clear};
+                var buttons=run!=null && run.IsTutorial?new[]{travel,orders}:new[]{travel,orders,clear};
                 float buttonWidth=Mathf.Min(260,(width-56)/3);
                 for(int i=0;i<buttons.Length;i++) {
                     var rect=(RectTransform)buttons[i].transform;
                     rect.anchorMin=rect.anchorMax=rect.pivot=new Vector2(.5f,.5f);
-                    rect.anchoredPosition=new Vector2((i-1)*(buttonWidth+12),0);rect.sizeDelta=new Vector2(buttonWidth,52);
+                    rect.anchoredPosition=new Vector2((i-(buttons.Length-1)*.5f)*(buttonWidth+12),0);rect.sizeDelta=new Vector2(buttonWidth,52);
                 }
             }
             FitPanel(ordersPanel,760,610,width,height);FitPanel(resultPanel,610,620,width,height);FitPanel(pausePanel,440,220,width,height);
@@ -95,7 +95,7 @@ namespace CookAndRun.Delivery
         void Start()
         {
             run=Stage1Run.Instance;run.EnsureStarted();
-            travel.onClick.AddListener(()=>run.Travel(SceneManager.GetActiveScene().name=="Kitchen"?"Stage1_Delivery":"Kitchen"));
+            travel.onClick.AddListener(()=>run.Travel(SceneManager.GetActiveScene().name=="Kitchen"?run.DeliveryScene:"Kitchen"));
             clear.onClick.AddListener(()=>run.Clear());orders.onClick.AddListener(()=>ordersPanel.SetActive(!ordersPanel.activeSelf));
             retry.onClick.AddListener(run.Retry);resume.onClick.AddListener(()=>Flow.Instance.SetPaused(false));
             menu.onClick.AddListener(()=>Flow.Instance.ReturnToMenu());ordersClose.onClick.AddListener(CloseOrders);
@@ -115,22 +115,30 @@ namespace CookAndRun.Delivery
                 f.ConsumePauseShortcut();CloseOrders();
             }
             var canvas=GetComponent<Canvas>();
-            if(canvas!=null)canvas.enabled=!f.IsSwitchingScene && s.LoadingDepth==0;
+            if(canvas!=null)canvas.enabled=!f.IsSwitchingScene && s.LoadingDepth==0 && SceneManager.GetActiveScene().name!="MainPlay";
             bool kitchen=SceneManager.GetActiveScene().name=="Kitchen";
-            bool apartment=SceneManager.GetActiveScene().name.StartsWith("Stage1_Delivery");
+            bool apartment=SceneManager.GetActiveScene().name.StartsWith("Stage1_Delivery") || (run.IsTutorial && SceneManager.GetActiveScene().name==run.DeliveryScene);
             int seconds=(int)Math.Ceiling(s.RemainingSeconds);
             status.text=$"STAGE 1   {seconds/60:00}:{seconds%60:00}   수익 {s.ChapterRevenue:N0} / {s.CurrentRules.RevenueTarget:N0}원   보유 {s.Wallet:N0}원";
-            if(SceneManager.GetActiveScene().name=="Making_Burger")
+            if(run.IsTutorial) {
+                int elapsed=(int)s.ElapsedSeconds;
+                status.text=$"STAGE 0   튜토리얼   경과 {elapsed/60:00}:{elapsed%60:00}";
+            }
+            if(!run.IsTutorial && SceneManager.GetActiveScene().name=="Making_Burger")
                 status.text=$"STAGE 1   {seconds/60:00}:{seconds%60:00}   수익 {s.ChapterRevenue:N0} / {s.CurrentRules.RevenueTarget:N0}원";
             modeLabel.text=run.practiceMode?"배달 연습 모드 · 연습용 봉투 사용":"조리·포장한 음식을 골라 요청대로 배달하세요.";
-            travelLabel.text=apartment?"가게로 돌아가기":"아파트로 배달";
+            if(run.IsTutorial)modeLabel.text="직접 조리·포장한 음식을 튜토리얼 주택에 정확히 배달하세요.";
+            travelLabel.text=apartment?"가게로 돌아가기":run.IsTutorial?"튜토리얼로 배달":"아파트로 배달";
+            clear.gameObject.SetActive(!run.IsTutorial);
             travel.interactable=playing && f.CanAcceptActions && (apartment || kitchen);
-            clear.interactable=playing && f.CanAcceptActions && s.ChapterRevenue>=s.CurrentRules.RevenueTarget;
+            clear.interactable=!run.IsTutorial && playing && f.CanAcceptActions && s.ChapterRevenue>=s.CurrentRules.RevenueTarget;
             orders.interactable=playing && f.CanAcceptActions;
             pausePanel.SetActive(playing && s.IsPaused);
             resultPanel.SetActive(s.State==SessionState.Result);
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
-            if(navigation!=null)navigation.SetActive(playing && !s.IsPaused && !ordersPanel.activeSelf && (delivery==null || !delivery.IsModalOpen));
+            var tutorial=run.IsTutorial?UnityEngine.Object.FindFirstObjectByType<TutorialDeliveryController>():null;
+            bool tutorialModal=tutorial!=null && (tutorial.ReceiptOpen || tutorial.view.window.activeSelf || tutorial.LastResult!=null);
+            if(navigation!=null)navigation.SetActive(playing && !s.IsPaused && !ordersPanel.activeSelf && !tutorialModal && (delivery==null || !delivery.IsModalOpen));
             if(s.LastResult!=null) {
                 var r=s.LastResult;resultImage.sprite=r.Passed?passed:failed;
                 targetValue.text=$"{r.RevenueTarget:N0}원";revenueValue.text=$"{r.NetRevenue:N0}원";completedValue.text=$"{r.CompletedOrders}건";
@@ -145,7 +153,9 @@ namespace CookAndRun.Delivery
             if(ordersPanel.activeSelf) {
                 ordersText.text=string.Join("\n\n",run.Batch.OrderIds.Select((id,i)=>{
                     var o=run.Batch.Delivery.ReadOrder(id);
-                    return $"{i+1}. {o.destinationId}호 · {(run.Batch.Delivery.IsCompleted(id)?"완료":"미완료")} · {o.displayPrice:N0}원\n{o.requestText}\n{DeliveryJudge.Describe(o.expected)}";
+                    string destination=run.IsTutorial?run.TutorialSource.DestinationLabel:o.destinationId+"호";
+                    string price=run.IsTutorial?"튜토리얼 주문":$"{o.displayPrice:N0}원";
+                    return $"{i+1}. {destination} · {(run.Batch.Delivery.IsCompleted(id)?"완료":"미완료")} · {price}\n{o.requestText}\n{DeliveryJudge.Describe(o.expected)}";
                 }))+"\n\n보유 봉투 "+run.Batch.Delivery.BagCount+"개";
             }
             f.SetBusinessClockSuspended(this,false);

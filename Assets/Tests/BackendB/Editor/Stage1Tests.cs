@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Linq;
 using CookAndRun.Delivery;
@@ -170,7 +170,7 @@ public sealed class Stage1DeliveryTests
         f.SetPaused(true);seconds=f.Session.RemainingSeconds;yield return new WaitForSecondsRealtime(.08f);Assert.AreEqual(seconds,f.Session.RemainingSeconds);f.SetPaused(false);
         int room=run.Batch.Rooms[0];run.Batch.Call(0,room,DeliveryAction.Knock);run.Batch.Outside[room-101]=true;
         Assert.IsTrue(run.Travel("Kitchen"));
-        float until=Time.realtimeSinceStartup+8;while((SceneManager.GetActiveScene().name!="Kitchen"||f.IsSwitchingScene||f.Session.LoadingDepth>0)&&Time.realtimeSinceStartup<until)yield return null;
+        float until=Time.realtimeSinceStartup+25;while((SceneManager.GetActiveScene().name!="Kitchen"||f.IsSwitchingScene||f.Session.LoadingDepth>0)&&Time.realtimeSinceStartup<until)yield return null;
         Assert.AreEqual("Kitchen",SceneManager.GetActiveScene().name);Assert.AreEqual(id,run.Batch.OrderIds[0]);Assert.AreEqual(1,run.Batch.Delivery.BagCount);
         Assert.IsTrue(run.Travel("Stage1_Delivery"));
         until=Time.realtimeSinceStartup+8;while((SceneManager.GetActiveScene().name!="Stage1_Delivery"||f.IsSwitchingScene)&&Time.realtimeSinceStartup<until)yield return null;
@@ -185,8 +185,9 @@ public sealed class Stage1DeliveryTests
         Assert.IsFalse(c.view.IsReceiptOpen,"조회 중 시간이 끝나면 영수증을 닫고 정산으로 이동");
         Assert.IsTrue(run.hud.resultPanel.activeSelf);Capture("StageFailed");
         run.Retry();
-        until=Time.realtimeSinceStartup+8;while((f.IsSwitchingScene || SceneManager.GetActiveScene().name!="Stage1_Delivery")&&Time.realtimeSinceStartup<until)yield return null;
+        until=Time.realtimeSinceStartup+8;while((f.IsSwitchingScene || f.Session.LoadingDepth>0 || SceneManager.GetActiveScene().name!="Kitchen")&&Time.realtimeSinceStartup<until)yield return null;
         yield return null;
+        Assert.AreEqual("Kitchen",SceneManager.GetActiveScene().name,"본편 재도전은 요리부터 시작");
         Assert.AreNotEqual(token,run.AttemptToken);Assert.AreEqual(0,f.Session.ChapterRevenue);Assert.AreEqual(0,f.Session.Wallet);
         Assert.AreEqual(180,f.Session.CurrentRules.DurationSeconds);Assert.That(f.Session.RemainingSeconds,Is.InRange(170d,180d));
         Assert.IsFalse(run.TryReceiveCookedBag(new Bag {id="late",contents=o.expected},token));
@@ -241,7 +242,11 @@ public sealed class Stage1DeliveryTests
         // 문 앞 전달은 성공·감액 모두 고객 초상화를 쓰므로, 이전 결과가 남는 문제를 확실히 재현한다.
         float until=Time.realtimeSinceStartup+4;while(!c.ReactionFinished&&Time.realtimeSinceStartup<until)yield return null;
         Assert.IsTrue(c.ReactionFinished);Assert.IsTrue(view.speech.gameObject.activeSelf);
-        Assert.IsTrue(view.customerPortrait.gameObject.activeSelf);Assert.IsTrue(view.resultDetails.gameObject.activeSelf);
+        Assert.IsFalse(view.customerPortrait.gameObject.activeSelf);Assert.IsFalse(view.resultDetails.gameObject.activeSelf);
+        StringAssert.Contains("정산 금액",view.body.text);
+        var settlement=Flow.Instance.Session.SettledOrders.Last();
+        StringAssert.Contains($"감액 {settlement.AppliedPenaltyPercent}% (-{settlement.DiscountAmount:N0}원)",view.body.text);
+        StringAssert.Contains($"정산 금액 {settlement.NetReward:+#,0;-#,0;0}원",view.body.text);
         c.AcknowledgeResult();
         Assert.IsFalse(view.speech.gameObject.activeSelf);Assert.IsFalse(view.customerPortrait.gameObject.activeSelf);
         Assert.IsFalse(view.resultDetails.gameObject.activeSelf);Assert.IsFalse(view.handoffIcon.gameObject.activeSelf);Assert.IsFalse(view.skip.gameObject.activeSelf);

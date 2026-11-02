@@ -8,7 +8,8 @@ using Flow = CookAndRun.Progression.GameFlowController;
 namespace CookAndRun.Delivery
 {
     public enum DeliveryCustomerState { Inside, Emerging, Available, Completed }
-    /// <summary>튜토리얼 연결. 기존 순수 판정/봉투 소비를 재사용하며 A의 재화/시간/정산은 변경하지 않는다.</summary>
+    /// <summary>기존 튜토리얼 판정/연출. 실제 0번에서는 보존된 조리 봉투 세션을 사용하고 진행 요청을 A에 전달한다.
+    /// 씬 단독 연습의 봉투/결과는 별도로 유지하며 본편 재화/정산에 섞지 않는다.</summary>
     public sealed class TutorialDeliveryController : MonoBehaviour, IDeliveryViewContext
     {
         public TutorialDeliveryData data;
@@ -16,6 +17,8 @@ namespace CookAndRun.Delivery
         Transform IDeliveryViewContext.Player => player;
         Transform IDeliveryViewContext.Customer => customer;
         Transform IDeliveryViewContext.Doorstep => doorstep;
+        public Transform InteractionTarget => customerState==DeliveryCustomerState.Available?customer:doorstep;
+        public string SettlementSummary => "튜토리얼 · 재화 정산 없음";
         int IDeliveryViewContext.PendingOrderCount => LastResult==null?1:0;
         public Transform player, customer;
         public Behaviour playerMovement;
@@ -29,13 +32,16 @@ namespace CookAndRun.Delivery
         public Animator npcAnimator;
         [Header("편집 시점에 배치한 현관/등장/전달 기준점")]
         public Transform doorstep, customerArrival, interactionAnchor;
-        [Min(.1f)] public float doorRadius = 2f;
+        [Tooltip("문 기준 F 안내/메뉴 진입 반경(월드 단위). 플레이어 몸통 폭 약 1 기준 가까운 문 앞에서만 허용한다.")]
+        [Min(.1f)] public float doorRadius = .75f;
         [Min(0)] public float emergenceDelay = .6f;
         [Min(.05f)] public float fadeSeconds = .35f;
         public Sprite[] happyFrames, angryFrames;
         [Min(.1f)] public float reactionSeconds = 2f;
-        public string shopScene = "Kitchen";
+        public string shopScene = "Stage1_Start";
         DeliverySession session;
+        Stage1Run run;
+        bool ownsData;
         readonly Dictionary<string, DeliveryAction> performed = new Dictionary<string, DeliveryAction>(StringComparer.Ordinal);
         bool initialized, locked, previousMovement, returning, worldReaction, npcReactionActive, resumeReaction;
         int selectedRevision, stage; // 0 닫힘, 1 캐릭터 옆 메뉴, 2 가방, 4 최종 확인, 5 결과, 6 복귀
@@ -67,28 +73,52 @@ namespace CookAndRun.Delivery
         bool InRange(Transform target, float radius) => player != null && target != null && player.gameObject.activeInHierarchy && target.gameObject.activeInHierarchy && Vector2.Distance(player.position,target.position) <= radius;
         bool InDoorRange => InRange(doorstep, doorRadius);
         bool InCustomerRange => InRange(customer, interactionRadius);
-        bool CanOpenMenu => customerState == DeliveryCustomerState.Inside ? InDoorRange : customerState == DeliveryCustomerState.Available && (InDoorRange || InCustomerRange);
+        bool CanOpenMenu => customerState == DeliveryCustomerState.Inside ? InDoorRange : customerState == DeliveryCustomerState.Available && InCustomerRange;
+        /// <summary>프론트/B가 매 프레임 읽는 F 안내/메뉴 진입 가능 여부. 집 안에서는 문, 등장 후에는 NPC 반경을 검사하며
+        /// 영수증·가방·전체 주문·일시정지·로딩·등장·완료 중은 false다. 시간/판정 상태를 변경하지 않는다.</summary>
+        public bool CanStartInteraction => view!=null && stage==0 && !ReceiptOpen && !view.window.activeSelf &&
+            CanOpenMenu && CanAct && LastResult==null && (run==null || run.hud==null || !run.hud.ordersPanel.activeSelf);
         bool CanDeliver => CanAct && LastResult == null && (method == DeliveryAction.Door ? InDoorRange && customerState == DeliveryCustomerState.Inside : method == DeliveryAction.Hand && customerState == DeliveryCustomerState.Available && InCustomerRange);
         bool CanAct { get { var flow=Flow.Instance; return isActiveAndEnabled && Time.timeScale>0 && (flow==null || !flow.HasRun || flow.CanAcceptActions); } }
         void Awake() { Initialize(); }
         void Initialize()
         {
-            if(initialized) return; initialized=true; session=new DeliverySession();
-            if(data==null || !session.AddOrder(data.order) || doorstep==null || customerArrival==null || interactionAnchor==null) { Debug.LogError("배달 주문/현관/고객 등장/전달 기준점 연결을 확인하세요.",this); enabled=false; return; }
+            if(initialized) return; initialized=true;
+            run=Stage1Run.Instance;
+            if(run!=null && run.IsTutorial && data!=null) {
+                run.EnsureStarted();session=run.Batch.Delivery;
+                data=Instantiate(data);ownsData=true;data.usePracticeBags=false;
+                data.order=session.ReadOrder(run.Batch.OrderIds[0]);
+                performed[data.order.orderId]=run.TutorialCalls;
+            } else {run=null;session=new DeliverySession();}
+            if(data==null || (run==null && !session.AddOrder(data.order)) || doorstep==null || customerArrival==null || interactionAnchor==null) { Debug.LogError("배달 주문/현관/고객 등장/전달 기준점 연결을 확인하세요.",this); enabled=false; return; }
             if(data.usePracticeBags) foreach(var bag in data.practiceBags) if(!session.AddBag(bag)) Debug.LogError("잘못된/중복 연습용 봉투: "+bag?.id,this);
             npcColliders=customer.GetComponentsInChildren<Collider2D>(true); originalColliderEnabled=new bool[npcColliders.Length];
             for(int i=0;i<npcColliders.Length;i++) { originalColliderEnabled[i]=npcColliders[i].enabled; npcColliders[i].enabled=false; }
             if(npcRenderer!=null) { originalNpcColor=npcRenderer.color; npcRenderer.enabled=false; }
         }
-        void Start() { if(!enabled) return; view.Bind(this); view.Hide(); }
+        void Start()
+        {
+            if(!enabled) return; view.Bind(this); view.Hide();
+            if(run==null)return;
+            if(LastResult!=null) {
+                if(run.TutorialResultAcknowledged) {customerState=DeliveryCustomerState.Completed;stage=6;LockPlayer();view.ShowTutorialContinue(LastResult.Success);return;}
+                customerState=DeliveryCustomerState.Completed;stage=5;LockPlayer();
+                view.BeginHandoff(LastResult);reaction=StartCoroutine(PresentDelivery(LastResult));
+            } else if(run.TutorialCalls!=DeliveryAction.None) {
+                customerState=DeliveryCustomerState.Available;customer.position=customerArrival.position;
+                if(npcRenderer!=null)npcRenderer.enabled=true;
+                for(int i=0;i<npcColliders.Length;i++)npcColliders[i].enabled=originalColliderEnabled[i];
+            }
+        }
         void Update()
         {
             if(view==null || session==null || data==null) return;
             view.SetReceiptButton(stage!=5 && stage!=6);
-            view.SetPrompt(stage==0 && !ReceiptOpen && CanOpenMenu && CanAct && LastResult==null);
+            view.SetPrompt(CanStartInteraction);
             if((stage==1 && !CanOpenMenu) || ((stage==2 || stage==4) && !CanDeliver)) Close();
             if(Keyboard.current==null) return;
-            if(Keyboard.current.escapeKey.wasPressedThisFrame) { if(ReceiptOpen) view.CloseReceipts(); else Close(); return; }
+            if(Keyboard.current.escapeKey.wasPressedThisFrame) { if(ReceiptOpen || stage!=0)Flow.Instance?.ConsumePauseShortcut();if(ReceiptOpen) view.CloseReceipts(); else Close(); return; }
             if(stage==0 && Keyboard.current.fKey.wasPressedThisFrame) { OpenOrder(); return; }
             if(stage==1 && !ReceiptOpen && view.actionArea.activeInHierarchy && CanAct) {
                 var keys=Keyboard.current;
@@ -119,7 +149,7 @@ namespace CookAndRun.Delivery
         // F 입력과 테스트가 공유하는 단일 진입. 영수증/가방을 자동으로 열지 않는다.
         void OpenOrder()
         {
-            if(stage!=0 || ReceiptOpen || !CanOpenMenu || !CanAct || LastResult!=null) return;
+            if(!CanStartInteraction) return;
             stage=1; view.CloseReceipts(); view.ShowInteractionMenu(customerState);
         }
         /// <summary>프론트: 캐릭터 옆 메뉴의 벨/노크. 범위/미완료/Inside 검사 통과 시 즉시 기록하고 등장 시작.
@@ -128,6 +158,7 @@ namespace CookAndRun.Delivery
         {
             if(stage!=1 || ReceiptOpen || customerState!=DeliveryCustomerState.Inside || !InDoorRange || !CanAct || LastResult!=null || (action!=DeliveryAction.Bell && action!=DeliveryAction.Knock)) return false;
             performed[data.order.orderId]=PerformedActions(data.order.orderId)|action;
+            if(run!=null)run.RecordTutorialCall(action);
             customerState=DeliveryCustomerState.Emerging; stage=0; view.Hide();
             emergence=StartCoroutine(Emerge()); return true;
         }
@@ -197,19 +228,23 @@ namespace CookAndRun.Delivery
         public void Confirm()
         {
             if(stage!=4 || ReceiptOpen) return;
-            if(!session.TryDeliver(data.order.orderId,selectedBag,SelectedPlan,selectedRevision,CanDeliver,out var result,out var rejection)) { view.SetMessage(rejection); return; }
+            if(!session.TryDeliverAccepted(data.order.orderId,selectedBag,SelectedPlan,selectedRevision,CanDeliver,
+                run==null?(Func<DeliveryResult,bool>)null:r=>Flow.Instance.ReportTutorialDelivery(run.AttemptToken,r.Success),
+                null,out var result,out var rejection)) { view.SetMessage(rejection); return; }
             worldReaction=customerState==DeliveryCustomerState.Available;
             customerState=DeliveryCustomerState.Completed; stage=5;
             view.BeginHandoff(result); reaction=StartCoroutine(PresentDelivery(result)); DeliveryCompleted?.Invoke(result);
         }
-        public bool TryReceiveCookedBag(Bag bag) { Initialize(); return session.AddBag(bag); }
+        /// <summary>조리/B 봉투 수신 요청. 실제 0번은 현재 회차의 기존 Run 검증을 통하며 독립 연습은 기존 세션에 추가한다.
+        /// 성공 true일 때만 원본 포장 기록을 소비한다. 잘못된/중복/종료 봉투는 false다.</summary>
+        public bool TryReceiveCookedBag(Bag bag) { Initialize(); return run!=null?run.TryReceiveCookedBag(bag,run.AttemptToken):session.AddBag(bag); }
         public bool TryRemoveBag(string id) { Initialize(); return session.RemoveBag(id); }
         IEnumerator PresentDelivery(DeliveryResult result)
         {
             yield return view.AnimateHandoff((result.Actions & DeliveryAction.Door)!=0 ? doorstep : interactionAnchor);
             view.ShowReaction(result,data.GetResponse(result),!worldReaction);
-            yield return React(result.Success);
             view.ShowCustomerResponse(data.GetResponse(result));
+            yield return React(result.Success);
             reaction=null; view.AllowResultAcknowledge();
         }
         IEnumerator React(bool success)
@@ -227,10 +262,23 @@ namespace CookAndRun.Delivery
             RestoreNpc();
         }
         void RestoreNpc() { if(!npcReactionActive) return; if(npcRenderer!=null && oldNpcSprite!=null) npcRenderer.sprite=oldNpcSprite; if(npcAnimator!=null) npcAnimator.enabled=oldNpcEnabled; npcReactionActive=false; }
-        public void AcknowledgeResult() { if(!isActiveAndEnabled || stage!=5 || reaction!=null || resumeReaction) return; stage=6; view.ShowTutorialContinue(LastResult != null && LastResult.Success); }
+        public void AcknowledgeResult()
+        {
+            if(!isActiveAndEnabled || stage!=5 || reaction!=null || resumeReaction) return;
+            if(run!=null && !run.AcknowledgeTutorialResult())return;
+            stage=6; view.ShowTutorialContinue(LastResult != null && LastResult.Success);
+            if(run!=null && LastResult?.Success!=true)view.primaryLabel.text="튜토리얼 다시 도전";
+            if(run!=null && LastResult?.Success!=true)view.ShowContinuationMessage("튜토리얼은 정확한 배달까지 연습합니다.\n주방에서 주문대로 다시 조리·포장한 후 재배달해 주세요.");
+        }
         public void ReturnToShop()
         {
             if(!isActiveAndEnabled || stage!=6 || returning || LastResult==null) return;
+            if(run!=null) {
+                returning=true;
+                bool accepted=LastResult.Success?run.CompleteTutorial():run.RetryTutorialDelivery();
+                if(!accepted)returning=false;
+                return;
+            }
             // 실패는 연습 씬 전체를 재시작해 호출 기록/연습 봉투를 복원한다.
             string nextScene=LastResult.Success?shopScene:"Tutorial_delivery";
             if(string.IsNullOrWhiteSpace(nextScene) || !Application.CanStreamedLevelBeLoaded(nextScene)) { view.SetMessage("가게 씬을 빌드 목록에 등록하세요: "+nextScene); return; }
@@ -257,6 +305,7 @@ namespace CookAndRun.Delivery
             // 전달은 이미 완료됐다. 표현만 재시작하며 소비/완료 이벤트를 다시 호출하지 않는다.
             if(resumeReaction && stage==5 && LastResult!=null) { resumeReaction=false; LockPlayer(); view.BeginHandoff(LastResult); reaction=StartCoroutine(PresentDelivery(LastResult)); }
         }
+        void OnDestroy() {if(ownsData && data!=null)Destroy(data);}
         void OnDrawGizmosSelected() { if(doorstep!=null) { Gizmos.color=Color.yellow; Gizmos.DrawWireSphere(doorstep.position,doorRadius); } }
     }
 }

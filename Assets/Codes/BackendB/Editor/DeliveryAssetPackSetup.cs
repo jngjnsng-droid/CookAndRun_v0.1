@@ -128,7 +128,7 @@ namespace CookAndRun.Delivery.Editor
             Place(v.selectedBagIcon.rectTransform,124,-45,45,52);SetImage(v.selectedBagIcon,p.envelope,false);
             Place((RectTransform)v.resultScroll.transform,0,20,300,150);Place(v.body.rectTransform,0,0,295,150);TextStyle(v.body,18);
             v.confirmationDestination=Label("ConfirmedDestination",v.window.transform,0,70,290,50,18);
-            v.confirmationBag=Label("ConfirmedEnvelope",v.window.transform,-22,-50,246,44,18);
+            v.confirmationBag=Label("ConfirmedEnvelope",v.window.transform,v.confirmationContentsPosition.x,v.confirmationContentsPosition.y,246,44,18);
             v.confirmationPlan=Label("ConfirmedActions",v.window.transform,0,-140,288,40,17);
             Place(v.customerPortrait.rectTransform,0,22,100,125);
             SetImage(v.tooltip.GetComponent<Image>(),p.contentsPanel,true);v.tooltip.GetComponent<Image>().raycastTarget=true;
@@ -176,7 +176,7 @@ namespace CookAndRun.Delivery.Editor
             var scene=EditorSceneManager.OpenScene("Assets/Scenes/Tutorial_delivery.unity");
             var c=Object.FindFirstObjectByType<TutorialDeliveryController>();v=c.view;
             Place(v.confirmationDestination.rectTransform,0,70,290,50);
-            Place(v.confirmationBag.rectTransform,-22,-50,246,44);
+            Place(v.confirmationBag.rectTransform,v.confirmationContentsPosition.x,v.confirmationContentsPosition.y,246,44);
             Place(v.confirmationPlan.rectTransform,0,-140,288,40);
             Place(v.selectedBagIcon.rectTransform,124,-45,45,52);
             var food=v.tooltip.transform.Find("FoodsViewport").GetComponent<Image>();food.color=Color.clear;food.raycastTarget=true;

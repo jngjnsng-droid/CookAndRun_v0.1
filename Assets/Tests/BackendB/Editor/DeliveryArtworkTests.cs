@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Reflection;
 using System.Linq;
 using CookAndRun.Delivery;
@@ -18,6 +18,10 @@ public sealed class DeliveryArtworkTests
         yield return new EnterPlayMode();
         yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Kitchen.unity",new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));yield return null;
         Assert.IsEmpty(Object.FindObjectsByType<DeliveryCharacterPresentation>(FindObjectsSortMode.None),"주방에 배달 표시 보정을 추가하지 않음");
+        // Cooking의 오프닝은 카메라를 의도적으로 확대하므로 종료 후 기존 구도 복원을 검증한다.
+        float openingDeadline=Time.realtimeSinceStartup+25;
+        while(CookAndRun.Progression.GameplayLoadingBridge.IsLoading && Time.realtimeSinceStartup<openingDeadline)yield return null;
+        Assert.IsFalse(CookAndRun.Progression.GameplayLoadingBridge.IsLoading);
         var kitchenPlayer=Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).First(b=>b.GetType().Name=="PlayerMovement");
         Assert.AreEqual(Vector3.one,kitchenPlayer.transform.localScale);Assert.AreEqual(5.1f,Camera.main.orthographicSize,.001);
         yield return new WaitForSecondsRealtime(1.2f);
@@ -27,12 +31,12 @@ public sealed class DeliveryArtworkTests
         Assert.NotNull(presentation);Assert.AreEqual(new Vector3(.5585f,.6187f,1),c.player.localScale,"기존 물리 루트 배율 보존");
         Assert.That(presentation.display.transform.lossyScale.x,Is.EqualTo(presentation.display.transform.lossyScale.y).Within(.00001));
         Assert.IsTrue(c.player.GetComponent<SpriteRenderer>().forceRenderingOff);Assert.IsFalse(c.npcRenderer.enabled);
-        c.playerMovement.enabled=false;c.playerBody.simulated=false;c.player.position=c.doorstep.position+Vector3.left*1.2f;
+        c.playerMovement.enabled=false;c.playerBody.simulated=false;c.player.position=c.doorstep.position+Vector3.left*(c.doorRadius*.5f);
         OpenDialogue(c);Assert.IsTrue(c.ExecuteCall(DeliveryAction.Knock));
         float deadline=Time.realtimeSinceStartup+6;
         while(c.CustomerState!=DeliveryCustomerState.Available&&Time.realtimeSinceStartup<deadline)yield return null;
         Assert.AreEqual(DeliveryCustomerState.Available,c.CustomerState);
-        c.player.position=c.customer.position+Vector3.left*1.2f;
+        c.player.position=c.doorstep.position+Vector3.right*(c.doorRadius*.8f);
         foreach(var item in new[]{presentation,c.customer.GetComponent<DeliveryCharacterPresentation>()}) {
             Assert.NotNull(item);var animator=item.GetComponent<Animator>();animator.enabled=false;
             var frames=animator.runtimeAnimatorController.animationClips.SelectMany(clip=>AnimationUtility.GetObjectReferenceCurveBindings(clip)
@@ -64,7 +68,7 @@ public sealed class DeliveryArtworkTests
         yield return null;
         var c=Object.FindFirstObjectByType<TutorialDeliveryController>(); var v=c.view;
         c.playerMovement.enabled=false; c.playerBody.simulated=false;
-        c.player.position=c.doorstep.position+Vector3.left*.8f;
+        c.player.position=c.doorstep.position+Vector3.left*(c.doorRadius*.5f);
         OpenDialogue(c);
         foreach(var size in new[]{new Vector2Int(1280,900),new Vector2Int(1920,1080),new Vector2Int(720,1280)}) CaptureMenuEdges(v,size);
         c.OpenTravelReceipt();
@@ -78,8 +82,16 @@ public sealed class DeliveryArtworkTests
         c.SelectBag("봉투-01"); c.OpenConfirmation(); c.Confirm();
         Assert.IsNull(c.LastResult); Assert.AreEqual(5,c.RemainingBags);
         v.CloseReceipts(); Assert.IsTrue(v.window.activeSelf);
-        c.OpenConfirmation(); StringAssert.Contains("봉투-03",v.body.text);
+        c.OpenConfirmation(); StringAssert.DoesNotContain("봉투-03",v.body.text);StringAssert.Contains("제로 콜라 캔 ×1",v.confirmationBag.text);
         c.OpenBag();
+        c.SelectBag("봉투-03");
+        string pinned=v.tooltipText.text;
+        v.ScheduleTooltipHide();yield return new WaitForSecondsRealtime(.2f);Assert.IsTrue(v.tooltip.activeSelf,"선택한 봉투 내용물 유지");
+        v.ShowTooltip(c.data.practiceBags[0]);Assert.AreEqual(pinned,v.tooltipText.text,"다른 봉투 hover로 선택이 바뀌지 않음");
+        c.SelectBag("봉투-01");Assert.AreEqual("봉투-01",v.tooltipText.text);
+        c.SelectBag("봉투-03");
+        v.contents.InspectFood("zero-cola");Assert.AreEqual("선택한 음식",v.contents.burgerLabel.text);
+        v.contents.InspectFood("burger");StringAssert.StartsWith("햄버거",v.contents.burgerLabel.text);
         // 실제 중복 수량, 빈 표시명, 아이콘 없는 재료, 개별 버거와 페이지/스크롤을 검증한다.
         var meal=new Meal(); meal.foods.Add(new Amount("burger","햄버거",2));
         meal.burgers.Add(new Burger()); meal.burgers.Add(new Burger());
@@ -108,7 +120,7 @@ public sealed class DeliveryArtworkTests
         while(c.CustomerState!=DeliveryCustomerState.Available && Time.realtimeSinceStartup<deadline) yield return null;
         Assert.AreEqual(DeliveryCustomerState.Available,c.CustomerState);
         Assert.AreEqual(DeliveryAction.Knock,c.PerformedActions(c.data.order.orderId));
-        c.player.position=c.customer.position+Vector3.left*.8f;
+        c.player.position=c.doorstep.position+Vector3.right*(c.doorRadius*.8f);
         OpenDialogue(c); c.ChooseDelivery(DeliveryAction.Hand); c.SelectBag("봉투-01"); c.OpenConfirmation();
         resumedEvents=0; c.DeliveryCompleted+=CountResumedDelivery;
         c.Confirm();
@@ -208,7 +220,7 @@ public sealed class DeliveryArtworkTests
             v.receiptButton.onClick.Invoke(); v.receiptEntry.onClick.Invoke();
             Assert.IsTrue(v.receipt.RequestsRevealed,"닫았다 다시 열어도 원문 공개"); v.CloseReceipts();
             c.playerBody.simulated=false;
-            c.player.position=c.doorstep.position+Vector3.left*1.2f; Physics2D.SyncTransforms(); yield return null;
+            c.player.position=c.doorstep.position+Vector3.left*(c.doorRadius*.5f); Physics2D.SyncTransforms(); yield return null;
             OpenDialogue(c); Assert.IsTrue(v.actionArea.activeSelf); Assert.IsFalse(v.window.activeSelf);
             yield return new WaitForSecondsRealtime(.6f);
             DeliveryPlayTests.Capture(v,"DoorInsideMenu");
@@ -223,7 +235,7 @@ public sealed class DeliveryArtworkTests
             Assert.AreEqual(DeliveryCustomerState.Available,c.CustomerState); Assert.IsTrue(c.npcRenderer.enabled);
             Assert.IsTrue(c.CanReadRequests,"등장 여부와 무관하게 공개");
             Assert.IsFalse(c.ExecuteCall(call),"재호출 거부");
-            c.player.position=c.customer.position+Vector3.left*1.2f; Physics2D.SyncTransforms(); yield return null;
+            c.player.position=c.doorstep.position+Vector3.right*(c.doorRadius*.8f); Physics2D.SyncTransforms(); yield return null;
             OpenDialogue(c); Assert.IsTrue(c.CanReadRequests); Assert.IsNull(v.actionArea.transform.Find("TalkToCustomer"));
             Assert.IsFalse(v.actionButtons[3].transform.Find("NumberKeycap").gameObject.activeSelf);
             Assert.IsFalse(v.actionButtons[2].transform.Find("NumberKeycap").gameObject.activeSelf);
@@ -233,7 +245,7 @@ public sealed class DeliveryArtworkTests
             c.player.position+=Vector3.left*20; Physics2D.SyncTransforms(); yield return null;
             Assert.IsTrue(c.CanReadRequests); Assert.IsTrue(v.receipt.RequestsRevealed);
             Assert.IsFalse(v.receipt.blur.output.gameObject.activeSelf);
-            c.player.position=c.customer.position+Vector3.left*1.2f; Physics2D.SyncTransforms(); yield return null;
+            c.player.position=c.doorstep.position+Vector3.right*(c.doorRadius*.8f); Physics2D.SyncTransforms(); yield return null;
             OpenDialogue(c); c.OpenTravelReceipt(); v.receiptEntry.onClick.Invoke(); yield return null;
             c.Close(); Assert.IsTrue(c.CanReadRequests);
             OpenDialogue(c);
