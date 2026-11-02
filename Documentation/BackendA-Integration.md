@@ -1,4 +1,4 @@
-﻿# 백엔드 A 작동 코드 연결 안내
+# 백엔드 A 작동 코드 연결 안내
 
 > 튜토리얼 음료 연결 보완: 실제 0번은 `TutorialZeroCola.asset`의 기존 `zero-cola`(제로 콜라 캔)를 사용한다. `Stage1_Start.tutorialSource`와 `Tutorial_delivery.data`가 같은 전용 데이터를 참조한다. 본편 `recipeSource`의 `TutorialPractice.asset` 일반 캔 원본은 변경하지 않는다. A 시간·수익·스테이지 전환 API는 그대로 사용한다.
 
@@ -283,3 +283,6 @@ TutorialDeliveryController.DeliveryCompleted를 OnEnable 구독/OnDisable 해제
 - `TutorialDeliveryView`가 고정 HUD 아래에 영수증·미니맵·선택 주문을 배치하고 결과 창과 대사 위치를 조정한다. 결과 창의 임시 크기 변경은 닫을 때 복원한다.
 - 영수증과 배달 결과/반응 중 영업 시간은 계속 흐른다. 봉투 선택/전달 확인의 기존 시간 규칙은 유지한다.
 - 원격 반영 대상은 Deliver2뿐이다. main 통합은 플레이 검토 후 별도로 진행한다.
+
+
+- 2026-11-02 포장/튀김 연결: `GameplayLoadingBridge.CanAdvanceBackgroundCooking`은 포장 소유 잠금과 실제 일시정지/로딩/정산을 구분하는 읽기 전용 판정이다. 튀김 런타임만 사용하며 A 타이머·재화·입력 상태를 변경하지 않는다. 상세 규칙은 `Packing-Integration.md` 참고.

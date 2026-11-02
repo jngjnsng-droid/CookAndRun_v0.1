@@ -21,6 +21,15 @@ namespace CookAndRun.Progression
             !GameFlowController.Instance.IsSwitchingScene && !GameFlowController.Instance.Session.IsPaused &&
             GameFlowController.Instance.Session.LoadingDepth==1 &&
             (!GameFlowController.Instance.HasRun || GameFlowController.Instance.Session.State==SessionState.Playing);
+        /// <summary>튀김 시간 담당용 읽기 판정. ownedPackingOverlay는 포장 담당이 자기 잠금만 확인한 값이다.
+        /// 포장 외 로딩·씬 전환·일시정지·정산에서는 false. 영업 타이머나 입력 잠금은 변경하지 않는다.</summary>
+        public static bool CanAdvanceBackgroundCooking(bool ownedPackingOverlay)
+        {
+            var flow = GameFlowController.Instance;
+            return flow == null || (!flow.IsSwitchingScene && !flow.Session.IsPaused &&
+                (!flow.HasRun || flow.Session.State == SessionState.Playing) &&
+                (flow.Session.LoadingDepth == 0 || (ownedPackingOverlay && flow.Session.LoadingDepth == 1)));
+        }
         /// <summary>포장 창을 ESC로 닫을 때 호출. 같은 입력으로 일시정지까지 열리는 것을 막는다.</summary>
         public static void ConsumePauseShortcut() {GameFlowController.Instance?.ConsumePauseShortcut();}
         /// <summary>조리 입력 담당이 읽는 전체 씬 로딩/포장 잠금 상태.</summary>

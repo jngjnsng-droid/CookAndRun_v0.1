@@ -26,6 +26,7 @@ namespace CookAndRun.Cooking
         public static void ResetFoods()
         {
             KitchenPattyInventory.ResetForNewAttempt();PattyTrayStock.ResetForNewAttempt();PackingController.ResetForNewAttempt();
+            FryerCookingRuntime.ResetForNewAttempt();
         }
         void Awake()
         {

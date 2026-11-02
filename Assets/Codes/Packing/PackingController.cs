@@ -10,6 +10,11 @@ namespace CookAndRun.Cooking
     public sealed class PackingController : MonoBehaviour, ICookingInteraction
     {
         private static PackingState shared;
+        private static PackingController openPacking;
+        /// <summary>튀김 시간 담당이 읽는다. 포장 창만 열린 경우 true이며 실제 로딩/일시정지는 false다.
+        /// 플레이어 입력과 영업 타이머 잠금은 그대로 유지한다.</summary>
+        public static bool AllowsBackgroundCooking => openPacking != null && openPacking.IsOpen &&
+            openPacking.holdsLoading && GameplayLoadingBridge.CanUseOwnedOverlay(openPacking.loadingId);
         private readonly HashSet<int> selected = new HashSet<int>();
         private KitchenPattyInventory inventory;
         private PlayerMovement player;
@@ -41,7 +46,7 @@ namespace CookAndRun.Cooking
             }
         }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetState() { shared = null; }
+        private static void ResetState() { shared = null; openPacking = null; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register()
         {
@@ -129,7 +134,7 @@ namespace CookAndRun.Cooking
             if (view == null || open == IsOpen) return false;
             if (open && (!CanAct() || !IsNearTable())) return false;
             IsOpen = open;
-            if (open) { loadingId = flow.BeginLoading(); holdsLoading = true; }
+            if (open) { loadingId = flow.BeginLoading(); holdsLoading = true; openPacking = this; }
             else ReleaseLoading();
             view.SetOpen(open); NotifyChanged(); return true;
         }
@@ -157,7 +162,7 @@ namespace CookAndRun.Cooking
             if (Changed == null) return;
             foreach (Action listener in Changed.GetInvocationList()) try { listener(); } catch (Exception error) { Debug.LogException(error, this); }
         }
-        private void ReleaseLoading() { if (holdsLoading && flow != null) flow.EndLoading(loadingId); holdsLoading = false; }
+        private void ReleaseLoading() { if (openPacking == this) openPacking = null; if (holdsLoading && flow != null) flow.EndLoading(loadingId); holdsLoading = false; }
         private void OnDisable()
         {
             GrillInteractionInput.Unregister(this); ReleaseLoading(); IsOpen = false;
