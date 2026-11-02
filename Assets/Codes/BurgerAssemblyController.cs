@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace CookAndRun.Cooking
 {
-    /// <summary>F/도마 클릭으로 선택한 재료를 쌓고 A/D·방향키·통 클릭으로 재료를 선택한다. 선택한 통에만 노란 하이라이트를 표시한다.</summary>
+    /// <summary>F/통·트레이 클릭으로 선택한 재료를 쌓고 A/D·방향키로도 재료를 선택한다. 선택한 통에만 노란 하이라이트를 표시한다.</summary>
     public sealed class BurgerAssemblyController : MonoBehaviour
     {
         [SerializeField] private SpriteRenderer background;
@@ -53,12 +53,6 @@ namespace CookAndRun.Cooking
             new[] { new Vector2(1299, 421), new Vector2(1310, 421), new Vector2(1316, 445), new Vector2(1329, 454), new Vector2(1334, 536), new Vector2(1285, 536), new Vector2(1279, 454), new Vector2(1294, 445) },
             new[] { new Vector2(1355, 421), new Vector2(1366, 421), new Vector2(1371, 445), new Vector2(1385, 455), new Vector2(1393, 536), new Vector2(1342, 536), new Vector2(1336, 454), new Vector2(1350, 445) },
             new[] { new Vector2(1405, 425), new Vector2(1577, 425), new Vector2(1650, 548), new Vector2(1449, 548) }
-        };
-        // 배경 원본의 도마 윗면 내부. 재료 통의 클릭 영역과 겹치지 않는다.
-        private static readonly Vector2[] BoardOutline =
-        {
-            new Vector2(480, 592), new Vector2(1194, 592),
-            new Vector2(1280, 806), new Vector2(390, 806)
         };
         private Vector3[][] highlightPaths;
 
@@ -153,7 +147,7 @@ namespace CookAndRun.Cooking
             if (Input.GetKeyDown(KeyCode.F) || placeFromMouse) TryPlaceSelectedIngredient();
         }
 
-        // 통 클릭은 선택만 한다. 도마 클릭만 추가 요청으로 반환하여 F와 동시에 눌러도 한 번만 올린다.
+        // 통·트레이 클릭은 해당 재료를 선택하고 추가를 요청한다. F와 동시에 눌러도 한 번만 올린다.
         private bool HandleMouseClick()
         {
             Vector2 screenPosition = Input.mousePosition;
@@ -163,9 +157,9 @@ namespace CookAndRun.Cooking
                 if (!ContainsPoint(ContainerOutlines[i], pixel)) continue;
                 selectedIngredientIndex = i;
                 RefreshHighlight();
-                return false;
+                return true;
             }
-            return ContainsPoint(BoardOutline, pixel);
+            return false;
         }
 
         private bool IsPointerOverUI(Vector2 screenPosition)
@@ -215,7 +209,7 @@ namespace CookAndRun.Cooking
             RefreshHighlight();
         }
 
-        /// <summary>F/도마 왼쪽 클릭 입력 담당이 호출. 선택한 재료를 추가하며, 첫 레이어로 번을 선택하면 밑번, 이후 번은 윗번을 사용한다. 패티는 트레이 수량까지만 사용 예정으로 집계하며 실제 차감은 완성 시에만 한다. 실패는 false다.</summary>
+        /// <summary>F/통·트레이 왼쪽 클릭 입력 담당이 호출. 선택한 재료를 추가하며, 첫 레이어로 번을 선택하면 밑번, 이후 번은 윗번을 사용한다. 패티는 트레이 수량까지만 사용 예정으로 집계하며 실제 차감은 완성 시에만 한다. 실패는 false다.</summary>
         public bool TryPlaceSelectedIngredient()
         {
             if (!CanUseInput() || background == null || background.sprite == null || layerRoot == null) return false;
