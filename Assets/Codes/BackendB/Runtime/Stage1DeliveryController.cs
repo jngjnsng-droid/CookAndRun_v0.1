@@ -22,6 +22,8 @@ namespace CookAndRun.Delivery
         public Text selectedReceiptLabel;
         public Sprite plainButton;
         [Min(.1f)] public float interactionRadius=1.15f;
+        [Tooltip("문 기준 F 안내/메뉴 진입 반경(월드 단위). NPC 직접 전달의 interactionRadius와 별도이며 안내와 F가 같은 값을 사용한다.")]
+        [Min(.1f)] public float doorInteractionRadius=.75f;
         Stage1Run run;
         TutorialDeliveryData presentation;
         DeliveryResult lastResult;
@@ -38,6 +40,10 @@ namespace CookAndRun.Delivery
         /// <summary>HUD가 읽는 모달 표시 상태. 버튼 겹침을 막는 표시 정보이며 판정에는 사용하지 않는다.</summary>
         public bool IsModalOpen => view.IsReceiptOpen || view.window.activeSelf || stage==5;
         bool CanAct => isActiveAndEnabled && run!=null && !run.Ended && Flow.Instance.CanAcceptActions;
+        /// <summary>프론트/B 읽기: 가까운 문에서 F 안내와 메뉴 진입이 공유하는 조건. NPC가 안에 있어도 동작하며
+        /// 다른 창·일시정지·로딩·등장·결과 중은 false다. 반경은 Inspector의 doorInteractionRadius(월드 단위)다.</summary>
+        public bool CanStartInteraction => stage==0 && CanAct && !view.IsReceiptOpen && !view.window.activeSelf && !emerging &&
+            !run.hud.ordersPanel.activeSelf && Vector2.Distance(player.position,TargetDoor.position)<=doorInteractionRadius;
         bool CanDeliver => CanAct && InRange && !emerging && (method==DeliveryAction.Door?
             CustomerState==DeliveryCustomerState.Inside:method==DeliveryAction.Hand && CustomerState==DeliveryCustomerState.Available);
         public TutorialDeliveryData PresentationData => presentation;
@@ -109,9 +115,9 @@ namespace CookAndRun.Delivery
             if(run==null)return;
             if(run.Ended) {AbortForEnd();return;}
             RefreshWorld();
-            if(stage==0 && !view.IsReceiptOpen && CanAct) {
+            if(stage==0) {
                 targetRoom=101+Enumerable.Range(0,5).OrderBy(i=>Mathf.Abs(player.position.x-doors[i].position.x)).First();
-                view.SetPrompt(InRange);
+                view.SetPrompt(CanStartInteraction);
             } else view.SetPrompt(false);
             if(stage==1 && !InRange)Close();
             var k=Keyboard.current;if(k==null)return;
@@ -131,7 +137,8 @@ namespace CookAndRun.Delivery
         /// <summary>현관 F/화면 버튼 진입. 현재 선택한 영수증과 실제 현관을 별도로 유지한다.</summary>
         public void OpenInteraction()
         {
-            if(!CanAct || stage!=0 || view.IsReceiptOpen || !InRange || emerging)return;
+            if(stage==0)targetRoom=101+Enumerable.Range(0,5).OrderBy(i=>Mathf.Abs(player.position.x-doors[i].position.x)).First();
+            if(!CanStartInteraction)return;
             if(run.Batch.Delivery.IsCompleted(Order.orderId)) {
                 int next=System.Array.FindIndex(run.Batch.OrderIds,id=>!run.Batch.Delivery.IsCompleted(id));
                 if(next<0)return;run.SelectedOrder=next;UpdateSelected();
@@ -240,8 +247,9 @@ namespace CookAndRun.Delivery
             if(run.Ended) {AbortForEnd();return;}
             bool modal=!run.Ended && (view.IsReceiptOpen || view.window.activeSelf || stage==5 || run.hud.ordersPanel.activeSelf);
             if(modal && run.hud.navigation!=null)run.hud.navigation.SetActive(false);
-            // 영수증/전체 주문은 읽는 중에도 시간 진행. 이동 잠금과 영업 시간 정지는 별개다.
-            bool holdClock=!view.IsReceiptOpen && !run.hud.ordersPanel.activeSelf && (view.window.activeSelf || stage==5);
+            // 영수증/전체 주문과 NPC 전달·반응·결과 확인 중에는 영업 시간 진행.
+            // stage 5의 이동 잠금은 유지하고, 가방 선택/전달 확인 창의 기존 정지만 보존한다.
+            bool holdClock=stage!=5 && !view.IsReceiptOpen && !run.hud.ordersPanel.activeSelf && view.window.activeSelf;
             Flow.Instance.SetBusinessClockSuspended(this,holdClock);
             if(modal && !locked) {
                 locked=true;oldMovement=playerMovement.enabled;playerMovement.enabled=false;

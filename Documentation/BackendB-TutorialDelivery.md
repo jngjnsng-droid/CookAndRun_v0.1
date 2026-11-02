@@ -1,5 +1,15 @@
 # 튜토리얼 현관 배달 연결
 
+## 2026-11-01 음료 / 최종 확인 표시 보완
+
+- 실제 음료 ID는 일반 캔 `cola`, 일반 페트 `cola-bottle`, 제로 캔 `zero-cola`, 제로 페트 `zero-cola-bottle`이다. 튜토리얼 전용 `TutorialZeroCola.asset`은 주문과 준비 봉투에 기존 `zero-cola`를 사용한다. 의도적인 누락/중복/재료 오류 연습 사례는 유지한다. 냉장고 3번 제로 캔 → 실제 포장 → 같은 ID 판정으로 연결한다.
+- `Tutorial_delivery.data`와 `Stage1_Start`의 `Stage1Run.tutorialSource`는 같은 전용 원본이다. 본편의 `recipeSource`는 기존 일반 캔 `TutorialPractice.asset`을 유지해 다른 스테이지 음료를 바꾸지 않는다. 재생성 도구도 이 분리를 따른다.
+- `TutorialDeliveryView.ShowConfirmation`은 선택한 Bag.contents.foods의 실제 ID별 개수를 합산해 음식 이름과 수량을 표시한다. 일반/제로·캔/페트는 다른 ID이므로 합쳐지지 않는다. 주문의 요구 음식이나 봉투 ID로 표시를 대신하지 않는다. 내부 ID는 판정/중복 방지에 유지한다.
+- 기존 픽셀 폰트·확인 배경·버튼·봉투 아이콘을 유지한다. 내용 칸에는 기존 결과용 ScrollRect/RectMask2D를 임시 재사용해 긴 이름/목록도 읽을 수 있게 하고, 재선택·닫기·다음 화면에서 원래 부모/위치/크기/스크롤 연결을 복원한다. 별도 화면/프리팹은 추가하지 않는다.
+- 검증: Unity 6000.0.65f1에서 관련 13개 테스트를 확인했다. 실제 제로 캔 조리·포장·튜토리얼 배달, 기존 확인/취소/결과 흐름은 통과했고, 캡처 도구의 EditMode 정리를 보완한 뒤 관련 8개 재실행도 통과했다. 마지막 글자 크기 보완 후 데이터·표시 7/7 재확인. 1280×900, 1920×1080, 720×1280 캡처와 기본 세 품목의 높이·긴 목록 스크롤을 검증했다. 결과는 `.utmp/ConfirmationValidation/Results.xml`, `FinalResults.xml`, `VerifiedResults.xml`에 있고 캡처는 그 아래 Project/Documentation/DeliveryValidation의 SelectedContents 파일이다. 독립 빌드/수동 장시간 플레이는 미실행이며 기존 CS0436 경고는 남아 있다.
+
+> 2026-11-01 MainPlay 실제 스테이지 0: 주방의 실제 조리·포장 봉투로 `Tutorial_delivery`에 출발한다. 기존 Run의 단일 DeliverySession을 연결하고 `usePracticeBags`를 런타임 복사본에서만 끈다. A의 실제 0번 시계를 왕복에서 보존한다. 제한 시간 설정은 없어 경과 시간을 표시하며 본편 정산에는 반영하지 않는다. 실제 성공 판정 → NPC 반응 종료 → 결과 확인 → 복귀 버튼에서만 1번 주방으로 한 번 전환한다. 실패는 같은 0번 주방에서 재조리한다. 아래 독립 연습 씬의 연습 봉투·재시작 동작도 유지한다. 최신 API 계약은 [BackendA-Integration.md](BackendA-Integration.md), 전체 경로는 [GameFlow-Integration.md](GameFlow-Integration.md)를 따른다.
+
 > 2026-10-30: 새 에셋 연결과 문/고객 등장 연출은 [에셋 팩 문서](DeliveryAssetPack/Integration_KO.md)를 참고한다. 요청사항 상시 공개·말 걸기 제거를 유지한다.
 
 ## 저장된 플레이 흐름

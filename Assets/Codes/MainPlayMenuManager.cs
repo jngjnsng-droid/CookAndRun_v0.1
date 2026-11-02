@@ -5,7 +5,7 @@ using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using CookAndRun.Progression;
 
-/// <summary>MainPlay 전용 시작 버튼. 원래 MainMenuManager와 분리해 튜토리얼→요리→STAGE1 경로만 시작한다.</summary>
+/// <summary>MainPlay 시작 버튼. A에 0번 새 게임 또는 현재 회차 재개를 요청하고 기존 주방으로 진입한다.</summary>
 public class MainPlayMenuManager : MonoBehaviour
 {
     [Header("페이드 아웃 설정")]
@@ -26,10 +26,16 @@ public class MainPlayMenuManager : MonoBehaviour
         }
     }
 
-    // 게임 시작 버튼
+    // 프론트 담당: MainPlay의 게임 시작 버튼에서 한 번 호출한다. 인자/반환값 없음.
+    // 중복 클릭은 무시하며, 본편 시작 씬 누락 시 현재 메뉴를 유지한다. 주방 복귀에는 호출하지 않는다.
     public void GameStart()
     {
         if (isStarting) return;
+        if (!Application.CanStreamedLevelBeLoaded("Stage1_Start"))
+        {
+            Debug.LogError("MainPlay: Stage1_Start 씬을 빌드 목록에 등록하세요.");
+            return;
+        }
 
         isStarting = true;
         StartCoroutine(FadeOutAndLoadScene());
@@ -71,13 +77,18 @@ public class MainPlayMenuManager : MonoBehaviour
         color.a = 1f;
         fadeImage.color = color;
 
-        // 게임 시작
-        GameFlowController.EnsureExists().StartNewGame();
-        CookAndRun.Opening.KitchenOpening.AllowReplay();
-
-        // 새 회차는 배달 연습부터 시작한다. 본편 주문/타이머는 튜토리얼 통과 후 생성한다.
-        CookAndRun.Cooking.KitchenStage1Link.ResetFoods();
-        SceneManager.LoadScene("Tutorial_delivery");
+        // 기존 회차 재개에는 음식/오프닝 초기화를 실행하지 않는다. 영업 상태 변경은 A에 요청한다.
+        if (!GameplayLoadingBridge.HasBusinessRun)
+        {
+            GameFlowController.EnsureExists().StartNewGame();
+            CookAndRun.Opening.KitchenOpening.AllowReplay();
+            CookAndRun.Cooking.KitchenStage1Link.ResetFoods();
+        }
+        if (!GameplayLoadingBridge.StartOrResumeMainPlay())
+        {
+            isStarting = false; fadeImage.raycastTarget = false;
+            fadeImage.color = Color.clear;
+        }
     }
 
     // 게임 종료

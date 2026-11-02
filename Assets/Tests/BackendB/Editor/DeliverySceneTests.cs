@@ -15,7 +15,7 @@ public sealed class DeliverySceneTests
         EditorSceneManager.OpenScene("Assets/Scenes/Tutorial_delivery.unity");
         controller = Object.FindFirstObjectByType<TutorialDeliveryController>(); Assert.NotNull(controller);
         view = controller.view;
-        controller.player.position = controller.doorstep.position + Vector3.left * 1.2f;
+        controller.player.position = controller.doorstep.position + Vector3.left * (controller.doorRadius*.5f);
         Invoke("Awake"); Invoke("Start"); Invoke("OpenOrder");
     }
     [TearDown] public void Cleanup()

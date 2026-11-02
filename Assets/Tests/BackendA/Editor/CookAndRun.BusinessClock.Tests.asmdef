@@ -1,0 +1,6 @@
+{
+  "name": "CookAndRun.BusinessClock.Tests",
+  "references": ["CookAndRun.Progression", "CookAndRun.Progression.Unity", "CookAndRun.Delivery", "CookAndRun.Delivery.Unity", "CookAndRun.Cooking.Core", "Unity.ugui", "Unity.InputSystem"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

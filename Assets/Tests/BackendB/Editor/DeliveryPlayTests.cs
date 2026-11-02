@@ -21,7 +21,7 @@ public sealed class DeliveryPlayTests
             for(int number=1;number<=3;number++) {
                 yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Tutorial_delivery.unity",new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));yield return null;
                 var c=Object.FindFirstObjectByType<TutorialDeliveryController>();var v=c.view;
-                c.playerMovement.enabled=false;c.playerBody.simulated=false;c.player.position=c.doorstep.position+Vector3.left*.8f;
+                c.playerMovement.enabled=false;c.playerBody.simulated=false;c.player.position=c.doorstep.position+Vector3.left*(c.doorRadius*.5f);
                 ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.F,UnityEngine.InputSystem.Key.Digit1);
                 Assert.IsTrue(v.actionArea.activeSelf);Assert.AreEqual(DeliveryAction.None,c.PerformedActions(c.data.order.orderId),"F와 숫자를 함께 눌러도 메뉴만 열기");
                 ApplyKeys(c,keyboard);yield return null;
@@ -46,7 +46,7 @@ public sealed class DeliveryPlayTests
                     while(c.CustomerState!=DeliveryCustomerState.Available && Time.realtimeSinceStartup<until) yield return null;
                     Assert.AreEqual(DeliveryCustomerState.Available,c.CustomerState);
                     UnityEngine.InputSystem.InputSystem.Update();c.SendMessage("Update");Assert.AreEqual(action,c.PerformedActions(c.data.order.orderId),"길게 누름은 반복 호출하지 않음");
-                    ApplyKeys(c,keyboard);c.player.position=c.customer.position+Vector3.left*.8f;
+                    ApplyKeys(c,keyboard);c.player.position=c.doorstep.position+Vector3.right*(c.doorRadius*.8f);
                     ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.F);ApplyKeys(c,keyboard);yield return null;
                     Assert.IsTrue(c.CanReadRequests,"고객 등장 전후 요청은 항상 공개");
                     Assert.IsNull(v.actionArea.transform.Find("TalkToCustomer"));
@@ -72,7 +72,7 @@ public sealed class DeliveryPlayTests
         yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Tutorial_delivery.unity",new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
         yield return null;
         var c=Object.FindFirstObjectByType<TutorialDeliveryController>();var v=c.view;
-        c.playerMovement.enabled=false;c.playerBody.simulated=false;c.player.position=c.doorstep.position+Vector3.left*.8f;
+        c.playerMovement.enabled=false;c.playerBody.simulated=false;c.player.position=c.doorstep.position+Vector3.left*(c.doorRadius*.5f);
         var previousSettings=UnityEngine.InputSystem.InputSystem.settings;
         var inputSettings=Object.Instantiate(previousSettings);
         inputSettings.backgroundBehavior=UnityEngine.InputSystem.InputSettings.BackgroundBehavior.IgnoreFocus;
@@ -129,7 +129,7 @@ public sealed class DeliveryPlayTests
             var c = Object.FindFirstObjectByType<TutorialDeliveryController>();
             Assert.NotNull(c); var v = c.view;
             // NPC와 겹치지 않는 상호작용 거리에서 검증하여 반응 영역도 확인한다.
-            c.player.position = c.doorstep.position + Vector3.left * 1.2f;
+            c.player.position = c.doorstep.position + Vector3.left * (c.doorRadius*.5f);
             yield return null;
             Assert.IsTrue(v.prompt.activeSelf);
             typeof(TutorialDeliveryController).GetMethod("OpenOrder", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(c, null);
@@ -206,7 +206,8 @@ public sealed class DeliveryPlayTests
             camera.targetTexture = oldTarget; RenderTexture.active = oldActive;
             canvas.renderMode = mode; canvas.worldCamera = oldCamera; canvas.planeDistance = oldDistance;
             canvas.scaleFactor = oldScale; scaler.enabled = scalerEnabled;
-            Object.Destroy(image); Object.Destroy(target);
+            if(Application.isPlaying) {Object.Destroy(image);Object.Destroy(target);}
+            else {Object.DestroyImmediate(image);Object.DestroyImmediate(target);}
         }
     }
 }

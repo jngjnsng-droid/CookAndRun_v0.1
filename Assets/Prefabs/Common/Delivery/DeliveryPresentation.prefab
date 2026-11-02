@@ -5796,6 +5796,10 @@ MonoBehaviour:
   minimapHud: {fileID: 0}
   customerPortrait: {fileID: 4935040438254825727}
   resultScroll: {fileID: 8628622746141865198}
+  confirmationContentsPosition: {x: -22, y: -44}
+  speechMaxWidth: 330
+  speechPadding: {x: 16, y: 12}
+  overlayGap: 12
 --- !u!1 &2216596988813206599
 GameObject:
   m_ObjectHideFlags: 0
@@ -10087,7 +10091,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -22, y: -50}
+  m_AnchoredPosition: {x: -22, y: -44}
   m_SizeDelta: {x: 246, y: 44}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1861506970184605311

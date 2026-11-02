@@ -7,16 +7,30 @@ using Flow=CookAndRun.Progression.GameFlowController;
 
 namespace CookAndRun.Delivery
 {
-    /// <summary>씬 왕복 중 보존하는 STAGE1 배달 상태. 화면은 저장된 HUD만 사용하고 시간/돈은 A에 위임한다.</summary>
+    /// <summary>기존 씬 왕복 관리자. 실제 0번 단일 튜토리얼과 본편 세 주문을 구분해 보존하며 시간/돈은 A에 위임한다.</summary>
     public sealed class Stage1Run : MonoBehaviour
     {
         public static Stage1Run Instance {get;private set;}
         public TutorialDeliveryData recipeSource;
+        [Tooltip("실제 0번 전용 주문. 본편 recipeSource와 분리해 튜토리얼 음료 변경이 본편에 전파되지 않게 한다.")]
+        public TutorialDeliveryData tutorialSource;
+        /// <summary>0번 주문/표시 연결 담당이 읽는 튜토리얼 전용 데이터. 기존 연결이 없을 때만 종전 원본을 사용한다.</summary>
+        public TutorialDeliveryData TutorialSource => tutorialSource!=null?tutorialSource:recipeSource;
         [Tooltip("미확정 조정값. 원 단위이며 세 주문 성공 시 달성 가능한 기존 20,000원 목표를 재사용.")]
         public int revenueTarget=20000, orderReward=8000;
         [Tooltip("별도 연습 씬에서만 true. 실제 요리 데이터처럼 사용하지 않는다.")]
         public bool practiceMode;
         public Stage1HUD hud;
+        [Header("스테이지별 기존 배달 씬")]
+        public string tutorialDeliveryScene = "Tutorial_delivery", stage1DeliveryScene = "Stage1_Delivery";
+        /// <summary>출발 버튼 담당 읽기: 실제 A 단계의 배달 목적지. 0번은 기존 튜토리얼 맵, 본편은 기존 아파트다.</summary>
+        public string DeliveryScene => IsTutorial ? tutorialDeliveryScene : stage1DeliveryScene;
+        /// <summary>표시/조리/B 담당 읽기: 실제 진행 모델의 0번 여부. 상태 변경은 A 또는 아래 진행 요청을 사용한다.</summary>
+        public bool IsTutorial => Flow.Instance != null && Flow.Instance.TutorialMode;
+        /// <summary>튜토리얼 B가 읽고 호출 수락 때 갱신하는 실제 벨/노크 기록. 같은 단계 왕복에서 보존한다.</summary>
+        public DeliveryAction TutorialCalls { get; private set; }
+        /// <summary>튜토리얼 화면 재연결 시 읽는 반응 확인 여부. OnDisable/씬 왕복으로 초기화하지 않는다.</summary>
+        public bool TutorialResultAcknowledged { get; private set; }
         public Stage1Batch Batch {get;private set;}
         public int SelectedOrder {get;set;}
         public int UnlockedStage {get;private set;}=1;
@@ -40,26 +54,28 @@ namespace CookAndRun.Delivery
         void Start() {EnsureStarted();}
         void OnLoaded(Scene s,LoadSceneMode m)
         {
-            if(s.name=="MainMenuScene" || s.name=="MainPlay") {Destroy(gameObject);return;}
+            if((s.name=="MainMenuScene" || s.name=="MainPlay") && (Flow.Instance==null || !Flow.Instance.HasRun)) {Destroy(gameObject);return;}
             if(hud!=null)hud.CloseOrders();
         }
         /// <summary>STAGE1 씬 시작 담당이 한 번 호출한다. 기존 인스턴스는 주문/시간을 초기화하지 않는다.</summary>
         public void EnsureStarted()
         {
             if(started)return;started=true;
-            var f=Flow.EnsureExists();f.StartStage1Session(revenueTarget);f.ChapterEnded+=OnEnded;
+            var f=Flow.EnsureExists();if(!f.TutorialMode)f.StartStage1Session(revenueTarget);f.ChapterEnded+=OnEnded;
             FreshAttempt();
         }
         void FreshAttempt()
         {
             Ended=false;SelectedOrder=0;ReturnPositionX=null;receivedBagIds.Clear();
             Batch=new Stage1Batch(unchecked(Environment.TickCount+AttemptToken),AttemptToken.ToString());
-            NextBatch();
+            TutorialCalls=DeliveryAction.None;
+            TutorialResultAcknowledged=false;
+            if(IsTutorial)Batch.InitializeTutorial(TutorialSource.order);else NextBatch();
         }
         /// <summary>모든 주문 결과 확인 후 호출한다. 남은 음식 봉투·금액·시간을 유지하고 새 주문 ID를 발급한다.</summary>
         public bool NextBatch()
         {
-            if(Ended || recipeSource==null || !Batch.Next(recipeSource.order.expected,orderReward))return false;
+            if(IsTutorial || Ended || recipeSource==null || !Batch.Next(recipeSource.order.expected,orderReward))return false;
             SelectedOrder=0;
             if(practiceMode)SupplyPracticeBags();
             NotifyChanged();return true;
@@ -80,7 +96,7 @@ namespace CookAndRun.Delivery
         /// <summary>배달 Controller 원자적 수락 콜백. 음식/행동/호수 감액을 A의 최대비율 정산에 단 한 번 전달한다.</summary>
         public bool Settle(DeliveryResult result,int room,int token)
         {
-            if(Ended || token!=AttemptToken)return false;
+            if(IsTutorial || Ended || token!=AttemptToken)return false;
             var order=Batch.Delivery.ReadOrder(result.OrderId);var bag=Batch.Delivery.ReadBag(result.BagId);
             if(order==null || bag==null)return false;
             int penalty=Stage1Batch.Penalty(order,bag,result.Actions,room);
@@ -108,10 +124,40 @@ namespace CookAndRun.Delivery
         public bool Travel(string scene)
         {
             if(Ended || !Flow.Instance.CanAcceptActions)return false;
-            if(scene=="Stage1_Delivery" && SceneManager.GetActiveScene().name=="Kitchen" && !practiceMode) {
+            if(SceneManager.GetActiveScene().name=="Kitchen" && scene!="Kitchen" && scene!="Making_Burger" && scene!=DeliveryScene)return false;
+            if(scene==DeliveryScene && SceneManager.GetActiveScene().name=="Kitchen" && !practiceMode) {
                 if(PrepareDeparture==null || !PrepareDeparture() || Batch.Delivery.BagCount==0)return false;
             }
             return Flow.Instance.LoadGameplayScene(scene);
+        }
+        /// <summary>튜토리얼 B가 유효 호출 직후 요청한다. 단위는 행동 비트이며, 본편/잘못된 행동은 무시한다.</summary>
+        public void RecordTutorialCall(DeliveryAction action)
+        {
+            if(IsTutorial && (action==DeliveryAction.Bell || action==DeliveryAction.Knock))TutorialCalls|=action;
+        }
+        /// <summary>튜토리얼 반응 확인 뒤 복귀 버튼 담당이 한 번 호출. 공유 세션의 실제 성공과 A의 반응 종료를 확인한다.
+        /// 성공하면 본편의 기존 초기 주문/음식/180초를 준비하고 주방을 로드한다. 실패/중복/로딩 중은 false.</summary>
+        public bool CompleteTutorial()
+        {
+            if(!IsTutorial || !TutorialResultAcknowledged || Batch.Delivery.GetResult(Batch.OrderIds[0])?.Success!=true ||
+                !Flow.Instance.CompleteTutorialStage(AttemptToken,revenueTarget))return false;
+            FreshAttempt();return Flow.Instance.LoadGameplayScene("Kitchen");
+        }
+        /// <summary>잘못 배달한 0번의 결과 확인 후 복귀 담당이 호출. 재조리 기회를 주며 같은 세션/시간/미소비 봉투를 보존한다.
+        /// 성공 주문/본편/정지 중은 false. 소비된 봉투를 자동 지급하거나 새 실패 제한을 만들지 않는다.</summary>
+        public bool RetryTutorialDelivery()
+        {
+            if(!IsTutorial || !TutorialResultAcknowledged || Batch.Delivery.GetResult(Batch.OrderIds[0])?.Success!=false ||
+                !Flow.Instance.PrepareTutorialRetry(AttemptToken) || !Batch.Delivery.ReopenFailedTutorialOrder(Batch.OrderIds[0]))return false;
+            TutorialCalls=DeliveryAction.None;TutorialResultAcknowledged=false;NotifyChanged();return Flow.Instance.LoadGameplayScene("Kitchen");
+        }
+        /// <summary>B가 NPC 반응 종료 후 확인 버튼에서 호출. 실제 저장된 결과와 A 반응 단계를 검증하고 확인 여부를 보존한다.
+        /// 결과 없음/정지/중복 확인은 false. 단계 전환은 이후 복귀 버튼에서 요청한다.</summary>
+        public bool AcknowledgeTutorialResult()
+        {
+            if(!IsTutorial || TutorialResultAcknowledged || Batch.Delivery.GetResult(Batch.OrderIds[0])==null ||
+                !Flow.Instance.TryFinishCustomerReaction())return false;
+            TutorialResultAcknowledged=true;return true;
         }
         public void NotifyChanged()
         {
