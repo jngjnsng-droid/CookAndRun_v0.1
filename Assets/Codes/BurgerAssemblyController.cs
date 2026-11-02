@@ -201,11 +201,11 @@ namespace CookAndRun.Cooking
             return inside;
         }
 
-        /// <summary>입력 담당이 A/왼쪽=-1, D/오른쪽=1로 호출. 양 끝에서는 멈추며 선택 테두리만 이동한다.</summary>
+        /// <summary>입력 담당이 A/왼쪽=-1, D/오른쪽=1로 호출. 양 끝에서 반대쪽 재료로 순환하며 선택 테두리를 함께 이동한다.</summary>
         public void SelectIngredient(int direction)
         {
-            if (!CanUseInput()) return;
-            selectedIngredientIndex = Mathf.Clamp(selectedIngredientIndex + direction, 0, ingredients.Length - 1);
+            if (!CanUseInput() || ingredients.Length == 0) return;
+            selectedIngredientIndex = (selectedIngredientIndex + direction + ingredients.Length) % ingredients.Length;
             RefreshHighlight();
         }
 
