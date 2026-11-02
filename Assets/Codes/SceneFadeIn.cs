@@ -17,6 +17,19 @@ public class SceneFadeIn : MonoBehaviour
     private void Awake()
     {
         flow = GameFlowController.EnsureExists();
+        if (CookAndRun.Cooking.BurgerKitchenReturn.IsFastReturn(gameObject.scene))
+        {
+            // 버거 완료/취소 복귀는 페이드와 이동 잠금 토큰을 만들지 않는다.
+            if (fadeImage == null) fadeImage = GetComponent<Image>();
+            if (fadeImage != null)
+            {
+                fadeImage.color = Color.clear;
+                fadeImage.raycastTarget = false;
+                fadeImage.gameObject.SetActive(false);
+            }
+            enabled = false;
+            return;
+        }
         loadingRunId = flow.BeginLoading();
         holdsLoading = true;
 

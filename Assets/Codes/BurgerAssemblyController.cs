@@ -96,7 +96,7 @@ namespace CookAndRun.Cooking
         private void OnFinishClicked()
         {
             if (!Application.CanStreamedLevelBeLoaded("Kitchen") || !TryCompleteBurger()) return;
-            SceneManager.LoadSceneAsync("Kitchen", LoadSceneMode.Single);
+            BurgerKitchenReturn.LoadKitchen();
         }
         private void OnBackClicked()
         {
@@ -108,7 +108,7 @@ namespace CookAndRun.Cooking
             if (layerRoot != null) Destroy(layerRoot.gameObject);
             layerRoot = null;
             RefreshFinishButton();
-            SceneManager.LoadSceneAsync("Kitchen", LoadSceneMode.Single);
+            BurgerKitchenReturn.LoadKitchen();
         }
         private void RefreshFinishButton()
         {

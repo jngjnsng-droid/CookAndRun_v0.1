@@ -56,7 +56,7 @@ namespace CookAndRun.Opening
         }
         private static void SceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (scene.name != "Kitchen" || played) return;
+            if (scene.name != "Kitchen" || played || CookAndRun.Cooking.BurgerKitchenReturn.IsFastReturn(scene)) return;
             foreach (var root in scene.GetRootGameObjects())
                 if (root.GetComponentInChildren<KitchenOpening>(true) != null) return;
             var rootObject = new GameObject("KitchenOpening");
