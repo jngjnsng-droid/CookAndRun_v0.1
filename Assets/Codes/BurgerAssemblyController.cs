@@ -1,12 +1,13 @@
 using System.Collections.Generic;
 using CookAndRun.Progression;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace CookAndRun.Cooking
 {
-    /// <summary>F로 선택한 재료를 쌓고 A/D와 방향키로 재료를 선택한다. 선택한 통에만 노란 하이라이트를 표시한다.</summary>
+    /// <summary>F/통·트레이 클릭으로 선택한 재료를 쌓고 A/D·방향키로도 재료를 선택한다. 선택한 통에만 노란 하이라이트를 표시한다.</summary>
     public sealed class BurgerAssemblyController : MonoBehaviour
     {
         [SerializeField] private SpriteRenderer background;
@@ -19,6 +20,7 @@ namespace CookAndRun.Cooking
         private BurgerRecipe pendingBurger;
         private readonly List<SpriteRenderer> layers = new List<SpriteRenderer>();
         private readonly List<LineRenderer> highlights = new List<LineRenderer>();
+        private readonly List<RaycastResult> pointerHits = new List<RaycastResult>();
         private Sprite runtimeOlives;
         private GameRuleUI[] ruleWindows;
         private Transform layerRoot, highlightRoot;
@@ -141,7 +143,62 @@ namespace CookAndRun.Cooking
             if (Time.frameCount <= initializedFrame || !CanUseInput()) return;
             if (Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow)) SelectIngredient(-1);
             if (Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow)) SelectIngredient(1);
-            if (Input.GetKeyDown(KeyCode.F)) TryPlaceSelectedIngredient();
+            bool placeFromMouse = Input.GetMouseButtonDown(0) && HandleMouseClick();
+            if (Input.GetKeyDown(KeyCode.F) || placeFromMouse) TryPlaceSelectedIngredient();
+        }
+
+        // 통·트레이 클릭은 해당 재료를 선택하고 추가를 요청한다. F와 동시에 눌러도 한 번만 올린다.
+        private bool HandleMouseClick()
+        {
+            Vector2 screenPosition = Input.mousePosition;
+            if (IsPointerOverUI(screenPosition) || !TryGetPointerPixel(screenPosition, out Vector2 pixel)) return false;
+            for (int i = 0; i < ContainerOutlines.Length && i < ingredients.Length; i++)
+            {
+                if (!ContainsPoint(ContainerOutlines[i], pixel)) continue;
+                selectedIngredientIndex = i;
+                RefreshHighlight();
+                return true;
+            }
+            return false;
+        }
+
+        private bool IsPointerOverUI(Vector2 screenPosition)
+        {
+            var events = EventSystem.current;
+            if (events == null) return false;
+            // 현재 클릭 좌표로 즉시 검사한다. EventSystem의 Update 순서나 마우스 포인터 ID에 의존하지 않는다.
+            var pointer = new PointerEventData(events) { position = screenPosition };
+            pointerHits.Clear();
+            events.RaycastAll(pointer, pointerHits);
+            return pointerHits.Count > 0;
+        }
+
+        private bool TryGetPointerPixel(Vector2 screenPosition, out Vector2 pixel)
+        {
+            pixel = Vector2.zero;
+            if (background == null || background.sprite == null) return false;
+            Camera sceneCamera = Camera.main;
+            if (sceneCamera == null || !sceneCamera.pixelRect.Contains(screenPosition)) return false;
+            Ray ray = sceneCamera.ScreenPointToRay(screenPosition);
+            var plane = new Plane(background.transform.forward, background.transform.position);
+            if (!plane.Raycast(ray, out float distance)) return false;
+            Vector3 local = background.transform.InverseTransformPoint(ray.GetPoint(distance));
+            Bounds bounds = background.sprite.bounds;
+            pixel = new Vector2((local.x - bounds.min.x) / bounds.size.x * SourceWidth,
+                (bounds.max.y - local.y) / bounds.size.y * SourceHeight);
+            return pixel.x >= 0 && pixel.x <= SourceWidth && pixel.y >= 0 && pixel.y <= SourceHeight;
+        }
+
+        private static bool ContainsPoint(Vector2[] polygon, Vector2 point)
+        {
+            bool inside = false;
+            for (int i = 0, j = polygon.Length - 1; i < polygon.Length; j = i++)
+            {
+                Vector2 a = polygon[i], b = polygon[j];
+                if ((a.y > point.y) != (b.y > point.y) &&
+                    point.x < (b.x - a.x) * (point.y - a.y) / (b.y - a.y) + a.x) inside = !inside;
+            }
+            return inside;
         }
 
         /// <summary>입력 담당이 A/왼쪽=-1, D/오른쪽=1로 호출. 양 끝에서는 멈추며 선택 테두리만 이동한다.</summary>
@@ -152,7 +209,7 @@ namespace CookAndRun.Cooking
             RefreshHighlight();
         }
 
-        /// <summary>F 입력 담당이 호출. 선택한 재료를 추가하며, 첫 레이어로 번을 선택하면 밑번, 이후 번은 윗번을 사용한다. 패티는 트레이 수량까지만 사용 예정으로 집계하며 실제 차감은 완성 시에만 한다. 실패는 false다.</summary>
+        /// <summary>F/통·트레이 왼쪽 클릭 입력 담당이 호출. 선택한 재료를 추가하며, 첫 레이어로 번을 선택하면 밑번, 이후 번은 윗번을 사용한다. 패티는 트레이 수량까지만 사용 예정으로 집계하며 실제 차감은 완성 시에만 한다. 실패는 false다.</summary>
         public bool TryPlaceSelectedIngredient()
         {
             if (!CanUseInput() || background == null || background.sprite == null || layerRoot == null) return false;
