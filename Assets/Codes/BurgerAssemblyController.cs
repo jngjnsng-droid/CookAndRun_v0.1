@@ -14,6 +14,7 @@ namespace CookAndRun.Cooking
         [SerializeField] private Sprite bottomBun;
         [SerializeField] private Sprite[] ingredients = new Sprite[10];
         [SerializeField] private Button finishButton;
+        [SerializeField] private Button backButton;
         private PattyTrayStock stock;
         private readonly BurgerCompletionState completion = new BurgerCompletionState();
         private readonly List<BurgerIngredient> recipeLayers = new List<BurgerIngredient>();
@@ -72,6 +73,7 @@ namespace CookAndRun.Cooking
             stock = PattyTrayStock.Instance;
             stock.Changed += OnStockChanged;
             if (finishButton != null) finishButton.onClick.AddListener(OnFinishClicked);
+            if (backButton != null) backButton.onClick.AddListener(OnBackClicked);
             RefreshFinishButton();
         }
 
@@ -83,6 +85,11 @@ namespace CookAndRun.Cooking
                 finishButton.onClick.RemoveListener(OnFinishClicked);
                 finishButton.interactable = false;
             }
+            if (backButton != null)
+            {
+                backButton.onClick.RemoveListener(OnBackClicked);
+                backButton.interactable = false;
+            }
         }
 
         private void OnStockChanged(int count) { RefreshFinishButton(); }
@@ -91,7 +98,23 @@ namespace CookAndRun.Cooking
             if (!Application.CanStreamedLevelBeLoaded("Kitchen") || !TryCompleteBurger()) return;
             SceneManager.LoadSceneAsync("Kitchen", LoadSceneMode.Single);
         }
-        private void RefreshFinishButton() { if (finishButton != null) finishButton.interactable = CanCompleteBurger; }
+        private void OnBackClicked()
+        {
+            if (!Application.CanStreamedLevelBeLoaded("Kitchen") || !CanUseInput() || !completion.TryCancel()) return;
+            // 조립 중에는 패티를 실제 차감하지 않으므로 예약과 도마만 폐기한다. 완성·저장은 호출하지 않는다.
+            pendingBurger = null;
+            recipeLayers.Clear();
+            layers.Clear();
+            if (layerRoot != null) Destroy(layerRoot.gameObject);
+            layerRoot = null;
+            RefreshFinishButton();
+            SceneManager.LoadSceneAsync("Kitchen", LoadSceneMode.Single);
+        }
+        private void RefreshFinishButton()
+        {
+            if (finishButton != null) finishButton.interactable = CanCompleteBurger;
+            if (backButton != null) backButton.interactable = CanUseInput();
+        }
 
         /// <summary>
         /// 완성 버튼 담당이 클릭 시 호출. 조립한 재료 기록을 기존 인벤토리에 저장하고 사용한 패티 수만큼 한 번 차감한 뒤 완성을 확정한다.

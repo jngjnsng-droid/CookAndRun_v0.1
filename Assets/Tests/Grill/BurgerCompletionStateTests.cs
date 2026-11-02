@@ -244,4 +244,78 @@ public sealed class BurgerCompletionStateTests
         Assert.That(completion.PattyCount, Is.EqualTo(3));
         Assert.That(tray.Count, Is.EqualTo(3));
     }
+
+    [Test]
+    public void RepeatedCancellationDiscardsReservationsWithoutStoringOrSpendingStock()
+    {
+        var tray = new PattyTrayState(3);
+        var inventory = new KitchenInventoryState(8);
+        var completion = new BurgerCompletionState();
+        completion.TryAddPatty(tray.Count);
+        completion.TryAddPatty(tray.Count);
+        var burger = new BurgerRecipe(new[] { BurgerIngredient.Patty, BurgerIngredient.Patty });
+        int transitions = 0, commits = 0;
+        for (int i = 0; i < 100; i++) if (completion.TryCancel()) transitions++;
+        Assert.That(completion.TryCompleteWithCommit(2, tray.Count, amount =>
+        {
+            commits++;
+            return inventory.TryAddBurger(burger, tray.TryConsume);
+        }), Is.False);
+        Assert.That(transitions, Is.EqualTo(1));
+        Assert.That(commits, Is.Zero);
+        Assert.That(completion.IsCancelled && completion.IsLocked, Is.True);
+        Assert.That(completion.IsCompleted, Is.False);
+        Assert.That(completion.PattyCount, Is.Zero);
+        Assert.That(completion.TryAddPatty(tray.Count), Is.False);
+        Assert.That(tray.Count, Is.EqualTo(3));
+        Assert.That(inventory.Count, Is.Zero);
+        var reopened = new BurgerCompletionState();
+        Assert.That(reopened.PattyCount, Is.Zero);
+        Assert.That(reopened.IsCancelled || reopened.IsCompleted || reopened.IsLocked, Is.False);
+        Assert.That(reopened.CanComplete(0, tray.Count), Is.False);
+        Assert.That(reopened.TryAddPatty(tray.Count), Is.True);
+    }
+
+    [Test]
+    public void EmptyAssemblyAndEmptyTrayCanStillBeCancelled()
+    {
+        var completion = new BurgerCompletionState();
+        var tray = new PattyTrayState();
+        Assert.That(completion.TryCancel(), Is.True);
+        Assert.That(completion.TryCancel(), Is.False);
+        Assert.That(completion.IsCancelled, Is.True);
+        Assert.That(completion.IsCompleted, Is.False);
+        Assert.That(tray.Count, Is.Zero);
+    }
+
+    [Test]
+    public void CancellationCannotInterruptOrUndoSuccessfulCompletion()
+    {
+        var completion = new BurgerCompletionState();
+        var tray = new PattyTrayState(3);
+        completion.TryAddPatty(tray.Count);
+        completion.TryAddPatty(tray.Count);
+        Assert.That(completion.TryComplete(3, tray.Count, amount =>
+        {
+            Assert.That(completion.TryCancel(), Is.False);
+            return tray.TryConsume(amount);
+        }), Is.True);
+        Assert.That(completion.TryCancel(), Is.False);
+        Assert.That(completion.IsCancelled, Is.False);
+        Assert.That(completion.IsCompleted, Is.True);
+        Assert.That(tray.Count, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void FailedCompletionCanBeCancelledWithoutInventingRefundedPatties()
+    {
+        var completion = new BurgerCompletionState();
+        var tray = new PattyTrayState(2);
+        completion.TryAddPatty(tray.Count);
+        Assert.That(completion.TryComplete(2, tray.Count, amount => false), Is.False);
+        Assert.That(completion.TryCancel(), Is.True);
+        Assert.That(completion.IsCancelled, Is.True);
+        Assert.That(completion.PattyCount, Is.Zero);
+        Assert.That(tray.Count, Is.EqualTo(2));
+    }
 }
