@@ -57,19 +57,13 @@ public sealed class GameJourneyTests
         while(!condition() && Time.realtimeSinceStartup<end)yield return null;
         Assert.IsTrue(condition(),message);
     }
-    static void DeliverTutorial(TutorialDeliveryController c,string bag)
-    {
-        c.player.position=c.doorstep.position;c.reactionSeconds=.05f;
-        c.SendMessage("OpenOrder");Assert.IsTrue(c.ActivateInteractionSlot(3));
-        c.SelectBag(bag);c.OpenConfirmation();c.Confirm();Assert.IsNotNull(c.LastResult);
-    }
-    [UnityTest] public IEnumerator MenuTutorialRetryCookingPackingAndStage1RoundTrip()
+    [UnityTest] public IEnumerator Stage1CookingPackingAndDeliveryRoundTrip()
     {
         yield return new EnterPlayMode();
         yield return Journey();
         yield return new ExitPlayMode();
     }
-    [UnityTest] public IEnumerator OriginalMenuStillStartsKitchenDirectly()
+    [UnityTest] public IEnumerator OriginalMenuStartsKitchenTutorial()
     {
         yield return new EnterPlayMode();
         var loading=SceneManager.LoadSceneAsync("MainMenuScene");while(!loading.isDone)yield return null;yield return null;
@@ -77,7 +71,7 @@ public sealed class GameJourneyTests
         Assert.IsNotNull(menu);Assert.IsNull(Object.FindFirstObjectByType(RuntimeType("MainPlayMenuManager")));
         type.GetField("fadeDuration").SetValue(menu,0f);Call(menu,"GameStart");
         yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen","original menu must still start Kitchen directly");
-        Assert.IsNull(Stage1Run.Instance);Assert.AreEqual("MainMenuScene",Flow.Instance.MenuSceneName);
+        Assert.IsNotNull(Stage1Run.Instance);Assert.IsTrue(Flow.Instance.TutorialMode);Assert.AreEqual("MainMenuScene",Flow.Instance.MenuSceneName);
         yield return new ExitPlayMode();
     }
     static Rect ScreenBounds(RectTransform rect)
@@ -96,23 +90,10 @@ public sealed class GameJourneyTests
     static IEnumerator Journey()
     {
         var loading=SceneManager.LoadSceneAsync("MainPlay");while(!loading.isDone)yield return null;yield return null;
-        var menuType=RuntimeType("MainPlayMenuManager");var menu=Object.FindFirstObjectByType(menuType);
-        Assert.IsNotNull(menu,"type="+menuType.AssemblyQualifiedName+" objects="+string.Join(",",Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include,FindObjectsSortMode.None).Select(m=>m.name+":"+m.GetType().AssemblyQualifiedName)));menuType.GetField("fadeDuration").SetValue(menu,0f);Call(menu,"GameStart");
-        yield return Until(()=>SceneManager.GetActiveScene().name=="Tutorial_delivery","menu must open tutorial");yield return null;
-        yield return Until(()=>!CookAndRun.Progression.GameplayLoadingBridge.IsTransitionActive && !Flow.Instance.IsSwitchingScene,"tutorial transition finishes before synthetic input");
-        Assert.IsNull(Stage1Run.Instance);Assert.IsFalse(Flow.Instance.HasRun);Assert.AreEqual("MainPlay",Flow.Instance.MenuSceneName);
-        var tutorial=Object.FindFirstObjectByType<TutorialDeliveryController>();
-        DeliverTutorial(tutorial,tutorial.data.practiceBags[0].id);Assert.IsFalse(tutorial.LastResult.Success);
-        yield return Until(()=>tutorial.ReactionFinished,"failed delivery reaction");
-        tutorial.AcknowledgeResult();tutorial.ReturnToShop();
-        yield return Until(()=>tutorial==null,"failed tutorial must reload");yield return null;
-        yield return Until(()=>!CookAndRun.Progression.GameplayLoadingBridge.IsTransitionActive,"retry transition finishes before synthetic input");
-        tutorial=Object.FindFirstObjectByType<TutorialDeliveryController>();Assert.IsNotNull(tutorial);
-        Assert.IsNull(Stage1Run.Instance);Assert.IsNull(tutorial.LastResult);
-        DeliverTutorial(tutorial,tutorial.data.practiceBags.First(b=>DeliveryJudge.Compare(tutorial.data.order,b.contents,DeliveryAction.Door).Count==0).id);Assert.IsTrue(tutorial.LastResult.Success);
-        yield return Until(()=>tutorial.ReactionFinished,"successful delivery reaction");
-        tutorial.AcknowledgeResult();tutorial.ReturnToShop();
-        yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen","successful tutorial must enter kitchen");yield return null;
+        loading=SceneManager.LoadSceneAsync("Stage1_Start");while(!loading.isDone)yield return null;
+        yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen","본편 직접 시작은 주방");yield return null;
+        Assert.IsNull(Object.FindFirstObjectByType<TutorialDeliveryController>());
+        Assert.AreEqual("MainPlay",Flow.Instance.MenuSceneName);
         var run=Stage1Run.Instance;Assert.IsNotNull(run);Assert.IsFalse(run.practiceMode);
         Assert.AreEqual(3,run.Batch.OrderIds.Length);Assert.AreEqual(0,run.Batch.Delivery.BagCount);
         var opening=Object.FindFirstObjectByType(RuntimeType("CookAndRun.Opening.KitchenOpening")) as MonoBehaviour;

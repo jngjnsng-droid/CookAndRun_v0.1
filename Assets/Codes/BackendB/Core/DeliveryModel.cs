@@ -88,6 +88,13 @@ namespace CookAndRun.Delivery
             if (committing || id == null || !bags.Remove(id)) return false;
             revision++; return true;
         }
+        /// <summary>0번 재조리 연결: 실패한 단일 주문만 다시 연다. 소비한 봉투는 복원하지 않고 나머지 봉투와 A 시간은 유지한다.
+        /// 성공/미판정/처리 중 주문은 false. 본편의 완료·정산은 이 함수를 호출하지 않는다.</summary>
+        public bool ReopenFailedTutorialOrder(string orderId)
+        {
+            if (committing || orderId == null || !results.TryGetValue(orderId, out var result) || result.Success) return false;
+            results.Remove(orderId); revision++; return true;
+        }
         public static bool ValidPlan(DeliveryAction plan)
         {
             var method = plan & (DeliveryAction.Door | DeliveryAction.Hand);

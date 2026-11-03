@@ -25,7 +25,7 @@ namespace CookAndRun.Progression
             while (operation != null && !operation.isDone) yield return null;
         }
 
-        /// <summary>메뉴 담당이 새 게임 시작 때 호출. true는 배달 연습, false는 기존 Kitchen 시작이다.
+        /// <summary>메뉴 담당이 새 게임 시작 때 호출. true는 주방 스테이지 0 튜토리얼, false는 기존 Kitchen 일반 시작이다.
         /// 전환 중/씬 누락이면 관리자가 요청을 무시한다. 타이머/재화를 화면에서 중복 초기화하지 않는다.</summary>
         public static void StartGame(bool tutorial)
         {
@@ -40,6 +40,12 @@ namespace CookAndRun.Progression
             remove { if (GameFlowController.Instance != null) GameFlowController.Instance.RunReset -= value; }
         }
 
+        /// <summary>MainPlay 시작 버튼 담당: 진행 중 회차는 주방으로 재개하고, 없을 때만 실제 0번 새 게임을 시작한다.
+        /// 인자 없음. 거부 시 false로 현재 화면 유지. 조리 측 동명 관리자 대신 A에 상태 변경을 요청한다.</summary>
+        public static bool StartOrResumeMainPlay() => GameFlowController.EnsureExists().HasRun ?
+            GameFlowController.Instance.ResumeMainPlay() : GameFlowController.Instance.StartTutorialGame();
+        /// <summary>메뉴 표시 담당이 읽는 현재 진행 회차 유무. true이면 음식/오프닝을 새 게임으로 초기화하지 않는다.</summary>
+        public static bool HasBusinessRun => GameFlowController.Instance != null && GameFlowController.Instance.HasRun;
         /// <summary>기존 페이드 담당이 시작 시 호출. 완료/취소 시 End에 그대로 전달할 회차 토큰이다.</summary>
         public static int Begin() => GameFlowController.EnsureExists().BeginLoading();
         /// <summary>이전 회차의 완료 콜백은 새 회차의 로딩을 해제하지 않는다.</summary>

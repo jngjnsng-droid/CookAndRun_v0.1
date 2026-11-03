@@ -34,7 +34,7 @@ public sealed class DeliveryAssetPackTests
         yield return new EnterPlayMode();
         yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Tutorial_delivery.unity",new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));yield return null;
         var c=Object.FindFirstObjectByType<TutorialDeliveryController>();var v=c.view;var npc=c.customer;
-        c.playerMovement.enabled=false;c.playerBody.simulated=false;c.player.position=c.doorstep.position+Vector3.left*1.2f;
+        c.playerMovement.enabled=false;c.playerBody.simulated=false;c.player.position=c.doorstep.position+Vector3.left*(c.doorRadius*.5f);
         typeof(TutorialDeliveryController).GetMethod("OpenOrder",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(c,null);
         Assert.IsTrue(c.ExecuteCall(DeliveryAction.Knock));Assert.IsFalse(c.ExecuteCall(DeliveryAction.Bell));
         yield return new WaitForSecondsRealtime(.2f);

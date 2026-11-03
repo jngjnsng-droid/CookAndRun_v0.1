@@ -2640,10 +2640,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   recipeSource: {fileID: 11400000, guid: 361d4a4e6f6a26d489996ad4149bc001, type: 2}
+  tutorialSource: {fileID: 11400000, guid: bde253d217e8486ba7ff4935d053ee8c, type: 2}
   revenueTarget: 20000
   orderReward: 8000
   practiceMode: 0
   hud: {fileID: 1127540137}
+  tutorialDeliveryScene: Tutorial_delivery
+  stage1DeliveryScene: Stage1_Delivery
 --- !u!4 &2018917079
 Transform:
   m_ObjectHideFlags: 0

@@ -98,7 +98,7 @@ public sealed class DeliveryMinimapTests
         Assert.That(Mathf.Abs(map.destinationMarker.anchoredPosition.x - Mathf.Lerp(map.mapImage.rectTransform.rect.xMin, map.mapImage.rectTransform.rect.xMax, destinationUv.x)), Is.LessThan(.01));
         // 이동/물리 추적 검증 후 상호작용 검증 위치는 충돌/보간의 영향을 받지 않도록 고정한다.
         c.playerBody.simulated = false;
-        c.player.position = c.doorstep.position + Vector3.left * .8f;
+        c.player.position = c.doorstep.position + Vector3.left * (c.doorRadius*.5f);
         c.playerBody.linearVelocity = Vector2.zero;
         Physics2D.SyncTransforms(); yield return null;
         Assert.IsTrue(c.view.prompt.activeSelf,"현관 안내: 거리="+Vector2.Distance(c.player.position,c.doorstep.position)+", timeScale="+Time.timeScale);

@@ -15,7 +15,7 @@ public sealed class DeliverySceneTests
         EditorSceneManager.OpenScene("Assets/Scenes/Tutorial_delivery.unity");
         controller = Object.FindFirstObjectByType<TutorialDeliveryController>(); Assert.NotNull(controller);
         view = controller.view;
-        controller.player.position = controller.doorstep.position + Vector3.left * 1.2f;
+        controller.player.position = controller.doorstep.position + Vector3.left * (controller.doorRadius*.5f);
         Invoke("Awake"); Invoke("Start"); Invoke("OpenOrder");
     }
     [TearDown] public void Cleanup()
@@ -43,7 +43,7 @@ public sealed class DeliverySceneTests
     [Test] public void SceneContainsNoMissingScriptsAndUsesExistingPlayerAndNpc()
     {
         Assert.AreEqual("Player", controller.player.name); Assert.AreEqual("tutorial_NPC", controller.customer.name);
-        Assert.AreEqual("Stage1_Start", controller.shopScene); Assert.AreEqual(5, view.slots.Length);
+        Assert.AreEqual(5, view.slots.Length);
         foreach (var root in controller.gameObject.scene.GetRootGameObjects())
             foreach (var transform in root.GetComponentsInChildren<Transform>(true))
                 Assert.AreEqual(0, GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(transform.gameObject), transform.name);
