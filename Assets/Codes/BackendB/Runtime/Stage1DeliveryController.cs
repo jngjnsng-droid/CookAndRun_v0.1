@@ -19,6 +19,7 @@ namespace CookAndRun.Delivery
         public TutorialDeliveryView view;
         public Button[] receiptEntries;
         public Text[] receiptLabels;
+        // 기존 씬 참조 호환용. 목적지 안내 줄은 숨기고 호수는 영수증에서만 확인한다.
         public Text selectedReceiptLabel;
         public Sprite plainButton;
         [Min(.1f)] public float interactionRadius=1.15f;
@@ -91,7 +92,11 @@ namespace CookAndRun.Delivery
         {
             presentation.order=Order;presentation.destinationDisplayName=Order.destinationId+"호";
             presentation.customerDisplayName=new[]{"할머니","회사원","주민"}[run.SelectedOrder];
-            if(selectedReceiptLabel!=null)selectedReceiptLabel.text=$"전달할 주문: {Order.destinationId}호 · 영수증에서 변경";
+            if(selectedReceiptLabel!=null) {
+                selectedReceiptLabel.text="";selectedReceiptLabel.gameObject.SetActive(false);
+            }
+            var background=view.transform.Find("선택 주문 배경");
+            if(background!=null)background.gameObject.SetActive(false);
         }
         /// <summary>영수증 목록에서 전달할 주문 선택. 실제로 서 있는 호수는 바꾸지 않으며 오배달도 판정한다.</summary>
         public void SelectReceipt(int index)

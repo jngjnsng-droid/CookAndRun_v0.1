@@ -8,10 +8,11 @@ namespace CookAndRun.Delivery
     {
         IEnumerator Start()
         {
+            var flow=CookAndRun.Progression.GameFlowController.EnsureExists();
+            // 공통 전환이 끝난 뒤 초기화한다. 실제 튜토리얼 세션은 그대로 유지한다.
+            while(flow.IsSwitchingScene || CookAndRun.Progression.GameplayLoadingBridge.IsTransitionActive) yield return null;
             var run=Stage1Run.Instance;run.EnsureStarted();
-            var flow=CookAndRun.Progression.GameFlowController.Instance;
-            // MainPlay→이 시작 씬의 A 로딩 토큰을 먼저 해제한다. 직접 씬 실행도 같은 경로다.
-            while(flow.IsSwitchingScene || flow.Session.LoadingDepth>0)yield return null;
+            while(flow.IsSwitchingScene || flow.Session.LoadingDepth>0) yield return null;
             if(run!=null && flow.CanAcceptActions)run.Travel("Kitchen");
         }
     }

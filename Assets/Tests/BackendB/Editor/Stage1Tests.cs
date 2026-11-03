@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Linq;
 using CookAndRun.Delivery;
@@ -330,8 +330,9 @@ public sealed class Stage1DeliveryTests
                     // 출력 대상을 바꾼 첫 렌더에서 Canvas의 실제 픽셀 사각형을 갱신한다.
                     Canvas.ForceUpdateCanvases();camera.Render();hud.RefreshResponsiveLayout();Canvas.ForceUpdateCanvases();camera.Render();
                     var controller=Object.FindFirstObjectByType<Stage1DeliveryController>();
+                    Assert.IsFalse(controller.selectedReceiptLabel.gameObject.activeSelf);
                     foreach(var rect in new[]{(RectTransform)hud.status.transform.parent,hud.status.rectTransform,hud.modeLabel.rectTransform,
-                        (RectTransform)hud.travel.transform,(RectTransform)hud.orders.transform,(RectTransform)hud.clear.transform,controller.selectedReceiptLabel.rectTransform}) {
+                        (RectTransform)hud.travel.transform,(RectTransform)hud.orders.transform,(RectTransform)hud.clear.transform}) {
                         var corners=new Vector3[4];rect.GetWorldCorners(corners);
                         foreach(var corner in corners) {
                             var point=RectTransformUtility.WorldToScreenPoint(camera,corner);

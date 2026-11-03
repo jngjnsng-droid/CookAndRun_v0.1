@@ -120,7 +120,9 @@ namespace CookAndRun.Opening
             view.orthographicSize = closeSize;
             SetFrame(sigh[0]);
             // 페이드 인 동안에는 대사 시간을 소모하지 않는다.
-            yield return new WaitForSecondsRealtime(1.6f);
+            if (GameplayLoadingBridge.IsTransitionActive)
+                while (GameplayLoadingBridge.IsTransitionActive) yield return null;
+            else yield return new WaitForSecondsRealtime(1.6f);
             Say("남은 돈이… 이것뿐이네."); money.gameObject.SetActive(true);
             SetFrame(sigh[0]); yield return new WaitForSecondsRealtime(0.5f);
             SetFrame(sigh[1]); yield return new WaitForSecondsRealtime(0.6f);

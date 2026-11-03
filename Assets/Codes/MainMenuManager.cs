@@ -36,45 +36,10 @@ public class MainMenuManager : MonoBehaviour
 
     private IEnumerator FadeOutAndLoadScene()
     {
-        if (fadeImage == null)
-        {
-            Debug.LogError("Fade Image를 연결하세요.");
-            isStarting = false;
-            yield break;
-        }
-
-        fadeImage.gameObject.SetActive(true);
-        fadeImage.raycastTarget = true;
-
-        Color color = Color.black;
-        color.a = 0f;
-        fadeImage.color = color;
-
-        float timer = 0f;
-
-        // 메인 메뉴가 점점 어두워짐
-        while (timer < fadeDuration)
-        {
-            timer += Time.unscaledDeltaTime;
-
-            color.a = Mathf.Clamp01(
-                timer / Mathf.Max(fadeDuration, 0.001f)
-            );
-
-            fadeImage.color = color;
-
-            yield return null;
-        }
-
-        // 완전히 검은 화면
-        color.a = 1f;
-        fadeImage.color = color;
-
-        // 게임 시작
         GameFlowController.EnsureExists().StartNewGame();
-
-        // Kitchen 씬 이동
-        SceneManager.LoadScene("Kitchen");
+        CookAndRun.Opening.KitchenOpening.AllowReplay();
+        GameplayLoadingBridge.StartGame(false);
+        yield break;
     }
 
     // 게임 종료
@@ -91,13 +56,15 @@ public class MainMenuManager : MonoBehaviour
     public void GameHelp()
     {
         if (isStarting) return;
-        SceneManager.LoadScene("Help");
+        isStarting = true;
+        StartCoroutine(GameplayLoadingBridge.LoadScene("Help"));
     }
 
     // 설정
     public void GameSetting()
     {
         if (isStarting) return;
-        SceneManager.LoadScene("Setting");
+        isStarting = true;
+        StartCoroutine(GameplayLoadingBridge.LoadScene("Setting"));
     }
 }

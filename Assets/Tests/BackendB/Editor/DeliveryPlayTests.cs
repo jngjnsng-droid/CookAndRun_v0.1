@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Reflection;
 using CookAndRun.Delivery;
 using NUnit.Framework;
@@ -164,7 +164,9 @@ public sealed class DeliveryPlayTests
             {
                 c.ReturnToShop(); c.ReturnToShop();
                 yield return null;
-                for (int i = 0; i < 300 && c!=null; i++) yield return null;
+                // Wait for the real-time scene fade, independently of batch-mode frame rate.
+                float retryDeadline = Time.realtimeSinceStartup + 15f;
+                while ((c != null || CookAndRun.Progression.GameplayLoadingBridge.IsTransitionActive) && Time.realtimeSinceStartup < retryDeadline) yield return null;
                 Assert.IsTrue(c==null,"실패한 튜토리얼을 새로 로드한다");
                 Assert.AreEqual("Tutorial_delivery", UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
                 var retried=Object.FindFirstObjectByType<TutorialDeliveryController>();

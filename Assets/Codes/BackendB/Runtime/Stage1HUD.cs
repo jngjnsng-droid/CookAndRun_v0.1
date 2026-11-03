@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
@@ -65,14 +65,7 @@ namespace CookAndRun.Delivery
             }
             FitPanel(ordersPanel,760,610,width,height);FitPanel(resultPanel,610,620,width,height);FitPanel(pausePanel,440,220,width,height);
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
-            if(delivery!=null && delivery.selectedReceiptLabel!=null) {
-                var label=delivery.selectedReceiptLabel;
-                var rect=label.rectTransform;rect.anchorMin=rect.anchorMax=rect.pivot=Vector2.one;
-                rect.anchoredPosition=new Vector2(-16,-98);rect.sizeDelta=new Vector2(Mathf.Min(560,Mathf.Max(100,((RectTransform)delivery.view.transform).rect.width-280)),36);
-                label.resizeTextForBestFit=true;label.resizeTextMinSize=12;label.resizeTextMaxSize=18;
-                var background=delivery.view.transform.Find("선택 주문 배경") as RectTransform;
-                if(background!=null) {background.anchorMin=background.anchorMax=background.pivot=Vector2.one;background.anchoredPosition=rect.anchoredPosition;background.sizeDelta=rect.sizeDelta;}
-            }
+
         }
         Rect InHudSpace(RectTransform target,RectTransform root)
         {

@@ -93,13 +93,15 @@ public sealed class Stage0JourneyTests
         var trayType = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("CookAndRun.Cooking.PattyTrayStock")).First(t => t != null);
         var tray = trayType.GetProperty("Instance").GetValue(null);
         Assert.AreEqual(1, Call(inventory, "MoveAllCookedPattiesTo", tray));
-        Assert.IsTrue(Flow.Instance.LoadGameplayScene("Making_Burger"));
-        yield return Until(() => SceneManager.GetActiveScene().name == "Making_Burger" && Flow.Instance.CanAcceptActions);
+        var station = Find("BurgerCookingStation");
+        player.transform.position = (Vector2)Get(station, "interactionPoint");yield return null;
+        Assert.IsTrue((bool)Call(station, "TryEnterBurger"));
         yield return null;
+        Assert.AreEqual("Kitchen", SceneManager.GetActiveScene().name);
         var assembly = Find("BurgerAssemblyController");
         foreach (int ingredient in new[] { 9, 0, 3, 1, 2, 9 })
         {
-            Call(assembly, "SelectIngredient", -20);Call(assembly, "SelectIngredient", ingredient);
+            Call(assembly, "SelectIngredient", ingredient - (int)Get(assembly, "selectedIngredientIndex"));
             Assert.IsTrue((bool)Call(assembly, "TryPlaceSelectedIngredient"));
         }
         ((UnityEngine.UI.Button)Get(assembly, "finishButton")).onClick.Invoke();

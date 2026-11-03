@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Linq;
 using UnityEngine;
@@ -571,15 +571,7 @@ namespace CookAndRun.Delivery
                 minimapHud.anchorMin=minimapHud.anchorMax=minimapHud.pivot=Vector2.one;
                 minimapHud.anchoredPosition=new Vector2(-16,-top);
             }
-            var stage1=controller as Stage1DeliveryController;
-            if(stage1!=null && stage1.selectedReceiptLabel!=null) {
-                var label=stage1.selectedReceiptLabel.rectTransform;
-                label.anchorMin=label.anchorMax=label.pivot=new Vector2(0,1);
-                label.anchoredPosition=new Vector2(16,-top-62);
-                label.sizeDelta=new Vector2(Mathf.Max(180,area.width-(minimapHud!=null?minimapHud.rect.width+48:32)),36);
-                var background=transform.Find("선택 주문 배경") as RectTransform;
-                if(background!=null){background.anchorMin=label.anchorMin;background.anchorMax=label.anchorMax;background.pivot=label.pivot;background.anchoredPosition=label.anchoredPosition;background.sizeDelta=label.sizeDelta;}
-            }
+
         }
         float ReservedTop(Rect area)
         {
@@ -587,8 +579,6 @@ namespace CookAndRun.Delivery
             if(flowHud==null)flowHud=UnityEngine.Object.FindFirstObjectByType<Stage1HUD>();
             if(flowHud!=null && flowHud.status!=null)Reserve(flowHud.status.transform.parent as RectTransform,ref top);
             Reserve(receiptButton.transform as RectTransform,ref top);Reserve(minimapHud,ref top);
-            var stage1=controller as Stage1DeliveryController;
-            if(stage1!=null && stage1.selectedReceiptLabel!=null)Reserve(stage1.selectedReceiptLabel.rectTransform,ref top);
             return top;
         }
         void Reserve(RectTransform target,ref float top)

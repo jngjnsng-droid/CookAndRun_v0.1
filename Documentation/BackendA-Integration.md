@@ -286,3 +286,34 @@ TutorialDeliveryController.DeliveryCompleted를 OnEnable 구독/OnDisable 해제
 
 
 - 2026-11-02 포장/튀김 연결: `GameplayLoadingBridge.CanAdvanceBackgroundCooking`은 포장 소유 잠금과 실제 일시정지/로딩/정산을 구분하는 읽기 전용 판정이다. 튀김 런타임만 사용하며 A 타이머·재화·입력 상태를 변경하지 않는다. 상세 규칙은 `Packing-Integration.md` 참고.
+
+### 공통 씬 전환 연출
+
+- Kitchen 진입은 오토바이 이미지만 먼저 페이드 아웃하고 검정 배경을 한 프레임 유지한 뒤, 검정 배경을 2초 동안 걷어 주방을 표시한다. 전체 과정이 끝나야 공통 전환 잠금이 해제되며 오프닝 대사가 시작된다. 다음 전환에서는 오토바이 불투명도를 복원한다.
+
+- 씬 연결은 `GameplayLoadingBridge.LoadScene(sceneName)` 열거자를 통해 실행한다. GameFlowController의 기존 전환 요청도 이 경로를 사용한다. 프론트 `SceneTransition`이 로더를 등록하며, 미등록 환경에서는 기본 비동기 로드로 작동한다. 백엔드는 화면을 생성하지 않는다.
+- `Assets/Resources/LoadingAnimation.asset`은 기존 `Assets/Sprites/loading.png`를 참조한다. 자동 슬라이스의 파편을 사용하지 않고 4열×2행을 좌상단부터 재생한다. 원본 이미지/임포트/팀원 씬은 수정하지 않는다.
+- 기본 연출은 페이드 아웃 0.6초 → 중앙 애니메이션/로드 대기 → 페이드 인 0.6초이며 전체 최소 3초(실시간)다. 로드가 늦으면 검은 화면에서 대기하므로 3초보다 길어질 수 있다. 크기/프레임 속도/시간은 LoadingAnimation 에셋에서 프론트가 조정한다.
+- `Making_Burger` 진입과 복귀는 연출을 생략한다. 기존 Kitchen SceneFadeIn은 공통 전환 중 중복 실행하지 않는다. 에디터에서 Kitchen을 직접 실행할 때는 기존 페이드가 유지된다.
+- MainPlay는 `StartOrResumeMainPlay()`를 호출한다. 새 회차는 실제 스테이지 0의 조리·포장 → 배달 성공 → STAGE1 순서이며, 기존 회차는 같은 주방으로 재개한다. 전환 연출만 공통 로더를 사용한다.
+- 공통 연출은 BeginLoading/EndLoading 토큰을 보유하고 새 회차 초기화 시 다시 확보한다. 프론트는 연출 중 재화/남은 시간/주문을 별도로 변경하지 않는다. 오프닝 대사도 공통 연출 종료 후 진행한다.
+- 별도 이벤트 구독은 필요 없다. 기존 페이드/오프닝은 `GameplayLoadingBridge.IsTransitionActive`를 현재 상태로 읽는다. 새 씬 연결도 이 브리지를 통해야 연출이 적용된다.
+
+### Kitchen 내부 햄버거 조립 화면
+
+- 조립대의 F/버튼은 `BurgerCookingStation.TryEnterBurger()`로 기존 화면을 Kitchen 위에 연다. `Making_Burger` 씬을 로드하지 않으며 그릴/튀김기 오브젝트와 조리 시간이 유지된다.
+- 프론트 입력 담당은 `BurgerAssemblyOverlay.BlocksKitchenInput`을 읽어 주방 이동·조리 상호작용·포장 입력만 막는다. 조립 동안 영업 시간과 굽기/튀기기는 계속 진행하므로 로딩 토큰이나 일시정지를 추가하지 않는다.
+- ESC는 미완성 조립을 취소하고 주방 화면으로 복귀한다. 미완성 패티는 소비하지 않으며 같은 ESC로 일시정지가 열리지 않는다. 완성 버튼은 기존 저장·차감을 한 번 확정한 후 화면을 닫는다.
+- `Resources/BurgerAssemblyOverlay.prefab`은 기존 `Making_Burger` 화면을 재사용한다. 원본 화면 편집을 반영할 때 `CookAndRun/Burger/Rebuild Assembly Overlay From Existing Scene`을 실행한다. 원본 씬은 저장/변경하지 않는다.
+
+
+## 2026-11-03 main 통합 기준
+
+- Deliver2 `2c35187`과 Cooking `4b7304e`의 게임 변경사항을 통합한다. 사용자 확인에 따라 MainPlay의 새 게임은 실제 튜토리얼 조리·포장 → 배달 성공 → STAGE1 순서를 유지한다. 실패 튜토리얼은 재도전한다.
+- Cooking의 주방 내부 조립/취소·재료 선택/공통 오토바이 전환과 Deliver2의 포장 상세 조회·튀김 상태 보존·배달 정산 표시를 함께 유지한다. STAGE1 시작은 180초다.
+- `Stage1Entry`와 `Stage1Run`은 공통 전환 완료를 기다린 뒤 초기화한다. 이미 생성된 0번 세션을 1번으로 덮어쓰지 않는다. MainPlay는 기존 회차를 재개할 때 음식·주문을 초기화하지 않는다.
+- STAGE1의 ‘전달할 주문: ○○호’ 안내 줄과 배경을 숨긴다. 호수 조회와 주문 선택은 영수증에서 유지한다. 이전 씬의 selectedReceiptLabel 참조는 호환용으로 남기고 생성 도구도 안내 줄을 다시 표시하지 않는다.
+- Cooking에 잘못 포함된 키 파일과 해당 커밋 이력은 가져오지 않는다. 공통 조상에 게임 변경 스냅샷만 적용하여 통합하며 원본 Cooking 브랜치는 수정하지 않는다. 이후 Cooking 작업은 정리된 main을 기준으로 새 브랜치를 만드는 것이 좋다.
+- 같은 폴더에 중복된 테스트 asmdef는 기존 BusinessClock 테스트 어셈블리로 통합한다. 튜토리얼 통합 검증은 실제 Kitchen 내부 조립 진입을 사용하며 재료 순환 선택 방식에 맞춰 입력한다.
+
+- 통합 검증: Unity 6000.0.65f1 EditMode 전체 136개 중 최초 134개 통과. 삭제된 안내 줄 검사와 프레임 수 기반 전환 대기를 수정한 뒤 해당 2개를 재실행하여 모두 통과했다(총 136개 항목 검증). 실제 조리·포장 → 튜토리얼 재도전/성공 → STAGE1, 포장 상세 조회, 튀김 유지, 배달 정산 및 화면 배치를 포함한다. 별도 플레이어 빌드는 실행하지 않았다.

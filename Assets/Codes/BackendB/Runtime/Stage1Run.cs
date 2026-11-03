@@ -51,7 +51,11 @@ namespace CookAndRun.Delivery
             Instance=this;DontDestroyOnLoad(gameObject);
             SceneManager.sceneLoaded+=OnLoaded;
         }
-        void Start() {EnsureStarted();}
+        System.Collections.IEnumerator Start()
+        {
+            while (Flow.EnsureExists().IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive) yield return null;
+            EnsureStarted();
+        }
         void OnLoaded(Scene s,LoadSceneMode m)
         {
             if((s.name=="MainMenuScene" || s.name=="MainPlay") && (Flow.Instance==null || !Flow.Instance.HasRun)) {Destroy(gameObject);return;}
@@ -60,8 +64,11 @@ namespace CookAndRun.Delivery
         /// <summary>STAGE1 씬 시작 담당이 한 번 호출한다. 기존 인스턴스는 주문/시간을 초기화하지 않는다.</summary>
         public void EnsureStarted()
         {
-            if(started)return;started=true;
-            var f=Flow.EnsureExists();if(!f.TutorialMode)f.StartStage1Session(revenueTarget);f.ChapterEnded+=OnEnded;
+            if(started)return;
+            var f=Flow.EnsureExists();
+            if(f.IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive)return;
+            if(!f.TutorialMode && !f.StartStage1Session(revenueTarget))return;
+            started=true;f.ChapterEnded+=OnEnded;
             FreshAttempt();
         }
         void FreshAttempt()

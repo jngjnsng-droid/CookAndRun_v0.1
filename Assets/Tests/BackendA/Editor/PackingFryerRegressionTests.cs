@@ -107,7 +107,7 @@ public sealed class PackingFryerRegressionTests
         var assembly=Find("BurgerAssemblyController");
         foreach(int ingredient in new[]{9,0,3,1,2,9})
         {
-            Call(assembly,"SelectIngredient",-20);Call(assembly,"SelectIngredient",ingredient);
+            Call(assembly,"SelectIngredient",ingredient-(int)Get(assembly,"selectedIngredientIndex"));
             Assert.IsTrue((bool)Call(assembly,"TryPlaceSelectedIngredient"));
         }
         ((Button)Get(assembly,"finishButton")).onClick.Invoke();

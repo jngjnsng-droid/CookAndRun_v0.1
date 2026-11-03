@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.IO;
 using System.Linq;
@@ -125,6 +125,13 @@ public sealed class DeliveryInteractionLayoutTests
     {
         yield return Load("Stage1_Delivery");var c=Object.FindFirstObjectByType<Stage1DeliveryController>();var run=Stage1Run.Instance;var f=Flow.Instance;
         var v=c.view;c.playerMovement.enabled=false;c.playerBody.simulated=false;
+        Assert.IsFalse(c.selectedReceiptLabel.gameObject.activeSelf,"호수 안내 배너는 숨긴다");
+        var banner=v.transform.Find("선택 주문 배경");
+        Assert.IsTrue(banner==null || !banner.gameObject.activeSelf);
+        c.OpenTravelReceipt();c.SelectReceipt(1);
+        StringAssert.Contains(run.Batch.Rooms[1]+"호",c.receiptLabels[1].text);
+        Assert.IsFalse(c.selectedReceiptLabel.gameObject.activeSelf,"영수증 선택으로 배너를 복원하지 않는다");
+        v.CloseReceipts();c.OpenTravelReceipt();c.SelectReceipt(0);v.CloseReceipts();
         Assert.AreEqual(.75f,c.doorInteractionRadius,.001);TestContext.WriteLine("Apartment player bounds="+c.player.GetComponent<DeliveryCharacterPresentation>().display.bounds.size);
         c.player.position=c.doors[run.Batch.Rooms[0]-101].position+Vector3.right*(c.doorInteractionRadius+.05f);yield return null;
         Assert.IsFalse(c.CanStartInteraction);Assert.IsFalse(v.prompt.activeSelf);c.OpenInteraction();Assert.IsFalse(v.actionArea.activeSelf);

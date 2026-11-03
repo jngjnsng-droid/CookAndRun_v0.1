@@ -14,6 +14,7 @@ namespace CookAndRun.Cooking
         [SerializeField] private Sprite bottomBun;
         [SerializeField] private Sprite[] ingredients = new Sprite[10];
         [SerializeField] private Button finishButton;
+        [SerializeField] private Button backButton;
         private PattyTrayStock stock;
         private readonly BurgerCompletionState completion = new BurgerCompletionState();
         private readonly List<BurgerIngredient> recipeLayers = new List<BurgerIngredient>();
@@ -72,6 +73,7 @@ namespace CookAndRun.Cooking
             stock = PattyTrayStock.Instance;
             stock.Changed += OnStockChanged;
             if (finishButton != null) finishButton.onClick.AddListener(OnFinishClicked);
+            if (backButton != null) backButton.onClick.AddListener(OnBackClicked);
             RefreshFinishButton();
         }
 
@@ -83,15 +85,41 @@ namespace CookAndRun.Cooking
                 finishButton.onClick.RemoveListener(OnFinishClicked);
                 finishButton.interactable = false;
             }
+            if (backButton != null)
+            {
+                backButton.onClick.RemoveListener(OnBackClicked);
+                backButton.interactable = false;
+            }
         }
 
         private void OnStockChanged(int count) { RefreshFinishButton(); }
         private void OnFinishClicked()
         {
-            if (!Application.CanStreamedLevelBeLoaded("Kitchen") || !TryCompleteBurger()) return;
-            SceneManager.LoadSceneAsync("Kitchen", LoadSceneMode.Single);
+            var overlay = GetComponentInParent<BurgerAssemblyOverlay>();
+            if (overlay == null && !Application.CanStreamedLevelBeLoaded("Kitchen")) return;
+            if (!TryCompleteBurger()) return;
+            if (overlay != null) overlay.Close();
+            else BurgerKitchenReturn.LoadKitchen();
         }
-        private void RefreshFinishButton() { if (finishButton != null) finishButton.interactable = CanCompleteBurger; }
+        private void OnBackClicked()
+        {
+            var overlay = GetComponentInParent<BurgerAssemblyOverlay>();
+            if (overlay == null && !Application.CanStreamedLevelBeLoaded("Kitchen")) return;
+            if (!CanUseInput() || !completion.TryCancel()) return;
+            // 예약한 재료만 취소하며 보관함과 패티 트레이는 차감하지 않는다.
+            pendingBurger = null;
+            recipeLayers.Clear();
+            layers.Clear();
+            if (layerRoot != null) Destroy(layerRoot.gameObject);
+            layerRoot = null;
+            if (overlay != null) overlay.Close();
+            else BurgerKitchenReturn.LoadKitchen();
+        }
+        private void RefreshFinishButton()
+        {
+            if (finishButton != null) finishButton.interactable = CanCompleteBurger;
+            if (backButton != null) backButton.interactable = CanUseInput();
+        }
 
         /// <summary>
         /// 완성 버튼 담당이 클릭 시 호출. 조립한 재료 기록을 기존 인벤토리에 저장하고 사용한 패티 수만큼 한 번 차감한 뒤 완성을 확정한다.
@@ -201,11 +229,11 @@ namespace CookAndRun.Cooking
             return inside;
         }
 
-        /// <summary>입력 담당이 A/왼쪽=-1, D/오른쪽=1로 호출. 양 끝에서는 멈추며 선택 테두리만 이동한다.</summary>
+        /// <summary>입력 담당이 A/왼쪽=-1, D/오른쪽=1로 호출. 양 끝에서 반대쪽 재료로 순환하며 선택 테두리를 함께 이동한다.</summary>
         public void SelectIngredient(int direction)
         {
-            if (!CanUseInput()) return;
-            selectedIngredientIndex = Mathf.Clamp(selectedIngredientIndex + direction, 0, ingredients.Length - 1);
+            if (!CanUseInput() || ingredients.Length == 0) return;
+            selectedIngredientIndex = (selectedIngredientIndex + direction + ingredients.Length) % ingredients.Length;
             RefreshHighlight();
         }
 

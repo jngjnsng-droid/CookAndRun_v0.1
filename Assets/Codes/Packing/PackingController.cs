@@ -101,7 +101,7 @@ namespace CookAndRun.Cooking
             Mathf.Abs(player.transform.position.x - table.x) <= settings.interactionDistance;
         private bool CanAct()
         {
-            if (!isActiveAndEnabled || settings == null || player == null || inventory == null || Time.timeScale <= 0) return false;
+            if (BurgerAssemblyOverlay.BlocksKitchenInput || !isActiveAndEnabled || settings == null || player == null || inventory == null || Time.timeScale <= 0) return false;
             if (flow != null && flow.IsLoading) return false;
             if (windows != null) foreach (var window in windows) if (window != null && window.IsOpen) return false;
             return true;
