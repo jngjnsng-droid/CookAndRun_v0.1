@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using CookAndRun.Presentation;
 using UnityEditor;
 using UnityEditor.Events;
 using UnityEditor.SceneManagement;
@@ -9,121 +10,149 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using Object = UnityEngine.Object;
 
-/// <summary>사용자가 요청한 선택 화면/준비 씬만 생성한다. 기존 씬과 원본 이미지의 Import 설정은 보존한다.</summary>
+/// <summary>요청된 선택 씬/전역 메뉴/안내 프리팹을 저장한다. 기존 주방/배달 씬과 원본 이미지 임포트는 보존한다.</summary>
 public static class StageSelectionSetup
 {
-    static Sprite[] atlas;
+    static Sprite[] atlas, movement;
     static Font font;
-    static Sprite Part(int index) => atlas.Single(s => s.name.EndsWith("_" + index, StringComparison.Ordinal));
+    static readonly Color Ink = new Color(.22f,.11f,.05f), Cream = new Color(1,.94f,.77f);
+    static Sprite Part(int i) => atlas.Single(s=>s.name.EndsWith("_"+i,StringComparison.Ordinal));
+    static Sprite MovePart(int i) => movement.Single(s=>s.name.EndsWith("_"+i,StringComparison.Ordinal));
 
-    [MenuItem("CookAndRun/Stage Selection/Create Missing Scenes")]
-    public static void Build()
+    [MenuItem("CookAndRun/Stage Selection/Rebuild Requested Presentation")]
+    public static void Build() { BuildInternal(false); }
+    [MenuItem("CookAndRun/Tutorial/Rebuild Guidance")]
+    public static void RebuildTutorial() { BuildInternal(true); }
+    static void BuildInternal(bool tutorialOnly)
     {
-        if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("플레이 종료 후 실행하세요.");
-        if (Enumerable.Range(0, SceneManager.sceneCount).Any(i => SceneManager.GetSceneAt(i).isDirty))
-            throw new InvalidOperationException("열린 씬의 미저장 변경을 먼저 저장하세요.");
-        var previous = EditorSceneManager.GetSceneManagerSetup();
+        if(EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Play 종료 후 실행하세요.");
+        if(Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty)) throw new InvalidOperationException("열린 씬의 미저장 변경을 먼저 저장하세요.");
+        var previous=EditorSceneManager.GetSceneManagerSetup();
         try
         {
-            var paths = AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Sprites/Stage_Select" })
-                .Select(AssetDatabase.GUIDToAssetPath).ToArray();
-            string atlasPath = paths.Single(p => AssetDatabase.LoadAllAssetsAtPath(p).OfType<Sprite>().Count() > 1);
-            atlas = AssetDatabase.LoadAllAssetsAtPath(atlasPath).OfType<Sprite>().ToArray();
-            var map = AssetDatabase.LoadAllAssetsAtPath(paths.Single(p => p != atlasPath)).OfType<Sprite>().Single();
-            font = AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/Common/neodgm.ttf");
-            if (font == null) throw new InvalidOperationException("한글 폰트가 없습니다.");
-            if (!File.Exists("Assets/Scenes/Stage_Select.unity"))
-            {
-                var scene = NewScene(out var root, out var screen);
-                Picture(root, "StageMap", map, 0, 0, 1800, 600);
-                Picture(root, "StageSelectionTitle", Part(22), 0, 425, 440, 162);
-                Label(root, "Hint", "플레이할 스테이지를 선택하세요 · 언제든 다시 도전할 수 있어요", 0, 340, 1600, 48, 26);
-                int[] numberParts = { 1, 2, 3, 5, 6 };
-                float[] positions = { -450, -150, 150, 460, 750 };
-                for (int i = 0; i < 5; i++)
-                {
-                    var image = Picture(root, "Stage" + (i + 1) + "Button", Part(numberParts[i]), positions[i], -55, 106, 106);
-                    var button = image.gameObject.AddComponent<Button>();
-                    button.targetGraphic = image;
-                    UnityEventTools.AddIntPersistentListener(button.onClick, screen.SelectStage, i + 1);
-                    Picture(root, "Stage" + (i + 1) + "Label", Part(new[] { 13, 14, 15, 16, 18 }[i]), positions[i], -145, 220, 102);
-                }
-                Picture(root, "FinalStageQuestion", Part(29), 750, 135, 76, 96);
-                var shop = Picture(root, "ShopButton", Part(19), -756, -55, 230, 118).gameObject.AddComponent<Button>();
-                var shopColors = shop.colors; shopColors.disabledColor = Color.white; shop.colors = shopColors;
-                shop.interactable = false; // 상점 기능은 후속 요청 전까지 연결하지 않는다.
-                Label(root, "ShopPending", "준비 중", -756, -145, 300, 48, 24).color = new Color(.22f, .12f, .06f);
-                Label(root, "StageAvailability", "스테이지 1 플레이 가능  |  스테이지 2~5 준비 중", 0, -360, 1500, 56, 30);
-                Label(root, "FinalStagePlan", "최종장은 여러 맵을 합친 도전 스테이지로 준비할 예정이에요.", 0, -420, 1500, 48, 25);
-                var back = TextButton(root, "BackToMenu", "← 메인 메뉴", -700, 440, 260, 68);
-                UnityEventTools.AddPersistentListener(back.onClick, screen.ReturnToMenu);
-                EditorSceneManager.SaveScene(scene, "Assets/Scenes/Stage_Select.unity");
-            }
-            for (int i = 2; i <= 5; i++)
-            {
-                string path = "Assets/Scenes/Stage" + i + "_Start.unity";
-                if (File.Exists(path)) continue;
-                var scene = NewScene(out var root, out var screen);
-                Picture(root, "StageTitle", Part(new[] { 14, 15, 16, 18 }[i - 2]), 0, 200, 440, 204);
-                Label(root, "Pending", "스테이지 " + i + " · 준비 중", 0, 0, 1000, 100, 48);
-                Label(root, "Description", "아직 플레이 내용이 준비되지 않았어요.", 0, -100, 1200, 70, 30);
-                var back = TextButton(root, "BackToSelection", "스테이지 선택으로 돌아가기", 0, -250, 600, 86);
-                UnityEventTools.AddPersistentListener(back.onClick, screen.ReturnToSelection);
-                EditorSceneManager.SaveScene(scene, path);
-            }
-            var builds = EditorBuildSettings.scenes.ToList();
-            foreach (string name in new[] { "Stage_Select", "Stage2_Start", "Stage3_Start", "Stage4_Start", "Stage5_Start" })
-            {
-                string path = "Assets/Scenes/" + name + ".unity";
-                int index = builds.FindIndex(s => s.path == path);
-                if (index < 0) builds.Add(new EditorBuildSettingsScene(path, true));
-                else builds[index] = new EditorBuildSettingsScene(path, true);
-            }
-            EditorBuildSettings.scenes = builds.ToArray();
+            var paths=AssetDatabase.FindAssets("t:Texture2D",new[]{"Assets/Sprites/Stage_Select"}).Select(AssetDatabase.GUIDToAssetPath).ToArray();
+            string atlasPath=paths.Single(p=>AssetDatabase.LoadAllAssetsAtPath(p).OfType<Sprite>().Count()>1);
+            atlas=AssetDatabase.LoadAllAssetsAtPath(atlasPath).OfType<Sprite>().ToArray();
+            var map=AssetDatabase.LoadAllAssetsAtPath(paths.Single(p=>p!=atlasPath)).OfType<Sprite>().Single();
+            var tutorials=AssetDatabase.FindAssets("t:Texture2D",new[]{"Assets/Sprites/Tutorial"}).Select(AssetDatabase.GUIDToAssetPath).ToArray();
+            string movePath=tutorials.Single(p=>p.Normalize().Contains("이동"));
+            string cookPath=tutorials.Single(p=>p.Normalize().Contains("아틀라스"));
+            movement=AssetDatabase.LoadAllAssetsAtPath(movePath).OfType<Sprite>().ToArray();
+            font=AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/Common/neodgm.ttf");
+            if(font==null)throw new InvalidOperationException("안내 폰트가 없습니다.");
+            Directory.CreateDirectory("Assets/Resources");AssetDatabase.Refresh();
+            if(!tutorialOnly){BuildMap(map);BuildPause();}
+            BuildTutorial(cookPath,movePath);
             AssetDatabase.SaveAssets();
         }
-        finally { EditorSceneManager.RestoreSceneManagerSetup(previous); }
+        finally{EditorSceneManager.RestoreSceneManagerSetup(previous);}
     }
-
-    static Scene NewScene(out Transform root, out StageSelectionScreen screen)
+    static void BuildMap(Sprite sprite)
     {
-        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-        var camera = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
-        camera.tag = "MainCamera"; camera.transform.position = new Vector3(0, 0, -10);
-        camera.GetComponent<Camera>().clearFlags = CameraClearFlags.SolidColor;
-        camera.GetComponent<Camera>().backgroundColor = new Color(.09f, .18f, .14f);
-        var canvas = new GameObject("StageSelectionCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster), typeof(StageSelectionScreen));
-        canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
-        var scaler = canvas.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1800, 1100); scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
-        root = canvas.transform; screen = canvas.GetComponent<StageSelectionScreen>();
-        new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
-        return scene;
+        var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        var camera=new GameObject("Main Camera",typeof(Camera),typeof(AudioListener));camera.tag="MainCamera";camera.transform.position=new Vector3(0,0,-10);
+        var root=CanvasRoot("StageSelectionCanvas",0);
+        var selection=root.gameObject.AddComponent<StageSelectionScreen>();
+        var viewport=Rect(root,"MapViewport",0,0,0,0);Stretch(viewport);viewport.gameObject.AddComponent<RectMask2D>();
+        var map=Rect(viewport,"MapContent",0,0,3240,1080);map.anchorMin=map.anchorMax=map.pivot=Vector2.zero;
+        var background=Picture(map,"StageMap",sprite,0,0,0,0);Stretch(background.rectTransform);background.preserveAspect=false;
+        float[] xs={.078f,.249f,.419f,.585f,.757f,.918f};int[] parts={0,1,2,3,5,6};int[] labels={12,13,14,15,16,18};
+        for(int i=0;i<=5;i++)
+        {
+            var badge=Picture(map,"Stage"+i+"Button",Part(parts[i]),0,0,154,154);Anchor(badge.rectTransform,new Vector2(xs[i],.41f));
+            var button=badge.gameObject.AddComponent<Button>();badge.raycastTarget=true;button.targetGraphic=badge;
+            UnityEventTools.AddIntPersistentListener(button.onClick,selection.SelectStage,i);
+            var label=Picture(map,"Stage"+i+"Label",Part(labels[i]),0,0,240,110);Anchor(label.rectTransform,new Vector2(xs[i],.29f));
+        }
+        var question=Picture(map,"FinalStageQuestion",Part(29),0,0,100,126);Anchor(question.rectTransform,new Vector2(.918f,.65f));
+        var title=Picture(root,"StageSelectionTitle",Part(22),0,-24,390,144);Anchor(title.rectTransform,new Vector2(.5f,1));title.rectTransform.pivot=new Vector2(.5f,1);
+        var shop=Picture(root,"ShopButton",Part(19),30,28,276,142);Anchor(shop.rectTransform,Vector2.zero);shop.rectTransform.pivot=Vector2.zero;
+        var shopButton=shop.gameObject.AddComponent<Button>();shopButton.targetGraphic=shop;shopButton.interactable=false;
+        var colors=shopButton.colors;colors.disabledColor=Color.white;shopButton.colors=colors;
+        var left=Picture(root,"PanLeft",MovePart(5),28,0,90,90);Anchor(left.rectTransform,new Vector2(0,.5f));left.rectTransform.pivot=new Vector2(0,.5f);
+        var right=Picture(root,"PanRight",MovePart(6),-28,0,90,90);Anchor(right.rectTransform,new Vector2(1,.5f));right.rectTransform.pivot=new Vector2(1,.5f);
+        left.gameObject.SetActive(false);
+        var leftButton=left.gameObject.AddComponent<Button>();leftButton.targetGraphic=left;left.raycastTarget=true;
+        var rightButton=right.gameObject.AddComponent<Button>();rightButton.targetGraphic=right;right.raycastTarget=true;
+        var scroll=root.gameObject.AddComponent<StageMapScroller>();scroll.viewport=viewport;scroll.map=map;scroll.left=leftButton;scroll.right=rightButton;
+        UnityEventTools.AddPersistentListener(leftButton.onClick,scroll.MoveLeft);UnityEventTools.AddPersistentListener(rightButton.onClick,scroll.MoveRight);
+        new GameObject("EventSystem",typeof(EventSystem),typeof(InputSystemUIInputModule));
+        EditorSceneManager.SaveScene(scene,"Assets/Scenes/Stage_Select.unity");
     }
-    static RectTransform Rect(Transform root, string name, float x, float y, float w, float h)
+    static void BuildPause()
     {
-        var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
-        rect.SetParent(root, false); rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, .5f);
-        rect.anchoredPosition = new Vector2(x, y); rect.sizeDelta = new Vector2(w, h); return rect;
+        var root=CanvasRoot("GlobalPauseMenu",30000);var menu=root.gameObject.AddComponent<GlobalPauseMenu>();
+        var panel=Rect(root,"PausePanel",0,0,0,0);Stretch(panel);menu.panel=panel.gameObject;
+        var raw=Rect(panel,"BlurredBackground",0,0,0,0);Stretch(raw);menu.background=raw.gameObject.AddComponent<RawImage>();
+        var tint=Box(panel,"Dim",0,0,0,0,new Color(0,0,0,.4f));Stretch(tint.rectTransform);tint.raycastTarget=false;
+        var choices=Rect(panel,"Choices",0,0,540,600);menu.choices=choices.gameObject;
+        var border=Box(choices,"Window",0,0,540,600,new Color(.18f,.11f,.06f,.97f));border.raycastTarget=false;
+        Label(choices,"Title","일시정지",0,240,480,64,42,Cream);
+        string[] names={"게임 재개","스테이지 선택","환경설정","메인메뉴","게임 종료"};
+        UnityEngine.Events.UnityAction[] actions={menu.ResumeGame,menu.SelectStage,menu.OpenSettings,menu.MainMenu,menu.QuitGame};
+        for(int i=0;i<5;i++){var b=Button(choices,"PauseChoice"+i,names[i],0,145-i*86,444,68);UnityEventTools.AddPersistentListener(b.onClick,actions[i]);}
+        var settings=Rect(panel,"EnvironmentSettings",0,0,620,460);menu.settingsPanel=settings.gameObject;
+        Box(settings,"Window",0,0,620,460,new Color(.18f,.11f,.06f,.98f)).raycastTarget=false;
+        Label(settings,"Title","환경설정",0,166,560,60,40,Cream);
+        Label(settings,"VolumeLabel","전체 음량",0,80,520,50,28,Cream);
+        var slider=Rect(settings,"MasterVolume",0,12,460,32).gameObject.AddComponent<Slider>();
+        slider.gameObject.AddComponent<Image>().color=new Color(1,1,1,0);slider.minValue=0;slider.maxValue=1;slider.value=1;
+        var track=Box(slider.transform,"Track",0,0,460,16,new Color(.36f,.24f,.12f));track.raycastTarget=false;
+        var handle=Box(slider.transform,"Handle",0,0,28,42,Cream);slider.handleRect=handle.rectTransform;slider.targetGraphic=handle;
+        menu.volume=slider;
+        var toggle=Rect(settings,"Fullscreen",0,-70,380,44).gameObject.AddComponent<Toggle>();
+        var box=Box(toggle.transform,"Box",-150,0,40,40,Cream);toggle.targetGraphic=box;
+        var check=Box(box.transform,"Check",0,0,24,24,new Color(.25f,.45f,.2f));toggle.graphic=check;
+        Label(toggle.transform,"Label","전체 화면",35,0,300,44,28,Cream);menu.fullscreen=toggle;
+        var back=Button(settings,"BackToPause","돌아가기",0,-160,380,62);UnityEventTools.AddPersistentListener(back.onClick,menu.CloseSettings);
+        menu.blurMaterial=AssetDatabase.LoadAssetAtPath<Material>("Assets/Sprites/Common/Delivery/RequestBlur.mat");
+        settings.gameObject.SetActive(false);panel.gameObject.SetActive(false);
+        PrefabUtility.SaveAsPrefabAsset(root.gameObject,"Assets/Resources/GlobalPauseMenu.prefab");Object.DestroyImmediate(root.gameObject);
     }
-    static Image Picture(Transform root, string name, Sprite sprite, float x, float y, float w, float h)
+    static void BuildTutorial(string cooking,string moving)
     {
-        var image = Rect(root, name, x, y, w, h).gameObject.AddComponent<Image>();
-        image.sprite = sprite; image.preserveAspect = true; image.raycastTarget = name.EndsWith("Button"); return image;
+        var art=AssetDatabase.LoadAssetAtPath<GuidedTutorialArt>("Assets/Resources/GuidedTutorialArt.asset");
+        if(art==null){art=ScriptableObject.CreateInstance<GuidedTutorialArt>();AssetDatabase.CreateAsset(art,"Assets/Resources/GuidedTutorialArt.asset");}
+        art.movementAtlas=AssetDatabase.LoadAssetAtPath<Texture2D>(moving);art.move=MovePart(0);art.run=MovePart(1);art.cookingAtlas=AssetDatabase.LoadAssetAtPath<Texture2D>(cooking);
+        art.directionArrow=AssetDatabase.LoadAllAssetsAtPath(cooking).OfType<Sprite>().Single(s=>s.name.EndsWith("_7",StringComparison.Ordinal));EditorUtility.SetDirty(art);
+        var root=CanvasRoot("GuidedKitchenTutorial",100);var guide=root.gameObject.AddComponent<GuidedKitchenTutorial>();guide.art=art;
+        var panel=Rect(root,"TutorialGuideCard",-28,-128,520,340);Anchor(panel,new Vector2(1,1));panel.pivot=new Vector2(1,1);guide.panel=panel.gameObject;
+        var backing=Box(panel,"CardBacking",0,0,0,0,new Color(0,0,0,.40f));Stretch(backing.rectTransform);backing.raycastTarget=false;
+        guide.progress=Label(panel,"Progress","처음 주문을 만들어 봐요",0,-8,484,32,24,Color.white);
+        Anchor(guide.progress.rectTransform,new Vector2(.5f,1));guide.progress.rectTransform.pivot=new Vector2(.5f,1);
+        guide.card=Picture(panel,"InstructionArt",art.move,0,-45,500,180);Anchor(guide.card.rectTransform,new Vector2(.5f,1));guide.card.rectTransform.pivot=new Vector2(.5f,1);
+        guide.instruction=Label(panel,"Instruction","",0,-236,484,94,24,Color.white);Anchor(guide.instruction.rectTransform,new Vector2(.5f,1));guide.instruction.rectTransform.pivot=new Vector2(.5f,1);
+        guide.targetArrow=Picture(root,"TutorialTargetArrow",art.directionArrow,0,0,88,88);
+        var targetLabel=Rect(root,"TutorialTargetLabel",0,0,360,76);guide.targetLabelPanel=targetLabel;
+        Box(targetLabel,"TargetLabelBacking",0,0,360,76,new Color(0,0,0,.48f)).raycastTarget=false;
+        guide.targetLabel=Label(targetLabel,"TargetAction","",0,0,340,70,24,Color.white);
+        var outline=Rect(root,"TutorialFinishOutline",0,0,400,80);guide.finishOutline=outline;
+        var gold=new Color(1,.85f,.05f,1);
+        var top=Box(outline,"Top",0,0,0,4,gold);top.color=gold;top.raycastTarget=false;top.rectTransform.anchorMin=new Vector2(0,1);top.rectTransform.anchorMax=Vector2.one;top.rectTransform.pivot=new Vector2(.5f,1);
+        var bottom=Box(outline,"Bottom",0,0,0,4,gold);bottom.color=gold;bottom.raycastTarget=false;bottom.rectTransform.anchorMin=Vector2.zero;bottom.rectTransform.anchorMax=Vector2.right;bottom.rectTransform.pivot=new Vector2(.5f,0);
+        var left=Box(outline,"Left",0,0,4,0,gold);left.color=gold;left.raycastTarget=false;left.rectTransform.anchorMin=Vector2.zero;left.rectTransform.anchorMax=Vector2.up;left.rectTransform.pivot=new Vector2(0,.5f);
+        var right=Box(outline,"Right",0,0,4,0,gold);right.color=gold;right.raycastTarget=false;right.rectTransform.anchorMin=Vector2.right;right.rectTransform.anchorMax=Vector2.one;right.rectTransform.pivot=new Vector2(1,.5f);
+        guide.targetArrow.gameObject.SetActive(false);targetLabel.gameObject.SetActive(false);outline.gameObject.SetActive(false);panel.gameObject.SetActive(false);
+        PrefabUtility.SaveAsPrefabAsset(root.gameObject,"Assets/Resources/GuidedKitchenTutorial.prefab");Object.DestroyImmediate(root.gameObject);
     }
-    static Text Label(Transform root, string name, string value, float x, float y, float w, float h, int size)
+    static RectTransform CanvasRoot(string name,int sorting)
     {
-        var text = Rect(root, name, x, y, w, h).gameObject.AddComponent<Text>();
-        text.font = font; text.text = value; text.fontSize = size; text.alignment = TextAnchor.MiddleCenter;
-        text.color = new Color(1, .96f, .82f); text.raycastTarget = false; return text;
+        var go=new GameObject(name,typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
+        var canvas=go.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=sorting;
+        var scaler=go.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1920,1080);scaler.screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
+        return (RectTransform)go.transform;
     }
-    static Button TextButton(Transform root, string name, string title, float x, float y, float w, float h)
+    static RectTransform Rect(Transform parent,string name,float x,float y,float w,float h)
     {
-        var rect = Rect(root, name, x, y, w, h); var image = rect.gameObject.AddComponent<Image>();
-        image.color = new Color(.98f, .89f, .65f); var button = rect.gameObject.AddComponent<Button>();
-        var text = Label(rect, "Label", title, 0, 0, w, h, 30); text.color = new Color(.22f, .12f, .06f);
-        button.targetGraphic = image; return button;
+        var rect=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();rect.SetParent(parent,false);
+        rect.anchorMin=rect.anchorMax=rect.pivot=Vector2.one*.5f;rect.anchoredPosition=new Vector2(x,y);rect.sizeDelta=new Vector2(w,h);return rect;
     }
+    static void Stretch(RectTransform rect){rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;}
+    static void Anchor(RectTransform rect,Vector2 anchor){rect.anchorMin=rect.anchorMax=anchor;}
+    static Image Picture(Transform p,string n,Sprite s,float x,float y,float w,float h){var image=Rect(p,n,x,y,w,h).gameObject.AddComponent<Image>();image.sprite=s;image.preserveAspect=true;image.raycastTarget=false;return image;}
+    static Image Box(Transform p,string n,float x,float y,float w,float h,Color color){var image=Rect(p,n,x,y,w,h).gameObject.AddComponent<Image>();image.color=color;return image;}
+    static Text Label(Transform p,string n,string value,float x,float y,float w,float h,int size,Color color){var t=Rect(p,n,x,y,w,h).gameObject.AddComponent<Text>();t.text=value;t.font=font;t.fontSize=size;t.color=color;t.alignment=TextAnchor.MiddleCenter;t.raycastTarget=false;return t;}
+    static Button Button(Transform p,string n,string title,float x,float y,float w,float h){var image=Box(p,n,x,y,w,h,Cream);var b=image.gameObject.AddComponent<Button>();b.targetGraphic=image;Label(b.transform,"Label",title,0,0,w,h,30,Ink);return b;}
 }

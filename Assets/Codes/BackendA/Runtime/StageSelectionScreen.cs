@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>프론트의 저장된 버튼 연결만 담당한다. 재화/시간/진행 변경은 A 관리자에 위임한다.</summary>
 public sealed class StageSelectionScreen : MonoBehaviour
 {
-    /// <summary>프론트: 스테이지 버튼 OnClick에 1~5 정수 연결. 전환 거절 시 현재 화면을 유지한다.
+    /// <summary>프론트: 스테이지 버튼 OnClick에 0~5 정수 연결. 전환 거절 시 현재 화면을 유지한다.
     /// 시간/주문은 관리자와 Stage1Entry가 시작하므로 여기서 추가 변경하지 않는다.</summary>
     public void SelectStage(int stageNumber) => Flow.EnsureExists().TrySelectStage(stageNumber);
 

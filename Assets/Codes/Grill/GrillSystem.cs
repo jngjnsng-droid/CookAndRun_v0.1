@@ -68,6 +68,26 @@ namespace CookAndRun.Cooking
         private bool inputBlocked;
         private bool usesReceiver;
 
+        private Slot TutorialSlot
+        {
+            get
+            {
+                if(slots==null||slots.Length==0)return null;
+                foreach(var state in new[]{PattyState.Cooked,PattyState.Burnt,PattyState.Cooking})
+                    foreach(var slot in slots)if(slot?.model!=null&&slot.model.State==state)return slot;
+                return slots[0];
+            }
+        }
+        /// <summary>튜토리얼 프론트의 중복 안내 숨김용 기존 F 표시. 읽은 Renderer의 표시만 일시 숨기며 입력 판정은 바꾸지 않는다.</summary>
+        public SpriteRenderer TutorialPrompt => promptRenderer;
+        /// <summary>튜토리얼 프론트의 화살표용 실제 철판 위치(월드 좌표). 생성 전에는 루트 좌표를 반환한다.</summary>
+        public Vector3 TutorialTargetPosition => TutorialSlot?.pattyRenderer!=null?TutorialSlot.pattyRenderer.transform.position:transform.position;
+        /// <summary>튜토리얼 표시 담당이 읽는 안내 중인 패티 상태. 입력/조리 시간을 변경하지 않는다.</summary>
+        public PattyState TutorialPattyState => TutorialSlot?.model?.State??PattyState.Empty;
+        /// <summary>표시 담당이 읽는 안내 슬롯의 실제 상호작용 거리 충족 여부. 입력 차단과 무관한 위치 판정이다.</summary>
+        public bool IsTutorialInRange => player!=null&&TutorialSlot?.interactionPoint!=null&&
+            ((Vector2)(player.position-TutorialSlot.interactionPoint.position)).sqrMagnitude<=interactionDistance*interactionDistance;
+
         /// <summary>프론트 표시용 임시 보관 개수(개). 실제 인벤토리가 연결되면 증가하지 않는다.</summary>
         public int TemporaryCookedPattyCount => temporaryCookedPattyCount;
         /// <summary>프론트 표시용 현재 슬롯 인덱스(왼쪽부터 0~3). 범위 밖/차단 시 -1.</summary>

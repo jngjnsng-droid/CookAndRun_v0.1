@@ -43,6 +43,8 @@ namespace CookAndRun.Opening
         public event Action OrderChecked;
         /// <summary>프론트 담당: 화면을 열 때 읽는 주문서 확인 여부. false면 아직 첫 주문서를 누르지 않은 상태다.</summary>
         public bool IsOrderChecked { get; private set; }
+        /// <summary>튜토리얼 표시 담당이 읽는 실제 주문서 버튼. 생성 전에는 null이며 위치 표시용으로만 사용한다.</summary>
+        public Button OrderReceiptButton => receipt;
         /// <summary>메뉴 담당: 새 게임을 시작한 직후 호출. 다음 Kitchen에서 오프닝 재생을 허용하며 진행 데이터는 변경하지 않는다.</summary>
         public static void AllowReplay() { played = false; }
 
@@ -122,14 +124,14 @@ namespace CookAndRun.Opening
             // 페이드 인 동안에는 대사 시간을 소모하지 않는다.
             if (GameplayLoadingBridge.IsTransitionActive)
                 while (GameplayLoadingBridge.IsTransitionActive) yield return null;
-            else yield return new WaitForSecondsRealtime(1.6f);
+            else yield return WaitForPresentation(1.6f);
             Say("남은 돈이… 이것뿐이네."); money.gameObject.SetActive(true);
-            SetFrame(sigh[0]); yield return new WaitForSecondsRealtime(0.5f);
-            SetFrame(sigh[1]); yield return new WaitForSecondsRealtime(0.6f);
-            SetFrame(sigh[2]); yield return new WaitForSecondsRealtime(0.6f);
-            SetFrame(sigh[3]); yield return new WaitForSecondsRealtime(0.7f);
+            SetFrame(sigh[0]); yield return WaitForPresentation(0.5f);
+            SetFrame(sigh[1]); yield return WaitForPresentation(0.6f);
+            SetFrame(sigh[2]); yield return WaitForPresentation(0.6f);
+            SetFrame(sigh[3]); yield return WaitForPresentation(0.7f);
             Say("가게 준비에 다 써버렸잖아…\n배달 기사를 구할 돈도 없는데.");
-            yield return new WaitForSecondsRealtime(3.2f);
+            yield return WaitForPresentation(3.2f);
             Say(null); money.gameObject.SetActive(false);
             // 같은 공간의 배경 전체가 들어오도록 실제 카메라를 뒤로 이동한다.
             Bounds shop = ShopBounds();
@@ -139,11 +141,11 @@ namespace CookAndRun.Opening
             SetFrame(resolve[1]); notice.text = "!"; receipt.gameObject.SetActive(true);
             sound.PlayOneShot(chime);
             Say("앗, 첫 주문이다!");
-            yield return new WaitForSecondsRealtime(1.5f);
+            yield return WaitForPresentation(1.5f);
             notice.text = "";
             Say("좋아! 요리도 배달도\n내가 직접 하자!");
-            SetFrame(resolve[2]); yield return new WaitForSecondsRealtime(0.45f);
-            SetFrame(resolve[3]); yield return new WaitForSecondsRealtime(1.85f);
+            SetFrame(resolve[2]); yield return WaitForPresentation(0.45f);
+            SetFrame(resolve[3]); yield return WaitForPresentation(1.85f);
             Say(null);
             yield return MoveCamera(widePosition, wideSize, cameraPosition, cameraSize, 0.8f);
             Restore();
@@ -151,6 +153,16 @@ namespace CookAndRun.Opening
             blocker.raycastTarget = false;
             receipt.interactable = true;
             // 첫 주문 데이터는 미정: 확인 동작만 연결하고 임의의 레시피/보상을 지급하지 않는다.
+        }
+
+        private IEnumerator WaitForPresentation(float seconds)
+        {
+            float elapsed = 0;
+            while (elapsed < seconds)
+            {
+                if (!GameplayLoadingBridge.IsSystemMenuOpen) elapsed += Time.unscaledDeltaTime;
+                yield return null;
+            }
         }
 
         private Sprite[] Frames(Texture2D texture, float[] footCenters, float footY, float referenceHeight)
@@ -207,6 +219,7 @@ namespace CookAndRun.Opening
             float elapsed = 0;
             while (elapsed < duration)
             {
+                if (GameplayLoadingBridge.IsSystemMenuOpen) { yield return null; continue; }
                 elapsed += Time.unscaledDeltaTime;
                 float t = Mathf.SmoothStep(0, 1, Mathf.Clamp01(elapsed / duration));
                 view.transform.position = Vector3.Lerp(from, to, t);

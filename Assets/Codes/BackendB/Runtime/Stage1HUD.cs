@@ -121,7 +121,7 @@ namespace CookAndRun.Delivery
             bool playing=s.State==SessionState.Playing;
             if(!playing)CloseOrders();
             if(playing && ordersPanel.activeSelf && !s.IsPaused && UnityEngine.InputSystem.Keyboard.current!=null &&
-                UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame) {
+                UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame && !f.PauseShortcutConsumedThisFrame) {
                 f.ConsumePauseShortcut();CloseOrders();
             }
             var canvas=GetComponent<Canvas>();
@@ -143,7 +143,7 @@ namespace CookAndRun.Delivery
             travel.interactable=playing && f.CanAcceptActions && (apartment || kitchen);
             clear.interactable=!run.IsTutorial && playing && f.CanAcceptActions && s.ChapterRevenue>=s.CurrentRules.RevenueTarget;
             orders.interactable=playing && f.CanAcceptActions;
-            pausePanel.SetActive(playing && s.IsPaused);
+            pausePanel.SetActive(playing && s.IsPaused && !f.IsSystemMenuOpen);
             resultPanel.SetActive(s.State==SessionState.Result);
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
             var tutorial=run.IsTutorial?UnityEngine.Object.FindFirstObjectByType<TutorialDeliveryController>():null;

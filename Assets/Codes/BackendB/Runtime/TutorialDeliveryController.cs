@@ -115,7 +115,7 @@ namespace CookAndRun.Delivery
             view.SetPrompt(CanStartInteraction);
             if((stage==1 && !CanOpenMenu) || ((stage==2 || stage==4) && !CanDeliver)) Close();
             if(Keyboard.current==null) return;
-            if(Keyboard.current.escapeKey.wasPressedThisFrame) { if(ReceiptOpen || stage!=0)Flow.Instance?.ConsumePauseShortcut();if(ReceiptOpen) view.CloseReceipts(); else Close(); return; }
+            if(Keyboard.current.escapeKey.wasPressedThisFrame && !CookAndRun.Progression.GameplayLoadingBridge.PauseShortcutConsumedThisFrame) { if(ReceiptOpen || stage!=0)Flow.Instance?.ConsumePauseShortcut();if(ReceiptOpen) view.CloseReceipts(); else Close(); return; }
             if(stage==0 && Keyboard.current.fKey.wasPressedThisFrame) { OpenOrder(); return; }
             if(stage==1 && !ReceiptOpen && view.actionArea.activeInHierarchy && CanAct) {
                 var keys=Keyboard.current;

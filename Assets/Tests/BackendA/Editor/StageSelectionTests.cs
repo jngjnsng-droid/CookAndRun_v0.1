@@ -21,7 +21,7 @@ public sealed class StageSelectionTests
         {
             var scene = EditorSceneManager.OpenScene("Assets/Scenes/Stage_Select.unity");
             var buttons = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Button>(true)).ToArray();
-            for (int i = 1; i <= 5; i++)
+            for (int i = 0; i <= 5; i++)
             {
                 var button = buttons.Single(b => b.name == "Stage" + i + "Button");
                 Assert.IsTrue(button.interactable);
@@ -70,7 +70,7 @@ public sealed class StageSelectionTests
             Assert.IsTrue(flow.ReturnToStageSelection());
             yield return Ready("Stage_Select");
         }
-        Assert.IsFalse(flow.TrySelectStage(0)); Assert.IsFalse(flow.TrySelectStage(6));
+        Assert.IsFalse(flow.TrySelectStage(-1)); Assert.IsFalse(flow.TrySelectStage(6));
         long wallet = flow.Session.Wallet;
         for (int pass = 0; pass < 2; pass++)
         {

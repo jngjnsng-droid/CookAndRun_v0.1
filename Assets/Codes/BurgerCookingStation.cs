@@ -14,6 +14,13 @@ namespace CookAndRun.Cooking
         private GameRuleUI[] ruleWindows;
         private Vector2 interactionPoint;
         private bool inputBlocked;
+        private Vector3 tutorialTarget;
+        /// <summary>튜토리얼 프론트가 중복 안내를 숨길 때 읽는 기존 F 표시. 실제 입력 판정은 변경하지 않는다.</summary>
+        public SpriteRenderer TutorialPrompt => prompt;
+        /// <summary>튜토리얼 프론트의 조립대 화살표용 실제 월드 위치. 입력/재고는 변경하지 않는다.</summary>
+        public Vector3 TutorialTargetPosition => tutorialTarget;
+        /// <summary>프론트가 읽는 실제 조립대 근접 여부. 설치 전에는 false다.</summary>
+        public bool IsTutorialInRange => player!=null&&config!=null&&((Vector2)player.position-interactionPoint).sqrMagnitude<=config.interactionDistance*config.interactionDistance;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void RegisterSetup()
@@ -53,7 +60,7 @@ namespace CookAndRun.Cooking
             Vector3 local = new Vector3(bounds.min.x + bounds.size.x * config.preparationPoint.x / 2048,
                 bounds.min.y + bounds.size.y * config.preparationPoint.y / 682, 0);
             Vector3 position = background.transform.TransformPoint(local);
-            interactionPoint = new Vector2(position.x, player.position.y);
+            interactionPoint = new Vector2(position.x, player.position.y);tutorialTarget=position;
             prompt = new GameObject("Making_Burger_UI").AddComponent<SpriteRenderer>();
             prompt.transform.SetParent(transform, false);
             prompt.sprite = config.makingBurgerUI;

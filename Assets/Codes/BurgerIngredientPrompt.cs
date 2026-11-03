@@ -34,7 +34,7 @@ namespace CookAndRun.Cooking
         private void RefreshPosition()
         {
             if (prompt == null) return;
-            if (assembly == null || !assembly.isActiveAndEnabled || prompt.sprite == null || parentRect == null || canvas == null)
+            if (assembly == null || assembly.HasTutorialPlan || !assembly.isActiveAndEnabled || prompt.sprite == null || parentRect == null || canvas == null)
             { prompt.enabled = false; return; }
             if (highlight == null) highlight = assembly.GetComponentInChildren<LineRenderer>(true);
             Camera sceneCamera = Camera.main;
