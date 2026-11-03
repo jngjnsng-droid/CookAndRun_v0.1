@@ -37,6 +37,7 @@ public class MainMenuManager : MonoBehaviour
     private IEnumerator FadeOutAndLoadScene()
     {
         GameFlowController.EnsureExists().StartNewGame();
+        CookAndRun.Opening.KitchenOpening.AllowReplay();
         GameplayLoadingBridge.StartGame(false);
         yield break;
     }

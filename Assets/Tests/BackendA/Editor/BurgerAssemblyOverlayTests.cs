@@ -107,6 +107,18 @@ public sealed class BurgerAssemblyOverlayTests
         Assert.IsTrue((bool)Call(assembly, "TryPlaceSelectedIngredient"));
         Call(assembly, "SelectIngredient", -9);
         Assert.IsTrue((bool)Call(assembly, "TryPlaceSelectedIngredient"));
+        var back = GameObject.Find("Go_To_Back_UI").GetComponent<Button>();
+        back.onClick.Invoke();
+        Assert.AreEqual(trayCount, tray.GetType().GetProperty("Count").GetValue(tray));
+        Assert.AreEqual(kitchen.handle, SceneManager.GetActiveScene().handle);
+        yield return null;
+        Assert.IsNull(Object.FindFirstObjectByType(overlayType));
+        Assert.IsTrue((bool)overlayType.GetMethod("TryOpen").Invoke(null, null));
+        yield return null;
+        assembly = Object.FindFirstObjectByType(assemblyType);
+        Assert.IsTrue((bool)Call(assembly, "TryPlaceSelectedIngredient"));
+        Call(assembly, "SelectIngredient", -9);
+        Assert.IsTrue((bool)Call(assembly, "TryPlaceSelectedIngredient"));
         var finish = GameObject.Find("Finish_Making_Burger_UI").GetComponent<Button>();
         finish.onClick.Invoke();
         Assert.AreEqual(trayCount - 1, tray.GetType().GetProperty("Count").GetValue(tray));
