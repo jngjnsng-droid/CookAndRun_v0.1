@@ -238,7 +238,7 @@ namespace CookAndRun.Delivery
             try {
                 var flow=Flow.Instance;
                 if(flow!=null && flow.HasRun) { if(!flow.LoadGameplayScene(nextScene)) { returning=false; view.SetMessage("현재 A 상태에서 씬 전환이 거절되었습니다. 재시도하세요."); } }
-                else { var operation=SceneManager.LoadSceneAsync(nextScene); if(operation==null) throw new InvalidOperationException("씬 로드 요청 실패"); }
+                else { StartCoroutine(CookAndRun.Progression.GameplayLoadingBridge.LoadScene(nextScene)); }
             } catch(Exception e) { returning=false; view.SetMessage("복귀 실패: "+e.Message); }
         }
         void OnDisable()

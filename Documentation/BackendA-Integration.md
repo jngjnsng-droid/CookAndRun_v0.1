@@ -251,3 +251,22 @@ TutorialDeliveryController.DeliveryCompleted를 OnEnable 구독/OnDisable 해제
 - 한 묶음의 첫 주문은 기존 기본 조합(빵 2개, 패티·치즈·양상추·토마토 각 1개)이다.
 - 나머지 두 주문은 기본 재료 중 빵을 제외한 1~2종을 각각 1개 추가/제외한다. 패티는 최소 1개를 유지한다. 0개인 재료는 목록에서 제외한다.
 - 새 묶음 생성 시 조합을 추첨하며, 영수증 조회·조립·배달 왕복 중에는 변경하지 않는다. 기존 튜토리얼 레시피와 음식/사이드 수량은 유지한다.
+
+### 공통 씬 전환 연출
+
+- Kitchen 진입은 오토바이 이미지만 먼저 페이드 아웃하고 검정 배경을 한 프레임 유지한 뒤, 검정 배경을 2초 동안 걷어 주방을 표시한다. 전체 과정이 끝나야 공통 전환 잠금이 해제되며 오프닝 대사가 시작된다. 다음 전환에서는 오토바이 불투명도를 복원한다.
+
+- 씬 연결은 `GameplayLoadingBridge.LoadScene(sceneName)` 열거자를 통해 실행한다. GameFlowController의 기존 전환 요청도 이 경로를 사용한다. 프론트 `SceneTransition`이 로더를 등록하며, 미등록 환경에서는 기본 비동기 로드로 작동한다. 백엔드는 화면을 생성하지 않는다.
+- `Assets/Resources/LoadingAnimation.asset`은 기존 `Assets/Sprites/loading.png`를 참조한다. 자동 슬라이스의 파편을 사용하지 않고 4열×2행을 좌상단부터 재생한다. 원본 이미지/임포트/팀원 씬은 수정하지 않는다.
+- 기본 연출은 페이드 아웃 0.6초 → 중앙 애니메이션/로드 대기 → 페이드 인 0.6초이며 전체 최소 3초(실시간)다. 로드가 늦으면 검은 화면에서 대기하므로 3초보다 길어질 수 있다. 크기/프레임 속도/시간은 LoadingAnimation 에셋에서 프론트가 조정한다.
+- `Making_Burger` 진입과 복귀는 연출을 생략한다. 기존 Kitchen SceneFadeIn은 공통 전환 중 중복 실행하지 않는다. 에디터에서 Kitchen을 직접 실행할 때는 기존 페이드가 유지된다.
+- MainPlay는 `GameFlowController.StartTutorialGame()`을 호출한다. 회차 초기화 후 연습 씬 하나만 로드하고, 본편 시간/주문 시작은 기존 STAGE1 연결이 담당한다. 기존의 Kitchen/Tutorial 동시 로드 요청은 제거했다.
+- 공통 연출은 BeginLoading/EndLoading 토큰을 보유하고 새 회차 초기화 시 다시 확보한다. 프론트는 연출 중 재화/남은 시간/주문을 별도로 변경하지 않는다. 오프닝 대사도 공통 연출 종료 후 진행한다.
+- 별도 이벤트 구독은 필요 없다. 기존 페이드/오프닝은 `GameplayLoadingBridge.IsTransitionActive`를 현재 상태로 읽는다. 새 씬 연결도 이 브리지를 통해야 연출이 적용된다.
+
+### Kitchen 내부 햄버거 조립 화면
+
+- 조립대의 F/버튼은 `BurgerCookingStation.TryEnterBurger()`로 기존 화면을 Kitchen 위에 연다. `Making_Burger` 씬을 로드하지 않으며 그릴/튀김기 오브젝트와 조리 시간이 유지된다.
+- 프론트 입력 담당은 `BurgerAssemblyOverlay.BlocksKitchenInput`을 읽어 주방 이동·조리 상호작용·포장 입력만 막는다. 조립 동안 영업 시간과 굽기/튀기기는 계속 진행하므로 로딩 토큰이나 일시정지를 추가하지 않는다.
+- ESC는 미완성 조립을 취소하고 주방 화면으로 복귀한다. 미완성 패티는 소비하지 않으며 같은 ESC로 일시정지가 열리지 않는다. 완성 버튼은 기존 저장·차감을 한 번 확정한 후 화면을 닫는다.
+- `Resources/BurgerAssemblyOverlay.prefab`은 기존 `Making_Burger` 화면을 재사용한다. 원본 화면 편집을 반영할 때 `CookAndRun/Burger/Rebuild Assembly Overlay From Existing Scene`을 실행한다. 원본 씬은 저장/변경하지 않는다.

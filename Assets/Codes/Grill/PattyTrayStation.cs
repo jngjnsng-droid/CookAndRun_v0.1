@@ -1,13 +1,14 @@
 using System.Collections.Generic;
 using CookAndRun.Progression;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace CookAndRun.Cooking
 {
     /// <summary>기존 빈 트레이 위에 완성 패티를 두 개씩 쌓고, 가장 가까운 F 요청으로 인벤토리에서 이동한다.</summary>
     public sealed class PattyTrayStation : MonoBehaviour, ICookingInteraction
     {
-        private Transform player;
+        private Transform player, stackRoot;
         private KitchenPattyInventory inventory;
         private PattyTrayStock stock;
         private KitchenCookingConfig config;
@@ -31,6 +32,13 @@ namespace CookAndRun.Cooking
         public void Initialize(Transform character, KitchenPattyInventory source, SpriteRenderer map, KitchenCookingConfig settings)
         {
             player = character; inventory = source; background = map; config = settings;
+            // 패티끼리의 쌓임 순서는 유지하고, 트레이 전체는 플레이어 뒤에 표시한다.
+            stackRoot = new GameObject("PattyTrayStack", typeof(SortingGroup)).transform;
+            stackRoot.SetParent(transform, false);
+            var stackSorting = stackRoot.GetComponent<SortingGroup>();
+            var playerRenderer = player.GetComponent<SpriteRenderer>();
+            stackSorting.sortingLayerID = playerRenderer != null ? playerRenderer.sortingLayerID : background.sortingLayerID;
+            stackSorting.sortingOrder = playerRenderer != null ? playerRenderer.sortingOrder - 1 : 9;
             stock = PattyTrayStock.Instance;
             ruleWindows = FindObjectsByType<GameRuleUI>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             Vector3 center = MapPoint(config.pattyTrayCenter);
@@ -58,7 +66,7 @@ namespace CookAndRun.Cooking
         private bool CanInteract()
         {
             if (!isActiveAndEnabled || config == null || inventory == null || inventory.CookedPattyCount == 0 ||
-                player == null || !player.gameObject.activeInHierarchy || inputBlocked || Time.timeScale <= 0 || Input.GetKeyDown(KeyCode.Escape)) return false;
+                player == null || !player.gameObject.activeInHierarchy || inputBlocked || BurgerAssemblyOverlay.BlocksKitchenInput || Time.timeScale <= 0 || Input.GetKeyDown(KeyCode.Escape)) return false;
             var flow = GameFlowController.Instance;
             if (flow != null && (flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions))) return false;
             foreach (var window in ruleWindows) if (window != null && window.IsOpen) return false;
@@ -86,7 +94,7 @@ namespace CookAndRun.Cooking
             while (patties.Count < stock.Count)
             {
                 var renderer = new GameObject("StoredPatty" + patties.Count).AddComponent<SpriteRenderer>();
-                renderer.transform.SetParent(transform, false); renderer.sprite = config.cookedPatty;
+                renderer.transform.SetParent(stackRoot, false); renderer.sprite = config.cookedPatty;
                 renderer.sortingLayerID = background.sortingLayerID;
                 patties.Add(renderer);
             }

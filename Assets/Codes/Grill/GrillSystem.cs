@@ -195,7 +195,7 @@ namespace CookAndRun.Cooking
 
         private bool CanInteract()
         {
-            if (player == null || inputBlocked || Time.timeScale <= 0f ||
+            if (player == null || inputBlocked || BurgerAssemblyOverlay.BlocksKitchenInput || Time.timeScale <= 0f ||
                 flow == null || flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions) ||
                 Input.GetKeyDown(KeyCode.Escape)) return false;
             foreach (GameRuleUI window in ruleWindows)

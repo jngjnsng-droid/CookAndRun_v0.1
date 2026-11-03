@@ -99,12 +99,14 @@ public sealed class GameJourneyTests
         var menuType=RuntimeType("MainPlayMenuManager");var menu=Object.FindFirstObjectByType(menuType);
         Assert.IsNotNull(menu,"type="+menuType.AssemblyQualifiedName+" objects="+string.Join(",",Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include,FindObjectsSortMode.None).Select(m=>m.name+":"+m.GetType().AssemblyQualifiedName)));menuType.GetField("fadeDuration").SetValue(menu,0f);Call(menu,"GameStart");
         yield return Until(()=>SceneManager.GetActiveScene().name=="Tutorial_delivery","menu must open tutorial");yield return null;
+        yield return Until(()=>!CookAndRun.Progression.GameplayLoadingBridge.IsTransitionActive && !Flow.Instance.IsSwitchingScene,"tutorial transition finishes before synthetic input");
         Assert.IsNull(Stage1Run.Instance);Assert.IsFalse(Flow.Instance.HasRun);Assert.AreEqual("MainPlay",Flow.Instance.MenuSceneName);
         var tutorial=Object.FindFirstObjectByType<TutorialDeliveryController>();
         DeliverTutorial(tutorial,tutorial.data.practiceBags[0].id);Assert.IsFalse(tutorial.LastResult.Success);
         yield return Until(()=>tutorial.ReactionFinished,"failed delivery reaction");
         tutorial.AcknowledgeResult();tutorial.ReturnToShop();
         yield return Until(()=>tutorial==null,"failed tutorial must reload");yield return null;
+        yield return Until(()=>!CookAndRun.Progression.GameplayLoadingBridge.IsTransitionActive,"retry transition finishes before synthetic input");
         tutorial=Object.FindFirstObjectByType<TutorialDeliveryController>();Assert.IsNotNull(tutorial);
         Assert.IsNull(Stage1Run.Instance);Assert.IsNull(tutorial.LastResult);
         DeliverTutorial(tutorial,tutorial.data.practiceBags.First(b=>DeliveryJudge.Compare(tutorial.data.order,b.contents,DeliveryAction.Door).Count==0).id);Assert.IsTrue(tutorial.LastResult.Success);
