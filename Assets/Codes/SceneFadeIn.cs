@@ -16,6 +16,13 @@ public class SceneFadeIn : MonoBehaviour
 
     private void Awake()
     {
+        if (GameplayLoadingBridge.IsTransitionActive)
+        {
+            if (fadeImage == null) fadeImage = GetComponent<Image>();
+            if (fadeImage != null) { fadeImage.color = Color.clear; fadeImage.raycastTarget = false; }
+            enabled = false;
+            return;
+        }
         flow = GameFlowController.EnsureExists();
         loadingRunId = flow.BeginLoading();
         holdsLoading = true;

@@ -86,8 +86,11 @@ namespace CookAndRun.Cooking
         private void OnStockChanged(int count) { RefreshFinishButton(); }
         private void OnFinishClicked()
         {
-            if (!Application.CanStreamedLevelBeLoaded("Kitchen") || !TryCompleteBurger()) return;
-            SceneManager.LoadSceneAsync("Kitchen", LoadSceneMode.Single);
+            var overlay = GetComponentInParent<BurgerAssemblyOverlay>();
+            if (overlay == null && !Application.CanStreamedLevelBeLoaded("Kitchen")) return;
+            if (!TryCompleteBurger()) return;
+            if (overlay != null) overlay.Close();
+            else StartCoroutine(GameplayLoadingBridge.LoadScene("Kitchen"));
         }
         private void RefreshFinishButton() { if (finishButton != null) finishButton.interactable = CanCompleteBurger; }
 

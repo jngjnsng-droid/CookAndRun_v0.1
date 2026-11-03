@@ -26,8 +26,9 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
-        if (CookAndRun.Progression.GameFlowController.Instance != null &&
-            CookAndRun.Progression.GameFlowController.Instance.IsLoading)
+        if (CookAndRun.Cooking.BurgerAssemblyOverlay.BlocksKitchenInput ||
+            (CookAndRun.Progression.GameFlowController.Instance != null &&
+            CookAndRun.Progression.GameFlowController.Instance.IsLoading))
         {
             moveX = 0f;
             if (animator != null) { animator.SetBool("isWalking", false); animator.SetFloat("SpeedY", 0f); }
@@ -73,8 +74,9 @@ public class PlayerMovement : MonoBehaviour
     {
         if (rb == null) return;
 
-        if (CookAndRun.Progression.GameFlowController.Instance != null &&
-            CookAndRun.Progression.GameFlowController.Instance.IsLoading)
+        if (CookAndRun.Cooking.BurgerAssemblyOverlay.BlocksKitchenInput ||
+            (CookAndRun.Progression.GameFlowController.Instance != null &&
+            CookAndRun.Progression.GameFlowController.Instance.IsLoading))
         {
             rb.linearVelocity = new Vector2(0, rb.linearVelocity.y);
             return;

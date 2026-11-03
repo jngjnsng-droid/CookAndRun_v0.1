@@ -1,0 +1,1 @@
+{"name": "CookAndRun.Transition.Tests", "references": ["CookAndRun.Progression", "CookAndRun.Progression.Unity", "Unity.ugui", "Unity.InputSystem"], "includePlatforms": ["Editor"], "optionalUnityReferences": ["TestAssemblies"]}

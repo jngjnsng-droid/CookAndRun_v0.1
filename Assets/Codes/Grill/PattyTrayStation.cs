@@ -58,7 +58,7 @@ namespace CookAndRun.Cooking
         private bool CanInteract()
         {
             if (!isActiveAndEnabled || config == null || inventory == null || inventory.CookedPattyCount == 0 ||
-                player == null || !player.gameObject.activeInHierarchy || inputBlocked || Time.timeScale <= 0 || Input.GetKeyDown(KeyCode.Escape)) return false;
+                player == null || !player.gameObject.activeInHierarchy || inputBlocked || BurgerAssemblyOverlay.BlocksKitchenInput || Time.timeScale <= 0 || Input.GetKeyDown(KeyCode.Escape)) return false;
             var flow = GameFlowController.Instance;
             if (flow != null && (flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions))) return false;
             foreach (var window in ruleWindows) if (window != null && window.IsOpen) return false;

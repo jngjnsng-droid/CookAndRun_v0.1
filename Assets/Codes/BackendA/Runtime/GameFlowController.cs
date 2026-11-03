@@ -198,6 +198,17 @@ namespace CookAndRun.Progression
             StartCoroutine(LoadSceneRoutine("Kitchen", true));
         }
 
+        /// <summary>메인 메뉴 담당이 새 배달 연습 시작 시 호출. 회차를 초기화하고 Tutorial_delivery를 연다.
+        /// 씬 미등록/전환 중이면 요청을 무시한다. 본편 타이머는 연습 이후 기존 STAGE1 연결에서 시작한다.</summary>
+        public void StartTutorialGame()
+        {
+            if (IsSwitchingScene || !CanLoad("Tutorial_delivery")) return;
+            ResetRun();
+            HasRun = false; // 연습 동안 본편 세션/영업 시간은 시작하지 않는다.
+            Publish();
+            StartCoroutine(LoadSceneRoutine("Tutorial_delivery", false));
+        }
+
         /// <summary>
         /// 준비된 챕터를 시작한다. 일반 시작/다음 챕터 흐름에서는 관리자가 자동 호출하므로 UI의 중복 호출은 불필요하다.
         /// false이면 아직 로딩 중이거나 시작 가능한 상태가 아니다. 프론트가 타이머를 별도로 시작하지 않는다.
@@ -432,8 +443,7 @@ namespace CookAndRun.Progression
             BeginLoading();
             try
             {
-                var operation = SceneManager.LoadSceneAsync(sceneName);
-                while (operation != null && !operation.isDone) yield return null;
+                yield return GameplayLoadingBridge.LoadScene(sceneName);
                 yield return null;
             }
             finally
