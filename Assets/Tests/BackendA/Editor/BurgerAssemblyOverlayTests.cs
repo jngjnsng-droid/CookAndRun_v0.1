@@ -25,6 +25,10 @@ public sealed class BurgerAssemblyOverlayTests
     }
     private static double Elapsed(object state) => (double)state.GetType().GetProperty("ElapsedSeconds").GetValue(state);
 
+    static void Capture(string name,int width,int height) {
+        var audit=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CookAndRun.Delivery.Editor.DeliveryGraphicsAudit")).First(t=>t!=null);
+        audit.GetMethod("CaptureScene").Invoke(null,new object[]{"Documentation/AssemblyValidation/"+name+".png",width,height});
+    }
     [UnityTest]
     public IEnumerator AssemblyKeepsKitchenCookingAndCancelDoesNotConsumePatties()
     {
@@ -103,10 +107,27 @@ public sealed class BurgerAssemblyOverlayTests
         Assert.IsTrue((bool)overlayType.GetMethod("TryOpen").Invoke(null, null));
         yield return null;
         assembly = Object.FindFirstObjectByType(assemblyType);
-        Assert.AreEqual(0, assemblyType.GetProperty("LayerCount").GetValue(assembly));
-        Assert.IsTrue((bool)Call(assembly, "TryPlaceSelectedIngredient"));
-        Call(assembly, "SelectIngredient", -9);
-        Assert.IsTrue((bool)Call(assembly, "TryPlaceSelectedIngredient"));
+        Assert.AreEqual(2, assemblyType.GetProperty("LayerCount").GetValue(assembly), "닫아도 같은 스테이지의 조립은 유지된다.");
+        Assert.IsTrue((bool)Call(assembly,"TryUndoLastIngredient"));
+        Assert.AreEqual(trayCount,tray.GetType().GetProperty("Count").GetValue(tray),"취소는 미차감 패티를 복제하지 않는다.");
+        Call(assembly,"SelectIngredient",-9);
+        Assert.IsTrue((bool)Call(assembly,"TryPlaceSelectedIngredient"));
+        Assert.IsTrue((bool)Call(assembly,"SelectDraft",1));
+        Assert.IsTrue((bool)Call(assembly,"TryPlaceSelectedIngredient"));
+        Call(assembly,"SelectIngredient",-9);
+        Assert.IsFalse((bool)Call(assembly,"TryPlaceSelectedIngredient"),"다른 슬롯이 예약한 마지막 패티를 중복 예약하지 않는다.");
+        Assert.IsTrue((bool)Call(assembly,"TryUndoLastIngredient"));
+        Assert.IsFalse((bool)Call(assembly,"TryUndoLastIngredient"));
+        Assert.IsTrue((bool)Call(assembly,"SelectDraft",2));
+        Assert.IsTrue((bool)Call(assembly,"TryPlaceSelectedIngredient"));
+        Call(assembly,"SelectIngredient",-8); // 양상추
+        Assert.IsTrue((bool)Call(assembly,"TryPlaceSelectedIngredient"));
+        Assert.IsTrue((bool)Call(assembly,"SelectDraft",0));
+        foreach(var button in Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)) {
+            var frame=button.transform.Find("PixelFrame");
+            if(frame!=null)Assert.IsNotNull(frame.GetComponent<CanvasRenderer>(),"버튼 배경 렌더러 누락");
+        }
+        Capture("ThreeSlots",1920,1080);Capture("ThreeSlotsSmall",960,540);
         var back = GameObject.Find("Go_To_Back_UI").GetComponent<Button>();
         back.onClick.Invoke();
         Assert.AreEqual(trayCount, tray.GetType().GetProperty("Count").GetValue(tray));
@@ -116,15 +137,22 @@ public sealed class BurgerAssemblyOverlayTests
         Assert.IsTrue((bool)overlayType.GetMethod("TryOpen").Invoke(null, null));
         yield return null;
         assembly = Object.FindFirstObjectByType(assemblyType);
-        Assert.IsTrue((bool)Call(assembly, "TryPlaceSelectedIngredient"));
-        Call(assembly, "SelectIngredient", -9);
+        Assert.AreEqual(2,assemblyType.GetProperty("LayerCount").GetValue(assembly));
         Assert.IsTrue((bool)Call(assembly, "TryPlaceSelectedIngredient"));
         var finish = GameObject.Find("Finish_Making_Burger_UI").GetComponent<Button>();
         finish.onClick.Invoke();
         Assert.AreEqual(trayCount - 1, tray.GetType().GetProperty("Count").GetValue(tray));
         Assert.IsNotNull(Call(inventory, "GetBurger", 0));
         yield return null;
+        Assert.IsNotNull(Object.FindFirstObjectByType(overlayType),"다른 미완성 버거가 있으면 조립 창을 유지한다.");
+        assembly=Object.FindFirstObjectByType(assemblyType);
+        Assert.AreEqual(2,assemblyType.GetProperty("SelectedDraft").GetValue(assembly));
+        Assert.AreEqual(2,assemblyType.GetProperty("LayerCount").GetValue(assembly));
+        finish.onClick.Invoke();yield return null;
         Assert.IsNull(Object.FindFirstObjectByType(overlayType));
+        var second=Call(inventory,"GetBurger",1);
+        Assert.IsNotNull(second);Assert.AreEqual(0,second.GetType().GetProperty("PattyCount").GetValue(second));
+        Assert.AreEqual(trayCount-1,tray.GetType().GetProperty("Count").GetValue(tray));
         Assert.AreEqual(kitchen.handle, SceneManager.GetActiveScene().handle);
         Assert.AreSame(grill, Object.FindFirstObjectByType(RuntimeType("GrillSystem")));
         Assert.IsTrue(camera.enabled);

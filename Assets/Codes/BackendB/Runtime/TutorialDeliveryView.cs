@@ -75,6 +75,10 @@ namespace CookAndRun.Delivery
         Button keyboardPressedButton;
         public void Bind(IDeliveryViewContext owner)
         {
+            DeliveryReadableStyle.ApplyTree(transform);
+            DeliveryReadableStyle.TextStyle(confirmationDestination,21,true);
+            DeliveryReadableStyle.TextStyle(confirmationPlan,19,true);
+            DeliveryReadableStyle.TextStyle(contentsTitle,16,true);
             controller = owner; close.onClick.AddListener(controller.Close);
             if(assetPack!=null && assetPack.prompt!=null && assetPack.prompt.normal!=null) {
                 var image=prompt.GetComponent<Image>();image.enabled=true;image.color=Color.white;image.sprite=assetPack.prompt.normal;image.overrideSprite=null;
@@ -271,12 +275,19 @@ namespace CookAndRun.Delivery
             // 클릭 선택한 봉투는 다른 슬롯을 스쳐도 유지한다. 내용물 창의 음식에 접근할 수 있다.
             if(selectedId!=null && bag.id!=selectedId && bagArea.activeInHierarchy)return;
             hoverPending = false; hoveredId = bag.id;
-            tooltipText.text = bag.id;
-            contentsTitle.text = bag.id + " · 구성품";
+            tooltipText.text = FriendlyBagName(bag.id);
+            contentsTitle.text = FriendlyBagName(bag.id) + " · 구성품";
             contents.Show(bag.contents, true); tooltip.SetActive(true);
         }
         public void ScheduleTooltipHide() { if(selectedId!=null && bagArea.activeInHierarchy)return; hoverPending = true; hideAt = Time.unscaledTime + .15f; }
         public void KeepTooltip() { hoverPending = false; }
+        readonly System.Collections.Generic.Dictionary<string,int> bagDisplayNumbers=new System.Collections.Generic.Dictionary<string,int>();
+        // 내부 연결 ID는 판정에 그대로 사용하고 표시 문자열만 짧게 바꾼다.
+        /// <summary>가방 슬롯과 상세 창이 공유하는 표시 이름. 내부 ID와 주문 연결은 변경하지 않는다.</summary>
+        public string FriendlyBagName(string id) {
+            if(!bagDisplayNumbers.ContainsKey(id))bagDisplayNumbers[id]=bagDisplayNumbers.Count+1;
+            return "봉투 "+bagDisplayNumbers[id];
+        }
         public void HideTooltip() { tooltip.SetActive(false); hoverPending = false; hoveredId = null; }
         public void ScrollTooltip(PointerEventData e) { if (tooltip.activeSelf) contents.Scroll(e); }
         public void ShowActions(DeliveryAction plan) { UpdateActions(plan); }
@@ -326,18 +337,18 @@ namespace CookAndRun.Delivery
             confirmationBagParent=bag.parent;confirmationBagSibling=bag.GetSiblingIndex();
             savedBagMin=bag.anchorMin;savedBagMax=bag.anchorMax;savedBagPivot=bag.pivot;
             savedBagPosition=bag.anchoredPosition;savedBagSize=bag.sizeDelta;
-            savedConfirmationFontSize=confirmationBag.fontSize;confirmationBag.fontSize=14;
+            savedConfirmationFontSize=confirmationBag.fontSize;confirmationBag.fontSize=18;
             savedConfirmationAlignment=confirmationBag.alignment;savedConfirmationLineSpacing=confirmationBag.lineSpacing;
-            confirmationBag.alignment=TextAnchor.UpperCenter;confirmationBag.lineSpacing=1;
+            confirmationBag.alignment=TextAnchor.UpperLeft;confirmationBag.lineSpacing=1;
             savedScrollPosition=scroll.anchoredPosition;savedScrollSize=scroll.sizeDelta;
             savedScrollSensitivity=resultScroll.scrollSensitivity;resultScroll.scrollSensitivity=18;
             confirmationScrollLayout=true;
-            scroll.anchoredPosition=confirmationContentsPosition;scroll.sizeDelta=new Vector2(246,44);
+            scroll.anchoredPosition=confirmationContentsPosition;scroll.sizeDelta=new Vector2(246,64);
             resultScroll.gameObject.SetActive(true);resultScroll.StopMovement();
             bag.SetParent(resultScroll.viewport,false);
             bag.anchorMin=bag.anchorMax=bag.pivot=new Vector2(0,1);bag.anchoredPosition=Vector2.zero;
-            bag.sizeDelta=new Vector2(246,44);
-            bag.sizeDelta=new Vector2(246,Mathf.Max(44,confirmationBag.preferredHeight));
+            bag.sizeDelta=new Vector2(246,64);
+            bag.sizeDelta=new Vector2(246,Mathf.Max(64,confirmationBag.preferredHeight));
             resultScroll.content=bag;resultScroll.verticalNormalizedPosition=1;
         }
         void RestoreConfirmationScroll()
@@ -530,7 +541,7 @@ namespace CookAndRun.Delivery
             }
             var tr = tooltip.GetComponent<RectTransform>();
             float w = Mathf.Min(300, Mathf.Max(245, area.width * .25f)); tr.sizeDelta = new Vector2(245, 390);
-            tr.localScale = Vector3.one * (w / 245f);
+            tr.localScale = Vector3.one * Mathf.Min(w / 245f, Mathf.Max(.3f,(ReservedTop(area)-area.yMin-16)/390f));
             tr.anchoredPosition = new Vector2(-16, ReservedTop(area)-area.yMax);
             var rr = receiptPanel.GetComponent<RectTransform>();
             float rs = Mathf.Min(1, (area.height - 100) / 740f, (area.width - 32) / 470f);

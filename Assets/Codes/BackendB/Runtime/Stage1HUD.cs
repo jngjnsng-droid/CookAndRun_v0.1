@@ -88,6 +88,12 @@ namespace CookAndRun.Delivery
         void Start()
         {
             run=Stage1Run.Instance;run.EnsureStarted();
+            DeliveryReadableStyle.ApplyTree(transform);
+            DeliveryReadableStyle.SkinButton(travel);DeliveryReadableStyle.AddDeliveryIcon(travel);
+            DeliveryReadableStyle.TextStyle(status,0,true);
+            foreach(var value in new[]{targetValue,revenueValue,completedValue})DeliveryReadableStyle.TextStyle(value,27,true);
+            DeliveryReadableStyle.TextStyle(resultText,20);
+            foreach(var button in new[]{retry,menu})DeliveryReadableStyle.SkinButton(button);
             travel.onClick.AddListener(()=>run.Travel(SceneManager.GetActiveScene().name=="Kitchen"?run.DeliveryScene:"Kitchen"));
             clear.onClick.AddListener(()=>run.Clear());orders.onClick.AddListener(()=>ordersPanel.SetActive(!ordersPanel.activeSelf));
             retry.onClick.AddListener(run.Retry);resume.onClick.AddListener(()=>Flow.Instance.SetPaused(false));
@@ -121,7 +127,7 @@ namespace CookAndRun.Delivery
                 status.text=$"STAGE 1   {seconds/60:00}:{seconds%60:00}   수익 {s.ChapterRevenue:N0} / {s.CurrentRules.RevenueTarget:N0}원";
             modeLabel.text=run.practiceMode?"배달 연습 모드 · 연습용 봉투 사용":"조리·포장한 음식을 골라 요청대로 배달하세요.";
             if(run.IsTutorial)modeLabel.text="직접 조리·포장한 음식을 튜토리얼 주택에 정확히 배달하세요.";
-            travelLabel.text=apartment?"가게로 돌아가기":run.IsTutorial?"튜토리얼로 배달":"아파트로 배달";
+            travelLabel.text=apartment?"가게로 돌아가기":"배달 시작";
             clear.gameObject.SetActive(!run.IsTutorial);
             travel.interactable=playing && f.CanAcceptActions && (apartment || kitchen);
             clear.interactable=!run.IsTutorial && playing && f.CanAcceptActions && s.ChapterRevenue>=s.CurrentRules.RevenueTarget;

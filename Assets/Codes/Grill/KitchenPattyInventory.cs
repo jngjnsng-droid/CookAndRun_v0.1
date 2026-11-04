@@ -14,11 +14,12 @@ namespace CookAndRun.Cooking
         private static void ResetSharedStorage()
         {
             storage = new KitchenInventoryState(8);
+            BurgerDraftWorkspace.Reset();
             StorageChanged = null;
         }
 
         /// <summary>새 게임/본편 재도전 연결에서만 호출. 이전 시도의 음식과 버거 기록을 비우며 일반 씬 이동에서는 호출하지 않는다.</summary>
-        public static void ResetForNewAttempt() { storage=new KitchenInventoryState(8);NotifySharedChanged(); }
+        public static void ResetForNewAttempt() { BurgerDraftWorkspace.Reset();storage=new KitchenInventoryState(8);NotifySharedChanged(); }
         private void OnEnable() { StorageChanged += NotifyChanged; NotifyChanged(); }
         private void OnDisable() { StorageChanged -= NotifyChanged; }
 

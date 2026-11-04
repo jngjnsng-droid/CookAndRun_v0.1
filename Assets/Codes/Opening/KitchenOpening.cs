@@ -231,7 +231,7 @@ namespace CookAndRun.Opening
             bubble.sprite = MakeSprite(bubbleTexture, new Rect(35, 110, bubbleTexture.width - 70, bubbleTexture.height - 250), Vector2.one * 0.5f);
             dialogue = Label("Dialogue", bubbleRect, Vector2.one * 0.5f, new Vector2(0, 20), new Vector2(1040, 195), 36);
             money = Label("MoneyPlaceholder", ui.transform, new Vector2(0.5f, 0), new Vector2(0, 200), new Vector2(820, 80), 32);
-            money.text = "남은 돈: 동전 몇 개"; money.color = new Color(1, 0.88f, 0.45f); money.gameObject.SetActive(false);
+            money.text = "첫 주문으로 가게의 하루를 시작해 보자!"; money.color = new Color(1, 0.88f, 0.45f); money.gameObject.SetActive(false);
             hint = Label("TutorialHint", ui.transform, new Vector2(0.5f, 0), new Vector2(0, 120), new Vector2(1400, 90), 32);
             hint.color = Color.white; hint.gameObject.AddComponent<Outline>().effectDistance = new Vector2(2, -2);
             notice = Label("Surprise", ui.transform, new Vector2(0.5f, 0.6f), Vector2.zero, new Vector2(100, 100), 72);

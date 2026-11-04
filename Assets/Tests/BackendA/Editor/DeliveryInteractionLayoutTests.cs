@@ -50,7 +50,10 @@ public sealed class DeliveryInteractionLayoutTests
             Canvas.ForceUpdateCanvases();
             foreach(var minimap in Object.FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))minimap.Refresh();
             foreach(var hud in Object.FindObjectsByType<Stage1HUD>(FindObjectsSortMode.None))hud.RefreshResponsiveLayout();
-            Canvas.ForceUpdateCanvases();view.SendMessage("LateUpdate");Canvas.ForceUpdateCanvases();validate?.Invoke();
+            Canvas.ForceUpdateCanvases();view.SendMessage("LateUpdate");Canvas.ForceUpdateCanvases();
+            // 같은 프레임에 캡처 해상도를 바꿨으므로 동적 글꼴도 새 배율로 다시 생성한다.
+            foreach(var text in Object.FindObjectsByType<Text>(FindObjectsSortMode.None))text.SetAllDirty();
+            Canvas.ForceUpdateCanvases();validate?.Invoke();
             camera.Render();RenderTexture.active=target;image.ReadPixels(new Rect(0,0,width,height),0,0);image.Apply();
             Directory.CreateDirectory("Documentation/InteractionLayout");File.WriteAllBytes("Documentation/InteractionLayout/"+name+".png",image.EncodeToPNG());
         } finally {
@@ -107,11 +110,15 @@ public sealed class DeliveryInteractionLayoutTests
             Assert.IsTrue(c.CanStartInteraction,"고객 등장 후 NPC 근처에서 F 가능");Assert.IsTrue(v.prompt.activeSelf);
             Assert.AreSame(c.customer,c.InteractionTarget);
             yield return PressF(keyboard,c);Assert.IsTrue(v.actionArea.activeSelf);
-            c.ChooseDelivery(DeliveryAction.Hand);c.SelectBag("봉투-03");c.OpenConfirmation();yield return null;
+            c.ChooseDelivery(DeliveryAction.Hand);c.SelectBag("봉투-03");yield return null;
+            Capture(v,"BagContents",1920,1080);Capture(v,"BagContentsSmall",960,540);
+            Assert.AreEqual("봉투 3 · 구성품",v.contentsTitle.text);
+            Assert.AreEqual("봉투 3",v.slots[2].label.text);
+            c.OpenConfirmation();yield return null;
             Assert.IsFalse(v.prompt.activeSelf);StringAssert.Contains("제로 콜라 캔 ×1",v.confirmationBag.text);
             Assert.AreEqual(-44,((RectTransform)v.resultScroll.transform).anchoredPosition.y,.01);
-            Assert.AreEqual(TextAnchor.UpperCenter,v.confirmationBag.alignment);
-            Capture(v,"ConfirmationRaised",1280,900,()=>Assert.LessOrEqual(v.confirmationBag.preferredHeight,v.resultScroll.viewport.rect.height));
+            Assert.AreEqual(TextAnchor.UpperLeft,v.confirmationBag.alignment);
+            Capture(v,"ConfirmationRaised",1280,900,()=>Assert.LessOrEqual(v.confirmationBag.preferredHeight,v.resultScroll.content.rect.height));
             c.Confirm();yield return Until(()=>c.ReactionFinished);Assert.IsFalse(c.LastResult.Success);Assert.IsTrue(v.speech.gameObject.activeSelf);
             ValidateSpeech(v);Capture(v,"TutorialFailureSpeech",1280,900,()=>ValidateSpeech(v));
         } finally {InputSystem.RemoveDevice(keyboard);InputSystem.settings=previous;Object.Destroy(input);}
@@ -163,6 +170,14 @@ public sealed class DeliveryInteractionLayoutTests
             double time=f.Session.RemainingSeconds;yield return new WaitForSecondsRealtime(.2f);
             Assert.Less(f.Session.RemainingSeconds,time,"NPC 대사 중 A 시간 진행 유지");
             c.AcknowledgeResult();yield return null;
+            c.player.position=c.doors[run.Batch.Rooms[index]-101].position;yield return null;
+            Assert.IsFalse(c.CanStartInteraction,"완료된 현관은 중복 전달 메뉴를 열지 않는다.");
+            c.OpenInteraction();Assert.IsFalse(v.actionArea.activeSelf);
+            c.player.position=c.doors[run.Batch.Rooms[2]-101].position;yield return null;c.OpenInteraction();
+            Assert.IsTrue(v.actionButtons[0].gameObject.activeSelf);Assert.IsTrue(v.actionButtons[1].gameObject.activeSelf);Assert.IsTrue(v.actionButtons[2].gameObject.activeSelf);
+            c.Close();
         }
+        f.Session.AdvanceTime(200);yield return null;
+        Capture(v,"StageResult",1920,1080);Capture(v,"StageResultSmall",960,540);
     }
 }

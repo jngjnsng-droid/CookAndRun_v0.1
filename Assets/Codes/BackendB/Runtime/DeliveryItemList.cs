@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
@@ -38,6 +38,7 @@ namespace CookAndRun.Delivery
         }
         public void Show(Meal meal, bool actual)
         {
+            ApplyReadableRows();
             shown = meal; actualContents = actual; burgerIndex = 0; inspectedFood="burger"; BuildEntries(); gameObject.SetActive(true);
         }
         void BuildEntries()
@@ -63,7 +64,40 @@ namespace CookAndRun.Delivery
             if (burgerNext != null) burgerNext.gameObject.SetActive(inspectedFood=="burger" && burgerIndex + 1 < shown.burgers.Count);
             Render();
         }
-        static string DisplayName(IEnumerable<Amount> values) => values.Select(a => a.label).FirstOrDefault(label => !string.IsNullOrWhiteSpace(label)) ?? values.First().id;
+        static string DisplayName(IEnumerable<Amount> values) {
+            switch(values.First().id) {
+                case "cola":return "일반 콜라 캔";case "cola-bottle":return "일반 콜라 페트";
+                case "zero-cola":return "제로 콜라 캔";case "zero-cola-bottle":return "제로 콜라 페트";
+                default:return values.Select(a=>a.label).FirstOrDefault(label=>!string.IsNullOrWhiteSpace(label))??values.First().id;
+            }
+        }
+        void ApplyReadableRows() {
+            DeliveryReadableStyle.ApplyTree(transform);
+            if(foodRows==null || foodRows.Length==0)return;
+            rowHeight=30;
+            // 에셋에 그려진 음식 제목 아래에 목록을 둔다. 음식이 많으면 이 영역 안에서만 스크롤한다.
+            if(foodContent!=null && foodContent.parent is RectTransform viewport) {
+                viewport.anchoredPosition=new Vector2(0,46);viewport.sizeDelta=new Vector2(215,60);
+            }
+            foreach(var row in rows.Concat(foodRows)) {
+                var root=(RectTransform)row.root.transform;root.sizeDelta=new Vector2(210,30);
+                Place(row.icon.rectTransform,-90,24);Place(row.label.rectTransform,-22,108);
+                Place(row.quantity.rectTransform,55,40);
+                row.icon.maskable=true;row.label.maskable=true;row.quantity.maskable=true;
+                if(row.status!=null)row.status.maskable=true;
+                // 기존 에셋에서 마스크를 끈 행도 현재 ScrollRect에 다시 등록한다.
+                row.icon.RecalculateClipping();row.label.RecalculateClipping();row.quantity.RecalculateClipping();
+                if(row.status!=null)row.status.RecalculateClipping();
+                DeliveryReadableStyle.TextStyle(row.label,15);row.label.alignment=TextAnchor.MiddleLeft;
+                DeliveryReadableStyle.TextStyle(row.quantity,15,true);row.quantity.alignment=TextAnchor.MiddleRight;
+                if(row.status!=null)Place(row.status.rectTransform,91,18);
+            }
+            DeliveryReadableStyle.TextStyle(burgerLabel,15,true);
+        }
+        static void Place(RectTransform rect,float x,float width) {
+            rect.anchorMin=rect.anchorMax=new Vector2(.5f,1);rect.pivot=new Vector2(.5f,.5f);
+            rect.anchoredPosition=new Vector2(x,-15);rect.sizeDelta=new Vector2(width,width<30?width:30);
+        }
         void Render()
         {
             int total=Mathf.Max(entries.Count,foodEntries.Count);
@@ -77,9 +111,9 @@ namespace CookAndRun.Delivery
                     var hover=row.root.GetComponent<DeliveryFoodHover>();if(hover==null)hover=row.root.AddComponent<DeliveryFoodHover>();hover.Bind(this,food.id);
                     row.label.text=food.text;row.quantity.text="×"+food.quantity;
                     row.icon.sprite=art.Food(food.id);row.icon.enabled=row.icon.sprite!=null;
-                    ((RectTransform)row.root.transform).anchoredPosition=new Vector2(0,-i*24);
+                    ((RectTransform)row.root.transform).anchoredPosition=new Vector2(0,-i*rowHeight);
                 }
-                foodContent.sizeDelta=new Vector2(foodContent.sizeDelta.x,Mathf.Max(1,Mathf.Min(rows.Length,foodEntries.Count-page*rows.Length)*24));
+                foodContent.sizeDelta=new Vector2(foodContent.sizeDelta.x,Mathf.Max(1,Mathf.Min(rows.Length,foodEntries.Count-page*rows.Length)*rowHeight));
             }
             int visible = Mathf.Max(0,Mathf.Min(rows.Length, entries.Count - page * rows.Length));
             for (int i = 0; i < rows.Length; i++)

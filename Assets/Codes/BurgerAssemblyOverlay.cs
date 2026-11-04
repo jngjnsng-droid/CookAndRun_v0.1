@@ -75,7 +75,7 @@ namespace CookAndRun.Cooking
                 Close();
         }
 
-        /// <summary>ESC/완성 버튼 담당이 호출. 주방 화면을 복원하고 미완성 조립은 버린다.
+        /// <summary>ESC/완성 버튼 담당이 호출. 주방 화면을 복원하고 미완성 3슬롯은 현재 스테이지에 보존한다.
         /// 미완성 재료와 패티는 차감하지 않는다. 완성 저장은 먼저 TryCompleteBurger에서 한 번만 처리한다.</summary>
         public void Close()
         {

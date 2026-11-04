@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Reflection;
 using System.Linq;
 using CookAndRun.Delivery;
@@ -88,7 +88,7 @@ public sealed class DeliveryArtworkTests
         string pinned=v.tooltipText.text;
         v.ScheduleTooltipHide();yield return new WaitForSecondsRealtime(.2f);Assert.IsTrue(v.tooltip.activeSelf,"선택한 봉투 내용물 유지");
         v.ShowTooltip(c.data.practiceBags[0]);Assert.AreEqual(pinned,v.tooltipText.text,"다른 봉투 hover로 선택이 바뀌지 않음");
-        c.SelectBag("봉투-01");Assert.AreEqual("봉투-01",v.tooltipText.text);
+        c.SelectBag("봉투-01");StringAssert.StartsWith("봉투 ",v.tooltipText.text);StringAssert.DoesNotContain("봉투-01",v.tooltipText.text);
         c.SelectBag("봉투-03");
         v.contents.InspectFood("zero-cola");Assert.AreEqual("선택한 음식",v.contents.burgerLabel.text);
         v.contents.InspectFood("burger");StringAssert.StartsWith("햄버거",v.contents.burgerLabel.text);

@@ -256,7 +256,7 @@ public sealed class Stage1DeliveryTests
             c.player.position=c.doors[room].position;yield return null;
             Assert.IsFalse(view.speech.gameObject.activeSelf,"다가간 문: "+(101+room));
             Assert.IsFalse(view.actionArea.activeSelf,"접근만으로 메뉴를 열지 않음");
-            c.OpenInteraction();Assert.IsTrue(view.actionArea.activeSelf);
+            c.OpenInteraction();Assert.AreEqual(room!=run.Batch.Rooms[0]-101,view.actionArea.activeSelf,"완료한 문은 다시 상호작용하지 않음");
             Assert.IsFalse(view.speech.gameObject.activeSelf);c.Close();
         }
         c.player.position=c.doors[run.Batch.Rooms[run.SelectedOrder]-101].position;yield return null;

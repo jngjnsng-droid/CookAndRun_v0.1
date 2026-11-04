@@ -1,0 +1,3 @@
+Nanum Gothic Regular/Bold — NHN Corporation
+Source: https://github.com/google/fonts/tree/main/ofl/nanumgothic
+License: SIL Open Font License 1.1 (OFL.txt). Original fonts are bundled without modification.

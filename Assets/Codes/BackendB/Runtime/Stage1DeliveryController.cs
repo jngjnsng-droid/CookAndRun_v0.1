@@ -62,9 +62,11 @@ namespace CookAndRun.Delivery
         bool CanAct => isActiveAndEnabled && run!=null && !run.Ended && Flow.Instance.CanAcceptActions;
         /// <summary>프론트/B 읽기: 가까운 문에서 F 안내와 메뉴 진입이 공유하는 조건. NPC가 안에 있어도 동작하며
         /// 다른 창·일시정지·로딩·등장·결과 중은 false다. 반경은 Inspector의 doorInteractionRadius(월드 단위)다.</summary>
+        // 완료한 고객에게는 새 전달 메뉴를 열지 않는다. 다른 미완료 현관의 선택지는 모두 유지한다.
+        bool DestinationCompleted => run!=null && CustomerIndex>=0 && run.Batch.Delivery.IsCompleted(run.Batch.OrderIds[CustomerIndex]);
         public bool CanStartInteraction => stage==0 && CanAct && !view.IsReceiptOpen && !view.window.activeSelf && !emerging &&
-            !run.hud.ordersPanel.activeSelf && InRange;
-        bool CanDeliver => CanAct && InRange && !emerging && (method==DeliveryAction.Door?
+            !run.hud.ordersPanel.activeSelf && !DestinationCompleted && InRange;
+        bool CanDeliver => CanAct && !DestinationCompleted && InRange && !emerging && (method==DeliveryAction.Door?
             CustomerState==DeliveryCustomerState.Inside:method==DeliveryAction.Hand && CustomerState==DeliveryCustomerState.Available);
         public TutorialDeliveryData PresentationData => presentation;
         public Transform Player => player;
@@ -86,6 +88,17 @@ namespace CookAndRun.Delivery
                 receiptEntries[i].onClick.AddListener(()=>SelectReceipt(index));
             }
             if(run.ReturnPositionX.HasValue)player.position=new Vector3(run.ReturnPositionX.Value,player.position.y,player.position.z);
+            // 월드에 놓는 봉투만 확대한다. UI 슬롯/원본 스프라이트의 크기는 바꾸지 않는다.
+            foreach(var bag in doorBags) {
+                if(bag==null || bag.sprite==null)continue;
+                float floor=-1.2f; // 기존 Floor 콜라이더 윗면과 고객 발 기준
+                // food_bag_at_door_v1은 1246×1262 중 투명 여백을 제외한 너비가 676px,
+                // 아래 여백이 259px이다. 원본/UI는 그대로 두고 보이는 봉투만 바닥에 맞춘다.
+                float scale=.65f/(676f/bag.sprite.pixelsPerUnit);
+                bag.transform.localScale=new Vector3(scale,scale,1);
+                float visibleBottom=(259f-bag.sprite.pivot.y)/bag.sprite.pixelsPerUnit*scale;
+                var position=bag.transform.position;position.y=floor-visibleBottom;bag.transform.position=position;
+            }
             RefreshWorld();
         }
         void UpdateSelected()
@@ -161,9 +174,6 @@ namespace CookAndRun.Delivery
                 if(next<0)return;run.SelectedOrder=next;UpdateSelected();
             }
             stage=1;view.ShowInteractionMenu(CustomerState);
-            if(CustomerIndex>=0 && run.Batch.Delivery.IsCompleted(run.Batch.OrderIds[CustomerIndex])) {
-                view.actionButtons[0].gameObject.SetActive(false);view.actionButtons[1].gameObject.SetActive(false);
-            }
         }
         /// <summary>마우스/숫자키 공통. 고객 등장 후 2/3과 같은 프레임 중복 요청은 거부한다.</summary>
         public bool ActivateInteractionSlot(int slot)
