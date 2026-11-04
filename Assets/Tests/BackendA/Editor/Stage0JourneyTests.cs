@@ -116,6 +116,45 @@ public sealed class Stage0JourneyTests
         Assert.IsTrue((bool)Call(packing, "SetOpen", false));
     }
 
+    [UnityTest] public IEnumerator OrderBoardUsesActualRecipesAndKeepsBusinessClockRunning()
+    {
+        yield return new EnterPlayMode();
+        yield return Load("MainPlay");StartMenu();yield return ReadyKitchen();yield return null;
+        var opening=Find("KitchenOpening");
+        var first=(UnityEngine.UI.Button)Get(opening,"receipt");
+        Assert.AreEqual("주문서 확인",first.GetComponentInChildren<UnityEngine.UI.Text>().text);
+        Capture("FirstOrderPrompt");
+        first.onClick.Invoke();yield return null;
+        var run=Stage1Run.Instance;var hud=run.hud;
+        Assert.IsTrue(hud.ordersPanel.activeSelf);
+        var board=hud.ordersPanel.GetComponent<Stage1OrderBoard>();Assert.IsNotNull(board);
+        Assert.IsFalse(hud.ordersText.gameObject.activeSelf);
+        Assert.IsNotNull(board.transform.Find("OrderViewport/Details/Item_zero-cola/Icon").GetComponent<UnityEngine.UI.Image>().sprite);
+        Assert.IsNotNull(board.transform.Find("OrderViewport/Details/Item_bun/Icon").GetComponent<UnityEngine.UI.Image>().sprite);
+        Assert.AreEqual("× 2",board.transform.Find("OrderViewport/Details/Item_bun/Quantity").GetComponent<UnityEngine.UI.Text>().text);
+        double before=Flow.Instance.Session.ElapsedSeconds;
+        yield return new WaitForSecondsRealtime(.2f);Assert.Greater(Flow.Instance.Session.ElapsedSeconds,before);
+        var title=board.transform.Find("Title").GetComponent<UnityEngine.UI.Text>();
+        Assert.LessOrEqual(title.preferredHeight,title.rectTransform.rect.height,"주문서 제목 전체가 표시될 높이를 확보한다");
+        Capture("IllustratedTutorialOrders");
+        var audit=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CookAndRun.Delivery.Editor.DeliveryGraphicsAudit")).First(t=>t!=null);
+        audit.GetMethod("CaptureScene").Invoke(null,new object[]{"Documentation/Stage0Validation/IllustratedTutorialOrdersSmall.png",960,540});
+        // 튜토리얼 회차를 본편 전용 씬에 직접 넣지 않고 별도 회차로 검증한다.
+        hud.CloseOrders();yield return new ExitPlayMode();yield return new EnterPlayMode();
+        yield return Load("Stage1_Delivery");yield return null;
+        run=Stage1Run.Instance;hud=run.hud;hud.OpenOrders();yield return null;
+        board=hud.ordersPanel.GetComponent<Stage1OrderBoard>();
+        Assert.AreEqual(3,run.Batch.OrderIds.Length);
+        if(run.Batch.OrderIds.Length>1) {
+            int revision=run.Batch.Delivery.Revision;
+            board.transform.Find("Orders/Order1").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();yield return null;
+            Assert.AreEqual(revision,run.Batch.Delivery.Revision,"조회 탭은 실제 주문을 변경하지 않는다");
+            StringAssert.Contains(run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[1]).destinationId,board.transform.Find("OrderViewport/Details/Destination").GetComponent<UnityEngine.UI.Text>().text);
+        }
+        Capture("IllustratedStage1Orders");
+        yield return new ExitPlayMode();
+    }
+
     [UnityTest] public IEnumerator RealCookingTutorialRetryThenStage1KeepsStagesAndClocksSeparate()
     {
         yield return new EnterPlayMode();

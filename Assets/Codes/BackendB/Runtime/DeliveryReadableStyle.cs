@@ -2,19 +2,21 @@ using UnityEngine;
 using UnityEngine.UI;
 namespace CookAndRun.Delivery
 {
-    /// <summary>그림에 포함된 제목은 유지하고 실제 데이터 본문만 읽기 좋은 한글로 표시한다. 폰트 라이선스는 Resources/Fonts/OFL.txt.</summary>
+    /// <summary>그림에 포함된 제목은 유지하고 실제 데이터 본문만 읽기 좋은 한글로 표시한다. 폰트 라이선스는 Resources/Fonts/License-Ssurround.pdf.</summary>
     public static class DeliveryReadableStyle
     {
-        static Font regular, bold;
+        static Font sharedFont;
         public static readonly Color Ink = new Color(.20f,.09f,.035f);
-        static Font ReadFont(bool strong) {
-            if(regular==null)regular=Resources.Load<Font>("Fonts/NanumGothic-Regular");
-            if(bold==null)bold=Resources.Load<Font>("Fonts/NanumGothic-Bold");
-            return strong?bold:regular;
+        /// <summary>게임 본문/버튼 공용 글꼴. Resources 에셋이므로 각 화면의 OnDestroy에서 파괴하지 않는다.</summary>
+        public static Font GameFont {
+            get {
+                if(sharedFont==null)sharedFont=Resources.Load<Font>("Fonts/Cafe24Ssurround-v2.0");
+                return sharedFont;
+            }
         }
         public static void TextStyle(Text text,int size=0,bool strong=false) {
             if(text==null)return;
-            var font=ReadFont(strong);if(font!=null){text.font=font;text.fontStyle=FontStyle.Normal;}
+            var font=GameFont;if(font!=null){text.font=font;text.fontStyle=FontStyle.Normal;}
             text.color=Ink;
             if(size>0){text.fontSize=size;text.resizeTextForBestFit=false;}
             text.horizontalOverflow=HorizontalWrapMode.Wrap;text.verticalOverflow=VerticalWrapMode.Truncate;
@@ -33,6 +35,7 @@ namespace CookAndRun.Delivery
                 var rect=(RectTransform)go.transform;rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;
                 frameObject=go.transform;frameObject.SetAsFirstSibling();
             }
+            frameObject.gameObject.SetActive(true);
             button.targetGraphic=frameObject.GetComponent<DeliveryPixelButton>();button.transition=Selectable.Transition.ColorTint;
             var colors=button.colors;
             colors.normalColor=new Color(1,.95f,.79f);colors.highlightedColor=new Color(1,.99f,.89f);
@@ -42,6 +45,18 @@ namespace CookAndRun.Delivery
             TextStyle(label,20,true);
             if(label!=null){label.alignment=TextAnchor.MiddleCenter;label.raycastTarget=false;
                 label.resizeTextForBestFit=true;label.resizeTextMinSize=14;label.resizeTextMaxSize=20;}
+        }
+        /// <summary>화면 담당: 기존 패널의 단색 배경에 공용 크림색 픽셀 프레임을 붙인다. 텍스트와 입력 연결은 보존한다.</summary>
+        public static void FramePanel(GameObject panel) {
+            // 투명한 원래 Image는 모달 배경의 클릭 차단을 유지한다.
+            var old=panel.GetComponent<Image>();if(old!=null){old.enabled=true;old.color=Color.clear;}
+            var frame=panel.transform.Find("CasualFrame");
+            if(frame==null) {
+                var go=new GameObject("CasualFrame",typeof(RectTransform),typeof(DeliveryPixelButton));go.transform.SetParent(panel.transform,false);
+                var rect=(RectTransform)go.transform;rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;
+                var graphic=go.GetComponent<DeliveryPixelButton>();graphic.color=new Color(1,.96f,.84f);graphic.raycastTarget=false;
+                go.transform.SetAsFirstSibling();
+            }
         }
         public static void AddDeliveryIcon(Button button) {
             var art=Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork");if(art==null || art.Food("bag")==null)return;

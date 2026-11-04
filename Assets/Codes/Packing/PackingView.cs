@@ -36,7 +36,7 @@ namespace CookAndRun.Cooking
         public void Initialize(PackingController controller)
         {
             owner = controller;
-            font = Font.CreateDynamicFontFromOSFont(new[] { "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR" }, 24);
+            font = CookAndRun.Delivery.DeliveryReadableStyle.GameFont;
             if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             DepositSprite = Load("DepositPrompt", new Rect(90, 145, 1990, 460), new Vector2(2173, 724));
             paperBag = Load("delivery_food_icons", new Rect(35, 660, 335, 360), new Vector2(1448, 1086));
@@ -249,7 +249,7 @@ namespace CookAndRun.Cooking
         private void Subscribe() { if (owner != null && !subscribed) { owner.Changed += Refresh; subscribed = true; } }
         private void OnEnable() { Subscribe(); if (canvas != null) Refresh(); }
         private void OnDisable() { if (owner != null && subscribed) owner.Changed -= Refresh; subscribed = false; }
-        private void OnDestroy() { foreach (var sprite in owned) if (sprite != null) Destroy(sprite); if (font != null && font.name != "LegacyRuntime") Destroy(font); }
+        private void OnDestroy() { foreach (var sprite in owned) if (sprite != null) Destroy(sprite); }
         private static RectTransform Rect(string name, Transform parent, Vector2 anchor, Vector2 position, Vector2 size)
         {
             var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>(); rect.SetParent(parent,false);

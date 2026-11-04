@@ -10,7 +10,7 @@ namespace CookAndRun.Delivery
         public int titleSize = 28, buttonSize = 22, bodySize = 20, numberSize = 20;
         public void Apply(Text text, bool heading, bool button, bool number = false)
         {
-            text.font = font; text.resizeTextForBestFit = false;
+            text.font = DeliveryReadableStyle.GameFont != null ? DeliveryReadableStyle.GameFont : font; text.fontStyle = FontStyle.Normal; text.resizeTextForBestFit = false;
             text.fontSize = heading ? titleSize : button ? buttonSize : number ? numberSize : bodySize;
             text.color = heading || button ? cream : ink;
             text.lineSpacing = 1.12f;

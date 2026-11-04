@@ -337,7 +337,7 @@ namespace CookAndRun.Delivery
             confirmationBagParent=bag.parent;confirmationBagSibling=bag.GetSiblingIndex();
             savedBagMin=bag.anchorMin;savedBagMax=bag.anchorMax;savedBagPivot=bag.pivot;
             savedBagPosition=bag.anchoredPosition;savedBagSize=bag.sizeDelta;
-            savedConfirmationFontSize=confirmationBag.fontSize;confirmationBag.fontSize=18;
+            savedConfirmationFontSize=confirmationBag.fontSize;confirmationBag.fontSize=16;
             savedConfirmationAlignment=confirmationBag.alignment;savedConfirmationLineSpacing=confirmationBag.lineSpacing;
             confirmationBag.alignment=TextAnchor.UpperLeft;confirmationBag.lineSpacing=1;
             savedScrollPosition=scroll.anchoredPosition;savedScrollSize=scroll.sizeDelta;
@@ -348,7 +348,8 @@ namespace CookAndRun.Delivery
             bag.SetParent(resultScroll.viewport,false);
             bag.anchorMin=bag.anchorMax=bag.pivot=new Vector2(0,1);bag.anchoredPosition=Vector2.zero;
             bag.sizeDelta=new Vector2(246,64);
-            bag.sizeDelta=new Vector2(246,Mathf.Max(64,confirmationBag.preferredHeight));
+            // Canvas 배율 변경 시 글꼴의 픽셀 반올림으로 마지막 줄이 잘리지 않도록 여유를 둔다.
+            bag.sizeDelta=new Vector2(246,Mathf.Max(64,Mathf.Ceil(confirmationBag.preferredHeight)+confirmationBag.fontSize));
             resultScroll.content=bag;resultScroll.verticalNormalizedPosition=1;
         }
         void RestoreConfirmationScroll()
@@ -457,9 +458,17 @@ namespace CookAndRun.Delivery
             primary.image.color=new Color(1f,.92f,.7f);
             primaryLabel.gameObject.SetActive(true);
             primaryLabel.text=passed?"가게에서 시작하기":"튜토리얼 다시 하기";
+            DeliveryReadableStyle.SkinButton(primary);
+            primaryLabel.rectTransform.anchorMin=Vector2.zero;primaryLabel.rectTransform.anchorMax=Vector2.one;
+            primaryLabel.rectTransform.offsetMin=new Vector2(18,10);primaryLabel.rectTransform.offsetMax=new Vector2(-18,-10);
         }
         void PackWindow(Sprite panel, DeliveryAssetPack.ButtonArt first, DeliveryAssetPack.ButtonArt second)
         {
+            // 계속하기에서 쓴 코드형 테두리를 원화 버튼으로 돌아갈 때 숨긴다.
+            foreach(var button in new[]{primary,secondary}) {
+                var frame=button.transform.Find("PixelFrame");if(frame!=null)frame.gameObject.SetActive(false);
+                button.GetComponent<Image>().enabled=true;button.targetGraphic=button.GetComponent<Image>();
+            }
             window.GetComponent<Image>().sprite=panel;
             title.color=new Color(.20f,.09f,.04f);
             primaryLabel.gameObject.SetActive(false); secondaryLabel.gameObject.SetActive(false);

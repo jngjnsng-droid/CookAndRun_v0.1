@@ -130,7 +130,7 @@ namespace CookAndRun.Cooking
             if(undoButton!=null)undoButton.interactable=CanUndoIngredient;
             for(int i=0;i<draftButtons.Count;i++) {
                 var t=draftButtons[i].GetComponentInChildren<Text>();
-                t.text=(i==SelectedDraft?"● ":"")+"햄버거 "+(i+1)+"  · "+BurgerDraftWorkspace.Read(i).Count+"층";
+                t.text=(i==SelectedDraft?"● ":"")+"햄버거 "+(i+1);
                 draftButtons[i].interactable=CanUseInput() && i!=SelectedDraft;
             }
         }

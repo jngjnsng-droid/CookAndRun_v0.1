@@ -19,6 +19,7 @@ namespace CookAndRun.Delivery
         public Image resultImage;
         public Sprite passed,failed;
         Stage1Run run;
+        Stage1OrderBoard orderBoard;
         Stage1DeliveryController delivery;
         RectTransform kitchenInventory, burgerFinish;
         readonly Vector3[] reservedCorners=new Vector3[4];
@@ -34,8 +35,8 @@ namespace CookAndRun.Delivery
             bool kitchen=SceneManager.GetActiveScene().name=="Kitchen";
             bool assembly=SceneManager.GetActiveScene().name=="Making_Burger";
             top.anchorMin=new Vector2(0,1);top.anchorMax=new Vector2(1,1);top.pivot=new Vector2(.5f,1);
-            top.anchoredPosition=new Vector2(0,-12);top.sizeDelta=new Vector2(-32,72);
-            TopText(status,6,32,26);TopText(modeLabel,40,24,18);
+            top.anchoredPosition=new Vector2(0,-12);top.sizeDelta=new Vector2(-32,84);
+            TopText(status,11,32,26);TopText(modeLabel,47,24,18);
             modeLabel.gameObject.SetActive(!assembly);
             if(assembly) {
                 if(burgerFinish==null)burgerFinish=GameObject.Find("Finish_Making_Burger_UI")?.transform as RectTransform;
@@ -93,7 +94,9 @@ namespace CookAndRun.Delivery
             DeliveryReadableStyle.TextStyle(status,0,true);
             foreach(var value in new[]{targetValue,revenueValue,completedValue})DeliveryReadableStyle.TextStyle(value,27,true);
             DeliveryReadableStyle.TextStyle(resultText,20);
-            foreach(var button in new[]{retry,menu})DeliveryReadableStyle.SkinButton(button);
+            foreach(var button in new[]{retry,menu,orders,clear,resume})DeliveryReadableStyle.SkinButton(button);
+            DeliveryReadableStyle.FramePanel(status.transform.parent.gameObject);
+            orderBoard=ordersPanel.AddComponent<Stage1OrderBoard>();orderBoard.Initialize(run,ordersText,ordersClose);
             travel.onClick.AddListener(()=>run.Travel(SceneManager.GetActiveScene().name=="Kitchen"?run.DeliveryScene:"Kitchen"));
             clear.onClick.AddListener(()=>run.Clear());orders.onClick.AddListener(()=>ordersPanel.SetActive(!ordersPanel.activeSelf));
             retry.onClick.AddListener(run.Retry);resume.onClick.AddListener(()=>Flow.Instance.SetPaused(false));
@@ -150,6 +153,7 @@ namespace CookAndRun.Delivery
                 menu.GetComponent<RectTransform>().anchoredPosition=new Vector2(r.Passed?0:125,-220);
             }
             if(ordersPanel.activeSelf) {
+                orderBoard.Refresh();
                 ordersText.text=string.Join("\n\n",run.Batch.OrderIds.Select((id,i)=>{
                     var o=run.Batch.Delivery.ReadOrder(id);
                     string destination=run.IsTutorial?run.TutorialSource.DestinationLabel:o.destinationId+"호";
