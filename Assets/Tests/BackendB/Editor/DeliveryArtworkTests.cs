@@ -120,14 +120,15 @@ public sealed class DeliveryArtworkTests
         c.gameObject.SetActive(false); Assert.IsTrue(c.npcAnimator.enabled); c.gameObject.SetActive(true);
         deadline=Time.realtimeSinceStartup+6;
         while(v.handoffIcon.gameObject.activeSelf && Time.realtimeSinceStartup<deadline) yield return null;
-        Assert.IsFalse(c.npcAnimator.enabled);
+        Assert.IsTrue(c.npcAnimator.enabled);Assert.IsTrue(c.firstPerson.IsOpen,"월드 Animator를 바꾸지 않고 현관에서 반응");
         c.gameObject.SetActive(false); Assert.IsTrue(c.npcAnimator.enabled); c.gameObject.SetActive(true);
         deadline=Time.realtimeSinceStartup+8;
         while(!c.ReactionFinished && Time.realtimeSinceStartup<deadline) yield return null;
-        Assert.IsTrue(c.ReactionFinished); Assert.IsTrue(c.npcAnimator.enabled); Assert.IsTrue(v.primary.interactable);
+        Assert.IsTrue(c.ReactionFinished); Assert.IsTrue(c.npcAnimator.enabled); Assert.IsTrue(c.firstPerson.returnButton.interactable);
         Assert.AreEqual(1,resumedEvents); Assert.AreEqual(3,c.RemainingBags);
         c.Confirm(); Assert.AreEqual(1,resumedEvents); c.AcknowledgeResult();
-        Assert.AreEqual("튜토리얼 다시 하기",v.primaryLabel.text);
+        Assert.IsFalse(c.firstPerson.IsOpen);Assert.IsTrue(c.firstPerson.returnButton.gameObject.activeSelf);
+        Assert.AreEqual("주방에서 다시 준비하기",c.firstPerson.returnButton.GetComponentInChildren<Text>().text);
         yield return new ExitPlayMode();
     }
     static void CaptureMenuEdges(TutorialDeliveryView v, Vector2Int size)
@@ -224,7 +225,7 @@ public sealed class DeliveryArtworkTests
             Assert.AreEqual(DeliveryAction.None,c.PerformedActions("other-order"));
             float deadline=Time.realtimeSinceStartup+5;
             while(c.CustomerState!=DeliveryCustomerState.Available && Time.realtimeSinceStartup<deadline) yield return null;
-            Assert.AreEqual(DeliveryCustomerState.Available,c.CustomerState); Assert.IsTrue(c.npcRenderer.enabled);
+            Assert.AreEqual(DeliveryCustomerState.Available,c.CustomerState); Assert.IsFalse(c.npcRenderer.enabled,"고객은 근접 1인칭 안에서만 표시");Assert.IsTrue(c.firstPerson.npc.gameObject.activeSelf);
             Assert.IsTrue(c.CanReadRequests,"등장 여부와 무관하게 공개");
             Assert.IsFalse(c.ExecuteCall(call),"재호출 거부");
             c.player.position=c.doorstep.position+Vector3.right*(c.doorRadius*.8f); Physics2D.SyncTransforms(); yield return null;
@@ -258,20 +259,21 @@ public sealed class DeliveryArtworkTests
             int events=0; c.DeliveryCompleted+=_=>events++;
             c.Confirm(); c.Confirm(); Assert.AreEqual(4,c.RemainingBags); Assert.AreEqual(1,events);
             Assert.AreEqual(attempt==0,c.LastResult.Success); Assert.AreEqual(call|DeliveryAction.Hand,c.LastResult.Actions);
-            Assert.IsTrue(v.handoffIcon.gameObject.activeSelf);
+            Assert.IsTrue(c.firstPerson.envelope.gameObject.activeSelf);Assert.IsFalse(v.handoffIcon.gameObject.activeSelf);
             yield return null; DeliveryPlayTests.Capture(v,attempt==0?"DoorBagHandoff":"HandBagHandoff");
             deadline=Time.realtimeSinceStartup+5;
-            while(v.handoffIcon.gameObject.activeSelf && Time.realtimeSinceStartup<deadline) yield return null;
-            Assert.IsFalse(v.handoffIcon.gameObject.activeSelf);
-            Assert.IsFalse(c.npcAnimator.enabled); Assert.Contains(c.npcRenderer.sprite,attempt==0?c.happyFrames:c.angryFrames);
+            while(c.firstPerson.Phase!=DeliveryPresentationPhase.Reacting && Time.realtimeSinceStartup<deadline)yield return null;
+            Assert.IsTrue(c.firstPerson.EnvelopeOwnedByNpc);Assert.AreSame(c.firstPerson.npcGrip,c.firstPerson.envelope.transform.parent);
+            Assert.IsTrue(c.firstPerson.envelope.gameObject.activeSelf,"봉투 없는 전신 NPC에 동일 봉투 하나만 유지");
+            Assert.IsTrue(c.npcAnimator.enabled); Assert.AreEqual(c.firstPerson.npcFrames[attempt==0?4:5],c.firstPerson.npc.sprite);
             Assert.That(Mathf.Abs(VisibleFoot(c.npcRenderer)-foot),Is.LessThan(.035f));
             DeliveryPlayTests.Capture(v,attempt==0?"ArtSuccessReaction":"ArtAngryReaction");
             Assert.AreEqual(position,c.customer.position); Assert.AreEqual(scale,c.customer.localScale);
             deadline=Time.realtimeSinceStartup+6;
             while(!c.ReactionFinished && Time.realtimeSinceStartup<deadline) yield return null;
-            Assert.IsTrue(c.ReactionFinished); Assert.IsTrue(c.npcAnimator.enabled); Assert.IsTrue(v.primary.interactable);
-            Assert.IsTrue(v.speech.gameObject.activeSelf); v.resultDetails.onClick.Invoke();
-            Assert.IsNotEmpty(v.body.text); Assert.IsTrue(v.speech.gameObject.activeSelf);
+            Assert.IsTrue(c.ReactionFinished); Assert.IsTrue(c.npcAnimator.enabled); Assert.IsTrue(c.firstPerson.returnButton.interactable);
+            Assert.IsFalse(c.firstPerson.IsOpen);Assert.IsTrue(c.firstPerson.returnButton.gameObject.activeSelf);
+            foreach(var reason in c.LastResult.Reasons)StringAssert.Contains(reason,c.firstPerson.notice.text);
             DeliveryPlayTests.Capture(v,attempt==0?"DeliverySuccessDetails":"DeliveryFailureDetails");
             Assert.AreEqual(originalRequest,c.data.order.requestText); Assert.AreEqual(1,events);
         }

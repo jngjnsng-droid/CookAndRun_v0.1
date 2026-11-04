@@ -1,5 +1,130 @@
 # 배달 시스템 작업 상태
 
+## 2026-11-04 최신 · 근접 구도와 짧고 귀여운 팔 V3
+
+**이 항목이 최신 상태다. 아래 V2 완료 기록보다 최신 씬/프리팹 및 [Closeup 검증 기록](DeliveryValidation/Closeup/README.md)을 우선한다.**
+
+- 브랜치 `Deliver`. 작업 시작 시부터 있던 수정/미추적 파일을 보존했다. 커밋·푸시·병합하지 않았다. 현재 수정은 미커밋 상태이며 새 에셋/코드도 미추적 상태로 남겨 두었다.
+- 실제 저장: `Assets/Scenes/Tutorial_delivery.unity`, `Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab`. 새 팔과 말풍선 참조, 좌/우 팔 Image, 현관 뷰포트 마스크를 씬/프리팹에 저장했다. 사용자의 수동 Inspector 연결을 남기지 않았다.
+- `DeliveryCloseupSetup.cs`를 추가했다. 원래 맵의 집/닫힌 문/위치/Collider/F 기준점은 유지하고 예전 월드 `TutorialEntrance` 문 덧그림 그룹만 끈다. NPC는 논리적으로 Available이어도 근접 화면 안에서만 표시하며 월드 Renderer/Collider는 숨긴다.
+- `DeliveryFirstPersonPresentation.cs`: 얼굴/봉투/손의 상대 크기를 다시 맞추고, 짧고 둥근 두 손을 봉투 양쪽 접점에 맞춰 함께 움직이게 했다. 부모 이관 때 같은 봉투의 위치/크기/각도를 보존하며, NPC 수령 → 빈손 회수 → 반응 → 방향 전환/보행 → 완전히 문 닫힘 → 이동 화면 복귀를 유지했다. 주문 판정/소비/정산을 새로 호출하지 않는다.
+- 새 파일 `FirstPerson/Closeup/player_short_cute_arms_v3.png`와 좌/우 Sprite `.asset`들: 실제 복장과 짧고 통통한 비율로 보완했다. 빨간 반팔/흰 줄은 위팔 쪽, 손목/손은 맨살이다. 모든 원본과 V2는 보존했다. 프롬프트/참조/도구와 최종 경로는 [제작 기록](DeliveryValidation/Closeup/AssetGeneration.md)에 있다.
+- `speech_body_without_tail_v3.png`/`RoundedSpeechBody.asset`: 기존 말풍선 그림체를 유지하고 고정 꼬리를 제거한 별도 본체. 기존 추적 꼬리를 NPC 머리 오른쪽 기준점에 연결했다.
+- `TutorialDeliveryView.cs`: 벨을 가리던 근접 메뉴를 내려 겹침을 없앴다. 확대 배경이 다른 비율에서 뷰포트 밖으로 넘쳐 팔 끝이 떠 보이던 문제는 배경/NPC와 팔을 같은 1280×720 경계로 클리핑해 수정했다. 실내 이미지의 타일 반복 경계도 제거했다.
+- `DeliveryCompletionTests`, `DeliveryFirstPersonTests`, 기존 Artwork/Play 검사에서 새 표시 규칙과 좌/우 팔, 부모 이관 연속성, 동일 뷰포트, 월드 NPC 부재를 검사한다. 검증 캡처는 기존 자료를 덮지 않도록 `Closeup` 하위에 분리했다.
+
+### 실제 검증과 자료
+
+- `Closeup/Regression.xml`: 전체 **135/135 통과**. BackendA, 주방/조리/포장/가방/주문, STAGE1, 요청 위반/잘못된 음식, 소비/완료 이벤트 한 번, 취소/재진입/중단/재개/시간/씬 종료 및 UI 입력 경로를 포함한다.
+- 마지막 마스크와 말풍선 에셋 저장 후 `Closeup/FinalPresentation.xml`: 관련 **8/8 통과**. 최신 씬을 실제 Play Mode로 렌더했고 1280×720, 1280×900, 720×1280의 팔/말풍선, 실제 닫힘 이후 복귀를 확인했다.
+- 초기 `Focused.xml`의 1개 실패는 캡처 해상도 변경 전후의 서로 다른 월드 좌표를 비교하던 검사였다. 부모 이관 직전/직후 같은 프레임에서 모서리 오차를 측정하도록 수정한 후 위 검사들이 통과했다. 실패 원본도 보존한다.
+- 실제 단계 캡처와 **106프레임/20fps APNG**는 `Documentation/DeliveryValidation/Closeup`에 있다. MP4가 아니다. 개별 프레임은 `Library/CloseupRenderedFrames`에 보존했다.
+
+### 직접 에디터 검토의 중단과 남은 항목
+
+저장한 튜토리얼 씬을 다시 열고 네이티브 Unity Game View에서 Play했다. 검토 시간을 줄이기 위해 **Play 중에만** Player X를 -7.01에서 0.16으로 옮겼다. 원래 맵의 집/닫힌 문과 월드 NPC 부재는 보였다. 그러나 이 직접 검토에서는 F 안내/진입을 확인하지 못했다. 키 입력 포커스/실제 상태를 조사하려던 중 **물리적 Esc로 Computer Use가 중단되어 이후 앱 입력을 하지 않았다.** 자동 Play 검사의 진입/클릭 통과를 이 직접 입력 검증의 통과로 쓰지 않는다. 직접 검토 실패 원인은 미확정이며 실제 Game View의 CanStartInteraction 조건과 입력 상태를 먼저 확인해야 한다.
+
+마지막 관찰은 **Unity Editor Play 중**이었다. Esc 이후의 에디터 상태는 재관찰하지 않았다. 위 X 변경은 런타임 변경이므로 씬 파일에 저장하지 않았다. 구현 코드/에셋/씬/프리팹 연결은 모두 디스크에 저장되어 있다. 미저장 편집 씬 변경은 관찰되지 않았으나, 남아 있는 Play/일시정지 상태는 다음 작업 시작 시 확인한다. 독립 플레이어 빌드/장시간 사람 플레이는 미실행이고, 별도 음원 없이 무음이며 기존 CS0436 경고가 남아 있다.
+
+### 다음 확인 순서와 재개 첫 작업
+
+먼저 열려 있는 에디터의 Play/일시정지 상태를 확인하고 정상 편집 상태로 돌아온다. `Tutorial_delivery.unity`에서 실제 F 안내가 안 보였던 직접 검토를 재현해, Player/doorstep의 월드 위치와 activeInHierarchy, Controller/CanAct/CanStartInteraction, 창/영수증 상태, Game View 키 포커스를 확인한다. 원인이 밝혀지면 관련 자동 검사를 보완하고 실제 입력으로 검증한다.
+
+이후 원래 집 문 근처 F → 1 노크 또는 2 벨 → 1 직접 전달 → 봉투 선택/재선택/최종 확인 → 짧은 팔 전달 → NPC 수령/회수/반응/퇴장 → 완전 닫힘 → 원래 이동 화면을 확인한다. 기본 주문은 문 앞 배달 요청이므로 직접 전달의 요청 위반은 정상이다. 호출 없이 3 문 앞에 두기는 별도로 확인한다. 새 구도 설치 함수는 `DeliveryCloseupSetup.Build`다. 과거 V1/V2 설치 함수를 실행해 최신 배치를 덮어쓰지 않는다.
+
+## 2026-11-04 재개 완료 — 튜토리얼 전신 전달·실내 퇴장·닫힘·복귀
+
+**아래 2026-11-03 중단 기록의 미완료 V2를 이어 수정·저장·검증했다. 최신 기준은 이 항목과 [V2 검증 기록](DeliveryValidation/FirstPersonV2/README.md)이다.**
+
+- 브랜치는 `Deliver`다. 재개 시의 수정/미추적 파일을 유지했고 커밋·푸시·병합하지 않았다. 새 보완 참조와 UI는 `Tutorial_delivery.unity` 및 `Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab`에 실제 저장했다. 필수 수동 Inspector 연결은 남기지 않았다.
+- 현관에서 중복 계단/출입구 문틀을 제외한 Sprite를 사용해 외벽 바닥과 연결했다. 문은 원본 종횡비를 보존하면서 동일 표시 높이·경첩 위치를 사용해 열린 프레임이 바닥 밑으로 내려오던 부분을 수정했다. 원본 벽/문 PNG와 기존 `.meta`는 보존했다.
+- 준비된 전신 12포즈를 재사용하고 발 기준점/실내 개구부 마스크를 보정했다. 머리부터 허리·다리·발이 보이며 실내 바닥에 서 있는 실제 렌더를 확인했다. 상반신을 늘리거나 하단을 숨기는 방식으로 완료하지 않았다.
+- 짧고 둥근 팔 보완본을 뷰포트 아래에 고정했다. 동일 봉투 하나가 플레이어 쪽에서 NPC 손 기준점으로 위치·배율을 보존해 이관되고, 빈손/팔을 화면 밖으로 회수한다. 수령 포즈에 봉투를 추가로 그리지 않아 이중 표시하지 않는다.
+- 머리 기준점 오른쪽 위 말풍선과 추적 꼬리를 연결하고 프레임 테두리/긴 문장 및 3개 화면 비율을 확인했다. 레터박스에서는 팔도 현관 뷰포트 하단을 따른다.
+- 팔 회수 → 실제 성공/위반 반응 → 측면/뒷모습 전환 → 실내 보행/문틀 뒤 가림 → 실제 닫힘 완료 → 같은 튜토리얼 횡스크롤 화면 복귀를 확인했다. 복귀 후 월드 NPC Renderer/Collider와 복사 표시를 정리한다. Kitchen 자동 강제 이동은 추가하지 않았다.
+- `PresentDelivery`의 닫힘 확인 실패 시 잠금이 남을 수 있던 `yield break`를 실제 `CloseDoor` 복구 호출로 교체했다. 씬 종료 중 파괴된 고객 Transform 접근도 보호했다. 기존 TryDeliverAccepted/판정/소비/정산/시간 규칙은 바꾸지 않았다. 미호출 문 앞 배달에는 NPC 수령·퇴장을 추가하지 않았다.
+
+### 실제 검증·자료
+
+- 새 `Assets/Tests/BackendB/Editor/DeliveryCompletionTests.cs` 3개가 저장된 씬에서 단계 순서, 같은 봉투의 소유 이관, 발 접지, 실제 닫힘 후 복귀, 요청 거부, 중단/재개, 중복 소비/이벤트 방지, 화면 비율을 검증한다.
+- 최신 전체 135개 실행은 134개 통과였다. 남은 기존 일시정지 검사의 캡처 배율 복원 기대값을 수정한 뒤 해당 1개 재실행이 통과했다. **테스트 이름별 최신 135/135 통과, 미해결 실패 0개**이며 원본 전체/재실행 XML을 각각 보존한다. V1의 과거 통과 기록을 V2 결과로 대신 쓰지 않았다.
+- [단계별 캡처와 검증 상세](DeliveryValidation/FirstPersonV2/README.md), [107프레임 연속 APNG](DeliveryValidation/FirstPersonV2/DeliverySequence.apng), [최신 결과 집계](DeliveryValidation/FirstPersonV2/VerificationSummary.json).
+- 전체 검사에는 BackendA, 주방·조리·포장·봉투 인계, STAGE1/타이머/정산/재도전 및 기존 키보드·마우스 라우팅 회귀가 포함된다. 테스트가 자동 갱신한 기존 캡처와 TimeManager는 재개 시작 상태로 복원했다.
+
+### 다시 확인할 씬·조작
+
+`Assets/Scenes/Tutorial_delivery.unity` → Play → 현관에서 F → 1 노크 또는 2 벨 → 1 직접 전달 → 봉투 선택·확정 → 수령·팔 회수·반응·실내 퇴장·문 닫힘·이동 화면 복귀. 별도로 호출 없이 3 문 앞에 두기를 확인한다. 기본 주문은 벨 금지·문 앞 배달 요청이므로 직접 전달의 요청 위반 반응이 정상이다. 성공 경로 검증용으로 기획 원본을 바꾸지 말 것. 실제 조리 봉투는 기존 MainPlay → Kitchen → Tutorial_delivery 동선을 사용한다.
+
+### 남은 제한과 이후 작업
+
+런타임 검증의 미해결 실패는 없다. 별도 음원은 없어 무음이며 효과음 연결 지점만 유지한다. 팔 생성본의 사용하지 않는 4번 타일은 필요 시 별도 재제작할 수 있지만 현재 흐름은 정상 전달 포즈의 하강을 사용한다. 수동 Game View/장시간 플레이, 독립 플레이어 빌드는 미실행이다. 연속 자료는 APNG이며 MP4 인코딩은 하지 않았다. 기존 CS0436 경고는 남아 있다.
+
+다음 작업이 생기면 이 최신 항목과 Git 상태부터 확인한다. 실제 플레이 감각/독립 빌드 QA를 하거나 기획이 바뀐 경우에만 관련 작업을 이어간다. 옛 `DeliveryFirstPersonSetup.Build`는 상반신 연결을 다시 적용할 수 있으므로 실행하지 않는다. 현재 설치 함수는 `DeliveryFirstPersonCompletionSetup.Build`이고 이미 저장되어 있다. 중단 기록의 예전 오류를 미수정 상태로 오해하지 말 것.
+
+## 2026-11-03 작업 중단 — 튜토리얼 1인칭 전신·팔·수령·퇴장 보완 V2
+
+**사용자 요청으로 중단했다. V2는 구현 중이며 플레이 검증을 시작하지 않았다. 아래 과거의 완료/테스트 통과 기록을 현재 V2의 검증 결과로 해석하면 안 된다.**
+
+### 브랜치·변경 보존·저장 상태
+
+- 프로젝트: `C:/Users/김재우/Documents/GitHub/CookAndRun_v0.1`, 브랜치: **Deliver**, Unity: **6000.0.65f1**.
+- 작업 시작부터 앞선 1인칭 구현의 수정/미추적 파일이 있었다. 이를 기반으로 이어 작업했으며 기존 변경을 되돌리거나 삭제하지 않았다. 커밋·푸시·병합하지 않았다.
+- 현재 코드와 보완 에셋은 디스크에 저장되어 있다. V2 설치 함수도 실행되어 `Tutorial_delivery.unity`와 `TutorialFirstPersonPresentation.prefab`의 보완 참조가 저장됐다.
+- 열린 사용자 Unity는 기존 튜토리얼 결과 화면을 Play 중이었다. UI로 Play를 종료했으며 편집 상태는 별표 없는 `MainPlay`였다. 그 뒤 에디터를 정상 종료해 설치를 실행했다. 중단 시 실행 중인 Unity Editor는 없고 Unity Hub의 서비스 프로세스만 남아 있다. **알고 있는 미저장 에디터 씬/프리팹 상태는 없다.**
+- 현재 미커밋 상태에는 기존 수정인 Editor asmdef, Stage1HUD, TutorialDeliveryController/View, Tutorial_delivery 씬, BackendA DeliveryInteractionLayoutTests, BackendB DeliveryArtworkTests/DeliveryPlayTests/DeliverySceneTests, BackendA/BackendB 연결 문서가 포함된다. 기존 미추적 FirstPersonSetup/Presentation/Tests, 튜토리얼 프리팹/FirstPerson 에셋/검증 캡처도 유지했다.
+- 이번 V2 추가분은 `DeliveryFirstPersonCompletionSetup.cs`와 `.meta`, `FirstPerson/Completed` 보완 에셋과 `.meta`다. `DeliveryFirstPersonPresentation.cs`, `TutorialDeliveryController.cs`, 전용 프리팹과 튜토리얼 씬도 추가 수정했다. 상당수 파일은 아직 Git **미추적** 상태이므로 다른 작업 트리로 옮길 때 누락하지 말 것.
+
+### 실제 저장한 변경과 주요 파일
+
+- `Assets/Codes/BackendB/Runtime/DeliveryFirstPersonPresentation.cs`: 표시 코드를 V2 단계 상태로 재작성했다. Offering → Receiving → Retracting → Reacting → Turning → WalkingInside → ClosingDoor → Finished 순서, 머리 기준 말풍선/꼬리 추적, 화면 아래 고정 팔, 동일 봉투 오브젝트의 NPC 손 기준점 부모 이관 코드를 **작성했다**. 아직 정상 동작을 확인한 것은 아니다.
+- `Assets/Codes/BackendB/Runtime/TutorialDeliveryController.cs`: 표시 반환 후 닫힘 상태 확인, 완료된 월드 NPC의 Renderer/Collider 정리, A 반응 종료 승인을 기다리는 기존 무한 대기 제거 및 이후 재시도 요청 코드를 추가했다. **이 마지막 Controller 수정 이후에는 Unity 컴파일도 다시 실행하지 않았다.** 기존 TryDeliverAccepted 판정/소비 경로는 유지했다.
+- `Assets/Codes/BackendB/Editor/DeliveryFirstPersonCompletionSetup.cs`: 새 보완 시트만 알파 불투명 경계로 분할하고 발 기준 Pivot을 저장한다. 기존 문틀의 중복 계단을 제외한 Sprite, 기존 어두운 출입구의 내부만 사용하는 Sprite, 몸체/꼬리를 분리한 말풍선 Sprite를 별도 `.asset`으로 만들었다. 원본 PNG와 그 `.meta`를 바꾸지 않았다.
+- `Assets/Sprites/Tutorial/Delivery/FirstPerson/Completed/npc_fullbody_poses_v2.png`: 내장 image_gen으로 만든 4열×3행 전신 12포즈. 원본 얼굴/복장 및 기존 걷기 시트를 참고한 대기·손 뻗기·수령 자세·성공/불만·측면 전환·뒷모습 보행 보완본이다. 봉투는 그려져 있지 않다.
+- `Assets/Sprites/Tutorial/Delivery/FirstPerson/Completed/player_cute_arms_v2.png`: 사용자 피드백에 따라 기존 짧고 귀여운 주인공 비율로 다시 만든 3열×2행 보완본. 길고 사실적인 최초 팔 생성본은 프로젝트에 복사하거나 연결하지 않았다.
+- 같은 `Completed` 폴더의 `PorchFrameWithoutDuplicateSteps.asset`, `InteriorOnly.asset`, `SpeechBodyWithoutFixedTail.asset`, `SpeechTail.asset`: 원본 텍스처를 참조하는 별도 Sprite 에셋. 새 그림으로 외벽 전체를 교체하지 않았다.
+- `Assets/Scenes/Tutorial_delivery.unity`, `Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab`: 전신 시트/팔/발 Pivot/HeadAnchor/EnvelopeGrip/ScreenEdgeArms/추적 말풍선 꼬리와 현관 조합 참조를 설치 함수가 실제 저장했다. 공통 DeliveryPresentation 프리팹 및 STAGE1 씬에 V2를 설치하지 않았다.
+
+### 불완전한 부분·알려진 위험
+
+- **현재 V2를 완료 상태로 취급하지 말 것.** 새로운 전신·팔·문 접합·실내 보행·말풍선의 실제 Game View 화면은 아직 한 장도 캡처하지 않았다. 설치 성공은 시각적 완성/플레이 성공이 아니다.
+- 팔 생성본 4번 타일에는 부자연스러운 손목 소매가 남아 있어 사용하지 않는다. 설치 코드가 `handFrames[4]`를 정상적인 3번 전달 포즈로 연결했다. 문 앞에 내려놓기는 해당 포즈의 이동으로 표현하도록 작성했으나 미검증이다. 필요하면 이 타일만 같은 짧고 귀여운 그림체로 재보완한다.
+- NPC 발 Pivot을 불투명한 신발 영역으로 계산했지만 모든 포즈의 발 접지·신체 크기·마스크 경계가 안정적인지는 미확인이다. 전신을 다시 작게 줄이거나 하단을 가려 해결한 것으로 처리하면 안 된다.
+- 봉투 부모 이관 순간의 위치/크기/각도 연속성, 손과의 접촉, 측면 전환 중 봉투 위치, 뒷모습으로 넘어갈 때 봉투 가림은 코드만 있다. 실제 관통/튀는 현상/너무 이른 숨김 여부를 확인해야 한다.
+- 문틀에서 별도 계단을 제외하고 외벽 바닥과 정렬한 설치 좌표는 아직 렌더로 확인하지 않았다. 경첩 보정, 문틈, 실내 타일링, 종횡비, 접합/그림자도 검토가 필요하다.
+- 말풍선은 머리 앵커로 계산하도록 바꿨지만 긴 문장/좁은 화면/HUD 회피/꼬리의 실제 방향과 Sprite 테두리의 늘어짐은 미검증이다.
+- **가장 먼저 수정 검토할 코드:** `TutorialDeliveryController.PresentDelivery`의 `if(!firstPerson.DoorIsClosed)yield break;`는 예상 밖 닫힘 실패 시 `reaction`과 이동 잠금을 정리하지 않고 빠져나갈 위험이 있다. 사용자 중단 요청으로 발견 후 수정하지 않았다. 정상·오류·중단 경로에서 잠금이 남지 않도록 먼저 정리해야 한다.
+- 이전 자동화 테스트에는 옛 NPC 반응 프레임 번호, 봉투 숨김 방식 및 짧은 반응 제한 시간을 검사하는 부분이 있다. 새 V2는 봉투를 숨기는 대신 같은 오브젝트를 NPC 손에 남기며 반응 프레임도 4/5로 바뀌었다. 구현에 맞는 의미 있는 기대값/중단 검증으로 갱신해야 하며, 단순히 실패 검사를 제거하지 말 것.
+- 제공 음원은 없고 기존 효과음 연결 필드만 남아 있다. 기존 GameFlowController 동명 타입 CS0436 경고도 남아 있다.
+- 이번 요청에서 언급한 첨부 이미지 5장은 대화 도구로 전달되지 않았다. 프로젝트 원본과 앞선 저장 캡처를 참고했다. 사용자가 추가로 제공하면 실제 참조를 확인할 것.
+
+### 실제 실행한 검증과 미실행 범위
+
+- V2 이전 1인칭 버전은 전체 132개 중 130개 통과 후 화면 계약 기대값을 갱신한 Artwork 4개 재실행 통과로 최신 테스트별 132/132 통과 상태였다. 원본 기록: `Documentation/DeliveryValidation/FirstPerson/README.md`, `VerificationSummary.json`. **V2 적용 후의 통과 기록이 아니다.**
+- V2에서 실제 실행한 것은 Unity 배치 설치 `CookAndRun.Delivery.Editor.DeliveryFirstPersonCompletionSetup.Build`다. `Documentation/DeliveryValidation/FirstPersonV2/Setup.log`에 `FIRST_PERSON_COMPLETION_SAVED` 및 종료 코드 0이 기록됐다. 이 시점의 Presentation/설치 코드는 컴파일되어 보완 에셋 임포트와 씬/프리팹 저장까지 실행됐다.
+- 그 이후 Controller의 닫힘/월드 NPC/승인 대기 처리 코드를 수정했고, 추가 컴파일·테스트·플레이는 하지 않았다.
+- 기존 원본/생성 PNG를 실제로 열어 확인했으며, 새 팔의 초기 사실적인 비율을 사용자 지적에 따라 더 짧고 둥근 버전으로 재생성하고 선택했다. 선택본의 실제 게임 화면 크기/연출은 아직 확인하지 않았다.
+- V2 자동화 테스트, 정상·요청 위반 전달, 거부된 요청, 중복 입력, 일시정지/재개, 비활성화/재활성화, 씬 전환/시간 종료, STAGE1·주방 회귀, 다른 해상도, 영상, 독립 빌드는 모두 아직 실행하지 않았다.
+
+### 다음에 열 씬·조작 순서
+
+1. 아래 재개 첫 작업을 마친 뒤 `Assets/Scenes/Tutorial_delivery.unity`를 열어 Play한다. 단독 실행의 기존 연습 봉투를 먼저 사용한다.
+2. 현관 근처에서 F → 1 노크 또는 2 벨 → 문 열림/전신 대기 확인 → 1 직접 전달 → 봉투 선택 → 최종 확인.
+3. 수락된 결과에만 봉투 내밀기 → NPC 손 접촉/소유 이관 → 빈손 회수 → 머리 오른쪽 위 반응 → 측면/뒷모습 전환 → 실내 보행/완전 가림 → 문 닫힘 → 기존 횡스크롤 화면 복귀와 월드 NPC 부재를 확인한다.
+4. 호출 없이 3 문 앞에 두기도 별도로 확인한다. NPC 수령·퇴장을 추가하면 안 된다. 요청 위반이어도 처리 수락 결과이면 반응 후 종료하며, 처리 거부이면 봉투를 넘기면 안 된다.
+5. 직접 전달 성공 표현은 실제 요청이 Hand인 주문/독립 테스트 fixture로 확인할 것. 기본 튜토리얼 주문은 벨 금지·문 앞 배달 요청이므로 직접 전달이 요청 위반으로 판정될 수 있다. 이를 연출 확인을 위해 기획 원본에서 정답으로 바꾸지 말 것.
+6. 실제 조리 봉투와 튜토리얼 진행은 기존 MainPlay → 주방 조리/포장 → Tutorial_delivery 동선으로 이어 확인한다.
+
+### 재개 첫 작업
+
+1. 이 상태 문서와 `git status`를 다시 읽고 이후 사용자의 추가 변경을 보존한다.
+2. 위 `DoorIsClosed` 실패 분기의 잠금/코루틴 정리 위험을 먼저 검토·수정한다. 다른 종료·중단 경로와 A 승인 거절 시도도 함께 확인한다.
+3. 최신 Controller까지 Unity 컴파일한다. 저장된 전용 씬/프리팹 참조가 유효한지 확인한 후 V2 전용 단계/접지/봉투 연속성/닫힘 후 복귀 테스트를 추가한다.
+4. 실제 저장된 씬을 Play하여 각 단계 캡처와 가능하면 연속 영상을 남기고, 팔은 사용자가 요청한 **짧고 통통한 기존 캐릭터 비율**로 보이는지 우선 확인한다.
+5. 기존 설치 함수 `DeliveryFirstPersonSetup.Build`는 옛 상반신/배치를 다시 연결하므로 무심코 실행하지 말 것. V2 보완 설치 함수는 `DeliveryFirstPersonCompletionSetup.Build`이며 이미 한 번 저장했다. 재실행 전 수동 편집 변화 여부를 살필 것.
+
+---
+이하 내용은 이전 작업 기록이며 위 중단 상태를 대체하지 않는다.
+
 > 2026-10-31 최신 기준: STAGE1은 180초(3분). 영수증 목록·상세와 전체 주문 조회 중에는 시간이 흐른다. 가방·전달 확인·개별 배달 결과, 일시정지·로딩에서는 멈춘다. 아래 이전 날짜 기록과 다르면 이 기준 및 [실행 안내](Stage1/README_KO.md)를 따른다.
 
 ## 2026-10-30 Deliver2: STAGE1 아파트 배달

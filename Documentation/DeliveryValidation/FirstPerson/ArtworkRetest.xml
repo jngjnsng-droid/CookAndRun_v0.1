@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="4" result="Passed" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-03 08:41:15Z" end-time="2026-11-03 08:41:29Z" duration="13.3539673">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="132" result="Passed" start-time="2026-11-03 08:41:15Z" end-time="2026-11-03 08:41:29Z" duration="13.353967" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1159" name="CookAndRun.Delivery.Tests.dll" fullname="C:/Users/김재우/Documents/GitHub/CookAndRun_v0.1/Library/ScriptAssemblies/CookAndRun.Delivery.Tests.dll" runstate="Runnable" testcasecount="54" result="Passed" start-time="2026-11-03 08:41:15Z" end-time="2026-11-03 08:41:29Z" duration="13.264440" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="10560" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1093" name="DeliveryArtworkTests" fullname="DeliveryArtworkTests" classname="DeliveryArtworkTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-03 08:41:15Z" end-time="2026-11-03 08:41:29Z" duration="13.262117" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1094" name="GraphicsStyleKeepsPhysicsAndAllAnimatedFeetGrounded" fullname="DeliveryArtworkTests.GraphicsStyleKeepsPhysicsAndAllAnimatedFeetGrounded" methodname="GraphicsStyleKeepsPhysicsAndAllAnimatedFeetGrounded" classname="DeliveryArtworkTests" runstate="Runnable" seed="252005518" result="Passed" start-time="2026-11-03 08:40:38Z" end-time="2026-11-03 08:41:02Z" duration="24.011531" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1096" name="ImportedArtworkAndSceneReferencesAreComplete" fullname="DeliveryArtworkTests.ImportedArtworkAndSceneReferencesAreComplete" methodname="ImportedArtworkAndSceneReferencesAreComplete" classname="DeliveryArtworkTests" runstate="Runnable" seed="680322836" result="Passed" start-time="2026-11-03 08:41:02Z" end-time="2026-11-03 08:41:03Z" duration="0.291959" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1095" name="ReceiptSuspensionContentsAndInterruptedPresentation" fullname="DeliveryArtworkTests.ReceiptSuspensionContentsAndInterruptedPresentation" methodname="ReceiptSuspensionContentsAndInterruptedPresentation" classname="DeliveryArtworkTests" runstate="Runnable" seed="1257162534" result="Passed" start-time="2026-11-03 08:41:03Z" end-time="2026-11-03 08:41:13Z" duration="9.812491" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1097" name="RequestsVisibleFromStartAndActualReactions" fullname="DeliveryArtworkTests.RequestsVisibleFromStartAndActualReactions" methodname="RequestsVisibleFromStartAndActualReactions" classname="DeliveryArtworkTests" runstate="Runnable" seed="337490898" result="Passed" start-time="2026-11-03 08:41:13Z" end-time="2026-11-03 08:41:29Z" duration="15.984581" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:/Users/김재우/AppData/LocalLow/DefaultCompany/CookAndRun_0_1\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

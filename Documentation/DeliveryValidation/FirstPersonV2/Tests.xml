@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Passed" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-04 01:43:38Z" end-time="2026-11-04 01:43:43Z" duration="5.065452">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="135" result="Passed" start-time="2026-11-04 01:43:38Z" end-time="2026-11-04 01:43:43Z" duration="5.065452" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1163" name="CookAndRun.Delivery.Tests.dll" fullname="C:/Users/김재우/Documents/GitHub/CookAndRun_v0.1/Library/ScriptAssemblies/CookAndRun.Delivery.Tests.dll" runstate="Runnable" testcasecount="57" result="Passed" start-time="2026-11-04 01:43:39Z" end-time="2026-11-04 01:43:43Z" duration="4.813024" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="32936" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1101" name="DeliveryCompletionTests" fullname="DeliveryCompletionTests" classname="DeliveryCompletionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-04 01:43:39Z" end-time="2026-11-04 01:43:43Z" duration="4.807777" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1102" name="FullHandoffExitAndClosedDoorPrecedeWorldReturn" fullname="DeliveryCompletionTests.FullHandoffExitAndClosedDoorPrecedeWorldReturn" methodname="FullHandoffExitAndClosedDoorPrecedeWorldReturn" classname="DeliveryCompletionTests" runstate="Runnable" seed="1692121708" result="Passed" start-time="2026-11-04 01:42:46Z" end-time="2026-11-04 01:43:12Z" duration="26.037500" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1103" name="PauseInterruptAndResponsiveSpeechPreserveOneDelivery" fullname="DeliveryCompletionTests.PauseInterruptAndResponsiveSpeechPreserveOneDelivery" methodname="PauseInterruptAndResponsiveSpeechPreserveOneDelivery" classname="DeliveryCompletionTests" runstate="Runnable" seed="1161297018" result="Passed" start-time="2026-11-04 01:43:13Z" end-time="2026-11-04 01:43:32Z" duration="19.387756" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1104" name="RejectedStaleBagNeverTransfersAndUncalledDoorHasNoExit" fullname="DeliveryCompletionTests.RejectedStaleBagNeverTransfersAndUncalledDoorHasNoExit" methodname="RejectedStaleBagNeverTransfersAndUncalledDoorHasNoExit" classname="DeliveryCompletionTests" runstate="Runnable" seed="1166925884" result="Passed" start-time="2026-11-04 01:43:32Z" end-time="2026-11-04 01:43:43Z" duration="11.524731" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:/Users/김재우/AppData/LocalLow/DefaultCompany/CookAndRun_0_1\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

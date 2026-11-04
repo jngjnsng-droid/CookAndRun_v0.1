@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Passed" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-03 08:21:34Z" end-time="2026-11-03 08:21:42Z" duration="7.9509194">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="132" result="Passed" start-time="2026-11-03 08:21:34Z" end-time="2026-11-03 08:21:42Z" duration="7.950919" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1159" name="CookAndRun.Delivery.Tests.dll" fullname="C:/Users/김재우/Documents/GitHub/CookAndRun_v0.1/Library/ScriptAssemblies/CookAndRun.Delivery.Tests.dll" runstate="Runnable" testcasecount="54" result="Passed" start-time="2026-11-03 08:21:34Z" end-time="2026-11-03 08:21:42Z" duration="7.840086" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="31188" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1101" name="DeliveryFirstPersonTests" fullname="DeliveryFirstPersonTests" classname="DeliveryFirstPersonTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-03 08:21:34Z" end-time="2026-11-03 08:21:42Z" duration="7.836963" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1103" name="MenuCallCancelAndHandoffConsumeExactlyOnce" fullname="DeliveryFirstPersonTests.MenuCallCancelAndHandoffConsumeExactlyOnce" methodname="MenuCallCancelAndHandoffConsumeExactlyOnce" classname="DeliveryFirstPersonTests" runstate="Runnable" seed="1883083065" result="Passed" start-time="2026-11-03 08:21:15Z" end-time="2026-11-03 08:21:30Z" duration="15.232143" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1102" name="SavedReferencesAndStage1Isolation" fullname="DeliveryFirstPersonTests.SavedReferencesAndStage1Isolation" methodname="SavedReferencesAndStage1Isolation" classname="DeliveryFirstPersonTests" runstate="Runnable" seed="1791824093" result="Passed" start-time="2026-11-03 08:21:30Z" end-time="2026-11-03 08:21:31Z" duration="0.925066" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1104" name="UncalledDoorDeliveryShowsNoNpcAndReportsOriginalReasons" fullname="DeliveryFirstPersonTests.UncalledDoorDeliveryShowsNoNpcAndReportsOriginalReasons" methodname="UncalledDoorDeliveryShowsNoNpcAndReportsOriginalReasons" classname="DeliveryFirstPersonTests" runstate="Runnable" seed="210458944" result="Passed" start-time="2026-11-03 08:21:31Z" end-time="2026-11-03 08:21:42Z" duration="11.060726" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:/Users/김재우/AppData/LocalLow/DefaultCompany/CookAndRun_0_1\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

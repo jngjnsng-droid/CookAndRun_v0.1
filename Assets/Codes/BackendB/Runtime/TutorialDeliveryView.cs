@@ -35,6 +35,7 @@ namespace CookAndRun.Delivery
         public Button menuClose;
         [Tooltip("제공된 새 PNG 묶음. 미연결 시 기존 표시 연결을 유지합니다.")]
         public DeliveryAssetPack assetPack;
+        public DeliveryFirstPersonPresentation firstPerson;
         public Text confirmationDestination, confirmationBag, confirmationPlan;
         public Text menuStatus;
         public Text receiptHudLabel, receiptOrderBadge;
@@ -467,7 +468,14 @@ namespace CookAndRun.Delivery
             float scale = Mathf.Min(1, (area.width - 32) / 380f, (area.height - 240) / windowHeight);
             r.localScale = Vector3.one * Mathf.Max(.3f, scale);
             r.anchoredPosition = new Vector2(area.xMin + 16 + 190 * scale, area.yMin + 16 + windowHeight*.5f * scale);
-            if (actionArea.activeSelf) ((RectTransform)actionArea.transform).anchoredPosition = FitBesidePlayer((RectTransform)actionArea.transform, area);
+            if (actionArea.activeSelf) {
+                var menu=(RectTransform)actionArea.transform;
+                if(firstPerson!=null && firstPerson.IsOpen) {
+                    float menuScale=Mathf.Min(1,area.width/1280f,area.height/720f);
+                    menu.localScale=Vector3.one*menuScale;
+                    menu.anchoredPosition=new Vector2(area.width*.32f,-175*menuScale);
+                } else menu.anchoredPosition = FitBesidePlayer(menu, area);
+            }
             if (prompt.activeSelf) {
                 if(!controller.CanStartInteraction)prompt.SetActive(false);
                 Vector2 p = WorldPoint(controller.Doorstep.position + Vector3.up * 2.2f);

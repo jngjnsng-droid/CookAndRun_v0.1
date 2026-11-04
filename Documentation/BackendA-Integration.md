@@ -1,5 +1,9 @@
 # 백엔드 A 작동 코드 연결 안내
 
+> 2026-11-04 튜토리얼 표시 V2: 수락된 기존 결과만 B의 전신 수령 → 팔 회수 → 실내 보행 → 실제 닫힘 완료로 표시한다. `DeliveryFirstPersonPresentation.CloseDoor()`는 닫힘 누락의 표시 복구만 담당한다. 그 뒤 기존 A 반응 종료 승인과 수동 주방 복귀 계약을 사용한다. 표시 단계마다 소비/정산하지 않으며, A 승인 대기가 이동 잠금을 영원히 유지하지 않게 했다. 완료된 월드 NPC는 표시/Collider를 정리한다. A 시간·금액·판정 규칙은 변경하지 않았다.
+
+> 2026-11-03 튜토리얼 1인칭 표시: 기존 `DeliverySession.TryDeliverAccepted` → `GameFlowController.ReportTutorialDelivery` 수락 계약을 유지한다. 시각 연출 종료 후 B는 `Stage1Run.AcknowledgeTutorialResult`로 기존 `TryFinishCustomerReaction`만 요청하고 이동 잠금을 해제한다. 자동 복귀는 같은 `Tutorial_delivery`의 이동 화면이며 Kitchen 전환/스테이지 완료/재도전은 기존 복귀 버튼 요청에서만 실행한다. 표시는 시간·재화·정산·봉투를 추가 변경하지 않는다. 상세 연결은 [FirstPerson-Delivery.md](FirstPerson-Delivery.md)를 참고한다.
+
 > 튜토리얼 음료 연결 보완: 실제 0번은 `TutorialZeroCola.asset`의 기존 `zero-cola`(제로 콜라 캔)를 사용한다. `Stage1_Start.tutorialSource`와 `Tutorial_delivery.data`가 같은 전용 데이터를 참조한다. 본편 `recipeSource`의 `TutorialPractice.asset` 일반 캔 원본은 변경하지 않는다. A 시간·수익·스테이지 전환 API는 그대로 사용한다.
 
 > 최신 MainPlay 경로는 아래 **2026-11-01 MainPlay 스테이지 0 / 단일 영업 타이머**를 따른다. 이전 날짜의 300초·튜토리얼 건너뛰기·배달 반응 정지 기록은 현재 동작이 아니다.

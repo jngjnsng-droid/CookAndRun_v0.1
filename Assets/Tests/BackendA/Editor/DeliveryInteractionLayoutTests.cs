@@ -111,8 +111,10 @@ public sealed class DeliveryInteractionLayoutTests
             Assert.AreEqual(-44,((RectTransform)v.resultScroll.transform).anchoredPosition.y,.01);
             Assert.AreEqual(TextAnchor.UpperCenter,v.confirmationBag.alignment);
             Capture(v,"ConfirmationRaised",1280,900,()=>Assert.LessOrEqual(v.confirmationBag.preferredHeight,v.resultScroll.viewport.rect.height));
-            c.Confirm();yield return Until(()=>c.ReactionFinished);Assert.IsFalse(c.LastResult.Success);Assert.IsTrue(v.speech.gameObject.activeSelf);
-            ValidateSpeech(v);Capture(v,"TutorialFailureSpeech",1280,900,()=>ValidateSpeech(v));
+            c.Confirm();yield return Until(()=>!string.IsNullOrEmpty(c.firstPerson.notice.text));Assert.IsFalse(c.LastResult.Success);
+            Assert.IsTrue(c.firstPerson.IsOpen);foreach(var reason in c.LastResult.Reasons)StringAssert.Contains(reason,c.firstPerson.notice.text);
+            Capture(v,"TutorialFailureSpeech",1280,900);
+            yield return Until(()=>c.ReactionFinished);Assert.IsFalse(c.firstPerson.IsOpen);Assert.IsFalse(c.playerMovement.enabled,"진입 전 비활성 이동 상태를 보존");
         } finally {InputSystem.RemoveDevice(keyboard);InputSystem.settings=previous;Object.Destroy(input);}
     }
 

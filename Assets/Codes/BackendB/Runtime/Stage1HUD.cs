@@ -146,7 +146,7 @@ namespace CookAndRun.Delivery
             resultPanel.SetActive(s.State==SessionState.Result);
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
             var tutorial=run.IsTutorial?UnityEngine.Object.FindFirstObjectByType<TutorialDeliveryController>():null;
-            bool tutorialModal=tutorial!=null && (tutorial.ReceiptOpen || tutorial.view.window.activeSelf || tutorial.LastResult!=null);
+            bool tutorialModal=tutorial!=null && (tutorial.ReceiptOpen || tutorial.view.window.activeSelf || tutorial.LastResult!=null || (tutorial.firstPerson!=null && tutorial.firstPerson.IsOpen));
             if(navigation!=null)navigation.SetActive(playing && !s.IsPaused && !ordersPanel.activeSelf && !tutorialModal && (delivery==null || !delivery.IsModalOpen));
             if(s.LastResult!=null) {
                 var r=s.LastResult;resultImage.sprite=r.Passed?passed:failed;

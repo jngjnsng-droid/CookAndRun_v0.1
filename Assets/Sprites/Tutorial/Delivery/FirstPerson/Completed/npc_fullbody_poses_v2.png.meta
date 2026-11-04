@@ -1,0 +1,441 @@
+fileFormatVersion: 2
+guid: 32cdb4f75590b694d9fa3af49e5f55f2
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -1606079028018809897
+    second: npc_fullbody_poses_v2_0
+  - first:
+      213: -9130148327349074281
+    second: npc_fullbody_poses_v2_1
+  - first:
+      213: -1307304139993964241
+    second: npc_fullbody_poses_v2_2
+  - first:
+      213: 5293080154149672366
+    second: npc_fullbody_poses_v2_3
+  - first:
+      213: -4463359503067596869
+    second: npc_fullbody_poses_v2_4
+  - first:
+      213: 8841952808519386896
+    second: npc_fullbody_poses_v2_5
+  - first:
+      213: 803760716121175663
+    second: npc_fullbody_poses_v2_6
+  - first:
+      213: -2688058080448254958
+    second: npc_fullbody_poses_v2_7
+  - first:
+      213: 1378306876897817879
+    second: npc_fullbody_poses_v2_8
+  - first:
+      213: -114954446809346647
+    second: npc_fullbody_poses_v2_9
+  - first:
+      213: 2578978800473041818
+    second: npc_fullbody_poses_v2_10
+  - first:
+      213: -265448235654248114
+    second: npc_fullbody_poses_v2_11
+  - first:
+      213: 2508057459384534545
+    second: npc_fullbody_poses_v2_12
+  - first:
+      213: -4964883864067403113
+    second: npc_fullbody_poses_v2_13
+  - first:
+      213: 7833687694352271168
+    second: npc_fullbody_poses_v2_14
+  - first:
+      213: 6740330039841928997
+    second: npc_fullbody_poses_v2_15
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: pose0
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 754
+        width: 181
+        height: 320
+      alignment: 9
+      pivot: {x: 0.51104975, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9e83cdb4260eaa4baf6951f8854a425
+      internalID: 167729548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pose1
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 754
+        width: 182
+        height: 320
+      alignment: 9
+      pivot: {x: 0.51373625, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ed080d18699a0e4e8cc7dc1e62364d8
+      internalID: -653335867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pose2
+      rect:
+        serializedVersion: 2
+        x: 802
+        y: 754
+        width: 183
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5136612, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a32d85b5a7e288446b46b0ac5f9b72c6
+      internalID: -2031567565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pose3
+      rect:
+        serializedVersion: 2
+        x: 1150
+        y: 754
+        width: 184
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5163044, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82dcecc8891505849a764a67f08b249e
+      internalID: -1434039254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pose4
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 391
+        width: 181
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5248619, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 19dfc8b21440e534c94acdd78aecd893
+      internalID: -516961000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pose5
+      rect:
+        serializedVersion: 2
+        x: 460
+        y: 391
+        width: 183
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5191257, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1931383a2372ad244bf6dd1508b85562
+      internalID: -211876053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pose6
+      rect:
+        serializedVersion: 2
+        x: 801
+        y: 389
+        width: 182
+        height: 323
+      alignment: 9
+      pivot: {x: 0.55494505, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17f63243053fc2246b393277f812493e
+      internalID: 962136252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pose7
+      rect:
+        serializedVersion: 2
+        x: 1143
+        y: 389
+        width: 173
+        height: 323
+      alignment: 9
+      pivot: {x: 0.6300578, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3740d5a80edd6f143bb3e9fe5066ffbb
+      internalID: -448659171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pose8
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 25
+        width: 166
+        height: 320
+      alignment: 9
+      pivot: {x: 0.5903614, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6c025fca3a798f40925a7c5b2228c35
+      internalID: 1619051376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pose9
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 24
+        width: 178
+        height: 320
+      alignment: 9
+      pivot: {x: 0.51123595, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d328cb0630d08c44a0263ee301615a2
+      internalID: 1691698753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pose10
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 24
+        width: 180
+        height: 320
+      alignment: 9
+      pivot: {x: 0.4861111, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0150bca3ebad60546940bec70a7798a8
+      internalID: 945858208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pose11
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 25
+        width: 177
+        height: 318
+      alignment: 9
+      pivot: {x: 0.50564975, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6fb728384c4f5a46a8d682ceeeb4e2a
+      internalID: -711173490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 3ef8fad2668a36248883919889f6a157
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      pose0: 167729548
+      pose1: -653335867
+      pose10: 945858208
+      pose11: -711173490
+      pose2: -2031567565
+      pose3: -1434039254
+      pose4: -516961000
+      pose5: -211876053
+      pose6: 962136252
+      pose7: -448659171
+      pose8: 1619051376
+      pose9: 1691698753
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

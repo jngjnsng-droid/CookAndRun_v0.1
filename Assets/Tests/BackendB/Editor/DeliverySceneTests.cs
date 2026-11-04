@@ -27,7 +27,8 @@ public sealed class DeliverySceneTests
     {
         Assert.IsTrue(view.actionArea.activeSelf); Assert.IsFalse(view.window.activeSelf);
         Assert.AreEqual(DeliveryCustomerState.Inside, controller.CustomerState); Assert.IsFalse(controller.npcRenderer.enabled);
-        view.actionButtons[2].onClick.Invoke(); Assert.IsTrue(view.bagArea.activeSelf);
+        Assert.IsFalse(controller.ActivateInteractionSlot(3),"F 진입 프레임의 중복 입력 거부");
+        controller.ChooseDelivery(DeliveryAction.Door); Assert.IsTrue(view.bagArea.activeSelf);
         view.slots[0].button.onClick.Invoke(); Assert.IsTrue(view.slots[0].selection.enabled);
         view.ShowTooltip(controller.data.practiceBags[0]); Assert.IsTrue(view.tooltip.activeSelf);
         Assert.IsTrue(System.Array.Exists(view.contents.rows, r => r.root.activeSelf && r.label.text == "양파"));

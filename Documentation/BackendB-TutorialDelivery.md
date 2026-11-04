@@ -1,5 +1,15 @@
 # 튜토리얼 현관 배달 연결
 
+최신 저장 구도는 `DeliveryCloseupSetup.Build`의 V3다. [현재 상태 및 직접 입력 검토 제한](Delivery-Work-Status.md), [최신 검증 자료](DeliveryValidation/Closeup/README.md)를 우선한다. 아래 V2는 이전 기록이다.
+
+## 2026-11-04 전신 수령·퇴장·닫힘 표시
+
+튜토리얼 전용 보완본은 `FirstPerson/Completed`에 저장한다. 기존 상반신을 확대/가림으로 대체하지 않고 전신·측면·뒷모습 프레임을 연결했다. 수령 때 같은 봉투 하나를 NPC 손 기준점으로 이관하며, 팔 회수 후 반응 → 방향 전환 → 실내 보행 → 문 닫힘 완료 → 이동 화면 복귀 순서다. 말풍선은 머리 기준점을 추적한다. [현재 연결 안내](FirstPerson-Delivery.md)와 [V2 검증 폴더](DeliveryValidation/FirstPersonV2)를 따른다. 아래 날짜별 기록의 과거 프레임·반응 창 설명과 구분한다.
+
+## 2026-11-03 튜토리얼 1인칭 현관
+
+현재 `Tutorial_delivery`의 기본 흐름은 [FirstPerson-Delivery.md](FirstPerson-Delivery.md)를 따른다. 아래 이전 기록의 월드 옆 F 메뉴·큰 결과 창·반응 확인 버튼은 미연결 표시의 호환 경로 설명이다. 저장된 튜토리얼은 F에서 이동을 잠그고 2D 현관으로 진입하며, 결과 반응 뒤 자동으로 이동 화면에 복귀한다. 주방 이동은 자동 실행하지 않는다.
+
 ## 2026-11-01 음료 / 최종 확인 표시 보완
 
 - 실제 음료 ID는 일반 캔 `cola`, 일반 페트 `cola-bottle`, 제로 캔 `zero-cola`, 제로 페트 `zero-cola-bottle`이다. 튜토리얼 전용 `TutorialZeroCola.asset`은 주문과 준비 봉투에 기존 `zero-cola`를 사용한다. 의도적인 누락/중복/재료 오류 연습 사례는 유지한다. 냉장고 3번 제로 캔 → 실제 포장 → 같은 ID 판정으로 연결한다.
@@ -91,3 +101,9 @@ Core/DeliveryModel.cs의 음식·수량·개별 버거 재료·필수/금지 행
 - Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab: 주문/고객/월드 참조와 분리된 공통 표시 UI. 다른 스테이지는 자신의 Controller 연결 계약을 구성해야 하며 자동 배포하지 않음.
 
 공통 이미지/Artwork/블러 Material/TextStyle은 `Assets/Sprites/Common/Delivery`로 GUID를 유지해 이동했다. NPC 반응과 맵은 Tutorial 영역에 남긴다. 자세한 글꼴·에셋 기록은 [BackendB-DeliveryArtwork.md](BackendB-DeliveryArtwork.md).
+# 2026-11-04 근접 구도 보정
+
+튜토리얼은 `DeliveryCloseupSetup.Build`로 저장한 전용 씬/프리팹을 사용한다. 원래 맵의 집/닫힌 문을 유지하고 예전 월드 `TutorialEntrance` 덧그림 그룹만 비활성화했다. F 상호작용 기준점과 Collider는 이동하지 않았다. 고객의 논리 상태 `Available`은 1인칭 안에서의 직접 전달 가능 상태이며, 이 상태에서도 월드 NPC Renderer/Collider는 숨긴다. 공통/STAGE1 경로는 이 표시 규칙을 사용하지 않는다.
+
+짧고 둥근 맨손·반팔 보완본은 별도 V3 파일이며, 두 팔은 같은 봉투의 좌/우 접점을 따라 움직인다. 기존 TryDeliverAccepted 수락 이후에만 표시가 진행된다. 수령/회수/퇴장 시 소비·정산을 추가 호출하지 않으며, 문 닫힘 완료 후 기존 이동 화면으로 돌아간다. 세로 레터박스에서도 배경·NPC와 팔을 같은 1280×720 뷰포트로 자른다. 이전 V1/V2 설치 함수를 무심코 다시 실행하면 최신 구도를 덮어쓸 수 있다.
+

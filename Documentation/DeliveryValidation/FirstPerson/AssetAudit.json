@@ -1,0 +1,254 @@
+[
+  {
+    "source": "Background/fp_porch_wall.png",
+    "sourceMatchesManifest": true,
+    "sha256": "4f02661576cbd4ce78d117c8fe26800289c209f8b6296d571429ec5b4a147283",
+    "projectFiles": [
+      "Assets/Sprites/Tutorial/Delivery/FirstPerson/fp_porch_wall.png"
+    ]
+  },
+  {
+    "source": "Door/tutorial_door_opening_sheet.png",
+    "sourceMatchesManifest": true,
+    "sha256": "240da57e4174517424ee236c60e12099368af5c4ad8774c55cbd5a7637248959",
+    "projectFiles": [
+      "Assets/Sprites/Tutorial/Delivery/Entrance/tutorial_door_opening_sheet.png"
+    ]
+  },
+  {
+    "source": "Door/tutorial_doorframe_foreground.png",
+    "sourceMatchesManifest": true,
+    "sha256": "dc00deb3d604acec6e678f023a3ffd4324b075fa467b1ae6d5b4560869877ae6",
+    "projectFiles": [
+      "Assets/Sprites/Tutorial/Delivery/Entrance/tutorial_doorframe_foreground.png"
+    ]
+  },
+  {
+    "source": "Door/tutorial_doorway_base.png",
+    "sourceMatchesManifest": true,
+    "sha256": "160cea5029006f26cdbaf643da656a681c41269fbde562f1df89c7afd05b1a93",
+    "projectFiles": [
+      "Assets/Sprites/Tutorial/Delivery/Entrance/tutorial_doorway_base.png"
+    ]
+  },
+  {
+    "source": "Hands/fp_delivery_hands_pose_sheet.png",
+    "sourceMatchesManifest": true,
+    "sha256": "bb7d35e70b77b308d0bccec7521964ab2da71f386d0ac56ef00688d53cd5d3e3",
+    "projectFiles": [
+      "Assets/Sprites/Tutorial/Delivery/FirstPerson/fp_delivery_hands_pose_sheet.png"
+    ]
+  },
+  {
+    "source": "NPC/tutorial_npc_front_sheet.png",
+    "sourceMatchesManifest": true,
+    "sha256": "ecfd20556fd4ff616ff6d07811039295bcd6727aa825238e0dfcef3e9cc653f8",
+    "projectFiles": [
+      "Assets/Sprites/Tutorial/Delivery/FirstPerson/tutorial_npc_front_sheet.png"
+    ]
+  },
+  {
+    "source": "Props/delivery_bag_empty.png",
+    "sourceMatchesManifest": true,
+    "sha256": "9c1a426fbd30d6173ac1823ada08f866591f85647ca25b47aaeee6565f1ea41c",
+    "projectFiles": [
+      "Assets/Sprites/Common/Delivery/Process/delivery_bag_empty.png"
+    ]
+  },
+  {
+    "source": "Props/delivery_envelope.png",
+    "sourceMatchesManifest": true,
+    "sha256": "a36df2773ee426247af2191bc53441aa4d918e8d3d50e20edf55865c96d02c62",
+    "projectFiles": [
+      "Assets/Sprites/Common/Delivery/Process/delivery_envelope.png"
+    ]
+  },
+  {
+    "source": "Props/icon_action_doorbell.png",
+    "sourceMatchesManifest": true,
+    "sha256": "db04084fa906a5535c50af1338c1feaf93fd7c2c6966ba47f976ccaaa544cc66",
+    "projectFiles": [
+      "Assets/Sprites/Common/Delivery/Interaction/icon_action_doorbell.png"
+    ]
+  },
+  {
+    "source": "Reference/approved_player_outfit.png",
+    "sourceMatchesManifest": true,
+    "sha256": "4cf9dd997d33ecb9fd52ed82e867b4b206f71a0d5df6be2e4d3a208222eca827",
+    "projectFiles": []
+  },
+  {
+    "source": "Reference/approved_tutorial_map.png",
+    "sourceMatchesManifest": true,
+    "sha256": "549d67efd0e1d010859ec1ea000ba8d907839e6c0b8c29ac58c6f4709eab5bca",
+    "projectFiles": []
+  },
+  {
+    "source": "UI/Bag/ui_delivery_bag_panel.png",
+    "sourceMatchesManifest": true,
+    "sha256": "7414e3caf29fe2e404d50c450ae7f7ae9e62f2e2f4d1a43770925e0126e55445",
+    "projectFiles": [
+      "Assets/Sprites/Common/Delivery/Process/ui_delivery_bag_panel.png"
+    ]
+  },
+  {
+    "source": "UI/Bag/ui_delivery_confirm_button_states.png",
+    "sourceMatchesManifest": true,
+    "sha256": "07e607e15870a70e42cecca76137ef566778d5681a294feda52943b2e3691cef",
+    "projectFiles": [
+      "Assets/Sprites/Common/Delivery/Process/ui_delivery_confirm_button_states.png"
+    ]
+  },
+  {
+    "source": "UI/Bag/ui_delivery_confirm_panel.png",
+    "sourceMatchesManifest": true,
+    "sha256": "e7e3fc36a71ab71434bbe91c4a2a1756443abe4bc4bba4f2ef990115206d7798",
+    "projectFiles": [
+      "Assets/Sprites/Common/Delivery/Process/ui_delivery_confirm_panel.png"
+    ]
+  },
+  {
+    "source": "UI/Bag/ui_delivery_reselect_button_states.png",
+    "sourceMatchesManifest": true,
+    "sha256": "8ce52724c54b2a077ab0786815f69ff2708d78610d14d045108bdc65b9211973",
+    "projectFiles": [
+      "Assets/Sprites/Common/Delivery/Process/ui_delivery_reselect_button_states.png"
+    ]
+  },
+  {
+    "source": "UI/Bag/ui_delivery_return_button_states.png",
+    "sourceMatchesManifest": true,
+    "sha256": "4ca443e58333118aeaf486fc65d90e348ba158c9322375f83fb97ab337778cf5",
+    "projectFiles": [
+      "Assets/Sprites/Common/Delivery/Process/ui_delivery_return_button_states.png"
+    ]
+  },
+  {
+    "source": "UI/Bag/ui_delivery_review_button_states.png",
+    "sourceMatchesManifest": true,
+    "sha256": "51be1648835e50e7cd1131754c4cd0fb698d7fa68f99749a3505771d486845a3",
+    "projectFiles": [
+      "Assets/Sprites/Common/Delivery/Process/ui_delivery_review_button_states.png"
+    ]
+  },
+  {
+    "source": "UI/Bag/ui_selected_slot_frame.png",
+    "sourceMatchesManifest": true,
+    "sha256": "df6672fc8b6f02d26dd6ed3babff75257872add73fdc14b628fe272ab88e13c0",
+    "projectFiles": [
+      "Assets/Sprites/Common/Delivery/Process/ui_selected_slot_frame.png"
+    ]
+  },
+  {
+    "source": "UI/Bag/ui_selection_check.png",
+    "sourceMatchesManifest": true,
+    "sha256": "f31a829920e9d2fa192b88ef983eda15be16764afa88d2f19b6daac7ee8e20a4",
+    "projectFiles": [
+      "Assets/Sprites/Common/Delivery/Process/ui_selection_check.png"
+    ]
+  },
+  {
+    "source": "UI/Interaction/ui_action_bell_2_states.png",
+    "sourceMatchesManifest": true,
+    "sha256": "b78f65c17dd01f3dfb6842236654e3d6f420df7d33caf904259be4310b8e650b",
+    "projectFiles": [
+      "Assets/Sprites/Common/Delivery/Interaction/ui_action_bell_2_states.png"
+    ]
+  },
+  {
+    "source": "UI/Interaction/ui_action_hand_over_1_states.png",
+    "sourceMatchesManifest": true,
+    "sha256": "bfd835b4730f15c831ceaccd8db9106e48f6a63f428ff36d0b26d3769b63155d",
+    "projectFiles": [
+      "Assets/Sprites/Common/Delivery/Interaction/ui_action_hand_over_1_states.png"
+    ]
+  },
+  {
+    "source": "UI/Interaction/ui_action_knock_1_states.png",
+    "sourceMatchesManifest": true,
+    "sha256": "4435439e698e832ef71840444a9bba557d95cde75fff258ad6e3f2ba2a85e793",
+    "projectFiles": [
+      "Assets/Sprites/Common/Delivery/Interaction/ui_action_knock_1_states.png"
+    ]
+  },
+  {
+    "source": "UI/Interaction/ui_action_leave_at_door_2_states.png",
+    "sourceMatchesManifest": true,
+    "sha256": "ea8ac71387333bd142db15b37d3d3f02c672f836fb116aaabb6819871e8e8434",
+    "projectFiles": [
+      "Assets/Sprites/Common/Delivery/Interaction/ui_action_leave_at_door_2_states.png"
+    ]
+  },
+  {
+    "source": "UI/Interaction/ui_action_leave_at_door_3_states.png",
+    "sourceMatchesManifest": true,
+    "sha256": "8603c96d9a51f126be5e97ba04f4557653c13a42aa8255eb46c0bcbb71735e78",
+    "projectFiles": [
+      "Assets/Sprites/Common/Delivery/Interaction/ui_action_leave_at_door_3_states.png"
+    ]
+  },
+  {
+    "source": "UI/Interaction/ui_prompt_f_interact_states.png",
+    "sourceMatchesManifest": true,
+    "sha256": "ce01476f4f44cf2953f919a868a1b18b9e3bfdb168011612de6c96b383e13f97",
+    "projectFiles": [
+      "Assets/Sprites/Common/Delivery/Interaction/ui_prompt_f_interact_states.png"
+    ]
+  },
+  {
+    "source": "UI/Reaction/ui_npc_speech_bubble.png",
+    "sourceMatchesManifest": true,
+    "sha256": "ae3b902180bfee8fdb3decf1956266b6d079891e3b108d492b7ad8b09cc566f7",
+    "projectFiles": [
+      "Assets/Sprites/Tutorial/Delivery/FirstPerson/ui_npc_speech_bubble.png"
+    ]
+  },
+  {
+    "source": "UI/Receipt/ui_receipt_back_button_states.png",
+    "sourceMatchesManifest": true,
+    "sha256": "d6fe050c1f185ce75295b5d2dfe0ae2f9c28fc504236d2e9752947ceb3e6bb35",
+    "projectFiles": [
+      "Assets/Sprites/Common/Delivery/Receipt/ui_receipt_back_button_states.png"
+    ]
+  },
+  {
+    "source": "UI/Receipt/ui_receipt_button_states.png",
+    "sourceMatchesManifest": true,
+    "sha256": "b22a27feca551a7f063b0717188d97fbefd0fc2dc4c75541dee8e463dbfcdf58",
+    "projectFiles": [
+      "Assets/Sprites/Common/Delivery/Receipt/ui_receipt_button_states.png"
+    ]
+  },
+  {
+    "source": "UI/Receipt/ui_receipt_close_button_states.png",
+    "sourceMatchesManifest": true,
+    "sha256": "e0bc6b2fa66975b76201468fb91c8bc46edda6dd314e275674b7157ddd81e77d",
+    "projectFiles": [
+      "Assets/Sprites/Common/Delivery/Receipt/ui_receipt_close_button_states.png"
+    ]
+  },
+  {
+    "source": "UI/Receipt/ui_receipt_detail_panel.png",
+    "sourceMatchesManifest": true,
+    "sha256": "5bc26fd1cee2e6c1a6483319846727d6262a0809e2be44efd5d030c0d6c7159a",
+    "projectFiles": [
+      "Assets/Sprites/Common/Delivery/Receipt/ui_receipt_detail_panel.png"
+    ]
+  },
+  {
+    "source": "UI/Receipt/ui_receipt_list_item_states.png",
+    "sourceMatchesManifest": true,
+    "sha256": "a90f48d2271f149458866a74751c8711bc51632e63cb1037aecc062ba824ab6d",
+    "projectFiles": [
+      "Assets/Sprites/Common/Delivery/Receipt/ui_receipt_list_item_states.png"
+    ]
+  },
+  {
+    "source": "UI/Receipt/ui_receipt_list_panel.png",
+    "sourceMatchesManifest": true,
+    "sha256": "768461cd642f47d21b2851c052dc60bf1cbba7d3cf1e6ab4f54ec763461e540b",
+    "projectFiles": [
+      "Assets/Sprites/Common/Delivery/Receipt/ui_receipt_list_panel.png"
+    ]
+  }
+]
