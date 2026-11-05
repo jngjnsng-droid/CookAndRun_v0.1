@@ -59,6 +59,7 @@ namespace CookAndRun.Opening
         private static void SceneLoaded(Scene scene, LoadSceneMode mode)
         {
             if (scene.name != "Kitchen" || played) return;
+            CookAndRun.Delivery.Stage1HUD.OpeningOrderPending = true;
             foreach (var root in scene.GetRootGameObjects())
                 if (root.GetComponentInChildren<KitchenOpening>(true) != null) return;
             var rootObject = new GameObject("KitchenOpening");
@@ -121,11 +122,12 @@ namespace CookAndRun.Opening
             view.transform.position = closePosition;
             view.orthographicSize = closeSize;
             SetFrame(sigh[0]);
-            // 페이드 인 동안에는 대사 시간을 소모하지 않는다.
+            // 오토바이가 사라지고 주방이 밝아지기 시작할 때 오프닝도 함께 시작한다.
             if (GameplayLoadingBridge.IsTransitionActive)
-                while (GameplayLoadingBridge.IsTransitionActive) yield return null;
+                while (GameplayLoadingBridge.IsTransitionActive &&
+                    !CookAndRun.Presentation.SceneTransition.IsKitchenRevealActive) yield return null;
             else yield return WaitForPresentation(1.6f);
-            Say("남은 돈이... 이것뿐이네."); money.gameObject.SetActive(true);
+            Say("남은 돈이... 이것뿐이네.");
             SetFrame(sigh[0]); yield return WaitForPresentation(0.5f);
             SetFrame(sigh[1]); yield return WaitForPresentation(0.6f);
             SetFrame(sigh[2]); yield return WaitForPresentation(0.6f);
@@ -302,6 +304,7 @@ namespace CookAndRun.Opening
         {
             if (IsOrderChecked) return;
             IsOrderChecked = true; receipt.gameObject.SetActive(false);
+            CookAndRun.Delivery.Stage1HUD.OpeningOrderPending = false;
             hint.text = "주문서 확인 완료! 조리대 앞으로 이동해 보세요. (이동: ← → / A D)";
             OrderChecked?.Invoke();
             var run=CookAndRun.Delivery.Stage1Run.Instance;
@@ -324,7 +327,7 @@ namespace CookAndRun.Opening
             if (holding && flow != null) flow.EndLoading(loadingId);
             holding = false;
         }
-        private void OnDisable() { StopAllCoroutines(); Restore(); if (canvas != null) canvas.gameObject.SetActive(false); }
+        private void OnDisable() { CookAndRun.Delivery.Stage1HUD.OpeningOrderPending = false; StopAllCoroutines(); Restore(); if (canvas != null) canvas.gameObject.SetActive(false); }
         private void OnDestroy()
         {
             foreach (var sprite in ownedSprites) if (sprite != null) Destroy(sprite);

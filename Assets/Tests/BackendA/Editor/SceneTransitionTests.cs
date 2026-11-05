@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Linq;
 using CookAndRun.Progression;
+using CookAndRun.Delivery;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -79,13 +80,28 @@ public sealed class SceneTransitionTests
         Assert.AreEqual("CookAndRun/LoadingSilhouette", actor.material.shader.name);
         float deadline = Time.realtimeSinceStartup + 25;
         Sprite first = actor.sprite;
-        bool animated = false, sawBootstrap = false, captured = false;
+        bool animated = false, sawBootstrap = false, captured = false, verifiedReveal = false;
         while (GameplayLoadingBridge.IsTransitionActive)
         {
             Assert.Less(Time.realtimeSinceStartup, deadline);
             string scene = SceneManager.GetActiveScene().name;
             if (scene == "Stage1_Start") sawBootstrap = true;
             animated |= actor.sprite != first;
+            if (!verifiedReveal && scene == "Kitchen" && actor.color.a == 0f && group.alpha < .8f && group.alpha > .4f)
+            {
+                var opening = GameObject.Find("KitchenOpening").GetComponent<MonoBehaviour>();
+                var dialogue = (Text)opening.GetType().GetField("dialogue",
+                    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(opening);
+                StringAssert.Contains("남은 돈", dialogue.text, "주방이 밝아지는 동안 오프닝 대사가 시작되어야 한다.");
+                Assert.IsTrue(Stage1HUD.OpeningOrderPending);
+                Assert.IsFalse(Stage1Run.Instance.hud.GetComponent<Canvas>().enabled,
+                    "오프닝 중에는 배달 시작·주문서 버튼이 보이면 안 된다.");
+                var audit = System.AppDomain.CurrentDomain.GetAssemblies()
+                    .Select(a => a.GetType("CookAndRun.Delivery.Editor.DeliveryGraphicsAudit")).First(t => t != null);
+                audit.GetMethod("CaptureScene").Invoke(null, new object[] {
+                    System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CookAndRun-LoadingValidation", "OpeningReveal.png"), 1920, 1080 });
+                verifiedReveal = true;
+            }
             if (!captured && scene == "Kitchen" && actor.color.a == 1f)
             {
                 var audit = System.AppDomain.CurrentDomain.GetAssemblies()
@@ -100,6 +116,7 @@ public sealed class SceneTransitionTests
         }
         Assert.IsTrue(sawBootstrap, "기존 공유 Run을 준비하는 씬을 유지한다.");
         Assert.IsTrue(animated, "로딩 잠금 중에도 오토바이가 움직인다.");
+        Assert.IsTrue(verifiedReveal, "화면이 밝아질 때 오프닝과 숨겨진 HUD를 확인한다.");
         Assert.AreEqual("Kitchen", SceneManager.GetActiveScene().name);
         while (flow.IsSwitchingScene || CookAndRun.Delivery.Stage1Run.Instance?.Batch == null)
         {
@@ -118,6 +135,16 @@ public sealed class SceneTransitionTests
         yield return new WaitForSecondsRealtime(.5f);
         Assert.AreEqual(kitchenHandle, SceneManager.GetActiveScene().handle, "주방을 다시 로드하지 않는다.");
         Assert.IsFalse(GameplayLoadingBridge.IsTransitionActive, "Stage1Entry가 두 번째 로딩을 시작하지 않는다.");
+        Assert.IsTrue(Stage1HUD.OpeningOrderPending);
+        Assert.IsFalse(Stage1Run.Instance.hud.GetComponent<Canvas>().enabled);
+        var openingObject = GameObject.Find("KitchenOpening").GetComponent<MonoBehaviour>();
+        var receipt = (Button)openingObject.GetType().GetField("receipt",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(openingObject);
+        receipt.onClick.Invoke();
+        yield return null;
+        Assert.IsFalse(Stage1HUD.OpeningOrderPending);
+        Assert.IsTrue(Stage1Run.Instance.hud.GetComponent<Canvas>().enabled);
+        Assert.IsTrue(Stage1Run.Instance.hud.ordersPanel.activeSelf);
         yield return new ExitPlayMode();
     }
 

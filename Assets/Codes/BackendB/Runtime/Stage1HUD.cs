@@ -11,6 +11,11 @@ namespace CookAndRun.Delivery
     /// <summary>편집 시점에 저장한 공통 HUD. UI는 상태를 읽고 Run/Flow에 요청만 한다.</summary>
     public sealed class Stage1HUD : MonoBehaviour
     {
+        /// <summary>첫 주방 오프닝 프론트가 씬 진입 때 true, 주문서 확인·화면 종료 때 false로 지정한다.
+        /// HUD는 표시만 숨기며 주문·시간·재화를 변경하지 않는다.</summary>
+        public static bool OpeningOrderPending { get; set; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetOpeningOrderPending() { OpeningOrderPending = false; }
         public Text status,ordersText,resultText,modeLabel,targetValue,revenueValue,completedValue;
         public Button travel,clear,orders,retry,resume,menu,ordersClose;
         public Text travelLabel;
@@ -109,6 +114,12 @@ namespace CookAndRun.Delivery
         public void OpenOrders() {ordersPanel.SetActive(true);}
         void Update()
         {
+            var canvas=GetComponent<Canvas>();
+            if(OpeningOrderPending && SceneManager.GetActiveScene().name=="Kitchen")
+            {
+                if(canvas!=null)canvas.enabled=false;
+                return;
+            }
             if(run==null || run.Batch==null)return;
             var f=Flow.Instance;var s=f.Session;
             bool playing=s.State==SessionState.Playing;
@@ -117,8 +128,8 @@ namespace CookAndRun.Delivery
                 UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame && !f.PauseShortcutConsumedThisFrame) {
                 f.ConsumePauseShortcut();CloseOrders();
             }
-            var canvas=GetComponent<Canvas>();
-            if(canvas!=null)canvas.enabled=!f.IsSwitchingScene && s.LoadingDepth==0 && SceneManager.GetActiveScene().name!="MainPlay";
+            if(canvas!=null)canvas.enabled=!f.IsSwitchingScene &&
+                s.LoadingDepth==0 && SceneManager.GetActiveScene().name!="MainPlay";
             bool kitchen=SceneManager.GetActiveScene().name=="Kitchen";
             bool apartment=SceneManager.GetActiveScene().name.StartsWith("Stage1_Delivery") || (run.IsTutorial && SceneManager.GetActiveScene().name==run.DeliveryScene);
             int seconds=(int)Math.Ceiling(s.RemainingSeconds);

@@ -20,6 +20,8 @@ namespace CookAndRun.Presentation
         private float animationStart;
         private int token;
         private bool holding;
+        /// <summary>주방 오프닝 프론트가 읽는 밝아지는 연출 시작 여부. false면 검정 로딩 화면이 아직 가려진 상태다.</summary>
+        public static bool IsKitchenRevealActive { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register()
@@ -87,6 +89,7 @@ namespace CookAndRun.Presentation
                         character.color = new Color(1, 1, 1, 0);
                         // 완전한 검정 프레임을 표시한 뒤 주방을 2초 동안 밝힌다.
                         yield return null;
+                        IsKitchenRevealActive = true;
                         yield return Fade(1, 0, 2f);
                     }
                     else yield return Fade(1, 0, fade);
@@ -94,6 +97,7 @@ namespace CookAndRun.Presentation
             }
             finally
             {
+                IsKitchenRevealActive = false;
                 if (group != null) { group.alpha = 0; group.blocksRaycasts = false; }
                 GameplayLoadingBridge.IsTransitionActive = false;
                 GameplayLoadingBridge.RunReset -= RenewLoading;
