@@ -165,7 +165,10 @@ namespace CookAndRun.Opening
             }
             else yield return WalkToStart(entrance, playerStartPosition, walkingCameraPosition,
                 closePosition, walkingCameraSize, closeSize, 1.6f);
-            if (animator != null) { animator.SetBool("isWalking", false); animator.enabled = false; animator.updateMode = animatorUpdateMode; }
+            // 도착한 자리에서 기본 대기 자세로 잠깐 멈춘 뒤 대사와 연출을 시작한다.
+            if (animator != null) animator.SetBool("isWalking", false);
+            yield return WaitForPresentation(0.5f);
+            if (animator != null) { animator.enabled = false; animator.updateMode = animatorUpdateMode; }
             playerRenderer.enabled = false;
             actor.gameObject.SetActive(true);
             if (playerBody != null) playerBody.simulated = bodyWasSimulated;
