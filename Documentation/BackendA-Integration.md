@@ -427,3 +427,7 @@ TutorialDeliveryController.DeliveryCompleted를 OnEnable 구독/OnDisable 해제
 - Cooking에서 가져온 기존 튜토리얼/ESC 메뉴/스테이지 선택·준비 화면의 텍스트는 같은 카페24 글꼴을 참조한다. 새 화면은 만들지 않았다.
 - 기존 Test 전용 KitchenDeliveryTransfer는 현재 Stage1Run과 PackingState.TransferAccepted 흐름으로 대체되어 제거했다. 이전 API를 사용하는 KitchenDeliverySceneTests 대신 Editor/Stage0JourneyTests가 실제 조리·포장·배달·재시도·선택 흐름을 검증한다. 기존 포장 모델 검사도 현재 API로 맞췄다.
 - 상태 변경은 GameFlowController를 통하고 Session은 표시용으로 읽는다. Changed/RunReset은 OnEnable에서 구독하고 OnDisable에서 해제하며 화면 진입 즉시 현재 상태를 읽는다. 프론트는 시간·재화를 중복 변경하지 않는다.
+
+검증 결과: 분리된 Unity 6000.0.65f1 프로젝트 전체 152개 중 151개 통과. 남은 배달 입력 검사는 두 ESC를 같은 프레임에 합성하여 새 중복 소비 방지와 충돌한 것으로, 입력 사이에 한 프레임을 두어 수정했다. 수정한 검사와 TutorialGuidanceTests(카페24 글꼴 참조 포함) 4/4 재검사 통과. 전체 묶음을 수정 후 다시 실행한 것은 아니며, 전체 결과와 재검사 결과를 Documentation/MergeValidation-20261105에 보관한다. 실제 조리·포장·실패 재도전·성공 후 선택·본편, 버거 슬롯/되돌리기, 안내·일시정지 관련 검사는 전체 묶음에서 통과했다. 튜토리얼 재료 강조/완성 버튼 및 3슬롯 렌더 캡처를 확인했다. 독립 실행 파일 빌드와 장시간 수동 플레이는 수행하지 않았다.
+
+검증 환경 참고: 새 프로젝트의 Pixel Perfect 패키지 변환기에 기존 네임스페이스 참조 오류가 있어 현재 작업 환경의 동일 패키지 캐시 수정본을 검증용 복사본에 사용했다. 저장소의 Packages 설정은 변경하지 않았다.

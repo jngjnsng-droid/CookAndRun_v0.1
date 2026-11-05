@@ -91,6 +91,7 @@ public sealed class DeliveryPlayTests
             ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Escape);
             Assert.IsFalse(v.IsReceiptOpen);Assert.IsTrue(v.window.activeSelf,"첫 ESC는 영수증만 닫고 가방 복원");
             ApplyKeys(c,keyboard);
+            yield return null; // 전역 ESC 중복 소비는 프레임 단위이므로 두 번째 입력은 다음 프레임에 보낸다.
             ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Escape);
             Assert.IsFalse(v.window.activeSelf);Assert.IsNull(c.LastResult);Assert.AreEqual(5,c.RemainingBags);
         } finally { UnityEngine.InputSystem.InputSystem.RemoveDevice(keyboard); UnityEngine.InputSystem.InputSystem.settings=previousSettings;Object.Destroy(inputSettings); }
