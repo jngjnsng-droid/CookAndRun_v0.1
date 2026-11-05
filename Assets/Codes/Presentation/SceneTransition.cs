@@ -62,9 +62,9 @@ namespace CookAndRun.Presentation
                     group.blocksRaycasts = true;
                     if (startingTutorial)
                     {
-                        // 시작 메뉴를 3초 동안 검게 덮은 뒤 오토바이를 표시한다.
+                        // 시작 메뉴를 2초 동안 검게 덮은 뒤 오토바이를 표시한다.
                         character.color = Color.clear;
-                        yield return Fade(0, 1, 3f, true);
+                        yield return Fade(0, 1, 2f, true);
                         character.color = Color.white;
                         animationStart = Time.realtimeSinceStartup;
                     }

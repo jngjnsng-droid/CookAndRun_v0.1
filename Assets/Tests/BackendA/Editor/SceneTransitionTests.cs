@@ -98,7 +98,7 @@ public sealed class SceneTransitionTests
                 if (group.alpha >= 1f)
                 {
                     darkened = true;
-                    Assert.That(Time.realtimeSinceStartup - started, Is.InRange(2.7f, 3.4f));
+                    Assert.That(Time.realtimeSinceStartup - started, Is.InRange(1.7f, 2.4f));
                 }
             }
             else if (scene == "Kitchen" && actor.color.a == 0f && group.alpha < 1f && revealStarted < 0f)
@@ -155,9 +155,9 @@ public sealed class SceneTransitionTests
             System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(standingOpening);
         Sprite standingFrame = standingActor.sprite;
         Assert.IsTrue(string.IsNullOrEmpty(standingDialogue.text));
-        yield return new WaitForSecondsRealtime(.7f);
+        yield return new WaitForSecondsRealtime(.3f);
         Assert.IsTrue(string.IsNullOrEmpty(standingDialogue.text));
-        Assert.AreSame(standingFrame, standingActor.sprite, "밝아진 뒤 1초 동안 같은 자세로 서 있다.");
+        Assert.AreSame(standingFrame, standingActor.sprite, "밝아진 뒤 0.5초 동안 같은 자세로 서 있다.");
         var standingAudit = System.AppDomain.CurrentDomain.GetAssemblies()
             .Select(a => a.GetType("CookAndRun.Delivery.Editor.DeliveryGraphicsAudit")).First(t => t != null);
         standingAudit.GetMethod("CaptureScene").Invoke(null, new object[] {
@@ -167,7 +167,7 @@ public sealed class SceneTransitionTests
             Assert.Less(Time.realtimeSinceStartup, deadline);
             yield return null;
         }
-        Assert.That(Time.realtimeSinceStartup - fullyBrightAt, Is.InRange(.9f, 1.4f));
+        Assert.That(Time.realtimeSinceStartup - fullyBrightAt, Is.InRange(.4f, .9f));
         StringAssert.Contains("남은 돈", standingDialogue.text);
         while (flow.IsSwitchingScene || CookAndRun.Delivery.Stage1Run.Instance?.Batch == null)
         {

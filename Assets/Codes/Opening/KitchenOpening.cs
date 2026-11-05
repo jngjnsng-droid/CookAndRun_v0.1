@@ -122,11 +122,11 @@ namespace CookAndRun.Opening
             view.transform.position = closePosition;
             view.orthographicSize = closeSize;
             SetFrame(sigh[0]);
-            // 주방이 완전히 밝아진 뒤 첫 자세를 1초 동안 유지한다.
+            // 주방이 완전히 밝아진 뒤 첫 자세를 0.5초 동안 유지한다.
             if (GameplayLoadingBridge.IsTransitionActive)
             {
                 while (GameplayLoadingBridge.IsTransitionActive) yield return null;
-                yield return WaitForPresentation(1f);
+                yield return WaitForPresentation(.5f);
             }
             else yield return WaitForPresentation(1.6f);
             Say("남은 돈이... 이것뿐이네.");
