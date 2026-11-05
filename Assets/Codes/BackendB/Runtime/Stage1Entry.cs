@@ -11,6 +11,8 @@ namespace CookAndRun.Delivery
             var flow=CookAndRun.Progression.GameFlowController.EnsureExists();
             // 공통 전환이 끝난 뒤 초기화한다. 실제 튜토리얼 세션은 그대로 유지한다.
             while(flow.IsSwitchingScene || CookAndRun.Progression.GameplayLoadingBridge.IsTransitionActive) yield return null;
+            // 공통 로딩이 이미 주방까지 이어 처리했으면 영속 Run에 붙은 Entry는 재이동하지 않는다.
+            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "Stage1_Start") yield break;
             var run=Stage1Run.Instance;run.EnsureStarted();
             while(flow.IsSwitchingScene || flow.Session.LoadingDepth>0) yield return null;
             if(run!=null && flow.CanAcceptActions)run.Travel("Kitchen");

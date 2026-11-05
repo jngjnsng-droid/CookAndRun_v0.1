@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Passed" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-05 06:06:40Z" end-time="2026-11-05 06:06:41Z" duration="0.938782">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="153" result="Passed" start-time="2026-11-05 06:06:40Z" end-time="2026-11-05 06:06:41Z" duration="0.938782" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1189" name="CookAndRun.Transition.Tests.dll" fullname="/private/tmp/CookAndRun-MergeValidation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="19" result="Passed" start-time="2026-11-05 06:06:41Z" end-time="2026-11-05 06:06:41Z" duration="0.858110" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="4432" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1175" name="SceneTransitionTests" fullname="SceneTransitionTests" classname="SceneTransitionTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-05 06:06:07Z" end-time="2026-11-05 06:06:18Z" duration="11.784486" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1177" name="GameStartKeepsMotorcycleOnBlackThroughBootstrapScene" fullname="SceneTransitionTests.GameStartKeepsMotorcycleOnBlackThroughBootstrapScene" methodname="GameStartKeepsMotorcycleOnBlackThroughBootstrapScene" classname="SceneTransitionTests" runstate="Runnable" seed="2074135952" result="Passed" start-time="2026-11-05 06:05:57Z" end-time="2026-11-05 06:06:05Z" duration="7.462322" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1176" name="TransitionUsesSheetAndReleasesLoadingThenSkipsBurger" fullname="SceneTransitionTests.TransitionUsesSheetAndReleasesLoadingThenSkipsBurger" methodname="TransitionUsesSheetAndReleasesLoadingThenSkipsBurger" classname="SceneTransitionTests" runstate="Runnable" seed="447381474" result="Passed" start-time="2026-11-05 06:06:05Z" end-time="2026-11-05 06:06:18Z" duration="13.436231" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1178" name="Stage0JourneyTests" fullname="Stage0JourneyTests" classname="Stage0JourneyTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-05 06:06:41Z" end-time="2026-11-05 06:06:41Z" duration="0.853332" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1179" name="OrderBoardUsesActualRecipesAndKeepsBusinessClockRunning" fullname="Stage0JourneyTests.OrderBoardUsesActualRecipesAndKeepsBusinessClockRunning" methodname="OrderBoardUsesActualRecipesAndKeepsBusinessClockRunning" classname="Stage0JourneyTests" runstate="Runnable" seed="1369307945" result="Passed" start-time="2026-11-05 06:06:18Z" end-time="2026-11-05 06:06:41Z" duration="22.988959" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: /Users/jeongjinseong/Library/Application Support/DefaultCompany/CookAndRun_0_1/TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

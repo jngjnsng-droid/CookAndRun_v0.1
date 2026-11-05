@@ -38,7 +38,7 @@ public class MainMenuManager : MonoBehaviour
     {
         if (!GameplayLoadingBridge.HasBusinessRun)
         {
-            GameFlowController.EnsureExists().StartNewGame();
+            // 새 회차 시작/씬 로드는 아래 A 요청 한 번으로 처리한다.
             CookAndRun.Opening.KitchenOpening.AllowReplay();
             CookAndRun.Cooking.KitchenStage1Link.ResetFoods();
         }

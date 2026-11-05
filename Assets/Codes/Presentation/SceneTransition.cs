@@ -15,6 +15,7 @@ namespace CookAndRun.Presentation
         private CanvasGroup group;
         private Image character;
         private Sprite[] frames;
+        private Material characterMaterial;
         private bool busy;
         private float animationStart;
         private int token;
@@ -53,11 +54,21 @@ namespace CookAndRun.Presentation
                 float started = Time.realtimeSinceStartup;
                 animationStart = started;
                 float fade = config == null ? 0.6f : Mathf.Max(0.01f, config.fadeSeconds);
-                if (!skip) yield return Fade(0, 1, fade);
+                // 로딩 중 메뉴나 중간 시작 씬이 비치지 않도록 배경은 처음부터 불투명하다.
+                if (!skip) { group.alpha = 1; group.blocksRaycasts = true; }
                 var operation = SceneManager.LoadSceneAsync(sceneName);
                 if (operation == null) throw new InvalidOperationException("씬 로드 요청 실패: " + sceneName);
                 while (!operation.isDone) yield return null;
-                // 새 씬 Start에서 초기화되는 회차와 로딩 잠금을 반영한다.
+                // Stage1_Start는 공유 Run/HUD를 준비하는 중간 씬이다. 화면을 열지 않고
+                // 같은 로딩 아래에서 주방까지 이동한다. 영속 Entry는 목적지를 확인해 재전환하지 않는다.
+                if (sceneName == "Stage1_Start")
+                {
+                    sceneName = "Kitchen";
+                    operation = SceneManager.LoadSceneAsync(sceneName);
+                    if (operation == null) throw new InvalidOperationException("씬 로드 요청 실패: " + sceneName);
+                    while (!operation.isDone) yield return null;
+                }
+                // 주방 오프닝의 카메라/화면 초기화가 검정 배경 아래에서 끝나도록 기다린다.
                 yield return null;
                 if (!skip)
                 {
@@ -126,6 +137,12 @@ namespace CookAndRun.Presentation
             character = actor.GetComponent<Image>();
             character.preserveAspect = true;
             character.raycastTarget = false;
+            var silhouetteShader = Resources.Load<Shader>("LoadingSilhouette");
+            if (silhouetteShader != null)
+            {
+                characterMaterial = new Material(silhouetteShader);
+                character.material = characterMaterial;
+            }
             if (config == null || config.sheet == null)
             {
                 Debug.LogWarning("LoadingAnimation 시트가 없어 검은 페이드만 재생합니다.");
@@ -164,6 +181,7 @@ namespace CookAndRun.Presentation
         private void OnDestroy()
         {
             if (instance == this) instance = null;
+            if (characterMaterial != null) Destroy(characterMaterial);
             if (frames != null) foreach (var frame in frames) if (frame != null) Destroy(frame);
         }
     }

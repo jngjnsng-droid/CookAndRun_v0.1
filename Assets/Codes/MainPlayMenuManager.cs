@@ -46,7 +46,7 @@ public class MainPlayMenuManager : MonoBehaviour
         // 기존 회차 재개에는 음식/오프닝 초기화를 실행하지 않는다. 영업 상태 변경은 A에 요청한다.
         if (!GameplayLoadingBridge.HasBusinessRun)
         {
-            GameFlowController.EnsureExists().StartNewGame();
+            // 새 회차 시작/씬 로드는 아래 A 요청 한 번으로 처리한다.
             CookAndRun.Opening.KitchenOpening.AllowReplay();
             CookAndRun.Cooking.KitchenStage1Link.ResetFoods();
         }
