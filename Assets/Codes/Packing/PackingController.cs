@@ -10,6 +10,11 @@ namespace CookAndRun.Cooking
     public sealed class PackingController : MonoBehaviour, ICookingInteraction
     {
         private static PackingState shared;
+        private static PackingController openPacking;
+        /// <summary>튀김 시간 담당이 읽는다. 포장 창만 열린 경우 true이며 실제 로딩/일시정지는 false다.
+        /// 플레이어 입력과 영업 타이머 잠금은 그대로 유지한다.</summary>
+        public static bool AllowsBackgroundCooking => openPacking != null && openPacking.IsOpen &&
+            openPacking.holdsLoading && GameplayLoadingBridge.CanUseOwnedOverlay(openPacking.loadingId);
         private readonly HashSet<int> selected = new HashSet<int>();
         private KitchenPattyInventory inventory;
         private PlayerMovement player;
@@ -24,6 +29,8 @@ namespace CookAndRun.Cooking
         private bool holdsLoading;
         /// <summary>프론트/B 표시 담당이 읽는 현재 대기 음식/봉투. 직접 변경 대신 이 컨트롤러의 요청 함수를 사용한다. 씬 왕복에는 보존하고 Play 재시작 시 초기화한다.</summary>
         public PackingState State => shared;
+        /// <summary>표시 담당: 포장대 보관분과 배달 가방의 남은 봉투 합계(개).</summary>
+        public int TotalBagCount => (shared?.Bags.Count??0)+(CookAndRun.Delivery.Stage1Run.Instance?.Batch?.Delivery.BagCount??0);
         /// <summary>프론트가 현재 포장 창 표시 여부를 읽는다. 새 창이 열렸을 때 이 값과 State를 즉시 읽어 갱신한다.</summary>
         public bool IsOpen { get; private set; }
         /// <summary>프론트/B 담당: OnEnable에서 구독, OnDisable에서 해제. 이동/선택/포장 후 발생한다. 새 화면에서는 State와 IsSelected를 먼저 읽는다. 이벤트에서 음식을 재차 차감하지 않는다.</summary>
@@ -39,7 +46,7 @@ namespace CookAndRun.Cooking
             }
         }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetState() { shared = null; }
+        private static void ResetState() { shared = null; openPacking = null; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register()
         {
@@ -52,6 +59,17 @@ namespace CookAndRun.Cooking
             var rootObject = new GameObject("PackingStation"); SceneManager.MoveGameObjectToScene(rootObject, scene);
             rootObject.AddComponent<PackingController>();
         }
+        /// <summary>새 게임/본편 재도전에서만 호출. 일반 주방·배달 왕복에서는 호출하지 않아 미포장 음식과 봉투를 보존한다.</summary>
+        public static void ResetForNewAttempt() { shared=null; }
+        /// <summary>아파트 출발 직전 호출. A가 허용한 현재 시도에 봉투를 인계하고 수락된 원본만 소비한다.
+        /// 반환값은 이동 개수(개). 종료/로딩/중복 인계는 0이며 기존 저장 봉투는 유지한다.</summary>
+        public int TransferToDelivery(CookAndRun.Delivery.Stage1Run run)
+        {
+            if(run==null || shared==null || IsOpen || !CanAct())return 0;
+            int token=run.AttemptToken;
+            int moved=shared.TransferAccepted(b=>run.TryReceiveCookedBag(CookAndRun.Delivery.PackedBagAdapter.Convert(b),token));
+            if(moved>0)NotifyChanged();return moved;
+        }
         private void Start()
         {
             player = FindFirstObjectByType<PlayerMovement>(); inventory = FindFirstObjectByType<KitchenPattyInventory>();
@@ -62,7 +80,6 @@ namespace CookAndRun.Cooking
             if (settings == null || player == null || inventory == null || background == null || background.sprite == null)
             { Debug.LogError("PackingStation: 포장 설정/플레이어/인벤토리/배경 연결을 확인하세요."); enabled = false; return; }
             if (shared == null) shared = new PackingState(settings.bagCapacity);
-            CookAndRun.Delivery.KitchenDeliveryTransfer.Packing = shared;
             flow = GameFlowController.EnsureExists(); windows = FindObjectsByType<GameRuleUI>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             Bounds bounds = background.sprite.bounds;
             table = background.transform.TransformPoint(new Vector3(bounds.min.x + bounds.size.x * settings.tablePoint.x / 2048,
@@ -84,7 +101,7 @@ namespace CookAndRun.Cooking
             Mathf.Abs(player.transform.position.x - table.x) <= settings.interactionDistance;
         private bool CanAct()
         {
-            if (!isActiveAndEnabled || settings == null || player == null || inventory == null || Time.timeScale <= 0) return false;
+            if (BurgerAssemblyOverlay.BlocksKitchenInput || !isActiveAndEnabled || settings == null || player == null || inventory == null || Time.timeScale <= 0) return false;
             if (flow != null && flow.IsLoading) return false;
             if (windows != null) foreach (var window in windows) if (window != null && window.IsOpen) return false;
             return true;
@@ -93,9 +110,8 @@ namespace CookAndRun.Cooking
         private void Update()
         {
             if (view == null) return;
-            if (Input.GetKeyDown(KeyCode.G)) { TryStartTutorialDelivery(); return; }
             if (Input.GetKeyDown(KeyCode.C)) SetOpen(!IsOpen);
-            else if (IsOpen && Input.GetKeyDown(KeyCode.Escape)) SetOpen(false);
+            else if (IsOpen && Input.GetKeyDown(KeyCode.Escape)) {GameplayLoadingBridge.ConsumePauseShortcut();SetOpen(false);}
             if (!IsOpen && CanAct() && GrillInteractionInput.TryConsumePress(this)) TryDeposit();
             if (prompt != null) prompt.enabled = !float.IsPositiveInfinity(InteractionDistanceSquared) && GrillInteractionInput.IsNearest(this);
             if (openPrompt != null) openPrompt.enabled = !IsOpen && CanAct() && IsNearTable();
@@ -118,19 +134,16 @@ namespace CookAndRun.Cooking
             if (view == null || open == IsOpen) return false;
             if (open && (!CanAct() || !IsNearTable())) return false;
             IsOpen = open;
-            if (open) { loadingId = flow.BeginLoading(); holdsLoading = true; }
+            if (open) { loadingId = flow.BeginLoading(); holdsLoading = true; openPacking = this; }
             else ReleaseLoading();
             view.SetOpen(open); NotifyChanged(); return true;
         }
-        private bool CanUseOpenWindow() => IsOpen && holdsLoading && flow != null &&
-            !flow.IsSwitchingScene && !flow.Session.IsPaused && flow.Session.RunId == loadingId &&
-            flow.Session.LoadingDepth == 1;
         /// <summary>선택 표시 담당이 0 기반 대기 슬롯의 선택 여부를 읽는다.</summary>
         public bool IsSelected(int index) => selected.Contains(index);
         /// <summary>열린 포장 창의 음식 클릭 담당이 선택/해제를 요청한다. 잘못된 번호/닫힌 창은 false, 변경 성공은 true다.</summary>
         public bool ToggleSelection(int index)
         {
-            if (!CanUseOpenWindow() || index < 0 || index >= shared.Count) return false;
+            if (!IsOpen || !holdsLoading || !GameplayLoadingBridge.CanUseOwnedOverlay(loadingId) || index < 0 || index >= shared.Count) return false;
             if (!selected.Add(index)) selected.Remove(index);
             NotifyChanged(); return true;
         }
@@ -138,25 +151,18 @@ namespace CookAndRun.Cooking
         /// 성공 시 선택 음식만 종이봉투 하나로 저장하고 선택을 비운다. 실제 주문/재화/시간 판정은 변경하지 않는다.</summary>
         public bool TryPackSelected()
         {
-            if (!CanUseOpenWindow()) return false;
+            if (!IsOpen || !holdsLoading || !GameplayLoadingBridge.CanUseOwnedOverlay(loadingId)) return false;
+            if (TotalBagCount >= shared.BagCapacity) {view.ShowMessage("배달 가방이 가득 찼어요. 먼저 배달을 완료해 주세요.");return false;}
             if (!shared.TryPack(new SortedSet<int>(selected), out var bag))
             { view.ShowMessage(shared.Bags.Count >= shared.BagCapacity ? "배달 가방이 가득 찼어요. 음식은 그대로 유지됩니다." : "봉투에 함께 담을 음식을 먼저 선택해 주세요."); return false; }
             selected.Clear(); NotifyChanged(); view.ShowMessage(bag.Contents.Count + "개를 종이봉투에 담았어요."); return true;
-        }
-        /// <summary>프론트 출발 요청 또는 포장대 근처 G 키에서 호출. 봉투가 있어야 Tutorial_delivery로 이동한다.
-        /// 포장 창을 닫은 뒤 호출한다. 범위 밖/로딩/일시정지/빈 가방/미등록 씬이면 false이며 모든 음식을 보존한다.
-        /// 실제 로딩과 시간 잠금은 A가 처리하므로 프론트가 봉투나 시간을 추가 변경하지 않는다.</summary>
-        public bool TryStartTutorialDelivery()
-        {
-            if (IsOpen || !CanAct() || !IsNearTable() || shared == null || shared.Bags.Count == 0) return false;
-            return flow.LoadGameplayScene("Tutorial_delivery");
         }
         private void NotifyChanged()
         {
             if (Changed == null) return;
             foreach (Action listener in Changed.GetInvocationList()) try { listener(); } catch (Exception error) { Debug.LogException(error, this); }
         }
-        private void ReleaseLoading() { if (holdsLoading && flow != null) flow.EndLoading(loadingId); holdsLoading = false; }
+        private void ReleaseLoading() { if (openPacking == this) openPacking = null; if (holdsLoading && flow != null) flow.EndLoading(loadingId); holdsLoading = false; }
         private void OnDisable()
         {
             GrillInteractionInput.Unregister(this); ReleaseLoading(); IsOpen = false;

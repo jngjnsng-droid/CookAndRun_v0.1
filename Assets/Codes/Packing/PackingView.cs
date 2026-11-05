@@ -25,6 +25,9 @@ namespace CookAndRun.Cooking
         private Sprite paperBag;
         private int page;
         private bool subscribed;
+        private RectTransform foodDetailsPanel;
+        private Text foodDetailsText;
+        private int hoveredSlot = -1;
         /// <summary>포장대 안내 담당이 생성 후 읽는 F 안내 Sprite. 이 View가 해제하므로 외부에서 Destroy하지 않는다.</summary>
         public Sprite DepositSprite { get; private set; }
         /// <summary>포장대 담당이 읽는 C 안내 Sprite. 포장대 근처에서만 월드에 표시하며 이 View가 해제한다.</summary>
@@ -33,7 +36,7 @@ namespace CookAndRun.Cooking
         public void Initialize(PackingController controller)
         {
             owner = controller;
-            font = Font.CreateDynamicFontFromOSFont(new[] { "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR" }, 24);
+            font = CookAndRun.Delivery.DeliveryReadableStyle.GameFont;
             if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             DepositSprite = Load("DepositPrompt", new Rect(90, 145, 1990, 460), new Vector2(2173, 724));
             paperBag = Load("delivery_food_icons", new Rect(35, 660, 335, 360), new Vector2(1448, 1086));
@@ -79,6 +82,7 @@ namespace CookAndRun.Cooking
                 var mark = rect.gameObject.AddComponent<Image>(); mark.color = Color.clear; selections[slot] = mark;
                 var button = rect.gameObject.AddComponent<Button>(); button.targetGraphic = mark; foodSlots[slot] = button;
                 button.transition = Selectable.Transition.None;
+                rect.gameObject.AddComponent<PackingFoodHover>().Bind(this, slot);
                 var iconRect = Rect("Food", rect, Vector2.one * 0.5f, Vector2.zero, new Vector2(55,55));
                 foodIcons[slot] = Picture(iconRect, null);
                 button.onClick.AddListener(() => { if (slotIndices[slot] >= 0) owner.ToggleSelection(slotIndices[slot]); });
@@ -95,6 +99,17 @@ namespace CookAndRun.Cooking
             MakeTextButton("PreviousPage", panelRect, new Vector2(-200,-470), "◀", () => { page = Mathf.Max(0,page-1); Refresh(); });
             MakeTextButton("NextPage", panelRect, new Vector2(200,-470), "▶", () => { page = Mathf.Min(PageCount()-1,page+1); Refresh(); });
             message = Label("PackingMessage", root, new Vector2(0,490), new Vector2(1750,60), 26);
+            foodDetailsPanel = Rect("PackingFoodDetails", root, Vector2.one * 0.5f, Vector2.zero, new Vector2(350, 400));
+            var detailBackground = foodDetailsPanel.gameObject.AddComponent<Image>();
+            detailBackground.color = new Color(1f, 0.96f, 0.83f); detailBackground.raycastTarget = false;
+            var outline = foodDetailsPanel.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(0.3f, 0.14f, 0.03f); outline.effectDistance = new Vector2(3, -3);
+            foodDetailsText = Label("FoodDescription", foodDetailsPanel, Vector2.zero, new Vector2(310, 360), 26);
+            foodDetailsText.alignment = TextAnchor.UpperLeft;
+            foodDetailsText.color = new Color(0.2f, 0.09f, 0.02f);
+            foodDetailsText.supportRichText = true;
+            foodDetailsText.GetComponent<Outline>().enabled = false;
+            foodDetailsPanel.gameObject.SetActive(false);
             Subscribe(); Refresh(); SetOpen(false);
         }
         private void OwnIcon(FoodItem kind, Sprite sprite) { icons[kind] = sprite; if (sprite != null) owned.Add(sprite); }
@@ -124,6 +139,7 @@ namespace CookAndRun.Cooking
         {
             if (owner == null || canvas == null) return;
             page = Mathf.Clamp(page, 0, PageCount()-1);
+            HideFoodDetails(hoveredSlot);
             var groups = Groups(); int selectedCount = 0;
             for (int i = 0; i < owner.State.Count; i++) if (owner.IsSelected(i)) selectedCount++;
             for (int group = 0; group < 3; group++) for (int i = 0; i < 10; i++)
@@ -135,14 +151,67 @@ namespace CookAndRun.Cooking
                 Sprite icon = null; if (source >= 0) icons.TryGetValue(owner.State.GetItem(source), out icon);
                 foodIcons[slot].sprite = icon; foodIcons[slot].enabled = icon != null;
             }
-            for (int i = 0; i < bagSlots.Count; i++) bagSlots[i].gameObject.SetActive(i < owner.State.Bags.Count);
-            summary.text = "배달 가방 " + owner.State.Bags.Count + "/" + owner.State.BagCapacity + "  ·  포장 대기 " + owner.State.Count + "개";
+            for (int i = 0; i < bagSlots.Count; i++) bagSlots[i].gameObject.SetActive(i < owner.TotalBagCount);
+            summary.text = "배달 가방 " + owner.TotalBagCount + "/" + owner.State.BagCapacity + "  ·  포장 대기 " + owner.State.Count + "개";
             pageLabel.text = (page+1) + " / " + PageCount() + "  ·  선택 " + selectedCount + "개";
-            packButton.interactable = selectedCount > 0 && owner.State.Bags.Count < owner.State.BagCapacity;
+            packButton.interactable = selectedCount > 0 && owner.TotalBagCount < owner.State.BagCapacity;
+        }
+        /// <summary>오른쪽 포장대 슬롯 hover/focus 담당. 현재 페이지의 실제 버거 기록/음료 종류를 읽기만 한다.</summary>
+        public void ShowFoodDetails(int visibleSlot)
+        {
+            if (owner == null || !owner.IsOpen || visibleSlot < 0 || visibleSlot >= slotIndices.Length) return;
+            int source = slotIndices[visibleSlot];
+            if (source < 0 || source >= owner.State.Count) return;
+            hoveredSlot = visibleSlot;
+            FoodItem item = owner.State.GetItem(source);
+            var text = new StringBuilder("<b>" + Name(item) + "</b>\n");
+            var burger = owner.State.GetBurger(source);
+            if (item == FoodItem.Burger && burger != null)
+            {
+                text.Append("구성 재료\n");
+                var shown = new HashSet<BurgerIngredient>();
+                foreach (var ingredient in burger.Layers)
+                    if (shown.Add(ingredient)) text.Append(BurgerRecipe.GetIngredientName(ingredient))
+                        .Append(" × ").Append(burger.CountOf(ingredient)).Append('\n');
+            }
+            else if (item == FoodItem.Burger) text.Append("저장된 재료 기록이 없습니다.");
+            else text.Append("수량 × 1");
+            foodDetailsText.text = text.ToString().TrimEnd();
+            foodDetailsPanel.gameObject.SetActive(true);
+            foodDetailsPanel.SetAsLastSibling();
+            LayoutFoodDetails();
+        }
+        /// <summary>슬롯에서 벗어나거나 창/페이지가 바뀔 때 호출. 다른 슬롯으로 이미 이동했다면 새 상세는 닫지 않는다.</summary>
+        public void HideFoodDetails(int visibleSlot)
+        {
+            if (visibleSlot != hoveredSlot) return;
+            hoveredSlot = -1;
+            if (foodDetailsPanel != null) foodDetailsPanel.gameObject.SetActive(false);
+        }
+        private void LateUpdate() { if (hoveredSlot >= 0) LayoutFoodDetails(); }
+        private void LayoutFoodDetails()
+        {
+            var root = (RectTransform)canvas.transform;
+            float height = Mathf.Min(root.rect.height - 32, foodDetailsText.preferredHeight + 40);
+            foodDetailsPanel.sizeDelta = new Vector2(350, height);
+            foodDetailsText.rectTransform.sizeDelta = new Vector2(310, height - 32);
+            var panelRect = (RectTransform)panel.transform;
+            float x = panelRect.anchoredPosition.x - panelRect.rect.width / 2 - 193;
+            float y = panelRect.anchoredPosition.y + panelRect.rect.height / 2 - height / 2;
+            foodDetailsPanel.anchoredPosition = new Vector2(
+                Mathf.Clamp(x, root.rect.xMin + 191, root.rect.xMax - 191),
+                Mathf.Clamp(y, root.rect.yMin + height / 2 + 16, root.rect.yMax - height / 2 - 16));
         }
         private void ShowBag(int index)
         {
-            if (index >= owner.State.Bags.Count) return;
+            var delivery=CookAndRun.Delivery.Stage1Run.Instance?.Batch?.Delivery;
+            int carried=delivery?.BagCount??0;
+            if(index<carried) {
+                bagDetails.text="봉투 "+(index+1)+" 내용\n"+CookAndRun.Delivery.DeliveryJudge.Describe(delivery.ReadBag(delivery.BagIds[index]).contents);
+                return;
+            }
+            index-=carried;
+            if (index < 0 || index >= owner.State.Bags.Count) return;
             var text = new StringBuilder("봉투 " + (index+1) + " 내용\n");
             foreach (var food in owner.State.Bags[index].Contents)
             {
@@ -172,7 +241,7 @@ namespace CookAndRun.Cooking
             }
         }
         /// <summary>컨트롤러 담당이 열기/닫기 직후 호출. 원래 인벤토리와 데이터는 건드리지 않고 포장 모달만 표시한다.</summary>
-        public void SetOpen(bool open) { if (canvas != null) canvas.enabled = open; if (panel != null) panel.SetActive(open); if (shade != null) shade.SetActive(open); if (open) Refresh(); }
+        public void SetOpen(bool open) { HideFoodDetails(hoveredSlot); if (canvas != null) canvas.enabled = open; if (panel != null) panel.SetActive(open); if (shade != null) shade.SetActive(open); if (open) Refresh(); }
         /// <summary>컨트롤러가 포장 창 표시 상태를 전달한다. 닫힌 동안 가방과 포장 인벤토리 전체를 숨기며 데이터는 유지한다.</summary>
         public void SetHudVisible(bool visible) { if (canvas != null) canvas.enabled = visible; }
         /// <summary>입력 결과 담당이 성공/실패 안내 문장을 전달. null은 빈 문장으로 처리한다.</summary>
@@ -180,7 +249,7 @@ namespace CookAndRun.Cooking
         private void Subscribe() { if (owner != null && !subscribed) { owner.Changed += Refresh; subscribed = true; } }
         private void OnEnable() { Subscribe(); if (canvas != null) Refresh(); }
         private void OnDisable() { if (owner != null && subscribed) owner.Changed -= Refresh; subscribed = false; }
-        private void OnDestroy() { foreach (var sprite in owned) if (sprite != null) Destroy(sprite); if (font != null && font.name != "LegacyRuntime") Destroy(font); }
+        private void OnDestroy() { foreach (var sprite in owned) if (sprite != null) Destroy(sprite); }
         private static RectTransform Rect(string name, Transform parent, Vector2 anchor, Vector2 position, Vector2 size)
         {
             var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>(); rect.SetParent(parent,false);

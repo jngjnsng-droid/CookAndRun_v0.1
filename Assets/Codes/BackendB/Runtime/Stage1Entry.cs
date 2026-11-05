@@ -1,0 +1,19 @@
+using System.Collections;
+using UnityEngine;
+namespace CookAndRun.Delivery
+{
+    /// <summary>기존 시작 씬 연결. MainPlay가 준비한 실제 0번은 유지하고 직접 본편 진입일 때만 1번 세션을 만든다.
+    /// 기존 Kitchen으로 이동하며 같은 단계 왕복에는 새 세션을 만들지 않는다.</summary>
+    public sealed class Stage1Entry : MonoBehaviour
+    {
+        IEnumerator Start()
+        {
+            var flow=CookAndRun.Progression.GameFlowController.EnsureExists();
+            // 공통 전환이 끝난 뒤 초기화한다. 실제 튜토리얼 세션은 그대로 유지한다.
+            while(flow.IsSwitchingScene || CookAndRun.Progression.GameplayLoadingBridge.IsTransitionActive) yield return null;
+            var run=Stage1Run.Instance;run.EnsureStarted();
+            while(flow.IsSwitchingScene || flow.Session.LoadingDepth>0) yield return null;
+            if(run!=null && flow.CanAcceptActions)run.Travel("Kitchen");
+        }
+    }
+}

@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="28" result="Passed" total="28" passed="28" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-10-30 07:58:07Z" end-time="2026-10-30 07:58:16Z" duration="8.600209">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="60" result="Passed" start-time="2026-10-30 07:58:07Z" end-time="2026-10-30 07:58:16Z" duration="8.600209" total="28" passed="28" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1074" name="CookAndRun.Delivery.Tests.dll" fullname="C:/Users/user/Documents/Codex/2026-09-15/new-chat/work/delivery-requests-validation/Library/ScriptAssemblies/CookAndRun.Delivery.Tests.dll" runstate="Runnable" testcasecount="28" result="Passed" start-time="2026-10-30 07:58:07Z" end-time="2026-10-30 07:58:16Z" duration="8.494861" total="28" passed="28" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="31040" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1039" name="DeliveryArtworkTests" fullname="DeliveryArtworkTests" classname="DeliveryArtworkTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-10-30 07:57:28Z" end-time="2026-10-30 07:57:39Z" duration="11.361355" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1040" name="GraphicsStyleKeepsPhysicsAndAllAnimatedFeetGrounded" fullname="DeliveryArtworkTests.GraphicsStyleKeepsPhysicsAndAllAnimatedFeetGrounded" methodname="GraphicsStyleKeepsPhysicsAndAllAnimatedFeetGrounded" classname="DeliveryArtworkTests" runstate="Runnable" seed="1821058840" result="Passed" start-time="2026-10-30 07:57:02Z" end-time="2026-10-30 07:57:14Z" duration="12.172319" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1042" name="ImportedArtworkAndSceneReferencesAreComplete" fullname="DeliveryArtworkTests.ImportedArtworkAndSceneReferencesAreComplete" methodname="ImportedArtworkAndSceneReferencesAreComplete" classname="DeliveryArtworkTests" runstate="Runnable" seed="961105706" result="Passed" start-time="2026-10-30 07:57:14Z" end-time="2026-10-30 07:57:15Z" duration="0.445707" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1041" name="ReceiptSuspensionContentsAndInterruptedPresentation" fullname="DeliveryArtworkTests.ReceiptSuspensionContentsAndInterruptedPresentation" methodname="ReceiptSuspensionContentsAndInterruptedPresentation" classname="DeliveryArtworkTests" runstate="Runnable" seed="1478594354" result="Passed" start-time="2026-10-30 07:57:15Z" end-time="2026-10-30 07:57:25Z" duration="9.947904" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1043" name="RequestsVisibleFromStartAndActualReactions" fullname="DeliveryArtworkTests.RequestsVisibleFromStartAndActualReactions" methodname="RequestsVisibleFromStartAndActualReactions" classname="DeliveryArtworkTests" runstate="Runnable" seed="1757716767" result="Passed" start-time="2026-10-30 07:57:25Z" end-time="2026-10-30 07:57:39Z" duration="14.482496" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1044" name="DeliveryAssetPackTests" fullname="DeliveryAssetPackTests" classname="DeliveryAssetPackTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-10-30 07:57:43Z" end-time="2026-10-30 07:57:46Z" duration="3.719013" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1046" name="EntrancePauseResumeUsesOneCustomerAndOneCall" fullname="DeliveryAssetPackTests.EntrancePauseResumeUsesOneCustomerAndOneCall" methodname="EntrancePauseResumeUsesOneCustomerAndOneCall" classname="DeliveryAssetPackTests" runstate="Runnable" seed="314411963" result="Passed" start-time="2026-10-30 07:57:39Z" end-time="2026-10-30 07:57:46Z" duration="6.657325" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1045" name="SavedPackHasCompleteFramesAndNoDuplicatePrintedLabels" fullname="DeliveryAssetPackTests.SavedPackHasCompleteFramesAndNoDuplicatePrintedLabels" methodname="SavedPackHasCompleteFramesAndNoDuplicatePrintedLabels" classname="DeliveryAssetPackTests" runstate="Runnable" seed="175190755" result="Passed" start-time="2026-10-30 07:57:46Z" end-time="2026-10-30 07:57:46Z" duration="0.299437" asserts="0">
+          <properties />
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1047" name="DeliveryMinimapTests" fullname="DeliveryMinimapTests" classname="DeliveryMinimapTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-10-30 07:57:50Z" end-time="2026-10-30 07:57:52Z" duration="2.433353" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1050" name="LivePositionsCompletionAndDialogLayout" fullname="DeliveryMinimapTests.LivePositionsCompletionAndDialogLayout" methodname="LivePositionsCompletionAndDialogLayout" classname="DeliveryMinimapTests" runstate="Runnable" seed="531006062" result="Passed" start-time="2026-10-30 07:57:46Z" end-time="2026-10-30 07:57:51Z" duration="5.148700" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1049" name="MappingRespectsCropTransformAndSpriteFlip" fullname="DeliveryMinimapTests.MappingRespectsCropTransformAndSpriteFlip" methodname="MappingRespectsCropTransformAndSpriteFlip" classname="DeliveryMinimapTests" runstate="Runnable" seed="666543268" result="Passed" start-time="2026-10-30 07:57:51Z" end-time="2026-10-30 07:57:52Z" duration="0.283788" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1048" name="SavedMapUsesActualSpriteBoundsAndClampsBothEdges" fullname="DeliveryMinimapTests.SavedMapUsesActualSpriteBoundsAndClampsBothEdges" methodname="SavedMapUsesActualSpriteBoundsAndClampsBothEdges" classname="DeliveryMinimapTests" runstate="Runnable" seed="14790328" result="Passed" start-time="2026-10-30 07:57:52Z" end-time="2026-10-30 07:57:52Z" duration="0.283703" asserts="0">
+          <properties />
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1051" name="DeliveryPlayTests" fullname="DeliveryPlayTests" classname="DeliveryPlayTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-10-30 07:58:07Z" end-time="2026-10-30 07:58:15Z" duration="7.378013" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1053" name="KeyboardAndPointerRoutingUseSavedUi" fullname="DeliveryPlayTests.KeyboardAndPointerRoutingUseSavedUi" methodname="KeyboardAndPointerRoutingUseSavedUi" classname="DeliveryPlayTests" runstate="Runnable" seed="670859549" result="Passed" start-time="2026-10-30 07:57:52Z" end-time="2026-10-30 07:57:57Z" duration="4.939547" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1052" name="NumberShortcutsRespectStateHoldModalsAndMouseDeduplication" fullname="DeliveryPlayTests.NumberShortcutsRespectStateHoldModalsAndMouseDeduplication" methodname="NumberShortcutsRespectStateHoldModalsAndMouseDeduplication" classname="DeliveryPlayTests" runstate="Runnable" seed="1952817650" result="Passed" start-time="2026-10-30 07:57:57Z" end-time="2026-10-30 07:58:04Z" duration="7.192504" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1054" name="SavedSceneCanCompleteSuccessAndFailureExactlyOnce" fullname="DeliveryPlayTests.SavedSceneCanCompleteSuccessAndFailureExactlyOnce" methodname="SavedSceneCanCompleteSuccessAndFailureExactlyOnce" classname="DeliveryPlayTests" runstate="Runnable" seed="750585879" result="Passed" start-time="2026-10-30 07:58:04Z" end-time="2026-10-30 07:58:15Z" duration="10.548781" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1055" name="DeliverySceneTests" fullname="DeliverySceneTests" classname="DeliverySceneTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-10-30 07:58:15Z" end-time="2026-10-30 07:58:16Z" duration="1.089310" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1057" name="DistantConfirmRejectsAndPreservesSelectedBag" fullname="DeliverySceneTests.DistantConfirmRejectsAndPreservesSelectedBag" methodname="DistantConfirmRejectsAndPreservesSelectedBag" classname="DeliverySceneTests" runstate="Runnable" seed="1442239176" result="Passed" start-time="2026-10-30 07:58:15Z" end-time="2026-10-30 07:58:15Z" duration="0.477651" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1058" name="SceneContainsNoMissingScriptsAndUsesExistingPlayerAndNpc" fullname="DeliverySceneTests.SceneContainsNoMissingScriptsAndUsesExistingPlayerAndNpc" methodname="SceneContainsNoMissingScriptsAndUsesExistingPlayerAndNpc" classname="DeliverySceneTests" runstate="Runnable" seed="345917304" result="Passed" start-time="2026-10-30 07:58:15Z" end-time="2026-10-30 07:58:16Z" duration="0.314911" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1056" name="SceneReferencesAndCancelRestoreMovementWithoutConsumption" fullname="DeliverySceneTests.SceneReferencesAndCancelRestoreMovementWithoutConsumption" methodname="SceneReferencesAndCancelRestoreMovementWithoutConsumption" classname="DeliverySceneTests" runstate="Runnable" seed="558260770" result="Passed" start-time="2026-10-30 07:58:16Z" end-time="2026-10-30 07:58:16Z" duration="0.293683" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1059" name="DeliveryTests" fullname="DeliveryTests" classname="DeliveryTests" runstate="Runnable" testcasecount="13" result="Passed" start-time="2026-10-30 07:58:16Z" end-time="2026-10-30 07:58:16Z" duration="0.012862" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1071" name="CopiesPreventMutationAndDuplicateIdsReject" fullname="DeliveryTests.CopiesPreventMutationAndDuplicateIdsReject" methodname="CopiesPreventMutationAndDuplicateIdsReject" classname="DeliveryTests" runstate="Runnable" seed="437170398" result="Passed" start-time="2026-10-30 07:58:16Z" end-time="2026-10-30 07:58:16Z" duration="0.001291" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1060" name="CorrectDeliveryConsumesOnlySelectedBagAndStoresResult" fullname="DeliveryTests.CorrectDeliveryConsumesOnlySelectedBagAndStoresResult" methodname="CorrectDeliveryConsumesOnlySelectedBagAndStoresResult" classname="DeliveryTests" runstate="Runnable" seed="390555274" result="Passed" start-time="2026-10-30 07:58:16Z" end-time="2026-10-30 07:58:16Z" duration="0.000751" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1072" name="InvalidDataAndContradictoryRequirementsReject" fullname="DeliveryTests.InvalidDataAndContradictoryRequirementsReject" methodname="InvalidDataAndContradictoryRequirementsReject" classname="DeliveryTests" runstate="Runnable" seed="488842282" result="Passed" start-time="2026-10-30 07:58:16Z" end-time="2026-10-30 07:58:16Z" duration="0.000292" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1067" name="InvalidPlanRejected" fullname="DeliveryTests.InvalidPlanRejected" classname="DeliveryTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-10-30 07:58:16Z" end-time="2026-10-30 07:58:16Z" duration="0.001967" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1064" name="InvalidPlanRejected(None)" fullname="DeliveryTests.InvalidPlanRejected(None)" methodname="InvalidPlanRejected" classname="DeliveryTests" runstate="Runnable" seed="1857765524" result="Passed" start-time="2026-10-30 07:58:16Z" end-time="2026-10-30 07:58:16Z" duration="0.000444" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1065" name="InvalidPlanRejected(Door, Hand)" fullname="DeliveryTests.InvalidPlanRejected(Door, Hand)" methodname="InvalidPlanRejected" classname="DeliveryTests" runstate="Runnable" seed="531219169" result="Passed" start-time="2026-10-30 07:58:16Z" end-time="2026-10-30 07:58:16Z" duration="0.000143" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1066" name="InvalidPlanRejected(32)" fullname="DeliveryTests.InvalidPlanRejected(32)" methodname="InvalidPlanRejected" classname="DeliveryTests" runstate="Runnable" seed="597141521" result="Passed" start-time="2026-10-30 07:58:16Z" end-time="2026-10-30 07:58:16Z" duration="0.000105" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+        <test-case id="1069" name="MissingAndExtraIngredientsAreSeparated" fullname="DeliveryTests.MissingAndExtraIngredientsAreSeparated" methodname="MissingAndExtraIngredientsAreSeparated" classname="DeliveryTests" runstate="Runnable" seed="1065462373" result="Passed" start-time="2026-10-30 07:58:16Z" end-time="2026-10-30 07:58:16Z" duration="0.000751" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1068" name="MissingExtraAndUnknownFoodReasonsAreAccurate" fullname="DeliveryTests.MissingExtraAndUnknownFoodReasonsAreAccurate" methodname="MissingExtraAndUnknownFoodReasonsAreAccurate" classname="DeliveryTests" runstate="Runnable" seed="2014691581" result="Passed" start-time="2026-10-30 07:58:16Z" end-time="2026-10-30 07:58:16Z" duration="0.000558" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1070" name="MultipleBurgersAndDuplicateQuantitiesIgnoreArrayOrder" fullname="DeliveryTests.MultipleBurgersAndDuplicateQuantitiesIgnoreArrayOrder" methodname="MultipleBurgersAndDuplicateQuantitiesIgnoreArrayOrder" classname="DeliveryTests" runstate="Runnable" seed="1803452120" result="Passed" start-time="2026-10-30 07:58:16Z" end-time="2026-10-30 07:58:16Z" duration="0.001345" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1062" name="RejectedDistanceAndStaleRevisionPreserveBag" fullname="DeliveryTests.RejectedDistanceAndStaleRevisionPreserveBag" methodname="RejectedDistanceAndStaleRevisionPreserveBag" classname="DeliveryTests" runstate="Runnable" seed="794033242" result="Passed" start-time="2026-10-30 07:58:16Z" end-time="2026-10-30 07:58:16Z" duration="0.000420" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1063" name="RemovedBagAndInvalidOrderRejectWithoutConsumingOtherBag" fullname="DeliveryTests.RemovedBagAndInvalidOrderRejectWithoutConsumingOtherBag" methodname="RemovedBagAndInvalidOrderRejectWithoutConsumingOtherBag" classname="DeliveryTests" runstate="Runnable" seed="576784089" result="Passed" start-time="2026-10-30 07:58:16Z" end-time="2026-10-30 07:58:16Z" duration="0.000371" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1073" name="SelectionAndCancellationDoNotMutateSession" fullname="DeliveryTests.SelectionAndCancellationDoNotMutateSession" methodname="SelectionAndCancellationDoNotMutateSession" classname="DeliveryTests" runstate="Runnable" seed="1539748000" result="Passed" start-time="2026-10-30 07:58:16Z" end-time="2026-10-30 07:58:16Z" duration="0.000334" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1061" name="WrongFoodAndActionsCompleteOnceWithAllReasons" fullname="DeliveryTests.WrongFoodAndActionsCompleteOnceWithAllReasons" methodname="WrongFoodAndActionsCompleteOnceWithAllReasons" classname="DeliveryTests" runstate="Runnable" seed="355673684" result="Passed" start-time="2026-10-30 07:58:16Z" end-time="2026-10-30 07:58:16Z" duration="0.000448" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:/Users/user/AppData/LocalLow/DefaultCompany/CookAndRun_0_1\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,1 +1,1 @@
-{"name":"CookAndRun.Delivery.Editor","references":["CookAndRun.Delivery","CookAndRun.Delivery.Unity","Unity.ugui","Unity.InputSystem"],"includePlatforms":["Editor"]}
+{"name": "CookAndRun.Delivery.Editor", "references": ["CookAndRun.Delivery", "CookAndRun.Delivery.Unity", "Unity.ugui", "Unity.InputSystem", "CookAndRun.Progression.Unity"], "includePlatforms": ["Editor"]}

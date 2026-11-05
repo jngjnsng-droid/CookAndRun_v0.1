@@ -1,0 +1,56 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using CookAndRun.Delivery;
+namespace CookAndRun.Cooking
+{
+    /// <summary>기존 주방 포장과 STAGE1의 연결만 담당. 요리 판정/새 화면은 만들지 않는다.</summary>
+    [DefaultExecutionOrder(-100)]
+    public sealed class KitchenStage1Link : MonoBehaviour
+    {
+        static int lastAttempt=-1;
+        Stage1Run run;
+        bool firstKitchenEntry;
+        PackingController packing;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reset() {lastAttempt=-1;}
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Register() {SceneManager.sceneLoaded-=Loaded;SceneManager.sceneLoaded+=Loaded;}
+        static void Loaded(Scene scene,LoadSceneMode mode)
+        {
+            if(scene.name!="Kitchen" || Stage1Run.Instance==null)return;
+            var go=new GameObject("KitchenStage1Link");SceneManager.MoveGameObjectToScene(go,scene);
+            go.AddComponent<KitchenStage1Link>();
+        }
+        /// <summary>메뉴 새 게임/새 STAGE1 시도에서만 호출. 같은 시도의 주방 왕복에는 미조리·포장 상태를 유지한다.</summary>
+        public static void ResetFoods()
+        {
+            KitchenPattyInventory.ResetForNewAttempt();PattyTrayStock.ResetForNewAttempt();PackingController.ResetForNewAttempt();
+            FryerCookingRuntime.ResetForNewAttempt();
+        }
+        void Awake()
+        {
+            run=Stage1Run.Instance;
+            if(run==null)return;
+            firstKitchenEntry=lastAttempt!=run.AttemptToken;
+            if(firstKitchenEntry) {ResetFoods();lastAttempt=run.AttemptToken;}
+            run.PrepareDeparture=Prepare;
+        }
+        IEnumerator Start()
+        {
+            // 포장대 Start에서 자원/저장소를 연결한 다음 참조한다.
+            yield return null;
+            packing=FindFirstObjectByType<PackingController>();
+            var opening=FindFirstObjectByType<CookAndRun.Opening.KitchenOpening>();
+            // 첫 주문 안내만 자동 표시한다. 조립 완료/배달 복귀 때는 사용자가 전체 주문 확인으로 연다.
+            if(firstKitchenEntry && (opening==null || !opening.isActiveAndEnabled) && run!=null && run.hud!=null)run.hud.OpenOrders();
+        }
+        bool Prepare()
+        {
+            if(packing==null)packing=FindFirstObjectByType<PackingController>();
+            if(packing!=null)packing.TransferToDelivery(run);
+            return run!=null && !run.Ended && run.Batch!=null && run.Batch.Delivery.BagCount>0;
+        }
+        void OnDisable() {if(run!=null && run.PrepareDeparture==Prepare)run.PrepareDeparture=null;}
+    }
+}

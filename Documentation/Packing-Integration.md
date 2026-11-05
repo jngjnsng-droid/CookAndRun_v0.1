@@ -17,7 +17,7 @@ PackingState는 씬/UI에 의존하지 않는 상태다. 버거 고유 기록, �
 
 포장 대기는 수량 상한을 새로 정하지 않았다. 이미지의 종류별 10칸을 초과하면 아래 페이지 버튼으로 넘긴다. 봉투 용량 기본값 5는 Deliver 가방 이미지와 일치시킨 구현 설정이며 기획 확정 수치가 아니다. Resources/PackingSettings에서 바꿀 수 있다. 기본 UI는 5칸에 맞춰져 있다.
 
-대기 음식과 봉투는 Making_Burger 등 같은 Play 실행 중 씬 이동에 유지한다. 디스크 저장/로드, 봉투 해체·삭제·회수는 이번 범위에 포함하지 않았다. 전달 확정 시에는 성공/오배달과 무관하게 전달한 봉투 하나를 원본에서도 차감한다. 기존 조리 보관함과 동일하게 Play 재시작 시 초기화한다. 같은 Play에서 메뉴의 새 게임을 눌렀을 때 기존 조리 데이터가 유지되는 기존 동작도 별도 통합 대상이다.
+대기 음식과 봉투는 Making_Burger 등 같은 시도의 씬 이동에 유지한다. 10월 31일 연결 이후 메뉴 새 게임과 본편 재도전에서 조리 보관함·패티 트레이·포장 저장소를 초기화한다. STAGE1 출발 시 수락된 봉투만 포장 저장소에서 제거하며, 배달을 완료한 봉투는 기존 배달 판정이 소비한다. 디스크 저장/로드와 봉투 해체·회수는 포함하지 않는다.
 
 ## 프론트/B 연결
 
@@ -27,8 +27,10 @@ PackingState는 씬/UI에 의존하지 않는 상태다. 버거 고유 기록, �
 - SetOpen(bool): C/열기/닫기 담당이 호출한다. 포장대 범위 밖/차단 중 열기는 false. 닫을 때 음식은 유지한다.
 - ToggleSelection(int): 0부터 시작하는 대기 슬롯 번호를 선택/해제한다. 닫힌 창/범위 밖은 false.
 - TryPackSelected(): 포장 버튼이 한 번 호출한다. 실패 시 음식은 유지하고 false, 성공 시 봉투 저장 후 true.
-- PackedBag.Id/Contents와 PackedFood.Item/Burger는 읽기 전용이다. 배달 씬에서는 PackedBagAdapter가 이 기록을 기존 배달 모델에 복사 등록한다. 원본 봉투 ID와 개별 버거 기록은 유지한다.
+- PackedBag.Id/Contents와 PackedFood.Item/Burger는 읽기 전용이다. KitchenStage1Link → TransferToDelivery → PackedBagAdapter 경로로 실제 배달 가방에 등록한다. 수락된 봉투만 원본에서 제거한다. 남은 배달 봉투도 포장 화면에 표시하고 총 5칸 제한에 합산한다.
 - 실제 주문 판정/재화/진행 변경은 BackendA GameFlowController에 요청해야 한다. 포장은 이를 임의로 변경하지 않는다.
+- 포장 창은 주방 입력과 영업 시간을 멈춘다. 자기 로딩 토큰만 있는 동안 선택/포장 입력을 허용하며 중첩 로딩·일시정지·다른 시도 토큰은 거부한다. ESC로 닫을 때 같은 입력을 일시정지에서 다시 처리하지 않는다.
+- 전체 플레이 경로는 [GameFlow-Integration.md](GameFlow-Integration.md)를 따른다.
 
 ## 배치와 에셋
 
@@ -46,16 +48,12 @@ Assets/Tests/Grill/PackingStateTests.cs: 완성 음식 이동과 패티 유지, 
 
 표시 조건 수정 후 배치 Play 재검증 통과: 포장대 범위 밖 열기 거절, 닫힌 동안 가방 Canvas 숨김, 열린 동안 가방/인벤토리 표시, 닫은 후 숨김 및 기존 포장/씬 이동 보존.
 
-## Kitchen → 튜토리얼 배달 연결
 
-포장 완료 후 C/X로 포장 창을 닫고 포장대 근처에서 **G**를 누르면 `Tutorial_delivery`로 출발한다. 새 UI는 추가하지 않았다. 프론트가 별도의 출발 조작을 연결할 때 `PackingController.TryStartTutorialDelivery()`를 호출한다. 빈 가방/열린 포장 창/범위 밖/입력 차단/미등록 씬이면 false이며 재고는 유지한다. 씬은 Build Settings에 등록되어 있다.
+## 2026-11-02 포장 상세 / 튀김 상태 보존
 
-`KitchenDeliveryTransfer.Packing`은 씬 오브젝트를 참조하지 않는 원본 포장 상태다. 주방 Start에서 연결한다. 주방을 거쳤으면 실제 봉투만 등록하고, 실제 가방이 비어 있어도 연습 봉투를 보충하지 않는다. 배달 씬만 직접 실행한 경우에는 기존 `usePracticeBags` 설정을 따른다. 재진입/복귀 시 미전달 봉투와 대기 음식은 보존하며 전달한 봉투는 복원하지 않는다. 디스크 저장은 추가하지 않았다.
-
-`PackedBagAdapter.Convert`는 원본을 변경하지 않는다. 일반 캔 콜라는 기존 `cola`, 페트는 `cola-bottle`, 제로 캔은 `zero-cola`, 제로 페트는 `zero-cola-bottle`로 구분한다. 기존 튜토리얼 연습 주문의 `cola`는 일반 캔과 일치한다. S/L 규칙은 확정하지 않았다. 밑번/윗번은 기존 판정의 `bun` 개수로 합산하며 원본의 레이어 순서/버거 ID는 그대로 보존한다. 기존 연습 주문은 기획 확정 주문으로 바꾸지 않았다.
-
-전달 확정에 성공하면 `TutorialDeliveryController.Confirm`이 배달 세션과 원본 포장에서 해당 ID를 한 번 소비한다. 오배달도 소비한다. 확인 취소/거리 이탈/오래된 선택 거절/확정 연타는 추가 소비하지 않는다. 원본 차감은 완료 이벤트 전에 끝나므로 구독자가 다시 차감하면 안 된다.
-
-검증 코드는 `Assets/Tests/BackendA/KitchenDeliveryIntegrationTests.cs` 및 `KitchenDeliverySceneTests.cs`에 있다. 기존 화면을 이용하며 테스트 화면은 생성하지 않는다.
-
-2026-10-30 통합 검증: Unity 6000.0.65f1의 별도 프로젝트 복사본에서 EditMode 전체 106/106 통과(PlayMode 진입 코루틴 포함). 신규 연동 8개는 실제 Kitchen 인벤토리 → 포장 선택/확정 → A를 통한 Tutorial_delivery 이동 → 원본 봉투 등록 → 취소 보존 → 확정/연타 차감 → Kitchen 복귀를 검증했다. 음료 4종 구분, 개별 버거/중복 재료 보존, 오배달 소비, 미전달 봉투 보존도 포함한다. 기존 그래픽 테스트는 주방 오프닝 로딩 종료 후 카메라를 검사하고, 배달 단독 테스트는 실제 가방 전송 상태를 초기화하여 독립 실행한다.
+- 오른쪽 포장대 슬롯의 `PackingFoodHover`가 pointer enter/exit와 키보드 focus를 `PackingView.ShowFoodDetails/HideFoodDetails`로 전달한다. 실제 페이지의 `PackingState.GetBurger/GetItem`을 조회하여 햄버거 재료별 개수와 음료의 일반/제로·캔/페트 종류를 표시한다. 조회만으로 선택·포장·재고 변경은 일어나지 않는다.
+- 상세 표시에는 각 완성 버거의 실제 기록을 사용한다. 재료를 기본 레시피로 추정하지 않는다. 페이지 변경·포장·창 닫기 때 상세를 닫고 다음 hover에서 현재 슬롯을 다시 조회한다.
+- `FryerCookingRuntime`이 두 튀김 칸의 상태와 시간 갱신을 소유한다. Kitchen의 `FryerSystem`은 기존 상태를 연결해 게이지/바구니를 표시하고 입력을 처리한다. `Making_Burger`로 전환해도 상태가 삭제되지 않으며 화면 밖에서도 조리가 이어진다. 같은 슬롯을 두 번 Tick하지 않는다.
+- 포장 창이 자기 잠금만 보유한 동안 `PackingController.AllowsBackgroundCooking`이 true가 된다. 이때 튀김만 unscaled delta로 진행하며 기존 영업 타이머/주방 입력 잠금은 유지한다. 실제 일시정지·중첩 로딩·씬 전환·스테이지 정산에서는 조리가 멈춘다. 완성 후 방치하면 기존 규칙대로 탄 상태가 된다.
+- `KitchenStage1Link.ResetFoods`는 새 게임/새 시도에서 튀김도 초기화한다. 일반 주방·조립·배달 왕복에서는 호출하지 않는다. 기존 인벤토리/포장/그릴 패티 판정은 유지한다.
+- 회귀 검증: `PackingFryerRegressionTests`에서 서로 다른 버거와 음료 4종의 실제 hover, 포장 후 인덱스 변경, 게이지 증가, 일시정지/로딩 정지, 조립 완료 버튼을 통한 씬 왕복, 회수/새 시도 초기화를 확인한다.

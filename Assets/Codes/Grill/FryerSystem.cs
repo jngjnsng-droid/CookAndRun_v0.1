@@ -77,7 +77,7 @@ namespace CookAndRun.Cooking
                 visual.transform.SetParent(root.transform, false); visual.transform.position = basket.transform.position;
                 visual.Initialize(config, background.sortingLayerID, 6, config.pattyWidth, -0.6f, 0.9f);
                 slots[i] = new Slot { point = point.transform, basket = basket, visual = visual,
-                    state = new FryerSlotState(config.cookSeconds, config.burnAfterSeconds) };
+                    state = FryerCookingRuntime.ConnectSlot(i, config) };
             }
             prompt = new GameObject("FryerPrompt").AddComponent<SpriteRenderer>(); prompt.transform.SetParent(transform, false);
             prompt.sortingLayerID = background.sortingLayerID; prompt.sortingOrder = 20;
@@ -90,7 +90,7 @@ namespace CookAndRun.Cooking
         private bool CanInteract()
         {
             if (!isActiveAndEnabled || slots == null || player == null || !player.gameObject.activeInHierarchy ||
-                inventory == null || inputBlocked || Time.timeScale <= 0 || Input.GetKeyDown(KeyCode.Escape)) return false;
+                inventory == null || inputBlocked || BurgerAssemblyOverlay.BlocksKitchenInput || Time.timeScale <= 0 || Input.GetKeyDown(KeyCode.Escape)) return false;
             var flow = GameFlowController.Instance;
             if (flow != null && (flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions))) return false;
             foreach (var window in ruleWindows) if (window != null && window.IsOpen) return false;
@@ -120,7 +120,7 @@ namespace CookAndRun.Cooking
         private void Update()
         {
             if (slots == null) return;
-            foreach (var slot in slots) slot.state.Tick(Time.deltaTime);
+            // 경과 시간은 씬을 넘겨 유지되는 FryerCookingRuntime에서 한 번만 갱신한다.
             selectedSlotIndex = CanInteract() && GrillInteractionInput.IsNearest(this) ? FindNearestSlot() : -1;
             if (selectedSlotIndex >= 0 && GrillInteractionInput.TryConsumePress(this)) TryInteract();
             RefreshAll();

@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ae648be60b96084691ee824fbf31efb, type: 3}
+  m_Name: DeliveryAssetPack
+  m_EditorClassIdentifier: 
+  knock:
+    normal: {fileID: -2602986476971349181, guid: ee7873809caa2f1479af1073368de584, type: 3}
+    highlighted: {fileID: 2046879319368435522, guid: ee7873809caa2f1479af1073368de584, type: 3}
+    pressed: {fileID: -4141297846974340666, guid: ee7873809caa2f1479af1073368de584, type: 3}
+  bell:
+    normal: {fileID: -2602986476971349181, guid: 90ddee910aff8b84186415ebc3254486, type: 3}
+    highlighted: {fileID: 2046879319368435522, guid: 90ddee910aff8b84186415ebc3254486, type: 3}
+    pressed: {fileID: -4141297846974340666, guid: 90ddee910aff8b84186415ebc3254486, type: 3}
+  doorstepInside:
+    normal: {fileID: -2602986476971349181, guid: bf0ed194097179747850f352d666e98e, type: 3}
+    highlighted: {fileID: 2046879319368435522, guid: bf0ed194097179747850f352d666e98e, type: 3}
+    pressed: {fileID: -4141297846974340666, guid: bf0ed194097179747850f352d666e98e, type: 3}
+  hand:
+    normal: {fileID: -2602986476971349181, guid: 5f2e7ef56b5a0534687cf33a516d7e63, type: 3}
+    highlighted: {fileID: 2046879319368435522, guid: 5f2e7ef56b5a0534687cf33a516d7e63, type: 3}
+    pressed: {fileID: -4141297846974340666, guid: 5f2e7ef56b5a0534687cf33a516d7e63, type: 3}
+  doorstepOutside:
+    normal: {fileID: -2602986476971349181, guid: 3ab4e33d3a183d74db11d2813e43a89d, type: 3}
+    highlighted: {fileID: 2046879319368435522, guid: 3ab4e33d3a183d74db11d2813e43a89d, type: 3}
+    pressed: {fileID: -4141297846974340666, guid: 3ab4e33d3a183d74db11d2813e43a89d, type: 3}
+  prompt:
+    normal: {fileID: -2602986476971349181, guid: b280a98bbf3313846bf80e975d3b67d8, type: 3}
+    highlighted: {fileID: 2046879319368435522, guid: b280a98bbf3313846bf80e975d3b67d8, type: 3}
+    pressed: {fileID: -4141297846974340666, guid: b280a98bbf3313846bf80e975d3b67d8, type: 3}
+  receipt:
+    normal: {fileID: -2602986476971349181, guid: 0f1922f3231606a458397a02efaf41f2, type: 3}
+    highlighted: {fileID: 2046879319368435522, guid: 0f1922f3231606a458397a02efaf41f2, type: 3}
+    pressed: {fileID: -4141297846974340666, guid: 0f1922f3231606a458397a02efaf41f2, type: 3}
+  listItem:
+    normal: {fileID: -2602986476971349181, guid: fd90c853521a75c44b443e66bc7a0c05, type: 3}
+    highlighted: {fileID: 2046879319368435522, guid: fd90c853521a75c44b443e66bc7a0c05, type: 3}
+    pressed: {fileID: -4141297846974340666, guid: fd90c853521a75c44b443e66bc7a0c05, type: 3}
+  back:
+    normal: {fileID: -2602986476971349181, guid: 3117d3f436bc4fd4c8f8b7c5747e2484, type: 3}
+    highlighted: {fileID: 2046879319368435522, guid: 3117d3f436bc4fd4c8f8b7c5747e2484, type: 3}
+    pressed: {fileID: -4141297846974340666, guid: 3117d3f436bc4fd4c8f8b7c5747e2484, type: 3}
+  close:
+    normal: {fileID: -2602986476971349181, guid: 742f830e2ba34994fa3b9f78c8242e46, type: 3}
+    highlighted: {fileID: 2046879319368435522, guid: 742f830e2ba34994fa3b9f78c8242e46, type: 3}
+    pressed: {fileID: -4141297846974340666, guid: 742f830e2ba34994fa3b9f78c8242e46, type: 3}
+  review:
+    normal: {fileID: -2602986476971349181, guid: 558d4e010d8408e428a4ffa92f95e126, type: 3}
+    highlighted: {fileID: 2046879319368435522, guid: 558d4e010d8408e428a4ffa92f95e126, type: 3}
+    pressed: {fileID: -4141297846974340666, guid: 558d4e010d8408e428a4ffa92f95e126, type: 3}
+  confirm:
+    normal: {fileID: -2602986476971349181, guid: a7a4b9b412208a340afd355ae5480052, type: 3}
+    highlighted: {fileID: 2046879319368435522, guid: a7a4b9b412208a340afd355ae5480052, type: 3}
+    pressed: {fileID: -4141297846974340666, guid: a7a4b9b412208a340afd355ae5480052, type: 3}
+  reselect:
+    normal: {fileID: -2602986476971349181, guid: 0b4450ce640fbc242a60a6c63af33294, type: 3}
+    highlighted: {fileID: 2046879319368435522, guid: 0b4450ce640fbc242a60a6c63af33294, type: 3}
+    pressed: {fileID: -4141297846974340666, guid: 0b4450ce640fbc242a60a6c63af33294, type: 3}
+  details:
+    normal: {fileID: -2602986476971349181, guid: cb0ca7c1e3033374f910656f84ea3925, type: 3}
+    highlighted: {fileID: 2046879319368435522, guid: cb0ca7c1e3033374f910656f84ea3925, type: 3}
+    pressed: {fileID: -4141297846974340666, guid: cb0ca7c1e3033374f910656f84ea3925, type: 3}
+  reaction:
+    normal: {fileID: -2602986476971349181, guid: 2441ce3d14b1ab747a4fd560eeeeae69, type: 3}
+    highlighted: {fileID: 2046879319368435522, guid: 2441ce3d14b1ab747a4fd560eeeeae69, type: 3}
+    pressed: {fileID: -4141297846974340666, guid: 2441ce3d14b1ab747a4fd560eeeeae69, type: 3}
+  returning:
+    normal: {fileID: -2602986476971349181, guid: 240f71c1fbd8ee64b8d1650c2d5bca5f, type: 3}
+    highlighted: {fileID: 2046879319368435522, guid: 240f71c1fbd8ee64b8d1650c2d5bca5f, type: 3}
+    pressed: {fileID: -4141297846974340666, guid: 240f71c1fbd8ee64b8d1650c2d5bca5f, type: 3}
+  listPanel: {fileID: 3077349581799921495, guid: 0d78676c8ada2334aa28ce14a6b47547, type: 3}
+  receiptPanel: {fileID: 3077349581799921495, guid: 22473281cab31fa48974e7621b99d466, type: 3}
+  bagPanel: {fileID: 3077349581799921495, guid: 06273d59de1876f4fb57d2347fc795be, type: 3}
+  bag: {fileID: 3077349581799921495, guid: 8e89a41b49511a04e81ed8c37cdc9a82, type: 3}
+  envelope: {fileID: 3077349581799921495, guid: 68663607378f26f42a030acc1875d514, type: 3}
+  selection: {fileID: 3077349581799921495, guid: 7e45167ae9422c3499b2cbf6b2fb8527, type: 3}
+  check: {fileID: 3077349581799921495, guid: 94ef86afc365eea449e73b17b9a28d85, type: 3}
+  contentsPanel: {fileID: 3077349581799921495, guid: 3200557c0c2778247a9d592813525e0b, type: 3}
+  confirmPanel: {fileID: 3077349581799921495, guid: a2123e25043f9264da069de446e91cc2, type: 3}
+  resultPanel: {fileID: 3077349581799921495, guid: 522c8229d42e95445bfa6c5d1bc220ca, type: 3}

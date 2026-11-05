@@ -40,7 +40,7 @@ namespace CookAndRun.Delivery.Editor
                 if(c!=null) {
                     report.npc=Describe(c.npcRenderer.sprite,c.npcRenderer);
                     report.npcFrames=Frames(c.npcAnimator).Concat(c.happyFrames).Concat(c.angryFrames).Distinct().Select(s=>Describe(s,c.npcRenderer)).ToArray();
-                    c.player.position=c.doorstep.position+Vector3.left*1.2f;
+                    c.player.position=c.doorstep.position+Vector3.left*(c.doorRadius*.5f);
                     c.npcRenderer.enabled=true;
                 }
                 foreach(var visual in Object.FindObjectsByType<DeliveryCharacterPresentation>(FindObjectsSortMode.None)) visual.RefreshPresentation();
@@ -91,8 +91,11 @@ namespace CookAndRun.Delivery.Editor
                     if(scalers[i]!=null){scalers[i].enabled=false;if(scalers[i].uiScaleMode==CanvasScaler.ScaleMode.ScaleWithScreenSize)canvas.scaleFactor=Mathf.Sqrt(width/scalers[i].referenceResolution.x*height/scalers[i].referenceResolution.y);}
                 }
                 Canvas.ForceUpdateCanvases();
-                foreach(var view in Object.FindObjectsByType<TutorialDeliveryView>(FindObjectsSortMode.None))view.SendMessage("LateUpdate");
                 foreach(var map in Object.FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))map.Refresh();
+                foreach(var hud in Object.FindObjectsByType<Stage1HUD>(FindObjectsSortMode.None))hud.RefreshResponsiveLayout();
+                Canvas.ForceUpdateCanvases();
+                foreach(var view in Object.FindObjectsByType<TutorialDeliveryView>(FindObjectsSortMode.None))view.SendMessage("LateUpdate");
+                foreach(var text in Object.FindObjectsByType<Text>(FindObjectsSortMode.None))text.SetAllDirty();
                 Canvas.ForceUpdateCanvases();camera.Render();RenderTexture.active=target;image.ReadPixels(new Rect(0,0,width,height),0,0);image.Apply();
                 Directory.CreateDirectory(Path.GetDirectoryName(path));File.WriteAllBytes(path,image.EncodeToPNG());
             } finally {

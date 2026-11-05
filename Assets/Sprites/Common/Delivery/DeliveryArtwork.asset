@@ -22,9 +22,9 @@ MonoBehaviour:
   pressedButton: {fileID: 3296215756381093327, guid: b583e0045301d8f4ca8d2a36ce6ae853, type: 3}
   prompt: {fileID: -3621527372873942711, guid: b583e0045301d8f4ca8d2a36ce6ae853, type: 3}
   close: {fileID: -358807857636572042, guid: b583e0045301d8f4ca8d2a36ce6ae853, type: 3}
-  selection: {fileID: 8342652507314131844, guid: b583e0045301d8f4ca8d2a36ce6ae853, type: 3}
+  selection: {fileID: 3077349581799921495, guid: 7e45167ae9422c3499b2cbf6b2fb8527, type: 3}
   foods:
-  - {fileID: 894945321173968318, guid: fc27a3cafe6d55e488d14798807f9a01, type: 3}
+  - {fileID: 3077349581799921495, guid: 68663607378f26f42a030acc1875d514, type: 3}
   - {fileID: 2723470325857134067, guid: fc27a3cafe6d55e488d14798807f9a01, type: 3}
   - {fileID: 4945966756411365230, guid: fc27a3cafe6d55e488d14798807f9a01, type: 3}
   - {fileID: -6310566099063760236, guid: fc27a3cafe6d55e488d14798807f9a01, type: 3}

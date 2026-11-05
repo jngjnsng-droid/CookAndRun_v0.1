@@ -21,6 +21,7 @@ namespace CookAndRun.Progression
         private readonly HashSet<string> settledOrderIds = new HashSet<string>(StringComparer.Ordinal);
         private readonly Dictionary<string, int> purchases = new Dictionary<string, int>(StringComparer.Ordinal);
         private readonly ReadOnlyCollection<OrderSettlement> readOnlyOrders;
+        private long chapterStartWallet;
         private long baseRewardTotal;
         private long discountTotal;
         private long changeLossTotal;
@@ -31,6 +32,8 @@ namespace CookAndRun.Progression
         public int ChapterNumber { get; private set; }
         /// <summary>남은 영업 시간(초). 표시할 때만 올림하여 분:초로 변환하고 실제 값은 변경하지 않는다.</summary>
         public double RemainingSeconds { get; private set; }
+        /// <summary>표시 담당: 현재 스테이지에서 실제 진행된 영업 시간(초). 정지/로딩은 제외하며 제한 없는 0번에서도 같은 A 시계로 누적한다.</summary>
+        public double ElapsedSeconds { get; private set; }
         /// <summary>현재 보유금(원). 상점에서 사용하며 음수가 될 수 있다.</summary>
         public long Wallet { get; private set; }
         /// <summary>이번 챕터의 정산 수익(원). 통과 기준이며 상점 구매로 줄어들지 않는다.</summary>
@@ -46,13 +49,13 @@ namespace CookAndRun.Progression
         /// <summary>아직 끝나지 않은 로딩 수. 0보다 크면 영업 타이머가 멈춘다.</summary>
         public int LoadingDepth { get; private set; }
         /// <summary>모델 내부의 입력 허용 조건. 프론트/B는 씬 전환까지 확인하는 관리자 CanAcceptActions를 사용한다.</summary>
-        public bool CanAcceptActions => State == SessionState.Playing && !IsPaused && LoadingDepth == 0 && RemainingSeconds > 0;
+        public bool CanAcceptActions => State == SessionState.Playing && !IsPaused && LoadingDepth == 0 && (!CurrentRules.HasTimeLimit || RemainingSeconds > 0);
         /// <summary>챕터 종료 후 확정된 결과. 종료 전/다음 챕터 준비 후에는 null이므로 먼저 확인한다.</summary>
         public ChapterResult LastResult { get; private set; }
         /// <summary>회차 식별자. B는 주문 생성 시 보관하고 완료 시 OrderOutcome에 그대로 전달한다.</summary>
         public int RunId { get; private set; }
         /// <summary>현재 챕터의 목표 수익/제한 시간/정확도 기준. 안내 텍스트에 사용한다.</summary>
-        public ChapterRules CurrentRules => rules[ChapterNumber - 1];
+        public ChapterRules CurrentRules => rules[ChapterNumber - rules[0].ChapterNumber];
         /// <summary>이번 챕터의 읽기 전용 영수증 목록. OrderSettled 시 마지막 항목을 읽어 배달 결과를 표시한다.</summary>
         public IReadOnlyList<OrderSettlement> SettledOrders => readOnlyOrders;
 
@@ -60,12 +63,12 @@ namespace CookAndRun.Progression
         {
             if (!allowNegativeWallet && initialWallet < 0) throw new ArgumentOutOfRangeException(nameof(initialWallet));
             var sourceRules = rules ?? ChapterRules.CreateDefaults();
-            if (sourceRules.Length == 0) throw new ArgumentException("At least one chapter is required.", nameof(rules));
+            if (sourceRules.Length == 0 || sourceRules[0] == null || sourceRules[0].ChapterNumber > 1) throw new ArgumentException("Rules must start at chapter 0 or 1.", nameof(rules));
             this.rules = (ChapterRules[])sourceRules.Clone();
             for (int i = 0; i < this.rules.Length; i++)
             {
-                if (this.rules[i] == null || this.rules[i].ChapterNumber != i + 1)
-                    throw new ArgumentException("Chapter rules must be numbered consecutively from 1.", nameof(rules));
+                if (this.rules[i] == null || this.rules[i].ChapterNumber != i + sourceRules[0].ChapterNumber)
+                    throw new ArgumentException("Chapter rules must be numbered consecutively from 0 or 1.", nameof(rules));
             }
             this.initialWallet = initialWallet;
             this.allowNegativeWallet = allowNegativeWallet;
@@ -78,6 +81,7 @@ namespace CookAndRun.Progression
         {
             if (State != SessionState.Ready || LoadingDepth > 0) return false;
             IsPaused = false;
+            chapterStartWallet = Wallet;
             State = SessionState.Playing;
             return true;
         }
@@ -92,12 +96,18 @@ namespace CookAndRun.Progression
             if (double.IsNaN(deltaSeconds) || double.IsInfinity(deltaSeconds) || deltaSeconds < 0)
                 throw new ArgumentOutOfRangeException(nameof(deltaSeconds));
             if (State != SessionState.Playing) return;
+            if (!CurrentRules.HasTimeLimit)
+            {
+                if (!IsPaused && LoadingDepth == 0) ElapsedSeconds += deltaSeconds;
+                return;
+            }
             if (RemainingSeconds <= 0)
             {
                 FinishChapter();
                 return;
             }
             if (IsPaused || LoadingDepth > 0) return;
+            ElapsedSeconds += Math.Min(RemainingSeconds, deltaSeconds);
             RemainingSeconds = Math.Max(0, RemainingSeconds - deltaSeconds);
             if (RemainingSeconds <= 0) FinishChapter();
         }
@@ -123,7 +133,7 @@ namespace CookAndRun.Progression
         /// <summary>A 내부 정산. B는 주문 단계 검사까지 수행하는 관리자 TryCompleteOrder로 결과를 전달한다.</summary>
         public bool TrySettleOrder(OrderOutcome outcome)
         {
-            if (outcome == null || !CanAcceptActions || outcome.RunId != RunId ||
+            if (ChapterNumber == 0 || outcome == null || !CanAcceptActions || outcome.RunId != RunId ||
                 outcome.ChapterNumber != ChapterNumber || settledOrderIds.Contains(outcome.OrderId)) return false;
 
             var settlement = new OrderSettlement(outcome);
@@ -162,14 +172,14 @@ namespace CookAndRun.Progression
         public bool ContinueAfterResult()
         {
             if (State != SessionState.Result) return false;
-            State = LastResult.Passed && ChapterNumber < rules.Length ? SessionState.Shop : SessionState.Ending;
+            State = LastResult.Passed && ChapterNumber < rules[rules.Length - 1].ChapterNumber ? SessionState.Shop : SessionState.Ending;
             return true;
         }
 
         /// <summary>A 내부 다음 챕터 준비. 프론트는 씬 로딩까지 처리하는 관리자의 StartNextChapter()를 호출한다.</summary>
         public bool PrepareNextChapter()
         {
-            if (State != SessionState.Shop || ChapterNumber >= rules.Length) return false;
+            if (State != SessionState.Shop || ChapterNumber >= rules[rules.Length - 1].ChapterNumber) return false;
             ChapterNumber++;
             ClearChapter();
             State = SessionState.Ready;
@@ -199,7 +209,7 @@ namespace CookAndRun.Progression
             int token = Interlocked.Increment(ref nextRunId);
             if (token <= 0) throw new InvalidOperationException("Run identity range exhausted.");
             RunId = token;
-            ChapterNumber = 1;
+            ChapterNumber = rules[0].ChapterNumber;
             Wallet = initialWallet;
             LoadingDepth = 0;
             purchases.Clear();
@@ -210,6 +220,7 @@ namespace CookAndRun.Progression
         private void ClearChapter()
         {
             RemainingSeconds = CurrentRules.DurationSeconds;
+            ElapsedSeconds = 0;
             ChapterRevenue = 0;
             AccurateOrders = 0;
             baseRewardTotal = 0;
@@ -221,6 +232,19 @@ namespace CookAndRun.Progression
             settledOrderIds.Clear();
         }
 
+        /// <summary>목표 달성 후 수동 마감. 미달/정지/로딩 중에는 상태를 바꾸지 않는다.</summary>
+        public bool TryFinishEarly()
+        {
+            if(ChapterNumber == 0 || !CanAcceptActions || ChapterRevenue<CurrentRules.RevenueTarget) return false;
+            FinishChapter();return true;
+        }
+        /// <summary>실패한 현재 챕터만 재준비. 시도 중 수익을 취소하고 진입 당시 보유금을 복구한다.</summary>
+        public bool RetryChapter()
+        {
+            if(State!=SessionState.Result || LastResult.Passed || LoadingDepth>0) return false;
+            RunId=Interlocked.Increment(ref nextRunId); Wallet=chapterStartWallet;
+            ClearChapter(); State=SessionState.Ready; return true;
+        }
         private void FinishChapter()
         {
             RemainingSeconds = 0;

@@ -1,5 +1,23 @@
 # 백엔드 A 작동 코드 연결 안내
 
+> 튜토리얼 음료 연결 보완: 실제 0번은 `TutorialZeroCola.asset`의 기존 `zero-cola`(제로 콜라 캔)를 사용한다. `Stage1_Start.tutorialSource`와 `Tutorial_delivery.data`가 같은 전용 데이터를 참조한다. 본편 `recipeSource`의 `TutorialPractice.asset` 일반 캔 원본은 변경하지 않는다. A 시간·수익·스테이지 전환 API는 그대로 사용한다.
+
+> 최신 MainPlay 경로는 아래 **2026-11-01 MainPlay 스테이지 0 / 단일 영업 타이머**를 따른다. 이전 날짜의 300초·튜토리얼 건너뛰기·배달 반응 정지 기록은 현재 동작이 아니다.
+
+## 2026-10-30 STAGE1 전용 추가 연결
+
+STAGE1은 `Stage1_Start` 진입 → 기존 Kitchen → `Stage1_Delivery` 왕복을 사용한다. 기존 단건 모드의 기본 챕터 설정과 상점은 보존하고, `StartStage1Session`에서만 300초 규칙을 복사한다.
+
+- STAGE1 UI는 `SetBusinessClockSuspended(owner, true/false)`로 영업 시계만 중첩 정지한다. OnDisable에서 반드시 해제하며 돈/시간을 화면에서 직접 변경하지 않는다.
+- 실제 주문 판정은 `Stage1Run.Settle`이 `TrySettleStage1Order`에 전달한다. 봉투/완료까지 확정한 뒤 `PublishStage1Settlement`를 호출해 정산 이벤트를 발행한다. 금액을 두 번 더하지 않는다.
+- 수동 클리어는 `TryClearStage1`, 실패한 같은 스테이지 재도전은 `RetryStage1`이다. 재도전은 진입 당시 보유금을 복구하고 회차 토큰을 바꿔 이전 콜백을 거부한다.
+- 기존 별도 동명 GameFlowController의 페이드 로딩은 `GameplayLoadingBridge`를 통해 A의 로딩 토큰에도 연결한다. 기존 조리 기능은 보존한다.
+- STAGE1의 결과/상점은 영업 시간 밖이며 개별 영수증·가방·확인·배달 결과도 타이머가 멈춘다. 기존 단건 모드의 시간 정책을 전역으로 바꾸지 않는다.
+- [실행·설정·실제 포장 API와 남은 연결](Stage1/README_KO.md)
+
+이하 설명은 기존 단건 모드 연결 기록이다.
+
+
 ## 작업 저장소와 담당 범위
 
 - 저장소: https://github.com/jngjnsng-droid/CookAndRun_v0.1
@@ -95,7 +113,7 @@ private void RefreshFromBackend()
 | 정산 확인 | ContinueFromResult() | true 후 State를 읽는다. CH 1~4 통과는 Shop, 나머지는 Ending. |
 | 상점 구매 | TryBuy(itemId) | true일 때만 구매 완료 표시. 잔액 차감/단계 증가는 A가 처리. |
 | 상점에서 다음 챕터 | StartNextChapter() | true이면 로딩 후 다음 챕터. 보유금·구매 유지, 챕터 수익 초기화. |
-| 메인 메뉴 | ReturnToMenu() | 현재 회차 초기화 후 MainMenuScene 로드. |
+| 메인 메뉴 | ReturnToMenu() | 현재 회차 초기화 후 시작 메뉴(MenuSceneName: MainPlay 또는 MainMenuScene) 로드. |
 | 주방/배달 구역 이동 | LoadGameplayScene(sceneName) | 등록된 씬 이름을 전달. false이면 전환되지 않는다. |
 
 관리자의 bool 반환 함수는 프론트의 void 버튼 핸들러에서 호출하여 성공 여부를 처리한다. 런타임 관리자를 Inspector의 OnClick에 직접 끌어놓을 필요는 없다.
@@ -208,23 +226,128 @@ TutorialDeliveryController.DeliveryCompleted를 OnEnable 구독/OnDisable 해제
 - 직접 확정: 즉시 주문 종료, 정산 수익으로 통과 판정, 일시정지/로딩 중 시간 정지, 초기 0원·음수 기록.
 - 2026-10-13: 화면은 프론트 담당. 백엔드 A는 작동 코드와 연결용 주석만 작성.
 
+
+## 2026-10-31 STAGE1 영수증 시간 정책
+
+- STAGE1의 영수증 목록·상세 및 전체 주문 조회에서는 `SetBusinessClockSuspended` 정지 토큰을 잡지 않는다. UI 입력/이동 잠금과 시간 정지는 별도다.
+- 가방 선택·전달 확인·일시정지·로딩은 기존 정지 정책을 유지한다. 2026-11-01부터 본편 NPC 전달·반응·결과 확인은 시간을 정지하지 않는다. STAGE1 제한시간은 기존 180초다.
+- UI가 ESC로 창을 닫을 때 `ConsumePauseShortcut()`을 같은 프레임의 Update에서 먼저 호출한다. 실행 순서 10000인 A 관리자가 같은 ESC로 일시정지를 켜지 않게 한다. 이 API는 시간을 정지하지 않는다.
+- 조회 중 시간 종료 시 영수증과 전체 주문 창을 닫고 기존 정산/재도전 처리를 사용한다.
 ## Kitchen 오프닝 연결 (2026-10-30)
 
-프론트 연출 `KitchenOpening`을 추가했다. 연결과 미정 사항은 [Tutorial-Opening.md](Tutorial-Opening.md)를 따른다. 연출의 '동전 몇 개' 표시는 실제 Session 재화가 아니며, 첫 주문서 클릭은 `OrderChecked` 알림만 발생시킨다. 실제 주문 생성/튜토리얼 완료/본편 시작으로 자동 해석하지 않는다.
+프론트 연출 `KitchenOpening`을 추가했다. 연결은 [Tutorial-Opening.md](Tutorial-Opening.md)를 따른다. 연출의 '동전 몇 개' 표시는 실제 Session 재화가 아니다. 10월 31일 연결 이후 첫 주문서 클릭은 `OrderChecked` 알림과 함께 현재 STAGE1 전체 주문을 표시한다. 주문 생성 자체는 Stage1_Start가 담당한다.
 
-현재 Cooking 기반 브랜치에는 `Assets/Codes/GameFlowController.cs`와 `BackendA/Runtime/GameFlowController.cs`에 같은 전체 이름의 관리자가 별도로 존재한다. 오프닝과 기존 조리 코드는 Assembly-CSharp의 화면 로딩 관리자 `BeginLoading/EndLoading/IsLoading`을 사용한다. 이 토큰을 BackendA 런타임 관리자의 토큰과 혼용하지 않는다. 관리자 통합은 이번 변경에 포함하지 않았다.
+`Assets/Codes/GameFlowController.cs`와 `BackendA/Runtime/GameFlowController.cs`에 같은 전체 이름의 관리자가 별도로 존재한다. 오프닝과 기존 조리 코드는 Assembly-CSharp의 화면 로딩 관리자 `BeginLoading/EndLoading/IsLoading`을 사용한다. 현재 이 관리자는 GameplayLoadingBridge를 통해 A의 영업 시간도 정지/복원한다. 호출자는 자신이 받은 토큰을 같은 관리자에 반환하며 중복 해제하지 않는다. 관리자 통합은 포함하지 않았다.
 
 ## 포장 화면 연결 (2026-10-30)
 
 포장 기능의 프론트/B 연결은 [Packing-Integration.md](Packing-Integration.md)를 따른다. 포장은 완성 음식을 이동·묶어 기록만 보존하며 주문/재화/시간을 변경하거나 배달 성공을 판정하지 않는다. 포장 창은 기존 Assembly-CSharp 화면 로딩 관리자의 토큰으로 입력을 막고 닫을 때 해제한다. BackendA 런타임의 같은 이름 관리자와 혼용하지 않는다.
 
+## 2026-10-31 시작 화면·튜토리얼·주방·STAGE1 연결
 
-## Test 브랜치의 조리·튜토리얼 배달 연결
+전체 실행 방법과 인계 계약은 [GameFlow-Integration.md](GameFlow-Integration.md)를 따른다. 튜토리얼은 정확히 배달해야 통과하고, 실패 시 연습을 다시 시작한다. 성공 후 본편 주문과 180초 세션을 만들고 Cooking의 기존 포장/오프닝을 연결한다. 포장 창은 타이머를 정지하되 내부 선택은 허용하고, 영수증/전체 주문에서는 시간이 흐른다. 본편 재도전은 주방으로 복귀해 이전 시도 음식 데이터를 비운다. 일반 왕복은 그대로 보존한다.
 
-GameFlowController는 `Assets/Codes/BackendA/Runtime/GameFlowController.cs`의 단일 구현을 사용한다. 기존 조리 호출용 `IsLoading`은 `IsSwitchingScene || Session.LoadingDepth > 0`을 읽는다. `Assets/Codes/GameFlowController.cs`의 중복 구현을 제거하고 파일 GUID는 보존했다. 메뉴의 StartNewGame은 관리자가 Kitchen 로딩까지 처리하므로 메뉴에서 별도 LoadScene을 다시 호출하지 않는다.
+### 2026-10-31 메뉴 분리 / 요리 HUD
+전체 흐름 시작 씬은 MainPlay, 기존 MainMenuScene은 Kitchen 직접 진입을 유지합니다. GameFlowController.MenuSceneName이 시작 메뉴를 기억하여 복귀합니다. Stage1HUD는 조립 완료 버튼과 CookInven 영역을 피해서 표시합니다. 상세 실행 방법은 GameFlow-Integration.md를 참고하세요.
 
-포장 창은 기존 BeginLoading/EndLoading 회차 토큰으로 입력/시간을 잠근다. 창 내부의 선택/포장만 자신의 단일 잠금 중 허용하며 외부 로딩/일시정지에서는 거절한다. 관리자의 Esc 일시정지는 로딩 잠금이 없는 때만 처리하여 포장 창 닫기와 중복되지 않는다.
+### STAGE1 주문 조합 / 주문 창 자동 표시 수정
+- 주방 최초 진입(또는 새 재도전)의 주문 안내만 자동 표시한다. 조립 완료나 배달 후 주방 복귀 때는 전체 주문 확인 버튼으로 직접 연다.
+- 한 묶음의 첫 주문은 기존 기본 조합(빵 2개, 패티·치즈·양상추·토마토 각 1개)이다.
+- 나머지 두 주문은 기본 재료 중 빵을 제외한 1~2종을 각각 1개 추가/제외한다. 패티는 최소 1개를 유지한다. 0개인 재료는 목록에서 제외한다.
+- 새 묶음 생성 시 조합을 추첨하며, 영수증 조회·조립·배달 왕복 중에는 변경하지 않는다. 기존 튜토리얼 레시피와 음식/사이드 수량은 유지한다.
 
-포장 완료 후 창을 닫고 포장대 근처 G 또는 `PackingController.TryStartTutorialDelivery()`로 출발한다. 이 요청은 A의 `LoadGameplayScene("Tutorial_delivery")`를 사용한다. A의 회차/시간/재화는 씬 이동에 유지하고 로딩 시간만 제외한다. 프론트는 Session 값을 조회만 하며 직접 봉투/시간/재화를 중복 변경하지 않는다. 실제 봉투 연결·전달 소비는 [Packing-Integration.md](Packing-Integration.md)를 따른다.
+## 2026-11-01 MainPlay 스테이지 0 / 단일 영업 타이머 (최신)
 
-기존 튜토리얼 배달 판정은 연습 주문을 사용하며 본편 주문 정산/재화 지급으로 연결하지 않는다. 본편 결제 규칙이나 미정 수치를 이 작업에서 확정하지 않는다.
+- MainPlay는 메뉴를 유지한다. 새 회차의 시작 버튼은 A `StartTutorialGame` → `Stage1_Start`의 기존 Run/HUD → 실제 0번 `Kitchen`으로 진입한다. 기존 회차가 있으면 `ResumeMainPlay`로 같은 단계의 주방을 다시 연다. MainPlay sceneLoaded만으로 회차를 초기화하지 않는다.
+- A `GameSession`/`ChapterRules`가 실제 `ChapterNumber == 0`을 지원한다. 현재 튜토리얼에는 제한 시간 설정이 없어 `ChapterRules(0,0,0)`과 `HasTimeLimit == false`로 표현하며 임의 시간 초과 실패를 추가하지 않는다. 이때 `RemainingSeconds == 0`은 만료가 아니다. 같은 A LateUpdate에서 진행하는 `ElapsedSeconds`(초)를 주방/배달 HUD가 읽는다. 본편은 기존 `RemainingSeconds`를 읽는다. 표시에서 시간을 복사/차감하지 않는다.
+- 배달 출발과 주방 복귀는 `Stage1Run.Travel` → A `LoadGameplayScene`을 사용한다. 일반 복귀에 새 게임/스테이지 준비/음식 초기화를 호출하지 않는다. 실패 재도전은 기존 `RetryStage1`에서 새 회차 토큰과 해당 스테이지 시간을 준비한다. 다음 챕터/정산/상점 규칙은 유지한다.
+- 일시정지는 A `SetPaused`, 씬/페이드 로딩은 기존 `BeginLoading`/`EndLoading(token)`으로 제어한다. 조리 측 기존 로딩 관리자는 `GameplayLoadingBridge`를 통해 같은 A 세션을 정지한다. 중첩 로딩이 모두 해제된 뒤 재개한다. NPC 반응에는 로딩/영업 정지 토큰을 잡지 않는다.
+- HUD/기존 프론트의 구독은 OnEnable에서 연결하고 OnDisable에서 해제한다. 새 화면은 A `Session`/`HasRun`을 읽어 즉시 표시한다. `ChapterEnded`에서 별도로 타이머를 끝내거나 재화를 중복 정산하지 않는다. 영업 종료는 A LateUpdate의 상태 전이에서 한 번 통지한다.
+- 자동 검증: `Assets/Tests/BackendA/Editor/BusinessClockTests.cs`. 기존 화면/에셋은 추가하지 않으며 새 스테이지 콘텐츠나 미정 기획 수치는 확정하지 않는다.
+
+- 0번 배달 목적지는 `Stage1Run.tutorialDeliveryScene = Tutorial_delivery`, 1번은 기존 `stage1DeliveryScene = Stage1_Delivery`다. 기존 `Stage1_Start`에 두 참조를 명시했으며 별도 씬/Canvas/프리팹은 만들지 않는다. 포장 인계·가방 용량·봉투 고유 ID 검증은 같은 Run 경로를 사용한다. 실제 0번에서는 연습 봉투를 공급하지 않는다.
+- 튜토리얼 B는 공유 DeliverySession의 실제 판정 확정 시 `ReportTutorialDelivery(token, success)`를 A에 요청한다. 이 호출은 보상·영수증·본편 완료 건수를 만들지 않는다. 결과는 성공/실패 모두 보존하고 NPC 반응 동안에도 A 시간은 흐른다.
+- NPC 반응 종료 후 확인 버튼이 `Stage1Run.AcknowledgeTutorialResult` → A `TryFinishCustomerReaction`을 호출한다. 이후 복귀 버튼만 `CompleteTutorial` → A `CompleteTutorialStage(token,target)`를 요청한다. 실제 공유 성공 결과/확인 여부/현재 회차를 검증하고 한 번만 본편 초기 세션을 생성한다. 스테이지 1은 기존 180초/초기 보유금/수익 0/완료 0으로 시작하고 튜토리얼 음식·봉투·기록을 이월하지 않는다.
+- 잘못된 배달은 확인 후 `RetryTutorialDelivery`로 같은 0번 주방에 복귀한다. 실패 주문만 다시 열고 호출 기록을 새로 준비하되 소비한 봉투는 돌려주지 않는다. 같은 A 세션/경과 시간과 미소비 음식은 유지한다. 본편 실패의 기존 스테이지 1 재도전 규칙은 유지한다. 영구 튜토리얼 스킵 저장은 없다.
+- `Stage0JourneyTests`는 그릴 Update로 실제 굽기, 튀김기·냉장고·버거 조립/완성 버튼·포장 API, 튜토리얼 실패/재조리/성공, NPC 확인 전 진행 차단, 단일 전환, 데이터 분리, 같은 단계 왕복·MainPlay 재호출을 검증한다. 이벤트 구독자는 기존처럼 OnEnable 구독/OnDisable 해제 후 현재 A Session/Run 상태를 즉시 읽고 추가 보상/시간 변경을 하지 않는다.
+
+
+## 2026-11-02 배달 UI 연결 변경 (Deliver2 검토용)
+
+- 최신 main의 요리·포장·튜토리얼 연결을 기반으로 배달 표시/입력만 개선한다.
+- `IDeliveryViewContext.InteractionTarget`은 고객 등장 전에는 문, 등장 후에는 NPC다. `CanStartInteraction`과 F 안내가 같은 거리 조건을 사용한다.
+- `SettlementSummary`는 STAGE1에서 `GameSession.SettledOrders`의 실제 주문 정산을 읽는다. UI가 보상이나 감액을 다시 계산하지 않는다. 튜토리얼에는 재화 정산 없음으로 표시한다.
+- STAGE1 실패는 기존대로 감액 후 주문 완료다. 재조리 안내는 표시하지 않는다. 튜토리얼은 정확히 배달할 때까지 재도전한다. 본 게임 연결 튜토리얼은 주방에서 재조리·포장하라는 안내를 표시한다.
+- 결과는 성공/실패 사유, 기본 보상, 실제 감액률과 차감액, 최종 정산액을 즉시 표시한다. NPC 반응은 NPC(문 앞 전달 시 현관) 위 말풍선으로 나온다.
+- 봉투 클릭 선택 시 내용물 창을 고정한다. 다른 봉투의 단순 hover는 선택을 바꾸지 않는다. `DeliveryFoodHover`가 음식 행의 hover/클릭을 `DeliveryItemList.InspectFood`로 연결한다. 햄버거는 실제 재료, 음료·사이드는 실제 종류/수량을 표시한다.
+- `TutorialDeliveryView`가 고정 HUD 아래에 영수증·미니맵·선택 주문을 배치하고 결과 창과 대사 위치를 조정한다. 결과 창의 임시 크기 변경은 닫을 때 복원한다.
+- 영수증과 배달 결과/반응 중 영업 시간은 계속 흐른다. 봉투 선택/전달 확인의 기존 시간 규칙은 유지한다.
+- 원격 반영 대상은 Deliver2뿐이다. main 통합은 플레이 검토 후 별도로 진행한다.
+
+
+- 2026-11-02 포장/튀김 연결: `GameplayLoadingBridge.CanAdvanceBackgroundCooking`은 포장 소유 잠금과 실제 일시정지/로딩/정산을 구분하는 읽기 전용 판정이다. 튀김 런타임만 사용하며 A 타이머·재화·입력 상태를 변경하지 않는다. 상세 규칙은 `Packing-Integration.md` 참고.
+
+### 공통 씬 전환 연출
+
+- Kitchen 진입은 오토바이 이미지만 먼저 페이드 아웃하고 검정 배경을 한 프레임 유지한 뒤, 검정 배경을 2초 동안 걷어 주방을 표시한다. 전체 과정이 끝나야 공통 전환 잠금이 해제되며 오프닝 대사가 시작된다. 다음 전환에서는 오토바이 불투명도를 복원한다.
+
+- 씬 연결은 `GameplayLoadingBridge.LoadScene(sceneName)` 열거자를 통해 실행한다. GameFlowController의 기존 전환 요청도 이 경로를 사용한다. 프론트 `SceneTransition`이 로더를 등록하며, 미등록 환경에서는 기본 비동기 로드로 작동한다. 백엔드는 화면을 생성하지 않는다.
+- `Assets/Resources/LoadingAnimation.asset`은 기존 `Assets/Sprites/loading.png`를 참조한다. 자동 슬라이스의 파편을 사용하지 않고 4열×2행을 좌상단부터 재생한다. 원본 이미지/임포트/팀원 씬은 수정하지 않는다.
+- 기본 연출은 페이드 아웃 0.6초 → 중앙 애니메이션/로드 대기 → 페이드 인 0.6초이며 전체 최소 3초(실시간)다. 로드가 늦으면 검은 화면에서 대기하므로 3초보다 길어질 수 있다. 크기/프레임 속도/시간은 LoadingAnimation 에셋에서 프론트가 조정한다.
+- `Making_Burger` 진입과 복귀는 연출을 생략한다. 기존 Kitchen SceneFadeIn은 공통 전환 중 중복 실행하지 않는다. 에디터에서 Kitchen을 직접 실행할 때는 기존 페이드가 유지된다.
+- MainPlay는 `StartOrResumeMainPlay()`를 호출한다. 새 회차는 실제 스테이지 0의 조리·포장 → 배달 성공 → STAGE1 순서이며, 기존 회차는 같은 주방으로 재개한다. 전환 연출만 공통 로더를 사용한다.
+- 공통 연출은 BeginLoading/EndLoading 토큰을 보유하고 새 회차 초기화 시 다시 확보한다. 프론트는 연출 중 재화/남은 시간/주문을 별도로 변경하지 않는다. 오프닝 대사도 공통 연출 종료 후 진행한다.
+- 별도 이벤트 구독은 필요 없다. 기존 페이드/오프닝은 `GameplayLoadingBridge.IsTransitionActive`를 현재 상태로 읽는다. 새 씬 연결도 이 브리지를 통해야 연출이 적용된다.
+
+### Kitchen 내부 햄버거 조립 화면
+
+- 조립대의 F/버튼은 `BurgerCookingStation.TryEnterBurger()`로 기존 화면을 Kitchen 위에 연다. `Making_Burger` 씬을 로드하지 않으며 그릴/튀김기 오브젝트와 조리 시간이 유지된다.
+- 프론트 입력 담당은 `BurgerAssemblyOverlay.BlocksKitchenInput`을 읽어 주방 이동·조리 상호작용·포장 입력만 막는다. 조립 동안 영업 시간과 굽기/튀기기는 계속 진행하므로 로딩 토큰이나 일시정지를 추가하지 않는다.
+- ESC는 미완성 조립을 취소하고 주방 화면으로 복귀한다. 미완성 패티는 소비하지 않으며 같은 ESC로 일시정지가 열리지 않는다. 완성 버튼은 기존 저장·차감을 한 번 확정한 후 화면을 닫는다.
+- `Resources/BurgerAssemblyOverlay.prefab`은 기존 `Making_Burger` 화면을 재사용한다. 원본 화면 편집을 반영할 때 `CookAndRun/Burger/Rebuild Assembly Overlay From Existing Scene`을 실행한다. 원본 씬은 저장/변경하지 않는다.
+
+
+## 2026-11-03 main 통합 기준
+
+- Deliver2 `2c35187`과 Cooking `4b7304e`의 게임 변경사항을 통합한다. 사용자 확인에 따라 MainPlay의 새 게임은 실제 튜토리얼 조리·포장 → 배달 성공 → STAGE1 순서를 유지한다. 실패 튜토리얼은 재도전한다.
+- Cooking의 주방 내부 조립/취소·재료 선택/공통 오토바이 전환과 Deliver2의 포장 상세 조회·튀김 상태 보존·배달 정산 표시를 함께 유지한다. STAGE1 시작은 180초다.
+- `Stage1Entry`와 `Stage1Run`은 공통 전환 완료를 기다린 뒤 초기화한다. 이미 생성된 0번 세션을 1번으로 덮어쓰지 않는다. MainPlay는 기존 회차를 재개할 때 음식·주문을 초기화하지 않는다.
+- STAGE1의 ‘전달할 주문: ○○호’ 안내 줄과 배경을 숨긴다. 호수 조회와 주문 선택은 영수증에서 유지한다. 이전 씬의 selectedReceiptLabel 참조는 호환용으로 남기고 생성 도구도 안내 줄을 다시 표시하지 않는다.
+- Cooking에 잘못 포함된 키 파일과 해당 커밋 이력은 가져오지 않는다. 공통 조상에 게임 변경 스냅샷만 적용하여 통합하며 원본 Cooking 브랜치는 수정하지 않는다. 이후 Cooking 작업은 정리된 main을 기준으로 새 브랜치를 만드는 것이 좋다.
+- 같은 폴더에 중복된 테스트 asmdef는 기존 BusinessClock 테스트 어셈블리로 통합한다. 튜토리얼 통합 검증은 실제 Kitchen 내부 조립 진입을 사용하며 재료 순환 선택 방식에 맞춰 입력한다.
+
+- 통합 검증: Unity 6000.0.65f1 EditMode 전체 136개 중 최초 134개 통과. 삭제된 안내 줄 검사와 프레임 수 기반 전환 대기를 수정한 뒤 해당 2개를 재실행하여 모두 통과했다(총 136개 항목 검증). 실제 조리·포장 → 튜토리얼 재도전/성공 → STAGE1, 포장 상세 조회, 튀김 유지, 배달 정산 및 화면 배치를 포함한다. 별도 플레이어 빌드는 실행하지 않았다.
+
+
+## 2026-11-04 요리 조립 슬롯·배달 가독성 개선 (Deliver2)
+
+- `BurgerDraftWorkspace`가 같은 스테이지의 미완성 햄버거 3개를 보존한다. `BurgerAssemblyController.SelectDraft(0~2)`로 선택하고 `TryUndoLastIngredient()`로 선택한 버거의 마지막 재료만 되돌린다. 화면 닫기/다시 열기/같은 스테이지 배달 왕복에서는 초안을 지우지 않는다. 앞선 문서의 “조립 취소 시 초안 삭제” 설명은 이 규칙으로 대체한다.
+- 패티는 조립 시 예약하고 **완성에 성공했을 때만** 기존 재고에서 소비한다. 다른 슬롯이 예약한 패티는 중복 사용하지 못한다. 취소 시 예약만 해제하므로 실제 재고에 패티를 추가하지 않는다. 나머지 재료는 기존 무제한 선택 규칙을 유지한다. 완성품의 `BurgerRecipe`는 슬롯별 실제 구성을 담아 기존 인벤토리/포장에 전달된다.
+- 선택 슬롯을 완성하면 남아 있는 미완성 슬롯으로 전환한다. 모두 완성하면 기존처럼 주방으로 복귀한다. 새 게임/스테이지/재도전의 `KitchenPattyInventory.ResetForNewAttempt()`만 초안을 초기화한다. 조립 오버레이와 기존 튀김/그릴 진행 방식은 유지한다.
+- 주방·튜토리얼의 출발 버튼은 모두 “배달 시작”이며 목적지 판정은 기존 `Stage1Run` 경로를 사용한다. `DeliveryReadableStyle`은 버튼의 기존 onClick을 보존하고 색상·글꼴·테두리만 적용한다. `DeliveryPixelButton`은 CanvasRenderer가 필요한 UI Graphic이다. 원본 버튼 PNG를 변형하지 않는다.
+- `Assets/Resources/Fonts`의 NanumGothic Regular/Bold는 동봉한 SIL OFL 라이선스로 배포한다. 출처는 같은 폴더의 SOURCE.txt다. 그림에 이미 들어 있는 제목은 보존하고 실제 데이터 본문만 스타일을 적용한다.
+- 봉투 GUID는 연결·판정에만 사용한다. 화면에는 “봉투 N”을 표시한다. 선택된 봉투 상세는 고정되며 음식에 마우스를 올리면 실제 재료/음료 종류를 조회한다. 음식·재료는 각 마스크 안에서 스크롤하고 여러 버거는 이전/다음으로 구분한다.
+- STAGE1은 완료된 주문의 문에서 안내/행동 선택을 열지 않는다. 아직 완료하지 않은 고객은 호출 전 노크/벨/문 앞 두기 모두 표시하고, 호출 후에는 NPC를 통해 직접 전달한다. 금지 행동은 기존 감액 규칙으로 판정하며 정답만 표시하지 않는다.
+- 월드 음식봉투는 기존 원본의 투명 여백을 고려해 바닥에 맞춘다. 가방 UI와 원본 스프라이트의 크기는 변경하지 않는다.
+- 배달 결과·스테이지 결과의 숫자는 기존 정산 데이터에서 읽는다. 타이머/감액/튜토리얼 성공 후 STAGE1 진행 규칙은 변경하지 않는다.
+
+- 검증: Unity 6000.0.65f1 전체 136개를 실행해 133개 통과했고, 변경 전 UI/완료 현관 동작을 기대하던 3개 검증을 새 규칙에 맞춘 뒤 관련 12개를 재실행해 모두 통과했다. 이후 목록 마스크/글꼴 캡처/표시 이름 변경은 해당 UI 테스트를 추가 재실행했다. 실제 Play Mode에서 슬롯 전환·되돌리기·완성·포장 연결, 튀김/그릴 진행, 튜토리얼 성공/재도전, STAGE1 전달과 정산을 확인했다. 1920×1080 및 960×540 렌더 캡처를 점검했다. 별도 실행 파일 빌드와 장시간 수동 플레이는 수행하지 않았다.
+- 최종 봉투 표시 이름/클리핑 회귀 검증: DeliveryArtworkTests와 튜토리얼 상호작용 Play Mode 테스트 5개 모두 통과. 가방 슬롯과 상세 창에서 동일한 표시 이름을 사용하며 내부 ID는 노출하지 않는다.
+
+## 2026-11-04 카페24 써라운드 적용
+
+- 사용자 제공 Cafe24Ssurround-v2.0.ttf를 공용 본문 글꼴로 사용한다. 배달 가방/확인/결과/주문·상태·대사, 조립 버튼, 포장/재료 상세/오프닝의 일반 글꼴을 통일했다. 이미지 안에 그려진 제목은 그대로 유지한다.
+- 공용 Resources 글꼴은 화면 종료 시 Destroy하지 않는다. 라이선스와 출처는 Assets/Resources/Fonts/License-Ssurround.pdf 및 Cafe24-SOURCE.txt에 보관한다. 기존 나눔고딕 파일은 이전 참조 보존을 위해 유지하지만 본문 스타일은 카페24를 사용한다.
+- 조립 슬롯은 선택 표시와 햄버거 번호만 표시한다. 층수 데이터나 실제 재료 기록은 변경하지 않고 화면의 층수 문구만 제거했다.
+
+- 검증: 분리된 Unity 프로젝트에서 전달 레이아웃·햄버거 조립 테스트 3/3 통과. 1920×1080 및 960×540 캡처로 새 글꼴과 슬롯 층수 제거 확인. 전달 확인 목록은 글꼴 높이 반올림에 대비해 스크롤 내용 높이에 여유를 추가함.
+
+
+## 2026-11-04 주문서/주방 안내 UI 정리
+- KitchenOpening: 첫 주문 안내를 우측 주문서 버튼 위로 이동. 버튼은 ‘주문서 확인’ 한 문구와 공용 픽셀 테두리 사용. 대사의 가운데 말줄임표를 일반 마침표 3개로 교체.
+- Stage1HUD: 상태 패널/주문/계속하기 버튼은 기존 크림색·금색 스타일 사용. 기존 시간/목표/정산 데이터와 동작은 유지.
+- Stage1OrderBoard: HUD Start가 기존 주문 패널에 연결. 실제 DeliveryOrder.expected에서 음식·수량·개별 햄버거 재료를 읽어 아이콘 카드로 표시. 탭은 조회 전용이며 배달 대상은 변경하지 않음. 변경 revision에서만 다시 그리며 긴 내용은 ScrollRect 안에 제한.
+- 기존 ordersText는 호환용 데이터만 유지하고 화면에서는 숨김. 전체 주문을 열어도 영업 시간은 계속 흐름. 폰트는 사용자 제공 카페24 써라운드 유지.
+- FramePanel은 패널의 기존 Image를 투명하게 남겨 클릭 차단 보존. 원화 버튼으로 복귀할 때 targetGraphic도 원래 Image로 복원.
+
+- 최종 검증: 분리된 Unity 6000.0.65f1 프로젝트에서 Stage0JourneyTests 및 DeliveryInteractionLayoutTests 5/5 통과. 튜토리얼 조리·포장·실패 재도전·성공 후 STAGE1 연결, 주문서 조회 중 시간 진행 및 주문 데이터 불변을 검증했다. 1920×1080과 960×540 Play Mode 렌더 캡처로 주문서 제목/음식/재료 수량과 결과창의 잘림·겹침을 확인했다. 테스트 결과: work/casual-orders-verified.xml(작업공간). 별도 실행 파일 빌드 및 장시간 수동 플레이는 수행하지 않았다.

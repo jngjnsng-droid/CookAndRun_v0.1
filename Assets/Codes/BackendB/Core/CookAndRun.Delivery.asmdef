@@ -1,7 +1,1 @@
-{
-  "name": "CookAndRun.Delivery",
-  "rootNamespace": "CookAndRun.Delivery",
-  "references": [
-    "CookAndRun.Cooking.Core"
-  ]
-}
+{"name": "CookAndRun.Delivery", "rootNamespace": "CookAndRun.Delivery", "references": ["CookAndRun.Cooking.Core"]}

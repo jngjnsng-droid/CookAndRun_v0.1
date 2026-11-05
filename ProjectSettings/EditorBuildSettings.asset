@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/MainPlay.unity
+    guid: 45816b4027754e628fe45f521d04fc7d
+  - enabled: 1
     path: Assets/Scenes/MainMenuScene.unity
     guid: 511ca6bdf222945129f130b09eb0e71a
   - enabled: 1
@@ -21,8 +24,17 @@ EditorBuildSettings:
     path: Assets/Scenes/Making_Burger.unity
     guid: d2e60cc3bf58dbb419a446051cb86664
   - enabled: 1
+    path: Assets/Scenes/Stage1_Delivery.unity
+    guid: f1fe679da2cbe754e85b20c7b47b8f9f
+  - enabled: 1
+    path: Assets/Scenes/Stage1_Delivery_Practice.unity
+    guid: 44447e02075876043a252dbcc316a100
+  - enabled: 1
     path: Assets/Scenes/Tutorial_delivery.unity
     guid: 4ac404fefad3654478a500f416d86696
+  - enabled: 1
+    path: Assets/Scenes/Stage1_Start.unity
+    guid: d4a80ebf61b0948408bb672e2758603e
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

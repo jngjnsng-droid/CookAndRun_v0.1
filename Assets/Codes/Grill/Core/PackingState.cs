@@ -21,13 +21,7 @@ namespace CookAndRun.Cooking
     /// <summary>포장 대기 음식과 완성 봉투의 단일 상태. 씬/화면/키 입력에 의존하지 않는다.</summary>
     public sealed class PackingState
     {
-        /// <summary>배달 확정 담당이 전달된 봉투 ID를 한 번 소비한다. 없으면 false, 다른 봉투/대기 음식은 보존한다. UI에서 중복 차감하지 않는다.</summary>
-        public bool TryConsumeBag(string id)
-        {
-            int index = bags.FindIndex(b => b.Id == id);
-            if (index < 0) return false;
-            bags.RemoveAt(index); return true;
-        }
+        private bool transferring;
         private readonly KitchenInventoryState loose = new KitchenInventoryState(int.MaxValue);
         private readonly List<PackedBag> bags = new List<PackedBag>();
         private readonly ReadOnlyCollection<PackedBag> readOnlyBags;
@@ -41,16 +35,30 @@ namespace CookAndRun.Cooking
             BagCapacity = bagCapacity; readOnlyBags = bags.AsReadOnly();
         }
         /// <summary>포장대가 원본 보관함을 넘겨 완성 음식만 일괄 이동. 실패는 0, 성공은 개수. 패티와 버거 기록은 보존한다.</summary>
-        public int Deposit(KitchenInventoryState source) => source == null ? 0 : source.MoveFinishedFoodsTo(loose);
+        public int Deposit(KitchenInventoryState source) => source == null || transferring ? 0 : source.MoveFinishedFoodsTo(loose);
         /// <summary>표시 담당이 0 기반 대기 슬롯을 조회. 범위 밖이면 None/null이다.</summary>
         public FoodItem GetItem(int index) => loose.GetItem(index);
         public BurgerRecipe GetBurger(int index) => loose.GetBurger(index);
+        /// <summary>배달 출발 담당이 수신 함수를 넘긴다. true로 수락된 봉투만 제거하며 거부된 봉투는 유지한다.
+        /// 반환값은 인계한 봉투 수(개). 콜백은 원자적으로 처리하고 수락 후 예외를 던지지 않아야 한다. 재진입은 0이다.</summary>
+        public int TransferAccepted(Func<PackedBag,bool> accept)
+        {
+            if(accept==null || transferring)return 0;
+            int moved=0;transferring=true;
+            try {
+                for(int i=0;i<bags.Count;) {
+                    if(!accept(bags[i]))break;
+                    bags.RemoveAt(i);moved++;
+                }
+            } finally {transferring=false;}
+            return moved;
+        }
         /// <summary>포장 버튼 담당이 선택된 대기 슬롯 번호(0 기반)를 전달한다. 중복/잘못된 번호/빈 선택/가방 만원이면
         /// 상태를 바꾸지 않고 false와 bag=null. 성공하면 선택 음식만 한 봉투로 묶는다. 화면은 재차 차감하지 않는다.</summary>
         public bool TryPack(IEnumerable<int> selectedIndices, out PackedBag bag)
         {
             bag = null;
-            if (selectedIndices == null || bags.Count >= BagCapacity) return false;
+            if (transferring || selectedIndices == null || bags.Count >= BagCapacity) return false;
             var indices = new List<int>(); var unique = new HashSet<int>(); var contents = new List<PackedFood>();
             foreach (int index in selectedIndices)
             {
