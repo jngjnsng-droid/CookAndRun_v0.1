@@ -1,13 +1,13 @@
 ﻿<Solution>
+  <Project Path="Assembly-CSharp-Editor.csproj" />
   <Project Path="CookAndRun.Delivery.Unity.csproj" />
   <Project Path="Assembly-CSharp.csproj" />
   <Project Path="CookAndRun.Progression.csproj" />
+  <Project Path="CookAndRun.Delivery.csproj" />
   <Project Path="CookAndRun.Cooking.Core.csproj" />
   <Project Path="CookAndRun.Cooking.Tests.csproj" />
   <Project Path="CookAndRun.Delivery.Tests.csproj" />
   <Project Path="CookAndRun.Delivery.Editor.csproj" />
-  <Project Path="CookAndRun.Delivery.csproj" />
-  <Project Path="Assembly-CSharp-Editor.csproj" />
-  <Project Path="CookAndRun.Progression.Unity.csproj" />
   <Project Path="CookAndRun.Transition.Tests.csproj" />
+  <Project Path="CookAndRun.Progression.Unity.csproj" />
 </Solution>
