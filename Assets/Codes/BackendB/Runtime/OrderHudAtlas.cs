@@ -7,7 +7,7 @@ namespace CookAndRun.Delivery
     {
         static Texture2D digits, requests;
         static readonly Sprite[] numbers = new Sprite[11];
-        static Sprite folded, expanded;
+        static Sprite folded, expanded, upArrow;
         // 이미지 상단 기준으로 측정한 실제 불투명 영역. 셀 여백이 숫자마다 달라 고정 폭으로 자르지 않는다.
         static readonly RectInt[] digitBounds =
         {
@@ -35,6 +35,14 @@ namespace CookAndRun.Delivery
             if (open)
                 return expanded ?? (expanded = Sprite.Create(requests, new Rect(900, requests.height - 328, 830, 221), new Vector2(.5f, .5f), 100, 0, SpriteMeshType.FullRect));
             return folded ?? (folded = Sprite.Create(requests, new Rect(40, requests.height - 598, 810, 204), new Vector2(.5f, .5f), 100, 0, SpriteMeshType.FullRect));
+        }
+
+        public static Sprite UpArrow()
+        {
+            if(requests==null)requests=Resources.Load<Texture2D>("OrderHudArt/OrderRequests");
+            if(requests==null)return null;
+            return upArrow ?? (upArrow=Sprite.Create(requests,new Rect(342,requests.height-849,197,197),
+                new Vector2(.5f,.5f),100,0,SpriteMeshType.FullRect));
         }
     }
 }

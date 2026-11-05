@@ -50,11 +50,12 @@ namespace CookAndRun.Delivery
                 timerRoot.anchoredPosition=new Vector2(0,-12);
             }
             var requestRect=(RectTransform)orders.transform;
-            requestRect.anchorMin=requestRect.anchorMax=requestRect.pivot=new Vector2(1,1);
-            float requestWidth=Mathf.Min(300,width*.42f);
+            bool compact=run!=null && run.IsTutorial;
+            requestRect.anchorMin=requestRect.anchorMax=requestRect.pivot=new Vector2(compact?0:1,1);
+            float requestWidth=compact?Mathf.Min(164,width*.26f):Mathf.Min(300,width*.42f);
             float requestHeight=requestWidth*204f/810f;
-            float requestTop=width<900?88f:12f;
-            requestRect.anchoredPosition=new Vector2(-16,-requestTop);
+            float requestTop=compact?(width<620?88f:12f):width<900?88f:12f;
+            requestRect.anchoredPosition=new Vector2(compact?16:-16,-requestTop);
             requestRect.sizeDelta=new Vector2(requestWidth,requestHeight);
             if(assembly) {
                 if(burgerFinish==null)burgerFinish=GameObject.Find("Finish_Making_Burger_UI")?.transform as RectTransform;
@@ -83,9 +84,13 @@ namespace CookAndRun.Delivery
                 }
             }
             var orderRect=(RectTransform)ordersPanel.transform;
-            orderRect.anchorMin=orderRect.anchorMax=orderRect.pivot=new Vector2(1,1);
-            orderRect.anchoredPosition=new Vector2(-16,-requestTop-requestHeight-12);orderRect.sizeDelta=new Vector2(760,610);
-            FitPanel(ordersPanel,760,610,width,height);FitPanel(resultPanel,610,620,width,height);FitPanel(pausePanel,440,220,width,height);
+            orderRect.anchorMin=orderRect.anchorMax=orderRect.pivot=new Vector2(compact?0:1,1);
+            float panelTop=compact?Mathf.Max(requestTop+requestHeight+8,width<900?88f:0f):requestTop+requestHeight+8;
+            orderRect.anchoredPosition=new Vector2(compact?16:-16,-panelTop);
+            orderRect.sizeDelta=compact?new Vector2(276,234):new Vector2(760,610);
+            if(compact)ordersPanel.transform.localScale=Vector3.one*Mathf.Min(1,(height+orderRect.anchoredPosition.y-12)/234f);
+            else FitPanel(ordersPanel,760,610,width,height);
+            FitPanel(resultPanel,610,620,width,height);FitPanel(pausePanel,440,220,width,height);
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
 
         }
@@ -167,9 +172,9 @@ namespace CookAndRun.Delivery
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
             var tutorial=run.IsTutorial?UnityEngine.Object.FindFirstObjectByType<TutorialDeliveryController>():null;
             bool tutorialModal=tutorial!=null && (tutorial.ReceiptOpen || tutorial.view.window.activeSelf || tutorial.LastResult!=null);
-            orders.gameObject.SetActive(playing && !s.IsPaused && !ordersPanel.activeSelf && !tutorialModal &&
+            orders.gameObject.SetActive(playing && !s.IsPaused && (run.IsTutorial || !ordersPanel.activeSelf) && !tutorialModal &&
                 (delivery==null || !delivery.IsModalOpen));
-            if(navigation!=null)navigation.SetActive(playing && !s.IsPaused && !ordersPanel.activeSelf && !tutorialModal && (delivery==null || !delivery.IsModalOpen));
+            if(navigation!=null)navigation.SetActive(playing && !s.IsPaused && (run.IsTutorial || !ordersPanel.activeSelf) && !tutorialModal && (delivery==null || !delivery.IsModalOpen));
             if(s.LastResult!=null) {
                 var r=s.LastResult;resultImage.sprite=r.Passed?passed:failed;
                 targetValue.text=$"{r.RevenueTarget:N0}원";revenueValue.text=$"{r.NetRevenue:N0}원";completedValue.text=$"{r.CompletedOrders}건";
@@ -183,6 +188,7 @@ namespace CookAndRun.Delivery
             }
             if(ordersPanel.activeSelf) {
                 orderBoard.Refresh();
+                if(!run.IsTutorial)
                 ordersText.text=string.Join("\n\n",run.Batch.OrderIds.Select((id,i)=>{
                     var o=run.Batch.Delivery.ReadOrder(id);
                     string destination=run.IsTutorial?run.TutorialSource.DestinationLabel:o.destinationId+"호";
