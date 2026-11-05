@@ -126,7 +126,7 @@ namespace CookAndRun.Opening
             if (brain != null) brain.enabled = false;
             // 시트의 불투명 몸체를 측정한 발 중심/바닥과 기준 키(원본 픽셀 단위).
             // 한숨 입김은 몸체 측정에서 제외한다. 같은 시트 안에서는 키를 고정해 숙이는 동작을 보존한다.
-            sigh = Frames(sighTexture, new[] { 263f, 240.5f, 223.5f, 209.5f }, 82f, 503f);
+            sigh = Frames(sighTexture, new[] { 263f, 240.5f, 223.5f, 209.5f }, 82f, 503f, true);
             resolve = Frames(resolveTexture, new[] { 273f, 279.5f, 279.5f, 279f }, 62f, 566f);
             BuildUI(bubbleTexture);
             var closePosition = new Vector3(playerRenderer.bounds.center.x, playerRenderer.bounds.center.y + 0.4f, cameraPosition.z);
@@ -231,15 +231,18 @@ namespace CookAndRun.Opening
             view.orthographicSize = sizeTo;
         }
 
-        private Sprite[] Frames(Texture2D texture, float[] footCenters, float footY, float referenceHeight)
+        private Sprite[] Frames(Texture2D texture, float[] footCenters, float footY, float referenceHeight,
+            bool hideFinalBreath = false)
         {
             var frames = new Sprite[4];
             float width = texture.width / 4f;
             for (int i = 0; i < 4; i++)
             {
                 // 가져오기 해상도가 바뀌어도 원본 2172×724 기준 비율을 유지한다.
-                frames[i] = MakeSprite(texture, new Rect(i * width, 0, width, texture.height),
-                    new Vector2(footCenters[i] / 543f, footY / 724f));
+                // 한숨 시트 마지막 칸의 오른쪽 입김만 제외한다. 캐릭터 발 기준은 유지한다.
+                float frameWidth = hideFinalBreath && i == 3 ? width * 390f / 543f : width;
+                frames[i] = MakeSprite(texture, new Rect(i * width, 0, frameWidth, texture.height),
+                    new Vector2(footCenters[i] / 543f * width / frameWidth, footY / 724f));
                 frameReferenceHeights.Add(frames[i], referenceHeight / 724f * texture.height / 100f);
             }
             return frames;
