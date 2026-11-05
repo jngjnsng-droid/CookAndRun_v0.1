@@ -21,6 +21,11 @@ namespace CookAndRun.Opening
         private bool brainWasEnabled, animatorWasEnabled, holding, restored;
         private Animator animator;
         private SpriteRenderer actor, playerRenderer;
+        private PlayerMovement playerMovement;
+        private Rigidbody2D playerBody;
+        private Transform playerTransform;
+        private bool movementWasEnabled, bodyWasSimulated;
+        private Vector3 playerStartPosition;
         private bool playerWasVisible;
         private float actorHeight;
         private Sprite originalSprite;
@@ -81,6 +86,12 @@ namespace CookAndRun.Opening
                 Destroy(gameObject); yield break;
             }
             played = true;
+            playerTransform = player.transform;
+            playerStartPosition = playerTransform.position;
+            playerMovement = player;
+            movementWasEnabled = player.enabled;
+            playerBody = player.GetComponent<Rigidbody2D>();
+            bodyWasSimulated = playerBody != null && playerBody.simulated;
             playerRenderer = actor;
             playerWasVisible = actor.enabled;
             // Player_Sprite_0의 첫 칸(295×295)에서 실제 캐릭터 영역은 (63,32,174,245).
@@ -91,7 +102,6 @@ namespace CookAndRun.Opening
             originalSprite = actor.sprite;
             animator = actor.GetComponent<Animator>();
             animatorWasEnabled = animator != null && animator.enabled;
-            if (animator != null) animator.enabled = false;
             var visual = new GameObject("OpeningActor");
             visual.transform.SetParent(player.transform, false);
             visual.transform.localPosition = new Vector3(
@@ -100,7 +110,7 @@ namespace CookAndRun.Opening
             actor = visual.AddComponent<SpriteRenderer>();
             actor.sortingLayerID = playerRenderer.sortingLayerID;
             actor.sortingOrder = playerRenderer.sortingOrder;
-            playerRenderer.enabled = false;
+            visual.SetActive(false);
             brain = view.GetComponent<CinemachineBrain>();
             brainWasEnabled = brain != null && brain.enabled;
             // 기존 카메라의 첫 프레임 계산 후 복귀 구도를 보관한다.
@@ -122,13 +132,35 @@ namespace CookAndRun.Opening
             view.transform.position = closePosition;
             view.orthographicSize = closeSize;
             SetFrame(sigh[0]);
-            // 주방이 완전히 밝아진 뒤 첫 자세를 0.5초 동안 유지한다.
+            var fryer = FindFirstObjectByType<CookAndRun.Cooking.FryerSystem>();
+            float fryerX = fryer != null ? fryer.TutorialTargetPosition.x : playerStartPosition.x - 2f;
+            float entranceX = fryerX < playerStartPosition.x - .5f ? fryerX : playerStartPosition.x - 2f;
+            var entrance = new Vector3(entranceX, playerStartPosition.y, playerStartPosition.z);
+            var walkingCameraPosition = new Vector3((entranceX + playerStartPosition.x) * .5f,
+                closePosition.y, closePosition.z);
+            float walkingCameraSize = Mathf.Max(closeSize,
+                (playerStartPosition.x - entranceX) / Mathf.Max(.1f, view.aspect * 1.5f));
+            playerTransform.position = entrance;
+            view.transform.position = walkingCameraPosition;
+            view.orthographicSize = walkingCameraSize;
+            if (playerMovement != null) playerMovement.enabled = false;
+            if (playerBody != null) playerBody.simulated = false;
+            if (animator != null) { animator.enabled = true; animator.SetBool("isWalking", true); animator.SetFloat("SpeedY", .5f); }
+            // 검정 로딩 뒤 주방이 밝아지기 시작하면 튀김기 쪽에서 천천히 걸어온다.
             if (GameplayLoadingBridge.IsTransitionActive)
             {
-                while (GameplayLoadingBridge.IsTransitionActive) yield return null;
-                yield return WaitForPresentation(.5f);
+                while (GameplayLoadingBridge.IsTransitionActive &&
+                    !CookAndRun.Presentation.SceneTransition.IsKitchenRevealActive) yield return null;
+                yield return WalkToStart(entrance, playerStartPosition, walkingCameraPosition,
+                    closePosition, walkingCameraSize, closeSize, 3f);
             }
-            else yield return WaitForPresentation(1.6f);
+            else yield return WalkToStart(entrance, playerStartPosition, walkingCameraPosition,
+                closePosition, walkingCameraSize, closeSize, 1.6f);
+            if (animator != null) { animator.SetBool("isWalking", false); animator.enabled = false; }
+            playerRenderer.enabled = false;
+            actor.gameObject.SetActive(true);
+            if (playerBody != null) playerBody.simulated = bodyWasSimulated;
+            if (playerMovement != null) playerMovement.enabled = movementWasEnabled;
             Say("남은 돈이... 이것뿐이네.");
             SetFrame(sigh[0]); yield return WaitForPresentation(0.5f);
             SetFrame(sigh[1]); yield return WaitForPresentation(0.6f);
@@ -167,6 +199,24 @@ namespace CookAndRun.Opening
                 if (!GameplayLoadingBridge.IsSystemMenuOpen) elapsed += Time.unscaledDeltaTime;
                 yield return null;
             }
+        }
+
+        private IEnumerator WalkToStart(Vector3 from, Vector3 to, Vector3 cameraFrom,
+            Vector3 cameraTo, float sizeFrom, float sizeTo, float seconds)
+        {
+            float elapsed = 0f;
+            while (elapsed < seconds)
+            {
+                if (!GameplayLoadingBridge.IsSystemMenuOpen) elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / seconds);
+                playerTransform.position = Vector3.Lerp(from, to, t);
+                view.transform.position = Vector3.Lerp(cameraFrom, cameraTo, t);
+                view.orthographicSize = Mathf.Lerp(sizeFrom, sizeTo, t);
+                yield return null;
+            }
+            playerTransform.position = to;
+            view.transform.position = cameraTo;
+            view.orthographicSize = sizeTo;
         }
 
         private Sprite[] Frames(Texture2D texture, float[] footCenters, float footY, float referenceHeight)
@@ -318,6 +368,9 @@ namespace CookAndRun.Opening
         private void Restore()
         {
             if (restored) return; restored = true;
+            if (playerTransform != null) playerTransform.position = playerStartPosition;
+            if (playerBody != null) playerBody.simulated = bodyWasSimulated;
+            if (playerMovement != null) playerMovement.enabled = movementWasEnabled;
             foreach (var entry in inventoryVisibility)
                 if (entry.Key != null) entry.Key.enabled = entry.Value;
             inventoryVisibility.Clear();
