@@ -116,7 +116,8 @@ public sealed class SceneTransitionTests
                 var opening = GameObject.Find("KitchenOpening").GetComponent<MonoBehaviour>();
                 var dialogue = (Text)opening.GetType().GetField("dialogue",
                     System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(opening);
-                StringAssert.Contains("남은 돈", dialogue.text, "주방이 밝아지는 동안 오프닝 대사가 시작되어야 한다.");
+                Assert.IsTrue(string.IsNullOrEmpty(dialogue.text),
+                    "밝아지는 동안에는 첫 대사와 애니메이션을 시작하지 않는다.");
                 Assert.IsTrue(Stage1HUD.OpeningOrderPending);
                 Assert.IsFalse(Stage1Run.Instance.hud.GetComponent<Canvas>().enabled,
                     "오프닝 중에는 배달 시작·주문서 버튼이 보이면 안 된다.");
@@ -141,11 +142,33 @@ public sealed class SceneTransitionTests
         Assert.IsTrue(sawBootstrap, "기존 공유 Run을 준비하는 씬을 유지한다.");
         Assert.IsTrue(darkened);
         Assert.IsTrue(animated, "로딩 잠금 중에도 오토바이가 움직인다.");
-        Assert.IsTrue(verifiedReveal, "화면이 밝아질 때 오프닝과 숨겨진 HUD를 확인한다.");
+        Assert.IsTrue(verifiedReveal, "화면이 밝아질 때 서 있는 캐릭터와 숨겨진 HUD를 확인한다.");
         Assert.IsTrue(sawGentleReveal);
         Assert.Greater(revealStarted, 0f);
         Assert.That(Time.realtimeSinceStartup - revealStarted, Is.InRange(2.7f, 3.4f));
         Assert.AreEqual("Kitchen", SceneManager.GetActiveScene().name);
+        float fullyBrightAt = Time.realtimeSinceStartup;
+        var standingOpening = GameObject.Find("KitchenOpening").GetComponent<MonoBehaviour>();
+        var standingDialogue = (Text)standingOpening.GetType().GetField("dialogue",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(standingOpening);
+        var standingActor = (SpriteRenderer)standingOpening.GetType().GetField("actor",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(standingOpening);
+        Sprite standingFrame = standingActor.sprite;
+        Assert.IsTrue(string.IsNullOrEmpty(standingDialogue.text));
+        yield return new WaitForSecondsRealtime(.7f);
+        Assert.IsTrue(string.IsNullOrEmpty(standingDialogue.text));
+        Assert.AreSame(standingFrame, standingActor.sprite, "밝아진 뒤 1초 동안 같은 자세로 서 있다.");
+        var standingAudit = System.AppDomain.CurrentDomain.GetAssemblies()
+            .Select(a => a.GetType("CookAndRun.Delivery.Editor.DeliveryGraphicsAudit")).First(t => t != null);
+        standingAudit.GetMethod("CaptureScene").Invoke(null, new object[] {
+            System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CookAndRun-LoadingValidation", "StandingBeforeOpening.png"), 1920, 1080 });
+        while (string.IsNullOrEmpty(standingDialogue.text))
+        {
+            Assert.Less(Time.realtimeSinceStartup, deadline);
+            yield return null;
+        }
+        Assert.That(Time.realtimeSinceStartup - fullyBrightAt, Is.InRange(.9f, 1.4f));
+        StringAssert.Contains("남은 돈", standingDialogue.text);
         while (flow.IsSwitchingScene || CookAndRun.Delivery.Stage1Run.Instance?.Batch == null)
         {
             Assert.Less(Time.realtimeSinceStartup, deadline);

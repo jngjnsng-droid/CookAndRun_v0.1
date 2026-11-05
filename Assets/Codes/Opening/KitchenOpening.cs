@@ -122,10 +122,12 @@ namespace CookAndRun.Opening
             view.transform.position = closePosition;
             view.orthographicSize = closeSize;
             SetFrame(sigh[0]);
-            // 오토바이가 사라지고 주방이 밝아지기 시작할 때 오프닝도 함께 시작한다.
+            // 주방이 완전히 밝아진 뒤 첫 자세를 1초 동안 유지한다.
             if (GameplayLoadingBridge.IsTransitionActive)
-                while (GameplayLoadingBridge.IsTransitionActive &&
-                    !CookAndRun.Presentation.SceneTransition.IsKitchenRevealActive) yield return null;
+            {
+                while (GameplayLoadingBridge.IsTransitionActive) yield return null;
+                yield return WaitForPresentation(1f);
+            }
             else yield return WaitForPresentation(1.6f);
             Say("남은 돈이... 이것뿐이네.");
             SetFrame(sigh[0]); yield return WaitForPresentation(0.5f);
