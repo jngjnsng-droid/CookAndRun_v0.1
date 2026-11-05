@@ -22,15 +22,15 @@ namespace CookAndRun.Delivery
             legacy.gameObject.SetActive(false);
             DeliveryReadableStyle.FramePanel(gameObject);
             var cr=(RectTransform)close.transform;cr.anchorMin=cr.anchorMax=cr.pivot=new Vector2(0,1);
-            cr.anchoredPosition=new Vector2(18,-8);cr.sizeDelta=new Vector2(724,99);
-            var header=close.GetComponent<Image>();header.sprite=OrderHudAtlas.RequestTab(true);header.preserveAspect=false;
+            cr.anchoredPosition=new Vector2(24,-8);cr.sizeDelta=new Vector2(712,189);
+            var header=close.GetComponent<Image>();header.sprite=OrderHudAtlas.RequestTab(true);header.preserveAspect=true;
             var closeText=close.GetComponentInChildren<Text>(true);if(closeText!=null)closeText.gameObject.SetActive(false);
-            tabs=Rect(transform,"Orders",24,115,712,52);
-            var viewport=Rect(transform,"OrderViewport",24,174,712,372);
+            tabs=Rect(transform,"Orders",24,205,712,52);
+            var viewport=Rect(transform,"OrderViewport",24,264,712,282);
             var hit=viewport.gameObject.AddComponent<Image>();hit.color=new Color(1,.98f,.90f);hit.raycastTarget=true;
             viewport.gameObject.AddComponent<RectMask2D>();
             scroll=viewport.gameObject.AddComponent<ScrollRect>();scroll.horizontal=false;scroll.movementType=ScrollRect.MovementType.Clamped;scroll.scrollSensitivity=28;
-            content=Rect(viewport,"Details",0,0,712,372);scroll.viewport=viewport;scroll.content=content;
+            content=Rect(viewport,"Details",0,0,712,282);scroll.viewport=viewport;scroll.content=content;
             footer=Label(transform,"Footer","",28,562,704,30,19);
             footer.alignment=TextAnchor.MiddleCenter;
         }
@@ -75,7 +75,7 @@ namespace CookAndRun.Delivery
                 var ingredients=o.expected.burgers[i].ingredients.GroupBy(a=>a.id).Select(g=>new Amount(g.Key,Name(g.First()),g.Sum(a=>a.count))).ToArray();
                 Grid(ingredients,ref y);
             }
-            content.sizeDelta=new Vector2(712,Mathf.Max(372,y+18));scroll.StopMovement();scroll.verticalNormalizedPosition=1;
+            content.sizeDelta=new Vector2(712,Mathf.Max(282,y+18));scroll.StopMovement();scroll.verticalNormalizedPosition=1;
         }
         void RequestBadge(string caption,Sprite icon,float y,int column)
         {

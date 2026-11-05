@@ -8,6 +8,14 @@ namespace CookAndRun.Delivery
         static Texture2D digits, requests;
         static readonly Sprite[] numbers = new Sprite[11];
         static Sprite folded, expanded;
+        // 이미지 상단 기준으로 측정한 실제 불투명 영역. 셀 여백이 숫자마다 달라 고정 폭으로 자르지 않는다.
+        static readonly RectInt[] digitBounds =
+        {
+            new(76,62,229,277), new(395,62,186,277), new(655,62,225,277),
+            new(945,62,225,277), new(1229,62,246,277),
+            new(77,425,222,288), new(368,425,228,288), new(656,425,228,288),
+            new(939,425,236,288), new(1238,425,226,288), new(720,796,92,180)
+        };
 
         public static Sprite Number(int value)
         {
@@ -15,14 +23,9 @@ namespace CookAndRun.Delivery
             if (numbers[value] != null) return numbers[value];
             if (digits == null) digits = Resources.Load<Texture2D>("OrderHudArt/TimerDigits");
             if (digits == null) return null;
-            Rect rect;
-            if (value == 10) rect = new Rect(712, 45, 110, 200);
-            else
-            {
-                int column = value % 5;
-                rect = new Rect(column * 307 + 55, value < 5 ? 680 : 325, 240, 305);
-            }
-            return numbers[value] = Sprite.Create(digits, rect, new Vector2(.5f, .5f), 100);
+            var bounds = digitBounds[value];
+            var rect = new Rect(bounds.x, digits.height - bounds.yMax, bounds.width, bounds.height);
+            return numbers[value] = Sprite.Create(digits, rect, new Vector2(.5f, .5f), 100, 0, SpriteMeshType.FullRect);
         }
 
         public static Sprite RequestTab(bool open)
@@ -30,8 +33,8 @@ namespace CookAndRun.Delivery
             if (requests == null) requests = Resources.Load<Texture2D>("OrderHudArt/OrderRequests");
             if (requests == null) return null;
             if (open)
-                return expanded ?? (expanded = Sprite.Create(requests, new Rect(900, 555, 830, 225), new Vector2(.5f, .5f), 100));
-            return folded ?? (folded = Sprite.Create(requests, new Rect(40, 285, 810, 210), new Vector2(.5f, .5f), 100));
+                return expanded ?? (expanded = Sprite.Create(requests, new Rect(900, requests.height - 328, 830, 221), new Vector2(.5f, .5f), 100, 0, SpriteMeshType.FullRect));
+            return folded ?? (folded = Sprite.Create(requests, new Rect(40, requests.height - 598, 810, 204), new Vector2(.5f, .5f), 100, 0, SpriteMeshType.FullRect));
         }
     }
 }

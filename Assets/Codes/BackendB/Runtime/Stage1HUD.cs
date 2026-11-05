@@ -28,6 +28,7 @@ namespace CookAndRun.Delivery
         Stage1DeliveryController delivery;
         RectTransform timerRoot;
         Image[] timerDigits;
+        int shownSeconds=-1;
         RectTransform kitchenInventory, burgerFinish;
         readonly Vector3[] reservedCorners=new Vector3[4];
         void LateUpdate() {RefreshResponsiveLayout();}
@@ -46,12 +47,15 @@ namespace CookAndRun.Delivery
             top.gameObject.SetActive(false);
             if(timerRoot!=null) {
                 timerRoot.anchorMin=timerRoot.anchorMax=timerRoot.pivot=new Vector2(.5f,1);
-                timerRoot.anchoredPosition=new Vector2(0,-14);
+                timerRoot.anchoredPosition=new Vector2(0,-12);
             }
             var requestRect=(RectTransform)orders.transform;
             requestRect.anchorMin=requestRect.anchorMax=requestRect.pivot=new Vector2(1,1);
-            requestRect.anchoredPosition=new Vector2(-16,-16);
-            requestRect.sizeDelta=new Vector2(Mathf.Min(300,width*.26f),76);
+            float requestWidth=Mathf.Min(300,width*.42f);
+            float requestHeight=requestWidth*204f/810f;
+            float requestTop=width<900?88f:12f;
+            requestRect.anchoredPosition=new Vector2(-16,-requestTop);
+            requestRect.sizeDelta=new Vector2(requestWidth,requestHeight);
             if(assembly) {
                 if(burgerFinish==null)burgerFinish=GameObject.Find("Finish_Making_Burger_UI")?.transform as RectTransform;
                 float available=width*.5f;
@@ -80,7 +84,7 @@ namespace CookAndRun.Delivery
             }
             var orderRect=(RectTransform)ordersPanel.transform;
             orderRect.anchorMin=orderRect.anchorMax=orderRect.pivot=new Vector2(1,1);
-            orderRect.anchoredPosition=new Vector2(-16,-96);orderRect.sizeDelta=new Vector2(760,610);
+            orderRect.anchoredPosition=new Vector2(-16,-requestTop-requestHeight-12);orderRect.sizeDelta=new Vector2(760,610);
             FitPanel(ordersPanel,760,610,width,height);FitPanel(resultPanel,610,620,width,height);FitPanel(pausePanel,440,220,width,height);
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
 
@@ -192,12 +196,12 @@ namespace CookAndRun.Delivery
         void BuildTimer()
         {
             timerRoot=new GameObject("중앙 타이머",typeof(RectTransform)).GetComponent<RectTransform>();
-            timerRoot.SetParent(transform,false);timerRoot.sizeDelta=new Vector2(230,68);
+            timerRoot.SetParent(transform,false);timerRoot.sizeDelta=new Vector2(260,72);
             timerDigits=new Image[5];
             for(int i=0;i<5;i++) {
                 var item=new GameObject("숫자 "+i,typeof(RectTransform),typeof(Image));item.transform.SetParent(timerRoot,false);
                 var rect=(RectTransform)item.transform;rect.anchorMin=rect.anchorMax=rect.pivot=new Vector2(.5f,.5f);
-                rect.anchoredPosition=new Vector2((i-2)*43,0);rect.sizeDelta=new Vector2(i==2?22:42,62);
+                rect.anchoredPosition=Vector2.zero;rect.sizeDelta=new Vector2(40,56);
                 var image=item.GetComponent<Image>();image.preserveAspect=true;image.raycastTarget=false;timerDigits[i]=image;
             }
             SetTimer(0);
@@ -205,9 +209,25 @@ namespace CookAndRun.Delivery
         void SetTimer(int totalSeconds)
         {
             if(timerDigits==null)return;
+            if(shownSeconds==totalSeconds)return;
+            shownSeconds=totalSeconds;
             int minutes=Mathf.Clamp(totalSeconds/60,0,99),seconds=Mathf.Clamp(totalSeconds%60,0,59);
             int[] values={minutes/10,minutes%10,10,seconds/10,seconds%10};
-            for(int i=0;i<5;i++)timerDigits[i].sprite=OrderHudAtlas.Number(values[i]);
+            float totalWidth=0;
+            for(int i=0;i<5;i++) {
+                var sprite=OrderHudAtlas.Number(values[i]);
+                timerDigits[i].sprite=sprite;
+                float glyphWidth=sprite!=null?56f*sprite.rect.width/sprite.rect.height:40f;
+                timerDigits[i].rectTransform.sizeDelta=new Vector2(glyphWidth,56);
+                totalWidth+=glyphWidth;
+            }
+            totalWidth+=4*5;
+            float x=-totalWidth*.5f;
+            for(int i=0;i<5;i++) {
+                float glyphWidth=timerDigits[i].rectTransform.sizeDelta.x;
+                timerDigits[i].rectTransform.anchoredPosition=new Vector2(x+glyphWidth*.5f,0);
+                x+=glyphWidth+5;
+            }
         }
     }
 }
