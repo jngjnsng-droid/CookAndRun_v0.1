@@ -56,15 +56,15 @@ namespace CookAndRun.Presentation
                 float started = Time.realtimeSinceStartup;
                 animationStart = started;
                 float fade = config == null ? 0.6f : Mathf.Max(0.01f, config.fadeSeconds);
-                float revealFade = startingTutorial ? 1.5f : sceneName == "Kitchen" ? 2f : fade;
+                float revealFade = startingTutorial ? 3f : sceneName == "Kitchen" ? 2f : fade;
                 if (!skip)
                 {
                     group.blocksRaycasts = true;
                     if (startingTutorial)
                     {
-                        // 시작 메뉴를 1.5초 동안 검게 덮은 뒤 오토바이를 표시한다.
+                        // 시작 메뉴를 3초 동안 검게 덮은 뒤 오토바이를 표시한다.
                         character.color = Color.clear;
-                        yield return Fade(0, 1, 1.5f);
+                        yield return Fade(0, 1, 3f, true);
                         character.color = Color.white;
                         animationStart = Time.realtimeSinceStartup;
                     }
@@ -88,6 +88,9 @@ namespace CookAndRun.Presentation
                 {
                     float total = config == null ? 3f : Mathf.Max(fade * 2, config.totalSeconds);
                     while (Time.realtimeSinceStartup - started < total - revealFade) yield return null;
+                    // 로딩이 빨라도 오토바이가 적어도 한 번은 움직이게 한다.
+                    if (startingTutorial)
+                        while (Time.realtimeSinceStartup - animationStart < 1f) yield return null;
                     if (sceneName == "Kitchen")
                     {
                         // 오토바이만 먼저 지운다. 검정 배경은 완전히 불투명하게 유지한다.
@@ -103,7 +106,7 @@ namespace CookAndRun.Presentation
                         // 완전한 검정 프레임을 표시한 뒤 주방을 서서히 밝힌다.
                         yield return null;
                         IsKitchenRevealActive = true;
-                        yield return Fade(1, 0, revealFade);
+                        yield return Fade(1, 0, revealFade, startingTutorial);
                     }
                     else yield return Fade(1, 0, fade);
                 }
@@ -183,13 +186,15 @@ namespace CookAndRun.Presentation
             character.sprite = frames[index];
         }
 
-        private IEnumerator Fade(float from, float to, float seconds)
+        private IEnumerator Fade(float from, float to, float seconds, bool ease = false)
         {
             group.blocksRaycasts = true;
             float started = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - started < seconds)
             {
-                group.alpha = Mathf.Lerp(from, to, (Time.realtimeSinceStartup - started) / seconds);
+                float progress = Mathf.Clamp01((Time.realtimeSinceStartup - started) / seconds);
+                if (ease) progress = Mathf.SmoothStep(0f, 1f, progress);
+                group.alpha = Mathf.Lerp(from, to, progress);
                 yield return null;
             }
             group.alpha = to;

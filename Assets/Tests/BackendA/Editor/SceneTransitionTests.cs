@@ -80,9 +80,10 @@ public sealed class SceneTransitionTests
         Assert.That(group.alpha, Is.InRange(0f, .01f), "시작 메뉴에서 검정 화면으로 서서히 어두워진다.");
         Assert.AreEqual(0f, actor.color.a, "메뉴가 어두워지기 전에는 오토바이를 표시하지 않는다.");
         Assert.AreEqual("CookAndRun/LoadingSilhouette", actor.material.shader.name);
-        float deadline = Time.realtimeSinceStartup + 25;
+        float deadline = Time.realtimeSinceStartup + 40;
         Sprite first = actor.sprite;
         bool animated = false, sawBootstrap = false, captured = false, verifiedReveal = false;
+        bool sawGentleReveal = false;
         bool darkened = false;
         float previousAlpha = group.alpha, revealStarted = -1f;
         while (GameplayLoadingBridge.IsTransitionActive)
@@ -97,11 +98,17 @@ public sealed class SceneTransitionTests
                 if (group.alpha >= 1f)
                 {
                     darkened = true;
-                    Assert.That(Time.realtimeSinceStartup - started, Is.InRange(1.35f, 1.9f));
+                    Assert.That(Time.realtimeSinceStartup - started, Is.InRange(2.7f, 3.4f));
                 }
             }
             else if (scene == "Kitchen" && actor.color.a == 0f && group.alpha < 1f && revealStarted < 0f)
                 revealStarted = Time.realtimeSinceStartup;
+            if (revealStarted > 0f && !sawGentleReveal &&
+                Time.realtimeSinceStartup - revealStarted > .6f && Time.realtimeSinceStartup - revealStarted < 1f)
+            {
+                Assert.Greater(group.alpha, .7f, "밝아짐 초반에는 검정이 천천히 걷혀야 한다.");
+                sawGentleReveal = true;
+            }
             if (scene == "Stage1_Start") sawBootstrap = true;
             animated |= actor.sprite != first;
             if (!verifiedReveal && scene == "Kitchen" && actor.color.a == 0f && group.alpha < .8f && group.alpha > .4f)
@@ -135,8 +142,9 @@ public sealed class SceneTransitionTests
         Assert.IsTrue(darkened);
         Assert.IsTrue(animated, "로딩 잠금 중에도 오토바이가 움직인다.");
         Assert.IsTrue(verifiedReveal, "화면이 밝아질 때 오프닝과 숨겨진 HUD를 확인한다.");
+        Assert.IsTrue(sawGentleReveal);
         Assert.Greater(revealStarted, 0f);
-        Assert.That(Time.realtimeSinceStartup - revealStarted, Is.InRange(1.35f, 2f));
+        Assert.That(Time.realtimeSinceStartup - revealStarted, Is.InRange(2.7f, 3.4f));
         Assert.AreEqual("Kitchen", SceneManager.GetActiveScene().name);
         while (flow.IsSwitchingScene || CookAndRun.Delivery.Stage1Run.Instance?.Batch == null)
         {
