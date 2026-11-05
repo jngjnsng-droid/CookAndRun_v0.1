@@ -5,9 +5,9 @@ namespace CookAndRun.Delivery
     /// <summary>프론트 HUD 전용 아틀라스 절취. 원본 이미지는 보존한다.</summary>
     internal static class OrderHudAtlas
     {
-        static Texture2D digits, requests;
+        static Texture2D digits, requests, redCloseTexture;
         static readonly Sprite[] numbers = new Sprite[11];
-        static Sprite folded, expanded, upArrow;
+        static Sprite folded, expanded, redClose;
         // 이미지 상단 기준으로 측정한 실제 불투명 영역. 셀 여백이 숫자마다 달라 고정 폭으로 자르지 않는다.
         static readonly RectInt[] digitBounds =
         {
@@ -37,11 +37,11 @@ namespace CookAndRun.Delivery
             return folded ?? (folded = Sprite.Create(requests, new Rect(40, requests.height - 598, 810, 204), new Vector2(.5f, .5f), 100, 0, SpriteMeshType.FullRect));
         }
 
-        public static Sprite UpArrow()
+        public static Sprite RedClose()
         {
-            if(requests==null)requests=Resources.Load<Texture2D>("OrderHudArt/OrderRequests");
-            if(requests==null)return null;
-            return upArrow ?? (upArrow=Sprite.Create(requests,new Rect(342,requests.height-849,197,197),
+            if(redCloseTexture==null)redCloseTexture=Resources.Load<Texture2D>("OrderHudArt/RedClose");
+            if(redCloseTexture==null)return null;
+            return redClose ?? (redClose=Sprite.Create(redCloseTexture,new Rect(150,162,977,906),
                 new Vector2(.5f,.5f),100,0,SpriteMeshType.FullRect));
         }
     }

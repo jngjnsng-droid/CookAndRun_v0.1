@@ -27,8 +27,8 @@ namespace CookAndRun.Delivery
                 Label(transform,"Title","이번 주문",12,6,220,30,18);
                 var closeRect=(RectTransform)close.transform;
                 closeRect.anchorMin=closeRect.anchorMax=closeRect.pivot=new Vector2(0,1);
-                closeRect.anchoredPosition=new Vector2(238,-7);closeRect.sizeDelta=new Vector2(30,30);
-                var arrow=close.GetComponent<Image>();arrow.sprite=OrderHudAtlas.UpArrow();arrow.preserveAspect=true;
+                closeRect.anchoredPosition=new Vector2(236,-5);closeRect.sizeDelta=new Vector2(34,34);
+                var arrow=close.GetComponent<Image>();arrow.sprite=OrderHudAtlas.RedClose();arrow.preserveAspect=true;
                 var closeLabel=close.GetComponentInChildren<Text>(true);if(closeLabel!=null)closeLabel.gameObject.SetActive(false);
                 content=Rect(transform,"Summary",8,40,260,188);
                 return;

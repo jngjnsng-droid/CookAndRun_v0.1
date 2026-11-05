@@ -172,9 +172,9 @@ namespace CookAndRun.Presentation
             {
                 case TutorialGuideStep.ReadOrder:
                     title="먼저, 주문을 확인해요";
-                    body=ordersOpen?"주문 내용을 읽고 닫기 버튼을 눌러 주세요.":"주문서를 눌러 이번 주문을 확인하세요.";
-                    if(order!=null)body+="\n"+order.requestText;
-                    Target(ordersOpen?run.hud.ordersClose:run.hud?.orders,ordersOpen?"읽었다면 닫기를 눌러 주세요.":"왼쪽 위 주문 요청사항을 눌러 주세요.");break;
+                    body=ordersOpen?"주문을 확인했다면 빨간 X로 접어 주세요. 조리 중에도 다시 펼칠 수 있어요.":
+                        "왼쪽 위 주문 요청사항을 눌러 펼쳐 보세요. 조리 중에도 다시 확인할 수 있어요.";
+                    Target(ordersOpen?run.hud.ordersClose:run.hud?.orders,ordersOpen?"빨간 X로 접어 주세요.":"주문 요청사항을 펼쳐 주세요.");break;
                 case TutorialGuideStep.Move:title="이동해 볼까요?";image=moveCard;body="A / D 또는 ← / → 를 눌러 걸어 보세요.";break;
                 case TutorialGuideStep.Run:title="이번에는 달려 봐요";image=runCard;body="이동 키를 누른 채 왼쪽 Shift를 눌러 보세요.";break;
                 case TutorialGuideStep.CookPatty:
@@ -232,7 +232,8 @@ namespace CookAndRun.Presentation
                 case TutorialGuideStep.Deliver:
                     title="이제 배달해 볼까요?";
                     var delivery=Object.FindFirstObjectByType<TutorialDeliveryController>();
-                    if(delivery==null){body="배달 버튼을 눌러 튜토리얼 주택으로 출발하세요.";Target(run.hud?.travel,"배달 버튼을 눌러 주세요.");}
+                    if(delivery==null&&pack!=null&&pack.IsOpen){title="포장 창을 닫아요";body="포장을 마쳤어요. 먼저 포장 창의 X를 눌러 닫으세요. C 또는 ESC도 사용할 수 있어요.";Target(GameObject.Find("ClosePacking")?.GetComponent<Button>(),"포장 창을 닫아 주세요.");}
+                    else if(delivery==null){body="포장 창을 닫았어요. 아래 배달 시작 버튼을 눌러 출발하세요.";Target(run.hud?.travel,"배달 시작을 눌러 주세요.");}
                     else{body="영수증의 요청을 확인하고 F로 전달을 시작하세요.";if(order!=null)body+="\n"+order.requestText;if(delivery.doorstep!=null)Target(delivery.doorstep.position,"배달할 현관으로 이동하세요.");}break;
                 default:title="잘했어요!";body="고객 반응을 확인한 뒤 스테이지를 선택해 보세요.";break;
             }
@@ -240,8 +241,10 @@ namespace CookAndRun.Presentation
             card.gameObject.SetActive(image!=null);if(image!=null)card.sprite=image;
             bool duplicateCaption=image!=null&&!string.IsNullOrEmpty(targetText)&&body==targetText;
             bool bakedKeys=step==TutorialGuideStep.Move||step==TutorialGuideStep.Run;
+            progress.gameObject.SetActive(!bakedKeys);
             instruction.gameObject.SetActive(!duplicateCaption&&!bakedKeys);
-            var rect=(RectTransform)panel.transform;rect.sizeDelta=new Vector2(520,image!=null?(bakedKeys||duplicateCaption?244:340):188);
+            card.rectTransform.anchoredPosition=new Vector2(0,bakedKeys?-14:-45);
+            var rect=(RectTransform)panel.transform;rect.sizeDelta=new Vector2(520,image!=null?(bakedKeys?210:duplicateCaption?244:340):188);
             instruction.rectTransform.anchoredPosition=new Vector2(0,image!=null?-236:-52);
             instruction.rectTransform.sizeDelta=new Vector2(484,image!=null?94:124);
         }
