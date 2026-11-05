@@ -85,7 +85,6 @@ namespace CookAndRun.Presentation
         {
             bool moving=step==TutorialGuideStep.Move, running=step==TutorialGuideStep.Run;
             float frameHeight=moving?435f:419f;
-            float frameTop=running?435f:0f;
             var rect=card.rectTransform.rect;
             float scale=Mathf.Min(rect.width/movementTexture.width,rect.height/frameHeight);
             for(int i=0;i<pressedKeys.Length;i++) {
@@ -96,10 +95,10 @@ namespace CookAndRun.Presentation
                 if(!visible)continue;
                 var key=pressedKeys[i].rectTransform;
                 // 눌림 이미지를 기본 키 테두리보다 조금 크게 그려 가장자리가 이중으로 보이지 않게 한다.
-                key.sizeDelta=pressedKeys[i].sprite.rect.size*scale*(i==4?1.1f:1.08f);
-                float centerY=moving?212f:641f-frameTop;
+                key.sizeDelta=pressedKeys[i].sprite.rect.size*scale*(running?(i==4?1.14f:1.1f):(i==4?1.1f:1.08f));
+                float centerY=moving?212f:210f;
                 float centerX=moving?(i==0?279f:i==1?438f:i==2?758f:923f):
-                    (i==2?307f:i==3?470f:809f);
+                    (i==2?310f:i==3?474f:807f);
                 key.anchoredPosition=new Vector2((centerX-movementTexture.width*.5f)*scale,
                     (frameHeight*.5f-centerY)*scale);
             }
