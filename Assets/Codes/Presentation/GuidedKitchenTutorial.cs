@@ -95,9 +95,10 @@ namespace CookAndRun.Presentation
                 pressedKeys[i].gameObject.SetActive(visible);
                 if(!visible)continue;
                 var key=pressedKeys[i].rectTransform;
-                key.sizeDelta=pressedKeys[i].sprite.rect.size*scale;
+                // 눌림 이미지를 기본 키 테두리보다 조금 크게 그려 가장자리가 이중으로 보이지 않게 한다.
+                key.sizeDelta=pressedKeys[i].sprite.rect.size*scale*(i==4?1.1f:1.08f);
                 float centerY=moving?212f:641f-frameTop;
-                float centerX=moving?(i==0?279f:i==1?438f:i==2?747f:923f):
+                float centerX=moving?(i==0?279f:i==1?438f:i==2?758f:923f):
                     (i==2?307f:i==3?470f:809f);
                 key.anchoredPosition=new Vector2((centerX-movementTexture.width*.5f)*scale,
                     (frameHeight*.5f-centerY)*scale);
