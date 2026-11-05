@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using CookAndRun.Progression;
 using CookAndRun.Delivery;
@@ -83,6 +84,8 @@ public sealed class SceneTransitionTests
         float deadline = Time.realtimeSinceStartup + 40;
         Sprite first = actor.sprite;
         bool animated = false, sawBootstrap = false, captured = false, verifiedReveal = false;
+        var walkingFrames = new HashSet<Sprite>();
+        SpriteRenderer walkingRenderer = null;
         bool sawGentleReveal = false;
         bool darkened = false;
         float previousAlpha = group.alpha, revealStarted = -1f;
@@ -124,7 +127,8 @@ public sealed class SceneTransitionTests
                     .Single(c => c.GetType().Name == "PlayerMovement");
                 Assert.Less(walkingPlayer.transform.position.x, initialPosition.x - .1f,
                     "튀김기 쪽에서 원래 자리로 걸어와야 한다.");
-                Assert.IsTrue(walkingPlayer.GetComponent<SpriteRenderer>().enabled);
+                walkingRenderer = walkingPlayer.GetComponent<SpriteRenderer>();
+                Assert.IsTrue(walkingRenderer.enabled);
                 Assert.IsTrue(Stage1HUD.OpeningOrderPending);
                 Assert.IsFalse(Stage1Run.Instance.hud.GetComponent<Canvas>().enabled,
                     "오프닝 중에는 배달 시작·주문서 버튼이 보이면 안 된다.");
@@ -134,6 +138,9 @@ public sealed class SceneTransitionTests
                     System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CookAndRun-LoadingValidation", "WalkingIntoKitchen.png"), 1920, 1080 });
                 verifiedReveal = true;
             }
+            if (walkingRenderer != null && walkingRenderer.enabled && scene == "Kitchen" &&
+                actor.color.a == 0f && group.alpha < 1f)
+                walkingFrames.Add(walkingRenderer.sprite);
             if (!captured && scene == "Kitchen" && actor.color.a == 1f)
             {
                 var audit = System.AppDomain.CurrentDomain.GetAssemblies()
@@ -150,6 +157,7 @@ public sealed class SceneTransitionTests
         Assert.IsTrue(darkened);
         Assert.IsTrue(animated, "로딩 잠금 중에도 오토바이가 움직인다.");
         Assert.IsTrue(verifiedReveal, "화면이 밝아질 때 걸어오는 캐릭터와 숨겨진 HUD를 확인한다.");
+        Assert.Greater(walkingFrames.Count, 1, "이동 중 실제 걷기 스프라이트가 바뀌어야 한다.");
         Assert.IsTrue(sawGentleReveal);
         Assert.Greater(revealStarted, 0f);
         Assert.That(Time.realtimeSinceStartup - revealStarted, Is.InRange(2.7f, 3.4f));

@@ -19,6 +19,7 @@ namespace CookAndRun.Opening
         private Camera view;
         private CinemachineBrain brain;
         private bool brainWasEnabled, animatorWasEnabled, holding, restored;
+        private AnimatorUpdateMode animatorUpdateMode;
         private Animator animator;
         private SpriteRenderer actor, playerRenderer;
         private PlayerMovement playerMovement;
@@ -102,6 +103,7 @@ namespace CookAndRun.Opening
             originalSprite = actor.sprite;
             animator = actor.GetComponent<Animator>();
             animatorWasEnabled = animator != null && animator.enabled;
+            if (animator != null) animatorUpdateMode = animator.updateMode;
             var visual = new GameObject("OpeningActor");
             visual.transform.SetParent(player.transform, false);
             visual.transform.localPosition = new Vector3(
@@ -145,7 +147,14 @@ namespace CookAndRun.Opening
             view.orthographicSize = walkingCameraSize;
             if (playerMovement != null) playerMovement.enabled = false;
             if (playerBody != null) playerBody.simulated = false;
-            if (animator != null) { animator.enabled = true; animator.SetBool("isWalking", true); animator.SetFloat("SpeedY", .5f); }
+            if (animator != null)
+            {
+                // A의 로딩 잠금은 Time.timeScale을 0으로 두므로 걷기 프레임만 실시간으로 재생한다.
+                animator.updateMode = AnimatorUpdateMode.UnscaledTime;
+                animator.enabled = true;
+                animator.SetBool("isWalking", true);
+                animator.SetFloat("SpeedY", .5f);
+            }
             // 검정 로딩 뒤 주방이 밝아지기 시작하면 튀김기 쪽에서 천천히 걸어온다.
             if (GameplayLoadingBridge.IsTransitionActive)
             {
@@ -156,7 +165,7 @@ namespace CookAndRun.Opening
             }
             else yield return WalkToStart(entrance, playerStartPosition, walkingCameraPosition,
                 closePosition, walkingCameraSize, closeSize, 1.6f);
-            if (animator != null) { animator.SetBool("isWalking", false); animator.enabled = false; }
+            if (animator != null) { animator.SetBool("isWalking", false); animator.enabled = false; animator.updateMode = animatorUpdateMode; }
             playerRenderer.enabled = false;
             actor.gameObject.SetActive(true);
             if (playerBody != null) playerBody.simulated = bodyWasSimulated;
@@ -376,7 +385,7 @@ namespace CookAndRun.Opening
             inventoryVisibility.Clear();
             if (actor != null && actor != playerRenderer) actor.gameObject.SetActive(false);
             if (playerRenderer != null) playerRenderer.enabled = playerWasVisible;
-            if (animator != null) animator.enabled = animatorWasEnabled;
+            if (animator != null) { animator.updateMode = animatorUpdateMode; animator.enabled = animatorWasEnabled; }
             if (view != null && cameraSize > 0) { view.transform.position = cameraPosition; view.orthographicSize = cameraSize; }
             if (brain != null) brain.enabled = brainWasEnabled;
             if (holding && flow != null) flow.EndLoading(loadingId);
