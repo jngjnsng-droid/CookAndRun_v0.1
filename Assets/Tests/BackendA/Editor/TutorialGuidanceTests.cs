@@ -21,6 +21,39 @@ public sealed class TutorialGuidanceTests
     static object Field(object target,string name)=>target.GetType().GetField(name).GetValue(target);
     static object Property(object target,string name)=>target.GetType().GetProperty(name).GetValue(target);
     static object Call(object target,string name,params object[] args)=>target.GetType().GetMethod(name).Invoke(target,args);
+    [UnityTest] public IEnumerator MovementKeyHighlightsAndHoldsGuideForOneSecond()
+    {
+        yield return new EnterPlayMode();Application.runInBackground=true;
+        yield return MovementKeyJourney();yield return new ExitPlayMode();
+    }
+    static IEnumerator MovementKeyJourney()
+    {
+        GameplayLoadingBridge.SceneLoader=Load;
+        var flow=GameFlowController.EnsureExists();Assert.IsTrue(flow.StartTutorialGame());
+        yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen"&&flow.CanAcceptActions);
+        var opening=Find("CookAndRun.Opening.KitchenOpening");
+        ((Button)Property(opening,"OrderReceiptButton")).onClick.Invoke();
+        Stage1Run.Instance.hud.ordersClose.onClick.Invoke();
+        yield return Until(()=>flow.TutorialGuide.Step==TutorialGuideStep.Move);
+        yield return null;
+        var guide=Find("CookAndRun.Presentation.GuidedKitchenTutorial");
+        var backing=guide.transform.Find("TutorialGuideCard/CardBacking");
+        Assert.IsNotNull(backing);Assert.IsFalse(backing.gameObject.activeSelf);
+        Assert.IsNotNull(guide.transform.Find("TutorialGuideCard/CasualFrame"));
+        var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
+        guide.GetType().GetMethod("UpdatePressedKeys",flags).Invoke(guide,new object[]{TutorialGuideStep.Move,false,false,false,true,false});
+        var pressed=(Image[])guide.GetType().GetField("pressedKeys",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).GetValue(guide);
+        Assert.IsTrue(pressed[3].gameObject.activeSelf);
+        guide.GetType().GetField("walked",flags).SetValue(guide,1d);
+        guide.GetType().GetField("moveKeySeen",flags).SetValue(guide,true);
+        guide.GetType().GetField("moveKeyHeldFor",flags).SetValue(guide,0f);
+        yield return null;
+        Assert.AreEqual(TutorialGuideStep.Move,flow.TutorialGuide.Step);
+        yield return new WaitForSecondsRealtime(.5f);
+        Assert.AreEqual(TutorialGuideStep.Move,flow.TutorialGuide.Step);
+        guide.GetType().GetField("moveKeyHeldFor",flags).SetValue(guide,1.1f);
+        yield return Until(()=>flow.TutorialGuide.Step==TutorialGuideStep.Run);
+    }
     [Test] public void ActualOrderDrivesNoOnionRecipeAndQuantityChanges()
     {
         var data=AssetDatabase.LoadAssetAtPath<TutorialDeliveryData>("Assets/Codes/BackendB/TutorialZeroCola.asset");
@@ -36,7 +69,7 @@ public sealed class TutorialGuidanceTests
         Assert.AreEqual("패티를",TutorialBurgerPlan.IngredientObjectName(BurgerIngredient.Patty));
         Assert.AreEqual("밑번을",TutorialBurgerPlan.IngredientObjectName(BurgerIngredient.BottomBun));
     }
-    [Test] public void ProvidedArtHasNoYellowBackingAndTextIsWhite()
+    [Test] public void ProvidedArtUsesGameFontAndMovementAtlas()
     {
         var prefab=Resources.Load<GameObject>("GuidedKitchenTutorial");var guide=prefab.GetComponent(Runtime("CookAndRun.Presentation.GuidedKitchenTutorial"));
         var gameFont=Resources.Load<Font>("Fonts/Cafe24Ssurround-v2.0");
@@ -45,9 +78,9 @@ public sealed class TutorialGuidanceTests
             Assert.AreSame(gameFont,text.font,"튜토리얼 본문은 메인의 카페24 글꼴을 유지한다.");
         var panel=(GameObject)Field(guide,"panel");var background=panel.transform.Find("CardBacking").GetComponent<Image>();
         Assert.AreEqual(0,background.color.r);Assert.AreEqual(0,background.color.g);Assert.AreEqual(0,background.color.b);Assert.That(background.color.a,Is.InRange(.3f,.5f));
-        Assert.AreEqual(Color.white,((Text)Field(guide,"instruction")).color);Assert.AreEqual(Color.white,((Text)Field(guide,"progress")).color);
         Assert.IsFalse(((Image)Field(guide,"card")).raycastTarget);Assert.AreEqual(Color.white,((Image)Field(guide,"card")).color);
         var art=(ScriptableObject)Field(guide,"art");var arrow=(Sprite)Field(art,"directionArrow");Assert.IsNotNull(arrow);
+        Assert.IsNotNull(Field(art,"movementAtlas"));
         StringAssert.Contains("Tutorial",AssetDatabase.GetAssetPath(arrow));Assert.AreSame(arrow,((Image)Field(guide,"targetArrow")).sprite);
     }
     [UnityTest] public IEnumerator StationsPointToRealTargetsAndAssemblyHighlightsActualOrder()

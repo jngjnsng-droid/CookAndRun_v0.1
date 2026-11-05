@@ -49,7 +49,7 @@ namespace CookAndRun.Opening
         public event Action OrderChecked;
         /// <summary>프론트 담당: 화면을 열 때 읽는 주문서 확인 여부. false면 아직 첫 주문서를 누르지 않은 상태다.</summary>
         public bool IsOrderChecked { get; private set; }
-        /// <summary>튜토리얼 표시 담당이 읽는 실제 주문서 버튼. 생성 전에는 null이며 위치 표시용으로만 사용한다.</summary>
+        /// <summary>튜토리얼 표시 담당이 읽는 왼쪽 위 주문 요청사항 버튼. 첫 주문 알림이 끝나기 전에는 null이다.</summary>
         public Button OrderReceiptButton => receipt;
         /// <summary>메뉴 담당: 새 게임을 시작한 직후 호출. 다음 Kitchen에서 오프닝 재생을 허용하며 진행 데이터는 변경하지 않는다.</summary>
         public static void AllowReplay() { played = false; }
@@ -66,6 +66,7 @@ namespace CookAndRun.Opening
         {
             if (scene.name != "Kitchen" || played) return;
             CookAndRun.Delivery.Stage1HUD.OpeningOrderPending = true;
+            CookAndRun.Delivery.Stage1HUD.OpeningOrderReady = false;
             foreach (var root in scene.GetRootGameObjects())
                 if (root.GetComponentInChildren<KitchenOpening>(true) != null) return;
             var rootObject = new GameObject("KitchenOpening");
@@ -186,7 +187,7 @@ namespace CookAndRun.Opening
             var widePosition = new Vector3(shop.center.x, shop.center.y, cameraPosition.z);
             float wideSize = Mathf.Max(shop.extents.y, shop.extents.x / Mathf.Max(0.1f, view.aspect)) * 1.03f;
             yield return MoveCamera(closePosition, closeSize, widePosition, wideSize, 2.5f);
-            SetFrame(resolve[1]); notice.text = "!"; receipt.gameObject.SetActive(true);
+            SetFrame(resolve[1]); notice.text = "!";
             sound.PlayOneShot(chime);
             Say("앗, 첫 주문이다!");
             yield return WaitForPresentation(1.5f);
@@ -197,9 +198,15 @@ namespace CookAndRun.Opening
             Say(null);
             yield return MoveCamera(widePosition, wideSize, cameraPosition, cameraSize, 0.8f);
             Restore();
-            hint.text = "먼저 주문서를 확인해 보세요!";
+            hint.text = "";
             blocker.raycastTarget = false;
-            receipt.interactable = true;
+            // 첫 주문도 이후 조리 중 사용할 왼쪽 위 주문 요청사항 버튼으로 확인한다.
+            var run=CookAndRun.Delivery.Stage1Run.Instance;
+            receipt=run!=null&&run.hud!=null?run.hud.orders:null;
+            if(receipt!=null) {
+                receipt.onClick.AddListener(CheckOrder);
+                CookAndRun.Delivery.Stage1HUD.OpeningOrderReady = true;
+            }
             // 첫 주문 데이터는 미정: 확인 동작만 연결하고 임의의 레시피/보상을 지급하지 않는다.
         }
 
@@ -249,13 +256,11 @@ namespace CookAndRun.Opening
         private static void HideBreathWithoutCroppingHat(Sprite sprite, float width, float height)
         {
             // 마지막 칸의 입김은 오른쪽 중간에만 있다. 위쪽 모자는 전체 폭을 유지한다.
-            float left = -sprite.pivot.x / sprite.pixelsPerUnit;
-            float bottom = -sprite.pivot.y / sprite.pixelsPerUnit;
-            float right = left + width / sprite.pixelsPerUnit;
-            float top = bottom + height / sprite.pixelsPerUnit;
-            float breathLeft = left + width * 390f / 543f / sprite.pixelsPerUnit;
-            float breathBottom = bottom + height * 200f / 724f / sprite.pixelsPerUnit;
-            float breathTop = bottom + height * 345f / 724f / sprite.pixelsPerUnit;
+            // OverrideGeometry의 좌표는 피벗 기준 월드 단위가 아니라 스프라이트 사각형의 픽셀 좌표다.
+            float left=1f,bottom=1f,right=width-1f,top=height-1f;
+            float breathLeft=width*390f/543f;
+            float breathBottom=height*200f/724f;
+            float breathTop=height*345f/724f;
             var vertices = new Vector2[]
             {
                 new(left, bottom), new(right, bottom), new(left, breathBottom), new(right, breathBottom),
@@ -337,20 +342,11 @@ namespace CookAndRun.Opening
             var hintPanel=Rect("FirstOrderHintPanel",ui.transform,new Vector2(1,.5f),new Vector2(-230,110),new Vector2(400,76));
             hint = Label("TutorialHint", hintPanel, Vector2.one*.5f, Vector2.zero, new Vector2(360,54),24);
             hint.color = new Color(.23f,.10f,.025f);
-            // 첫 주문 안내를 주문서 버튼 옆에 고정해 하단 인벤토리/배달 버튼과 겹치지 않게 한다.
+            // 첫 주문 안내는 왼쪽 위 HUD 버튼을 가리키며 조리 화면을 가리지 않는다.
             CookAndRun.Delivery.DeliveryReadableStyle.FramePanel(hintPanel.gameObject);
             hint.resizeTextForBestFit=true;hint.resizeTextMinSize=18;hint.resizeTextMaxSize=24;
             notice = Label("Surprise", ui.transform, new Vector2(0.5f, 0.6f), Vector2.zero, new Vector2(100, 100), 72);
             notice.color = new Color(1, 0.8f, 0.2f);
-            var receiptRect = Rect("FirstOrderReceipt", ui.transform, new Vector2(1, 0.5f), new Vector2(-230, 15), new Vector2(360, 88));
-            var paper = receiptRect.gameObject.AddComponent<Image>(); paper.color = new Color(1, 0.95f, 0.8f);
-            receipt = receiptRect.gameObject.AddComponent<Button>(); receipt.targetGraphic = paper; receipt.interactable = false;
-            receiptRect.gameObject.AddComponent<Outline>().effectColor = new Color(1, 0.6f, 0.1f);
-            var text = Label("OrderLabel", receiptRect, Vector2.one * 0.5f, Vector2.zero, new Vector2(310, 64), 30);
-            text.text = "주문서 확인";
-            CookAndRun.Delivery.DeliveryReadableStyle.SkinButton(receipt);
-            text.resizeTextMaxSize=30;text.resizeTextMinSize=20;
-            receipt.onClick.AddListener(CheckOrder); receipt.gameObject.SetActive(false);
             sound = gameObject.AddComponent<AudioSource>(); sound.playOnAwake = false;
             chime = AudioClip.Create("TemporaryDoorChime", 22050, 1, 22050, false);
             var samples = new float[22050];
@@ -384,15 +380,15 @@ namespace CookAndRun.Opening
                 Vector3 point = view.WorldToViewportPoint(actor.bounds.max + Vector3.up * 0.15f);
                 notice.rectTransform.anchorMin = notice.rectTransform.anchorMax = new Vector2(point.x, point.y);
             }
-            if (receipt != null && receipt.interactable && !IsOrderChecked)
-                receipt.transform.localScale = Vector3.one * (1 + Mathf.Sin(Time.unscaledTime * 4) * 0.035f);
         }
         private void CheckOrder()
         {
             if (IsOrderChecked) return;
-            IsOrderChecked = true; receipt.gameObject.SetActive(false);
+            IsOrderChecked = true;
+            if(receipt!=null)receipt.onClick.RemoveListener(CheckOrder);
             CookAndRun.Delivery.Stage1HUD.OpeningOrderPending = false;
-            hint.text = "주문서 확인 완료! 조리대 앞으로 이동해 보세요. (이동: ← → / A D)";
+            CookAndRun.Delivery.Stage1HUD.OpeningOrderReady = false;
+            hint.text = "";
             OrderChecked?.Invoke();
             var run=CookAndRun.Delivery.Stage1Run.Instance;
             if(run!=null && run.hud!=null) {
@@ -417,7 +413,7 @@ namespace CookAndRun.Opening
             if (holding && flow != null) flow.EndLoading(loadingId);
             holding = false;
         }
-        private void OnDisable() { CookAndRun.Delivery.Stage1HUD.OpeningOrderPending = false; StopAllCoroutines(); Restore(); if (canvas != null) canvas.gameObject.SetActive(false); }
+        private void OnDisable() { if(receipt!=null)receipt.onClick.RemoveListener(CheckOrder); CookAndRun.Delivery.Stage1HUD.OpeningOrderPending = false; CookAndRun.Delivery.Stage1HUD.OpeningOrderReady = false; StopAllCoroutines(); Restore(); if (canvas != null) canvas.gameObject.SetActive(false); }
         private void OnDestroy()
         {
             foreach (var sprite in ownedSprites) if (sprite != null) Destroy(sprite);

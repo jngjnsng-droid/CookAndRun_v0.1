@@ -14,8 +14,10 @@ namespace CookAndRun.Delivery
         /// <summary>첫 주방 오프닝 프론트가 씬 진입 때 true, 주문서 확인·화면 종료 때 false로 지정한다.
         /// HUD는 표시만 숨기며 주문·시간·재화를 변경하지 않는다.</summary>
         public static bool OpeningOrderPending { get; set; }
+        /// <summary>오프닝 담당이 첫 주문 알림 연출을 마친 뒤 true로 설정한다. 이때 왼쪽 위 주문 버튼만 표시한다.</summary>
+        public static bool OpeningOrderReady { get; set; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetOpeningOrderPending() { OpeningOrderPending = false; }
+        static void ResetOpeningOrderPending() { OpeningOrderPending = false; OpeningOrderReady = false; }
         public Text status,ordersText,resultText,modeLabel,targetValue,revenueValue,completedValue;
         public Button travel,clear,orders,retry,resume,menu,ordersClose;
         public Text travelLabel;
@@ -125,7 +127,9 @@ namespace CookAndRun.Delivery
             BuildTimer();
             orders.transform.SetParent(transform,false);
             var requestImage=orders.GetComponent<Image>();
-            requestImage.sprite=OrderHudAtlas.RequestTab(false);requestImage.preserveAspect=true;
+            requestImage.sprite=OrderHudAtlas.RequestTab(false);requestImage.preserveAspect=true;requestImage.enabled=true;
+            var generatedFrame=orders.transform.Find("PixelFrame");if(generatedFrame!=null)generatedFrame.gameObject.SetActive(false);
+            orders.targetGraphic=requestImage;
             var requestLabel=orders.GetComponentInChildren<Text>(true);if(requestLabel!=null)requestLabel.gameObject.SetActive(false);
             orderBoard=ordersPanel.AddComponent<Stage1OrderBoard>();orderBoard.Initialize(run,ordersText,ordersClose);
             travel.onClick.AddListener(()=>run.Travel(SceneManager.GetActiveScene().name=="Kitchen"?run.DeliveryScene:"Kitchen"));
@@ -143,9 +147,15 @@ namespace CookAndRun.Delivery
             var canvas=GetComponent<Canvas>();
             if(OpeningOrderPending && SceneManager.GetActiveScene().name=="Kitchen")
             {
-                if(canvas!=null)canvas.enabled=false;
+                bool ready=OpeningOrderReady && run!=null;
+                if(canvas!=null)canvas.enabled=ready;
+                orders.gameObject.SetActive(ready);
+                if(timerRoot!=null)timerRoot.gameObject.SetActive(false);
+                if(navigation!=null)navigation.SetActive(false);
+                ordersPanel.SetActive(false);
                 return;
             }
+            if(timerRoot!=null)timerRoot.gameObject.SetActive(true);
             if(run==null || run.Batch==null)return;
             var f=Flow.Instance;var s=f.Session;
             bool playing=s.State==SessionState.Playing;

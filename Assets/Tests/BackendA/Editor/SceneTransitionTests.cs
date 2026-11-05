@@ -191,13 +191,25 @@ public sealed class SceneTransitionTests
         Assert.AreEqual(kitchenHandle, SceneManager.GetActiveScene().handle, "주방을 다시 로드하지 않는다.");
         Assert.IsFalse(GameplayLoadingBridge.IsTransitionActive, "Stage1Entry가 두 번째 로딩을 시작하지 않는다.");
         Assert.IsTrue(Stage1HUD.OpeningOrderPending);
-        Assert.IsFalse(Stage1Run.Instance.hud.GetComponent<Canvas>().enabled);
+        Assert.IsTrue(Stage1HUD.OpeningOrderReady);
+        Assert.IsTrue(Stage1Run.Instance.hud.GetComponent<Canvas>().enabled);
+        Assert.IsTrue(Stage1Run.Instance.hud.orders.gameObject.activeSelf);
+        var orderRect=(RectTransform)Stage1Run.Instance.hud.orders.transform;
+        Assert.AreEqual(0f,orderRect.anchorMin.x);
+        Assert.LessOrEqual(orderRect.rect.width,164f);
+        var orderImage=Stage1Run.Instance.hud.orders.GetComponent<Image>();
+        Assert.IsTrue(orderImage.enabled);
+        Assert.IsNotNull(orderImage.sprite);
+        Assert.AreSame(orderImage,Stage1Run.Instance.hud.orders.targetGraphic);
+        Assert.IsFalse(Stage1Run.Instance.hud.travel.gameObject.activeInHierarchy);
         var openingObject = GameObject.Find("KitchenOpening").GetComponent<MonoBehaviour>();
         var receipt = (Button)openingObject.GetType().GetField("receipt",
             System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(openingObject);
+        Assert.AreSame(Stage1Run.Instance.hud.orders,receipt);
         receipt.onClick.Invoke();
         yield return null;
         Assert.IsFalse(Stage1HUD.OpeningOrderPending);
+        Assert.IsFalse(Stage1HUD.OpeningOrderReady);
         Assert.IsTrue(Stage1Run.Instance.hud.GetComponent<Canvas>().enabled);
         Assert.IsTrue(Stage1Run.Instance.hud.ordersPanel.activeSelf);
         yield return new ExitPlayMode();

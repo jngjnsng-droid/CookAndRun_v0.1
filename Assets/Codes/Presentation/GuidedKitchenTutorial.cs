@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 namespace CookAndRun.Presentation
 {
-    /// <summary>원본 투명 안내 이미지와 실제 상호작용 지점에 붙는 화살표로 한 동작씩 안내한다. 상태 변경은 A에 요청한다.</summary>
+    /// <summary>공용 크림색 설명 칸과 키 눌림 이미지, 실제 상호작용 지점의 화살표로 안내한다. 상태 변경은 A에 요청한다.</summary>
     public sealed class GuidedKitchenTutorial : MonoBehaviour
     {
         public GameObject panel;
@@ -19,12 +19,16 @@ namespace CookAndRun.Presentation
         public GuidedTutorialArt art;
         readonly List<Sprite> owned = new List<Sprite>();
         Sprite patty, store, fries, drink, assembly, packing, deposit, moveCard, runCard;
+        Image[] pressedKeys;
+        Texture2D movementTexture;
         static GuidedKitchenTutorial instance;
         Transform trackedPlayer;
         Vector3 previousPosition;
         double walked, ran;
         TutorialGuideStep displayed = (TutorialGuideStep)(-1);
         float changedAt;
+        float moveKeyHeldFor, runKeyHeldFor;
+        bool moveKeySeen, runKeySeen;
         int runToken = -1;
         bool sawOrder;
         Vector3? worldTarget;
@@ -40,17 +44,64 @@ namespace CookAndRun.Presentation
         {
             if(instance!=null){Destroy(gameObject);return;}instance=this;DontDestroyOnLoad(gameObject);
             var movement=art.movementAtlas!=null?art.movementAtlas:art.move.texture;
+            movementTexture=movement;
             moveCard=Sprite.Create(movement,new Rect(0,877,movement.width,435),Vector2.one*.5f,100,0,SpriteMeshType.FullRect);
             runCard=Sprite.Create(movement,new Rect(0,458,movement.width,419),Vector2.one*.5f,100,0,SpriteMeshType.FullRect);
             owned.Add(moveCard);owned.Add(runCard);
+            BuildPressedKeys(movement);
             patty=Crop(0,747,753,247);fries=Crop(776,747,729,247);drink=Crop(28,492,726,249);assembly=Crop(780,491,726,253);
             packing=Crop(29,235,726,249);store=Crop(780,235,739,249);deposit=Crop(29,15,823,215);
             targetArrow.sprite=art.directionArrow!=null?art.directionArrow:Crop(1210,57,135,123);
+            var darkBacking=panel.transform.Find("CardBacking");if(darkBacking!=null)darkBacking.gameObject.SetActive(false);
+            DeliveryReadableStyle.FramePanel(panel);
+            DeliveryReadableStyle.TextStyle(progress,24,true);
+            DeliveryReadableStyle.TextStyle(instruction,22);
+            var darkTarget=targetLabelPanel.Find("TargetLabelBacking");if(darkTarget!=null)darkTarget.gameObject.SetActive(false);
+            DeliveryReadableStyle.FramePanel(targetLabelPanel.gameObject);
+            DeliveryReadableStyle.TextStyle(targetLabel,20,true);
             panel.SetActive(false);HideTarget();
         }
         Sprite Crop(float x,float y,float w,float h)
         {
             var sprite=Sprite.Create(art.cookingAtlas,new Rect(x,y,w,h),Vector2.one*.5f,100,0,SpriteMeshType.FullRect);owned.Add(sprite);return sprite;
+        }
+        void BuildPressedKeys(Texture2D texture)
+        {
+            // 이동 아틀라스 하단의 주황색 키 5개를 원본 안내 이미지 위에 겹쳐 보여 준다.
+            var slices=new[]{new Rect(84,159,151,137),new Rect(263,159,148,137),
+                new Rect(438,159,149,137),new Rect(612,159,150,137),new Rect(790,159,323,137)};
+            pressedKeys=new Image[slices.Length];
+            for(int i=0;i<slices.Length;i++) {
+                var sprite=Sprite.Create(texture,slices[i],Vector2.one*.5f,100,0,SpriteMeshType.FullRect);
+                owned.Add(sprite);
+                var key=new GameObject("PressedKey_"+i,typeof(RectTransform),typeof(Image));
+                key.transform.SetParent(card.transform,false);
+                var rect=(RectTransform)key.transform;rect.anchorMin=rect.anchorMax=rect.pivot=Vector2.one*.5f;
+                var image=key.GetComponent<Image>();image.sprite=sprite;image.preserveAspect=true;image.raycastTarget=false;
+                key.SetActive(false);pressedKeys[i]=image;
+            }
+        }
+        void UpdatePressedKeys(TutorialGuideStep step,bool arrowLeft,bool arrowRight,bool a,bool d,bool shift)
+        {
+            bool moving=step==TutorialGuideStep.Move, running=step==TutorialGuideStep.Run;
+            float frameHeight=moving?435f:419f;
+            float frameTop=running?435f:0f;
+            var rect=card.rectTransform.rect;
+            float scale=Mathf.Min(rect.width/movementTexture.width,rect.height/frameHeight);
+            for(int i=0;i<pressedKeys.Length;i++) {
+                bool visible=i==0?moving&&arrowLeft:i==1?moving&&arrowRight:i==2?
+                    (moving&&a)||(running&&(a||arrowLeft)):i==3?
+                    (moving&&d)||(running&&(d||arrowRight)):running&&shift;
+                pressedKeys[i].gameObject.SetActive(visible);
+                if(!visible)continue;
+                var key=pressedKeys[i].rectTransform;
+                key.sizeDelta=pressedKeys[i].sprite.rect.size*scale;
+                float centerY=moving?212f:641f-frameTop;
+                float centerX=moving?(i==0?279f:i==1?438f:i==2?747f:923f):
+                    (i==2?307f:i==3?470f:809f);
+                key.anchoredPosition=new Vector2((centerX-movementTexture.width*.5f)*scale,
+                    (frameHeight*.5f-centerY)*scale);
+            }
         }
         void Update()
         {
@@ -62,16 +113,24 @@ namespace CookAndRun.Presentation
                 (scene=="Kitchen"||scene=="Making_Burger"||scene=="Tutorial_delivery");
             panel.SetActive(show);
             if(!show){trackedPlayer=null;HideTarget();RestorePrompt();return;}
-            if(runToken!=run.AttemptToken){runToken=run.AttemptToken;walked=ran=0;sawOrder=false;displayed=(TutorialGuideStep)(-1);}
+            if(runToken!=run.AttemptToken){runToken=run.AttemptToken;walked=ran=0;sawOrder=false;displayed=(TutorialGuideStep)(-1);moveKeySeen=runKeySeen=false;moveKeyHeldFor=runKeyHeldFor=0;}
             assemblyController=Object.FindFirstObjectByType<BurgerAssemblyController>();
             var state=GameplayLoadingBridge.GuideStep;
             var visibleStep=assemblyController!=null?TutorialGuideStep.AssembleBurger:state;
-            if(displayed!=visibleStep){displayed=visibleStep;changedAt=Time.unscaledTime;}
+            if(displayed!=visibleStep){displayed=visibleStep;changedAt=Time.unscaledTime;moveKeySeen=runKeySeen=false;moveKeyHeldFor=runKeyHeldFor=0;}
             var opening=Object.FindFirstObjectByType<KitchenOpening>();
             bool ordersOpen=run.hud!=null&&run.hud.ordersPanel.activeSelf;
             sawOrder|=ordersOpen||(opening!=null&&opening.IsOrderChecked);
             var order=run.Batch!=null&&run.Batch.OrderIds.Length>0?run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[0]):null;
             Refresh(visibleStep,run,pack,opening,order,ordersOpen);
+            var keyboard=Keyboard.current;
+            bool a=keyboard!=null&&keyboard.aKey.isPressed,d=keyboard!=null&&keyboard.dKey.isPressed;
+            bool arrowLeft=keyboard!=null&&keyboard.leftArrowKey.isPressed,arrowRight=keyboard!=null&&keyboard.rightArrowKey.isPressed;
+            bool left=a||arrowLeft,right=d||arrowRight;
+            bool shift=keyboard!=null&&keyboard.leftShiftKey.isPressed;
+            UpdatePressedKeys(visibleStep,arrowLeft,arrowRight,a,d,shift);
+            if(visibleStep==TutorialGuideStep.Move){if(left||right)moveKeySeen=true;if(moveKeySeen)moveKeyHeldFor+=Time.unscaledDeltaTime;}
+            if(visibleStep==TutorialGuideStep.Run){if((left||right)&&shift)runKeySeen=true;if(runKeySeen)runKeyHeldFor+=Time.unscaledDeltaTime;}
             HideDuplicatePrompt();
             var player=Object.FindFirstObjectByType<PlayerMovement>();
             if(player!=null)
@@ -79,7 +138,7 @@ namespace CookAndRun.Presentation
                 if(trackedPlayer==player.transform)
                 {
                     double delta=Mathf.Abs(previousPosition.x-player.transform.position.x);var keys=Keyboard.current;
-                    bool walking=keys!=null&&(keys.aKey.isPressed||keys.dKey.isPressed||keys.leftArrowKey.isPressed||keys.rightArrowKey.isPressed);
+                    bool walking=left||right;
                     if(delta<1&&walking&&GameplayLoadingBridge.CanGuideTutorial){walked+=delta;if(keys.leftShiftKey.isPressed)ran+=delta;}
                 }
                 trackedPlayer=player.transform;previousPosition=trackedPlayer.position;
@@ -88,7 +147,9 @@ namespace CookAndRun.Presentation
             var inventory=Object.FindFirstObjectByType<KitchenPattyInventory>();
             GameplayLoadingBridge.ObserveTutorialGuide(new TutorialGuideObservation{
                 orderChecked=sawOrder&&!ordersOpen,walkedDistance=walked,ranDistance=ran,ownedPackingOverlay=ownedPacking,
-                holdCurrentCard=Time.unscaledTime-changedAt<1.2f,
+                holdCurrentCard=Time.unscaledTime-changedAt<1.2f ||
+                    (visibleStep==TutorialGuideStep.Move&&(!moveKeySeen||moveKeyHeldFor<1f)) ||
+                    (visibleStep==TutorialGuideStep.Run&&(!runKeySeen||runKeyHeldFor<1f)),
                 cookedPatties=inventory==null?0:inventory.CookedPattyCount,trayPatties=PattyTrayStock.Instance.Count,
                 fries=inventory==null?0:inventory.CountOf(FoodItem.FrenchFries),drinks=inventory==null?0:inventory.CountOf(OrderedDrink(order)),
                 burgers=inventory==null?0:inventory.CountOf(FoodItem.Burger),packingFoods=pack?.State==null?0:pack.State.Count,
@@ -113,7 +174,7 @@ namespace CookAndRun.Presentation
                     title="먼저, 주문을 확인해요";
                     body=ordersOpen?"주문 내용을 읽고 닫기 버튼을 눌러 주세요.":"주문서를 눌러 이번 주문을 확인하세요.";
                     if(order!=null)body+="\n"+order.requestText;
-                    Target(ordersOpen?run.hud.ordersClose:opening!=null&&opening.OrderReceiptButton!=null?opening.OrderReceiptButton:run.hud?.orders,ordersOpen?"읽었다면 닫기를 눌러 주세요.":"주문서를 눌러 주세요.");break;
+                    Target(ordersOpen?run.hud.ordersClose:run.hud?.orders,ordersOpen?"읽었다면 닫기를 눌러 주세요.":"왼쪽 위 주문 요청사항을 눌러 주세요.");break;
                 case TutorialGuideStep.Move:title="이동해 볼까요?";image=moveCard;body="A / D 또는 ← / → 를 눌러 걸어 보세요.";break;
                 case TutorialGuideStep.Run:title="이번에는 달려 봐요";image=runCard;body="이동 키를 누른 채 왼쪽 Shift를 눌러 보세요.";break;
                 case TutorialGuideStep.CookPatty:
@@ -178,8 +239,9 @@ namespace CookAndRun.Presentation
             progress.text=title;instruction.text=body;
             card.gameObject.SetActive(image!=null);if(image!=null)card.sprite=image;
             bool duplicateCaption=image!=null&&!string.IsNullOrEmpty(targetText)&&body==targetText;
-            instruction.gameObject.SetActive(!duplicateCaption);
-            var rect=(RectTransform)panel.transform;rect.sizeDelta=new Vector2(520,image!=null?(duplicateCaption?244:340):188);
+            bool bakedKeys=step==TutorialGuideStep.Move||step==TutorialGuideStep.Run;
+            instruction.gameObject.SetActive(!duplicateCaption&&!bakedKeys);
+            var rect=(RectTransform)panel.transform;rect.sizeDelta=new Vector2(520,image!=null?(bakedKeys||duplicateCaption?244:340):188);
             instruction.rectTransform.anchoredPosition=new Vector2(0,image!=null?-236:-52);
             instruction.rectTransform.sizeDelta=new Vector2(484,image!=null?94:124);
         }
