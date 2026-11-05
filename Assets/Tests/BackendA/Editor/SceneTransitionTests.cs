@@ -73,18 +73,35 @@ public sealed class SceneTransitionTests
     {
         yield return new EnterPlayMode();
         var flow = GameFlowController.EnsureExists();
+        float started = Time.realtimeSinceStartup;
         Assert.IsTrue(flow.StartTutorialGame());
         var actor = Resources.FindObjectsOfTypeAll<Image>().Single(i => i.name == "LoadingCharacter");
         var group = actor.GetComponentInParent<CanvasGroup>();
-        Assert.AreEqual(1f, group.alpha, "시작 즉시 다른 화면을 불투명 검정으로 가린다.");
+        Assert.That(group.alpha, Is.InRange(0f, .01f), "시작 메뉴에서 검정 화면으로 서서히 어두워진다.");
+        Assert.AreEqual(0f, actor.color.a, "메뉴가 어두워지기 전에는 오토바이를 표시하지 않는다.");
         Assert.AreEqual("CookAndRun/LoadingSilhouette", actor.material.shader.name);
         float deadline = Time.realtimeSinceStartup + 25;
         Sprite first = actor.sprite;
         bool animated = false, sawBootstrap = false, captured = false, verifiedReveal = false;
+        bool darkened = false;
+        float previousAlpha = group.alpha, revealStarted = -1f;
         while (GameplayLoadingBridge.IsTransitionActive)
         {
             Assert.Less(Time.realtimeSinceStartup, deadline);
             string scene = SceneManager.GetActiveScene().name;
+            if (!darkened)
+            {
+                Assert.GreaterOrEqual(group.alpha + .001f, previousAlpha, "시작 메뉴가 단계적으로 어두워진다.");
+                if (group.alpha < .999f) Assert.AreEqual(0f, actor.color.a);
+                previousAlpha = group.alpha;
+                if (group.alpha >= 1f)
+                {
+                    darkened = true;
+                    Assert.That(Time.realtimeSinceStartup - started, Is.InRange(1.35f, 1.9f));
+                }
+            }
+            else if (scene == "Kitchen" && actor.color.a == 0f && group.alpha < 1f && revealStarted < 0f)
+                revealStarted = Time.realtimeSinceStartup;
             if (scene == "Stage1_Start") sawBootstrap = true;
             animated |= actor.sprite != first;
             if (!verifiedReveal && scene == "Kitchen" && actor.color.a == 0f && group.alpha < .8f && group.alpha > .4f)
@@ -110,13 +127,16 @@ public sealed class SceneTransitionTests
                     System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CookAndRun-LoadingValidation", "Motorcycle.png"), 1920, 1080 });
                 captured = true;
             }
-            if (scene != "Kitchen" || actor.color.a > 0)
+            if (darkened && (scene != "Kitchen" || actor.color.a > 0))
                 Assert.AreEqual(1f, group.alpha, "중간 씬/오토바이 뒤로 버튼이나 게임 화면이 비치면 안 된다.");
             yield return null;
         }
         Assert.IsTrue(sawBootstrap, "기존 공유 Run을 준비하는 씬을 유지한다.");
+        Assert.IsTrue(darkened);
         Assert.IsTrue(animated, "로딩 잠금 중에도 오토바이가 움직인다.");
         Assert.IsTrue(verifiedReveal, "화면이 밝아질 때 오프닝과 숨겨진 HUD를 확인한다.");
+        Assert.Greater(revealStarted, 0f);
+        Assert.That(Time.realtimeSinceStartup - revealStarted, Is.InRange(1.35f, 2f));
         Assert.AreEqual("Kitchen", SceneManager.GetActiveScene().name);
         while (flow.IsSwitchingScene || CookAndRun.Delivery.Stage1Run.Instance?.Batch == null)
         {

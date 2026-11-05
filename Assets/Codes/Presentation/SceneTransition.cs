@@ -46,18 +46,30 @@ namespace CookAndRun.Presentation
         {
             busy = true;
             bool skip = sceneName == "Making_Burger" || SceneManager.GetActiveScene().name == "Making_Burger";
+            bool startingTutorial = sceneName == "Stage1_Start";
             GameplayLoadingBridge.RunReset += RenewLoading;
             RenewLoading();
             GameplayLoadingBridge.IsTransitionActive = true;
             try
             {
                 if (!skip) EnsureView();
-                if (!skip) character.color = Color.white;
                 float started = Time.realtimeSinceStartup;
                 animationStart = started;
                 float fade = config == null ? 0.6f : Mathf.Max(0.01f, config.fadeSeconds);
-                // 로딩 중 메뉴나 중간 시작 씬이 비치지 않도록 배경은 처음부터 불투명하다.
-                if (!skip) { group.alpha = 1; group.blocksRaycasts = true; }
+                float revealFade = startingTutorial ? 1.5f : sceneName == "Kitchen" ? 2f : fade;
+                if (!skip)
+                {
+                    group.blocksRaycasts = true;
+                    if (startingTutorial)
+                    {
+                        // 시작 메뉴를 1.5초 동안 검게 덮은 뒤 오토바이를 표시한다.
+                        character.color = Color.clear;
+                        yield return Fade(0, 1, 1.5f);
+                        character.color = Color.white;
+                        animationStart = Time.realtimeSinceStartup;
+                    }
+                    else { group.alpha = 1; character.color = Color.white; }
+                }
                 var operation = SceneManager.LoadSceneAsync(sceneName);
                 if (operation == null) throw new InvalidOperationException("씬 로드 요청 실패: " + sceneName);
                 while (!operation.isDone) yield return null;
@@ -75,22 +87,23 @@ namespace CookAndRun.Presentation
                 if (!skip)
                 {
                     float total = config == null ? 3f : Mathf.Max(fade * 2, config.totalSeconds);
-                    while (Time.realtimeSinceStartup - started < total - fade) yield return null;
+                    while (Time.realtimeSinceStartup - started < total - revealFade) yield return null;
                     if (sceneName == "Kitchen")
                     {
                         // 오토바이만 먼저 지운다. 검정 배경은 완전히 불투명하게 유지한다.
                         float fadeStarted = Time.realtimeSinceStartup;
-                        while (Time.realtimeSinceStartup - fadeStarted < fade)
+                        float actorFade = startingTutorial ? .25f : fade;
+                        while (Time.realtimeSinceStartup - fadeStarted < actorFade)
                         {
                             character.color = new Color(1, 1, 1,
-                                1 - Mathf.Clamp01((Time.realtimeSinceStartup - fadeStarted) / fade));
+                                1 - Mathf.Clamp01((Time.realtimeSinceStartup - fadeStarted) / actorFade));
                             yield return null;
                         }
                         character.color = new Color(1, 1, 1, 0);
-                        // 완전한 검정 프레임을 표시한 뒤 주방을 2초 동안 밝힌다.
+                        // 완전한 검정 프레임을 표시한 뒤 주방을 서서히 밝힌다.
                         yield return null;
                         IsKitchenRevealActive = true;
-                        yield return Fade(1, 0, 2f);
+                        yield return Fade(1, 0, revealFade);
                     }
                     else yield return Fade(1, 0, fade);
                 }
