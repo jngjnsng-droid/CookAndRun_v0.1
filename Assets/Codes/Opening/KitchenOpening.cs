@@ -239,13 +239,33 @@ namespace CookAndRun.Opening
             for (int i = 0; i < 4; i++)
             {
                 // 가져오기 해상도가 바뀌어도 원본 2172×724 기준 비율을 유지한다.
-                // 한숨 시트 마지막 칸의 오른쪽 입김만 제외한다. 캐릭터 발 기준은 유지한다.
-                float frameWidth = hideFinalBreath && i == 3 ? width * 390f / 543f : width;
-                frames[i] = MakeSprite(texture, new Rect(i * width, 0, frameWidth, texture.height),
-                    new Vector2(footCenters[i] / 543f * width / frameWidth, footY / 724f));
+                frames[i] = MakeSprite(texture, new Rect(i * width, 0, width, texture.height),
+                    new Vector2(footCenters[i] / 543f, footY / 724f));
+                if (hideFinalBreath && i == 3) HideBreathWithoutCroppingHat(frames[i], width, texture.height);
                 frameReferenceHeights.Add(frames[i], referenceHeight / 724f * texture.height / 100f);
             }
             return frames;
+        }
+        private static void HideBreathWithoutCroppingHat(Sprite sprite, float width, float height)
+        {
+            // 마지막 칸의 입김은 오른쪽 중간에만 있다. 위쪽 모자는 전체 폭을 유지한다.
+            float left = -sprite.pivot.x / sprite.pixelsPerUnit;
+            float bottom = -sprite.pivot.y / sprite.pixelsPerUnit;
+            float right = left + width / sprite.pixelsPerUnit;
+            float top = bottom + height / sprite.pixelsPerUnit;
+            float breathLeft = left + width * 390f / 543f / sprite.pixelsPerUnit;
+            float breathBottom = bottom + height * 200f / 724f / sprite.pixelsPerUnit;
+            float breathTop = bottom + height * 345f / 724f / sprite.pixelsPerUnit;
+            var vertices = new Vector2[]
+            {
+                new(left, bottom), new(right, bottom), new(left, breathBottom), new(right, breathBottom),
+                new(left, breathBottom), new(breathLeft, breathBottom), new(left, breathTop), new(breathLeft, breathTop),
+                new(left, breathTop), new(right, breathTop), new(left, top), new(right, top)
+            };
+            sprite.OverrideGeometry(vertices, new ushort[]
+            {
+                0, 2, 1, 1, 2, 3, 4, 6, 5, 5, 6, 7, 8, 10, 9, 9, 10, 11
+            });
         }
         private Sprite MakeSprite(Texture2D texture, Rect rect, Vector2 pivot)
         {
