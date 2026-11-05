@@ -49,6 +49,17 @@ namespace CookAndRun.Delivery
         public TutorialDeliveryData PresentationData => presentation;
         public Transform Player => player;
         public Transform Doorstep => TargetDoor;
+        /// <summary>프론트 읽기 전용: Deliver의 F 진입 반경과 동일한 현관 기준점이다. 직접 전달 가능 여부는 기존 NPC 거리 판정을 유지한다.</summary>
+        public Transform InteractionTarget => TargetDoor;
+        /// <summary>결과 UI 담당: 이미 확정된 A 정산을 읽어 원 단위로 표시한다. 미확정이면 안내만 반환하며 재화·소비를 변경하지 않는다.</summary>
+        public string SettlementSummary {
+            get {
+                var settlement=Flow.Instance?.Session.SettledOrders.FirstOrDefault(s=>s.Outcome.OrderId==lastResult?.OrderId);
+                if(settlement==null)return "정산 내역을 확인 중입니다.";
+                string loss=settlement.Outcome.ChangeLoss>0?$"\n거스름돈 손실 -{settlement.Outcome.ChangeLoss:N0}원":"";
+                return $"기본 보상 {settlement.Outcome.BaseReward:N0}원\n감액 {settlement.AppliedPenaltyPercent}% (-{settlement.DiscountAmount:N0}원){loss}\n정산 금액 {settlement.NetReward:+#,0;-#,0;0}원";
+            }
+        }
         public Transform Customer => CustomerIndex>=0?customers[CustomerIndex].transform:TargetDoor;
         public DeliveryCustomerState CustomerState => emerging?DeliveryCustomerState.Emerging:
             run.Batch.Outside[targetRoom-101]?DeliveryCustomerState.Available:DeliveryCustomerState.Inside;
@@ -61,13 +72,6 @@ namespace CookAndRun.Delivery
             run=Stage1Run.Instance;run.EnsureStarted();
             presentation=Instantiate(run.recipeSource);presentation.usePracticeBags=false;
             UpdateSelected();view.Bind(this);view.Hide();
-            view.resultDetails.onClick.AddListener(()=> {
-                if(lastResult==null)return;
-                var settlement=Flow.Instance.Session.SettledOrders.FirstOrDefault(s=>s.Outcome.OrderId==lastResult.OrderId);
-                if(settlement==null)return;
-                view.body.text+=$"\n감액 {settlement.AppliedPenaltyPercent}% · 지급 {settlement.NetReward:N0}원";
-                view.body.rectTransform.sizeDelta=new Vector2(view.body.rectTransform.sizeDelta.x,Mathf.Max(130,view.body.preferredHeight));
-            });
             for(int i=0;i<3;i++) {
                 int index=i;receiptEntries[i].onClick.RemoveAllListeners();
                 receiptEntries[i].onClick.AddListener(()=>SelectReceipt(index));

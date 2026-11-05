@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Linq;
 using CookAndRun.Delivery;
@@ -242,7 +242,11 @@ public sealed class Stage1DeliveryTests
         // 문 앞 전달은 성공·감액 모두 고객 초상화를 쓰므로, 이전 결과가 남는 문제를 확실히 재현한다.
         float until=Time.realtimeSinceStartup+4;while(!c.ReactionFinished&&Time.realtimeSinceStartup<until)yield return null;
         Assert.IsTrue(c.ReactionFinished);Assert.IsTrue(view.speech.gameObject.activeSelf);
-        Assert.IsTrue(view.customerPortrait.gameObject.activeSelf);Assert.IsTrue(view.resultDetails.gameObject.activeSelf);
+        Assert.IsFalse(view.customerPortrait.gameObject.activeSelf);Assert.IsFalse(view.resultDetails.gameObject.activeSelf);
+        StringAssert.Contains("정산 금액",view.body.text);
+        var settlement=Flow.Instance.Session.SettledOrders.Last();
+        StringAssert.Contains($"감액 {settlement.AppliedPenaltyPercent}% (-{settlement.DiscountAmount:N0}원)",view.body.text);
+        StringAssert.Contains($"정산 금액 {settlement.NetReward:+#,0;-#,0;0}원",view.body.text);
         c.AcknowledgeResult();
         Assert.IsFalse(view.speech.gameObject.activeSelf);Assert.IsFalse(view.customerPortrait.gameObject.activeSelf);
         Assert.IsFalse(view.resultDetails.gameObject.activeSelf);Assert.IsFalse(view.handoffIcon.gameObject.activeSelf);Assert.IsFalse(view.skip.gameObject.activeSelf);
@@ -252,7 +256,7 @@ public sealed class Stage1DeliveryTests
             c.player.position=c.doors[room].position;yield return null;
             Assert.IsFalse(view.speech.gameObject.activeSelf,"다가간 문: "+(101+room));
             Assert.IsFalse(view.actionArea.activeSelf,"접근만으로 메뉴를 열지 않음");
-            c.OpenInteraction();Assert.IsTrue(view.actionArea.activeSelf);
+            c.OpenInteraction();Assert.IsTrue(view.actionArea.activeSelf,"Deliver의 기존 현관 메뉴 진입을 유지");
             Assert.IsFalse(view.speech.gameObject.activeSelf);c.Close();
         }
         c.player.position=c.doors[run.Batch.Rooms[run.SelectedOrder]-101].position;yield return null;
@@ -326,8 +330,9 @@ public sealed class Stage1DeliveryTests
                     // 출력 대상을 바꾼 첫 렌더에서 Canvas의 실제 픽셀 사각형을 갱신한다.
                     Canvas.ForceUpdateCanvases();camera.Render();hud.RefreshResponsiveLayout();Canvas.ForceUpdateCanvases();camera.Render();
                     var controller=Object.FindFirstObjectByType<Stage1DeliveryController>();
+                    Assert.IsFalse(controller.selectedReceiptLabel.gameObject.activeSelf);
                     foreach(var rect in new[]{(RectTransform)hud.status.transform.parent,hud.status.rectTransform,hud.modeLabel.rectTransform,
-                        (RectTransform)hud.travel.transform,(RectTransform)hud.orders.transform,(RectTransform)hud.clear.transform,controller.selectedReceiptLabel.rectTransform}) {
+                        (RectTransform)hud.travel.transform,(RectTransform)hud.orders.transform,(RectTransform)hud.clear.transform}) {
                         var corners=new Vector3[4];rect.GetWorldCorners(corners);
                         foreach(var corner in corners) {
                             var point=RectTransformUtility.WorldToScreenPoint(camera,corner);

@@ -1,30 +1,41 @@
 using System.Collections.Generic;
 using CookAndRun.Progression;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace CookAndRun.Cooking
 {
-    /// <summary>F로 선택한 재료를 쌓고 A/D와 방향키로 재료를 선택한다. 선택한 통에만 노란 하이라이트를 표시한다.</summary>
+    /// <summary>F/통·트레이 클릭으로 선택한 재료를 쌓고 A/D·방향키로도 재료를 선택한다. 선택한 통에만 노란 하이라이트를 표시한다.</summary>
     public sealed class BurgerAssemblyController : MonoBehaviour
     {
         [SerializeField] private SpriteRenderer background;
         [SerializeField] private Sprite bottomBun;
         [SerializeField] private Sprite[] ingredients = new Sprite[10];
         [SerializeField] private Button finishButton;
+        [SerializeField] private Button backButton;
         private PattyTrayStock stock;
-        private readonly BurgerCompletionState completion = new BurgerCompletionState();
+        private BurgerCompletionState completion = new BurgerCompletionState();
         private readonly List<BurgerIngredient> recipeLayers = new List<BurgerIngredient>();
         private BurgerRecipe pendingBurger;
         private readonly List<SpriteRenderer> layers = new List<SpriteRenderer>();
         private readonly List<LineRenderer> highlights = new List<LineRenderer>();
+        private readonly List<RaycastResult> pointerHits = new List<RaycastResult>();
         private Sprite runtimeOlives;
         private GameRuleUI[] ruleWindows;
         private Transform layerRoot, highlightRoot;
         private Material highlightMaterial;
         private int selectedIngredientIndex = 9, initializedFrame;
         private float accumulatedHeight;
+        private bool restoringDraft;
+        private Button undoButton;
+        private readonly List<Button> draftButtons = new List<Button>();
+        private readonly List<float> layerHeights = new List<float>();
+        public int SelectedDraft => BurgerDraftWorkspace.Selected;
+        private int AvailablePatties => stock == null ? 0 : System.Math.Max(0,stock.Count-BurgerDraftWorkspace.OtherPatties(SelectedDraft));
+        /// <summary>표시/버튼 연결용. 미완성 현재 슬롯의 마지막 재료가 있을 때만 취소 가능하다.</summary>
+        public bool CanUndoIngredient => CanUseInput() && recipeLayers.Count>0;
         private const float SourceWidth = 1672, SourceHeight = 940;
         private const float DefaultLayerSpacing = 25, ThinLayerSpacing = 5;
         private const float OnionLayerSpacing = 14, CheeseLayerSpacing = 8;
@@ -61,7 +72,7 @@ namespace CookAndRun.Cooking
         /// <summary>도마에 올린 패티 수(개). 완성 전에는 사용 예정으로 집계하며 트레이 재고는 차감하지 않는다.</summary>
         public int PlacedPattyCount => completion.PattyCount;
         /// <summary>완성 버튼 표시 담당이 읽는다. 기존 조립·입력 조건과 사용 예정 패티 수를 충족해야 true다.</summary>
-        public bool CanCompleteBurger => CanUseInput() && stock != null && KitchenPattyInventory.CanStoreBurger && completion.CanComplete(layers.Count, stock.Count);
+        public bool CanCompleteBurger => CanUseInput() && stock != null && KitchenPattyInventory.CanStoreBurger && completion.CanComplete(layers.Count, AvailablePatties);
         /// <summary>프론트가 읽는 현재 버거의 완성 확정 여부. true이면 같은 버거를 다시 조립하거나 차감하지 않는다.</summary>
         public bool IsCompleted => completion.IsCompleted;
 
@@ -70,6 +81,7 @@ namespace CookAndRun.Cooking
             stock = PattyTrayStock.Instance;
             stock.Changed += OnStockChanged;
             if (finishButton != null) finishButton.onClick.AddListener(OnFinishClicked);
+            if (backButton != null) backButton.onClick.AddListener(OnBackClicked);
             RefreshFinishButton();
         }
 
@@ -81,15 +93,47 @@ namespace CookAndRun.Cooking
                 finishButton.onClick.RemoveListener(OnFinishClicked);
                 finishButton.interactable = false;
             }
+            if (backButton != null)
+            {
+                backButton.onClick.RemoveListener(OnBackClicked);
+                backButton.interactable = false;
+            }
         }
 
         private void OnStockChanged(int count) { RefreshFinishButton(); }
         private void OnFinishClicked()
         {
-            if (!Application.CanStreamedLevelBeLoaded("Kitchen") || !TryCompleteBurger()) return;
-            SceneManager.LoadSceneAsync("Kitchen", LoadSceneMode.Single);
+            var overlay = GetComponentInParent<BurgerAssemblyOverlay>();
+            if (overlay == null && !Application.CanStreamedLevelBeLoaded("Kitchen")) return;
+            if (!TryCompleteBurger()) return;
+            if (overlay != null) {
+                int next=-1;
+                for(int i=0;i<3;i++)if(BurgerDraftWorkspace.Read(i).Count>0){next=i;break;}
+                if(next>=0) { BurgerDraftWorkspace.Select(next);LoadDraft(); }
+                else overlay.Close();
+            }
+            else BurgerKitchenReturn.LoadKitchen();
         }
-        private void RefreshFinishButton() { if (finishButton != null) finishButton.interactable = CanCompleteBurger; }
+        private void OnBackClicked()
+        {
+            var overlay = GetComponentInParent<BurgerAssemblyOverlay>();
+            if (overlay == null && !Application.CanStreamedLevelBeLoaded("Kitchen")) return;
+            if (!CanUseInput()) return;
+            // 화면 닫기는 저장된 조립을 보존한다. 취소 버튼은 마지막 레이어만 되돌린다.
+            if (overlay != null) overlay.Close();
+            else BurgerKitchenReturn.LoadKitchen();
+        }
+        private void RefreshFinishButton()
+        {
+            if (finishButton != null) finishButton.interactable = CanCompleteBurger;
+            if (backButton != null) backButton.interactable = CanUseInput();
+            if(undoButton!=null)undoButton.interactable=CanUndoIngredient;
+            for(int i=0;i<draftButtons.Count;i++) {
+                var t=draftButtons[i].GetComponentInChildren<Text>();
+                t.text=(i==SelectedDraft?"● ":"")+"햄버거 "+(i+1);
+                draftButtons[i].interactable=CanUseInput() && i!=SelectedDraft;
+            }
+        }
 
         /// <summary>
         /// 완성 버튼 담당이 클릭 시 호출. 조립한 재료 기록을 기존 인벤토리에 저장하고 사용한 패티 수만큼 한 번 차감한 뒤 완성을 확정한다.
@@ -99,8 +143,9 @@ namespace CookAndRun.Cooking
         {
             if (!CanCompleteBurger) return false;
             if (pendingBurger == null) pendingBurger = new BurgerRecipe(recipeLayers);
-            bool completed = completion.TryCompleteWithCommit(layers.Count, stock.Count,
+            bool completed = completion.TryCompleteWithCommit(layers.Count, AvailablePatties,
                 amount => amount == pendingBurger.PattyCount && KitchenPattyInventory.TryStoreBurger(pendingBurger, stock.TryConsume));
+            if(completed)BurgerDraftWorkspace.Clear(SelectedDraft);
             RefreshFinishButton();
             return completed;
         }
@@ -124,6 +169,49 @@ namespace CookAndRun.Cooking
             RefreshHighlight();
         }
 
+        private void Start() { BuildDraftControls(); LoadDraft(); }
+        /// <summary>슬롯 버튼이 0~2 번호로 호출. 다른 버거의 재료/완성품을 변경하지 않는다.</summary>
+        public bool SelectDraft(int index)
+        {
+            if(!CanUseInput() || !BurgerDraftWorkspace.Select(index))return false;
+            LoadDraft();return true;
+        }
+        void LoadDraft()
+        {
+            var saved=new List<BurgerIngredient>(BurgerDraftWorkspace.Read(SelectedDraft));
+            foreach(var item in layers) { if(item!=null){item.gameObject.SetActive(false);Destroy(item.gameObject);} }
+            layers.Clear();recipeLayers.Clear();layerHeights.Clear();accumulatedHeight=0;
+            completion=new BurgerCompletionState();pendingBurger=null;
+            restoringDraft=true;
+            foreach(var item in saved) { selectedIngredientIndex=item==BurgerIngredient.BottomBun?9:(int)item;TryPlaceSelectedIngredient(); }
+            restoringDraft=false;selectedIngredientIndex=9;RefreshHighlight();RefreshFinishButton();
+        }
+        /// <summary>취소 버튼에서 호출. 마지막 이미지·구성·예약 패티를 함께 제거하며 실제 재고는 변경하지 않는다.</summary>
+        public bool TryUndoLastIngredient()
+        {
+            if(!CanUndoIngredient)return false;
+            int last=recipeLayers.Count-1;
+            if(recipeLayers[last]==BurgerIngredient.Patty && !completion.TryRemovePatty())return false;
+            var image=layers[last];image.gameObject.SetActive(false);Destroy(image.gameObject);
+            layers.RemoveAt(last);recipeLayers.RemoveAt(last);accumulatedHeight=layerHeights[last];layerHeights.RemoveAt(last);
+            pendingBurger=null;BurgerDraftWorkspace.Save(SelectedDraft,recipeLayers);RefreshFinishButton();return true;
+        }
+        void BuildDraftControls()
+        {
+            if(finishButton==null)return;
+            var canvas=finishButton.GetComponentInParent<Canvas>();
+            var bar=new GameObject("BurgerDraftControls",typeof(RectTransform));bar.transform.SetParent(canvas.transform,false);
+            var rect=(RectTransform)bar.transform;rect.anchorMin=new Vector2(0,1);rect.anchorMax=Vector2.one;rect.pivot=new Vector2(.5f,1);
+            rect.anchoredPosition=new Vector2(0,-88);rect.sizeDelta=new Vector2(-40,48);
+            var layout=bar.AddComponent<HorizontalLayoutGroup>();layout.spacing=10;layout.childControlWidth=true;layout.childControlHeight=true;layout.childForceExpandWidth=true;
+            for(int i=0;i<3;i++) {
+                int index=i;var b=CookAndRun.Delivery.DeliveryReadableStyle.CreateButton(bar.transform,"BurgerSlot"+i,"");
+                b.onClick.AddListener(()=>SelectDraft(index));draftButtons.Add(b);
+            }
+            undoButton=CookAndRun.Delivery.DeliveryReadableStyle.CreateButton(bar.transform,"UndoIngredient","재료 되돌리기");
+            undoButton.onClick.AddListener(()=>TryUndoLastIngredient());
+        }
+
         private bool CanUseInput()
         {
             if (!isActiveAndEnabled || completion.IsLocked ||
@@ -141,26 +229,81 @@ namespace CookAndRun.Cooking
             if (Time.frameCount <= initializedFrame || !CanUseInput()) return;
             if (Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow)) SelectIngredient(-1);
             if (Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow)) SelectIngredient(1);
-            if (Input.GetKeyDown(KeyCode.F)) TryPlaceSelectedIngredient();
+            bool placeFromMouse = Input.GetMouseButtonDown(0) && HandleMouseClick();
+            if (Input.GetKeyDown(KeyCode.F) || placeFromMouse) TryPlaceSelectedIngredient();
         }
 
-        /// <summary>입력 담당이 A/왼쪽=-1, D/오른쪽=1로 호출. 양 끝에서는 멈추며 선택 테두리만 이동한다.</summary>
+        // 통·트레이 클릭은 해당 재료를 선택하고 추가를 요청한다. F와 동시에 눌러도 한 번만 올린다.
+        private bool HandleMouseClick()
+        {
+            Vector2 screenPosition = Input.mousePosition;
+            if (IsPointerOverUI(screenPosition) || !TryGetPointerPixel(screenPosition, out Vector2 pixel)) return false;
+            for (int i = 0; i < ContainerOutlines.Length && i < ingredients.Length; i++)
+            {
+                if (!ContainsPoint(ContainerOutlines[i], pixel)) continue;
+                selectedIngredientIndex = i;
+                RefreshHighlight();
+                return true;
+            }
+            return false;
+        }
+
+        private bool IsPointerOverUI(Vector2 screenPosition)
+        {
+            var events = EventSystem.current;
+            if (events == null) return false;
+            // 현재 클릭 좌표로 즉시 검사한다. EventSystem의 Update 순서나 마우스 포인터 ID에 의존하지 않는다.
+            var pointer = new PointerEventData(events) { position = screenPosition };
+            pointerHits.Clear();
+            events.RaycastAll(pointer, pointerHits);
+            return pointerHits.Count > 0;
+        }
+
+        private bool TryGetPointerPixel(Vector2 screenPosition, out Vector2 pixel)
+        {
+            pixel = Vector2.zero;
+            if (background == null || background.sprite == null) return false;
+            Camera sceneCamera = Camera.main;
+            if (sceneCamera == null || !sceneCamera.pixelRect.Contains(screenPosition)) return false;
+            Ray ray = sceneCamera.ScreenPointToRay(screenPosition);
+            var plane = new Plane(background.transform.forward, background.transform.position);
+            if (!plane.Raycast(ray, out float distance)) return false;
+            Vector3 local = background.transform.InverseTransformPoint(ray.GetPoint(distance));
+            Bounds bounds = background.sprite.bounds;
+            pixel = new Vector2((local.x - bounds.min.x) / bounds.size.x * SourceWidth,
+                (bounds.max.y - local.y) / bounds.size.y * SourceHeight);
+            return pixel.x >= 0 && pixel.x <= SourceWidth && pixel.y >= 0 && pixel.y <= SourceHeight;
+        }
+
+        private static bool ContainsPoint(Vector2[] polygon, Vector2 point)
+        {
+            bool inside = false;
+            for (int i = 0, j = polygon.Length - 1; i < polygon.Length; j = i++)
+            {
+                Vector2 a = polygon[i], b = polygon[j];
+                if ((a.y > point.y) != (b.y > point.y) &&
+                    point.x < (b.x - a.x) * (point.y - a.y) / (b.y - a.y) + a.x) inside = !inside;
+            }
+            return inside;
+        }
+
+        /// <summary>입력 담당이 A/왼쪽=-1, D/오른쪽=1로 호출. 양 끝에서 반대쪽 재료로 순환하며 선택 테두리를 함께 이동한다.</summary>
         public void SelectIngredient(int direction)
         {
-            if (!CanUseInput()) return;
-            selectedIngredientIndex = Mathf.Clamp(selectedIngredientIndex + direction, 0, ingredients.Length - 1);
+            if (!CanUseInput() || ingredients.Length == 0) return;
+            selectedIngredientIndex = (selectedIngredientIndex + direction + ingredients.Length) % ingredients.Length;
             RefreshHighlight();
         }
 
-        /// <summary>F 입력 담당이 호출. 선택한 재료를 추가하며, 첫 레이어로 번을 선택하면 밑번, 이후 번은 윗번을 사용한다. 패티는 트레이 수량까지만 사용 예정으로 집계하며 실제 차감은 완성 시에만 한다. 실패는 false다.</summary>
+        /// <summary>F/통·트레이 왼쪽 클릭 입력 담당이 호출. 선택한 재료를 추가하며, 첫 레이어로 번을 선택하면 밑번, 이후 번은 윗번을 사용한다. 패티는 트레이 수량까지만 사용 예정으로 집계하며 실제 차감은 완성 시에만 한다. 실패는 false다.</summary>
         public bool TryPlaceSelectedIngredient()
         {
-            if (!CanUseInput() || background == null || background.sprite == null || layerRoot == null) return false;
+            if ((!restoringDraft && !CanUseInput()) || background == null || background.sprite == null || layerRoot == null) return false;
             bool addingBottomBun = layers.Count == 0 && selectedIngredientIndex == ingredients.Length - 1;
             Sprite sprite = addingBottomBun ? bottomBun : ingredients[selectedIngredientIndex];
             if (sprite == null) return false;
             bool addingPatty = selectedIngredientIndex == 0;
-            if (addingPatty && (stock == null || !completion.TryAddPatty(stock.Count))) return false;
+            if (addingPatty && (stock == null || !completion.TryAddPatty(restoringDraft?int.MaxValue:AvailablePatties))) return false;
             var renderer = new GameObject("Layer" + layers.Count + "_" + sprite.name).AddComponent<SpriteRenderer>();
             renderer.transform.SetParent(layerRoot, false);
             renderer.sprite = sprite;
@@ -169,6 +312,7 @@ namespace CookAndRun.Cooking
             float worldWidth = background.bounds.size.x * 280 / SourceWidth;
             float scale = worldWidth / sprite.bounds.size.x;
             renderer.transform.localScale = Vector3.one * scale;
+            layerHeights.Add(accumulatedHeight);
             if (recipeLayers.Count > 0)
             {
                 // 바로 아래 재료의 두께에 맞춰 간격을 적용한다. 단위는 배경 원본 이미지의 픽셀이다.
@@ -197,6 +341,7 @@ namespace CookAndRun.Cooking
             layers.Add(renderer);
             recipeLayers.Add(addingBottomBun ? BurgerIngredient.BottomBun : (BurgerIngredient)selectedIngredientIndex);
             pendingBurger = null;
+            if(!restoringDraft)BurgerDraftWorkspace.Save(SelectedDraft,recipeLayers);
             RefreshFinishButton();
             return true;
         }

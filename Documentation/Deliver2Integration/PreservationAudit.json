@@ -1,0 +1,11 @@
+﻿{
+    "baseline":  "c83c00a299a74764497163d8a766dfe6a10c6217",
+    "source":  "89a7de629d24b1ad8b60037fc7beb0167ced1fd4",
+    "workingBranch":  "Deliver",
+    "firstPersonFilesUnchanged":  true,
+    "deliveryCoreUnchanged":  true,
+    "tutorialLogicUnchangedExceptDisplayProperties":  true,
+    "stage1LogicUnchangedExceptSettlementDisplay":  true,
+    "indexUnchanged":  true,
+    "assetGuidDuplicateGroups":  0
+}

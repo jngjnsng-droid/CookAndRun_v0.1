@@ -21,7 +21,7 @@ namespace CookAndRun.Delivery
             view = owner; bag = value; button.onClick.RemoveAllListeners();
             gameObject.SetActive(value != null);
             if (value == null) return;
-            label.text = value.id; selection.enabled = false;
+            label.text = owner.FriendlyBagName(value.id); selection.enabled = false;
             if(selectedCheck!=null) selectedCheck.enabled=false;
             if (icon != null) icon.enabled = true;
             button.onClick.AddListener(() => view.SelectBag(bag.id));

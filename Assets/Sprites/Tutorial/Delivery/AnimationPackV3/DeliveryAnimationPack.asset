@@ -1,0 +1,249 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 54fdcb73791c95148be9f19752e502be, type: 3}
+  m_Name: DeliveryAnimationPack
+  m_EditorClassIdentifier: 
+  manifestVersion: review-v3-original-game-style
+  manifestSha256: ca3542cc072bfbe1e528128658aec2483e568392bf06d3afb8125f624e578386
+  manifest: {fileID: 4900000, guid: ed22a4fb47f6995489a39f06066e8313, type: 3}
+  porch: {fileID: 27695834, guid: a114554118e8b7f4a916f198d6998d83, type: 3}
+  envelope: {fileID: 21300000, guid: 1ea1e919d56679e4887774896d164379, type: 2}
+  bellFallback: {fileID: -788220163, guid: 22c3f11084ca88447b6545212cf33e4f, type: 3}
+  doors:
+  - {fileID: -1254490185, guid: 91b1ed65428b6054d9dc29d4675c0a3b, type: 3}
+  - {fileID: -1522198324, guid: 91b1ed65428b6054d9dc29d4675c0a3b, type: 3}
+  - {fileID: -602074948, guid: 91b1ed65428b6054d9dc29d4675c0a3b, type: 3}
+  - {fileID: 1228563756, guid: 91b1ed65428b6054d9dc29d4675c0a3b, type: 3}
+  - {fileID: -2040803592, guid: 91b1ed65428b6054d9dc29d4675c0a3b, type: 3}
+  - {fileID: -2092454068, guid: 91b1ed65428b6054d9dc29d4675c0a3b, type: 3}
+  - {fileID: -1882439346, guid: 91b1ed65428b6054d9dc29d4675c0a3b, type: 3}
+  - {fileID: 246076774, guid: 91b1ed65428b6054d9dc29d4675c0a3b, type: 3}
+  knock:
+  - {fileID: 1035361100, guid: 8b4056c42d36f9142900b5d90393f5a1, type: 3}
+  - {fileID: 1562084657, guid: 8b4056c42d36f9142900b5d90393f5a1, type: 3}
+  - {fileID: -781531448, guid: 8b4056c42d36f9142900b5d90393f5a1, type: 3}
+  - {fileID: 1712131492, guid: 8b4056c42d36f9142900b5d90393f5a1, type: 3}
+  - {fileID: -483716420, guid: 8b4056c42d36f9142900b5d90393f5a1, type: 3}
+  - {fileID: 560219582, guid: 8b4056c42d36f9142900b5d90393f5a1, type: 3}
+  - {fileID: 250880999, guid: 8b4056c42d36f9142900b5d90393f5a1, type: 3}
+  - {fileID: -1198792248, guid: 8b4056c42d36f9142900b5d90393f5a1, type: 3}
+  handoff:
+  - {fileID: 273173006, guid: d2cb34cc90ee26742b6b758c4a2356a1, type: 3}
+  - {fileID: 574317240, guid: d2cb34cc90ee26742b6b758c4a2356a1, type: 3}
+  - {fileID: 991883560, guid: d2cb34cc90ee26742b6b758c4a2356a1, type: 3}
+  - {fileID: -1138361677, guid: d2cb34cc90ee26742b6b758c4a2356a1, type: 3}
+  - {fileID: -1466081095, guid: d2cb34cc90ee26742b6b758c4a2356a1, type: 3}
+  - {fileID: -1327454113, guid: d2cb34cc90ee26742b6b758c4a2356a1, type: 3}
+  - {fileID: -1270223194, guid: d2cb34cc90ee26742b6b758c4a2356a1, type: 3}
+  - {fileID: 1405741662, guid: d2cb34cc90ee26742b6b758c4a2356a1, type: 3}
+  npc:
+  - {fileID: -1158496281, guid: 82e955793113d00428747de6ec0b7134, type: 3}
+  - {fileID: 777688636, guid: 82e955793113d00428747de6ec0b7134, type: 3}
+  - {fileID: 484290167, guid: 82e955793113d00428747de6ec0b7134, type: 3}
+  - {fileID: 1684076309, guid: 82e955793113d00428747de6ec0b7134, type: 3}
+  - {fileID: 1058570532, guid: 82e955793113d00428747de6ec0b7134, type: 3}
+  - {fileID: -337403512, guid: 82e955793113d00428747de6ec0b7134, type: 3}
+  - {fileID: -1537048019, guid: 82e955793113d00428747de6ec0b7134, type: 3}
+  - {fileID: 1779654003, guid: 82e955793113d00428747de6ec0b7134, type: 3}
+  - {fileID: 1694319940, guid: 82e955793113d00428747de6ec0b7134, type: 3}
+  - {fileID: 1660293015, guid: 82e955793113d00428747de6ec0b7134, type: 3}
+  - {fileID: -1487601480, guid: 82e955793113d00428747de6ec0b7134, type: 3}
+  - {fileID: -1241340853, guid: 82e955793113d00428747de6ec0b7134, type: 3}
+  - {fileID: -1615894708, guid: 82e955793113d00428747de6ec0b7134, type: 3}
+  - {fileID: -86018003, guid: 82e955793113d00428747de6ec0b7134, type: 3}
+  - {fileID: -1663257704, guid: 82e955793113d00428747de6ec0b7134, type: 3}
+  - {fileID: -1409807010, guid: 82e955793113d00428747de6ec0b7134, type: 3}
+  doorNames:
+  - closed
+  - open_12
+  - open_25
+  - open_38
+  - open_50
+  - open_62
+  - open_73
+  - open_82
+  knockNames:
+  - low_ready
+  - lift
+  - anticipation
+  - contact_1
+  - recoil
+  - contact_2
+  - relax
+  - lower
+  handoffNames:
+  - low_grip
+  - raise
+  - offer
+  - hold_at_contact
+  - loosen
+  - release
+  - retract
+  - lower_empty
+  npcNames:
+  - front_idle
+  - raise_hands
+  - reach
+  - ready_to_grip
+  - hold_bag
+  - happy_bag
+  - annoyed_bag
+  - blink_bag
+  - turn_front_quarter
+  - turn_profile
+  - turn_rear_quarter
+  - back_stand
+  - back_walk_left_pass
+  - back_walk_left_plant
+  - back_walk_right_pass
+  - back_walk_right_plant
+  openingPixels:
+    serializedVersion: 2
+    x: 473
+    y: 13
+    width: 704
+    height: 862
+  hingePixels: {x: 455, y: 444}
+  bellPixels: {x: 1407, y: 467}
+  envelopeOpaquePixels:
+    serializedVersion: 2
+    x: 273
+    y: 140
+    width: 818
+    height: 811
+  npcBagPixels:
+    serializedVersion: 2
+    x: 140
+    y: 98
+    width: 66
+    height: 66
+  npcHeadPixels:
+  - {x: 229.5, y: 298}
+  - {x: 222, y: 298}
+  - {x: 214.5, y: 298}
+  - {x: 207, y: 298}
+  - {x: 230, y: 297}
+  - {x: 222, y: 297}
+  - {x: 214, y: 297}
+  - {x: 207, y: 297}
+  - {x: 224.5, y: 297}
+  - {x: 204.5, y: 297}
+  - {x: 198.5, y: 295}
+  - {x: 203.5, y: 295}
+  - {x: 222, y: 294}
+  - {x: 215.5, y: 294}
+  - {x: 209, y: 294}
+  - {x: 205.5, y: 294}
+  npcOpaquePixels:
+  - serializedVersion: 2
+    x: 86
+    y: 16
+    width: 168
+    height: 282
+  - serializedVersion: 2
+    x: 78
+    y: 16
+    width: 169
+    height: 282
+  - serializedVersion: 2
+    x: 71
+    y: 16
+    width: 168
+    height: 282
+  - serializedVersion: 2
+    x: 63
+    y: 16
+    width: 169
+    height: 282
+  - serializedVersion: 2
+    x: 86
+    y: 16
+    width: 169
+    height: 281
+  - serializedVersion: 2
+    x: 78
+    y: 16
+    width: 169
+    height: 281
+  - serializedVersion: 2
+    x: 70
+    y: 16
+    width: 169
+    height: 281
+  - serializedVersion: 2
+    x: 63
+    y: 16
+    width: 169
+    height: 281
+  - serializedVersion: 2
+    x: 82
+    y: 16
+    width: 166
+    height: 281
+  - serializedVersion: 2
+    x: 69
+    y: 16
+    width: 162
+    height: 281
+  - serializedVersion: 2
+    x: 61
+    y: 16
+    width: 158
+    height: 279
+  - serializedVersion: 2
+    x: 60
+    y: 16
+    width: 168
+    height: 279
+  - serializedVersion: 2
+    x: 81
+    y: 16
+    width: 163
+    height: 278
+  - serializedVersion: 2
+    x: 75
+    y: 16
+    width: 162
+    height: 278
+  - serializedVersion: 2
+    x: 67
+    y: 17
+    width: 165
+    height: 277
+  - serializedVersion: 2
+    x: 65
+    y: 16
+    width: 162
+    height: 278
+  handoffGripPixels:
+  - {x: 192, y: 136}
+  - {x: 192, y: 186}
+  - {x: 192, y: 216}
+  - {x: 192, y: 236}
+  - {x: 192, y: 276}
+  - {x: 192, y: 276}
+  - {x: 192, y: 230}
+  - {x: 192, y: 166}
+  knockSeconds:
+  - 0.12
+  - 0.12
+  - 0.14
+  - 0.08
+  - 0.1
+  - 0.08
+  - 0.14
+  - 0.14
+  porchPosition: {x: -40, y: 0}
+  porchPixelScale: 0.9569378
+  doorPixelScale: 2.4
+  npcPixelScale: 2.3
+  handPixelScale: 1.15

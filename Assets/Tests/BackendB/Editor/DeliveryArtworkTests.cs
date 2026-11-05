@@ -84,6 +84,14 @@ public sealed class DeliveryArtworkTests
         v.CloseReceipts(); Assert.IsTrue(v.window.activeSelf);
         c.OpenConfirmation(); StringAssert.DoesNotContain("봉투-03",v.body.text);StringAssert.Contains("제로 콜라 캔 ×1",v.confirmationBag.text);
         c.OpenBag();
+        c.SelectBag("봉투-03");
+        string pinned=v.tooltipText.text;
+        v.ScheduleTooltipHide();yield return new WaitForSecondsRealtime(.2f);Assert.IsTrue(v.tooltip.activeSelf,"선택한 봉투 내용물 유지");
+        v.ShowTooltip(c.data.practiceBags[0]);Assert.AreEqual(pinned,v.tooltipText.text,"다른 봉투 hover로 선택이 바뀌지 않음");
+        c.SelectBag("봉투-01");StringAssert.StartsWith("봉투 ",v.tooltipText.text);StringAssert.DoesNotContain("봉투-01",v.tooltipText.text);
+        c.SelectBag("봉투-03");
+        v.contents.InspectFood("zero-cola");Assert.AreEqual("선택한 음식",v.contents.burgerLabel.text);
+        v.contents.InspectFood("burger");StringAssert.StartsWith("햄버거",v.contents.burgerLabel.text);
         // 실제 중복 수량, 빈 표시명, 아이콘 없는 재료, 개별 버거와 페이지/스크롤을 검증한다.
         var meal=new Meal(); meal.foods.Add(new Amount("burger","햄버거",2));
         meal.burgers.Add(new Burger()); meal.burgers.Add(new Burger());
@@ -163,7 +171,7 @@ public sealed class DeliveryArtworkTests
             Assert.IsTrue(v.tooltip.GetComponent<Image>().raycastTarget, "고정 패널은 탭/스크롤 입력을 받는다");
             Assert.NotNull(c.interactionAnchor); Assert.NotNull(v.contents.burgerNext);
             Assert.That(AssetDatabase.GetAssetPath(v.art.bag), Does.StartWith("Assets/Sprites/Common/Delivery/"));
-            Assert.That(AssetDatabase.GetAssetPath(v.title.font), Does.StartWith("Assets/Fonts/Common/"));
+            Assert.AreEqual(AssetDatabase.LoadAssetAtPath<Font>("Assets/Resources/Fonts/Cafe24Ssurround-v2.0.ttf"),v.title.font,"저장된 제공 글꼴을 사용해야 함");
             Assert.AreEqual(v.assetPack.receiptPanel, v.receiptImage.sprite); Assert.AreEqual(v.assetPack.bag, v.bagImage.sprite);
             Assert.AreEqual(9,AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/Common/Delivery/Interaction/interaction_action_buttons.png").OfType<Sprite>().Count());
             Assert.AreEqual(2172,AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/Common/Delivery/Interaction/interaction_action_buttons.png").width,"버튼 원본 해상도 유지");
@@ -264,8 +272,8 @@ public sealed class DeliveryArtworkTests
             deadline=Time.realtimeSinceStartup+5;
             while(c.firstPerson.Phase!=DeliveryPresentationPhase.Reacting && Time.realtimeSinceStartup<deadline)yield return null;
             Assert.IsTrue(c.firstPerson.EnvelopeOwnedByNpc);Assert.AreSame(c.firstPerson.npcGrip,c.firstPerson.envelope.transform.parent);
-            Assert.IsTrue(c.firstPerson.envelope.gameObject.activeSelf,"봉투 없는 전신 NPC에 동일 봉투 하나만 유지");
-            Assert.IsTrue(c.npcAnimator.enabled); Assert.AreEqual(c.firstPerson.npcFrames[attempt==0?4:5],c.firstPerson.npc.sprite);
+            Assert.IsFalse(c.firstPerson.envelope.gameObject.activeSelf,"v3 수령 프레임의 봉투와 별도 봉투를 중복 표시하지 않음");Assert.IsTrue(c.firstPerson.NpcBagVisible);
+            Assert.IsTrue(c.npcAnimator.enabled); Assert.AreEqual(c.firstPerson.npcFrames[attempt==0?5:6],c.firstPerson.npc.sprite);
             Assert.That(Mathf.Abs(VisibleFoot(c.npcRenderer)-foot),Is.LessThan(.035f));
             DeliveryPlayTests.Capture(v,attempt==0?"ArtSuccessReaction":"ArtAngryReaction");
             Assert.AreEqual(position,c.customer.position); Assert.AreEqual(scale,c.customer.localScale);

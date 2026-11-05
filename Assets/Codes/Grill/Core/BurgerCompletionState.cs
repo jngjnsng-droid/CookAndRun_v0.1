@@ -10,10 +10,24 @@ namespace CookAndRun.Cooking
         public int PattyCount { get; private set; }
         /// <summary>프론트 표시 담당이 읽는 완성 확정 여부. 성공 후 같은 버거에서는 초기화하지 않는다.</summary>
         public bool IsCompleted { get; private set; }
-        /// <summary>입력 담당이 읽는 조립·재확정 차단 상태. 차감 알림 중 재호출도 차단한다.</summary>
-        public bool IsLocked => completing || IsCompleted;
+        /// <summary>뒤로가기 담당이 읽는 취소 확정 여부. 취소한 조립은 다시 추가하거나 완성할 수 없다.</summary>
+        public bool IsCancelled { get; private set; }
+        /// <summary>입력 담당이 읽는 조립·재확정 차단 상태. 취소 후와 차감 알림 중 재호출도 차단한다.</summary>
+        public bool IsLocked => completing || IsCompleted || IsCancelled;
+
+        /// <summary>뒤로가기 담당이 씬 이동 전 한 번 호출. 미완성 조립의 패티 예약만 비우고 true를 반환한다.
+        /// 실제 재고·인벤토리는 변경하지 않는다. 이미 취소/완성/확정 처리 중이면 false다.</summary>
+        public bool TryCancel()
+        {
+            if (IsLocked) return false;
+            IsCancelled = true;
+            PattyCount = 0;
+            return true;
+        }
         /// <summary>조립 담당이 읽는 패티 추가 가능 여부. pattyCount는 현재 트레이 재고(개)이며 사용 예정 수량이 재고에 도달하면 false다.</summary>
         public bool CanAddPatty(int pattyCount) => !IsLocked && PattyCount < pattyCount;
+        /// <summary>마지막 패티 레이어 취소 시 예약 수만 되돌린다. 실제 재고는 완성 전 미차감이므로 증가시키지 않는다.</summary>
+        public bool TryRemovePatty() { if(IsLocked || PattyCount==0)return false;PattyCount--;return true; }
         /// <summary>조립 담당이 유효한 패티를 도마에 추가할 때 한 번 호출. 현재 재고(개)를 넘지 않을 때 사용 예정 수량만 1개 증가하고 true, 불가는 false다. 트레이에서 차감하지 않는다.</summary>
         public bool TryAddPatty(int pattyCount)
         {

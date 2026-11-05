@@ -19,6 +19,7 @@ namespace CookAndRun.Delivery
         public Image resultImage;
         public Sprite passed,failed;
         Stage1Run run;
+        Stage1OrderBoard orderBoard;
         Stage1DeliveryController delivery;
         RectTransform kitchenInventory, burgerFinish;
         readonly Vector3[] reservedCorners=new Vector3[4];
@@ -34,17 +35,18 @@ namespace CookAndRun.Delivery
             bool kitchen=SceneManager.GetActiveScene().name=="Kitchen";
             bool assembly=SceneManager.GetActiveScene().name=="Making_Burger";
             top.anchorMin=new Vector2(0,1);top.anchorMax=new Vector2(1,1);top.pivot=new Vector2(.5f,1);
-            top.anchoredPosition=new Vector2(0,-12);top.sizeDelta=new Vector2(-32,72);
-            TopText(status,6,32,26);TopText(modeLabel,40,24,18);
+            top.anchoredPosition=new Vector2(0,-12);top.sizeDelta=new Vector2(-32,84);
+            TopText(status,11,32,26);TopText(modeLabel,47,24,18);
             modeLabel.gameObject.SetActive(!assembly);
             if(run!=null && run.IsTutorial && SceneManager.GetActiveScene().name==run.DeliveryScene) {
-                // 기존 튜토리얼 영수증/미니맵을 이동시키지 않고 그 실제 아래쪽에 공통 시간을 표시한다.
-                float offset=12;
                 var tutorial=UnityEngine.Object.FindFirstObjectByType<TutorialDeliveryController>();
-                if(tutorial!=null)offset=Mathf.Max(offset,height*.5f-InHudSpace(tutorial.view.receiptButton.GetComponent<RectTransform>(),root).yMin+12);
-                var minimap=UnityEngine.Object.FindFirstObjectByType<DeliveryMinimap>();
-                if(minimap!=null && minimap.panel!=null)offset=Mathf.Max(offset,height*.5f-InHudSpace(minimap.panel,root).yMin+12);
-                top.anchoredPosition=new Vector2(0,-offset);
+                if(tutorial!=null && tutorial.firstPerson!=null) {
+                    // Deliver의 근접 배달 HUD/영수증/미니맵 배치를 유지한다.
+                    float offset=Mathf.Max(12,height*.5f-InHudSpace(tutorial.view.receiptButton.GetComponent<RectTransform>(),root).yMin+12);
+                    var minimap=UnityEngine.Object.FindFirstObjectByType<DeliveryMinimap>();
+                    if(minimap!=null && minimap.panel!=null)offset=Mathf.Max(offset,height*.5f-InHudSpace(minimap.panel,root).yMin+12);
+                    top.anchoredPosition=new Vector2(0,-offset);
+                }
             }
             if(assembly) {
                 if(burgerFinish==null)burgerFinish=GameObject.Find("Finish_Making_Burger_UI")?.transform as RectTransform;
@@ -74,14 +76,7 @@ namespace CookAndRun.Delivery
             }
             FitPanel(ordersPanel,760,610,width,height);FitPanel(resultPanel,610,620,width,height);FitPanel(pausePanel,440,220,width,height);
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
-            if(delivery!=null && delivery.selectedReceiptLabel!=null) {
-                var label=delivery.selectedReceiptLabel;
-                var rect=label.rectTransform;rect.anchorMin=rect.anchorMax=rect.pivot=Vector2.one;
-                rect.anchoredPosition=new Vector2(-16,-98);rect.sizeDelta=new Vector2(Mathf.Min(560,Mathf.Max(100,((RectTransform)delivery.view.transform).rect.width-280)),36);
-                label.resizeTextForBestFit=true;label.resizeTextMinSize=12;label.resizeTextMaxSize=18;
-                var background=delivery.view.transform.Find("선택 주문 배경") as RectTransform;
-                if(background!=null) {background.anchorMin=background.anchorMax=background.pivot=Vector2.one;background.anchoredPosition=rect.anchoredPosition;background.sizeDelta=rect.sizeDelta;}
-            }
+
         }
         Rect InHudSpace(RectTransform target,RectTransform root)
         {
@@ -104,6 +99,14 @@ namespace CookAndRun.Delivery
         void Start()
         {
             run=Stage1Run.Instance;run.EnsureStarted();
+            DeliveryReadableStyle.ApplyTree(transform);
+            DeliveryReadableStyle.SkinButton(travel);DeliveryReadableStyle.AddDeliveryIcon(travel);
+            DeliveryReadableStyle.TextStyle(status,0,true);
+            foreach(var value in new[]{targetValue,revenueValue,completedValue})DeliveryReadableStyle.TextStyle(value,27,true);
+            DeliveryReadableStyle.TextStyle(resultText,20);
+            foreach(var button in new[]{retry,menu,orders,clear,resume})DeliveryReadableStyle.SkinButton(button);
+            DeliveryReadableStyle.FramePanel(status.transform.parent.gameObject);
+            orderBoard=ordersPanel.AddComponent<Stage1OrderBoard>();orderBoard.Initialize(run,ordersText,ordersClose);
             travel.onClick.AddListener(()=>run.Travel(SceneManager.GetActiveScene().name=="Kitchen"?run.DeliveryScene:"Kitchen"));
             clear.onClick.AddListener(()=>run.Clear());orders.onClick.AddListener(()=>ordersPanel.SetActive(!ordersPanel.activeSelf));
             retry.onClick.AddListener(run.Retry);resume.onClick.AddListener(()=>Flow.Instance.SetPaused(false));
@@ -137,7 +140,7 @@ namespace CookAndRun.Delivery
                 status.text=$"STAGE 1   {seconds/60:00}:{seconds%60:00}   수익 {s.ChapterRevenue:N0} / {s.CurrentRules.RevenueTarget:N0}원";
             modeLabel.text=run.practiceMode?"배달 연습 모드 · 연습용 봉투 사용":"조리·포장한 음식을 골라 요청대로 배달하세요.";
             if(run.IsTutorial)modeLabel.text="직접 조리·포장한 음식을 튜토리얼 주택에 정확히 배달하세요.";
-            travelLabel.text=apartment?"가게로 돌아가기":run.IsTutorial?"튜토리얼로 배달":"아파트로 배달";
+            travelLabel.text=apartment?"가게로 돌아가기":"배달 시작";
             clear.gameObject.SetActive(!run.IsTutorial);
             travel.interactable=playing && f.CanAcceptActions && (apartment || kitchen);
             clear.interactable=!run.IsTutorial && playing && f.CanAcceptActions && s.ChapterRevenue>=s.CurrentRules.RevenueTarget;
@@ -160,6 +163,7 @@ namespace CookAndRun.Delivery
                 menu.GetComponent<RectTransform>().anchoredPosition=new Vector2(r.Passed?0:125,-220);
             }
             if(ordersPanel.activeSelf) {
+                orderBoard.Refresh();
                 ordersText.text=string.Join("\n\n",run.Batch.OrderIds.Select((id,i)=>{
                     var o=run.Batch.Delivery.ReadOrder(id);
                     string destination=run.IsTutorial?run.TutorialSource.DestinationLabel:o.destinationId+"호";

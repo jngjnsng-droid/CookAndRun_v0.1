@@ -80,6 +80,7 @@ namespace CookAndRun.Delivery.Editor
                 world.receiptEntries[i]=entry;world.receiptLabels[i]=text;
             }
             world.selectedReceiptLabel=Label(ui.transform,"선택한 영수증",0,260,560,28,"",18);
+            world.selectedReceiptLabel.gameObject.SetActive(false);
             var es=new GameObject("EventSystem",typeof(EventSystem),typeof(InputSystemUIInputModule));
             EditorSceneManager.SaveScene(scene,"Assets/Scenes/Stage1_Delivery.unity");
             runtime.practiceMode=true;
@@ -109,11 +110,10 @@ namespace CookAndRun.Delivery.Editor
                 foreach(var door in c.doors)door.position=new Vector3(door.position.x,-.65f,0);
                 foreach(var npc in c.customers)CalibrateNpc(npc);
                 c.view.receiptButton.GetComponent<RectTransform>().anchoredPosition=new Vector2(18,-100);
-                c.selectedReceiptLabel.rectTransform.anchoredPosition=new Vector2(0,340);
-                if(c.view.transform.Find("선택 주문 배경")==null) {
-                    var bg=Box(c.view.transform,"선택 주문 배경",0,340,560,36,Cream);bg.GetComponent<Image>().raycastTarget=false;
-                    bg.transform.SetSiblingIndex(0);c.selectedReceiptLabel.transform.SetAsLastSibling();
-                }
+                // 목적지 배너는 재생성하지 않는다. 이전 씬의 참조만 호환용으로 보존한다.
+                c.selectedReceiptLabel.gameObject.SetActive(false);
+                var oldBanner=c.view.transform.Find("선택 주문 배경");
+                if(oldBanner!=null)oldBanner.gameObject.SetActive(false);
                 cover.anchoredPosition=new Vector2(0,-220);cover.sizeDelta=new Vector2(500,95);
                 Place((RectTransform)h.retry.transform,-125,-220,225,55);Place((RectTransform)h.menu.transform,125,-220,225,55);
                 if(h.navigation==null) {

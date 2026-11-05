@@ -1,0 +1,13 @@
+﻿{
+    "branch":  "Deliver",
+    "head":  "c83c00a299a74764497163d8a766dfe6a10c6217",
+    "incoming":  "8d6632b632b764b53fc6b117204428646c677832",
+    "deliveryCoreUnchanged":  true,
+    "originalDeliveryArtworkAndDataUnchanged":  true,
+    "firstPersonAnimationUnchangedExceptTextStyling":  true,
+    "savedChangesLimitedToFontAndExistingDefaults":  true,
+    "fontBinaryMatchesRemote":  true,
+    "assetGuidDuplicateGroups":  0,
+    "indexUnchanged":  true,
+    "previousValidationFileMismatches":  0
+}

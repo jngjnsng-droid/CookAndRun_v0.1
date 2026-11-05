@@ -17,6 +17,10 @@ namespace CookAndRun.Delivery
         Transform IDeliveryViewContext.Player => player;
         Transform IDeliveryViewContext.Customer => customer;
         Transform IDeliveryViewContext.Doorstep => doorstep;
+        /// <summary>프론트 읽기 전용: Deliver의 F 진입은 고객 등장 뒤에도 현관 기준이다. 안내 위치만 읽으며 거리·주문 상태를 바꾸지 않는다.</summary>
+        public Transform InteractionTarget => doorstep;
+        /// <summary>결과 표시 담당 읽기 전용: 튜토리얼에는 재화 정산이 없다. 소비·정산을 추가 호출하지 않는다.</summary>
+        public string SettlementSummary => "튜토리얼 · 재화 정산 없음";
         int IDeliveryViewContext.PendingOrderCount => LastResult==null?1:0;
         public Transform player, customer;
         public Behaviour playerMovement;

@@ -13,7 +13,7 @@ namespace CookAndRun.Cooking
         private SpriteRenderer prompt;
         private GameRuleUI[] ruleWindows;
         private Vector2 interactionPoint;
-        private bool inputBlocked, entering;
+        private bool inputBlocked;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void RegisterSetup()
@@ -85,7 +85,7 @@ namespace CookAndRun.Cooking
         private bool CanInteract()
         {
             if (!isActiveAndEnabled || config == null || stock == null || player == null ||
-                !player.gameObject.activeInHierarchy || inputBlocked || entering || Time.timeScale <= 0 ||
+                !player.gameObject.activeInHierarchy || inputBlocked || BurgerAssemblyOverlay.BlocksKitchenInput || Time.timeScale <= 0 ||
                 Input.GetKeyDown(KeyCode.Escape)) return false;
             var flow = GameFlowController.Instance;
             if (flow != null && (flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions))) return false;
@@ -94,14 +94,14 @@ namespace CookAndRun.Cooking
             return true;
         }
 
-        /// <summary>입력/버튼 담당이 호출. 조건 충족 시 Making_Burger를 한 번 열고 true, 실패 시 false. 패티는 차감하지 않는다.</summary>
+        /// <summary>입력/버튼 담당이 호출. 근접 조건 충족 시 Kitchen을 유지한 채 조립 화면을 연다.
+        /// 성공은 true, 입력 차단/화면 누락은 false이며 진입 때 패티는 차감하지 않는다. ESC로 닫는다.</summary>
         public bool TryEnterBurger()
         {
-            if (!CanEnterBurger || !Application.CanStreamedLevelBeLoaded("Making_Burger")) return false;
-            entering = true;
+            if (!CanEnterBurger) return false;
+            bool opened = BurgerAssemblyOverlay.TryOpen();
             RefreshPrompt();
-            SceneManager.LoadSceneAsync("Making_Burger", LoadSceneMode.Single);
-            return true;
+            return opened;
         }
 
         /// <summary>다른 조리 창을 열 때 true, 닫을 때 false로 호출. 거리와 재고는 유지하고 입력·안내만 차단한다.</summary>

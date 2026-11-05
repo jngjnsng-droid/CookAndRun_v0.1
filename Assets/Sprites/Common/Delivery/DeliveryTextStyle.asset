@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30059e6b8aa21d94cbacd2871cb41776, type: 3}
   m_Name: DeliveryTextStyle
   m_EditorClassIdentifier: 
-  font: {fileID: 12800000, guid: d1e8259064e713d4ca9dec020da5db4e, type: 3}
+  font: {fileID: 12800000, guid: 82aba5757b88418480804bd15028a4ee, type: 3}
   ink: {r: 0.22, g: 0.14, b: 0.08, a: 1}
   cream: {r: 1, g: 0.96, b: 0.83, a: 1}
   titleSize: 28

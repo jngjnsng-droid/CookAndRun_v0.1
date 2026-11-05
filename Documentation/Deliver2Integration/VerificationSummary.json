@@ -1,0 +1,22 @@
+﻿{
+    "baseline":  "c83c00a299a74764497163d8a766dfe6a10c6217",
+    "incoming":  "89a7de629d24b1ad8b60037fc7beb0167ced1fd4",
+    "fullRun":  {
+                    "failed":  "1",
+                    "total":  "142",
+                    "passed":  "141"
+                },
+    "retest":  {
+                   "failed":  "0",
+                   "total":  "1",
+                   "passed":  "1"
+               },
+    "latestDistinctTests":  142,
+    "latestPassed":  142,
+    "unresolvedFailures":  0,
+    "restoredExistingCaptureFiles":  46,
+    "newRawCapturesArchived":  157,
+    "rawCaptures":  "Library/Deliver2Integration/GeneratedCaptures",
+    "committed":  false,
+    "pushed":  false
+}

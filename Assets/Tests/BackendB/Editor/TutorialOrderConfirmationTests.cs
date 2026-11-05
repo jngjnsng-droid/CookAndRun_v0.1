@@ -92,7 +92,7 @@ public sealed class TutorialOrderConfirmationTests
         Assert.IsNotNull(view.resultScroll.viewport.GetComponent<RectMask2D>());
         Assert.Greater(view.resultScroll.content.rect.height,view.resultScroll.viewport.rect.height);
         Assert.AreEqual(246,view.resultScroll.viewport.rect.width,.01);
-        Assert.AreEqual(44,view.resultScroll.viewport.rect.height,.01);
+        Assert.AreEqual(64,view.resultScroll.viewport.rect.height,.01);
         Assert.IsTrue(view.resultScroll.vertical);
         view.resultScroll.verticalNormalizedPosition=0;Canvas.ForceUpdateCanvases();
         Assert.AreEqual(0,view.resultScroll.verticalNormalizedPosition,.01);

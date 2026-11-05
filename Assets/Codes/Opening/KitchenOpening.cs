@@ -120,13 +120,15 @@ namespace CookAndRun.Opening
             view.orthographicSize = closeSize;
             SetFrame(sigh[0]);
             // 페이드 인 동안에는 대사 시간을 소모하지 않는다.
-            yield return new WaitForSecondsRealtime(1.6f);
-            Say("남은 돈이… 이것뿐이네."); money.gameObject.SetActive(true);
+            if (GameplayLoadingBridge.IsTransitionActive)
+                while (GameplayLoadingBridge.IsTransitionActive) yield return null;
+            else yield return new WaitForSecondsRealtime(1.6f);
+            Say("남은 돈이... 이것뿐이네."); money.gameObject.SetActive(true);
             SetFrame(sigh[0]); yield return new WaitForSecondsRealtime(0.5f);
             SetFrame(sigh[1]); yield return new WaitForSecondsRealtime(0.6f);
             SetFrame(sigh[2]); yield return new WaitForSecondsRealtime(0.6f);
             SetFrame(sigh[3]); yield return new WaitForSecondsRealtime(0.7f);
-            Say("가게 준비에 다 써버렸잖아…\n배달 기사를 구할 돈도 없는데.");
+            Say("가게 준비에 다 써버렸잖아...\n배달 기사를 구할 돈도 없는데.");
             yield return new WaitForSecondsRealtime(3.2f);
             Say(null); money.gameObject.SetActive(false);
             // 같은 공간의 배경 전체가 들어오도록 실제 카메라를 뒤로 이동한다.
@@ -214,7 +216,7 @@ namespace CookAndRun.Opening
         }
         private void BuildUI(Texture2D bubbleTexture)
         {
-            font = Font.CreateDynamicFontFromOSFont(new[] { "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR" }, 32);
+            font = CookAndRun.Delivery.DeliveryReadableStyle.GameFont;
             var ui = new GameObject("OpeningCanvas", typeof(RectTransform));
             ui.transform.SetParent(transform, false);
             canvas = ui.AddComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 20;
@@ -229,17 +231,23 @@ namespace CookAndRun.Opening
             bubble.sprite = MakeSprite(bubbleTexture, new Rect(35, 110, bubbleTexture.width - 70, bubbleTexture.height - 250), Vector2.one * 0.5f);
             dialogue = Label("Dialogue", bubbleRect, Vector2.one * 0.5f, new Vector2(0, 20), new Vector2(1040, 195), 36);
             money = Label("MoneyPlaceholder", ui.transform, new Vector2(0.5f, 0), new Vector2(0, 200), new Vector2(820, 80), 32);
-            money.text = "남은 돈: 동전 몇 개"; money.color = new Color(1, 0.88f, 0.45f); money.gameObject.SetActive(false);
-            hint = Label("TutorialHint", ui.transform, new Vector2(0.5f, 0), new Vector2(0, 120), new Vector2(1400, 90), 32);
-            hint.color = Color.white; hint.gameObject.AddComponent<Outline>().effectDistance = new Vector2(2, -2);
+            money.text = "첫 주문으로 가게의 하루를 시작해 보자!"; money.color = new Color(1, 0.88f, 0.45f); money.gameObject.SetActive(false);
+            var hintPanel=Rect("FirstOrderHintPanel",ui.transform,new Vector2(1,.5f),new Vector2(-230,110),new Vector2(400,76));
+            hint = Label("TutorialHint", hintPanel, Vector2.one*.5f, Vector2.zero, new Vector2(360,54),24);
+            hint.color = new Color(.23f,.10f,.025f);
+            // 첫 주문 안내를 주문서 버튼 옆에 고정해 하단 인벤토리/배달 버튼과 겹치지 않게 한다.
+            CookAndRun.Delivery.DeliveryReadableStyle.FramePanel(hintPanel.gameObject);
+            hint.resizeTextForBestFit=true;hint.resizeTextMinSize=18;hint.resizeTextMaxSize=24;
             notice = Label("Surprise", ui.transform, new Vector2(0.5f, 0.6f), Vector2.zero, new Vector2(100, 100), 72);
             notice.color = new Color(1, 0.8f, 0.2f);
-            var receiptRect = Rect("FirstOrderReceipt", ui.transform, new Vector2(1, 0.5f), new Vector2(-190, 0), new Vector2(290, 260));
+            var receiptRect = Rect("FirstOrderReceipt", ui.transform, new Vector2(1, 0.5f), new Vector2(-230, 15), new Vector2(360, 88));
             var paper = receiptRect.gameObject.AddComponent<Image>(); paper.color = new Color(1, 0.95f, 0.8f);
             receipt = receiptRect.gameObject.AddComponent<Button>(); receipt.targetGraphic = paper; receipt.interactable = false;
             receiptRect.gameObject.AddComponent<Outline>().effectColor = new Color(1, 0.6f, 0.1f);
-            var text = Label("OrderLabel", receiptRect, Vector2.one * 0.5f, Vector2.zero, new Vector2(250, 230), 30);
-            text.text = "첫 주문\n────────\n주문서 확인";
+            var text = Label("OrderLabel", receiptRect, Vector2.one * 0.5f, Vector2.zero, new Vector2(310, 64), 30);
+            text.text = "주문서 확인";
+            CookAndRun.Delivery.DeliveryReadableStyle.SkinButton(receipt);
+            text.resizeTextMaxSize=30;text.resizeTextMinSize=20;
             receipt.onClick.AddListener(CheckOrder); receipt.gameObject.SetActive(false);
             sound = gameObject.AddComponent<AudioSource>(); sound.playOnAwake = false;
             chime = AudioClip.Create("TemporaryDoorChime", 22050, 1, 22050, false);
@@ -261,11 +269,14 @@ namespace CookAndRun.Opening
         {
             var text = Rect(name, parent, anchor, position, size).gameObject.AddComponent<Text>();
             text.font = font; text.fontSize = fontSize; text.alignment = TextAnchor.MiddleCenter;
-            text.color = new Color(0.22f, 0.1f, 0.04f); text.raycastTarget = false; return text;
+            text.color = new Color(0.22f, 0.1f, 0.04f); text.raycastTarget = false;
+            text.horizontalOverflow=HorizontalWrapMode.Wrap;text.verticalOverflow=VerticalWrapMode.Truncate;
+            text.resizeTextForBestFit=true;text.resizeTextMinSize=18;text.resizeTextMaxSize=fontSize;return text;
         }
         private void Say(string text) { bubble.gameObject.SetActive(!string.IsNullOrEmpty(text)); dialogue.text = text ?? ""; }
         private void Update()
         {
+            if(hint!=null)hint.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(hint.text));
             if (notice != null && actor != null && view != null)
             {
                 Vector3 point = view.WorldToViewportPoint(actor.bounds.max + Vector3.up * 0.15f);
@@ -305,7 +316,7 @@ namespace CookAndRun.Opening
         {
             foreach (var sprite in ownedSprites) if (sprite != null) Destroy(sprite);
             if (chime != null) Destroy(chime);
-            if (font != null) Destroy(font);
+            // 공용 Resources 글꼴은 다른 화면도 사용하므로 파괴하지 않는다.
         }
     }
 }

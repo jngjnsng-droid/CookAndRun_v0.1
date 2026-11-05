@@ -12,7 +12,6 @@ namespace CookAndRun.Cooking
         private Text title, description;
         private ScrollRect scroll;
         private Font font;
-        private bool ownsFont;
         private Vector2 lastAvailableSize;
 
         /// <summary>인벤토리 표시 담당이 생성 직후 한 번 호출. 기존 닫기 Sprite를 재사용하고 닫힌 상태로 준비한다.</summary>
@@ -24,8 +23,7 @@ namespace CookAndRun.Cooking
             root.offsetMin = root.offsetMax = Vector2.zero;
             var shade = gameObject.AddComponent<Image>();
             shade.color = new Color(0, 0, 0, 0.6f);
-            font = Font.CreateDynamicFontFromOSFont(new[] { "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans CJK KR" }, 24);
-            ownsFont = font != null;
+            font = CookAndRun.Delivery.DeliveryReadableStyle.GameFont;
             if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
             panel = MakeRect("Panel", root, Vector2.one * 0.5f, Vector2.one * 0.5f, Vector2.zero, Vector2.zero);
@@ -154,6 +152,6 @@ namespace CookAndRun.Cooking
             return text;
         }
 
-        private void OnDestroy() { if (ownsFont && font != null) Destroy(font); }
+        // 공용 Resources 글꼴은 다른 화면과 공유하므로 여기서 파괴하지 않는다.
     }
 }

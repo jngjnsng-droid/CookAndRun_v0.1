@@ -41,10 +41,10 @@ public sealed class DeliveryFirstPersonTests
         EditorSceneManager.OpenScene("Assets/Scenes/Tutorial_delivery.unity");
         var c=Object.FindFirstObjectByType<TutorialDeliveryController>();var p=c.firstPerson;
         Assert.NotNull(p);Assert.AreSame(p,c.view.firstPerson);
-        Assert.AreEqual(4,p.doorFrames.Length);Assert.AreEqual(12,p.npcFrames.Length);Assert.AreEqual(6,p.handFrames.Length);
+        Assert.NotNull(p.animationPack);Assert.AreEqual(8,p.doorFrames.Length);Assert.AreEqual(16,p.npcFrames.Length);Assert.AreEqual(8,p.handFrames.Length);
         Assert.NotNull(p.composition.GetComponent<RectMask2D>(),"확대된 배경도 팔과 동일한 현관 뷰포트에서 잘라야 함");
         Assert.IsFalse(c.entrance.gameObject.activeSelf);Assert.NotNull(p.rightHand);
-        foreach(int pose in new[]{0,3,4,5}){Assert.NotNull(p.leftArmFrames[pose]);Assert.NotNull(p.rightArmFrames[pose]);}
+        Assert.IsEmpty(p.leftArmFrames);Assert.IsEmpty(p.rightArmFrames);Assert.IsFalse(p.rightHand.gameObject.activeSelf,"v3 통합 양팔을 중복 표시하지 않음");
         Assert.IsFalse(p.IsOpen);Assert.IsFalse(p.returnButton.gameObject.activeSelf);
         Assert.NotNull(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab"));
         Assert.IsNull(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab").GetComponent<TutorialDeliveryView>().firstPerson);
@@ -81,7 +81,7 @@ public sealed class DeliveryFirstPersonTests
             c.Confirm();c.Confirm();Assert.NotNull(c.LastResult);Assert.AreEqual(before-1,c.RemainingBags);Assert.AreEqual(1,events);
             yield return new WaitForSeconds(.4f);DeliveryPlayTests.Capture(v,"FirstPersonHandOff",1280,720);
             c.gameObject.SetActive(false);c.gameObject.SetActive(true);c.Confirm();
-            deadline=Time.realtimeSinceStartup+6;while(!c.ReactionFinished && Time.realtimeSinceStartup<deadline)yield return null;
+            deadline=Time.realtimeSinceStartup+14;while(!c.ReactionFinished && Time.realtimeSinceStartup<deadline)yield return null;
             Assert.IsTrue(c.ReactionFinished);Assert.IsFalse(p.IsOpen);Assert.IsTrue(c.playerMovement.enabled);Assert.AreEqual(before-1,c.RemainingBags);Assert.AreEqual(1,events);
             Assert.AreEqual("Tutorial_delivery",UnityEngine.SceneManagement.SceneManager.GetActiveScene().name,"자동 복귀로 Kitchen에 가지 않음");
         }

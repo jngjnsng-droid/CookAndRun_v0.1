@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="4" result="Passed" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-04 07:37:50Z" end-time="2026-11-04 07:38:00Z" duration="10.5033231">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="146" result="Passed" start-time="2026-11-04 07:37:50Z" end-time="2026-11-04 07:38:00Z" duration="10.503323" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1178" name="CookAndRun.Delivery.Tests.dll" fullname="C:/Users/김재우/Documents/GitHub/CookAndRun_v0.1/Library/ScriptAssemblies/CookAndRun.Delivery.Tests.dll" runstate="Runnable" testcasecount="60" result="Passed" start-time="2026-11-04 07:37:50Z" end-time="2026-11-04 07:38:00Z" duration="10.407526" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="956" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1104" name="DeliveryArtworkTests" fullname="DeliveryArtworkTests" classname="DeliveryArtworkTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-04 07:37:47Z" end-time="2026-11-04 07:37:47Z" duration="0.470791" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1107" name="ImportedArtworkAndSceneReferencesAreComplete" fullname="DeliveryArtworkTests.ImportedArtworkAndSceneReferencesAreComplete" methodname="ImportedArtworkAndSceneReferencesAreComplete" classname="DeliveryArtworkTests" runstate="Runnable" seed="675229265" result="Passed" start-time="2026-11-04 07:37:47Z" end-time="2026-11-04 07:37:47Z" duration="0.456332" asserts="0">
+          <properties />
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1120" name="DeliveryGameFontTests" fullname="DeliveryGameFontTests" classname="DeliveryGameFontTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-04 07:37:50Z" end-time="2026-11-04 07:38:00Z" duration="10.397791" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1123" name="FirstPersonReactionUsesCafe24AndFitsAcrossAspects" fullname="DeliveryGameFontTests.FirstPersonReactionUsesCafe24AndFitsAcrossAspects" methodname="FirstPersonReactionUsesCafe24AndFitsAcrossAspects" classname="DeliveryGameFontTests" runstate="Runnable" seed="255924259" result="Passed" start-time="2026-11-04 07:37:47Z" end-time="2026-11-04 07:37:58Z" duration="10.747328" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1122" name="NpcResponsesHaveGlyphsInProvidedFont" fullname="DeliveryGameFontTests.NpcResponsesHaveGlyphsInProvidedFont" methodname="NpcResponsesHaveGlyphsInProvidedFont" classname="DeliveryGameFontTests" runstate="Runnable" seed="1689217355" result="Passed" start-time="2026-11-04 07:37:58Z" end-time="2026-11-04 07:37:58Z" duration="0.031083" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1121" name="SavedScenesPrefabsAndStyleReferenceProvidedFont" fullname="DeliveryGameFontTests.SavedScenesPrefabsAndStyleReferenceProvidedFont" methodname="SavedScenesPrefabsAndStyleReferenceProvidedFont" classname="DeliveryGameFontTests" runstate="Runnable" seed="840460097" result="Passed" start-time="2026-11-04 07:37:58Z" end-time="2026-11-04 07:38:00Z" duration="2.455341" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:/Users/김재우/AppData/LocalLow/DefaultCompany/CookAndRun_0_1\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

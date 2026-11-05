@@ -485,8 +485,7 @@ namespace CookAndRun.Progression
             BeginLoading();
             try
             {
-                var operation = SceneManager.LoadSceneAsync(sceneName);
-                while (operation != null && !operation.isDone) yield return null;
+                yield return GameplayLoadingBridge.LoadScene(sceneName);
                 yield return null;
             }
             finally

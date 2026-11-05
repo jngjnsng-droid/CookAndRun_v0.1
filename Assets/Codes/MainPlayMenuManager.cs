@@ -43,52 +43,15 @@ public class MainPlayMenuManager : MonoBehaviour
 
     private IEnumerator FadeOutAndLoadScene()
     {
-        if (fadeImage == null)
-        {
-            Debug.LogError("Fade Image를 연결하세요.");
-            isStarting = false;
-            yield break;
-        }
-
-        fadeImage.gameObject.SetActive(true);
-        fadeImage.raycastTarget = true;
-
-        Color color = Color.black;
-        color.a = 0f;
-        fadeImage.color = color;
-
-        float timer = 0f;
-
-        // 메인 메뉴가 점점 어두워짐
-        while (timer < fadeDuration)
-        {
-            timer += Time.unscaledDeltaTime;
-
-            color.a = Mathf.Clamp01(
-                timer / Mathf.Max(fadeDuration, 0.001f)
-            );
-
-            fadeImage.color = color;
-
-            yield return null;
-        }
-
-        // 완전히 검은 화면
-        color.a = 1f;
-        fadeImage.color = color;
-
-        // 기존 회차 재개에는 음식/오프닝 초기화를 실행하지 않는다. 영업 상태 변경은 A에 요청한다.
+        // 페이드는 공통 SceneTransition이 담당한다. 재개 시 음식과 주문을 초기화하지 않는다.
         if (!GameplayLoadingBridge.HasBusinessRun)
         {
             GameFlowController.EnsureExists().StartNewGame();
             CookAndRun.Opening.KitchenOpening.AllowReplay();
             CookAndRun.Cooking.KitchenStage1Link.ResetFoods();
         }
-        if (!GameplayLoadingBridge.StartOrResumeMainPlay())
-        {
-            isStarting = false; fadeImage.raycastTarget = false;
-            fadeImage.color = Color.clear;
-        }
+        if (!GameplayLoadingBridge.StartOrResumeMainPlay()) isStarting = false;
+        yield break;
     }
 
     // 게임 종료
@@ -105,13 +68,15 @@ public class MainPlayMenuManager : MonoBehaviour
     public void GameHelp()
     {
         if (isStarting) return;
-        SceneManager.LoadScene("Help");
+        isStarting = true;
+        StartCoroutine(GameplayLoadingBridge.LoadScene("Help"));
     }
 
     // 설정
     public void GameSetting()
     {
         if (isStarting) return;
-        SceneManager.LoadScene("Setting");
+        isStarting = true;
+        StartCoroutine(GameplayLoadingBridge.LoadScene("Setting"));
     }
 }

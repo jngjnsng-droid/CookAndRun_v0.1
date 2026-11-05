@@ -166,7 +166,9 @@ public sealed class DeliveryPlayTests
             {
                 c.ReturnToShop(); c.ReturnToShop();
                 yield return null;
-                for (int i = 0; i < 300 && c!=null; i++) yield return null;
+                // Wait for the real-time scene fade, independently of batch-mode frame rate.
+                float retryDeadline = Time.realtimeSinceStartup + 15f;
+                while ((c != null || CookAndRun.Progression.GameplayLoadingBridge.IsTransitionActive) && Time.realtimeSinceStartup < retryDeadline) yield return null;
                 Assert.IsTrue(c==null,"실패한 튜토리얼을 새로 로드한다");
                 Assert.AreEqual("Tutorial_delivery", UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
                 var retried=Object.FindFirstObjectByType<TutorialDeliveryController>();
@@ -202,7 +204,7 @@ public sealed class DeliveryPlayTests
             // Unity 종료 시 정리되는 Temp 대신 검증 자료 폴더에 보관한다.
             var directory = System.IO.Path.GetFullPath(Application.dataPath + "/../Documentation/DeliveryValidation");
             string captureRoot=System.Environment.GetEnvironmentVariable("CNR_DELIVERY_CAPTURE_ROOT");
-            if(!string.IsNullOrEmpty(captureRoot) && !name.StartsWith("Closeup/"))name=captureRoot+"/"+name;
+            if(!string.IsNullOrEmpty(captureRoot) && !name.StartsWith("Closeup/") && !name.StartsWith("../AnimationPackV3/"))name=captureRoot+"/"+name;
             System.IO.Directory.CreateDirectory(directory);
             System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(System.IO.Path.Combine(directory,name+".png")));
             System.IO.File.WriteAllBytes(System.IO.Path.Combine(directory, name + ".png"), image.EncodeToPNG());

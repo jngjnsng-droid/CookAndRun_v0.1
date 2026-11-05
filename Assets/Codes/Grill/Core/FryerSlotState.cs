@@ -22,6 +22,8 @@ namespace CookAndRun.Cooking
             : State == PattyState.Cooked ? 7 : 1 + Math.Min(5, (int)(ElapsedSeconds / CookSeconds * 6));
         /// <summary>조리 담당이 프레임마다 게임 시간 delta(초)를 전달한다. 일시정지 0에서는 진행하지 않는다.</summary>
         public void Tick(double delta) => cooking.Tick(delta, CookSeconds, BurnAfterSeconds);
+        /// <summary>새 회차 시작 담당이 호출. 음식 지급 없이 상태와 경과 시간을 비운다.</summary>
+        public void Reset() => cooking.Reset();
         /// <summary>선택한 칸 F 요청. 시작/완성 회수/탄 음식 폐기. 회수 콜백이 false면 음식과 상태를 유지한다.</summary>
         public bool TryInteract(Func<bool> tryStore) => cooking.TryInteract(tryStore);
     }

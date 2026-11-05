@@ -13,7 +13,7 @@ using Object=UnityEngine.Object;
 
 public sealed class DeliveryCompletionTests
 {
-    static readonly string Output="Documentation/DeliveryValidation/Closeup";
+    static readonly string Output="Documentation/AnimationPackV3";
     static void Open(TutorialDeliveryController c)=>typeof(TutorialDeliveryController).GetMethod("OpenOrder",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(c,null);
     [UnityTearDown] public IEnumerator Cleanup(){Time.timeScale=1;Time.captureDeltaTime=0;if(Application.isPlaying)yield return new ExitPlayMode();EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);}
     static AsyncOperation Load()
@@ -33,7 +33,10 @@ public sealed class DeliveryCompletionTests
     {
         Open(c);yield return null;Assert.IsTrue(c.ActivateInteractionSlot(1));yield return Until(()=>c.CustomerState==DeliveryCustomerState.Available);yield return null;
     }
-    static void Capture(TutorialDeliveryController c,string name,int width=1280,int height=720)=>DeliveryPlayTests.Capture(c.view,"Closeup/"+name,width,height);
+    static void Capture(TutorialDeliveryController c,string name,int width=1280,int height=720)=>DeliveryPlayTests.Capture(c.view,"../AnimationPackV3/"+name,width,height,()=>{
+        var p=c.firstPerson;if(!p.noticeBubble.gameObject.activeInHierarchy)return;
+        foreach(var corner in Corners(p.noticeBubble.rectTransform)){Vector2 point=p.composition.InverseTransformPoint(corner);Assert.LessOrEqual(Mathf.Abs(point.x),640,"말풍선 현관 가로 경계");Assert.LessOrEqual(Mathf.Abs(point.y),360,"말풍선 현관 세로 경계");}
+    });
     static Vector3[] Corners(RectTransform r){var a=new Vector3[4];r.GetWorldCorners(a);return a;}
     [UnityTest] public IEnumerator FullHandoffExitAndClosedDoorPrecedeWorldReturn()
     {
@@ -51,40 +54,45 @@ public sealed class DeliveryCompletionTests
         float ready=Time.realtimeSinceStartup+12;while(c.CustomerState!=DeliveryCustomerState.Available&&Time.realtimeSinceStartup<ready)yield return null;
         Assert.AreEqual(DeliveryCustomerState.Available,c.CustomerState);yield return null;Capture(c,"01-FullBody");
         Assert.IsFalse(c.npcRenderer.enabled,"호출 후에도 월드 NPC는 표시하지 않음");
-        var feet=p.npc.rectTransform.TransformPoint(new Vector3(p.npc.rectTransform.rect.xMin+p.npc.sprite.pivot.x*p.npcPixelScale,p.npc.rectTransform.rect.yMin,0));
+        var feet=p.npc.rectTransform.position; // v3 pivot은 manifest의 실제 발 바닥 기준이다. 셀 아래 투명 여백과 구별한다.
         var clip=(RectTransform)p.npc.transform.parent;var local=clip.InverseTransformPoint(feet);Assert.GreaterOrEqual(local.y,clip.rect.yMin,"발이 개구부 마스크 안에 서 있어야 함");
         Assert.NotNull(c);Assert.NotNull(c.data);Assert.NotNull(c.data.practiceBags[2]);
         c.ChooseDelivery(DeliveryAction.Hand);
         c.SelectBag(c.data.practiceBags[2].id);
         c.OpenConfirmation();int bags=c.RemainingBags,events=0;c.DeliveryCompleted+=r=>events++;
         Time.captureDeltaTime=.05f;Assert.DoesNotThrow(()=>c.Confirm(),"최종 전달 확정");Assert.NotNull(c.LastResult);c.Confirm();Assert.AreEqual(bags-1,c.RemainingBags);
-        var phases=new List<DeliveryPresentationPhase>();int frame=0;bool checkedTransfer=false;Vector3[] offered=null;
+        var phases=new List<DeliveryPresentationPhase>();var handPoses=new HashSet<int>();var turns=new HashSet<int>();var walks=new HashSet<int>();int frame=0;bool checkedTransfer=false;Vector3[] offered=null;
         float deadline=Time.realtimeSinceStartup+120;
         while(!c.ReactionFinished && Time.realtimeSinceStartup<deadline) {
             var phase=p.Phase;
+            if(p.hands.gameObject.activeSelf && handPoses.Add(p.VisibleHandFrame))Capture(c,"Handoff-"+p.VisibleHandFrame);
+            if(phase==DeliveryPresentationPhase.Turning && turns.Add(p.VisibleNpcFrame))Capture(c,"Turn-"+p.VisibleNpcFrame);
+            if(phase==DeliveryPresentationPhase.WalkingInside && walks.Add(p.VisibleNpcFrame))Capture(c,"Walk-"+p.VisibleNpcFrame);
+            if(phase==DeliveryPresentationPhase.Offering && p.VisibleNpcFrame==3)Capture(c,"Contact-BeforeTransfer");
             if(!phases.Contains(phase)){phases.Add(phase);Capture(c,"Phase-"+phase);}
             if(phase==DeliveryPresentationPhase.Offering)offered=Corners(p.envelope.rectTransform);
             if(phase==DeliveryPresentationPhase.Receiving && !checkedTransfer){
-                checkedTransfer=true;Assert.IsTrue(p.EnvelopeOwnedByNpc);Assert.AreSame(p.npcGrip,p.envelope.transform.parent);Assert.IsTrue(p.envelope.gameObject.activeSelf);
-                Assert.IsNotNull(offered);Assert.Less(p.TransferContinuityError,.01f,"같은 프레임에서 부모 이관 전/후 위치·크기가 유지되어야 함");
-                Assert.IsTrue(p.rightHand.gameObject.activeSelf);Assert.IsTrue(p.hands.gameObject.activeSelf);
-                foreach(var arm in new[]{p.hands,p.rightHand}) {
+                checkedTransfer=true;Assert.IsTrue(p.EnvelopeOwnedByNpc);Assert.AreSame(p.npcGrip,p.envelope.transform.parent);Assert.IsFalse(p.envelope.gameObject.activeSelf);Assert.IsTrue(p.NpcBagVisible);
+                Assert.IsNotNull(offered);Assert.Less(p.TransferContinuityError,1.5f,"별도 봉투와 그려진 봉투 불투명 영역의 전환 오차(현관 픽셀)");
+                Assert.IsFalse(p.rightHand.gameObject.activeSelf);Assert.IsTrue(p.hands.gameObject.activeSelf);
+                foreach(var arm in new[]{p.hands}) {
                     var bottom=p.armViewport.InverseTransformPoint(Corners(arm.rectTransform)[0]);
                     Assert.LessOrEqual(bottom.y,p.armViewport.rect.yMin+10,"짧은 팔 뿌리가 현관 뷰포트 밖으로 이어짐");
                 }
                 Capture(c,"Arms-1280x900",1280,900);Capture(c,"Arms-720x1280",720,1280);
                 Assert.LessOrEqual(p.hands.rectTransform.anchoredPosition.y,0,"팔 뿌리는 뷰포트 하단 바깥");
             }
-            if(phase==DeliveryPresentationPhase.Reacting){Assert.IsFalse(p.hands.gameObject.activeSelf);Assert.IsTrue(p.envelope.gameObject.activeSelf);Assert.IsTrue(p.noticeBubble.gameObject.activeSelf);}
+            if(phase==DeliveryPresentationPhase.Reacting){Assert.IsFalse(p.hands.gameObject.activeSelf);Assert.IsFalse(p.envelope.gameObject.activeSelf);Assert.IsTrue(p.NpcBagVisible);Assert.IsTrue(p.noticeBubble.gameObject.activeSelf);}
             if(phase==DeliveryPresentationPhase.Turning)Assert.IsFalse(p.hands.gameObject.activeSelf);
             if(phase==DeliveryPresentationPhase.ClosingDoor)Assert.IsFalse(p.npc.gameObject.activeSelf);
             if(phase!=DeliveryPresentationPhase.Closed)Assert.IsTrue(p.IsOpen,"닫힘 완료까지 1인칭 유지");
             Capture(c,"Sequence/"+frame.ToString("D4"),960,540);frame++;yield return null;
         }
         Time.captureDeltaTime=0;Assert.IsTrue(c.ReactionFinished);Assert.IsTrue(checkedTransfer);
+        CollectionAssert.AreEquivalent(Enumerable.Range(0,8),handPoses);CollectionAssert.AreEquivalent(Enumerable.Range(8,4),turns);CollectionAssert.AreEquivalent(Enumerable.Range(12,4),walks);
         var expected=new[]{DeliveryPresentationPhase.Offering,DeliveryPresentationPhase.Receiving,DeliveryPresentationPhase.Retracting,DeliveryPresentationPhase.Reacting,DeliveryPresentationPhase.Turning,DeliveryPresentationPhase.WalkingInside,DeliveryPresentationPhase.ClosingDoor};
         CollectionAssert.AreEqual(expected,phases.Where(x=>x!=DeliveryPresentationPhase.Finished&&x!=DeliveryPresentationPhase.Closed).ToArray());
-        Assert.IsTrue(p.DoorIsClosed);Assert.IsFalse(p.IsOpen);Assert.IsFalse(c.npcRenderer.enabled);Assert.IsTrue(c.playerMovement.enabled);Assert.AreEqual(1,events);Assert.AreEqual(bags-1,c.RemainingBags);
+        Assert.IsTrue(p.ExitFullyOccluded);Assert.AreEqual(12,p.CompletedWalkSteps);Assert.IsTrue(p.DoorIsClosed);Assert.IsFalse(p.IsOpen);Assert.IsFalse(c.npcRenderer.enabled);Assert.IsTrue(c.playerMovement.enabled);Assert.AreEqual(1,events);Assert.AreEqual(bags-1,c.RemainingBags);
         Capture(c,"08-WorldReturn");Assert.AreEqual("Tutorial_delivery",UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
         Capture(c,"Sequence/"+frame.ToString("D4"),960,540);frame++;
         File.WriteAllText(Output+"/SequenceInfo.json","{\"frames\":"+frame+",\"fps\":20,\"order\":\""+string.Join(",",phases)+"\"}");

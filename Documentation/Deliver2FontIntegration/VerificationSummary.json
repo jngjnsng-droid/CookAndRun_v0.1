@@ -1,0 +1,25 @@
+﻿{
+    "head":  "c83c00a299a74764497163d8a766dfe6a10c6217",
+    "previousSource":  "89a7de629d24b1ad8b60037fc7beb0167ced1fd4",
+    "incoming":  "8d6632b632b764b53fc6b117204428646c677832",
+    "fullRun":  {
+                    "failed":  "2",
+                    "total":  "146",
+                    "passed":  "144"
+                },
+    "retest":  {
+                   "failed":  "0",
+                   "total":  "4",
+                   "passed":  "4"
+               },
+    "latestDistinctTests":  146,
+    "latestPassed":  146,
+    "unresolvedFailures":  0,
+    "savedTextReferences":  348,
+    "savedAssetsAndScenes":  7,
+    "restoredExistingCaptureFiles":  47,
+    "newRawCapturesArchived":  164,
+    "representativeCaptures":  7,
+    "committed":  false,
+    "pushed":  false
+}
