@@ -21,16 +21,16 @@ namespace CookAndRun.Delivery
             run=source;art=Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork");
             legacy.gameObject.SetActive(false);
             DeliveryReadableStyle.FramePanel(gameObject);
-            Label(transform,"Title","주문서 확인",24,16,540,48,30);
-            var cr=(RectTransform)close.transform;cr.anchorMin=cr.anchorMax=cr.pivot=new Vector2(1,1);
-            cr.anchoredPosition=new Vector2(-24,-20);cr.sizeDelta=new Vector2(90,40);
-            DeliveryReadableStyle.SkinButton(close);
-            tabs=Rect(transform,"Orders",24,72,712,52);
-            var viewport=Rect(transform,"OrderViewport",24,138,712,412);
+            var cr=(RectTransform)close.transform;cr.anchorMin=cr.anchorMax=cr.pivot=new Vector2(0,1);
+            cr.anchoredPosition=new Vector2(18,-8);cr.sizeDelta=new Vector2(724,99);
+            var header=close.GetComponent<Image>();header.sprite=OrderHudAtlas.RequestTab(true);header.preserveAspect=false;
+            var closeText=close.GetComponentInChildren<Text>(true);if(closeText!=null)closeText.gameObject.SetActive(false);
+            tabs=Rect(transform,"Orders",24,115,712,52);
+            var viewport=Rect(transform,"OrderViewport",24,174,712,372);
             var hit=viewport.gameObject.AddComponent<Image>();hit.color=new Color(1,.98f,.90f);hit.raycastTarget=true;
             viewport.gameObject.AddComponent<RectMask2D>();
             scroll=viewport.gameObject.AddComponent<ScrollRect>();scroll.horizontal=false;scroll.movementType=ScrollRect.MovementType.Clamped;scroll.scrollSensitivity=28;
-            content=Rect(viewport,"Details",0,0,712,412);scroll.viewport=viewport;scroll.content=content;
+            content=Rect(viewport,"Details",0,0,712,372);scroll.viewport=viewport;scroll.content=content;
             footer=Label(transform,"Footer","",28,562,704,30,19);
             footer.alignment=TextAnchor.MiddleCenter;
         }
@@ -60,6 +60,13 @@ namespace CookAndRun.Delivery
             request.color=new Color(.55f,.22f,.08f);
             float y=50+Mathf.Max(44,request.preferredHeight+10);
             request.rectTransform.sizeDelta=new Vector2(680,y-50);
+            if(run.IsTutorial) {
+                var missingOnion=!o.expected.burgers.SelectMany(b=>b.ingredients).Any(a=>a.id=="onion");
+                if(missingOnion) { RequestBadge("양파 빼기",art!=null?art.Food("onion"):null,y,0); }
+                if((o.forbidden&DeliveryAction.Bell)!=0) RequestBadge("벨 누르지 않기",null,y,1);
+                if((o.required&DeliveryAction.Door)!=0) RequestBadge("문 앞에 놓기",art!=null?art.Food("bag"):null,y,2);
+                y+=74;
+            }
             Section("주문한 음식",ref y);
             var foods=o.expected.foods.GroupBy(a=>a.id).Select(g=>new Amount(g.Key,Name(g.First()),g.Sum(a=>a.count))).ToArray();
             Grid(foods,ref y);
@@ -68,7 +75,18 @@ namespace CookAndRun.Delivery
                 var ingredients=o.expected.burgers[i].ingredients.GroupBy(a=>a.id).Select(g=>new Amount(g.Key,Name(g.First()),g.Sum(a=>a.count))).ToArray();
                 Grid(ingredients,ref y);
             }
-            content.sizeDelta=new Vector2(712,Mathf.Max(412,y+18));scroll.StopMovement();scroll.verticalNormalizedPosition=1;
+            content.sizeDelta=new Vector2(712,Mathf.Max(372,y+18));scroll.StopMovement();scroll.verticalNormalizedPosition=1;
+        }
+        void RequestBadge(string caption,Sprite icon,float y,int column)
+        {
+            var card=Rect(content,"Request_"+column,8+column*232,y,224,64);
+            var background=card.gameObject.AddComponent<Image>();background.color=new Color(.99f,.91f,.72f);background.raycastTarget=false;
+            if(icon!=null) {
+                var image=Rect(card,"Icon",8,8,48,48).gameObject.AddComponent<Image>();
+                image.sprite=icon;image.preserveAspect=true;image.raycastTarget=false;
+            }
+            var label=Label(card,"Caption",caption,icon!=null?62:12,4,icon!=null?154:200,56,18);
+            label.resizeTextForBestFit=true;label.resizeTextMinSize=14;label.resizeTextMaxSize=18;
         }
         void Section(string caption,ref float y)
         {
