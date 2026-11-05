@@ -152,15 +152,10 @@ public sealed class DeliveryPlayTests
             Assert.IsFalse(v.customerPortrait.gameObject.activeSelf);Assert.IsTrue(v.speech.gameObject.activeSelf);Assert.IsTrue(v.resultScroll.gameObject.activeSelf);
             Assert.IsTrue(v.primary.interactable);
             if (attempt == 0) { yield return null; Capture(v, "DeliveryResult"); }
-            v.primary.onClick.Invoke(); Assert.AreEqual(attempt==0?"가게에서 시작하기":"튜토리얼 다시 하기", v.primaryLabel.text);
+            v.primary.onClick.Invoke(); Assert.AreEqual(attempt==0?"스테이지 선택하기":"튜토리얼 다시 하기", v.primaryLabel.text);
             Assert.AreEqual(4, c.RemainingBags); Assert.AreEqual(1, events);
             c.DeliveryCompleted -= handler;
-            if (attempt == 0)
-            {
-                c.shopScene = "missing-shop"; c.ReturnToShop(); StringAssert.Contains("빌드 목록", v.message.text);
-                c.shopScene = "Stage1_Start";
-            }
-            else
+            if (attempt != 0)
             {
                 c.ReturnToShop(); c.ReturnToShop();
                 yield return null;

@@ -66,6 +66,34 @@ namespace CookAndRun.Progression
         private int skipClockThroughFrame = -1;
         private int consumedPauseShortcutFrame = -1;
         private bool ownsSettings;
+        private bool pausedBeforeSystemMenu;
+        /// <summary>전체 화면 프론트가 읽는 ESC 메뉴 열림 여부. 화면 재연결 때 현재 값을 즉시 읽는다.</summary>
+        public bool IsSystemMenuOpen { get; private set; }
+        /// <summary>다른 입력 담당이 읽는 이번 프레임 ESC 소비 여부. 중복 창 닫기/정지를 방지한다.</summary>
+        public bool PauseShortcutConsumedThisFrame => consumedPauseShortcutFrame == Time.frameCount;
+        /// <summary>프론트 표시용 단계 상태. 변경은 ObserveTutorialGuide 요청으로만 진행한다.</summary>
+        public TutorialGuideState TutorialGuide { get; } = new TutorialGuideState();
+        /// <summary>전역 ESC 표시 담당 호출. true는 열기, false는 닫기. 로딩 중 열기는 거절한다.
+        /// 현재 재화/음식은 유지하며 기존 정지 여부를 보존한다. Changed는 OnEnable 구독/OnDisable 해제 후
+        /// IsSystemMenuOpen/Session을 즉시 읽는다. 프론트가 별도로 Time.timeScale을 변경하지 않는다.</summary>
+        public bool SetSystemMenuOpen(bool open)
+        {
+            if (open == IsSystemMenuOpen) return true;
+            if (open && (IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive)) return false;
+            if (open) pausedBeforeSystemMenu = Session.IsPaused;
+            IsSystemMenuOpen = open;
+            if (HasRun && Session.State == SessionState.Playing) Session.SetPaused(open || pausedBeforeSystemMenu);
+            skipClockThroughFrame = Time.frameCount;
+            Publish(); return true;
+        }
+        /// <summary>튜토리얼 프론트가 실제 이동 거리(월드 단위)·음식 수량(개)을 관측한 뒤 호출한다.
+        /// true는 안내 한 단계 진행. 튜토리얼 외/정지/로딩/부족한 행동이면 false이며 게임 상태를 소비하지 않는다.</summary>
+        public bool ObserveTutorialGuide(TutorialGuideObservation observation)
+        {
+            bool ownedPacking = observation.ownedPackingOverlay && Session.LoadingDepth == 1 && !Session.IsPaused && !IsSwitchingScene && !IsSystemMenuOpen;
+            if (!TutorialMode || (!CanAcceptActions && !ownedPacking) || !TutorialGuide.Observe(observation)) return false;
+            Publish(); return true;
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ClearStatic() { Instance = null; }
@@ -173,8 +201,8 @@ namespace CookAndRun.Progression
         private void ApplyTimeScale()
         {
             // 조리에서 Time.deltaTime/WaitForSeconds를 사용하면 일시정지와 함께 멈춘다.
-            Time.timeScale = !HasRun || (Session.State == SessionState.Playing &&
-                !Session.IsPaused && Session.LoadingDepth == 0 && !IsSwitchingScene) ? 1f : 0f;
+            Time.timeScale = !IsSystemMenuOpen && (!HasRun || (Session.State == SessionState.Playing &&
+                !Session.IsPaused && Session.LoadingDepth == 0 && !IsSwitchingScene)) ? 1f : 0f;
         }
 
         private void Publish() { ApplyTimeScale(); Changed?.Invoke(); }
@@ -205,15 +233,51 @@ namespace CookAndRun.Progression
         }
 
         /// <summary>MainPlay 새 게임 담당이 호출. 실제 0번·제한 미설정 세션으로 시작 씬을 로드한다.
+        /// preserveWallet=true는 선택 화면의 0번 재선택으로 현재 재화(원)를 보존하며, 기본 false는 새 게임 초기화다.
         /// 진행 중이면 false로 보존하며 재개는 ResumeMainPlay를 사용한다. 본편 수익/완료 기록은 시작하지 않는다.</summary>
-        public bool StartTutorialGame()
+        public bool StartTutorialGame(bool preserveWallet = false)
         {
             if (HasRun || IsSwitchingScene || !CanLoad("Stage1_Start")) return false;
-            Session = new GameSession(Settings.initialWallet, Settings.allowNegativeWallet, new[] { new ChapterRules(0, 0, 0) });
+            Session = new GameSession(preserveWallet ? Session.Wallet : Settings.initialWallet, Settings.allowNegativeWallet, new[] { new ChapterRules(0, 0, 0) });
+            TutorialGuide.Reset();
             Stage1Mode = false; tutorialSucceeded = false; tutorialDeliveryReported = false; clockHolders.Clear();
             HasRun = true; Phase = OrderPhase.AwaitingOrder; ActiveOrderId = null;
             RunReset?.Invoke(); Session.StartChapter(); skipClockThroughFrame = Time.frameCount;
             StartCoroutine(LoadSceneRoutine("Stage1_Start", false));
+            return true;
+        }
+
+        /// <summary>프론트/B: 튜토리얼 성공 확인 또는 플레이 중 선택 화면 복귀 버튼에서 호출한다.
+        /// 인자 없음. true면 Stage_Select 로딩 시작, 전환 중/씬 누락이면 false로 현재 화면을 유지한다.
+        /// 선택 중 영업 시간은 흐르지 않고 현재 재화는 보존한다. Changed는 OnEnable 구독/OnDisable 해제 후
+        /// HasRun/Session을 즉시 읽는다. 프론트에서 시간/재화를 추가 초기화하지 않는다.</summary>
+        public bool ReturnToStageSelection()
+        {
+            if (IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive || !CanLoad("Stage_Select")) return false;
+            HasRun = false;
+            Stage1Mode = false;
+            clockHolders.Clear();
+            ActiveOrderId = null;
+            Phase = OrderPhase.AwaitingOrder;
+            Session.SetPaused(false);
+            RunReset?.Invoke();
+            Publish();
+            StartCoroutine(LoadSceneRoutine("Stage_Select", false));
+            return true;
+        }
+
+        /// <summary>프론트: Stage_Select의 0~5번 버튼이 번호(정수, 단위 없음)를 전달한다.
+        /// 클리어 여부와 무관하게 다시 선택 가능하다. 0은 주방 튜토리얼 재시작(재화 보존), 1은 기존 Stage1_Start, 2~5는 내용 없는 준비 씬이다.
+        /// true면 로딩 시작, 범위 오류/다른 화면/전환 중/씬 누락이면 false이며 현재 상태를 유지한다.
+        /// 스테이지 1의 시간/주문 시작은 기존 Stage1Entry가 처리하므로 버튼에서 중복 시작하지 않는다.</summary>
+        public bool TrySelectStage(int stageNumber)
+        {
+            if (stageNumber < 0 || stageNumber > 5 || IsSwitchingScene ||
+                GameplayLoadingBridge.IsTransitionActive || SceneManager.GetActiveScene().name != "Stage_Select") return false;
+            if (stageNumber == 0) return StartTutorialGame(true);
+            string sceneName = "Stage" + stageNumber + "_Start";
+            if (!CanLoad(sceneName)) return false;
+            StartCoroutine(LoadSceneRoutine(sceneName, false));
             return true;
         }
 
@@ -239,16 +303,17 @@ namespace CookAndRun.Progression
         public bool PrepareTutorialRetry(int token)
         {
             if(!TutorialMode || !CanAcceptActions || token!=Session.RunId || !tutorialDeliveryReported || tutorialSucceeded || Phase!=OrderPhase.AwaitingOrder)return false;
-            tutorialDeliveryReported=false;return true;
+            tutorialDeliveryReported=false;TutorialGuide.RestartCooking();Publish();return true;
         }
 
-        /// <summary>B가 성공 결과의 NPC 반응·확인을 마친 뒤 복귀 버튼에서 호출. true일 때만 0→1 전환을 확정한다.
-        /// 현재 토큰/성공/반응 종료를 검증하고, 기존 본편 초기 설정으로 새 A 세션을 준비한다. 실패/중복은 무변경 false.</summary>
+        /// <summary>B가 성공 결과의 NPC 반응·확인을 마친 뒤 계속 버튼에서 호출한다.
+        /// token은 현재 회차 ID, target은 기존 연결 호환용 본편 목표(원)다. 성공/반응 종료를 검증하고
+        /// true이면 선택 화면을 연다. 실패/중복은 false이며 본편 세션은 스테이지 1 선택 때 시작한다.</summary>
         public bool CompleteTutorialStage(int token, long target)
         {
             if (!TutorialMode || !CanAcceptActions || token != Session.RunId || !tutorialSucceeded || Phase != OrderPhase.AwaitingOrder || target<0 || !CanLoad("Kitchen")) return false;
             tutorialSucceeded = false;
-            return StartStage1Session(target);
+            return ReturnToStageSelection();
         }
 
         /// <summary>

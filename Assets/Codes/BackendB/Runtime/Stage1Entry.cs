@@ -6,7 +6,7 @@ namespace CookAndRun.Delivery
     /// 기존 Kitchen으로 이동하며 같은 단계 왕복에는 새 세션을 만들지 않는다.</summary>
     public sealed class Stage1Entry : MonoBehaviour
     {
-        IEnumerator Start()
+        System.Collections.IEnumerator Start()
         {
             var flow=CookAndRun.Progression.GameFlowController.EnsureExists();
             // 공통 전환이 끝난 뒤 초기화한다. 실제 튜토리얼 세션은 그대로 유지한다.

@@ -1,0 +1,243 @@
+using System.Collections.Generic;
+using CookAndRun.Cooking;
+using CookAndRun.Delivery;
+using CookAndRun.Opening;
+using CookAndRun.Progression;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+namespace CookAndRun.Presentation
+{
+    /// <summary>원본 투명 안내 이미지와 실제 상호작용 지점에 붙는 화살표로 한 동작씩 안내한다. 상태 변경은 A에 요청한다.</summary>
+    public sealed class GuidedKitchenTutorial : MonoBehaviour
+    {
+        public GameObject panel;
+        public Image card, targetArrow;
+        public Text instruction, progress, targetLabel;
+        public RectTransform targetLabelPanel, finishOutline;
+        public GuidedTutorialArt art;
+        readonly List<Sprite> owned = new List<Sprite>();
+        Sprite patty, store, fries, drink, assembly, packing, deposit, moveCard, runCard;
+        static GuidedKitchenTutorial instance;
+        Transform trackedPlayer;
+        Vector3 previousPosition;
+        double walked, ran;
+        TutorialGuideStep displayed = (TutorialGuideStep)(-1);
+        float changedAt;
+        int runToken = -1;
+        bool sawOrder;
+        Vector3? worldTarget;
+        RectTransform uiTarget;
+        string targetText;
+        BurgerAssemblyController assemblyController;
+        SpriteRenderer promptToHide, hiddenPrompt, extraPromptToHide, hiddenExtra;
+        bool previousPromptOff, previousExtraOff;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatic(){instance=null;}
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Bootstrap(){var prefab=Resources.Load<GuidedKitchenTutorial>("GuidedKitchenTutorial");if(prefab!=null)Instantiate(prefab);}
+        void Awake()
+        {
+            if(instance!=null){Destroy(gameObject);return;}instance=this;DontDestroyOnLoad(gameObject);
+            var movement=art.movementAtlas!=null?art.movementAtlas:art.move.texture;
+            moveCard=Sprite.Create(movement,new Rect(0,877,movement.width,435),Vector2.one*.5f,100,0,SpriteMeshType.FullRect);
+            runCard=Sprite.Create(movement,new Rect(0,458,movement.width,419),Vector2.one*.5f,100,0,SpriteMeshType.FullRect);
+            owned.Add(moveCard);owned.Add(runCard);
+            patty=Crop(0,747,753,247);fries=Crop(776,747,729,247);drink=Crop(28,492,726,249);assembly=Crop(780,491,726,253);
+            packing=Crop(29,235,726,249);store=Crop(780,235,739,249);deposit=Crop(29,15,823,215);
+            targetArrow.sprite=art.directionArrow!=null?art.directionArrow:Crop(1210,57,135,123);
+            panel.SetActive(false);HideTarget();
+        }
+        Sprite Crop(float x,float y,float w,float h)
+        {
+            var sprite=Sprite.Create(art.cookingAtlas,new Rect(x,y,w,h),Vector2.one*.5f,100,0,SpriteMeshType.FullRect);owned.Add(sprite);return sprite;
+        }
+        void Update()
+        {
+            var run=Stage1Run.Instance;var pack=Object.FindFirstObjectByType<PackingController>();
+            bool ownedPacking=pack!=null&&pack.IsOpen;
+            string scene=SceneManager.GetActiveScene().name;
+            bool show=GameplayLoadingBridge.IsTutorialMode&&run!=null&&!GameplayLoadingBridge.IsSceneSwitching&&!GameplayLoadingBridge.IsTransitionActive&&
+                !GameplayLoadingBridge.IsSystemMenuOpen&&(GameplayLoadingBridge.CanGuideTutorial||ownedPacking)&&
+                (scene=="Kitchen"||scene=="Making_Burger"||scene=="Tutorial_delivery");
+            panel.SetActive(show);
+            if(!show){trackedPlayer=null;HideTarget();RestorePrompt();return;}
+            if(runToken!=run.AttemptToken){runToken=run.AttemptToken;walked=ran=0;sawOrder=false;displayed=(TutorialGuideStep)(-1);}
+            assemblyController=Object.FindFirstObjectByType<BurgerAssemblyController>();
+            var state=GameplayLoadingBridge.GuideStep;
+            var visibleStep=assemblyController!=null?TutorialGuideStep.AssembleBurger:state;
+            if(displayed!=visibleStep){displayed=visibleStep;changedAt=Time.unscaledTime;}
+            var opening=Object.FindFirstObjectByType<KitchenOpening>();
+            bool ordersOpen=run.hud!=null&&run.hud.ordersPanel.activeSelf;
+            sawOrder|=ordersOpen||(opening!=null&&opening.IsOrderChecked);
+            var order=run.Batch!=null&&run.Batch.OrderIds.Length>0?run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[0]):null;
+            Refresh(visibleStep,run,pack,opening,order,ordersOpen);
+            HideDuplicatePrompt();
+            var player=Object.FindFirstObjectByType<PlayerMovement>();
+            if(player!=null)
+            {
+                if(trackedPlayer==player.transform)
+                {
+                    double delta=Mathf.Abs(previousPosition.x-player.transform.position.x);var keys=Keyboard.current;
+                    bool walking=keys!=null&&(keys.aKey.isPressed||keys.dKey.isPressed||keys.leftArrowKey.isPressed||keys.rightArrowKey.isPressed);
+                    if(delta<1&&walking&&GameplayLoadingBridge.CanGuideTutorial){walked+=delta;if(keys.leftShiftKey.isPressed)ran+=delta;}
+                }
+                trackedPlayer=player.transform;previousPosition=trackedPlayer.position;
+            }
+            if(!GameplayLoadingBridge.CanGuideTutorial&&!ownedPacking)return;
+            var inventory=Object.FindFirstObjectByType<KitchenPattyInventory>();
+            GameplayLoadingBridge.ObserveTutorialGuide(new TutorialGuideObservation{
+                orderChecked=sawOrder&&!ordersOpen,walkedDistance=walked,ranDistance=ran,ownedPackingOverlay=ownedPacking,
+                holdCurrentCard=Time.unscaledTime-changedAt<1.2f,
+                cookedPatties=inventory==null?0:inventory.CookedPattyCount,trayPatties=PattyTrayStock.Instance.Count,
+                fries=inventory==null?0:inventory.CountOf(FoodItem.FrenchFries),drinks=inventory==null?0:inventory.CountOf(OrderedDrink(order)),
+                burgers=inventory==null?0:inventory.CountOf(FoodItem.Burger),packingFoods=pack?.State==null?0:pack.State.Count,
+                packedBags=pack==null?run.Batch?.Delivery.BagCount??0:pack.TotalBagCount,
+                deliverySucceeded=run.Batch!=null&&run.Batch.OrderIds.Length>0&&run.Batch.Delivery.GetResult(run.Batch.OrderIds[0])?.Success==true
+            });
+        }
+        static FoodItem OrderedDrink(DeliveryOrder order)
+        {
+            if(order?.expected?.foods!=null)foreach(var food in order.expected.foods)
+                switch(food.id){case "cola":return FoodItem.ColaCan;case "cola-bottle":return FoodItem.ColaBottle;case "zero-cola":return FoodItem.ZeroColaCan;case "zero-cola-bottle":return FoodItem.ZeroColaBottle;}
+            return FoodItem.ZeroColaCan;
+        }
+        void Target(Vector3 point,string text){worldTarget=point;targetText=text;}
+        void Target(Button button,string text){if(button!=null){uiTarget=button.transform as RectTransform;targetText=text;}}
+        void Refresh(TutorialGuideStep step,Stage1Run run,PackingController pack,KitchenOpening opening,DeliveryOrder order,bool ordersOpen)
+        {
+            worldTarget=null;uiTarget=null;targetText="";promptToHide=null;extraPromptToHide=null;Sprite image=null;string title="",body="";
+            switch(step)
+            {
+                case TutorialGuideStep.ReadOrder:
+                    title="먼저, 주문을 확인해요";
+                    body=ordersOpen?"주문 내용을 읽고 닫기 버튼을 눌러 주세요.":"주문서를 눌러 이번 주문을 확인하세요.";
+                    if(order!=null)body+="\n"+order.requestText;
+                    Target(ordersOpen?run.hud.ordersClose:opening!=null&&opening.OrderReceiptButton!=null?opening.OrderReceiptButton:run.hud?.orders,ordersOpen?"읽었다면 닫기를 눌러 주세요.":"주문서를 눌러 주세요.");break;
+                case TutorialGuideStep.Move:title="이동해 볼까요?";image=moveCard;body="A / D 또는 ← / → 를 눌러 걸어 보세요.";break;
+                case TutorialGuideStep.Run:title="이번에는 달려 봐요";image=runCard;body="이동 키를 누른 채 왼쪽 Shift를 눌러 보세요.";break;
+                case TutorialGuideStep.CookPatty:
+                    title="패티를 구워요";image=patty;var grill=Object.FindFirstObjectByType<GrillSystem>();
+                    if(grill!=null)
+                    {
+                        body=!grill.IsTutorialInRange?"그릴로 이동하세요.":grill.TutorialPattyState==PattyState.Cooking?"패티를 굽고 있어요. 다 익을 때까지 기다려요.":
+                            grill.TutorialPattyState==PattyState.Cooked?"다 익었어요! F를 눌러 패티를 챙기세요.":grill.TutorialPattyState==PattyState.Burnt?"패티가 탔어요. F로 치운 뒤 다시 구워요.":"F를 눌러 그릴에 패티를 올리세요.";
+                        Target(grill.TutorialTargetPosition,body);promptToHide=grill.TutorialPrompt;
+                    }break;
+                case TutorialGuideStep.StorePatty:
+                    title="구운 패티를 보관해요";image=store;var tray=Object.FindFirstObjectByType<PattyTrayStation>();
+                    if(tray!=null){body=tray.IsTutorialInRange?"F를 눌러 패티를 트레이에 내려놓으세요.":"패티 트레이로 이동하세요.";Target(tray.TutorialTargetPosition,body);promptToHide=tray.TutorialPrompt;}break;
+                case TutorialGuideStep.FryFries:
+                    title="감자튀김을 만들어요";image=fries;var fryer=Object.FindFirstObjectByType<FryerSystem>();
+                    if(fryer!=null)
+                    {
+                        body=!fryer.IsTutorialInRange?"튀김기로 이동하세요.":fryer.TutorialCookingState==PattyState.Cooking?"튀기는 중이에요. 다 익을 때까지 기다려요.":
+                            fryer.TutorialCookingState==PattyState.Cooked?"다 익었어요! F를 눌러 챙기세요.":fryer.TutorialCookingState==PattyState.Burnt?"F로 탄 감자를 치우고 다시 튀겨요.":"F를 눌러 감자튀김을 튀기세요.";
+                        Target(fryer.TutorialTargetPosition,body);promptToHide=fryer.TutorialPrompt;
+                    }break;
+                case TutorialGuideStep.TakeDrink:
+                    title="주문한 음료를 챙겨요";image=drink;var fridge=Object.FindFirstObjectByType<RefrigeratorStation>();
+                    if(fridge!=null)
+                    {
+                        var kind=OrderedDrink(order);int number=(int)kind-(int)FoodItem.ColaCan+1;
+                        string name=kind==FoodItem.ZeroColaCan?"제로 콜라 캔":kind==FoodItem.ZeroColaBottle?"제로 콜라 페트":kind==FoodItem.ColaCan?"콜라 캔":"콜라 페트";
+                        body=fridge.IsInRange?number+"번 키를 눌러 "+name+"을 챙기세요.":"냉장고로 이동하세요.";
+                        Target(fridge.TutorialTargetPosition,body);
+                    }break;
+                case TutorialGuideStep.AssembleBurger:
+                    title="주문에 맞게 햄버거를 만들어요";
+                    if(order?.expected?.burgers!=null&&order.expected.burgers.Count>0)
+                    {
+                        var onion=order.expected.burgers[0].ingredients.Find(a=>a.id=="onion");
+                        if(onion==null||onion.count==0)title="이번 주문: 양파 없이 만들어요";
+                    }
+                    if(assemblyController!=null&&assemblyController.HasTutorialPlan)
+                    {
+                        body=assemblyController.TutorialInstruction;
+                        if(assemblyController.TutorialRecipeReady)Target(assemblyController.TutorialFinishButton,"완성 버튼을 눌러 주세요.");
+                        else Target(assemblyController.TutorialTargetPosition,TutorialBurgerPlan.IngredientObjectName(assemblyController.NextTutorialIngredientIndex==9&&assemblyController.LayerCount==0?BurgerIngredient.BottomBun:(BurgerIngredient)assemblyController.NextTutorialIngredientIndex)+" 올리세요.");
+                    }
+                    else
+                    {
+                        image=assembly;var station=Object.FindFirstObjectByType<BurgerCookingStation>();
+                        if(station!=null){body=station.IsTutorialInRange?"F를 눌러 햄버거 조립을 시작하세요.":"햄버거 조립대로 이동하세요.";Target(station.TutorialTargetPosition,body);promptToHide=station.TutorialPrompt;}
+                    }break;
+                case TutorialGuideStep.DepositFoods:
+                    title="음식을 포장대로 옮겨요";image=deposit;
+                    if(pack!=null){body=pack.IsTutorialInRange?"F를 눌러 완성한 음식 3개를 포장대로 옮기세요.":"포장대로 이동하세요.";Target(pack.TutorialTargetPosition,body);promptToHide=pack.TutorialDepositPrompt;}break;
+                case TutorialGuideStep.PackBag:
+                    title="한 봉투에 포장해요";image=packing;
+                    if(pack!=null){body=pack.IsOpen?"음식 3개를 선택하고 포장 버튼을 누르세요.":pack.IsTutorialInRange?"C를 눌러 포장 창을 여세요.":"포장대로 이동하세요.";if(!pack.IsOpen)Target(pack.TutorialTargetPosition,body);promptToHide=pack.TutorialDepositPrompt;extraPromptToHide=pack.TutorialOpenPrompt;}break;
+                case TutorialGuideStep.Deliver:
+                    title="이제 배달해 볼까요?";
+                    var delivery=Object.FindFirstObjectByType<TutorialDeliveryController>();
+                    if(delivery==null){body="배달 버튼을 눌러 튜토리얼 주택으로 출발하세요.";Target(run.hud?.travel,"배달 버튼을 눌러 주세요.");}
+                    else{body="영수증의 요청을 확인하고 F로 전달을 시작하세요.";if(order!=null)body+="\n"+order.requestText;if(delivery.doorstep!=null)Target(delivery.doorstep.position,"배달할 현관으로 이동하세요.");}break;
+                default:title="잘했어요!";body="고객 반응을 확인한 뒤 스테이지를 선택해 보세요.";break;
+            }
+            progress.text=title;instruction.text=body;
+            card.gameObject.SetActive(image!=null);if(image!=null)card.sprite=image;
+            bool duplicateCaption=image!=null&&!string.IsNullOrEmpty(targetText)&&body==targetText;
+            instruction.gameObject.SetActive(!duplicateCaption);
+            var rect=(RectTransform)panel.transform;rect.sizeDelta=new Vector2(520,image!=null?(duplicateCaption?244:340):188);
+            instruction.rectTransform.anchoredPosition=new Vector2(0,image!=null?-236:-52);
+            instruction.rectTransform.sizeDelta=new Vector2(484,image!=null?94:124);
+        }
+        void LateUpdate()
+        {
+            if(!panel.activeSelf){HideTarget();return;}
+            var canvas=(RectTransform)transform;var ownCanvas=GetComponent<Canvas>();
+            var canvasCamera=ownCanvas.renderMode==RenderMode.ScreenSpaceOverlay?null:ownCanvas.worldCamera;
+            Camera camera=Camera.main;
+            if(assemblyController!=null)
+            {
+                var overlay=assemblyController.GetComponentInParent<BurgerAssemblyOverlay>();
+                if(overlay!=null)camera=overlay.GetComponentInChildren<Camera>();
+            }
+            if(camera==null||!camera.isActiveAndEnabled)
+                foreach(var candidate in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None))if(candidate.isActiveAndEnabled&&candidate.targetTexture==null){camera=candidate;break;}
+            Vector2 point=Vector2.zero;bool hasTarget=false;
+            if(uiTarget!=null)
+            {
+                if(!uiTarget.gameObject.activeInHierarchy){HideTarget();return;}
+                var targetCanvas=uiTarget.GetComponentInParent<Canvas>(true);if(targetCanvas==null){HideTarget();return;}var cam=targetCanvas.renderMode==RenderMode.ScreenSpaceOverlay?null:targetCanvas.worldCamera;
+                hasTarget=RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas,RectTransformUtility.WorldToScreenPoint(cam,uiTarget.TransformPoint(uiTarget.rect.center)),canvasCamera,out point);
+            }
+            else if(worldTarget.HasValue&&camera!=null)
+                hasTarget=RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas,camera.WorldToScreenPoint(worldTarget.Value),canvasCamera,out point);
+            var cardRect=(RectTransform)panel.transform;
+            bool left=hasTarget&&point.x>0;
+            cardRect.anchorMin=cardRect.anchorMax=new Vector2(left?0:1,1);cardRect.pivot=new Vector2(left?0:1,1);cardRect.anchoredPosition=new Vector2(left?28:-28,-128);
+            if(!hasTarget){HideTarget();return;}
+            targetArrow.gameObject.SetActive(true);targetLabelPanel.gameObject.SetActive(true);targetLabel.text=targetText;
+            float edge=canvas.rect.width*.5f;
+            point.x=Mathf.Clamp(point.x,-edge+48,edge-48);
+            float bob=Mathf.Sin(Time.unscaledTime*4)*5;
+            bool pointUp=uiTarget!=null&&point.y>canvas.rect.yMax-200;
+            var arrow=targetArrow.rectTransform;
+            arrow.anchoredPosition=point+new Vector2(0,pointUp?-88-bob:68+bob);
+            arrow.localEulerAngles=new Vector3(0,0,pointUp?90:-90);
+            float labelY=point.y+(pointUp?-170:148);
+            targetLabelPanel.anchoredPosition=new Vector2(Mathf.Clamp(point.x,-edge+190,edge-190),Mathf.Clamp(labelY,canvas.rect.yMin+60,canvas.rect.yMax-158));
+            bool finish=assemblyController!=null&&assemblyController.TutorialRecipeReady&&uiTarget!=null;
+            finishOutline.gameObject.SetActive(finish);
+            if(finish)
+            {
+                var corners=new Vector3[4];uiTarget.GetWorldCorners(corners);var targetCanvas=uiTarget.GetComponentInParent<Canvas>(true);var cam=targetCanvas.renderMode==RenderMode.ScreenSpaceOverlay?null:targetCanvas.worldCamera;
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas,RectTransformUtility.WorldToScreenPoint(cam,corners[0]),canvasCamera,out var min);
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas,RectTransformUtility.WorldToScreenPoint(cam,corners[2]),canvasCamera,out var max);
+                finishOutline.anchoredPosition=(min+max)*.5f;finishOutline.sizeDelta=max-min+Vector2.one*16;
+            }
+        }
+        void HideDuplicatePrompt()
+        {
+            if(hiddenPrompt==promptToHide&&hiddenExtra==extraPromptToHide)return;
+            RestorePrompt();hiddenPrompt=promptToHide;hiddenExtra=extraPromptToHide;
+            if(hiddenPrompt!=null){previousPromptOff=hiddenPrompt.forceRenderingOff;hiddenPrompt.forceRenderingOff=true;}
+            if(hiddenExtra!=null){previousExtraOff=hiddenExtra.forceRenderingOff;hiddenExtra.forceRenderingOff=true;}
+        }
+        void RestorePrompt(){if(hiddenPrompt!=null)hiddenPrompt.forceRenderingOff=previousPromptOff;if(hiddenExtra!=null)hiddenExtra.forceRenderingOff=previousExtraOff;hiddenPrompt=null;hiddenExtra=null;}
+        void HideTarget(){targetArrow.gameObject.SetActive(false);targetLabelPanel.gameObject.SetActive(false);finishOutline.gameObject.SetActive(false);}
+        void OnDestroy(){RestorePrompt();foreach(var sprite in owned)if(sprite!=null)Destroy(sprite);if(instance==this)instance=null;}
+    }
+}

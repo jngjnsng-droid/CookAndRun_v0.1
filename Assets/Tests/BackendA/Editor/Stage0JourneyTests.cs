@@ -101,7 +101,11 @@ public sealed class Stage0JourneyTests
         var assembly = Find("BurgerAssemblyController");
         foreach (int ingredient in new[] { 9, 0, 3, 1, 2, 9 })
         {
-            Call(assembly, "SelectIngredient", ingredient - (int)Get(assembly, "selectedIngredientIndex"));
+            // Cooking의 순환 선택은 실제 오른쪽 입력(+1)을 반복해 원하는 재료에 도달한다.
+            // 메인의 이전 클램프 방식(-20으로 처음 이동)은 사용하지 않는다.
+            for(int step=0; step<10 && (int)Get(assembly,"selectedIngredientIndex")!=ingredient; step++)
+                Call(assembly,"SelectIngredient",1);
+            Assert.AreEqual(ingredient,Get(assembly,"selectedIngredientIndex"));
             Assert.IsTrue((bool)Call(assembly, "TryPlaceSelectedIngredient"));
         }
         ((UnityEngine.UI.Button)Get(assembly, "finishButton")).onClick.Invoke();
@@ -158,6 +162,7 @@ public sealed class Stage0JourneyTests
     [UnityTest] public IEnumerator RealCookingTutorialRetryThenStage1KeepsStagesAndClocksSeparate()
     {
         yield return new EnterPlayMode();
+        Application.runInBackground = true;
         yield return Journey();
         yield return new ExitPlayMode();
     }
@@ -219,8 +224,13 @@ public sealed class Stage0JourneyTests
         Assert.Greater(session.ElapsedSeconds, before, "NPC 반응에도 같은 A 시간 진행");
         yield return Until(() => tutorial.ReactionFinished);tutorial.AcknowledgeResult();
         Assert.AreEqual(0, session.ChapterNumber, "확인만으로 맵 전환하지 않는다");
-        tutorial.ReturnToShop();tutorial.ReturnToShop();yield return ReadyKitchen();
-        Assert.AreSame(run, Stage1Run.Instance);Assert.AreSame(hud, run.hud);Assert.IsFalse(run.CompleteTutorial());
+        tutorial.ReturnToShop();tutorial.ReturnToShop();
+        yield return Until(() => SceneManager.GetActiveScene().name == "Stage_Select" && !flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
+        yield return null;
+        Assert.IsFalse(flow.HasRun); Assert.IsNull(Stage1Run.Instance);
+        Assert.IsTrue(flow.TrySelectStage(1)); yield return ReadyKitchen(); yield return null;
+        run = Stage1Run.Instance; hud = run.hud;
+        Assert.IsFalse(run.CompleteTutorial());
         Assert.AreNotSame(session, flow.Session);Assert.AreEqual(1, flow.Session.ChapterNumber);
         Assert.IsTrue(flow.Stage1Mode);Assert.IsFalse(run.IsTutorial);
         Assert.AreEqual(180, flow.Session.CurrentRules.DurationSeconds);

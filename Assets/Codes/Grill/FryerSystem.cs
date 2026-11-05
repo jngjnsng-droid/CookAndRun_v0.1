@@ -23,6 +23,26 @@ namespace CookAndRun.Cooking
         private SpriteRenderer prompt;
         private bool inputBlocked;
         private int selectedSlotIndex = -1;
+        private Slot TutorialSlot
+        {
+            get
+            {
+                if(slots==null||slots.Length==0)return null;
+                foreach(var state in new[]{PattyState.Cooked,PattyState.Burnt,PattyState.Cooking})
+                    foreach(var slot in slots)if(slot?.state!=null&&slot.state.State==state)return slot;
+                return slots[0];
+            }
+        }
+        /// <summary>튜토리얼 프론트의 중복 안내 숨김용 기존 F 표시. 표시만 숨기며 입력 판정은 바꾸지 않는다.</summary>
+        public SpriteRenderer TutorialPrompt => prompt;
+        /// <summary>튜토리얼 표시 담당의 실제 튀김 바구니 위치(월드 좌표). 아직 없으면 루트 위치다.</summary>
+        public Vector3 TutorialTargetPosition => TutorialSlot?.basket!=null?TutorialSlot.basket.transform.position:transform.position;
+        /// <summary>프론트가 읽는 안내 바구니의 조리 상태. 음식/시간을 변경하지 않는다.</summary>
+        public PattyState TutorialCookingState => TutorialSlot?.state?.State??PattyState.Empty;
+        /// <summary>프론트 표시 담당이 읽는 실제 바구니 앞 근접 여부. 설치 전에는 false다.</summary>
+        public bool IsTutorialInRange => player!=null&&config!=null&&TutorialSlot?.point!=null&&
+            ((Vector2)(player.position-TutorialSlot.point.position)).sqrMagnitude<=config.interactionDistance*config.interactionDistance;
+
         /// <summary>표시 담당이 읽는 선택된 튀김 칸(왼쪽 0, 오른쪽 1). 접근/입력 불가면 -1.</summary>
         public int SelectedSlotIndex => selectedSlotIndex;
         /// <summary>조리 담당이 읽는 완성까지의 게임 시간(초). 패티 시간의 1.5배다.</summary>

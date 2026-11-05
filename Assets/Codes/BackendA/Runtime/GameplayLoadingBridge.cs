@@ -9,12 +9,26 @@ namespace CookAndRun.Progression
     /// 공통 전환 표현은 프론트가 등록하며 백엔드는 UI 없이도 로드한다.</summary>
     public static class GameplayLoadingBridge
     {
-        /// <summary>MainPlay 시작 버튼 담당: 진행 중 회차는 주방으로 재개하고, 없을 때만 실제 0번 새 게임을 시작한다.
-        /// 인자 없음. 거부 시 false로 현재 화면 유지. 조리 측 동명 관리자 대신 A에 상태 변경을 요청한다.</summary>
-        public static bool StartOrResumeMainPlay() => GameFlowController.EnsureExists().HasRun ?
-            GameFlowController.Instance.ResumeMainPlay() : GameFlowController.Instance.StartTutorialGame();
-        /// <summary>메뉴 표시 담당이 읽는 현재 진행 회차 유무. true이면 음식/오프닝을 새 게임으로 초기화하지 않는다.</summary>
-        public static bool HasBusinessRun => GameFlowController.Instance != null && GameFlowController.Instance.HasRun;
+        /// <summary>프론트가 매 프레임 읽는 전역 메뉴/ESC 소비/튜토리얼 상태. 값을 직접 변경하지 않는다.</summary>
+        public static bool IsSystemMenuOpen => GameFlowController.Instance != null && GameFlowController.Instance.IsSystemMenuOpen;
+        /// <summary>이번 프레임 ESC 처리 여부. 다른 모달은 true이면 같은 ESC를 다시 처리하지 않는다.</summary>
+        public static bool PauseShortcutConsumedThisFrame => GameFlowController.Instance != null && GameFlowController.Instance.PauseShortcutConsumedThisFrame;
+        /// <summary>프론트가 읽는 실제 씬 전환 여부. 포장 창 등 소유한 모달 로딩과 구분한다.</summary>
+        public static bool IsSceneSwitching => GameFlowController.Instance != null && GameFlowController.Instance.IsSwitchingScene;
+        /// <summary>표시 담당이 읽는 실제 0번 회차 여부. 상태 변경은 시작/진행 요청을 사용한다.</summary>
+        public static bool IsTutorialMode => GameFlowController.Instance != null && GameFlowController.Instance.TutorialMode;
+        /// <summary>안내 담당이 실제 행동 관측을 보낼 수 있는 상태. 일반 씬 전환/정지 중에는 false다.</summary>
+        public static bool CanGuideTutorial => IsTutorialMode && GameFlowController.Instance.CanAcceptActions;
+        /// <summary>안내 화면을 새로 열 때 즉시 읽는 현재 단계. 화면에서 값을 직접 변경하지 않는다.</summary>
+        public static TutorialGuideStep GuideStep => GameFlowController.EnsureExists().TutorialGuide.Step;
+        /// <summary>전체 화면 ESC 프론트가 열기/닫기 때 호출. false이면 현재 표시 유지, 시간은 A만 제어한다.</summary>
+        public static bool SetSystemMenuOpen(bool open) => GameFlowController.EnsureExists().SetSystemMenuOpen(open);
+        /// <summary>전역 메뉴의 선택/메인 메뉴 버튼 연결. 전환 실패 시 false이며 현재 씬을 유지한다.</summary>
+        public static bool ReturnToStageSelection() => GameFlowController.EnsureExists().ReturnToStageSelection();
+        /// <summary>전역 메뉴 버튼 요청. 인자/반환값 없음, 전환 중이면 관리자가 요청을 무시한다.</summary>
+        public static void ReturnToMenu() => GameFlowController.EnsureExists().ReturnToMenu();
+        /// <summary>관측 프론트가 실제 수행값(월드 거리/개수)으로 안내 진행을 요청한다. 재화/음식을 수정하지 않는다.</summary>
+        public static bool ObserveTutorialGuide(TutorialGuideObservation value) => GameFlowController.EnsureExists().ObserveTutorialGuide(value);
 
         /// <summary>프론트 공통 전환 담당이 BeforeSceneLoad에서 등록. 인자는 빌드 씬 이름이며 반환 열거자가 로드 완료까지 실행된다.
         /// 미등록이면 기본 비동기 로드. 화면 표시/시간 차감은 호출자가 중복 처리하지 않는다.</summary>
@@ -32,7 +46,7 @@ namespace CookAndRun.Progression
             while (operation != null && !operation.isDone) yield return null;
         }
 
-        /// <summary>메뉴 담당이 새 게임 시작 때 호출. true는 배달 연습, false는 기존 Kitchen 시작이다.
+        /// <summary>메뉴 담당이 새 게임 시작 때 호출. true는 주방 스테이지 0 튜토리얼, false는 기존 Kitchen 일반 시작이다.
         /// 전환 중/씬 누락이면 관리자가 요청을 무시한다. 타이머/재화를 화면에서 중복 초기화하지 않는다.</summary>
         public static void StartGame(bool tutorial)
         {
@@ -46,6 +60,13 @@ namespace CookAndRun.Progression
             add { GameFlowController.EnsureExists().RunReset += value; }
             remove { if (GameFlowController.Instance != null) GameFlowController.Instance.RunReset -= value; }
         }
+
+        /// <summary>MainPlay 시작 버튼 담당: 진행 중 회차는 주방으로 재개하고, 없을 때만 실제 0번 새 게임을 시작한다.
+        /// 인자 없음. 거부 시 false로 현재 화면 유지. 조리 측 동명 관리자 대신 A에 상태 변경을 요청한다.</summary>
+        public static bool StartOrResumeMainPlay() => GameFlowController.EnsureExists().HasRun ?
+            GameFlowController.Instance.ResumeMainPlay() : GameFlowController.Instance.StartTutorialGame();
+        /// <summary>메뉴 표시 담당이 읽는 현재 진행 회차 유무. true이면 음식/오프닝을 새 게임으로 초기화하지 않는다.</summary>
+        public static bool HasBusinessRun => GameFlowController.Instance != null && GameFlowController.Instance.HasRun;
 
         /// <summary>기존 페이드 담당이 시작 시 호출. 완료/취소 시 End에 그대로 전달할 회차 토큰이다.</summary>
         public static int Begin() => GameFlowController.EnsureExists().BeginLoading();

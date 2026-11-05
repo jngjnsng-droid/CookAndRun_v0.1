@@ -446,18 +446,18 @@ namespace CookAndRun.Delivery
             if(assetPack!=null) PackWindow(assetPack.resultPanel,assetPack.returning,null);
             secondary.gameObject.SetActive(false); close.gameObject.SetActive(false);
         }
-        /// <summary>튜토리얼 결과 확인 뒤 호출. 성공은 본편 시작, 실패는 같은 연습 재도전으로 표시한다.
+        /// <summary>튜토리얼 결과 확인 뒤 호출. 성공은 스테이지 선택, 실패는 같은 연습 재도전으로 표시한다.
         /// 기존 결과 창/버튼을 재사용하며 주문·돈은 변경하지 않는다.</summary>
         public void ShowTutorialContinue(bool passed)
         {
             ShowReturn();
-            body.text=passed?"튜토리얼을 통과했어요! 가게에서 주문을 받고 요리를 시작해 보세요.":"아직 요청과 다른 부분이 있어요. 다시 연습해 정확히 배달해 보세요.";
+            body.text=passed?"튜토리얼을 통과했어요! 플레이할 스테이지를 선택해 보세요.":"아직 요청과 다른 부분이 있어요. 다시 연습해 정확히 배달해 보세요.";
             ShowContinuationMessage(body.text);
             primary.transition=Selectable.Transition.ColorTint;
             primary.image.sprite=null;primary.image.overrideSprite=null;
             primary.image.color=new Color(1f,.92f,.7f);
             primaryLabel.gameObject.SetActive(true);
-            primaryLabel.text=passed?"가게에서 시작하기":"튜토리얼 다시 하기";
+            primaryLabel.text=passed?"스테이지 선택하기":"튜토리얼 다시 하기";
             DeliveryReadableStyle.SkinButton(primary);
             primaryLabel.rectTransform.anchorMin=Vector2.zero;primaryLabel.rectTransform.anchorMax=Vector2.one;
             primaryLabel.rectTransform.offsetMin=new Vector2(18,10);primaryLabel.rectTransform.offsetMax=new Vector2(-18,-10);

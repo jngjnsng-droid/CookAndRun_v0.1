@@ -12,8 +12,6 @@ public sealed class DeliverySceneTests
     void Invoke(string name) => typeof(TutorialDeliveryController).GetMethod(name, BindingFlags.NonPublic | BindingFlags.Instance).Invoke(controller, null);
     [SetUp] public void Open()
     {
-        // 이 테스트는 배달 씬 단독 연습이다. 앞선 Kitchen Play 테스트의 실제 가방을 이어받지 않는다.
-        KitchenDeliveryTransfer.Packing = null;
         EditorSceneManager.OpenScene("Assets/Scenes/Tutorial_delivery.unity");
         controller = Object.FindFirstObjectByType<TutorialDeliveryController>(); Assert.NotNull(controller);
         view = controller.view;
@@ -45,7 +43,7 @@ public sealed class DeliverySceneTests
     [Test] public void SceneContainsNoMissingScriptsAndUsesExistingPlayerAndNpc()
     {
         Assert.AreEqual("Player", controller.player.name); Assert.AreEqual("tutorial_NPC", controller.customer.name);
-        Assert.AreEqual("Stage1_Start", controller.shopScene); Assert.AreEqual(5, view.slots.Length);
+        Assert.AreEqual(5, view.slots.Length);
         foreach (var root in controller.gameObject.scene.GetRootGameObjects())
             foreach (var transform in root.GetComponentsInChildren<Transform>(true))
                 Assert.AreEqual(0, GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(transform.gameObject), transform.name);

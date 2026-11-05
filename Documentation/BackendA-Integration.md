@@ -256,7 +256,25 @@ TutorialDeliveryController.DeliveryCompleted를 OnEnable 구독/OnDisable 해제
 - 나머지 두 주문은 기본 재료 중 빵을 제외한 1~2종을 각각 1개 추가/제외한다. 패티는 최소 1개를 유지한다. 0개인 재료는 목록에서 제외한다.
 - 새 묶음 생성 시 조합을 추첨하며, 영수증 조회·조립·배달 왕복 중에는 변경하지 않는다. 기존 튜토리얼 레시피와 음식/사이드 수량은 유지한다.
 
-## 2026-11-01 MainPlay 스테이지 0 / 단일 영업 타이머 (최신)
+### 공통 씬 전환 연출
+
+- Kitchen 진입은 오토바이 이미지만 먼저 페이드 아웃하고 검정 배경을 한 프레임 유지한 뒤, 검정 배경을 2초 동안 걷어 주방을 표시한다. 전체 과정이 끝나야 공통 전환 잠금이 해제되며 오프닝 대사가 시작된다. 다음 전환에서는 오토바이 불투명도를 복원한다.
+
+- 씬 연결은 `GameplayLoadingBridge.LoadScene(sceneName)` 열거자를 통해 실행한다. GameFlowController의 기존 전환 요청도 이 경로를 사용한다. 프론트 `SceneTransition`이 로더를 등록하며, 미등록 환경에서는 기본 비동기 로드로 작동한다. 백엔드는 화면을 생성하지 않는다.
+- `Assets/Resources/LoadingAnimation.asset`은 기존 `Assets/Sprites/loading.png`를 참조한다. 자동 슬라이스의 파편을 사용하지 않고 4열×2행을 좌상단부터 재생한다. 원본 이미지/임포트/팀원 씬은 수정하지 않는다.
+- 기본 연출은 페이드 아웃 0.6초 → 중앙 애니메이션/로드 대기 → 페이드 인 0.6초이며 전체 최소 3초(실시간)다. 로드가 늦으면 검은 화면에서 대기하므로 3초보다 길어질 수 있다. 크기/프레임 속도/시간은 LoadingAnimation 에셋에서 프론트가 조정한다.
+- `Making_Burger` 진입과 복귀는 연출을 생략한다. 기존 Kitchen SceneFadeIn은 공통 전환 중 중복 실행하지 않는다. 에디터에서 Kitchen을 직접 실행할 때는 기존 페이드가 유지된다.
+- MainPlay는 `StartOrResumeMainPlay()`를 통해 A의 주방 스테이지 0 시작/재개를 요청한다. 실제 주방 조리·포장 이후 튜토리얼 배달을 진행하며, 성공 후 선택 화면을 연다.
+- 공통 연출은 BeginLoading/EndLoading 토큰을 보유하고 새 회차 초기화 시 다시 확보한다. 프론트는 연출 중 재화/남은 시간/주문을 별도로 변경하지 않는다. 오프닝 대사도 공통 연출 종료 후 진행한다.
+- 별도 이벤트 구독은 필요 없다. 기존 페이드/오프닝은 `GameplayLoadingBridge.IsTransitionActive`를 현재 상태로 읽는다. 새 씬 연결도 이 브리지를 통해야 연출이 적용된다.
+
+### Kitchen 내부 햄버거 조립 화면
+
+- 조립대의 F/버튼은 `BurgerCookingStation.TryEnterBurger()`로 기존 화면을 Kitchen 위에 연다. `Making_Burger` 씬을 로드하지 않으며 그릴/튀김기 오브젝트와 조리 시간이 유지된다.
+- 프론트 입력 담당은 `BurgerAssemblyOverlay.BlocksKitchenInput`을 읽어 주방 이동·조리 상호작용·포장 입력만 막는다. 조립 동안 영업 시간과 굽기/튀기기는 계속 진행하므로 로딩 토큰이나 일시정지를 추가하지 않는다.
+- ESC는 미완성 조립을 취소하고 주방 화면으로 복귀한다. 미완성 패티는 소비하지 않으며 같은 ESC로 일시정지가 열리지 않는다. 완성 버튼은 기존 저장·차감을 한 번 확정한 후 화면을 닫는다.
+- `Resources/BurgerAssemblyOverlay.prefab`은 기존 `Making_Burger` 화면을 재사용한다. 원본 화면 편집을 반영할 때 `CookAndRun/Burger/Rebuild Assembly Overlay From Existing Scene`을 실행한다. 원본 씬은 저장/변경하지 않는다.
+## 2026-11-01 MainPlay 스테이지 0 / 단일 영업 타이머 (당시 기준)
 
 - MainPlay는 메뉴를 유지한다. 새 회차의 시작 버튼은 A `StartTutorialGame` → `Stage1_Start`의 기존 Run/HUD → 실제 0번 `Kitchen`으로 진입한다. 기존 회차가 있으면 `ResumeMainPlay`로 같은 단계의 주방을 다시 연다. MainPlay sceneLoaded만으로 회차를 초기화하지 않는다.
 - A `GameSession`/`ChapterRules`가 실제 `ChapterNumber == 0`을 지원한다. 현재 튜토리얼에는 제한 시간 설정이 없어 `ChapterRules(0,0,0)`과 `HasTimeLimit == false`로 표현하며 임의 시간 초과 실패를 추가하지 않는다. 이때 `RemainingSeconds == 0`은 만료가 아니다. 같은 A LateUpdate에서 진행하는 `ElapsedSeconds`(초)를 주방/배달 HUD가 읽는다. 본편은 기존 `RemainingSeconds`를 읽는다. 표시에서 시간을 복사/차감하지 않는다.
@@ -351,3 +369,61 @@ TutorialDeliveryController.DeliveryCompleted를 OnEnable 구독/OnDisable 해제
 - FramePanel은 패널의 기존 Image를 투명하게 남겨 클릭 차단 보존. 원화 버튼으로 복귀할 때 targetGraphic도 원래 Image로 복원.
 
 - 최종 검증: 분리된 Unity 6000.0.65f1 프로젝트에서 Stage0JourneyTests 및 DeliveryInteractionLayoutTests 5/5 통과. 튜토리얼 조리·포장·실패 재도전·성공 후 STAGE1 연결, 주문서 조회 중 시간 진행 및 주문 데이터 불변을 검증했다. 1920×1080과 960×540 Play Mode 렌더 캡처로 주문서 제목/음식/재료 수량과 결과창의 잘림·겹침을 확인했다. 테스트 결과: work/casual-orders-verified.xml(작업공간). 별도 실행 파일 빌드 및 장시간 수동 플레이는 수행하지 않았다.
+
+## 2026-11-03 메인 브랜치 병합 후 시작 흐름 (최신)
+
+- MainPlay와 MainMenuScene의 게임 시작은 `GameplayLoadingBridge.StartOrResumeMainPlay()`로 A에 요청한다. 새 게임은 메인 브랜치의 `StartTutorialGame()` → 기존 `Stage1_Start` 관리 준비 → `Kitchen` 스테이지 0으로 진입한다. 첫 플레이 화면은 주방이며 튜토리얼 배달 씬을 먼저 열지 않는다. 진행 회차가 있으면 같은 주방 회차를 재개한다.
+- 0번은 실제 조리·버거 조립·포장 후 `Tutorial_delivery`로 출발한다. 시간 제한은 미설정이고 A의 `ElapsedSeconds`를 표시한다. 실패 시 같은 0번 주방에서 다시 조리하며 미소비 음식/회차/시계를 유지한다. 기존 배달 판정과 제로 콜라 튜토리얼 데이터를 사용한다.
+- 성공 판정 → NPC 반응 → 결과 확인 → 계속 버튼 순서가 끝나야 `Stage1Run.CompleteTutorial()` → A `CompleteTutorialStage(token,target)` → `ReturnToStageSelection()`이 선택 화면을 연다. 자동으로 본편 주방을 열거나 본편 시간을 시작하지 않는다. 중복/이전 회차/확인 전 요청은 거절한다.
+- 선택 화면 버튼은 `StageSelectionScreen.SelectStage(int)` → A `TrySelectStage(int)`로 요청한다. 1~5 번호를 사용하며 재선택 가능하다. 1번은 기존 Stage1_Start → Kitchen 본편, 2~5는 돌아가기만 가능한 준비 씬이다. 5번은 구름/물음표 표시이며 여러 맵 통합 콘텐츠와 난이도는 향후 구현 예정이다. 상점은 기능 미연결 상태를 유지한다.
+- 선택/준비 씬에서 HasRun은 false이고 A 시간은 흐르지 않는다. 선택 화면 복귀 시 현재 재화를 보존하고 기존 Stage1Run/HUD를 정리한다. 1번 선택 때 새 주문/봉투/180초를 준비한다. 튜토리얼 HUD의 메뉴는 회차 종료 후 메인 메뉴로, 본편 HUD의 메뉴는 스테이지 선택으로 복귀한다.
+- 상태 변경은 A GameFlowController를 통하고 Session은 표시용 읽기에 사용한다. Changed/RunReset 구독은 OnEnable, 해제는 OnDisable이며 새 화면에서는 즉시 HasRun/Session을 읽는다. UI에서 추가 시간 차감/보상 지급/초기화를 하지 않는다.
+- 기존 공통 로딩 연출과 Kitchen 내부 버거 조립 화면을 유지했다. 통 클릭·키보드 선택/추가도 보존했다. 선택 화면 및 2~5번 씬은 기존 작성분을 유지하며 새 UI를 추가하지 않았다.
+- 자동 검증은 Assets/Tests/BackendA의 Stage0JourneyTests(실제 조리·실패 재조리·성공·선택·본편·재개), StageSelectionTests(두 메뉴 주방 시작 및 반복 선택), BusinessClockTests를 사용한다. 기존 조리/배달/로딩 회귀 검사도 병합 후 재실행한다.
+
+검증 결과: Unity 6000.0.65f1의 별도 프로젝트에서 관련 12개 검사 확인. 시작/본편 왕복/공통 로딩/조립/타이머/반복 선택 등 11개가 먼저 통과했고, Cooking의 순환 재료 선택을 반영한 Stage0JourneyTests 재실행 2/2 통과(중복 모델 테스트 포함)로 실제 조리·실패 재조리·성공·선택·본편·새 게임까지 확인했다. 원본 편집기 전체 검사에서 발생했던 InputSystem 임시 설정 오류는 임시 입력 상태를 제거해 복구했다. 전체 회귀 묶음 통과로 집계하지는 않는다. 상세 실행 결과는 Temp/KitchenMainMergeValidation에 있다.
+
+### 메인 메뉴 포인터 입력 검증
+
+- 버튼 클릭 불가 현상은 편집기 자동 검사 뒤 실제 입력 장치 목록이 비어 발생했다. 임시 InputSystem 상태 제거 후에는 네이티브 장치가 다시 등록되도록 편집기 재시작까지 필요하다. 이번에는 재시작 후 Keyboard/Mouse/Pen 활성 상태를 확인했다. 기존 씬·버튼·화면 연결은 변경하지 않았다.
+- `Assets/Tests/BackendA/Editor/MainMenuPointerTests.cs`는 별도 Unity 프로세스에서 두 메뉴의 실제 InputSystem 마우스 → UI 모듈 → 버튼 이벤트 경로로 도움말 열기/닫기, 설정, 주방 튜토리얼 시작을 검증한다. 종료 버튼은 포인터가 도달하는지만 확인한다. 입력 설정 객체를 복제/파괴하지 않고 변경한 옵션을 finally에서 되돌리며 테스트 마우스만 제거해 기존 입력 장치를 보존한다. 1/1 통과했다.
+
+
+## 전체 화면 지도 / 전역 ESC / 단계별 튜토리얼 안내
+
+이번 요청으로 화면 제작 범위를 명시적으로 확장했다. 프론트는 저장된 Resources/GlobalPauseMenu.prefab, GuidedKitchenTutorial.prefab과 Stage_Select 씬을 사용하며, A는 UI를 생성하지 않고 상태와 시간만 제어한다. 원본 Tutorial/Stage_Select 이미지와 주방·배달 씬은 보존한다.
+
+- 선택 지도는 화면 높이를 채우고 오른쪽을 잘라 표시한다. 좌우 화살표는 화면 폭의 75%씩 이동하며 양 끝에서 멈춘다. 제목은 화면 중앙 상단, 기능 미연결 상점은 화면 왼쪽 아래에 고정된다. 메인 메뉴 버튼과 추가 설명 문구는 제거했다. 지도 맨 왼쪽 햄버거 가게가 0번 튜토리얼이다. 0~5번 버튼은 StageSelectionScreen → A TrySelectStage(int)로 요청한다. 0번은 StartTutorialGame(preserveWallet:true)로 현재 재화(원)를 유지하며 튜토리얼을 다시 시작한다. 1번은 본편, 2~5번은 기존 준비 씬을 유지한다.
+- 전역 프론트가 ESC를 먼저 소비하고 A SetSystemMenuOpen(bool)에 열기/닫기를 요청한다. A는 IsSystemMenuOpen과 Session.IsPaused를 반영하며 Time.timeScale/회차 시계는 A만 변경한다. 실제 씬 전환 중 열기는 거절한다. 포장 창처럼 소유한 모달 로딩 중에는 메뉴를 열 수 있고 닫을 때 기존 모달/입력 잠금은 유지한다. 새 화면은 IsSystemMenuOpen/Session을 즉시 읽고, Changed는 OnEnable 구독/OnDisable 해제한다.
+- 선택지는 게임 재개 / 스테이지 선택 / 환경설정 / 메인메뉴 / 게임 종료다. 환경설정은 메뉴 안에서 전체 음량(0~1)과 전체 화면을 조절하며, 설정 화면의 ESC는 다섯 선택지로 돌아간다. 음량은 PlayerPrefs에 저장한다. 에디터에서는 전체 화면 옵션으로 에디터 창을 변경하지 않는다.
+- 배경은 현재 카메라와 Overlay UI를 임시 RenderTexture로 함께 캡처해 가우시안 블러 처리한다. 임시 카메라/Canvas 연결은 finally에서 복구한다. 메뉴 캡처 대기 중에도 ESC로 취소할 수 있다. 기존 조립/포장/주문/게임방법 창은 같은 ESC로 닫히지 않으며, 주방 오프닝의 실시간 대사/카메라 연출도 메뉴 동안 정지한다.
+- A TutorialGuideState가 안내 단계를 보존한다. 프론트는 실제 이동 거리(월드 단위)·음식 수량(개)과 결과를 ObserveTutorialGuide로 보고하고 현재 GuideStep만 읽는다. 주문 확인 → 이동 → 달리기 → 패티 굽기/회수 → 트레이 보관 → 감자튀김 → 제로 콜라 캔 → 버거 조립/완성 → 포장대로 옮기기(F) → 포장 창(C)에서 봉투 만들기 → 배달 순서다. 안내 완료만으로 음식/재화/본편 완료를 지급하지 않는다.
+- 화면이 다시 열려도 이미 수행한 조리 증명을 유지하므로 패티를 바로 트레이로 옮겨도 안내가 막히지 않는다. 포장 창의 소유 로딩 토큰이 하나일 때만 포장 안내 관측을 허용한다. 튜토리얼 배달 실패의 A PrepareTutorialRetry는 안내를 패티 조리 단계로 돌리고, 일반 주방 왕복은 안내를 초기화하지 않는다. 완전한 0번 재시작 때만 주문 확인 안내부터 새로 시작한다.
+- 설명 UI는 사용자가 제공한 두 Tutorial 이미지에서 재사용한다. 원본 임포트/자동 슬라이스는 바꾸지 않고 필요한 카드 영역만 런타임 Sprite로 참조하며 해제한다. 조립 안내는 통 클릭=즉시 추가와 A/D 선택+F 추가를 구분한다.
+- 자동 검증은 Assets/Tests/BackendA/Editor/RequestedPresentationTests.cs와 기존 StageSelectionTests, MainMenuPointerTests, Stage0JourneyTests, BusinessClockTests를 별도 Unity 프로세스에서 실행한다. 추가 테스트 화면을 만들지 않는다.
+
+검증: 관련 10개 테스트가 통과했다(중복 재실행 제외). 안내 모델·전체 화면 지도/고정 UI/좌우 끝 이동·다섯 ESC 선택지/환경설정 전환·정지 시계·0번 재선택·실제 조리/실패 재조리/성공/본편 전환을 포함한다. 블러 배경, 지도 양 끝, 제공 이미지 안내 카드의 렌더링도 확인했다. 검사와 캡처는 별도 Unity 프로세스에서 실행해 현재 편집기의 실제 입력 장치를 변경하지 않았다.
+
+최종 ESC 검사는 테스트 키보드 이벤트 → 전역 메뉴 Update 경로로 실행했고, 이미 소비한 ESC를 중복 처리하지 않는 것과 조립 화면 취소/패티 보존 회귀 검사도 통과했다.
+
+
+## 튜토리얼 안내 표현 및 첫 주문 조립 보정
+
+- 안내 그림의 원본 PNG와 투명도를 유지한다. 별도로 추가했던 누런 패널은 제거하고 검정 alpha 0.40 배경과 흰 글씨를 사용한다. 기구 위 동작 안내도 검정 alpha 0.48 배경/흰 글씨이며 같은 문장을 카드에 중복 출력하지 않는다. 그림의 투명 영역을 불투명하게 채우거나 원본 이미지/임포트 설정을 변경하지 않는다.
+- A 안내의 첫 단계는 ReadOrder다. 실제 주문서 버튼을 누르고 내용을 읽은 뒤 닫아야 이동 안내로 진행한다. 이동/달리기 이후 그릴·트레이·튀김기·냉장고·조립대·포장대의 실제 TutorialTargetPosition(월드 좌표)과 근접 판정을 읽어 제공된 노란 화살표를 배치한다. 멀면 이동, 도착하면 실제 입력, 조리 중이면 대기, 완료하면 회수 안내로 바뀐다. 냉장고는 F가 아니라 실제 주문 음료에 대응하는 1~4번 키를 안내한다.
+- 화살표는 현재 카메라로 기구 좌표를 투영하고, 안내 카드는 대상 반대쪽 상단에 배치한다. 현재 안내와 겹치는 기존 F/C 표시는 렌더링만 일시 숨기고 원래 상태로 복구한다. 실제 상호작용/조리 시간은 바꾸지 않는다. 화면 상단의 완성 버튼은 화살표를 아래에 놓아 위를 향하게 하므로 화면 밖으로 잘리지 않는다.
+- TutorialBurgerPlan은 Stage1Run.Batch의 현재 실제 주문 expected.burgers 재료 ID/수량을 복사해 조립 순서를 만든다. 튜토리얼의 다음 재료 번호(0~9, 완료/일반 조립은 -1)는 BurgerAssemblyController.NextTutorialIngredientIndex에서 읽는다. 원본 주문을 변경하지 않으며, 양파 제외나 패티 수량 변경도 실제 주문 데이터에 따라 반영한다.
+- 실제 0번 조립에서는 다음에 올릴 재료 통만 노란 테두리/화살표로 강조하고 올바르게 올리면 다음 재료를 선택한다. 다른 재료 요청은 TryPlaceSelectedIngredient()가 false로 거절하며 레이어/패티 예약/재고를 추가 소비하지 않는다. TutorialInstruction에서 흰 글씨 정정 안내를 읽는다. 주문 재료를 모두 올리기 전에는 완성할 수 없고, 완료 시 실제 완성 버튼을 강조한다. 본편 자유 조립에는 이 제한을 적용하지 않는다.
+- 주방 위 조립 화면은 실행 시 이동하므로 강조 선을 조립 오브젝트의 로컬 좌표로 보관한다. 하이라이트가 원래 주방 좌표에 남지 않고 실제 재료 통을 따라간다. 튜토리얼에서는 겹치는 기존 재료 올리기 배너를 숨기고 새 단계 안내를 사용하며, 본편 배너는 유지한다.
+- 추가 자동화 검증은 Assets/Tests/BackendA/Editor/TutorialGuidanceTests.cs에서 실제 주문 기반 재료/수량, 투명 그림+검정 배경+흰 글씨, 실제 기구 좌표/근접 키 안내, 양파 오선택 거부, 다음 재료 강조, 완성 버튼 위치, 한 번만 저장/패티 소비를 확인한다. 별도 Unity 프로세스에서 검사하고 기구별/조립 단계별 렌더링을 확인한다.
+
+검증: 이번 보정의 안내·조립·0번 여정·기존 조립 회귀 검사 총 8개가 통과했다. 그릴/튀김기 이동 및 상호작용, 재료 통 강조와 완성 버튼 화살표는 실제 렌더링으로 확인했다.
+
+
+## 2026-11-05 Test 브랜치 Cooking / main 병합
+
+- 현재 연결은 Cooking의 주방 튜토리얼 → 실제 조리·포장 → 배달 → 성공 확인 → Stage_Select다. 위의 예전 문서에 있는 성공 즉시 본편 주방 이동 설명보다 이 경로를 우선한다.
+- main의 카페24 써라운드 공용 글꼴, 주문서, 버거 3슬롯 보존·되돌리기를 유지한다. Cooking의 실제 주문 기반 재료 순서 제한은 튜토리얼에서만 적용한다. 슬롯 복원·되돌리기 후 다음 재료 안내도 현재 조립 상태를 읽는다.
+- Cooking에서 가져온 기존 튜토리얼/ESC 메뉴/스테이지 선택·준비 화면의 텍스트는 같은 카페24 글꼴을 참조한다. 새 화면은 만들지 않았다.
+- 기존 Test 전용 KitchenDeliveryTransfer는 현재 Stage1Run과 PackingState.TransferAccepted 흐름으로 대체되어 제거했다. 이전 API를 사용하는 KitchenDeliverySceneTests 대신 Editor/Stage0JourneyTests가 실제 조리·포장·배달·재시도·선택 흐름을 검증한다. 기존 포장 모델 검사도 현재 API로 맞췄다.
+- 상태 변경은 GameFlowController를 통하고 Session은 표시용으로 읽는다. Changed/RunReset은 OnEnable에서 구독하고 OnDisable에서 해제하며 화면 진입 즉시 현재 상태를 읽는다. 프론트는 시간·재화를 중복 변경하지 않는다.

@@ -43,14 +43,17 @@ public class MainPlayMenuManager : MonoBehaviour
 
     private IEnumerator FadeOutAndLoadScene()
     {
-        // 페이드는 공통 SceneTransition이 담당한다. 재개 시 음식과 주문을 초기화하지 않는다.
+        // 기존 회차 재개에는 음식/오프닝 초기화를 실행하지 않는다. 영업 상태 변경은 A에 요청한다.
         if (!GameplayLoadingBridge.HasBusinessRun)
         {
             GameFlowController.EnsureExists().StartNewGame();
             CookAndRun.Opening.KitchenOpening.AllowReplay();
             CookAndRun.Cooking.KitchenStage1Link.ResetFoods();
         }
-        if (!GameplayLoadingBridge.StartOrResumeMainPlay()) isStarting = false;
+        if (!GameplayLoadingBridge.StartOrResumeMainPlay())
+        {
+            isStarting = false;
+        }
         yield break;
     }
 

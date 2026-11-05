@@ -47,8 +47,8 @@ public sealed class KitchenDeliveryIntegrationTests
         foreach(var packed in packing.Bags) Assert.That(session.AddBag(PackedBagAdapter.Convert(packed)), Is.True);
         Assert.That(session.TryDeliver("test", source.Id, DeliveryAction.Door, session.Revision, true, out var result, out _), Is.True);
         Assert.That(result.Success, Is.EqualTo(!wrong));
-        Assert.That(packing.TryConsumeBag(result.BagId), Is.True);
-        Assert.That(packing.TryConsumeBag(result.BagId), Is.False);
+        Assert.That(packing.TransferAccepted(bag => bag.Id == result.BagId), Is.EqualTo(1));
+        Assert.That(packing.TransferAccepted(bag => bag.Id == result.BagId), Is.EqualTo(0));
         Assert.That(packing.Bags.Single().Id, Is.EqualTo(other.Id));
         var reopened = new DeliverySession();
         foreach(var packed in packing.Bags) reopened.AddBag(PackedBagAdapter.Convert(packed));

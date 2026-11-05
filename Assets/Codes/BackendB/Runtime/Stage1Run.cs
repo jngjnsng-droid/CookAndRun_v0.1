@@ -58,6 +58,7 @@ namespace CookAndRun.Delivery
         }
         void OnLoaded(Scene s,LoadSceneMode m)
         {
+            if(s.name=="Stage_Select") {Destroy(gameObject);return;}
             if((s.name=="MainMenuScene" || s.name=="MainPlay") && (Flow.Instance==null || !Flow.Instance.HasRun)) {Destroy(gameObject);return;}
             if(hud!=null)hud.CloseOrders();
         }
@@ -143,12 +144,12 @@ namespace CookAndRun.Delivery
             if(IsTutorial && (action==DeliveryAction.Bell || action==DeliveryAction.Knock))TutorialCalls|=action;
         }
         /// <summary>튜토리얼 반응 확인 뒤 복귀 버튼 담당이 한 번 호출. 공유 세션의 실제 성공과 A의 반응 종료를 확인한다.
-        /// 성공하면 본편의 기존 초기 주문/음식/180초를 준비하고 주방을 로드한다. 실패/중복/로딩 중은 false.</summary>
+        /// 성공하면 스테이지 선택 화면을 연다. 본편 초기 주문/180초는 1번 선택 때 시작한다. 실패/중복/로딩 중은 false.</summary>
         public bool CompleteTutorial()
         {
             if(!IsTutorial || !TutorialResultAcknowledged || Batch.Delivery.GetResult(Batch.OrderIds[0])?.Success!=true ||
                 !Flow.Instance.CompleteTutorialStage(AttemptToken,revenueTarget))return false;
-            FreshAttempt();return Flow.Instance.LoadGameplayScene("Kitchen");
+            return true;
         }
         /// <summary>잘못 배달한 0번의 결과 확인 후 복귀 담당이 호출. 재조리 기회를 주며 같은 세션/시간/미소비 봉투를 보존한다.
         /// 성공 주문/본편/정지 중은 false. 소비된 봉투를 자동 지급하거나 새 실패 제한을 만들지 않는다.</summary>

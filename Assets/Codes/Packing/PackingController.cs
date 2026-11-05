@@ -23,6 +23,14 @@ namespace CookAndRun.Cooking
         private Sprite promptSprite;
         private PackingSettings settings;
         private Vector3 table;
+        /// <summary>튜토리얼 표시 담당이 F 안내의 중복 표시만 숨길 때 읽는다. 음식/키 입력은 유지한다.</summary>
+        public SpriteRenderer TutorialDepositPrompt => prompt;
+        /// <summary>튜토리얼 표시 담당이 C 안내의 중복 표시만 숨길 때 읽는다. 음식/키 입력은 유지한다.</summary>
+        public SpriteRenderer TutorialOpenPrompt => openPrompt;
+        /// <summary>튜토리얼 프론트가 읽는 실제 포장대 월드 위치. 음식/창을 변경하지 않는다.</summary>
+        public Vector3 TutorialTargetPosition => table;
+        /// <summary>프론트가 읽는 포장대 근접 여부. 설치 전에는 false다.</summary>
+        public bool IsTutorialInRange => settings!=null&&player!=null&&Mathf.Abs(player.transform.position.x-table.x)<=settings.interactionDistance;
         private GameRuleUI[] windows;
         private GameFlowController flow;
         private int loadingId;
@@ -110,8 +118,9 @@ namespace CookAndRun.Cooking
         private void Update()
         {
             if (view == null) return;
+            if (GameplayLoadingBridge.IsSystemMenuOpen) return;
             if (Input.GetKeyDown(KeyCode.C)) SetOpen(!IsOpen);
-            else if (IsOpen && Input.GetKeyDown(KeyCode.Escape)) {GameplayLoadingBridge.ConsumePauseShortcut();SetOpen(false);}
+            else if (IsOpen && Input.GetKeyDown(KeyCode.Escape) && !GameplayLoadingBridge.PauseShortcutConsumedThisFrame) {GameplayLoadingBridge.ConsumePauseShortcut();SetOpen(false);}
             if (!IsOpen && CanAct() && GrillInteractionInput.TryConsumePress(this)) TryDeposit();
             if (prompt != null) prompt.enabled = !float.IsPositiveInfinity(InteractionDistanceSquared) && GrillInteractionInput.IsNearest(this);
             if (openPrompt != null) openPrompt.enabled = !IsOpen && CanAct() && IsNearTable();
