@@ -1,0 +1,259 @@
+fileFormatVersion: 2
+guid: e06213ebf89404547a0287ef96737512
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7051619357239368243
+    second: brass_bell_button_2_0
+  - first:
+      213: 3989498324363341662
+    second: brass_bell_button_2_1
+  - first:
+      213: -3410859448411111773
+    second: brass_bell_button_2_2
+  - first:
+      213: -8739402232528236199
+    second: brass_bell_button_2_3
+  - first:
+      213: 523337133329498771
+    second: brass_bell_button_2_4
+  - first:
+      213: 6214677760892066696
+    second: brass_bell_button_2_5
+  - first:
+      213: -4383637808159776621
+    second: brass_bell_button_2_6
+  - first:
+      213: 8984073808583632581
+    second: brass_bell_button_2_7
+  - first:
+      213: 2767847425378388994
+    second: brass_bell_button_2_8
+  - first:
+      213: -6254222994493353854
+    second: brass_bell_button_2_9
+  - first:
+      213: 278511740733140908
+    second: brass_bell_button_2_10
+  - first:
+      213: -541972032458995974
+    second: brass_bell_button_2_11
+  - first:
+      213: -4577709572047060387
+    second: brass_bell_button_2_12
+  - first:
+      213: 7080629148814509733
+    second: brass_bell_button_2_13
+  - first:
+      213: -4068320270019439587
+    second: brass_bell_button_2_14
+  - first:
+      213: 5379438982597213867
+    second: brass_bell_button_2_15
+  - first:
+      213: -7460848776446451759
+    second: brass_bell_button_2_16
+  - first:
+      213: 1869472582365264618
+    second: brass_bell_button_2_17
+  - first:
+      213: 5042174809224879049
+    second: brass_bell_button_2_18
+  - first:
+      213: -5633389238795184593
+    second: brass_bell_button_2_19
+  - first:
+      213: -3392597312922863908
+    second: brass_bell_button_2_20
+  - first:
+      213: 6338807339847695259
+    second: brass_bell_button_2_21
+  - first:
+      213: -2561256839874987985
+    second: brass_bell_button_2_22
+  - first:
+      213: -4057522666363125044
+    second: brass_bell_button_2_23
+  - first:
+      213: 7229308370417007234
+    second: brass_bell_button_2_24
+  - first:
+      213: 2528133474797833087
+    second: brass_bell_button_2_25
+  - first:
+      213: 1276996014696032101
+    second: brass_bell_button_2_26
+  - first:
+      213: 190972940717697357
+    second: brass_bell_button_2_27
+  - first:
+      213: -9038318970389088870
+    second: brass_bell_button_2_28
+  - first:
+      213: 4393631301841769875
+    second: brass_bell_button_2_29
+  - first:
+      213: -1995993146906652338
+    second: brass_bell_button_2_30
+  - first:
+      213: 5830906496810014287
+    second: brass_bell_button_2_31
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: 00_idle
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 887
+        height: 887
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 067b4481e9812884e92c1ceaf498e0ad
+      internalID: 662660567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_pressed
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 0
+        width: 887
+        height: 887
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85713c325780454499de4510f4883ccf
+      internalID: -415891777
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 587e415eca85a454ea7b6bce4cea7764
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      00_idle: 662660567
+      01_pressed: -415891777
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

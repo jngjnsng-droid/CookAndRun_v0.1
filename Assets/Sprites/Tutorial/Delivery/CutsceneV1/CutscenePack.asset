@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 083f2eb29fed7f34eb57303d89475db1, type: 3}
+  m_Name: CutscenePack
+  m_EditorClassIdentifier: 
+  manifest: {fileID: 4900000, guid: 7b4af3763f4b63647bdf3e72655ab161, type: 3}
+  doorSequence:
+  - {fileID: 797948899, guid: f98838c5edbf26146bd2b1407d45190c, type: 3}
+  - {fileID: -133605799, guid: f98838c5edbf26146bd2b1407d45190c, type: 3}
+  - {fileID: -1450885457, guid: f98838c5edbf26146bd2b1407d45190c, type: 3}
+  - {fileID: 13387521, guid: ecaa358fe7707284a975f1f889751537, type: 3}
+  - {fileID: -119312910, guid: f98838c5edbf26146bd2b1407d45190c, type: 3}
+  bellStates:
+  - {fileID: 662660567, guid: e06213ebf89404547a0287ef96737512, type: 3}
+  - {fileID: -415891777, guid: e06213ebf89404547a0287ef96737512, type: 3}
+  bellHands:
+  - {fileID: 1982931008, guid: a7c52322e6f1e764ca9778989af7a51f, type: 3}
+  - {fileID: 2107168753, guid: a7c52322e6f1e764ca9778989af7a51f, type: 3}
+  - {fileID: 806163614, guid: a7c52322e6f1e764ca9778989af7a51f, type: 3}
+  - {fileID: 1819315148, guid: a7c52322e6f1e764ca9778989af7a51f, type: 3}
+  doorHingeTop:
+  - {x: 212, y: 541}
+  - {x: 151, y: 535}
+  - {x: 226, y: 534}
+  - {x: 146, y: 526}
+  - {x: 141, y: 542}
+  doorHingeBottom:
+  - {x: 212, y: 118}
+  - {x: 151, y: 121}
+  - {x: 226, y: 136}
+  - {x: 146, y: 142}
+  - {x: 141, y: 128}
+  bellFingertips:
+  - {x: 275, y: 409}
+  - {x: 188, y: 424}
+  - {x: 224, y: 409}
+  - {x: 197, y: 415}
+  doorOpaque:
+  - serializedVersion: 2
+    x: 199
+    y: 116
+    width: 313
+    height: 425
+  - serializedVersion: 2
+    x: 139
+    y: 103
+    width: 298
+    height: 449
+  - serializedVersion: 2
+    x: 216
+    y: 97
+    width: 242
+    height: 473
+  - serializedVersion: 2
+    x: 141
+    y: 91
+    width: 119
+    height: 475
+  - serializedVersion: 2
+    x: 137
+    y: 91
+    width: 54
+    height: 475
+  buttonPixel: {x: 444, y: 232}
+  bellPixelScale: 0.18
+  bellHandScale: 1
+  framingScale: 0.95
+  framingY: -4

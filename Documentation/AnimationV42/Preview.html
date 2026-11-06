@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>쿡앤런 · 원본 팔 포즈와 바깥 문</title>
+<style>
+body{max-width:1040px;margin:28px auto;padding:0 18px;background:#211d19;color:#fff1d7;font:16px/1.6 system-ui}a{color:#ffd187}video{width:100%;background:#000;image-rendering:pixelated}section{margin:32px 0;border-top:1px solid #7e684e}button{padding:9px;margin:7px 6px 0 0;background:#eeddb9;color:#3b2718;border:1px solid #b88b4f;cursor:pointer}output{font-variant-numeric:tabular-nums}img{width:100%;image-rendering:pixelated}h1,h2{line-height:1.3}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+</style>
+<h1>직접 전달 · 원본 팔 포즈 복구</h1>
+<p>11월 6일 10:10 녹화를 기준으로 수정했습니다. 실제 저장된 튜토리얼 씬의 Play 영상이며 832×456, 30fps, 게임 오디오를 포함합니다. 원본 양팔 셀을 한 번만 표시하고 팔 길이·손 크기를 관절 변형으로 바꾸지 않습니다.</p>
+<p><a href="README.md">변경·검사·제한 기록</a> · <a href="../Delivery-Work-Status.md">프로젝트 작업 상태</a></p>
+<section>
+<h2>직접 전달과 바깥 문 닫힘 · 정상</h2>
+<p>F → 노크 → 수령 → 손 놓기·회수 → 반응 → 원본 NPC 가림 → 문 완전 닫힘 → 횡스크롤.</p>
+<video id="Calm" controls preload="metadata" poster="Final/Captures/Calm/0133.png" src="Final/Media/Calm.mp4"></video>
+<div><button onclick="speed('Calm',1)">정상 1배속</button><button onclick="seek('Calm',3.5)">직접 전달부터</button><button onclick="step('Calm',-1)">이전 프레임</button><button onclick="step('Calm',1)">다음 프레임</button><output id="Calm-time"></output></div>
+<p><a href="Final/Media/Calm.mp4">직접 전달 MP4</a> · <a href="DirectValidated/Media/Calm.mp4">문 방향 변경 전 팔 우선 검증 영상</a></p>
+</section>
+<section>
+<h2>오배달 · 화난 표정 유지와 가림</h2>
+<video id="Angry" controls preload="metadata" src="Final/Media/Angry.mp4"></video>
+<div><button onclick="speed('Angry',1)">정상 1배속</button><button onclick="step('Angry',-1)">이전 프레임</button><button onclick="step('Angry',1)">다음 프레임</button><output id="Angry-time"></output></div>
+<p><a href="Final/Media/Angry.mp4">오배달 MP4</a></p>
+</section>
+<section>
+<h2>문 앞에 내려놓기</h2>
+<p>시선·팔·봉투의 한 시간축 → 접지 → 손 놓기 → 회수 → 시선 복귀. NPC 없이 진행합니다.</p>
+<video id="Doorstep" controls preload="metadata" src="Final/Media/Doorstep.mp4"></video>
+<div><button onclick="speed('Doorstep',1)">정상 1배속</button><button onclick="step('Doorstep',-1)">이전 프레임</button><button onclick="step('Doorstep',1)">다음 프레임</button><output id="Doorstep-time"></output></div>
+<p><a href="Final/Media/Doorstep.mp4">내려놓기 MP4</a></p>
+</section>
+<section><h2>실제 전환 프레임</h2><div class="grid">
+<figure><img src="Final/Captures/Calm/0132.png"><figcaption>플레이어가 지탱하는 봉투</figcaption></figure>
+<figure><img src="Final/Captures/Calm/0145.png"><figcaption>NPC 수령 뒤 손 놓기·빈손 회수</figcaption></figure>
+<figure><img src="Final/Captures/Calm/0239.png"><figcaption>연결된 원본 NPC 팔, 바깥 문</figcaption></figure>
+<figure><img src="Final/Captures/Angry/0252.png"><figcaption>화난 NPC가 문 뒤로 가려짐</figcaption></figure>
+</div></section>
+<p>자동 입력을 사용하는 실제 Play 검사입니다. 정상 직접 전달만 런타임 복제 주문의 요청을 Hand로 설정해 기존 판정기를 검증했습니다. 저장 주문은 문 앞 요청 그대로입니다. 네이티브 수동 촬영으로 표현하지 않습니다. 세부 픽셀은 손실 압축 MP4보다 원본 캡처 PNG를 기준으로 확인하세요.</p>
+<script>
+function speed(id,n){let v=document.getElementById(id);v.playbackRate=n;v.play()}
+function seek(id,t){let v=document.getElementById(id);v.currentTime=t;v.playbackRate=1;v.play()}
+function step(id,n){let v=document.getElementById(id);v.pause();v.currentTime=Math.max(0,Math.min(v.duration,v.currentTime+n/30))}
+document.querySelectorAll('video').forEach(v=>v.addEventListener('timeupdate',()=>document.getElementById(v.id+'-time').textContent=v.currentTime.toFixed(3)+'초 / frame '+Math.round(v.currentTime*30)))
+</script>
+</html>

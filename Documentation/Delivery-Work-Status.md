@@ -1,4 +1,96 @@
+<!-- DELIVERY_CLEANUP_BEGIN -->
+## 2026-11-06 · 최신 작업: 튜토리얼 배달 미사용 참조 정리
+
+브랜치 Deliver, 기존 미커밋 변경 보존. GUID·문자열 로딩·에디터 도구·테스트 및 전체 씬/프리팹 18개를 조사했다. 확정 미사용인 `FirstPerson/Completed/SpeechBodyWithoutFixedTail.asset`과 대응 `.meta`만 삭제했다. 코드·음원에는 안전 삭제를 확정할 항목이 없어 유지했다. 이전 버전 에셋도 저장/예비 경로/연결 도구의 참조가 있어 폴더째 지우지 않았다.
+
+정리 전후 씬·프리팹 의존성 동일, 컴파일 성공, 누락 스크립트 0개, 배달 관련 누락 ObjectReference 0개다. 범위 밖 기존 Renderer2D/씬 템플릿 설정의 누락 후보 7개는 남겼다. 삭제 2개 이외 시작 Assets/Packages/ProjectSettings 파일 해시는 모두 동일하다. 기존 씬·프리팹/게임 규칙·미커밋 구현은 변경하지 않았다. 감사 도구와 [정리 상세 기록](DeliveryCleanup/README.md)을 추가했다.
+
+실제 저장 씬의 기존 자동 Play 검사 **2/2 통과**: 벨 → 문 열림 → 직접 전달 → 오배달 angry/문 닫힘 → 횡스크롤 복귀, 중복 소비·완료 방지와 이동 복구. 영상 녹화 없음. 수동 F 입력, 정상 반응·노크·문 앞 배달 추가 재생/전체 회귀는 이번 미실행이다. 커밋·푸시·병합·스테이징 없음.
+
+다음 확인: Tutorial_delivery Play → 현관 F → 2 벨 → 1 직접 전달 → 봉투 확정. 추가 정리는 예전 Setup/예비 경로 폐기 범위 결정부터 시작해야 한다. 시작 상태/삭제 사본은 `Library/DeliveryCleanup`에 있다.
+<!-- DELIVERY_CLEANUP_END -->
+
+<!-- CUTSCENE_V1_BEGIN -->
+## 2026-11-06 · 최신: Delivery_Cutscene_Assets_v1 적용
+
+이 항목이 최신이며 아래 v4.2는 이전 문/벨 연결이다. 브랜치 Deliver, 기존 미커밋 변경 보존. 커밋·푸시·병합·스테이징하지 않았다. 시작 사본은 `Library/CutsceneV1/Before`.
+
+manifest의 문 0→1→2→보조3→기본3과 역순 닫힘, 새 벨 손/기본·눌림 종을 실제 튜토리얼에 연결했다. 접촉 때 눌림과 벨 소리가 같은 프레임에 한 번 실행된다. 옛 배경 종은 벽 질감으로 정리했다. 벨 음원이 없어 `BrassBell.wav`를 추가했다. 문은 고정된 왼쪽 경첩/바깥 개방이며 상하 여유를 위해 현관 구도에 5% 여유를 줬다. 기존 v4 손 출력 크기는 유지한다.
+
+NPC는 기존 v4의 안쪽 잡기/닫기 시트로, 손·몸 변형/복제 없이 문 뒤에서 가린다. angry 유지와 완전 닫힘 뒤 횡스크롤 복귀를 연결했다. 노크·직접 전달·내려놓기 v4 포즈와 Controller/Core의 판정·호출·소비·정산·시간 규칙은 유지했다.
+
+저장: `Tutorial_delivery.unity`, `TutorialFirstPersonPresentation.prefab`, 새 `CutsceneV1/CutscenePack.asset`과 `TutorialCutsceneMotion.asset`. 수동 Inspector 연결은 없다. 재설정은 `DeliveryCutsceneSetup.Build` / `Connect Cutscene Assets v1` 메뉴다.
+
+검증은 **2/2 통과**(`Documentation/CutsceneV1/Result-Retry.xml`). 저장 참조와 실제 씬의 벨→문 열림→직접 전달→오배달 angry 닫힘→횡스크롤을 확인했다. 접촉/눌림/AudioSource 재생, 문 5포즈/경첩/상하 경계, 봉투·완료 1회, 이동 입력 복구를 검사했다. 최초 실패는 검사 코드가 기존 노크 버튼을 벨로 잘못 선택한 오류이며 수정 후 결과와 구분했다. 영상 녹화/연속 캡처/오디오 녹음은 생략했다. 내부 정지 화면 3개만 Library에 있다.
+
+남은 제한: 5포즈 원화의 전환감은 남는다. 이번 Play는 angry 경로이며 calm은 기존 분기를 재사용하고 추가 재생하지 않았다. 전체 회귀/네이티브 수동 조작은 미실행이다. 자세한 기록은 [컷신 v1 적용 기록](CutsceneV1/README.md).
+
+다음 확인은 저장 씬 Play → 현관 F → 2 벨 → 1 직접 전달 → 봉투 선택/확정이다. 기본 주문은 문 앞 요청이므로 직접 전달은 angry 반응이 정상이다.
+<!-- CUTSCENE_V1_END -->
+
+
+<!-- V42_BEGIN -->
+## 2026-11-06 · 10:10 녹화 기준 원본 포즈 복구 · 저장/검증 완료
+
+**이 항목이 최신이다. 아래 v4/v4.1 기록은 이전 상태다.**
+
+브랜치 `Deliver`, HEAD `3b993c2`. 기존 v4/v4.1 미커밋 변경을 보존했다. 커밋·푸시·병합·스테이징하지 않는다. 시작 사본은 `Library/AnimationV42/Before`, 상태는 `BeforeStatus.txt`에 있다.
+
+직접 전달의 원인은 `DeliveryRegisteredArms.Warp`의 소매 끌어당기기였다. 최신 튜토리얼 프로필은 `preservePosePixels`를 켜고 팔 메시 변형을 사용하지 않는다. 원본 양팔 셀을 고정 균일 배율 1.25로 한 번 표시하며 접점으로 셀 전체를 이동한다. 소매 노출은 포즈/회수 시점으로 수정했다. 우선 검증 `DirectValidated.xml` 1/1 및 정상 속도 MP4를 저장했다.
+
+직접 전달 확인 후 노크/내려놓기도 원본 셀 비율과 연속 시간축으로 연결했다. 문은 바깥쪽 68도 투영이다. NPC 팔/몸 변형을 끄고 원본 NPC를 문 뒤에서 가린다. 주문/호출/소비/정산/시간 코드는 바꾸지 않았다.
+
+현재 저장: `Tutorial_delivery.unity`, `TutorialFirstPersonPresentation.prefab`, 새 `AnimationV42/TutorialMotionV42.asset`. 설치는 `DeliveryV42Setup.Build`. 원본 PNG와 이전 프로필은 보존한다. [변경/영상 기록](AnimationV42/README.md).
+
+관련 첫 13개 중 11개 통과/2개 실패 후, 첫 포즈가 같은 프레임에 건너뛰던 시간축과 내려놓기에 전달 배율을 기대하던 검사를 수정했다. **최신 관련 21/21 통과**(`Focused-Retry.xml` 14개 + `Integration.xml` 7개). 원본 비율/소매/소비 단일성/취소/재진입/중단/정상·오배달/바깥 문·NPC 가림/문 앞 접지/폰트·화면비/주방→튜토리얼 재시도→STAGE1을 확인했다. 이전 v4.1의 155/155를 최신 결과로 대신하지 않는다. 이번에 전체 156개를 다시 실행한 것은 아니다.
+
+최종 실제 Play MP4 3편은 [영상 모음](AnimationV42/Preview.html)에 있다. 832×456/30fps, 게임 오디오 포함, 합계 749프레임. 정상 직접 전달 고화질 MP4는 1배속 재생·디코드 후 134개 연속 샘플/주요 전환도 확인했다. 원시 자료는 `AnimationV42/Final`, 재생 검토는 `EncodedHighFrames`다. 자동 입력을 사용하는 실제 씬 Play이며 네이티브 수동 촬영으로 표현하지 않는다. 정상 직접 전달 검사만 런타임 복제 주문 요청을 Hand로 설정하며 저장 기본 주문은 문 앞 요청이다.
+
+이전 문서/영상 HTML의 새 한국어 구간이 PowerShell→Python 파이프에서 `?`로 저장된 문제를 발견해 UTF-8 패치로 복구했다. 원본 문서 사본을 보존했다. 기존 에셋 7개 SHA 일치, 기존 .meta 변경/중복 GUID 0개, Controller/이전 프로필 보존, `git diff --check` 통과. 이전 검증 자료 811개 중 바뀐 65개를 복원했으며 해시 불일치 0개/TimeManager 시작값 일치다.
+
+남은 제한: 컴퓨터 조작 스킬이 Node runtime을 찾지 못해 네이티브 수동 검토는 미실행이다. 배치 에디터는 정상 종료했고 새 GUI Play를 남기지 않았다. 원본 8포즈의 윤곽/원근 크기 변화와 별도·NPC 내장 봉투 원화 차이는 남으며 팔 늘이기로 숨기지 않는다. 노크 2→3/4→5의 더 촘촘한 변화에는 원래 그림체의 중간 포즈가 필요하다. 장시간 사람 플레이/독립 빌드는 미실행이다.
+
+재개 첫 작업은 저장 씬의 수동 플레이로 영상과 비교하는 것이다. 씬은 `Tutorial_delivery`, F → 1 노크 → 1 직접 전달 → 봉투 확정. 호출 없이 3은 문 앞 배달이다. 기본 주문에서 직접 전달은 요청 위반이므로 angry가 정상이다. 코드·씬·프리팹·프로필은 저장 완료이며 필수 수동 Inspector 연결은 없다.
+<!-- V42_END -->
+
+
 # 배달 시스템 작업 상태
+
+## 2026-11-05 최신 · 실제 v4 보완 팩 연결 완료
+
+이 항목이 현재 저장된 구현이다. 아래 v3/Closeup 및 Deliver2 기록은 이전 상태이며, v4에서 NPC의 뒷걸음 퇴장은 **직접 손잡이를 잡아 닫기**로 교체했다.
+
+시작 브랜치 `Deliver`, HEAD `3b993c2`, 작업 트리 깨끗함을 확인했다. 앞선 작업은 사용자가 이미 커밋한 실제 코드/씬/프리팹과 대조했다. 이번 작업은 미커밋 수정/새 파일 상태로 보존하며 커밋·푸시·병합·스테이징하지 않았다. 기존 사용자 작업과 원본 에셋은 되돌리거나 삭제하지 않았다.
+
+### 완료한 기능과 저장 파일
+
+- `Delivery_Animation_Assets_v4_review`의 README/manifest, 실제 PNG 7개와 References 3개를 확인했다. PNG 7개를 `Assets/Sprites/Tutorial/Delivery/AnimationPackV4/`에 원본 SHA256 그대로 임포트하고 정확한 전체 셀 Rect/Point/압축 없음/투명도/피벗을 저장했다. 원본과 기존 GUID/.meta는 보존했다. References/Review를 배경이나 완료 증거로 쓰지 않았다.
+- 기존 v3 현관을 넓혀 문틀 전체·주변 벽·문턱·포장돌 바닥이 보이게 했다. 원래 월드 집/문/F 반경과 안내를 유지했다. 배경/문/수령 NPC는 기존 v3 원본을 재사용한다. NPC는 발을 바닥에 둔 전신 구도이며 얼굴이 읽히는 크기를 유지한다.
+- v4 짧은 빨간 반팔의 1인칭 노크/직접 전달/내려놓기를 연결했다. 양팔 셀은 한 번만 표시하고 소매의 실제 불투명 단면도 현관 화면 아래로 이어지는지 검사했다. 노크 3/5 접점, NPC 수령 3→4의 단일 봉투 전환, 빈손 회수를 연결했다.
+- 문 앞 배달은 별도 내려놓기다. 같은 시선 리그로 14도 내려다보기, 손등/봉투 윗면 포즈, 높이·깊이 이동을 함께 처리한다. 팔 3 접지 → 접촉 유지/힘 풀기 → 5 손 놓기 → 6/7 회수 → 시선 복귀다. 봉투는 고정 지면 부모와 접촉 그림자를 사용하며 문짝 폭 오른쪽의 안전한 접지점에 남는다. 이동 화면에도 월드 봉투를 표시한다. NPC를 등장시키지 않는다.
+- 봉투 선택 중 idle 호흡/깜빡임을 재생하고 발/전신 배율을 고정한다. 수령/반응/닫기에는 idle이 끼어들지 않는다. 캡처/레이아웃 갱신이 같은 프레임에 반복돼도 idle 시간은 한 번만 진행한다.
+- 직접 수령 뒤 실제 성공은 calm, 실패/감액은 angry 닫기 시트를 사용한다. 한쪽 팔에 안기 → 문 보기 → 손 뻗기 → 4 잡기 후에만 문을 움직인다. 원본 시트의 잡는 손 부분은 같은 텍스처의 별도 Sprite로 손잡이에 붙이고 몸/팔은 문 뒤에 가린다. 충분히 가려진 뒤 NPC/손을 정리하며, 문 0번 닫힘 완료 후에만 같은 씬의 횡스크롤로 복귀한다. 화난 반응부터 가려질 때까지 화난 분기를 유지하고 월드 NPC는 남기지 않는다.
+- 공통 `DeliveryFirstPersonPresentation` + 장면별 `DeliveryFirstPersonMotionPack`으로 구성했다. 문/손잡이/발/접점/시선/바닥/월드 오프셋은 별도 프로필로 조정할 수 있다. STAGE1/다른 집에 튜토리얼 프로필을 강제 적용하지 않았다. Controller 변경은 저장 결과의 월드 봉투 표시 복원 한 줄이며 판정·호출 기록·revision·소비·정산·A 완료 통지와 시간/주방 복귀 계약은 유지했다.
+
+주요 새 코드: `DeliveryFirstPersonAnimationV4.cs`, `DeliveryFirstPersonMotionPack.cs`, `DeliveryPorchFloor.cs`, `DeliveryContactShadow.cs`, `DeliveryPixelUI.shader`, `DeliveryMotionV4Setup.cs`, `DeliveryMotionV4Tests.cs`. 기존 표시의 분기와 완료 검사를 수정했고 `Documentation/BackendA-Integration.md`에 표시 연결 계약을 덧붙였다.
+
+실제 저장 씬은 `Assets/Scenes/Tutorial_delivery.unity`, 프리팹은 `Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab`과 `TutorialGroundDelivery.prefab`이다. 프로필은 `Assets/Sprites/Tutorial/Delivery/AnimationPackV4/TutorialMotion.asset`. 수동 Inspector 연결은 남기지 않았다. 다시 연결할 때는 `DeliveryMotionV4Setup.Build` / `CookAndRun > Delivery > Connect Supplemental v4`를 사용한다. 예전 v3/Closeup 설치 메뉴를 재실행하지 않는다.
+
+### 실제 검증과 자료
+
+- 전체 자동 검사 **152/152 통과**. 마지막 안전 접지점/이동 화면 캡처 보완 후 관련 **12/12 재실행 통과**. 마지막 변경 후 전체를 다시 실행한 것은 아니며 두 XML을 각각 보존한다. 현재 테스트별 최신 결과 152개에 미해결 실패는 없다.
+- 실제 저장 씬을 Play하여 노크/개폐/직접 전달/문 앞 배달/idle/calm·angry 닫기/소비 단일성/중단·재개/복귀를 검증했다. 1280×720, 1280×900, 720×1280의 팔/말풍선/접지도 확인했다. 봉투 이관/투영 및 손잡이 추적 오차, 접지→손 놓기 순서, 문 닫힘 전 화면 유지와 복귀 후 NPC 부재를 검사했다. 실제 조리→튜토리얼 재시도→STAGE1 및 기존 주방/가방/영수증/시간/정산 회귀도 통과했다.
+- [재생 모음](AnimationPackV4/Preview.html)에 실제 Play 렌더링 **APNG 5개, 합계 440프레임**을 제공한다: 정상 전달 110, 오배달 110, 문 앞 85, idle 85(각 20fps), 노크 50(25fps). 직접/문 앞 영상에는 마지막 횡스크롤 복귀 프레임도 포함한다. PNG/AI 참고 시안을 재생 영상으로 둔갑시키지 않았다. 상세 증거와 검사 XML/타임라인은 [v4 검증 기록](AnimationPackV4/README.md)을 따른다.
+- 초기 설치/CanvasRenderer/씬 로딩 대기/캡처 중 idle 중복 진행 오류를 수정했고 실패 로그도 보존했다. 최종 설치는 원래 프로젝트에서 직접 수행했다. 열린 에디터 때문에 시도한 `Library/AnimationPackV4/UnityProject` 초기 사본은 완료 검증으로 쓰지 않는다.
+- 시작 상태와 이전 코드/캡처 사본, 이번 원시 재생 프레임은 `Library/AnimationPackV4`에 보관했다. 이전 검증 자료 703개 중 검사로 바뀐 102개와 TimeManager를 시작 사본으로 복원했고 해시 불일치는 0개다. 새 출력 3개도 별도 보존했다. `AnimationPackV4/RestorationAudit.json`에 기록했다. 기존 .meta 변경과 GUID 중복은 0개이며 `git diff --check`를 통과했다. 배치 에디터는 종료됐고 필수 수동 연결/미저장 편집 상태는 남기지 않았다.
+
+### 남은 제한과 다음 확인
+
+컴퓨터 조작 도구가 native pipe/Node runtime에 연결되지 않아 **물리 F/클릭의 네이티브 Game View 수동 검증은 하지 못했다.** Input System F/Esc/숫자키 및 저장 UI Pointer 검사는 통과했지만 이를 수동 조작 통과로 표현하지 않는다. 장시간 사람 플레이와 독립 실행 파일 빌드도 미실행이다. 새 팩에 벨 전용 손/음원이 없어 기존 포인팅 손을 재사용하며 무음이다.
+
+기존 별도 봉투 `Process/delivery_envelope.png`와 v3 `NPC/npc_receive_turn_walk_16.png` 4~7번의 내장 봉투는 원화 실루엣/표면 원근이 완전히 같지 않다. 수령 3→4의 접점·크기·단일 표시를 맞췄으나 원화를 재생성하지 않았다. 완전히 동일한 그림 전환이 필요하면 별도 봉투를 NPC 4번 기준으로 정합 보완해야 한다. 필수 연결이나 미해결 코드/검사 오류는 남지 않았다.
+
+다음 확인: `Tutorial_delivery` Play → 원래 집 문 앞 F → 1 노크 또는 2 벨 → 1 직접 전달 → 봉투 선택/확정 → 수령·회수·반응·잡기·닫힘·이동 복귀. 호출 없이 3이면 시선/접지/손 놓기/복귀와 남은 봉투를 확인한다. 저장 기본 연습 주문은 문 앞 요청이므로 직접 전달의 요청 위반 반응이 정상이다. 재개 시에는 이 문서와 v4 검증 기록/현재 미커밋 변경을 먼저 읽고, 이미 저장된 연결을 재구축하기보다 실제 물리 입력/미세한 외형을 검토한다.
 
 ## 2026-11-04 최신 · Deliver2 재통합과 카페24 글꼴
 

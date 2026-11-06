@@ -1,0 +1,373 @@
+fileFormatVersion: 2
+guid: c323224fe38a23a47b18302deca9d0ff
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2271452777094942184
+    second: npc_close_door_angry_8_0
+  - first:
+      213: 406310784143401478
+    second: npc_close_door_angry_8_1
+  - first:
+      213: 86212757930304458
+    second: npc_close_door_angry_8_2
+  - first:
+      213: 5467380192151644796
+    second: npc_close_door_angry_8_3
+  - first:
+      213: -8179190704529445981
+    second: npc_close_door_angry_8_4
+  - first:
+      213: -4163348404692181412
+    second: npc_close_door_angry_8_5
+  - first:
+      213: -5529206109245709707
+    second: npc_close_door_angry_8_6
+  - first:
+      213: -6226421291142664702
+    second: npc_close_door_angry_8_7
+  - first:
+      213: 5174179335476621147
+    second: npc_close_door_angry_8_8
+  - first:
+      213: 4634045738053852939
+    second: npc_close_door_angry_8_9
+  - first:
+      213: -8983622001406597525
+    second: npc_close_door_angry_8_10
+  - first:
+      213: 5566019540403111725
+    second: npc_close_door_angry_8_11
+  - first:
+      213: -4155484721945655576
+    second: npc_close_door_angry_8_12
+  - first:
+      213: -2972801186509455226
+    second: npc_close_door_angry_8_13
+  - first:
+      213: -3797269271646553326
+    second: npc_close_door_angry_8_14
+  - first:
+      213: -2870619191568903132
+    second: npc_close_door_angry_8_15
+  - first:
+      213: 7017161581066672385
+    second: npc_close_door_angry_8_16
+  - first:
+      213: 4180535985312481607
+    second: npc_close_door_angry_8_17
+  - first:
+      213: 6505168329549367035
+    second: npc_close_door_angry_8_18
+  - first:
+      213: 7692025820273525576
+    second: npc_close_door_angry_8_19
+  - first:
+      213: -2537047674942707903
+    second: npc_close_door_angry_8_20
+  - first:
+      213: -1724801585264122877
+    second: npc_close_door_angry_8_21
+  - first:
+      213: -1963195033882456219
+    second: npc_close_door_angry_8_22
+  - first:
+      213: 5610381640253099454
+    second: npc_close_door_angry_8_23
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: 00_angry_hold_both_hands
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 512
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5052083, y: 0.08984375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d523553b85ec8a04e8e77250b58d22d8
+      internalID: 963832924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_angry_cradle_bag_left_arm
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 512
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.42447916, y: 0.08984375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ed3121bf620864429e6f67c064d7e7c
+      internalID: 109816328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_angry_look_to_door
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 512
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.43229166, y: 0.08984375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a5bf3b52797a8c488b84a454701b505
+      internalID: -2140815538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_angry_reach_right_hand
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 512
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.4388021, y: 0.08984375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 39541b0ddc4e6fd4e9c68bc20e4172b9
+      internalID: 576703644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_angry_grip_handle
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.51692706, y: 0.087890625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f3b590c46c5fa141b4d723dcb0ba202
+      internalID: 2069685462
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 05_angry_pull_begin
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.44791666, y: 0.08984375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad664cf2fb9132b45b1e10d1dced2038
+      internalID: 1575462913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 06_angry_pull_continue
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.41666666, y: 0.08984375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 683b43b96d89f68488f4c00eb905c598
+      internalID: 2106184811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 07_angry_pull_finish
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 0
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.41015625, y: 0.08984375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3deb20e92c41adf418ad8501d116f85b
+      internalID: 782286509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 10bd8baafadd1d948b6d20789069b2eb
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      00_angry_hold_both_hands: 963832924
+      01_angry_cradle_bag_left_arm: 109816328
+      02_angry_look_to_door: -2140815538
+      03_angry_reach_right_hand: 576703644
+      04_angry_grip_handle: 2069685462
+      05_angry_pull_begin: 1575462913
+      06_angry_pull_continue: 2106184811
+      07_angry_pull_finish: 782286509
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

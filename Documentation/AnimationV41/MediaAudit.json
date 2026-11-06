@@ -1,0 +1,65 @@
+{
+  "Angry.mp4": {
+    "bytes": 882870,
+    "tracks": [
+      {
+        "width": 832.0,
+        "height": 456.0,
+        "seconds": 9.4,
+        "type": "vide",
+        "codec": "avc1",
+        "samples": 282
+      },
+      {
+        "width": 0.0,
+        "height": 0.0,
+        "seconds": 9.408,
+        "type": "soun",
+        "codec": "mp4a",
+        "samples": 441
+      }
+    ]
+  },
+  "Calm.mp4": {
+    "bytes": 870718,
+    "tracks": [
+      {
+        "width": 832.0,
+        "height": 456.0,
+        "seconds": 9.4,
+        "type": "vide",
+        "codec": "avc1",
+        "samples": 282
+      },
+      {
+        "width": 0.0,
+        "height": 0.0,
+        "seconds": 9.408,
+        "type": "soun",
+        "codec": "mp4a",
+        "samples": 441
+      }
+    ]
+  },
+  "Doorstep.mp4": {
+    "bytes": 713625,
+    "tracks": [
+      {
+        "width": 832.0,
+        "height": 456.0,
+        "seconds": 6.166633333333333,
+        "type": "vide",
+        "codec": "avc1",
+        "samples": 185
+      },
+      {
+        "width": 0.0,
+        "height": 0.0,
+        "seconds": 6.1866666666666665,
+        "type": "soun",
+        "codec": "mp4a",
+        "samples": 290
+      }
+    ]
+  }
+}

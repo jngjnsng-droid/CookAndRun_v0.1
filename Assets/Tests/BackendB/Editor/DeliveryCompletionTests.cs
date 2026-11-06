@@ -13,7 +13,7 @@ using Object=UnityEngine.Object;
 
 public sealed class DeliveryCompletionTests
 {
-    static readonly string Output="Documentation/AnimationPackV3";
+    static readonly string Output="Documentation/AnimationPackV4/Completion";
     static void Open(TutorialDeliveryController c)=>typeof(TutorialDeliveryController).GetMethod("OpenOrder",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(c,null);
     [UnityTearDown] public IEnumerator Cleanup(){Time.timeScale=1;Time.captureDeltaTime=0;if(Application.isPlaying)yield return new ExitPlayMode();EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);}
     static AsyncOperation Load()
@@ -33,7 +33,7 @@ public sealed class DeliveryCompletionTests
     {
         Open(c);yield return null;Assert.IsTrue(c.ActivateInteractionSlot(1));yield return Until(()=>c.CustomerState==DeliveryCustomerState.Available);yield return null;
     }
-    static void Capture(TutorialDeliveryController c,string name,int width=1280,int height=720)=>DeliveryPlayTests.Capture(c.view,"../AnimationPackV3/"+name,width,height,()=>{
+    static void Capture(TutorialDeliveryController c,string name,int width=1280,int height=720)=>DeliveryPlayTests.Capture(c.view,"../AnimationPackV4/Completion/"+name,width,height,()=>{
         var p=c.firstPerson;if(!p.noticeBubble.gameObject.activeInHierarchy)return;
         foreach(var corner in Corners(p.noticeBubble.rectTransform)){Vector2 point=p.composition.InverseTransformPoint(corner);Assert.LessOrEqual(Mathf.Abs(point.x),640,"말풍선 현관 가로 경계");Assert.LessOrEqual(Mathf.Abs(point.y),360,"말풍선 현관 세로 경계");}
     });
@@ -78,21 +78,25 @@ public sealed class DeliveryCompletionTests
                 foreach(var arm in new[]{p.hands}) {
                     var bottom=p.armViewport.InverseTransformPoint(Corners(arm.rectTransform)[0]);
                     Assert.LessOrEqual(bottom.y,p.armViewport.rect.yMin+10,"짧은 팔 뿌리가 현관 뷰포트 밖으로 이어짐");
+                    var opaque=p.motionPack.handoffOpaque[p.VisibleHandFrame];float sourceScale=arm.rectTransform.rect.height/arm.sprite.rect.height;
+                    Vector2 sourceBottom=new Vector2(55,opaque.yMin);
+                    var visibleBottom=p.armViewport.InverseTransformPoint(arm.rectTransform.TransformPoint(p.motionPack.continuousV41&&!p.motionPack.preservePosePixels?p.registeredArms.MapSourcePoint(sourceBottom):new Vector2(0,(opaque.yMin-arm.sprite.pivot.y)*sourceScale)));
+                    Assert.LessOrEqual(visibleBottom.y,p.armViewport.rect.yMin+3,"셀 투명 여백이 아닌 실제 소매 단면도 화면 밖에 있어야 함");
                 }
                 Capture(c,"Arms-1280x900",1280,900);Capture(c,"Arms-720x1280",720,1280);
                 Assert.LessOrEqual(p.hands.rectTransform.anchoredPosition.y,0,"팔 뿌리는 뷰포트 하단 바깥");
             }
             if(phase==DeliveryPresentationPhase.Reacting){Assert.IsFalse(p.hands.gameObject.activeSelf);Assert.IsFalse(p.envelope.gameObject.activeSelf);Assert.IsTrue(p.NpcBagVisible);Assert.IsTrue(p.noticeBubble.gameObject.activeSelf);}
             if(phase==DeliveryPresentationPhase.Turning)Assert.IsFalse(p.hands.gameObject.activeSelf);
-            if(phase==DeliveryPresentationPhase.ClosingDoor)Assert.IsFalse(p.npc.gameObject.activeSelf);
+            if(phase==DeliveryPresentationPhase.ClosingDoor && p.ExitFullyOccluded)Assert.IsFalse(p.npc.gameObject.activeSelf);
             if(phase!=DeliveryPresentationPhase.Closed)Assert.IsTrue(p.IsOpen,"닫힘 완료까지 1인칭 유지");
             Capture(c,"Sequence/"+frame.ToString("D4"),960,540);frame++;yield return null;
         }
         Time.captureDeltaTime=0;Assert.IsTrue(c.ReactionFinished);Assert.IsTrue(checkedTransfer);
-        CollectionAssert.AreEquivalent(Enumerable.Range(0,8),handPoses);CollectionAssert.AreEquivalent(Enumerable.Range(8,4),turns);CollectionAssert.AreEquivalent(Enumerable.Range(12,4),walks);
-        var expected=new[]{DeliveryPresentationPhase.Offering,DeliveryPresentationPhase.Receiving,DeliveryPresentationPhase.Retracting,DeliveryPresentationPhase.Reacting,DeliveryPresentationPhase.Turning,DeliveryPresentationPhase.WalkingInside,DeliveryPresentationPhase.ClosingDoor};
+        CollectionAssert.AreEquivalent(Enumerable.Range(0,8),handPoses);CollectionAssert.AreEquivalent(Enumerable.Range(0,5),turns);Assert.IsEmpty(walks,"v4에서는 뒷걸음 대신 직접 손잡이를 잡고 닫는다");
+        var expected=new[]{DeliveryPresentationPhase.Offering,DeliveryPresentationPhase.Receiving,DeliveryPresentationPhase.Retracting,DeliveryPresentationPhase.Reacting,DeliveryPresentationPhase.Turning,DeliveryPresentationPhase.ClosingDoor};
         CollectionAssert.AreEqual(expected,phases.Where(x=>x!=DeliveryPresentationPhase.Finished&&x!=DeliveryPresentationPhase.Closed).ToArray());
-        Assert.IsTrue(p.ExitFullyOccluded);Assert.AreEqual(12,p.CompletedWalkSteps);Assert.IsTrue(p.DoorIsClosed);Assert.IsFalse(p.IsOpen);Assert.IsFalse(c.npcRenderer.enabled);Assert.IsTrue(c.playerMovement.enabled);Assert.AreEqual(1,events);Assert.AreEqual(bags-1,c.RemainingBags);
+        Assert.IsTrue(p.ExitFullyOccluded);Assert.AreEqual(0,p.CompletedWalkSteps);Assert.IsTrue(p.DoorHandleContacted);Assert.IsTrue(p.DoorIsClosed);Assert.IsFalse(p.IsOpen);Assert.IsFalse(c.npcRenderer.enabled);Assert.IsTrue(c.playerMovement.enabled);Assert.AreEqual(1,events);Assert.AreEqual(bags-1,c.RemainingBags);
         Capture(c,"08-WorldReturn");Assert.AreEqual("Tutorial_delivery",UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
         Capture(c,"Sequence/"+frame.ToString("D4"),960,540);frame++;
         File.WriteAllText(Output+"/SequenceInfo.json","{\"frames\":"+frame+",\"fps\":20,\"order\":\""+string.Join(",",phases)+"\"}");

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Failed(Child)" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-06 07:55:04Z" end-time="2026-11-06 07:55:07Z" duration="2.8610862">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="158" result="Failed" site="Child" start-time="2026-11-06 07:55:04Z" end-time="2026-11-06 07:55:07Z" duration="2.861086" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1195" name="CookAndRun.Delivery.Tests.dll" fullname="C:/Users/김재우/Documents/GitHub/CookAndRun_v0.1/Library/ScriptAssemblies/CookAndRun.Delivery.Tests.dll" runstate="Runnable" testcasecount="72" result="Failed" site="Child" start-time="2026-11-06 07:55:04Z" end-time="2026-11-06 07:55:07Z" duration="2.765985" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="29472" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestFixture" id="1119" name="DeliveryCutsceneTests" fullname="DeliveryCutsceneTests" classname="DeliveryCutsceneTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-11-06 07:55:04Z" end-time="2026-11-06 07:55:07Z" duration="2.763607" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1121" name="BellOpenHandoffAngryCloseReturnsOnceWithoutRecording" fullname="DeliveryCutsceneTests.BellOpenHandoffAngryCloseReturnsOnceWithoutRecording" methodname="BellOpenHandoffAngryCloseReturnsOnceWithoutRecording" classname="DeliveryCutsceneTests" runstate="Runnable" seed="234620547" result="Failed" start-time="2026-11-06 07:55:01Z" end-time="2026-11-06 07:55:07Z" duration="5.393904" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <failure>
+            <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+            <stack-trace><![CDATA[at DeliveryCutsceneTests+<BellOpenHandoffAngryCloseReturnsOnceWithoutRecording>d__3.MoveNext () [0x00389] in C:\Users\김재우\Documents\GitHub\CookAndRun_v0.1\Assets\Tests\BackendB\Editor\DeliveryCutsceneTests.cs:53
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@24afccc4ed24\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+        </test-case>
+        <test-case id="1120" name="ManifestAssetsAndSavedReferences" fullname="DeliveryCutsceneTests.ManifestAssetsAndSavedReferences" methodname="ManifestAssetsAndSavedReferences" classname="DeliveryCutsceneTests" runstate="Runnable" seed="472130207" result="Passed" start-time="2026-11-06 07:55:07Z" end-time="2026-11-06 07:55:07Z" duration="0.300714" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:/Users/김재우/AppData/LocalLow/DefaultCompany/CookAndRun_0_1\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

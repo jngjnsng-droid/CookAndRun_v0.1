@@ -548,7 +548,7 @@ namespace CookAndRun.Delivery
                 if(firstPerson!=null && firstPerson.IsOpen) {
                     float menuScale=Mathf.Min(1,area.width/1280f,area.height/720f);
                     menu.localScale=Vector3.one*menuScale;
-                    menu.anchoredPosition=new Vector2(area.width*.32f,(firstPerson.animationPack!=null?-190:-175)*menuScale);
+                    menu.anchoredPosition=new Vector2(area.width*.32f,(firstPerson.animationPack!=null?-190:-175)*menuScale+(firstPerson.motionPack!=null && firstPerson.motionPack.continuousV41?firstPerson.composition.anchoredPosition.y:0));
                 } else menu.anchoredPosition = FitBesidePlayer(menu, area);
             }
             if (prompt.activeSelf) {

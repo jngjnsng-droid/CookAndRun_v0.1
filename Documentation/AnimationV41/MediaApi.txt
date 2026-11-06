@@ -1,0 +1,35 @@
+UnityEditor.Media.MediaRational
+Void .ctor(Int32)
+Void .ctor(Int32, Int32)
+Void Set(Int32, Int32)
+Double op_Explicit(UnityEditor.Media.MediaRational)
+UnityEditor.Media.MediaRational get_inverse()
+Boolean get_isValid()
+Boolean get_isZero()
+Boolean get_isNegative()
+UnityEditor.Media.MediaRational Invalid
+System.Int32 numerator
+System.Int32 denominator
+UnityEditor.Media.VideoTrackAttributes
+UnityEditor.Media.MediaRational frameRate
+System.UInt32 width
+System.UInt32 height
+System.Boolean includeAlpha
+UnityEditor.VideoBitrateMode bitRateMode
+UnityEditor.Media.MediaEncoder
+Void .ctor(System.String, UnityEditor.Media.VideoTrackAttributes, UnityEditor.Media.AudioTrackAttributes[])
+Void .ctor(System.String, UnityEditor.Media.VideoTrackEncoderAttributes, UnityEditor.Media.AudioTrackAttributes[])
+Void .ctor(System.String, UnityEditor.Media.VideoTrackEncoderAttributes, UnityEditor.Media.AudioTrackAttributes)
+Void .ctor(System.String, UnityEditor.Media.VideoTrackEncoderAttributes)
+Void .ctor(System.String, UnityEditor.Media.VideoTrackAttributes, UnityEditor.Media.AudioTrackAttributes)
+Void .ctor(System.String, UnityEditor.Media.VideoTrackAttributes)
+Void .ctor(System.String, UnityEditor.Media.AudioTrackAttributes[])
+Void .ctor(System.String, UnityEditor.Media.AudioTrackAttributes)
+Boolean AddFrame(Int32, Int32, Int32, UnityEngine.TextureFormat, Unity.Collections.NativeArray`1[System.Byte])
+Boolean AddFrame(Int32, Int32, Int32, UnityEngine.TextureFormat, Unity.Collections.NativeArray`1[System.Byte], UnityEditor.Media.MediaTime)
+Boolean AddFrame(UnityEngine.Texture2D)
+Boolean AddFrame(UnityEngine.Texture2D, UnityEditor.Media.MediaTime)
+Boolean AddSamples(UInt16, Unity.Collections.NativeArray`1[System.Single])
+Boolean AddSamples(Unity.Collections.NativeArray`1[System.Single])
+Void Dispose()
+System.IntPtr m_Ptr

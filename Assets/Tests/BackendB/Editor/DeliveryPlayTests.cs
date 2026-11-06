@@ -204,7 +204,7 @@ public sealed class DeliveryPlayTests
             // Unity 종료 시 정리되는 Temp 대신 검증 자료 폴더에 보관한다.
             var directory = System.IO.Path.GetFullPath(Application.dataPath + "/../Documentation/DeliveryValidation");
             string captureRoot=System.Environment.GetEnvironmentVariable("CNR_DELIVERY_CAPTURE_ROOT");
-            if(!string.IsNullOrEmpty(captureRoot) && !name.StartsWith("Closeup/") && !name.StartsWith("../AnimationPackV3/"))name=captureRoot+"/"+name;
+            if(!string.IsNullOrEmpty(captureRoot) && !name.StartsWith("Closeup/") && !name.StartsWith("../"))name=captureRoot+"/"+name;
             System.IO.Directory.CreateDirectory(directory);
             System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(System.IO.Path.Combine(directory,name+".png")));
             System.IO.File.WriteAllBytes(System.IO.Path.Combine(directory, name + ".png"), image.EncodeToPNG());

@@ -9,11 +9,11 @@ namespace CookAndRun.Delivery
         bool v3FollowingEnvelope;
         int v3HandFrame=-1;
         /// <summary>표시/검증 읽기 전용: 실제 manifest 프레임 번호. 벨의 기존 보완 손은 -1이다.</summary>
-        public int VisibleHandFrame=>v3HandFrame;
+        public int VisibleHandFrame=>motionPack!=null?v4HandFrame:v3HandFrame;
         /// <summary>표시/검증 읽기 전용: 문 manifest의 현재 프레임(0 닫힘, 7 열림).</summary>
         public int VisibleDoorFrame=>doorFrame;
         /// <summary>표시/검증 읽기 전용: 별도 봉투 대신 NPC에 그려진 봉투가 보이는지 읽는다.</summary>
-        public bool NpcBagVisible=>animationPack!=null && npc.gameObject.activeSelf && animationPack.HasPaintedBag(VisibleNpcFrame);
+        public bool NpcBagVisible=>npc.gameObject.activeSelf && (motionPack!=null && (NpcPoseSet==DeliveryNpcPoseSet.CalmClose || NpcPoseSet==DeliveryNpcPoseSet.AngryClose) || animationPack!=null && NpcPoseSet==DeliveryNpcPoseSet.Receiving && animationPack.HasPaintedBag(VisibleNpcFrame));
         /// <summary>표시/검증 읽기 전용: 마지막 보행 후 불투명 신체가 실제 문틀 마스크 밖에 들어간 상태.</summary>
         public bool ExitFullyOccluded {get;private set;}
         /// <summary>검증 읽기 전용: 종료된 보행 포즈 수. 주문 진행 수가 아니다.</summary>
@@ -36,6 +36,7 @@ namespace CookAndRun.Delivery
         void ResetV3(){v3FollowingEnvelope=false;v3HandFrame=-1;if(rightHand!=null)rightHand.gameObject.SetActive(false);}
         void SetNpcV3(int frame)
         {
+            NpcPoseSet=DeliveryNpcPoseSet.Receiving;
             VisibleNpcFrame=frame;var s=animationPack.npc[frame];npc.sprite=s;
             npc.rectTransform.sizeDelta=s.rect.size*npcPixelScale;npc.rectTransform.pivot=s.pivot/s.rect.size;
             npcHead.anchorMin=npcHead.anchorMax=npcGrip.anchorMin=npcGrip.anchorMax=npc.rectTransform.pivot;
@@ -44,6 +45,7 @@ namespace CookAndRun.Delivery
         }
         void SetDoorV3(int frame)
         {
+            if(motionPack!=null && motionPack.continuousV41 && doorProjection!=null){SetDoorAngleV41(frame*motionPack.doorOpenAngle/7);return;}
             doorFrame=frame;DoorIsClosed=frame==0;door.sprite=animationPack.doors[frame];
             door.rectTransform.pivot=door.sprite.pivot/door.sprite.rect.size;
             door.rectTransform.sizeDelta=door.sprite.rect.size*doorPixelScale;

@@ -4,11 +4,12 @@ using UnityEngine;
 using UnityEngine.UI;
 namespace CookAndRun.Delivery
 {
-    public enum DeliveryPresentationPhase { Closed, Choosing, Calling, Offering, Receiving, Retracting, Reacting, Turning, WalkingInside, ClosingDoor, Finished }
+    public enum DeliveryPresentationPhase { Closed, Choosing, Calling, Offering, Receiving, Retracting, Reacting, Turning, WalkingInside, ClosingDoor, Finished, Placing, GroundContact, Releasing, LookingUp }
     /// <summary>튜토리얼 표시 담당. 기존 세션이 수락한 결과만 재생한다. 소비·판정·정산을 호출하지 않는다.</summary>
     public sealed partial class DeliveryFirstPersonPresentation : MonoBehaviour
     {
         public DeliveryAnimationAssetPack animationPack;
+        public DeliveryFirstPersonMotionPack motionPack;
         public GameObject overlay;
         public RectTransform composition, armViewport, npcGrip, npcHead, speechTail;
         public Image door, npc, hands, envelope, rightHand;
@@ -40,6 +41,7 @@ namespace CookAndRun.Delivery
         /// <summary>Controller가 F/재개 시 호출. available은 기존 고객 등장 여부. 표시만 초기화하고 호출 기록은 보존한다.</summary>
         public void Open(bool available)
         {
+            if(motionPack!=null){OpenV4(available);return;}
             if(animationPack!=null){OpenV3(available);return;}
             DeliveryReadableStyle.TextStyle(notice);
             overlay.SetActive(true);Phase=DeliveryPresentationPhase.Choosing;EnvelopeOwnedByNpc=false;TransferContinuityError=0;
@@ -53,6 +55,7 @@ namespace CookAndRun.Delivery
         /// <summary>Controller가 취소/중단/복귀 시 호출. 표시만 닫는다. 이동 복원은 Controller 담당이며 확정 주문을 되돌리지 않는다.</summary>
         public void Close()
         {
+            if(motionPack!=null)ResetV4();
             if(animationPack!=null)ResetV3();
             overlay.SetActive(false);hands.gameObject.SetActive(false);envelope.gameObject.SetActive(false);noticeBubble.gameObject.SetActive(false);
             gripping=false;if(rightHand!=null)rightHand.gameObject.SetActive(false);
@@ -79,6 +82,7 @@ namespace CookAndRun.Delivery
         void Arms(int pose,float scale,float x,float drop=0) {hands.sprite=handFrames[pose];hands.gameObject.SetActive(true);armScale=scale;armX=x;armDrop=drop;LayoutArms();}
         void LayoutArms()
         {
+            if(motionPack!=null){LayoutHandsV4();return;}
             if(animationPack!=null){LayoutHandsV3();return;}
             if(gripping && rightHand!=null) {LayoutGrippingArms();return;}
             if(hands.sprite==null)return;float scale=composition.localScale.x;
@@ -114,6 +118,7 @@ namespace CookAndRun.Delivery
         /// <summary>Controller가 호출 기록을 승인한 후 호출. scaled 초를 사용하므로 명시적 일시정지 중 멈춘다. 반환 후 직접 전달을 허용한다.</summary>
         public IEnumerator Call(DeliveryAction action)
         {
+            if(motionPack!=null){yield return CallV4(action);yield break;}
             if(animationPack!=null){yield return CallV3(action);yield break;}
             Phase=DeliveryPresentationPhase.Calling;gripping=false;bool bell=action==DeliveryAction.Bell;int pose=bell?2:1;float x=bell?520:-190,reachScale=bell?1.6f:1.35f;
             hands.rectTransform.anchorMin=hands.rectTransform.anchorMax=new Vector2(.5f,0);hands.rectTransform.pivot=new Vector2(.5f,0);
@@ -127,6 +132,7 @@ namespace CookAndRun.Delivery
         /// 수령/팔 회수/실내 보행/완전 닫힘을 마친 뒤 반환한다. 재생 도중 데이터 소비/정산은 하지 않는다.</summary>
         public IEnumerator Deliver(DeliveryResult result,string response)
         {
+            if(motionPack!=null){yield return DeliverV4(result,response);yield break;}
             if(animationPack!=null){yield return DeliverV3(result,response);yield break;}
             bool atDoor=(result.Actions&DeliveryAction.Door)!=0;Open(!atDoor);Phase=DeliveryPresentationPhase.Offering;
             envelope.gameObject.SetActive(true);Sound(deliverySound);
@@ -165,6 +171,7 @@ namespace CookAndRun.Delivery
         /// <summary>Controller가 표시 종료 직전 닫힘 누락을 복구할 때 호출한다. scaled 초로 실제 닫힘을 끝낸 뒤 고객을 가린다. 소비/정산 없음.</summary>
         public IEnumerator CloseDoor()
         {
+            if(motionPack!=null){yield return CloseDoorV4();yield break;}
             if(animationPack!=null){yield return CloseDoorV3();yield break;}
             Phase=DeliveryPresentationPhase.ClosingDoor;
             for(int i=Mathf.Min(2,doorFrame-1);i>=0;i--){SetDoor(i);yield return Animate(.16f,t=>{});}
@@ -195,11 +202,15 @@ namespace CookAndRun.Delivery
         void Layout()
         {
             var area=((RectTransform)overlay.transform).rect;float scale=Mathf.Min(area.width/1280f,area.height/720f);composition.localScale=Vector3.one*scale;
+            float fit=scale;var cut=motionPack!=null?motionPack.cutscenePack:null;if(cut!=null){scale*=cut.framingScale;composition.localScale=Vector3.one*scale;}
+            bool full=motionPack!=null && motionPack.continuousV41;
+            if(full)composition.anchoredPosition=new Vector2(0,-Mathf.Max(0,(area.height-720*scale)*.5f));
+            if(cut!=null)composition.anchoredPosition=new Vector2(0,-Mathf.Max(0,(area.height-720*fit)*.5f)+cut.framingY*fit);
             // 레터박스가 있는 비율에서도 팔은 실제 현관 뷰포트 아래에서 이어진다. 잘린 소매가 검은 여백에 뜨지 않는다.
-            armViewport.anchorMin=armViewport.anchorMax=Vector2.one*.5f;armViewport.anchoredPosition=composition.anchoredPosition;armViewport.sizeDelta=new Vector2(1280,720)*scale;
-            LayoutArms();LayoutSpeech();
+            armViewport.anchorMin=armViewport.anchorMax=Vector2.one*.5f;armViewport.anchoredPosition=full?Vector2.zero:composition.anchoredPosition;armViewport.sizeDelta=full?area.size:new Vector2(1280,720)*scale;
+            if(motionPack!=null)LayoutViewV4();LayoutArms();LayoutSpeech();
         }
-        void LateUpdate() {if(!IsOpen)return;Layout();if(animationPack==null && Phase==DeliveryPresentationPhase.Choosing && npc.gameObject.activeSelf && Time.time>=idleAt){SetNpc(idleFrame++%2);idleAt=Time.time+.7f;}}
+        void LateUpdate() {if(!IsOpen)return;if(motionPack!=null)TickIdleV4();Layout();if(animationPack==null && Phase==DeliveryPresentationPhase.Choosing && npc.gameObject.activeSelf && Time.time>=idleAt){SetNpc(idleFrame++%2);idleAt=Time.time+.7f;}}
         void OnDisable(){if(overlay!=null)Close();}
     }
 }

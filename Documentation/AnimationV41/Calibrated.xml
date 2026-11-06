@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="10" result="Passed" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-05 22:45:35Z" end-time="2026-11-05 22:45:45Z" duration="9.6705289">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="155" result="Passed" start-time="2026-11-05 22:45:35Z" end-time="2026-11-05 22:45:45Z" duration="9.670529" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1190" name="CookAndRun.Delivery.Tests.dll" fullname="C:/Users/김재우/Documents/GitHub/CookAndRun_v0.1/Library/ScriptAssemblies/CookAndRun.Delivery.Tests.dll" runstate="Runnable" testcasecount="69" result="Passed" start-time="2026-11-05 22:45:35Z" end-time="2026-11-05 22:45:45Z" duration="9.568485" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="25804" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1115" name="DeliveryCompletionTests" fullname="DeliveryCompletionTests" classname="DeliveryCompletionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-05 22:44:16Z" end-time="2026-11-05 22:44:21Z" duration="5.218475" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1116" name="FullHandoffExitAndClosedDoorPrecedeWorldReturn" fullname="DeliveryCompletionTests.FullHandoffExitAndClosedDoorPrecedeWorldReturn" methodname="FullHandoffExitAndClosedDoorPrecedeWorldReturn" classname="DeliveryCompletionTests" runstate="Runnable" seed="2007612058" result="Passed" start-time="2026-11-05 22:43:42Z" end-time="2026-11-05 22:43:58Z" duration="15.555344" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1117" name="PauseInterruptAndResponsiveSpeechPreserveOneDelivery" fullname="DeliveryCompletionTests.PauseInterruptAndResponsiveSpeechPreserveOneDelivery" methodname="PauseInterruptAndResponsiveSpeechPreserveOneDelivery" classname="DeliveryCompletionTests" runstate="Runnable" seed="1239626923" result="Passed" start-time="2026-11-05 22:43:58Z" end-time="2026-11-05 22:44:13Z" duration="14.983463" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1118" name="RejectedStaleBagNeverTransfersAndUncalledDoorHasNoExit" fullname="DeliveryCompletionTests.RejectedStaleBagNeverTransfersAndUncalledDoorHasNoExit" methodname="RejectedStaleBagNeverTransfersAndUncalledDoorHasNoExit" classname="DeliveryCompletionTests" runstate="Runnable" seed="601415244" result="Passed" start-time="2026-11-05 22:44:13Z" end-time="2026-11-05 22:44:21Z" duration="8.115559" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1131" name="DeliveryMotionV4Tests" fullname="DeliveryMotionV4Tests" classname="DeliveryMotionV4Tests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-05 22:44:51Z" end-time="2026-11-05 22:44:59Z" duration="8.091667" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1134" name="CorrectHandoffIdleAndCalmHandleClosure" fullname="DeliveryMotionV4Tests.CorrectHandoffIdleAndCalmHandleClosure" methodname="CorrectHandoffIdleAndCalmHandleClosure" classname="DeliveryMotionV4Tests" runstate="Runnable" seed="681439014" result="Passed" start-time="2026-11-05 22:44:21Z" end-time="2026-11-05 22:44:37Z" duration="15.391941" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1133" name="DoorstepPlacesBeforeReleaseAndGroundRemainsDuringLookReturn" fullname="DeliveryMotionV4Tests.DoorstepPlacesBeforeReleaseAndGroundRemainsDuringLookReturn" methodname="DoorstepPlacesBeforeReleaseAndGroundRemainsDuringLookReturn" classname="DeliveryMotionV4Tests" runstate="Runnable" seed="417140912" result="Passed" start-time="2026-11-05 22:44:37Z" end-time="2026-11-05 22:44:46Z" duration="9.940407" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1132" name="ExactV4CellsSavedSceneAndReusableProfileRemainTutorialScoped" fullname="DeliveryMotionV4Tests.ExactV4CellsSavedSceneAndReusableProfileRemainTutorialScoped" methodname="ExactV4CellsSavedSceneAndReusableProfileRemainTutorialScoped" classname="DeliveryMotionV4Tests" runstate="Runnable" seed="383502675" result="Passed" start-time="2026-11-05 22:44:46Z" end-time="2026-11-05 22:44:47Z" duration="0.863915" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1135" name="WrongDeliveryKeepsAngryThroughHandleClosure" fullname="DeliveryMotionV4Tests.WrongDeliveryKeepsAngryThroughHandleClosure" methodname="WrongDeliveryKeepsAngryThroughHandleClosure" classname="DeliveryMotionV4Tests" runstate="Runnable" seed="1684330110" result="Passed" start-time="2026-11-05 22:44:47Z" end-time="2026-11-05 22:44:59Z" duration="11.238576" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1159" name="DeliveryV41Tests" fullname="DeliveryV41Tests" classname="DeliveryV41Tests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-05 22:45:35Z" end-time="2026-11-05 22:45:45Z" duration="9.554136" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1161" name="AngryMovie" fullname="DeliveryV41Tests.AngryMovie" methodname="AngryMovie" classname="DeliveryV41Tests" runstate="Runnable" seed="163143985" result="Passed" start-time="2026-11-05 22:44:59Z" end-time="2026-11-05 22:45:15Z" duration="16.671856" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1160" name="CalmMovie" fullname="DeliveryV41Tests.CalmMovie" methodname="CalmMovie" classname="DeliveryV41Tests" runstate="Runnable" seed="218629893" result="Passed" start-time="2026-11-05 22:45:15Z" end-time="2026-11-05 22:45:32Z" duration="16.743946" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1162" name="DoorstepMovie" fullname="DeliveryV41Tests.DoorstepMovie" methodname="DoorstepMovie" classname="DeliveryV41Tests" runstate="Runnable" seed="1753891351" result="Passed" start-time="2026-11-05 22:45:32Z" end-time="2026-11-05 22:45:45Z" duration="12.668447" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:/Users/김재우/AppData/LocalLow/DefaultCompany/CookAndRun_0_1\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

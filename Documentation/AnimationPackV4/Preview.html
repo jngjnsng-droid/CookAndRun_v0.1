@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CookAndRun v4 · 실제 Play 캡처</title>
+<style>body{margin:0;background:#241d1a;color:#fff2d5;font:16px system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:24px}h1{font-size:24px}p{line-height:1.7;color:#e8d3b0}nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}button,a{font:inherit;color:inherit}button{border:1px solid #b99960;background:#483325;border-radius:8px;padding:10px 16px;cursor:pointer}button[aria-pressed=true]{background:#ae6f30}img{display:block;width:100%;height:auto;border:1px solid #c79c5b;background:#000}small{display:block;margin-top:12px;color:#dec7a4}a{color:#f4c37e}</style>
+<main><h1>튜토리얼 배달 · v4 실제 Play</h1>
+<p>저장된 <b>Tutorial_delivery</b> 씬을 Unity Play 모드에서 재생해 촬영한 연속 프레임입니다. 제공 PNG나 AI 참고 시안을 합성한 구현 증거가 아닙니다. 움직이는 장면은 20fps(노크 25fps), 마지막 복귀 화면은 읽을 수 있도록 1초 유지합니다.</p>
+<nav id="choices"></nav><h2 id="title"></h2><img id="movie" alt="Unity Play 연속 캡처"><small id="detail"></small>
+<p><a href="README.md">연결·검증 기록</a> · <a href="Regression.xml">전체 152개 검사</a> · <a href="Final.xml">최종 관련 12개 검사</a></p>
+<p>APNG 재생을 지원하는 브라우저로 여세요. 아래 선택을 다시 누르면 처음부터 재생합니다. 네이티브 물리 키/마우스 수동 조작은 도구 연결 문제로 수행하지 못했으며, 자동 입력 검사와 실제 씬 Play 렌더링으로 검증했습니다.</p></main>
+<script>
+const clips=[['Calm','정상 직접 전달','봉투 전달 → 수령 → 팔 회수 → 반응 → 손잡이 잡기 → 직접 닫기 → 이동 화면 복귀 · 110프레임'],['Angry','오배달 직접 전달','실제 잘못된 음식/요청 위반 판정 → 화난 반응과 angry 닫기 시트 유지 → 완전히 닫힌 뒤 복귀 · 110프레임'],['Door','문 앞 내려놓기','시선 하강·손등/봉투 윗면 변화 → 바닥 접촉 → 손 놓기 → 회수 → 시선 복귀·고정 봉투 → 월드 봉투 · 85프레임'],['Idle','봉투 선택 중 대기','실제 가방 선택 화면에서 호흡·눈 깜빡임. 발/전신 배율 고정 · 85프레임'],['Knock','노크와 문 열림','v4 준비·접촉·반동·두 번째 접촉·회수, 고정 경첩의 문 열림 · 50프레임']];
+const nav=document.querySelector('#choices');function select(i){const c=clips[i];document.querySelector('#title').textContent=c[1];document.querySelector('#detail').textContent=c[2];document.querySelector('#movie').src='Media/'+c[0]+'.apng?replay='+Date.now();for(const [j,b]of [...nav.children].entries())b.setAttribute('aria-pressed',String(i===j));}clips.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c[1];b.onclick=()=>select(i);nav.append(b)});select(0);
+</script></html>

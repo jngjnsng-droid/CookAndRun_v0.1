@@ -1,0 +1,637 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f054d273fb0b7844799857f8c7145f35, type: 3}
+  m_Name: TutorialMotionV42
+  m_EditorClassIdentifier: 
+  manifest: {fileID: 4900000, guid: e499cfc83371ba648975440a158a1e55, type: 3}
+  manifestSha256: a1fa954158fb2e2056c7ee034e31449009bdd9ba6046687ec92bc4854d3ed1c1
+  knock:
+  - {fileID: -243713759, guid: 3d9f1438454a82d43b5d8860a514ee37, type: 3}
+  - {fileID: 1352699020, guid: 3d9f1438454a82d43b5d8860a514ee37, type: 3}
+  - {fileID: 938666015, guid: 3d9f1438454a82d43b5d8860a514ee37, type: 3}
+  - {fileID: -1971722181, guid: 3d9f1438454a82d43b5d8860a514ee37, type: 3}
+  - {fileID: -1343606326, guid: 3d9f1438454a82d43b5d8860a514ee37, type: 3}
+  - {fileID: -163289340, guid: 3d9f1438454a82d43b5d8860a514ee37, type: 3}
+  - {fileID: 815720802, guid: 3d9f1438454a82d43b5d8860a514ee37, type: 3}
+  - {fileID: 1425307009, guid: 3d9f1438454a82d43b5d8860a514ee37, type: 3}
+  handoff:
+  - {fileID: 436002071, guid: 02e65165ba24e9c4ba0113bd821bae3c, type: 3}
+  - {fileID: 432895659, guid: 02e65165ba24e9c4ba0113bd821bae3c, type: 3}
+  - {fileID: 1085898281, guid: 02e65165ba24e9c4ba0113bd821bae3c, type: 3}
+  - {fileID: 390062835, guid: 02e65165ba24e9c4ba0113bd821bae3c, type: 3}
+  - {fileID: 337045467, guid: 02e65165ba24e9c4ba0113bd821bae3c, type: 3}
+  - {fileID: 14942504, guid: 02e65165ba24e9c4ba0113bd821bae3c, type: 3}
+  - {fileID: 1210591664, guid: 02e65165ba24e9c4ba0113bd821bae3c, type: 3}
+  - {fileID: -1634883763, guid: 02e65165ba24e9c4ba0113bd821bae3c, type: 3}
+  place:
+  - {fileID: 2018334378, guid: 36f9a5c3480e5f34f9b83d956e8c0d43, type: 3}
+  - {fileID: -1671701641, guid: 36f9a5c3480e5f34f9b83d956e8c0d43, type: 3}
+  - {fileID: -19536183, guid: 36f9a5c3480e5f34f9b83d956e8c0d43, type: 3}
+  - {fileID: 627385990, guid: 36f9a5c3480e5f34f9b83d956e8c0d43, type: 3}
+  - {fileID: -1771000641, guid: 36f9a5c3480e5f34f9b83d956e8c0d43, type: 3}
+  - {fileID: 1268973456, guid: 36f9a5c3480e5f34f9b83d956e8c0d43, type: 3}
+  - {fileID: 468025102, guid: 36f9a5c3480e5f34f9b83d956e8c0d43, type: 3}
+  - {fileID: -790111813, guid: 36f9a5c3480e5f34f9b83d956e8c0d43, type: 3}
+  idle:
+  - {fileID: -323987976, guid: 1d8ea14217e4e544ea30782b8771565a, type: 3}
+  - {fileID: 1147755386, guid: 1d8ea14217e4e544ea30782b8771565a, type: 3}
+  - {fileID: -1480208840, guid: 1d8ea14217e4e544ea30782b8771565a, type: 3}
+  - {fileID: 1460006652, guid: 1d8ea14217e4e544ea30782b8771565a, type: 3}
+  - {fileID: -604942190, guid: 1d8ea14217e4e544ea30782b8771565a, type: 3}
+  - {fileID: 1888378625, guid: 1d8ea14217e4e544ea30782b8771565a, type: 3}
+  - {fileID: 979119436, guid: 1d8ea14217e4e544ea30782b8771565a, type: 3}
+  - {fileID: -1851561592, guid: 1d8ea14217e4e544ea30782b8771565a, type: 3}
+  calmClose:
+  - {fileID: 756445305, guid: cd0394d251bbaa8488441f20349df2a2, type: 3}
+  - {fileID: 76114902, guid: cd0394d251bbaa8488441f20349df2a2, type: 3}
+  - {fileID: -159501495, guid: cd0394d251bbaa8488441f20349df2a2, type: 3}
+  - {fileID: 1336207683, guid: cd0394d251bbaa8488441f20349df2a2, type: 3}
+  - {fileID: 1117410211, guid: cd0394d251bbaa8488441f20349df2a2, type: 3}
+  - {fileID: 1740959379, guid: cd0394d251bbaa8488441f20349df2a2, type: 3}
+  - {fileID: 1332086737, guid: cd0394d251bbaa8488441f20349df2a2, type: 3}
+  - {fileID: -525090858, guid: cd0394d251bbaa8488441f20349df2a2, type: 3}
+  angryClose:
+  - {fileID: 963832924, guid: c323224fe38a23a47b18302deca9d0ff, type: 3}
+  - {fileID: 109816328, guid: c323224fe38a23a47b18302deca9d0ff, type: 3}
+  - {fileID: -2140815538, guid: c323224fe38a23a47b18302deca9d0ff, type: 3}
+  - {fileID: 576703644, guid: c323224fe38a23a47b18302deca9d0ff, type: 3}
+  - {fileID: 2069685462, guid: c323224fe38a23a47b18302deca9d0ff, type: 3}
+  - {fileID: 1575462913, guid: c323224fe38a23a47b18302deca9d0ff, type: 3}
+  - {fileID: 2106184811, guid: c323224fe38a23a47b18302deca9d0ff, type: 3}
+  - {fileID: 782286509, guid: c323224fe38a23a47b18302deca9d0ff, type: 3}
+  bagViews:
+  - {fileID: -122579430, guid: 1a5f1fa54c130244590a8b90e3d95c15, type: 3}
+  - {fileID: 271966772, guid: 1a5f1fa54c130244590a8b90e3d95c15, type: 3}
+  - {fileID: -299341373, guid: 1a5f1fa54c130244590a8b90e3d95c15, type: 3}
+  - {fileID: -1232378399, guid: 1a5f1fa54c130244590a8b90e3d95c15, type: 3}
+  calmGrip:
+  - {fileID: 21300000, guid: 69ea18308d8a7924ba02ba43a144394b, type: 2}
+  - {fileID: 21300000, guid: d8f4dcad98c19b844a6c85ccf4f363d8, type: 2}
+  - {fileID: 21300000, guid: f0bf948fd16a55644a814ebe235485c3, type: 2}
+  - {fileID: 21300000, guid: b8e9b27d4d33cad4c8d133bc9eae7594, type: 2}
+  angryGrip:
+  - {fileID: 21300000, guid: ef63431fc2883794a814bbe6087d5d4d, type: 2}
+  - {fileID: 21300000, guid: 7c5c98d9dabeeb34f897a5c9a1ff0de2, type: 2}
+  - {fileID: 21300000, guid: fe4ddfaf7a05be04a835c8a83c19697e, type: 2}
+  - {fileID: 21300000, guid: 3be47860117fec249bc9a9de89d8573c, type: 2}
+  knockOpaque:
+  - serializedVersion: 2
+    x: 94
+    y: 2
+    width: 290
+    height: 247
+  - serializedVersion: 2
+    x: 77
+    y: 2
+    width: 307
+    height: 352
+  - serializedVersion: 2
+    x: 29
+    y: 2
+    width: 355
+    height: 401
+  - serializedVersion: 2
+    x: 72
+    y: 2
+    width: 312
+    height: 352
+  - serializedVersion: 2
+    x: 72
+    y: 0
+    width: 312
+    height: 375
+  - serializedVersion: 2
+    x: 40
+    y: 0
+    width: 344
+    height: 358
+  - serializedVersion: 2
+    x: 48
+    y: 0
+    width: 336
+    height: 343
+  - serializedVersion: 2
+    x: 77
+    y: 0
+    width: 307
+    height: 246
+  handoffOpaque:
+  - serializedVersion: 2
+    x: 5
+    y: 98
+    width: 376
+    height: 163
+  - serializedVersion: 2
+    x: 3
+    y: 98
+    width: 378
+    height: 208
+  - serializedVersion: 2
+    x: 3
+    y: 98
+    width: 378
+    height: 250
+  - serializedVersion: 2
+    x: 3
+    y: 98
+    width: 377
+    height: 249
+  - serializedVersion: 2
+    x: 5
+    y: 99
+    width: 377
+    height: 253
+  - serializedVersion: 2
+    x: 3
+    y: 99
+    width: 378
+    height: 231
+  - serializedVersion: 2
+    x: 3
+    y: 99
+    width: 378
+    height: 190
+  - serializedVersion: 2
+    x: 3
+    y: 99
+    width: 377
+    height: 149
+  placeOpaque:
+  - serializedVersion: 2
+    x: 3
+    y: 41
+    width: 379
+    height: 287
+  - serializedVersion: 2
+    x: 3
+    y: 41
+    width: 379
+    height: 276
+  - serializedVersion: 2
+    x: 3
+    y: 41
+    width: 379
+    height: 238
+  - serializedVersion: 2
+    x: 3
+    y: 41
+    width: 381
+    height: 185
+  - serializedVersion: 2
+    x: 3
+    y: 41
+    width: 379
+    height: 198
+  - serializedVersion: 2
+    x: 3
+    y: 41
+    width: 379
+    height: 189
+  - serializedVersion: 2
+    x: 3
+    y: 41
+    width: 379
+    height: 220
+  - serializedVersion: 2
+    x: 3
+    y: 41
+    width: 381
+    height: 205
+  idleOpaque:
+  - serializedVersion: 2
+    x: 69
+    y: 40
+    width: 251
+    height: 431
+  - serializedVersion: 2
+    x: 69
+    y: 40
+    width: 251
+    height: 432
+  - serializedVersion: 2
+    x: 69
+    y: 40
+    width: 251
+    height: 432
+  - serializedVersion: 2
+    x: 69
+    y: 40
+    width: 251
+    height: 431
+  - serializedVersion: 2
+    x: 69
+    y: 40
+    width: 251
+    height: 430
+  - serializedVersion: 2
+    x: 69
+    y: 40
+    width: 251
+    height: 430
+  - serializedVersion: 2
+    x: 69
+    y: 40
+    width: 251
+    height: 430
+  - serializedVersion: 2
+    x: 69
+    y: 40
+    width: 255
+    height: 432
+  calmOpaque:
+  - serializedVersion: 2
+    x: 67
+    y: 46
+    width: 253
+    height: 431
+  - serializedVersion: 2
+    x: 67
+    y: 46
+    width: 253
+    height: 431
+  - serializedVersion: 2
+    x: 66
+    y: 47
+    width: 255
+    height: 430
+  - serializedVersion: 2
+    x: 28
+    y: 46
+    width: 296
+    height: 431
+  - serializedVersion: 2
+    x: 42
+    y: 46
+    width: 283
+    height: 430
+  - serializedVersion: 2
+    x: 69
+    y: 46
+    width: 250
+    height: 430
+  - serializedVersion: 2
+    x: 66
+    y: 46
+    width: 250
+    height: 430
+  - serializedVersion: 2
+    x: 65
+    y: 45
+    width: 247
+    height: 431
+  angryOpaque:
+  - serializedVersion: 2
+    x: 70
+    y: 46
+    width: 249
+    height: 431
+  - serializedVersion: 2
+    x: 40
+    y: 46
+    width: 247
+    height: 431
+  - serializedVersion: 2
+    x: 37
+    y: 46
+    width: 347
+    height: 431
+  - serializedVersion: 2
+    x: 0
+    y: 46
+    width: 297
+    height: 431
+  - serializedVersion: 2
+    x: 41
+    y: 45
+    width: 287
+    height: 431
+  - serializedVersion: 2
+    x: 38
+    y: 46
+    width: 262
+    height: 430
+  - serializedVersion: 2
+    x: 36
+    y: 46
+    width: 249
+    height: 430
+  - serializedVersion: 2
+    x: 33
+    y: 46
+    width: 250
+    height: 430
+  bagOpaque:
+  - serializedVersion: 2
+    x: 63
+    y: 146
+    width: 418
+    height: 423
+  - serializedVersion: 2
+    x: 67
+    y: 154
+    width: 412
+    height: 409
+  - serializedVersion: 2
+    x: 69
+    y: 162
+    width: 400
+    height: 387
+  - serializedVersion: 2
+    x: 69
+    y: 170
+    width: 400
+    height: 365
+  idleHeads:
+  - {x: 324, y: 475}
+  - {x: 324, y: 476}
+  - {x: 324, y: 476}
+  - {x: 324, y: 475}
+  - {x: 324, y: 474}
+  - {x: 324, y: 474}
+  - {x: 324, y: 474}
+  - {x: 328, y: 476}
+  calmHeads:
+  - {x: 324, y: 481}
+  - {x: 324, y: 481}
+  - {x: 325, y: 481}
+  - {x: 328, y: 481}
+  - {x: 329, y: 480}
+  - {x: 323, y: 480}
+  - {x: 320, y: 480}
+  - {x: 316, y: 480}
+  angryHeads:
+  - {x: 323, y: 481}
+  - {x: 291, y: 481}
+  - {x: 300, y: 481}
+  - {x: 301, y: 481}
+  - {x: 332, y: 480}
+  - {x: 304, y: 480}
+  - {x: 289, y: 480}
+  - {x: 287, y: 480}
+  knockContactPixels:
+  - {x: 180, y: 230}
+  - {x: 180, y: 320}
+  - {x: 160, y: 380}
+  - {x: 135, y: 343}
+  - {x: 145, y: 354}
+  - {x: 150, y: 344}
+  - {x: 145, y: 330}
+  - {x: 180, y: 230}
+  handGripPixels:
+  - {x: 192, y: 260}
+  - {x: 192, y: 306}
+  - {x: 192, y: 348}
+  - {x: 192, y: 347}
+  - {x: 192, y: 352}
+  - {x: 192, y: 330}
+  - {x: 192, y: 289}
+  - {x: 192, y: 248}
+  placeGripPixels:
+  - {x: 192, y: 330}
+  - {x: 192, y: 320}
+  - {x: 192, y: 285}
+  - {x: 192, y: 226}
+  - {x: 192, y: 239}
+  - {x: 192, y: 230}
+  - {x: 192, y: 261}
+  - {x: 192, y: 246}
+  doorHandlePixels:
+  - {x: 318, y: 244}
+  - {x: 308, y: 244}
+  - {x: 295, y: 242}
+  - {x: 254, y: 239}
+  - {x: 227, y: 238}
+  - {x: 191, y: 238}
+  - {x: 148, y: 238}
+  - {x: 109, y: 238}
+  pixelMaterial: {fileID: 2100000, guid: 26b33141d2babc94c808e58dd14af387, type: 2}
+  continuousV41: 1
+  preservePosePixels: 1
+  doorOpensOutward: 1
+  openingWidth: 0.9
+  doorOpenAngle: 68
+  doorPerspective: 4000
+  knockRegistration:
+  - fist: {x: 180, y: 230}
+    wrist: {x: 215, y: 128}
+    sleeve: {x: 279, y: 60}
+    fistWidth: 186.275
+    wristWidth: 50
+    sleeveWidth: 140
+  - fist: {x: 180, y: 320}
+    wrist: {x: 193, y: 209}
+    sleeve: {x: 260, y: 77}
+    fistWidth: 184.6939
+    wristWidth: 50
+    sleeveWidth: 140
+  - fist: {x: 160, y: 380}
+    wrist: {x: 207, y: 212}
+    sleeve: {x: 281, y: 80}
+    fistWidth: 243.09677
+    wristWidth: 50
+    sleeveWidth: 140
+  - fist: {x: 135, y: 343}
+    wrist: {x: 143, y: 264}
+    sleeve: {x: 294, y: 80}
+    fistWidth: 133.2505
+    wristWidth: 50
+    sleeveWidth: 140
+  - fist: {x: 145, y: 354}
+    wrist: {x: 200, y: 226}
+    sleeve: {x: 285, y: 60}
+    fistWidth: 222.2647
+    wristWidth: 50
+    sleeveWidth: 140
+  - fist: {x: 150, y: 344}
+    wrist: {x: 204, y: 216}
+    sleeve: {x: 300, y: 62}
+    fistWidth: 257.07846
+    wristWidth: 50
+    sleeveWidth: 140
+  - fist: {x: 145, y: 330}
+    wrist: {x: 216, y: 189}
+    sleeve: {x: 300, y: 61}
+    fistWidth: 200.95682
+    wristWidth: 50
+    sleeveWidth: 140
+  - fist: {x: 180, y: 230}
+    wrist: {x: 217, y: 126}
+    sleeve: {x: 300, y: 42}
+    fistWidth: 195.05334
+    wristWidth: 50
+    sleeveWidth: 140
+  handoffLeftRegistration:
+  - fist: {x: 122, y: 232}
+    wrist: {x: 95, y: 203}
+    sleeve: {x: 55, y: 118}
+    fistWidth: 90
+    wristWidth: 42
+    sleeveWidth: 105
+  - fist: {x: 120, y: 261}
+    wrist: {x: 95, y: 230}
+    sleeve: {x: 55, y: 118}
+    fistWidth: 90
+    wristWidth: 42
+    sleeveWidth: 105
+  - fist: {x: 121, y: 302}
+    wrist: {x: 105, y: 270}
+    sleeve: {x: 55, y: 118}
+    fistWidth: 90
+    wristWidth: 42
+    sleeveWidth: 105
+  - fist: {x: 130, y: 302}
+    wrist: {x: 105, y: 265}
+    sleeve: {x: 55, y: 118}
+    fistWidth: 90
+    wristWidth: 42
+    sleeveWidth: 105
+  - fist: {x: 125, y: 308}
+    wrist: {x: 100, y: 269}
+    sleeve: {x: 55, y: 118}
+    fistWidth: 90
+    wristWidth: 42
+    sleeveWidth: 105
+  - fist: {x: 120, y: 285}
+    wrist: {x: 88, y: 255}
+    sleeve: {x: 55, y: 118}
+    fistWidth: 90
+    wristWidth: 42
+    sleeveWidth: 105
+  - fist: {x: 122, y: 250}
+    wrist: {x: 100, y: 212}
+    sleeve: {x: 55, y: 118}
+    fistWidth: 90
+    wristWidth: 42
+    sleeveWidth: 105
+  - fist: {x: 125, y: 218}
+    wrist: {x: 100, y: 182}
+    sleeve: {x: 55, y: 118}
+    fistWidth: 90
+    wristWidth: 42
+    sleeveWidth: 105
+  handoffRightRegistration:
+  - fist: {x: 262, y: 232}
+    wrist: {x: 289, y: 203}
+    sleeve: {x: 329, y: 118}
+    fistWidth: 90
+    wristWidth: 42
+    sleeveWidth: 105
+  - fist: {x: 264, y: 261}
+    wrist: {x: 289, y: 230}
+    sleeve: {x: 329, y: 118}
+    fistWidth: 90
+    wristWidth: 42
+    sleeveWidth: 105
+  - fist: {x: 263, y: 302}
+    wrist: {x: 279, y: 270}
+    sleeve: {x: 329, y: 118}
+    fistWidth: 90
+    wristWidth: 42
+    sleeveWidth: 105
+  - fist: {x: 254, y: 302}
+    wrist: {x: 279, y: 265}
+    sleeve: {x: 329, y: 118}
+    fistWidth: 90
+    wristWidth: 42
+    sleeveWidth: 105
+  - fist: {x: 259, y: 308}
+    wrist: {x: 284, y: 269}
+    sleeve: {x: 329, y: 118}
+    fistWidth: 90
+    wristWidth: 42
+    sleeveWidth: 105
+  - fist: {x: 264, y: 285}
+    wrist: {x: 296, y: 255}
+    sleeve: {x: 329, y: 118}
+    fistWidth: 90
+    wristWidth: 42
+    sleeveWidth: 105
+  - fist: {x: 262, y: 250}
+    wrist: {x: 284, y: 212}
+    sleeve: {x: 329, y: 118}
+    fistWidth: 90
+    wristWidth: 42
+    sleeveWidth: 105
+  - fist: {x: 259, y: 218}
+    wrist: {x: 284, y: 182}
+    sleeve: {x: 329, y: 118}
+    fistWidth: 90
+    wristWidth: 42
+    sleeveWidth: 105
+  calmInsideGrip:
+  - {x: 65, y: 224}
+  - {x: 100, y: 218}
+  - {x: 118, y: 214}
+  - {x: 118, y: 214}
+  angryInsideGrip:
+  - {x: 64, y: 224}
+  - {x: 68, y: 218}
+  - {x: 69, y: 214}
+  - {x: 67, y: 214}
+  closeShoulderOffset: {x: 55, y: 72}
+  insideGripLimit: -20
+  insideEdgeInset: 4
+  porchPosition: {x: -10, y: 30}
+  porchPixelScale: 0.7
+  doorPixelScale: 1.75
+  npcPixelScale: 1.95
+  supplementNpcScale: 1.276
+  npcFoot: {x: 30, y: -278}
+  doorHinge: {x: -276.5, y: -18}
+  knockTarget: {x: -95, y: 0}
+  knockScale: 1.25
+  handoffScale: 1.25
+  placeScale: 1.45
+  doorRightPixels:
+  - 342
+  - 340
+  - 329
+  - 293
+  - 270
+  - 233
+  - 193
+  - 148
+  focalLength: 800
+  eyeHeight: 370
+  wallDepth: 1020
+  lookDownDegrees: 14
+  groundPoint: {x: 370, y: 880}
+  heldBagPosition: {x: 50, y: -160, z: 560}
+  worldBagOffset: {x: 0.75, y: 0.08}
+  bagPixelWorldScale: 0.35
+  knockSeconds:
+  - 0.14
+  - 0.15
+  - 0.15
+  - 0.09
+  - 0.12
+  - 0.09
+  - 0.15
+  - 0.18
+  placeSeconds:
+  - 0.18
+  - 0.28
+  - 0.35
+  - 0.24
+  - 0.15
+  - 0.2
+  - 0.26
+  - 0.2
+  closeSeconds:
+  - 0.18
+  - 0.22
+  - 0.18
+  - 0.22
+  - 0.16
+  - 0.24
+  - 0.24
+  - 0.18

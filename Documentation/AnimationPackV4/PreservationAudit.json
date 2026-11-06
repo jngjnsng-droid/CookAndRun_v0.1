@@ -1,0 +1,56 @@
+﻿{
+    "Branch":  "Deliver",
+    "Head":  "3b993c2",
+    "ProductionAssets":  [
+                             {
+                                 "File":  "Player/player_knock_fp_8.png",
+                                 "SourceUnchanged":  true,
+                                 "ImportedIdentical":  true,
+                                 "Sha256":  "b6ae9a82749873e6108957ad133b186f64421036594f2a8fa5641a72f5463204"
+                             },
+                             {
+                                 "File":  "Player/player_handoff_fp_8.png",
+                                 "SourceUnchanged":  true,
+                                 "ImportedIdentical":  true,
+                                 "Sha256":  "f33b0a60f257145f163abb147b8a747a9a867c33ebdbed29eee3b57512d7c0c4"
+                             },
+                             {
+                                 "File":  "Player/player_place_down_fp_8.png",
+                                 "SourceUnchanged":  true,
+                                 "ImportedIdentical":  true,
+                                 "Sha256":  "67d2597348c5e0b53c17575deaf79f5f470f142fcd2d59016365233b808c3e87"
+                             },
+                             {
+                                 "File":  "NPC/npc_wait_idle_8.png",
+                                 "SourceUnchanged":  true,
+                                 "ImportedIdentical":  true,
+                                 "Sha256":  "6c5f88abc93e612b0a2836b5d64e072ec3ea8c4f805e3eb9e76f9872c904d49a"
+                             },
+                             {
+                                 "File":  "NPC/npc_close_door_calm_8.png",
+                                 "SourceUnchanged":  true,
+                                 "ImportedIdentical":  true,
+                                 "Sha256":  "84628f21cb5930119fd75809ddadc32d05598d81c966a30fd3f74c72d4c87007"
+                             },
+                             {
+                                 "File":  "NPC/npc_close_door_angry_8.png",
+                                 "SourceUnchanged":  true,
+                                 "ImportedIdentical":  true,
+                                 "Sha256":  "3c3beb637209c8d692c4b74ed371bd06b83f7e776b70b498b4bcd66d612cb9eb"
+                             },
+                             {
+                                 "File":  "Props/delivery_bag_downview_4.png",
+                                 "SourceUnchanged":  true,
+                                 "ImportedIdentical":  true,
+                                 "Sha256":  "e03be49ae549f0bf73185663fa8e17814b71fa37837e0d3d9c0041d32b474da2"
+                             }
+                         ],
+    "ControllerExceptWorldVisualRestoreUnchanged":  true,
+    "ExistingAssetMetasChanged":  [
+
+                                  ],
+    "OtherMapsChanged":  [
+
+                         ],
+    "PreviewOrReferencesUsedAsBackground":  false
+}

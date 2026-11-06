@@ -1,5 +1,7 @@
 # 백엔드 A 작동 코드 연결 안내
 
+> 2026-11-05 v4 표시: 직접 전달은 수령 → 빈손 회수 → 실제 결과 반응 → NPC가 손잡이를 잡고 닫기 → 완전 닫힘 뒤 같은 씬의 이동 화면 복귀다. 문 앞 배달은 별도 시선/내려놓기/접지/손 놓기/시선 복귀를 사용한다. `DeliveryFirstPersonMotionPack`은 장면별 표시 기준점이며 A 판정·시간·재화·수락 계약은 바꾸지 않는다. `RestoreCompletedWorldVisual(LastResult)`는 저장 결과의 문 앞 봉투 표시만 복원하고 소비·정산·결과 통지를 호출하지 않는다. 기존 A 반응 완료 승인과 수동 주방 복귀 계약을 유지한다.
+
 > 2026-11-04 튜토리얼 표시 V2: 수락된 기존 결과만 B의 전신 수령 → 팔 회수 → 실내 보행 → 실제 닫힘 완료로 표시한다. `DeliveryFirstPersonPresentation.CloseDoor()`는 닫힘 누락의 표시 복구만 담당한다. 그 뒤 기존 A 반응 종료 승인과 수동 주방 복귀 계약을 사용한다. 표시 단계마다 소비/정산하지 않으며, A 승인 대기가 이동 잠금을 영원히 유지하지 않게 했다. 완료된 월드 NPC는 표시/Collider를 정리한다. A 시간·금액·판정 규칙은 변경하지 않았다.
 
 > 2026-11-03 튜토리얼 1인칭 표시: 기존 `DeliverySession.TryDeliverAccepted` → `GameFlowController.ReportTutorialDelivery` 수락 계약을 유지한다. 시각 연출 종료 후 B는 `Stage1Run.AcknowledgeTutorialResult`로 기존 `TryFinishCustomerReaction`만 요청하고 이동 잠금을 해제한다. 자동 복귀는 같은 `Tutorial_delivery`의 이동 화면이며 Kitchen 전환/스테이지 완료/재도전은 기존 복귀 버튼 요청에서만 실행한다. 표시는 시간·재화·정산·봉투를 추가 변경하지 않는다. 상세 연결은 [FirstPerson-Delivery.md](FirstPerson-Delivery.md)를 참고한다.
@@ -355,3 +357,21 @@ TutorialDeliveryController.DeliveryCompleted를 OnEnable 구독/OnDisable 해제
 - FramePanel은 패널의 기존 Image를 투명하게 남겨 클릭 차단 보존. 원화 버튼으로 복귀할 때 targetGraphic도 원래 Image로 복원.
 
 - Deliver2 원본의 최종 검증 기록(이번 통합 결과가 아님): 분리된 Unity 6000.0.65f1 프로젝트에서 Stage0JourneyTests 및 DeliveryInteractionLayoutTests 5/5 통과. 튜토리얼 조리·포장·실패 재도전·성공 후 STAGE1 연결, 주문서 조회 중 시간 진행 및 주문 데이터 불변을 검증했다. 1920×1080과 960×540 Play Mode 렌더 캡처로 주문서 제목/음식/재료 수량과 결과창의 잘림·겹침을 확인했다. 테스트 결과: work/casual-orders-verified.xml(작업공간). 별도 실행 파일 빌드 및 장시간 수동 플레이는 수행하지 않았다.
+
+### 2026-11-06 · 이전 v4.1 표시 연결 (최신은 아래 v4.2)
+
+튜토리얼은 `AnimationV41/TutorialMotionV41.asset`을 사용한다. 원본 v4 프로필/PNG와 STAGE1 연결은 보존한다. 배경은 overlay 전체를 채우고, 인물/행동 메뉴는 기존 1280×720 구도를 유지한다. 문짝은 NPC 출입구 마스크와 독립된 연속 투영 메시이며 NPC/실내의 가림은 유지한다.
+
+`CallV41`/`HandoffV41`/`CloseDoorV41`는 표시만 재생한다. 기존 Controller의 세션 수락/봉투 소비/정산/완료 통지를 다시 호출하지 않는다. 전달 3→4에서 별도 봉투를 숨기는 계약도 유지한다. 표시 코루틴은 기존 scaled deltaTime/명시적 일시정지 정책을 따른다. 종료/중단/재개 처리는 기존 Controller와 `Close`/`ResetV4`를 사용한다.
+
+NPC가 문을 닫을 때 `handleGrip`의 복제 손을 표시하지 않는다. `npcDoorReach`가 원래 NPC 이미지의 연결된 팔을 안쪽 가장자리로 잇고, NPC 이미지 전체는 문 뒤에서 가려진다. `calmInsideGrip`/`angryInsideGrip`/`closeShoulderOffset`/`insideGripLimit`/`insideEdgeInset`은 장면별 프로필 값이다. 기존 `DoorHandleError`는 이전 v4 복제 손 좌표 검사값으로, v4.1의 접촉/팔 연결/가림 판정에 사용하지 않는다. 0이라는 수치가 외형 검증을 대신하지 않는다.
+
+### 2026-11-06 · 최신 v4.2 원본 포즈와 바깥 문
+
+튜토리얼의 저장 프로필은 `AnimationV42/TutorialMotionV42.asset`이다. `preservePosePixels=true`이며 플레이어 팔과 NPC 팔/몸 메시 변형을 사용하지 않는다. 원본 셀 전체를 균일 배율로 표시하고 이동으로 접점을 연결한다. 이전 v4.1의 소매 끌어당기기와 NPC 팔 변형 계약은 최신 프로필에 적용하지 않는다. `doorOpensOutward`/`DeliveryDoorProjection.opensOutward`가 켜져 문이 바깥으로 열리고 NPC는 문 뒤에서 원본 시트 그대로 가려진다.
+
+`HandoffRigidV42`와 `PlaceRigidV42`는 기존 세션이 수락한 결과의 표시만 담당한다. 판정·봉투 소비·정산·완료 통지를 호출하지 않는다. 별도 봉투→NPC 4번 내장 봉투 전환, 접지→손 놓기, 문 완전 닫힘→같은 씬 이동 화면 복귀를 유지한다. 명시적 일시정지는 기존 scaled deltaTime, 중단/재개는 기존 Controller와 Close/Reset 처리다. STAGE1과 주방 연결은 바꾸지 않는다.
+
+### 2026-11-06 · 최신 컷신 팩 연결
+
+현재 튜토리얼 프로필은 `CutsceneV1/TutorialCutsceneMotion.asset`이며 선택적 `DeliveryCutscenePack`을 참조한다. 벨의 접촉/눌림/소리와 manifest의 5단계 문, 기존 NPC의 닫기만 교체했다. 기존 v4 노크/직접 전달/내려놓기와 Controller/Core의 주문·호출·소비·정산·시간 경로는 유지한다. `CloseCutsceneDoor`는 기존 수락 결과의 성공/실패 분기를 읽고 문이 완전히 닫힌 뒤 기존 표시 완료 콜백으로 돌아간다. 연출에서 정산이나 소비를 호출하지 않는다.

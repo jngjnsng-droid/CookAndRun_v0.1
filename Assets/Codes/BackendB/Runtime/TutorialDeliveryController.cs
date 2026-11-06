@@ -108,6 +108,7 @@ namespace CookAndRun.Delivery
         void Start()
         {
             if(!enabled) return; view.Bind(this); view.Hide();
+            if(firstPerson!=null)firstPerson.RestoreCompletedWorldVisual(LastResult);
             if(firstPerson!=null)firstPerson.returnButton.onClick.AddListener(ReturnToShop);
             if(run==null)return;
             if(LastResult!=null) {

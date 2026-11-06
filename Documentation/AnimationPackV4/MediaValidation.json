@@ -1,0 +1,47 @@
+﻿[
+    {
+        "Name":  "Calm",
+        "Width":  960,
+        "Height":  540,
+        "Frames":  110,
+        "CompleteChunks":  true,
+        "SourceFirst":  "F2F1A4317C82A780056EA99CA2B0EFD22F1B4D80C3F059361FA6A48427D3E058",
+        "MediaSha256":  "D2A05D691900F91EE3363313DA89925819EC6DF03DE3C52697C09AC7B7205186"
+    },
+    {
+        "Name":  "Angry",
+        "Width":  960,
+        "Height":  540,
+        "Frames":  110,
+        "CompleteChunks":  true,
+        "SourceFirst":  "F2F1A4317C82A780056EA99CA2B0EFD22F1B4D80C3F059361FA6A48427D3E058",
+        "MediaSha256":  "931D76525DEBE485CF4F93FA1CC0522537DFBEA5883D30A59D983F4D63E62516"
+    },
+    {
+        "Name":  "Door",
+        "Width":  960,
+        "Height":  540,
+        "Frames":  85,
+        "CompleteChunks":  true,
+        "SourceFirst":  "568D4F6D63D492338621354CD7DEC09433167242651330A34B888535BF8F4A94",
+        "MediaSha256":  "EC68376932FB1C51D0798512D1A425B11131074FB661352BCF02FE3CB5C8862B"
+    },
+    {
+        "Name":  "Idle",
+        "Width":  960,
+        "Height":  540,
+        "Frames":  85,
+        "CompleteChunks":  true,
+        "SourceFirst":  "2CF84A0530B61FC942A1671360F0658832495EC7DC174CDEC21914B99B034085",
+        "MediaSha256":  "AD2C7DAC9A96F5BFF19C2A8247C640F176025DFFB098443D132AFD702F0D745D"
+    },
+    {
+        "Name":  "Knock",
+        "Width":  960,
+        "Height":  540,
+        "Frames":  50,
+        "CompleteChunks":  true,
+        "SourceFirst":  "D809796F806D895F742432650F90B6789208F6CCCF8AD2E1AF6CE85CF73BF665",
+        "MediaSha256":  "9B7E4A317F02A1F60B7101B629A7E3E40636E7D93274363553C88FEC1915CA8A"
+    }
+]
