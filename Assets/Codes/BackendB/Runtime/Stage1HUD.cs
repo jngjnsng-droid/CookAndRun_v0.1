@@ -18,11 +18,21 @@ namespace CookAndRun.Delivery
         public GameObject navigation;
         public Image resultImage;
         public Sprite passed,failed;
+        [SerializeField] RectTransform statusGroup;
+        [SerializeField] Image timerPanel, moneyPanel, stagePanel;
+        [SerializeField] Text walletValue, stageSummary;
+        Flow displayFlow;
+        bool HasCounterPanels => statusGroup != null && timerPanel != null && moneyPanel != null && walletValue != null && stageSummary != null;
+        /// <summary>조립 화면 표시 담당이 읽는 공용 헤더와 스테이지 이미지 연결 여부.</summary>
+        public RectTransform HeaderRect => statusGroup;
+        public bool HasStagePanel => stagePanel != null;
+        bool AssemblyOpen => CookAndRun.Cooking.BurgerAssemblyHud.Active != null || SceneManager.GetActiveScene().name=="Making_Burger";
         Stage1Run run;
         Stage1OrderBoard orderBoard;
         Stage1DeliveryController delivery;
         RectTransform kitchenInventory, burgerFinish;
         readonly Vector3[] reservedCorners=new Vector3[4];
+        void OnEnable() {BindDisplayFlow();}
         void LateUpdate() {RefreshResponsiveLayout();}
         /// <summary>화면 표시 담당: 해상도/Free Aspect 변경 시 상단·하단 여백과 모달 배율만 갱신한다.
         /// Canvas 루트나 주인공/맵 Scale은 변경하지 않는다. 시간·돈·주문 상태에는 영향이 없다.</summary>
@@ -31,42 +41,132 @@ namespace CookAndRun.Delivery
             var root=(RectTransform)transform;
             float width=root.rect.width,height=root.rect.height;
             if(width<1 || height<1)return;
-            var top=(RectTransform)status.transform.parent;
+            var top=HasCounterPanels?statusGroup:(RectTransform)status.transform.parent;
             bool kitchen=SceneManager.GetActiveScene().name=="Kitchen";
-            bool assembly=SceneManager.GetActiveScene().name=="Making_Burger";
+            bool assembly=AssemblyOpen;
             top.anchorMin=new Vector2(0,1);top.anchorMax=new Vector2(1,1);top.pivot=new Vector2(.5f,1);
             top.anchoredPosition=new Vector2(0,-12);top.sizeDelta=new Vector2(-32,84);
-            TopText(status,11,32,26);TopText(modeLabel,47,24,18);
+            if(!HasCounterPanels) {TopText(status,11,32,26);TopText(modeLabel,47,24,18);}
             modeLabel.gameObject.SetActive(!assembly);
-            if(assembly) {
+            if(assembly && !HasCounterPanels) {
                 if(burgerFinish==null)burgerFinish=GameObject.Find("Finish_Making_Burger_UI")?.transform as RectTransform;
                 float available=width*.5f;
                 if(burgerFinish!=null)available=Mathf.Min(available,InHudSpace(burgerFinish,root).xMin+width*.5f-32);
                 top.anchorMin=top.anchorMax=top.pivot=new Vector2(0,1);
                 top.anchoredPosition=new Vector2(16,-12);top.sizeDelta=new Vector2(Mathf.Max(120,available),48);
-                TopText(status,6,34,24);
+                if(!HasCounterPanels)TopText(status,6,34,24);
             }
+            if(HasCounterPanels)LayoutCounterPanels(top);
             if(navigation!=null) {
                 var nav=(RectTransform)navigation.transform;
                 nav.anchorMin=Vector2.zero;nav.anchorMax=new Vector2(1,0);nav.pivot=new Vector2(.5f,0);
                 float bottom=12;
-                if(kitchen) {
+                if(kitchen || assembly) {
                     if(kitchenInventory==null)kitchenInventory=GameObject.Find("CookInven")?.transform as RectTransform;
                     // 별도 Canvas 배율도 고려해 실제 보관함 윗변보다 위에 배치한다. 요리 UI 자체는 이동하지 않는다.
                     if(kitchenInventory!=null)bottom=Mathf.Max(bottom,InHudSpace(kitchenInventory,root).yMax+height*.5f+12);
                 }
                 nav.anchoredPosition=new Vector2(0,bottom);nav.sizeDelta=new Vector2(0,56);
-                var buttons=run!=null && run.IsTutorial?new[]{travel,orders}:new[]{travel,orders,clear};
+                var buttons=assembly?new[]{orders}:run!=null && run.IsTutorial?new[]{travel,orders}:new[]{travel,orders,clear};
                 float buttonWidth=Mathf.Min(260,(width-56)/3);
                 for(int i=0;i<buttons.Length;i++) {
                     var rect=(RectTransform)buttons[i].transform;
                     rect.anchorMin=rect.anchorMax=rect.pivot=new Vector2(.5f,.5f);
-                    rect.anchoredPosition=new Vector2((i-(buttons.Length-1)*.5f)*(buttonWidth+12),0);rect.sizeDelta=new Vector2(buttonWidth,52);
+                    float x=assembly?-nav.rect.width*.5f+16+buttonWidth*.5f:(i-(buttons.Length-1)*.5f)*(buttonWidth+12);
+                    rect.anchoredPosition=new Vector2(x,0);rect.sizeDelta=new Vector2(buttonWidth,52);
                 }
             }
             FitPanel(ordersPanel,760,610,width,height);FitPanel(resultPanel,610,620,width,height);FitPanel(pausePanel,440,220,width,height);
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
 
+        }
+        void LayoutCounterPanels(RectTransform top)
+        {
+            var root=(RectTransform)transform;
+            float scale=Mathf.Max(.05f,Mathf.Min(1,(root.rect.width-32)/1416f));
+            float width=240*scale, gap=12*scale;
+            top.anchorMin=new Vector2(0,1);top.anchorMax=Vector2.one;top.pivot=new Vector2(.5f,1);
+            top.anchoredPosition=new Vector2(0,-12);
+            PlaceCounterPanel(timerPanel,width,0);
+            PlaceCounterPanel(moneyPanel,width,0);
+            moneyPanel.rectTransform.anchoredPosition=new Vector2(width+gap,0);
+            CounterValueArea(status);CounterValueArea(walletValue);
+            var oldBackground=top.GetComponent<Image>();if(oldBackground!=null)oldBackground.enabled=false;
+            float headerHeight=PanelHeight(timerPanel,width);
+            if(stagePanel!=null) {
+                var rect=stagePanel.rectTransform;float stageWidth=400*scale;
+                rect.anchorMin=rect.anchorMax=rect.pivot=new Vector2(.5f,1);
+                rect.anchoredPosition=Vector2.zero;rect.sizeDelta=new Vector2(stageWidth,PanelHeight(stagePanel,stageWidth));
+                stagePanel.preserveAspect=true;stagePanel.raycastTarget=false;
+                var value=stageSummary.rectTransform;
+                value.anchorMin=new Vector2(.08f,.34f);value.anchorMax=new Vector2(.92f,.67f);
+                value.anchoredPosition=value.sizeDelta=Vector2.zero;
+                stageSummary.alignment=TextAnchor.MiddleCenter;stageSummary.raycastTarget=false;
+                stageSummary.resizeTextForBestFit=false;stageSummary.horizontalOverflow=HorizontalWrapMode.Overflow;
+                headerHeight=Mathf.Max(headerHeight,rect.sizeDelta.y);
+                FitCounterValue(stageSummary);
+            }
+            else HeaderDetail(stageSummary,width*2+gap+16,6,32,26);
+            timerPanel.rectTransform.anchoredPosition=new Vector2(0,-(headerHeight-PanelHeight(timerPanel,width))/2);
+            moneyPanel.rectTransform.anchoredPosition=new Vector2(width+gap,-(headerHeight-PanelHeight(moneyPanel,width))/2);
+            HeaderDetail(modeLabel,0,headerHeight+4,24,18);
+            modeLabel.color=SceneManager.GetActiveScene().name=="Kitchen"?new Color(1,.95f,.8f):DeliveryReadableStyle.Ink;
+            top.sizeDelta=new Vector2(-32,headerHeight+(modeLabel.gameObject.activeSelf?28:0));
+            FitCounterValue(status);FitCounterValue(walletValue);
+        }
+        static float PanelHeight(Image image,float width) => image.sprite==null?width*576/2121:width*image.sprite.rect.height/image.sprite.rect.width;
+        static void PlaceCounterPanel(Image image,float width,float offset)
+        {
+            var rect=image.rectTransform;
+            rect.anchorMin=rect.anchorMax=rect.pivot=new Vector2(0,1);
+            rect.anchoredPosition=new Vector2(0,-offset);rect.sizeDelta=new Vector2(width,PanelHeight(image,width));
+            image.preserveAspect=true;image.raycastTarget=false;
+        }
+        static void CounterValueArea(Text value)
+        {
+            var rect=value.rectTransform;rect.anchorMin=new Vector2(.27f,.23f);rect.anchorMax=new Vector2(.91f,.77f);
+            rect.pivot=new Vector2(.5f,.5f);rect.anchoredPosition=Vector2.zero;rect.sizeDelta=Vector2.zero;
+            value.alignment=TextAnchor.MiddleCenter;value.raycastTarget=false;value.supportRichText=false;
+            value.resizeTextForBestFit=false;value.horizontalOverflow=HorizontalWrapMode.Overflow;value.verticalOverflow=VerticalWrapMode.Truncate;
+        }
+        static void HeaderDetail(Text value,float inset,float offset,float height,int maximum)
+        {
+            TopText(value,offset,height,maximum);
+            value.rectTransform.anchoredPosition=new Vector2(inset/2,-offset);
+            value.rectTransform.sizeDelta=new Vector2(-inset,height);
+        }
+        static void FitCounterValue(Text value)
+        {
+            if(value.font==null || value.rectTransform.rect.width<=0)return;
+            int maximum=Mathf.Max(1,Mathf.Min(30,Mathf.FloorToInt(value.rectTransform.rect.height*.85f)));
+            var settings=value.GetGenerationSettings(Vector2.zero);settings.fontSize=maximum;settings.resizeTextForBestFit=false;
+            float preferred=value.cachedTextGeneratorForLayout.GetPreferredWidth(value.text,settings)/value.pixelsPerUnit;
+            float height=value.cachedTextGeneratorForLayout.GetPreferredHeight(value.text,settings)/value.pixelsPerUnit;
+            // 공용 글꼴의 실제 줄 높이도 맞춰 숫자 전체가 잘리지 않게 한다.
+            float fit=Mathf.Min(1,(value.rectTransform.rect.width-4)/Mathf.Max(1,preferred),
+                (value.rectTransform.rect.height-2)/Mathf.Max(1,height));
+            value.fontSize=Mathf.Max(1,Mathf.FloorToInt(maximum*fit));
+        }
+        void BindDisplayFlow()
+        {
+            var current=Flow.Instance;
+            if(displayFlow!=current) {
+                if(displayFlow!=null)displayFlow.Changed-=RefreshCounters;
+                displayFlow=current;
+                if(displayFlow!=null)displayFlow.Changed+=RefreshCounters;
+            }
+            RefreshCounters();
+        }
+        void RefreshCounters()
+        {
+            if(!HasCounterPanels || displayFlow==null || displayFlow.Session==null)return;
+            var session=displayFlow.Session;
+            bool tutorial=run!=null && run.IsTutorial;
+            int seconds=tutorial?(int)session.ElapsedSeconds:(int)Math.Ceiling(session.RemainingSeconds);
+            status.text=$"{seconds/60:00}:{seconds%60:00}";
+            walletValue.text=$"{session.Wallet:N0}원";
+            stageSummary.text=tutorial?$"STAGE {session.ChapterNumber} · 튜토리얼":$"STAGE {session.ChapterNumber}   수익 {session.ChapterRevenue:N0} / {session.CurrentRules.RevenueTarget:N0}원";
+            FitCounterValue(status);FitCounterValue(walletValue);
         }
         Rect InHudSpace(RectTransform target,RectTransform root)
         {
@@ -95,8 +195,9 @@ namespace CookAndRun.Delivery
             foreach(var value in new[]{targetValue,revenueValue,completedValue})DeliveryReadableStyle.TextStyle(value,27,true);
             DeliveryReadableStyle.TextStyle(resultText,20);
             foreach(var button in new[]{retry,menu,orders,clear,resume})DeliveryReadableStyle.SkinButton(button);
-            DeliveryReadableStyle.FramePanel(status.transform.parent.gameObject);
+            if(!HasCounterPanels)DeliveryReadableStyle.FramePanel(status.transform.parent.gameObject);
             orderBoard=ordersPanel.AddComponent<Stage1OrderBoard>();orderBoard.Initialize(run,ordersText,ordersClose);
+            BindDisplayFlow();
             travel.onClick.AddListener(()=>run.Travel(SceneManager.GetActiveScene().name=="Kitchen"?run.DeliveryScene:"Kitchen"));
             clear.onClick.AddListener(()=>run.Clear());orders.onClick.AddListener(()=>ordersPanel.SetActive(!ordersPanel.activeSelf));
             retry.onClick.AddListener(run.Retry);resume.onClick.AddListener(()=>Flow.Instance.SetPaused(false));
@@ -120,18 +221,26 @@ namespace CookAndRun.Delivery
             if(canvas!=null)canvas.enabled=!f.IsSwitchingScene && s.LoadingDepth==0 && SceneManager.GetActiveScene().name!="MainPlay";
             bool kitchen=SceneManager.GetActiveScene().name=="Kitchen";
             bool apartment=SceneManager.GetActiveScene().name.StartsWith("Stage1_Delivery") || (run.IsTutorial && SceneManager.GetActiveScene().name==run.DeliveryScene);
-            int seconds=(int)Math.Ceiling(s.RemainingSeconds);
-            status.text=$"STAGE 1   {seconds/60:00}:{seconds%60:00}   수익 {s.ChapterRevenue:N0} / {s.CurrentRules.RevenueTarget:N0}원   보유 {s.Wallet:N0}원";
-            if(run.IsTutorial) {
-                int elapsed=(int)s.ElapsedSeconds;
-                status.text=$"STAGE 0   튜토리얼   경과 {elapsed/60:00}:{elapsed%60:00}";
+            if(HasCounterPanels) {
+                if(displayFlow!=f)BindDisplayFlow();
+                RefreshCounters();
             }
-            if(!run.IsTutorial && SceneManager.GetActiveScene().name=="Making_Burger")
-                status.text=$"STAGE 1   {seconds/60:00}:{seconds%60:00}   수익 {s.ChapterRevenue:N0} / {s.CurrentRules.RevenueTarget:N0}원";
+            else {
+                int seconds=(int)Math.Ceiling(s.RemainingSeconds);
+                status.text=$"STAGE 1   {seconds/60:00}:{seconds%60:00}   수익 {s.ChapterRevenue:N0} / {s.CurrentRules.RevenueTarget:N0}원   보유 {s.Wallet:N0}원";
+                if(run.IsTutorial) {
+                    int elapsed=(int)s.ElapsedSeconds;
+                    status.text=$"STAGE 0   튜토리얼   경과 {elapsed/60:00}:{elapsed%60:00}";
+                }
+                if(!run.IsTutorial && SceneManager.GetActiveScene().name=="Making_Burger")
+                    status.text=$"STAGE 1   {seconds/60:00}:{seconds%60:00}   수익 {s.ChapterRevenue:N0} / {s.CurrentRules.RevenueTarget:N0}원";
+            }
             modeLabel.text=run.practiceMode?"배달 연습 모드 · 연습용 봉투 사용":"조리·포장한 음식을 골라 요청대로 배달하세요.";
             if(run.IsTutorial)modeLabel.text="직접 조리·포장한 음식을 튜토리얼 주택에 정확히 배달하세요.";
             travelLabel.text=apartment?"가게로 돌아가기":"배달 시작";
-            clear.gameObject.SetActive(!run.IsTutorial);
+            bool assembly=AssemblyOpen;
+            travel.gameObject.SetActive(!assembly);
+            clear.gameObject.SetActive(!assembly && !run.IsTutorial);
             travel.interactable=playing && f.CanAcceptActions && (apartment || kitchen);
             clear.interactable=!run.IsTutorial && playing && f.CanAcceptActions && s.ChapterRevenue>=s.CurrentRules.RevenueTarget;
             orders.interactable=playing && f.CanAcceptActions;
@@ -163,6 +272,11 @@ namespace CookAndRun.Delivery
             }
             f.SetBusinessClockSuspended(this,false);
         }
-        void OnDisable() {if(Flow.Instance!=null)Flow.Instance.SetBusinessClockSuspended(this,false);}
+        void OnDisable()
+        {
+            if(displayFlow!=null)displayFlow.Changed-=RefreshCounters;
+            displayFlow=null;
+            if(Flow.Instance!=null)Flow.Instance.SetBusinessClockSuspended(this,false);
+        }
     }
 }

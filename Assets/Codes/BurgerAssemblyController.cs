@@ -169,7 +169,28 @@ namespace CookAndRun.Cooking
             RefreshHighlight();
         }
 
-        private void Start() { BuildDraftControls(); LoadDraft(); }
+        private void Start()
+        {
+            EnsureInventoryView();
+            BuildDraftControls();
+            LoadDraft();
+        }
+        private void EnsureInventoryView()
+        {
+            if (FindFirstObjectByType<KitchenInventoryView>() != null) return;
+            var config = Resources.Load<KitchenCookingConfig>("KitchenCookingConfig");
+            if (config == null) return;
+            var inventory = FindFirstObjectByType<KitchenPattyInventory>();
+            if (inventory == null) {
+                var storage = new GameObject("AssemblyInventory");
+                storage.transform.SetParent(transform, false);
+                inventory = storage.AddComponent<KitchenPattyInventory>();
+            }
+            var view = new GameObject("InventoryHUD", typeof(RectTransform));
+            view.transform.SetParent(transform, false);
+            view.AddComponent<KitchenInventoryView>().Initialize(inventory, config);
+            view.GetComponent<Canvas>().sortingOrder = 210;
+        }
         /// <summary>슬롯 버튼이 0~2 번호로 호출. 다른 버거의 재료/완성품을 변경하지 않는다.</summary>
         public bool SelectDraft(int index)
         {
@@ -218,6 +239,9 @@ namespace CookAndRun.Cooking
                 Time.timeScale <= 0 || Input.GetKeyDown(KeyCode.Escape)) return false;
             var flow = GameFlowController.Instance;
             if (flow != null && (flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions))) return false;
+            var hud = CookAndRun.Delivery.Stage1Run.Instance == null ? null : CookAndRun.Delivery.Stage1Run.Instance.hud;
+            if ((hud != null && hud.ordersPanel.activeInHierarchy) ||
+                FindFirstObjectByType<BurgerDetailsPanel>() != null) return false;
             if (ruleWindows != null)
                 foreach (var window in ruleWindows) if (window != null && window.IsOpen) return false;
             return true;

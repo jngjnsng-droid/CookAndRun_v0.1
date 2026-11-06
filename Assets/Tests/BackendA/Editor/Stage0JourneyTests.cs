@@ -126,6 +126,13 @@ public sealed class Stage0JourneyTests
         Capture("FirstOrderPrompt");
         first.onClick.Invoke();yield return null;
         var run=Stage1Run.Instance;var hud=run.hud;
+        // 폰트의 실제 줄 높이 때문에 시간·금액·스테이지 문자가 통째로 잘리지 않아야 한다.
+        foreach(var value in new[]{hud.status,(UnityEngine.UI.Text)Get(hud,"walletValue"),(UnityEngine.UI.Text)Get(hud,"stageSummary")}) {
+            Assert.IsNotEmpty(value.text);
+            var generator=new TextGenerator();
+            Assert.IsTrue(generator.Populate(value.text,value.GetGenerationSettings(value.rectTransform.rect.size)));
+            Assert.Greater(generator.verts.Count,4,value.name+" 숫자와 스테이지 정보가 실제로 렌더링되어야 한다.");
+        }
         Assert.IsTrue(hud.ordersPanel.activeSelf);
         var board=hud.ordersPanel.GetComponent<Stage1OrderBoard>();Assert.IsNotNull(board);
         Assert.IsFalse(hud.ordersText.gameObject.activeSelf);

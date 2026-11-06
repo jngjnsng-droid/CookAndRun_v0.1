@@ -17,6 +17,9 @@ namespace CookAndRun.Cooking
         private struct HiddenCanvas
         {
             public CanvasGroup group;
+            public Canvas canvas;
+            public int sortingOrder;
+            public bool keptVisible;
             public float alpha;
             public bool blocksRaycasts, interactable, added;
         }
@@ -56,9 +59,19 @@ namespace CookAndRun.Cooking
                 cameras.Add(camera, camera.enabled);
                 camera.enabled = false;
             }
+            int overlayOrder = GetComponentInChildren<Canvas>(true).sortingOrder;
             foreach (var canvas in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
             {
                 if (canvas.transform.IsChildOf(transform)) continue;
+                bool sharedHud = canvas.GetComponent<CookAndRun.Delivery.Stage1HUD>() != null;
+                bool inventory = canvas.GetComponent<KitchenInventoryView>() != null;
+                if (sharedHud || inventory)
+                {
+                    // 기존 주문 창과 보관함을 그대로 사용하고 닫을 때 그리기 순서만 복원한다.
+                    canvases.Add(new HiddenCanvas { canvas = canvas, sortingOrder = canvas.sortingOrder, keptVisible = true });
+                    canvas.sortingOrder = overlayOrder + (sharedHud ? 20 : 10);
+                    continue;
+                }
                 var group = canvas.GetComponent<CanvasGroup>();
                 bool added = group == null;
                 if (added) group = canvas.gameObject.AddComponent<CanvasGroup>();
@@ -70,9 +83,23 @@ namespace CookAndRun.Cooking
 
         private void Update()
         {
-            if ((Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) ||
-                Time.timeScale <= 0 || GameplayLoadingBridge.IsLoading)
-                Close();
+            if (Time.timeScale <= 0 || GameplayLoadingBridge.IsLoading) { Close(); return; }
+            if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame) return;
+            var hud = CookAndRun.Delivery.Stage1Run.Instance == null ? null : CookAndRun.Delivery.Stage1Run.Instance.hud;
+            if (hud != null && hud.ordersPanel.activeInHierarchy)
+            {
+                hud.CloseOrders();
+                GameplayLoadingBridge.ConsumePauseShortcut();
+                return;
+            }
+            var details = FindFirstObjectByType<BurgerDetailsPanel>();
+            if (details != null)
+            {
+                details.Close();
+                GameplayLoadingBridge.ConsumePauseShortcut();
+                return;
+            }
+            Close();
         }
 
         /// <summary>ESC/완성 버튼 담당이 호출. 주방 화면을 복원하고 미완성 3슬롯은 현재 스테이지에 보존한다.
@@ -93,6 +120,11 @@ namespace CookAndRun.Cooking
             foreach (var entry in cameras) if (entry.Key != null) entry.Key.enabled = entry.Value;
             foreach (var entry in canvases)
             {
+                if (entry.keptVisible)
+                {
+                    if (entry.canvas != null) entry.canvas.sortingOrder = entry.sortingOrder;
+                    continue;
+                }
                 if (entry.group == null) continue;
                 entry.group.alpha = entry.alpha;
                 entry.group.blocksRaycasts = entry.blocksRaycasts;
