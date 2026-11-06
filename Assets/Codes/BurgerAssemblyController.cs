@@ -103,16 +103,9 @@ namespace CookAndRun.Cooking
         private void OnStockChanged(int count) { RefreshFinishButton(); }
         private void OnFinishClicked()
         {
-            var overlay = GetComponentInParent<BurgerAssemblyOverlay>();
-            if (overlay == null && !Application.CanStreamedLevelBeLoaded("Kitchen")) return;
             if (!TryCompleteBurger()) return;
-            if (overlay != null) {
-                int next=-1;
-                for(int i=0;i<3;i++)if(BurgerDraftWorkspace.Read(i).Count>0){next=i;break;}
-                if(next>=0) { BurgerDraftWorkspace.Select(next);LoadDraft(); }
-                else overlay.Close();
-            }
-            else BurgerKitchenReturn.LoadKitchen();
+            // 저장된 한 버거만 확정하고 현재 초안을 비워 연속 조리를 준비한다.
+            LoadDraft();
         }
         private void OnBackClicked()
         {

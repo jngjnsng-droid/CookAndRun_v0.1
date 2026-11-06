@@ -105,6 +105,7 @@ public sealed class Stage0JourneyTests
             Assert.IsTrue((bool)Call(assembly, "TryPlaceSelectedIngredient"));
         }
         ((UnityEngine.UI.Button)Get(assembly, "finishButton")).onClick.Invoke();
+        ((UnityEngine.UI.Button)Get(assembly, "backButton")).onClick.Invoke();
         yield return ReadyKitchen();yield return null;
         var packing = Find("PackingController");player = Find("PlayerMovement");
         var table = (Vector3)Get(packing, "table");
