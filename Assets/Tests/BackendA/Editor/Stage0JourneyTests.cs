@@ -127,16 +127,19 @@ public sealed class Stage0JourneyTests
         yield return Load("MainPlay");StartMenu();yield return ReadyKitchen();yield return null;
         var opening=Find("KitchenOpening");
         var first=(UnityEngine.UI.Button)Get(opening,"receipt");
-        Assert.AreEqual("주문서 확인",first.GetComponentInChildren<UnityEngine.UI.Text>().text);
+        Assert.IsNotNull(first.GetComponent<UnityEngine.UI.Image>().sprite,"주문 요청사항 제목은 현재 이미지 안에 표시됨");
         Capture("FirstOrderPrompt");
         first.onClick.Invoke();yield return null;
         var run=Stage1Run.Instance;var hud=run.hud;
         Assert.IsTrue(hud.ordersPanel.activeSelf);
         var board=hud.ordersPanel.GetComponent<Stage1OrderBoard>();Assert.IsNotNull(board);
         Assert.IsFalse(hud.ordersText.gameObject.activeSelf);
-        Assert.IsNotNull(board.transform.Find("OrderViewport/Details/Item_zero-cola/Icon").GetComponent<UnityEngine.UI.Image>().sprite);
-        Assert.IsNotNull(board.transform.Find("OrderViewport/Details/Item_bun/Icon").GetComponent<UnityEngine.UI.Image>().sprite);
-        Assert.AreEqual("× 2",board.transform.Find("OrderViewport/Details/Item_bun/Quantity").GetComponent<UnityEngine.UI.Text>().text);
+        Assert.IsNull(board.transform.Find("OrderViewport"),"튜토리얼은 본편 전체 주문창 대신 작은 요약을 사용함");
+        var tutorialFoods=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[0]).expected.foods;
+        var art=Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork");
+        for(int i=0;i<tutorialFoods.Count;i++)
+            Assert.AreSame(art.Food(tutorialFoods[i].id),board.transform.Find("Summary/FoodIcon_"+i).GetComponent<UnityEngine.UI.Image>().sprite);
+        Assert.AreEqual("양파 빼기",board.transform.Find("Summary/Request_0").GetComponent<UnityEngine.UI.Text>().text);
         double before=Flow.Instance.Session.ElapsedSeconds;
         yield return new WaitForSecondsRealtime(.2f);Assert.Greater(Flow.Instance.Session.ElapsedSeconds,before);
         var title=board.transform.Find("Title").GetComponent<UnityEngine.UI.Text>();
@@ -150,6 +153,8 @@ public sealed class Stage0JourneyTests
         run=Stage1Run.Instance;hud=run.hud;hud.OpenOrders();yield return null;
         board=hud.ordersPanel.GetComponent<Stage1OrderBoard>();
         Assert.AreEqual(3,run.Batch.OrderIds.Length);
+        Assert.IsNotNull(board.transform.Find("OrderViewport/Details/Item_bun/Icon").GetComponent<UnityEngine.UI.Image>().sprite);
+        Assert.AreEqual("× 2",board.transform.Find("OrderViewport/Details/Item_bun/Quantity").GetComponent<UnityEngine.UI.Text>().text);
         if(run.Batch.OrderIds.Length>1) {
             int revision=run.Batch.Delivery.Revision;
             board.transform.Find("Orders/Order1").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();yield return null;

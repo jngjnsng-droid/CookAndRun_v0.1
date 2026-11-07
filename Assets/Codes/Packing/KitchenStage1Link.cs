@@ -42,8 +42,9 @@ namespace CookAndRun.Cooking
             yield return null;
             packing=FindFirstObjectByType<PackingController>();
             var opening=FindFirstObjectByType<CookAndRun.Opening.KitchenOpening>();
-            // 첫 주문 안내만 자동 표시한다. 조립 완료/배달 복귀 때는 사용자가 전체 주문 확인으로 연다.
-            if(firstKitchenEntry && (opening==null || !opening.isActiveAndEnabled) && run!=null && run.hud!=null)run.hud.OpenOrders();
+            // 튜토리얼에서 오프닝이 없을 때만 첫 주문을 바로 연다.
+            // 본편은 HUD의 주문 도착 알림을 먼저 표시하고 사용자가 확인한다. 왕복 시에는 다시 열지 않는다.
+            if(firstKitchenEntry && (opening==null || !opening.isActiveAndEnabled) && run!=null && run.IsTutorial && run.hud!=null)run.hud.OpenOrders();
         }
         bool Prepare()
         {

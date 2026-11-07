@@ -71,6 +71,17 @@ def babble(male, success):
     return result
 
 
+def order_chime():
+    """Reuse KitchenOpening's original two-note arrival chime for all orders."""
+    samples = []
+    for i in range(RATE):
+        t = i / RATE
+        local = t if t < .38 else t - .38
+        frequency = 880 if t < .38 else 659.25
+        samples.append(math.sin(2*math.pi*frequency*local) * math.exp(-local*7) * min(1,local*100) * .18)
+    return samples
+
+
 def knock(double=False):
     """Dry wooden taps; the animation uses one tap per contact, other callers use a pair."""
     rng = random.Random(1407)
@@ -128,4 +139,6 @@ if __name__ == '__main__':
         write(name, foley(duration, events, noise), .35)
     write('14-knock', knock(double=True), .65)
     write('21-knock-tap', knock(), .65)
-    print('Generated 4 NPC babble clips and 8 interaction effects (no playback).')
+    chime = order_chime()
+    write('22-order-arrived', chime, max(abs(x) for x in chime))
+    print('Generated 4 NPC babble clips and 9 interaction effects (no playback).')

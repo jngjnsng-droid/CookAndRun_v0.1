@@ -9,7 +9,7 @@ using Flow = CookAndRun.Progression.GameFlowController;
 namespace CookAndRun.Audio
 {
     /// <summary>표현 담당이 사용하는 효과음 종류. 시간·주문·재화 판정에는 사용하지 않는다.</summary>
-    public enum SoundCue { Click, Cancel, Rejected, OrderPaper, Ingredient, BurgerReady, Packed, DeliverySuccess, DeliveryFailure, StageSuccess, StageFailure, GrillStart, FryerStart, Knock, Bell, Handoff, DoorClose, DrinkPickup, FoodPickup, Discard, KnockTap }
+    public enum SoundCue { Click, Cancel, Rejected, OrderPaper, Ingredient, BurgerReady, Packed, DeliverySuccess, DeliveryFailure, StageSuccess, StageFailure, GrillStart, FryerStart, Knock, Bell, Handoff, DoorClose, DrinkPickup, FoodPickup, Discard, KnockTap, OrderArrived }
     /// <summary>프론트가 실제 NPC에 맞춰 지정하는 음성. None은 NPC가 없는 현관이며 음성을 재생하지 않는다.</summary>
     public enum NpcVoice { None, Female, Male }
 
@@ -18,7 +18,7 @@ namespace CookAndRun.Audio
     public sealed class GameAudio : MonoBehaviour
     {
         const string Root = "Audio/CookAndRun/";
-        static readonly string[] Files = { "01-click", "02-cancel", "03-rejected", "04-order-paper", "05-ingredient", "06-burger-ready", "07-packed", "08-delivery-success", "09-delivery-failure", "10-stage-success", "11-stage-failure", "12-grill-start", "13-fryer-start", "14-knock", "15-bell", "16-handoff", "17-door-close", "18-drink-pickup", "19-food-pickup", "20-discard", "21-knock-tap" };
+        static readonly string[] Files = { "01-click", "02-cancel", "03-rejected", "04-order-paper", "05-ingredient", "06-burger-ready", "07-packed", "08-delivery-success", "09-delivery-failure", "10-stage-success", "11-stage-failure", "12-grill-start", "13-fryer-start", "14-knock", "15-bell", "16-handoff", "17-door-close", "18-drink-pickup", "19-food-pickup", "20-discard", "21-knock-tap", "22-order-arrived" };
         static GameAudio instance;
         readonly Dictionary<SoundCue, AudioClip> clips = new Dictionary<SoundCue, AudioClip>();
         readonly HashSet<object> deliveries = new HashSet<object>();
@@ -113,7 +113,9 @@ namespace CookAndRun.Audio
             if (a.playedFrames[(int)cue] == Time.frameCount) return 0;
             a.playedFrames[(int)cue] = Time.frameCount;
             if (cue != SoundCue.Click) a.feedbackFrame = Time.frameCount;
-            a.effects.PlayOneShot(clip); return clip.length;
+            // 지속되는 치익 소리는 짧은 재료/버튼음보다 크게 들리므로 해당 두 동작만 약 7 dB 낮춘다.
+            float gain = cue == SoundCue.GrillStart || cue == SoundCue.FryerStart ? .45f : 1f;
+            a.effects.PlayOneShot(clip, gain); return clip.length;
         }
         /// <summary>프론트 대사 표시용. 성공 true/실패 false에 대응하는 사용자 지정 문장을 반환하며 판정은 하지 않는다.</summary>
         public static string ReactionLine(bool success) => success ? "배달의 황족이군요!!" : "지금 장난해요?!";

@@ -24,3 +24,9 @@ The prior Windows Heami TTS clips have been replaced.
 No BGM assets are generated or modified.
 Knock revision: 14-knock contains two dry wooden taps 0.24 seconds apart;
 21-knock-tap is a single contact for the two animated hand strikes.
+
+22-order-arrived.wav (2026-11-07):
+Reuses this project's original KitchenOpening procedural two-note chime,
+880 Hz followed by 659.25 Hz, with the same envelopes and one-second duration.
+Generator: order_chime() in Documentation/AudioTools/generate_character_audio.py.
+No external recording or playback service was used.

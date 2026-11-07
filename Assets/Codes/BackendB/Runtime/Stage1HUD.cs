@@ -33,6 +33,11 @@ namespace CookAndRun.Delivery
         Image[] timerDigits;
         int shownSeconds=-1;
         RectTransform kitchenInventory, burgerFinish;
+        RectTransform orderNotice;
+        Stage1Batch announcedBatch;
+        int announcedBatchNumber=-1;
+        bool unreadOrders;
+        float arrivalAge;
         readonly Vector3[] reservedCorners=new Vector3[4];
         void LateUpdate() {RefreshResponsiveLayout();}
         /// <summary>화면 표시 담당: 해상도/Free Aspect 변경 시 상단·하단 여백과 모달 배율만 갱신한다.
@@ -60,6 +65,14 @@ namespace CookAndRun.Delivery
             float requestTop=compact?(width<620?88f:12f):width<900?88f:12f;
             requestRect.anchoredPosition=new Vector2(compact?16:-16,-requestTop);
             requestRect.sizeDelta=new Vector2(requestWidth,requestHeight);
+            // 새 주문을 확인하기 전 짧게 강조한다. 기존 주문 버튼과 같은 좌표계로 좁은 화면에서도 붙여 표시한다.
+            bool arrivalVisible=orderNotice!=null && orderNotice.gameObject.activeSelf;
+            requestRect.localScale=Vector3.one*(arrivalVisible && arrivalAge<2 ? 1+.025f*Mathf.Sin(arrivalAge*Mathf.PI*4) : 1);
+            if(orderNotice!=null) {
+                orderNotice.anchorMin=orderNotice.anchorMax=orderNotice.pivot=new Vector2(1,1);
+                orderNotice.anchoredPosition=new Vector2(-16,-requestTop-requestHeight-10);
+                orderNotice.sizeDelta=new Vector2(requestWidth,78);
+            }
             if(assembly) {
                 if(burgerFinish==null)burgerFinish=GameObject.Find("Finish_Making_Burger_UI")?.transform as RectTransform;
                 float available=width*.5f;
@@ -132,6 +145,7 @@ namespace CookAndRun.Delivery
             var generatedFrame=orders.transform.Find("PixelFrame");if(generatedFrame!=null)generatedFrame.gameObject.SetActive(false);
             orders.targetGraphic=requestImage;
             var requestLabel=orders.GetComponentInChildren<Text>(true);if(requestLabel!=null)requestLabel.gameObject.SetActive(false);
+            BuildOrderNotice();
             orderBoard=ordersPanel.AddComponent<Stage1OrderBoard>();orderBoard.Initialize(run,ordersText,ordersClose);
             travel.onClick.AddListener(()=>run.Travel(SceneManager.GetActiveScene().name=="Kitchen"?run.DeliveryScene:"Kitchen"));
             clear.onClick.AddListener(()=>run.Clear());orders.onClick.AddListener(()=> { if(ordersPanel.activeSelf) CloseOrders(); else OpenOrders(); });
@@ -141,13 +155,21 @@ namespace CookAndRun.Delivery
         }
         /// <summary>씬 전환/닫기 버튼에서 호출. 주문 조회는 시간을 멈추지 않으며 이전 정지 토큰도 해제한다.</summary>
         public void CloseOrders() {if(ordersPanel.activeSelf && Flow.Instance!=null && Flow.Instance.Session.State==SessionState.Playing)GameAudio.Play(SoundCue.Cancel);ordersPanel.SetActive(false);if(Flow.Instance!=null)Flow.Instance.SetBusinessClockSuspended(this,false);}
-        /// <summary>첫 주문 확인 연결에서 호출. 현재 주문을 기존 전체 주문 창에 표시하며 조회 중 영업 시간은 흐른다.</summary>
-        public void OpenOrders() {if(!ordersPanel.activeSelf)GameAudio.Play(SoundCue.OrderPaper);ordersPanel.SetActive(true);}
+        /// <summary>오프닝/주문 버튼에서 호출. 현재 묶음의 도착 안내를 확인 처리하고 기존 주문창을 연다.
+        /// 주문·정산 상태는 바꾸지 않으며 조회 중 영업 시간은 흐른다.</summary>
+        public void OpenOrders() {
+            if(!ordersPanel.activeSelf)GameAudio.Play(SoundCue.OrderPaper);
+            ordersPanel.SetActive(true);
+            // 오프닝에서 이미 알린 첫 주문이나 직접 열어 확인한 주문은 다시 도착 알림을 내지 않는다.
+            announcedBatch=run?.Batch;announcedBatchNumber=run?.Batch?.BatchNumber ?? -1;
+            unreadOrders=false;if(orderNotice!=null)orderNotice.gameObject.SetActive(false);
+        }
         void Update()
         {
             var canvas=GetComponent<Canvas>();
             if(OpeningOrderPending && SceneManager.GetActiveScene().name=="Kitchen")
             {
+                if(orderNotice!=null)orderNotice.gameObject.SetActive(false);
                 bool ready=OpeningOrderReady && run!=null;
                 if(canvas!=null)canvas.enabled=ready;
                 orders.gameObject.SetActive(ready);
@@ -175,8 +197,6 @@ namespace CookAndRun.Delivery
             if(tutorialDelivery)ordersPanel.SetActive(false);
             int seconds=run.IsTutorial?(int)s.ElapsedSeconds:(int)Math.Ceiling(s.RemainingSeconds);
             SetTimer(seconds);
-            modeLabel.text=run.practiceMode?"배달 연습 모드 · 연습용 봉투 사용":"조리·포장한 음식을 골라 요청대로 배달하세요.";
-            if(run.IsTutorial)modeLabel.text="직접 조리·포장한 음식을 튜토리얼 주택에 정확히 배달하세요.";
             travelLabel.text=apartment?"가게로 돌아가기":"배달 시작";
             clear.gameObject.SetActive(!run.IsTutorial);
             travel.interactable=playing && f.CanAcceptActions && (apartment || kitchen);
@@ -190,6 +210,8 @@ namespace CookAndRun.Delivery
             orders.gameObject.SetActive(playing && !tutorialDelivery && !s.IsPaused && (run.IsTutorial || !ordersPanel.activeSelf) && !tutorialModal &&
                 (delivery==null || !delivery.IsModalOpen));
             if(navigation!=null)navigation.SetActive(playing && !s.IsPaused && (run.IsTutorial || !ordersPanel.activeSelf) && !tutorialModal && (delivery==null || !delivery.IsModalOpen));
+            UpdateOrderArrival(playing && f.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive &&
+                canvas!=null && canvas.enabled && orders.gameObject.activeSelf && (kitchen || apartment));
             if(s.LastResult!=null) {
                 var r=s.LastResult;resultImage.sprite=r.Passed?passed:failed;
                 targetValue.text=$"{r.RevenueTarget:N0}원";revenueValue.text=$"{r.NetRevenue:N0}원";completedValue.text=$"{r.CompletedOrders}건";
@@ -214,6 +236,32 @@ namespace CookAndRun.Delivery
             f.SetBusinessClockSuspended(this,false);
         }
         void OnDisable() {if(Flow.Instance!=null)Flow.Instance.SetBusinessClockSuspended(this,false);}
+        void BuildOrderNotice()
+        {
+            // 기존 HUD의 숨겨진 안내 Text를 재사용하며 튜토리얼 첫 주문 안내와 같은 프레임/글꼴을 적용한다.
+            orderNotice=new GameObject("OrderArrivalNotice",typeof(RectTransform)).GetComponent<RectTransform>();
+            orderNotice.SetParent(transform,false);DeliveryReadableStyle.FramePanel(orderNotice.gameObject);
+            modeLabel.transform.SetParent(orderNotice,false);
+            var rect=modeLabel.rectTransform;rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;
+            rect.offsetMin=new Vector2(12,8);rect.offsetMax=new Vector2(-12,-8);
+            DeliveryReadableStyle.TextStyle(modeLabel,20);modeLabel.alignment=TextAnchor.MiddleCenter;
+            modeLabel.resizeTextForBestFit=true;modeLabel.resizeTextMinSize=14;modeLabel.resizeTextMaxSize=20;
+            modeLabel.raycastTarget=false;modeLabel.gameObject.SetActive(true);
+            orderNotice.gameObject.SetActive(false);
+        }
+        void UpdateOrderArrival(bool visible)
+        {
+            if(orderNotice==null)return;
+            if(run.IsTutorial || run.Ended) {orderNotice.gameObject.SetActive(false);return;}
+            // 포장/선택/왕복은 주문 묶음을 바꾸지 않는다. 로딩·일시정지·모달 중 도착은 표시 가능한 때까지 보류한다.
+            if(visible && (announcedBatch!=run.Batch || announcedBatchNumber!=run.Batch.BatchNumber)) {
+                announcedBatch=run.Batch;announcedBatchNumber=run.Batch.BatchNumber;unreadOrders=true;arrivalAge=0;
+                modeLabel.text=$"새 주문 {run.Batch.OrderIds.Length}건이 들어왔어요!\n위 주문서를 확인하세요.";
+                GameAudio.Play(SoundCue.OrderArrived);
+            }
+            orderNotice.gameObject.SetActive(visible && unreadOrders && !ordersPanel.activeSelf);
+            if(orderNotice.gameObject.activeSelf)arrivalAge+=Time.unscaledDeltaTime;
+        }
         void BuildTimer()
         {
             timerRoot=new GameObject("중앙 타이머",typeof(RectTransform)).GetComponent<RectTransform>();

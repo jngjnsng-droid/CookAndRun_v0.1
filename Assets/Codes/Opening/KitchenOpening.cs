@@ -6,6 +6,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Unity.Cinemachine;
 using CookAndRun.Progression;
+using CookAndRun.Audio;
 
 namespace CookAndRun.Opening
 {
@@ -41,8 +42,6 @@ namespace CookAndRun.Opening
         private Text dialogue, money, notice, hint;
         private Button receipt;
         private Font font;
-        private AudioSource sound;
-        private AudioClip chime;
 
         /// <summary>프론트/튜토리얼 담당: 주문서 클릭 완료 때 호출된다. OnEnable에서 구독, OnDisable에서 해제한다.
         /// 새 화면은 IsOrderChecked를 읽는다. 재화/시간/주문 판정은 변경하지 않으므로 실제 상태 요청은 GameFlowController를 사용한다.</summary>
@@ -188,7 +187,7 @@ namespace CookAndRun.Opening
             float wideSize = Mathf.Max(shop.extents.y, shop.extents.x / Mathf.Max(0.1f, view.aspect)) * 1.03f;
             yield return MoveCamera(closePosition, closeSize, widePosition, wideSize, 2.5f);
             SetFrame(resolve[1]); notice.text = "!";
-            sound.PlayOneShot(chime);
+            GameAudio.Play(SoundCue.OrderArrived);
             Say("앗, 첫 주문이다!");
             yield return WaitForPresentation(1.5f);
             notice.text = "";
@@ -347,15 +346,7 @@ namespace CookAndRun.Opening
             hint.resizeTextForBestFit=true;hint.resizeTextMinSize=18;hint.resizeTextMaxSize=24;
             notice = Label("Surprise", ui.transform, new Vector2(0.5f, 0.6f), Vector2.zero, new Vector2(100, 100), 72);
             notice.color = new Color(1, 0.8f, 0.2f);
-            sound = gameObject.AddComponent<AudioSource>(); sound.playOnAwake = false;
-            chime = AudioClip.Create("TemporaryDoorChime", 22050, 1, 22050, false);
-            var samples = new float[22050];
-            for (int i = 0; i < samples.Length; i++)
-            {
-                float time = i / 22050f; float local = time < 0.38f ? time : time - 0.38f;
-                samples[i] = Mathf.Sin(2 * Mathf.PI * (time < 0.38f ? 880 : 659.25f) * local) * Mathf.Exp(-local * 7) * Mathf.Min(1, local * 100) * 0.18f;
-            }
-            chime.SetData(samples, 0); Say(null);
+            Say(null);
         }
         private static RectTransform Rect(string name, Transform parent, Vector2 anchor, Vector2 position, Vector2 size)
         {
@@ -417,7 +408,6 @@ namespace CookAndRun.Opening
         private void OnDestroy()
         {
             foreach (var sprite in ownedSprites) if (sprite != null) Destroy(sprite);
-            if (chime != null) Destroy(chime);
             // 공용 Resources 글꼴은 다른 화면도 사용하므로 파괴하지 않는다.
         }
     }
