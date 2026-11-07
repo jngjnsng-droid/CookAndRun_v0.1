@@ -1,0 +1,414 @@
+fileFormatVersion: 2
+guid: 29f219565c6418345ae50524912c02b3
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7836818964707024368
+    second: fp_delivery_hands_pose_sheet_0
+  - first:
+      213: -2648020704356038155
+    second: fp_delivery_hands_pose_sheet_1
+  - first:
+      213: 4127455203668797958
+    second: fp_delivery_hands_pose_sheet_2
+  - first:
+      213: 3383056613973516073
+    second: fp_delivery_hands_pose_sheet_3
+  - first:
+      213: -7067543473973664021
+    second: fp_delivery_hands_pose_sheet_4
+  - first:
+      213: 6788390014020804274
+    second: fp_delivery_hands_pose_sheet_5
+  - first:
+      213: 8449243861060821871
+    second: fp_delivery_hands_pose_sheet_6
+  - first:
+      213: 9104544159527241153
+    second: fp_delivery_hands_pose_sheet_7
+  - first:
+      213: 5055644513554782124
+    second: fp_delivery_hands_pose_sheet_8
+  - first:
+      213: -4414791738471115824
+    second: fp_delivery_hands_pose_sheet_9
+  - first:
+      213: -7373918712834961086
+    second: fp_delivery_hands_pose_sheet_10
+  - first:
+      213: 4835527068564063036
+    second: fp_delivery_hands_pose_sheet_11
+  - first:
+      213: 544129277759510190
+    second: fp_delivery_hands_pose_sheet_12
+  - first:
+      213: -5777554423237215921
+    second: fp_delivery_hands_pose_sheet_13
+  - first:
+      213: -3117673790140505953
+    second: fp_delivery_hands_pose_sheet_14
+  - first:
+      213: -496923025012193135
+    second: fp_delivery_hands_pose_sheet_15
+  - first:
+      213: -8425964218970744269
+    second: fp_delivery_hands_pose_sheet_16
+  - first:
+      213: 5866771881814311581
+    second: fp_delivery_hands_pose_sheet_17
+  - first:
+      213: -7084925329290903179
+    second: fp_delivery_hands_pose_sheet_18
+  - first:
+      213: -8945778731947937642
+    second: fp_delivery_hands_pose_sheet_19
+  - first:
+      213: -8886571291525867628
+    second: fp_delivery_hands_pose_sheet_20
+  - first:
+      213: 4829436250364289350
+    second: fp_delivery_hands_pose_sheet_21
+  - first:
+      213: 5192340076970938744
+    second: fp_delivery_hands_pose_sheet_22
+  - first:
+      213: 2268054351446239556
+    second: fp_delivery_hands_pose_sheet_23
+  - first:
+      213: -474890714944112200
+    second: fp_delivery_hands_pose_sheet_24
+  - first:
+      213: 2333228179394638142
+    second: fp_delivery_hands_pose_sheet_25
+  - first:
+      213: -4015020327052500982
+    second: fp_delivery_hands_pose_sheet_26
+  - first:
+      213: -9204777994769971438
+    second: fp_delivery_hands_pose_sheet_27
+  - first:
+      213: 2488777221101939434
+    second: fp_delivery_hands_pose_sheet_28
+  - first:
+      213: -5211250441605212015
+    second: fp_delivery_hands_pose_sheet_29
+  - first:
+      213: -1750070829137808635
+    second: fp_delivery_hands_pose_sheet_30
+  - first:
+      213: 6793209004965433783
+    second: fp_delivery_hands_pose_sheet_31
+  - first:
+      213: 799937435453577659
+    second: fp_delivery_hands_pose_sheet_32
+  - first:
+      213: -590424767306253517
+    second: fp_delivery_hands_pose_sheet_33
+  - first:
+      213: 8131397709938962516
+    second: fp_delivery_hands_pose_sheet_34
+  - first:
+      213: -7440390809558165942
+    second: fp_delivery_hands_pose_sheet_35
+  - first:
+      213: 2045788448795755024
+    second: fp_delivery_hands_pose_sheet_36
+  - first:
+      213: -4250619798319025900
+    second: fp_delivery_hands_pose_sheet_37
+  - first:
+      213: 3178458964250083532
+    second: fp_delivery_hands_pose_sheet_38
+  - first:
+      213: 7390449702580265733
+    second: fp_delivery_hands_pose_sheet_39
+  - first:
+      213: 8488141825541406871
+    second: fp_delivery_hands_pose_sheet_40
+  - first:
+      213: -1061207427334248776
+    second: fp_delivery_hands_pose_sheet_41
+  - first:
+      213: -8111634993861159864
+    second: fp_delivery_hands_pose_sheet_42
+  - first:
+      213: -3734352057070087708
+    second: fp_delivery_hands_pose_sheet_43
+  - first:
+      213: 5295911616458956201
+    second: fp_delivery_hands_pose_sheet_44
+  - first:
+      213: -8768742841973676829
+    second: fp_delivery_hands_pose_sheet_45
+  - first:
+      213: 3351409397160630836
+    second: fp_delivery_hands_pose_sheet_46
+  - first:
+      213: 3239522255962225105
+    second: fp_delivery_hands_pose_sheet_47
+  - first:
+      213: -5439948273448580911
+    second: fp_delivery_hands_pose_sheet_48
+  - first:
+      213: -3866849286544054421
+    second: fp_delivery_hands_pose_sheet_49
+  - first:
+      213: 8511347595446041289
+    second: fp_delivery_hands_pose_sheet_50
+  - first:
+      213: 842209165883048738
+    second: fp_delivery_hands_pose_sheet_51
+  - first:
+      213: 3797111249900238726
+    second: fp_delivery_hands_pose_sheet_52
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: pose0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 512
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e86be170701dbd74698f9112625c8256
+      internalID: 1718344393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pose1
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 512
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8c05123e1ce5db5408757b344bce2315
+      internalID: 564012261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pose2
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 512
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f957f36be8c88e34b9cfb7bcf606b21b
+      internalID: 1402024597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pose3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 85e826399e4a71b41b5bddb35e66b115
+      internalID: -1894095719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pose4
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3526eb875e6026042b37bef0bd679584
+      internalID: 857748835
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pose5
+      rect:
+        serializedVersion: 2
+        x: 1024
+        y: 0
+        width: 512
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd229f4112412a54d82d74512feaebe0
+      internalID: 2106824131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 186f1f6a52b8f854d9298748f5aee76f
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      pose0: 1718344393
+      pose1: 564012261
+      pose2: 1402024597
+      pose3: -1894095719
+      pose4: 857748835
+      pose5: 2106824131
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

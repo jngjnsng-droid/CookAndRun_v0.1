@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Passed" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-05 01:03:03Z" end-time="2026-11-05 01:03:13Z" duration="10.0873348">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="148" result="Passed" start-time="2026-11-05 01:03:03Z" end-time="2026-11-05 01:03:13Z" duration="10.087335" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1181" name="CookAndRun.Delivery.Tests.dll" fullname="C:/Users/김재우/Documents/GitHub/CookAndRun_v0.1/Library/ScriptAssemblies/CookAndRun.Delivery.Tests.dll" runstate="Runnable" testcasecount="62" result="Passed" start-time="2026-11-05 01:03:03Z" end-time="2026-11-05 01:03:13Z" duration="9.990367" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="34372" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1104" name="DeliveryAnimationPackTests" fullname="DeliveryAnimationPackTests" classname="DeliveryAnimationPackTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-05 01:02:55Z" end-time="2026-11-05 01:03:00Z" duration="5.873287" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1106" name="EightKnockPosesAndDoorFramesPlayAtFixedHinge" fullname="DeliveryAnimationPackTests.EightKnockPosesAndDoorFramesPlayAtFixedHinge" methodname="EightKnockPosesAndDoorFramesPlayAtFixedHinge" classname="DeliveryAnimationPackTests" runstate="Runnable" seed="330141395" result="Passed" start-time="2026-11-05 01:02:52Z" end-time="2026-11-05 01:03:00Z" duration="8.266807" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1105" name="ExactManifestRectsStableCellsAndOriginalTexturesAreSaved" fullname="DeliveryAnimationPackTests.ExactManifestRectsStableCellsAndOriginalTexturesAreSaved" methodname="ExactManifestRectsStableCellsAndOriginalTexturesAreSaved" classname="DeliveryAnimationPackTests" runstate="Runnable" seed="1292197637" result="Passed" start-time="2026-11-05 01:03:00Z" end-time="2026-11-05 01:03:00Z" duration="0.369251" asserts="0">
+          <properties />
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1115" name="DeliveryCompletionTests" fullname="DeliveryCompletionTests" classname="DeliveryCompletionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-05 01:03:03Z" end-time="2026-11-05 01:03:13Z" duration="9.978902" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1116" name="FullHandoffExitAndClosedDoorPrecedeWorldReturn" fullname="DeliveryCompletionTests.FullHandoffExitAndClosedDoorPrecedeWorldReturn" methodname="FullHandoffExitAndClosedDoorPrecedeWorldReturn" classname="DeliveryCompletionTests" runstate="Runnable" seed="2145342360" result="Passed" start-time="2026-11-05 01:03:00Z" end-time="2026-11-05 01:03:13Z" duration="12.779553" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:/Users/김재우/AppData/LocalLow/DefaultCompany/CookAndRun_0_1\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

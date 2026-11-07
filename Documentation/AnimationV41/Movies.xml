@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Passed" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-05 22:40:55Z" end-time="2026-11-05 22:41:05Z" duration="9.9898657">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="155" result="Passed" start-time="2026-11-05 22:40:55Z" end-time="2026-11-05 22:41:05Z" duration="9.989866" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1190" name="CookAndRun.Delivery.Tests.dll" fullname="C:/Users/김재우/Documents/GitHub/CookAndRun_v0.1/Library/ScriptAssemblies/CookAndRun.Delivery.Tests.dll" runstate="Runnable" testcasecount="69" result="Passed" start-time="2026-11-05 22:40:55Z" end-time="2026-11-05 22:41:05Z" duration="9.894638" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="31852" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1159" name="DeliveryV41Tests" fullname="DeliveryV41Tests" classname="DeliveryV41Tests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-05 22:40:55Z" end-time="2026-11-05 22:41:05Z" duration="9.892271" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1161" name="AngryMovie" fullname="DeliveryV41Tests.AngryMovie" methodname="AngryMovie" classname="DeliveryV41Tests" runstate="Runnable" seed="296841920" result="Passed" start-time="2026-11-05 22:40:17Z" end-time="2026-11-05 22:40:35Z" duration="18.293206" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1160" name="CalmMovie" fullname="DeliveryV41Tests.CalmMovie" methodname="CalmMovie" classname="DeliveryV41Tests" runstate="Runnable" seed="2063683800" result="Passed" start-time="2026-11-05 22:40:35Z" end-time="2026-11-05 22:40:52Z" duration="16.959898" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1162" name="DoorstepMovie" fullname="DeliveryV41Tests.DoorstepMovie" methodname="DoorstepMovie" classname="DeliveryV41Tests" runstate="Runnable" seed="2056629986" result="Passed" start-time="2026-11-05 22:40:52Z" end-time="2026-11-05 22:41:05Z" duration="13.037001" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:/Users/김재우/AppData/LocalLow/DefaultCompany/CookAndRun_0_1\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

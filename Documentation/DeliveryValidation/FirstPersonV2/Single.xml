@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Failed(Child)" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-04 01:30:17Z" end-time="2026-11-04 01:30:19Z" duration="2.487561">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="135" result="Failed" site="Child" start-time="2026-11-04 01:30:17Z" end-time="2026-11-04 01:30:19Z" duration="2.487561" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1163" name="CookAndRun.Delivery.Tests.dll" fullname="C:/Users/김재우/Documents/GitHub/CookAndRun_v0.1/Library/ScriptAssemblies/CookAndRun.Delivery.Tests.dll" runstate="Runnable" testcasecount="57" result="Failed" site="Child" start-time="2026-11-04 01:30:17Z" end-time="2026-11-04 01:30:19Z" duration="2.268508" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="29172" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestFixture" id="1101" name="DeliveryCompletionTests" fullname="DeliveryCompletionTests" classname="DeliveryCompletionTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-11-04 01:30:17Z" end-time="2026-11-04 01:30:19Z" duration="2.262744" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1102" name="FullHandoffExitAndClosedDoorPrecedeWorldReturn" fullname="DeliveryCompletionTests.FullHandoffExitAndClosedDoorPrecedeWorldReturn" methodname="FullHandoffExitAndClosedDoorPrecedeWorldReturn" classname="DeliveryCompletionTests" runstate="Runnable" seed="1048868531" result="Failed" label="Error" start-time="2026-11-04 01:30:11Z" end-time="2026-11-04 01:30:19Z" duration="8.720061" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <failure>
+            <message><![CDATA[System.NullReferenceException : Object reference not set to an instance of an object]]></message>
+            <stack-trace><![CDATA[  at DeliveryCompletionTests+<FullHandoffExitAndClosedDoorPrecedeWorldReturn>d__8.MoveNext () [0x00085] in C:\Users\김재우\Documents\GitHub\CookAndRun_v0.1\Assets\Tests\BackendB\Editor\DeliveryCompletionTests.cs:39 
+  at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@24afccc4ed24\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44 ]]></stack-trace>
+          </failure>
+          <output><![CDATA[Saving results to: C:/Users/김재우/AppData/LocalLow/DefaultCompany/CookAndRun_0_1\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

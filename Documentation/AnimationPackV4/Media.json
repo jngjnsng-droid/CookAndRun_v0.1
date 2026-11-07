@@ -1,0 +1,42 @@
+﻿[
+    {
+        "Name":  "Calm",
+        "Encoding":  "110 frames / 20 fps / 9326971 bytes",
+        "Frames":  110,
+        "Fps":  20,
+        "Source":  "C:\\Users\\김재우\\Documents\\GitHub\\CookAndRun_v0.1\\Library\\AnimationPackV4\\Encoding\\Calm\\Sequence",
+        "OriginalCaptureLocation":  "C:\\Users\\김재우\\Documents\\GitHub\\CookAndRun_v0.1\\Documentation\\AnimationPackV4\\Captures\\CalmSequence"
+    },
+    {
+        "Name":  "Angry",
+        "Encoding":  "110 frames / 20 fps / 9528560 bytes",
+        "Frames":  110,
+        "Fps":  20,
+        "Source":  "C:\\Users\\김재우\\Documents\\GitHub\\CookAndRun_v0.1\\Library\\AnimationPackV4\\Encoding\\Angry\\Sequence",
+        "OriginalCaptureLocation":  "C:\\Users\\김재우\\Documents\\GitHub\\CookAndRun_v0.1\\Documentation\\AnimationPackV4\\Captures\\AngrySequence"
+    },
+    {
+        "Name":  "Door",
+        "Encoding":  "85 frames / 20 fps / 32690899 bytes",
+        "Frames":  85,
+        "Fps":  20,
+        "Source":  "C:\\Users\\김재우\\Documents\\GitHub\\CookAndRun_v0.1\\Library\\AnimationPackV4\\Encoding\\Door\\Sequence",
+        "OriginalCaptureLocation":  "C:\\Users\\김재우\\Documents\\GitHub\\CookAndRun_v0.1\\Documentation\\AnimationPackV4\\Captures\\DoorSequence"
+    },
+    {
+        "Name":  "Idle",
+        "Encoding":  "85 frames / 20 fps / 3191243 bytes",
+        "Frames":  85,
+        "Fps":  20,
+        "Source":  "C:\\Users\\김재우\\Documents\\GitHub\\CookAndRun_v0.1\\Library\\AnimationPackV4\\Encoding\\Idle\\Sequence",
+        "OriginalCaptureLocation":  "C:\\Users\\김재우\\Documents\\GitHub\\CookAndRun_v0.1\\Documentation\\AnimationPackV4\\Captures\\IdleSequence"
+    },
+    {
+        "Name":  "Knock",
+        "Encoding":  "50 frames / 25 fps / 6827258 bytes",
+        "Frames":  50,
+        "Fps":  25,
+        "Source":  "C:\\Users\\김재우\\Documents\\GitHub\\CookAndRun_v0.1\\Library\\AnimationPackV4\\Encoding\\Knock\\Sequence",
+        "OriginalCaptureLocation":  "C:\\Users\\김재우\\Documents\\GitHub\\CookAndRun_v0.1\\Documentation\\AnimationPackV3\\CallSequence"
+    }
+]

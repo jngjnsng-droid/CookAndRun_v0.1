@@ -1,0 +1,550 @@
+{
+  "aggregation": "Latest result per test; raw full run and focused rerun retained separately",
+  "runs": [
+    {
+      "report": "FinalRegression.xml",
+      "total": "132",
+      "passed": "130",
+      "failed": "2"
+    },
+    {
+      "report": "ArtworkRetest.xml",
+      "total": "4",
+      "passed": "4",
+      "failed": "0"
+    }
+  ],
+  "uniqueTests": 132,
+  "passed": 132,
+  "failed": 0,
+  "tests": {
+    "BusinessClockTests.MainPlaySharesOneClockAcrossKitchenDeliveryReturnAndRetry": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BusinessClockTests.ResultAndShopDoNotTickAndOnlyNextChapterPreparesNewTime": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliveryInteractionLayoutTests.Stage1SuccessFailureSpeechAvoidsFixedHudAndClockKeepsRunning": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliveryInteractionLayoutTests.TutorialDoorPromptUsesNormalSpriteAndExactFConditions": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "Stage0JourneyTests.RealCookingTutorialRetryThenStage1KeepsStagesAndClocksSeparate": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "Stage0JourneyTests.UntimedStageZeroHasOneClockWithoutInventedTimeoutOrSettlement": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerCompletionStateTests.AssemblyWithoutPattyDoesNotSpendStockOnCompletion": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerCompletionStateTests.CompletedBurgerStaysLockedWhenStockChanges": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerCompletionStateTests.EmptyAssemblyDoesNotConsumePatty": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerCompletionStateTests.EmptyTrayAllowsNoPattyPlacements": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerCompletionStateTests.EmptyTrayAllowsPattyFreeCompletionWithoutInvokingConsumer": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerCompletionStateTests.EmptyTrayStillRequiresAtLeastOneIngredient": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerCompletionStateTests.FailedStockConsumptionPreservesUsageForRetry": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerCompletionStateTests.LeavingUnfinishedAssemblyReleasesPlannedUsageWithoutSpendingStock": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerCompletionStateTests.NewBurgerUsesRemainingSharedTrayStock": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerCompletionStateTests.OtherIngredientLayersDoNotIncreasePattyConsumption": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerCompletionStateTests.RapidRepeatedCompletionConsumesUsedPattiesExactlyOnce": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerCompletionStateTests.ReentrantStockNotificationCannotCompleteTwice": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerCompletionStateTests.ReservedPattyCannotCompleteAfterTrayRunsOut": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerCompletionStateTests.StockDecreaseBlocksPlacementAndCompletionUntilEnoughStockReturns": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerCompletionStateTests.StockIncreaseAllowsOnlyNewlyAvailablePattyPlacements": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerCompletionStateTests.TwoTrayPattiesAllowOnlyTwoPlacementsWithoutSpendingStock": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerInventoryStateTests.BurgerUsesOneExistingSlotAndChargesActualPattyCount": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerInventoryStateTests.DiscardKeepsRemainingBurgerAttachedToCorrectSlot": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerInventoryStateTests.EmptyTrayBurgerStoresAndTransitionsOnlyOnceWithoutCallingPattyConsumer": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerInventoryStateTests.ExistingPattyTransferPreservesBurgerMetadataAndOtherFood": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerInventoryStateTests.FailedConsumerKeepsSlotAndBurgerIdAvailableForRetry": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerInventoryStateTests.FullInventoryDoesNotConsumeOrComplete": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerInventoryStateTests.IdenticalRecipesStillHaveDistinctBurgerIds": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerInventoryStateTests.InsufficientPattyStockCannotPartiallyRegisterBurger": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerInventoryStateTests.InvalidRecipesCannotBeStored": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerInventoryStateTests.MultipleBurgersKeepSeparateIngredientOrders": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerInventoryStateTests.RapidCompletionRegistersConsumesAndTransitionsOnce": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerInventoryStateTests.RecipeCopiesExactOrderCountsAndNames": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerInventoryStateTests.ReentrantCompletionCannotRegisterSecondBurger": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerInventoryStateTests.ReentrantStockNotificationCannotTakeReservedSlotOrChangeItems": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerInventoryStateTests.SameBurgerIdCannotBeRegisteredTwiceEvenAfterRemoval": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "BurgerInventoryStateTests.UnfinishedAssemblyDoesNotRegisterOrConsumeAnything": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "FryerSlotStateTests.BurntFriesDiscardWithoutInventoryAndReturnEmptyBasket": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "FryerSlotStateTests.CollectionStoresOnePackableFriesItemAndRestoresEmptyBasket": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "FryerSlotStateTests.CookingCannotBeCollectedOrStartedAgain": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "FryerSlotStateTests.DifferentPattySettingsKeepOnePointFiveRatio": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "FryerSlotStateTests.FryingTakesTwelveSecondsWhenPattyTakesEight": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "FryerSlotStateTests.FullMixedInventoryKeepsFriesUntilSpaceIsFreed": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "FryerSlotStateTests.ProgressFramesChangeWithoutUsingCookedOrBurntFramesEarly": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "FryerSlotStateTests.TwoBasketsCookIndependentlyAndPauseDoesNotAdvanceTime": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "GrillSlotStateTests.BurntDiscardsWithoutEverCallingInventory": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "GrillSlotStateTests.EmptyStartsCookingAndCannotBeCollectedEarly": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "GrillSlotStateTests.ExactBoundariesBecomeCookedThenBurnt": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "GrillSlotStateTests.FourSlotsCookIndependently": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "GrillSlotStateTests.FullInventoryLeavesCookedPattyAndItCanStillBurn": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "GrillSlotStateTests.InspectorTimesCanUseDifferentThresholds": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "GrillSlotStateTests.MissingReceiverDoesNotRemoveCookedPatty": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "GrillSlotStateTests.PauseAndEmptySlotsDoNotAccumulateTime": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "GrillSlotStateTests.SuccessfulCollectionStoresExactlyOneAndClearsSlot": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "KitchenInventoryStateTests.DiscardMiddleDrinkKeepsOtherItemsAndTheirOrder": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "KitchenInventoryStateTests.DrinkFilledInventoryKeepsGrilledPattyUntilSpaceIsFreed": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "KitchenInventoryStateTests.InsufficientOrInvalidConsumptionNeverPartiallyRemovesFood": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "KitchenInventoryStateTests.InvalidItemAndSlotRequestsDoNotChangeStorage": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "KitchenInventoryStateTests.ManufacturingConsumesOnlyRequestedPattyQuantity": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "KitchenInventoryStateTests.PackingDoesNotSubstituteNormalZeroOrCanBottle": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "KitchenInventoryStateTests.PattiesAndAllFourDrinksShareEightCells": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "PackingStateTests.DepositMovesFinishedFoodAndLeavesPatty": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "PackingStateTests.EmptyDuplicateAndNullSelectionAreAtomicFailures": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "PackingStateTests.FullBagKeepsNewFoodAndExistingBag": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "PackingStateTests.InvalidIndexDoesNotConsumeAnything(-1)": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "PackingStateTests.InvalidIndexDoesNotConsumeAnything(1)": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "PackingStateTests.RepeatedDepositAndPackNeverDuplicateFoodOrBagIds": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "PackingStateTests.SelectionMakesOneBagAndPreservesUnselectedOrderAndRecipe": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "PackingStateTests.TransferCapacityFailurePreservesBothInventories": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "PattyInventoryStateTests.AllEightPattiesCanBeDiscardedWithoutNegativeCount": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "PattyInventoryStateTests.DiscardFromFullInventoryFreesSpaceForAnotherPatty": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "PattyInventoryStateTests.EightCellsStoreEightPattiesAndRejectNinth": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "PattyInventoryStateTests.EmptyAndInvalidSlotsDoNotDiscardAnotherPatty": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "PattyInventoryStateTests.GrillAndInventoryTransferOnceAndFullInventoryKeepsPatty": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "PattyTrayStateTests.AssemblyConsumptionAndRestorePreserveCount": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "PattyTrayStateTests.DepositAllMovesOnlyPattiesAndPreservesOtherFoodOrder": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "PattyTrayStateTests.InvalidRestoreAndOverflowCannotLoseInventory": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliveryArtworkTests.GraphicsStyleKeepsPhysicsAndAllAnimatedFeetGrounded": {
+      "result": "Passed",
+      "report": "ArtworkRetest.xml"
+    },
+    "DeliveryArtworkTests.ImportedArtworkAndSceneReferencesAreComplete": {
+      "result": "Passed",
+      "report": "ArtworkRetest.xml"
+    },
+    "DeliveryArtworkTests.ReceiptSuspensionContentsAndInterruptedPresentation": {
+      "result": "Passed",
+      "report": "ArtworkRetest.xml"
+    },
+    "DeliveryArtworkTests.RequestsVisibleFromStartAndActualReactions": {
+      "result": "Passed",
+      "report": "ArtworkRetest.xml"
+    },
+    "DeliveryAssetPackTests.EntrancePauseResumeUsesOneCustomerAndOneCall": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliveryAssetPackTests.SavedPackHasCompleteFramesAndNoDuplicatePrintedLabels": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliveryFirstPersonTests.MenuCallCancelAndHandoffConsumeExactlyOnce": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliveryFirstPersonTests.SavedReferencesAndStage1Isolation": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliveryFirstPersonTests.UncalledDoorDeliveryShowsNoNpcAndReportsOriginalReasons": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliveryMinimapTests.LivePositionsCompletionAndDialogLayout": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliveryMinimapTests.MappingRespectsCropTransformAndSpriteFlip": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliveryMinimapTests.SavedMapUsesActualSpriteBoundsAndClampsBothEdges": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliveryPlayTests.KeyboardAndPointerRoutingUseSavedUi": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliveryPlayTests.NumberShortcutsRespectStateHoldModalsAndMouseDeduplication": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliveryPlayTests.SavedSceneCanCompleteSuccessAndFailureExactlyOnce": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliverySceneTests.DistantConfirmRejectsAndPreservesSelectedBag": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliverySceneTests.SceneContainsNoMissingScriptsAndUsesExistingPlayerAndNpc": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliverySceneTests.SceneReferencesAndCancelRestoreMovementWithoutConsumption": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliveryTests.CopiesPreventMutationAndDuplicateIdsReject": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliveryTests.CorrectDeliveryConsumesOnlySelectedBagAndStoresResult": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliveryTests.InvalidDataAndContradictoryRequirementsReject": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliveryTests.InvalidPlanRejected(None)": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliveryTests.InvalidPlanRejected(Door, Hand)": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliveryTests.InvalidPlanRejected(32)": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliveryTests.MissingAndExtraIngredientsAreSeparated": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliveryTests.MissingExtraAndUnknownFoodReasonsAreAccurate": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliveryTests.MultipleBurgersAndDuplicateQuantitiesIgnoreArrayOrder": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliveryTests.RejectedDistanceAndStaleRevisionPreserveBag": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliveryTests.RemovedBagAndInvalidOrderRejectWithoutConsumingOtherBag": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliveryTests.SelectionAndCancellationDoNotMutateSession": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "DeliveryTests.WrongFoodAndActionsCompleteOnceWithAllReasons": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "GameJourneyTests.OriginalMenuStillStartsKitchenDirectly": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "GameJourneyTests.PackedFoodKeepsActualIngredientsAndTransfersOnlyAcceptedBags": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "GameJourneyTests.Stage1CookingPackingAndDeliveryRoundTrip": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "GameJourneyTests.WrongIngredientAndDifferentColaAreNotSilentlyCorrected": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "Stage1DeliveryTests.BatchesHaveStableUniqueRoomsAndOnlySatisfiableRequests": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "Stage1DeliveryTests.DeliveryReactionIsClearedBeforeOtherDoorsAndRemainingBags": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "Stage1DeliveryTests.EachBatchHasOneStandardAndTwoRandomQuantityOrdersWithoutChangingBuns": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "Stage1DeliveryTests.EarlyClearAndRetryRestoreStageEntryWalletWithFreshToken": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "Stage1DeliveryTests.HudRemainsInsideWideShortAndPortraitGameViews": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "Stage1DeliveryTests.ModalClockSceneRoundTripDeadlineAndRetryAreIndependent": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "Stage1DeliveryTests.PenaltiesUseHighestRateAndWrongDeliveryStillCompletes": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "Stage1DeliveryTests.ProductionEntryStartsOneThreeMinuteClockBeforeKitchen": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "Stage1DeliveryTests.ReceiptClockIsIndependentOfMovementPauseAndBagModal": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "Stage1DeliveryTests.SettlementRefusalAndReentrantCallbackNeverConsumeOrDoublePay": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "Stage1DeliveryTests.ThreeCustomersShareBagsAndIncomeAndClearOnlyByButton": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "Stage1DeliveryTests.WrongRoomAndFoodCompleteOnceWithoutRecreatingConsumedBag": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "TutorialOrderConfirmationTests.ActualPackedDrinkIdentityIsKeptAndOnlyZeroCanMatches(ColaCan,\"cola\",False)": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "TutorialOrderConfirmationTests.ActualPackedDrinkIdentityIsKeptAndOnlyZeroCanMatches(ColaBottle,\"cola-bottle\",False)": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "TutorialOrderConfirmationTests.ActualPackedDrinkIdentityIsKeptAndOnlyZeroCanMatches(ZeroColaCan,\"zero-cola\",True)": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "TutorialOrderConfirmationTests.ActualPackedDrinkIdentityIsKeptAndOnlyZeroCanMatches(ZeroColaBottle,\"zero-cola-bottle\",False)": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "TutorialOrderConfirmationTests.ConfirmationGroupsActualIdsAndScrollsLongContentsInsideExistingMask": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "TutorialOrderConfirmationTests.ConfirmationReadsRealSelectionAndReselectionWithoutShowingInternalId": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    },
+    "TutorialOrderConfirmationTests.TutorialUsesZeroCanWhileStage1KeepsItsOriginalNormalCan": {
+      "result": "Passed",
+      "report": "FinalRegression.xml"
+    }
+  }
+}

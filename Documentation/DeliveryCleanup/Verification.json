@@ -1,0 +1,20 @@
+{
+  "branch": "Deliver",
+  "removed": [
+    "Assets/Sprites/Tutorial/Delivery/FirstPerson/Completed/SpeechBodyWithoutFixedTail.asset",
+    "Assets/Sprites/Tutorial/Delivery/FirstPerson/Completed/SpeechBodyWithoutFixedTail.asset.meta"
+  ],
+  "changedExistingFiles": [],
+  "dependenciesIdentical": true,
+  "roots": 18,
+  "missingScripts": [],
+  "missingObjects": [
+    "Assets/Settings/Lit2DSceneTemplate.scenetemplate:Lit2DSceneTemplate:dependencies.Array.data[0].dependency",
+    "Assets/Settings/Renderer2D.asset:Renderer2D:probeVolumeResources.probeVolumeDebugShader",
+    "Assets/Settings/Renderer2D.asset:Renderer2D:probeVolumeResources.probeVolumeFragmentationDebugShader",
+    "Assets/Settings/Renderer2D.asset:Renderer2D:probeVolumeResources.probeVolumeOffsetDebugShader",
+    "Assets/Settings/Renderer2D.asset:Renderer2D:probeVolumeResources.probeVolumeSamplingDebugShader",
+    "Assets/Settings/Renderer2D.asset:Renderer2D:probeVolumeResources.probeSamplingDebugMesh",
+    "Assets/Settings/Renderer2D.asset:Renderer2D:probeVolumeResources.probeSamplingDebugTexture"
+  ]
+}

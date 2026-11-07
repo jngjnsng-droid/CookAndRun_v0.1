@@ -1,0 +1,47 @@
+{
+  "baselineFilesCompared": 154,
+  "changedFiles": [
+    "Assets\\Codes\\BackendB\\Runtime\\DeliveryDoorProjection.cs",
+    "Assets\\Codes\\BackendB\\Runtime\\DeliveryFirstPersonAnimationV4.cs",
+    "Assets\\Codes\\BackendB\\Runtime\\DeliveryFirstPersonAnimationV41.cs",
+    "Assets\\Codes\\BackendB\\Runtime\\DeliveryFirstPersonMotionPack.cs",
+    "Assets\\Codes\\BackendB\\Editor\\DeliveryV41MediaExport.cs",
+    "Assets\\Tests\\BackendB\\Editor\\DeliveryCompletionTests.cs",
+    "Assets\\Tests\\BackendB\\Editor\\DeliveryMotionV4Tests.cs",
+    "Assets\\Tests\\BackendB\\Editor\\DeliveryV41Tests.cs"
+  ],
+  "changedExistingMetas": [],
+  "duplicateGuids": [],
+  "originalV4Assets": [
+    {
+      "path": "Player/player_knock_fp_8.png",
+      "matchesManifest": true
+    },
+    {
+      "path": "Player/player_handoff_fp_8.png",
+      "matchesManifest": true
+    },
+    {
+      "path": "Player/player_place_down_fp_8.png",
+      "matchesManifest": true
+    },
+    {
+      "path": "NPC/npc_wait_idle_8.png",
+      "matchesManifest": true
+    },
+    {
+      "path": "NPC/npc_close_door_calm_8.png",
+      "matchesManifest": true
+    },
+    {
+      "path": "NPC/npc_close_door_angry_8.png",
+      "matchesManifest": true
+    },
+    {
+      "path": "Props/delivery_bag_downview_4.png",
+      "matchesManifest": true
+    }
+  ],
+  "controllerMatchesStart": true,
+  "v41ProfileMatchesStart": true
+}

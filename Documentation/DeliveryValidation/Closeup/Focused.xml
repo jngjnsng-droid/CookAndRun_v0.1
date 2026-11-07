@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Failed(Child)" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-04 03:36:21Z" end-time="2026-11-04 03:36:25Z" duration="4.8271248">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="135" result="Failed" site="Child" start-time="2026-11-04 03:36:21Z" end-time="2026-11-04 03:36:25Z" duration="4.827125" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1163" name="CookAndRun.Delivery.Tests.dll" fullname="C:/Users/김재우/Documents/GitHub/CookAndRun_v0.1/Library/ScriptAssemblies/CookAndRun.Delivery.Tests.dll" runstate="Runnable" testcasecount="57" result="Failed" site="Child" start-time="2026-11-04 03:36:21Z" end-time="2026-11-04 03:36:25Z" duration="4.625991" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="43136" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestFixture" id="1101" name="DeliveryCompletionTests" fullname="DeliveryCompletionTests" classname="DeliveryCompletionTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-11-04 03:36:21Z" end-time="2026-11-04 03:36:25Z" duration="4.620931" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1102" name="FullHandoffExitAndClosedDoorPrecedeWorldReturn" fullname="DeliveryCompletionTests.FullHandoffExitAndClosedDoorPrecedeWorldReturn" methodname="FullHandoffExitAndClosedDoorPrecedeWorldReturn" classname="DeliveryCompletionTests" runstate="Runnable" seed="1837659512" result="Failed" start-time="2026-11-04 03:35:43Z" end-time="2026-11-04 03:35:57Z" duration="13.890800" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <failure>
+            <message><![CDATA[  수령 직전/직후 위치가 튀지 않아야 함
+  Expected: less than 20.0f
+  But was:  30.1413059f
+]]></message>
+            <stack-trace><![CDATA[at DeliveryCompletionTests+<FullHandoffExitAndClosedDoorPrecedeWorldReturn>d__9.MoveNext () [0x00633] in C:\Users\김재우\Documents\GitHub\CookAndRun_v0.1\Assets\Tests\BackendB\Editor\DeliveryCompletionTests.cs:69
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@24afccc4ed24\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+        </test-case>
+        <test-case id="1103" name="PauseInterruptAndResponsiveSpeechPreserveOneDelivery" fullname="DeliveryCompletionTests.PauseInterruptAndResponsiveSpeechPreserveOneDelivery" methodname="PauseInterruptAndResponsiveSpeechPreserveOneDelivery" classname="DeliveryCompletionTests" runstate="Runnable" seed="1199342975" result="Passed" start-time="2026-11-04 03:35:57Z" end-time="2026-11-04 03:36:15Z" duration="17.884300" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1104" name="RejectedStaleBagNeverTransfersAndUncalledDoorHasNoExit" fullname="DeliveryCompletionTests.RejectedStaleBagNeverTransfersAndUncalledDoorHasNoExit" methodname="RejectedStaleBagNeverTransfersAndUncalledDoorHasNoExit" classname="DeliveryCompletionTests" runstate="Runnable" seed="2070874154" result="Passed" start-time="2026-11-04 03:36:15Z" end-time="2026-11-04 03:36:25Z" duration="10.440629" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:/Users/김재우/AppData/LocalLow/DefaultCompany/CookAndRun_0_1\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

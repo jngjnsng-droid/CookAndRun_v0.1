@@ -36,6 +36,7 @@ namespace CookAndRun.Delivery
         public Button menuClose;
         [Tooltip("제공된 새 PNG 묶음. 미연결 시 기존 표시 연결을 유지합니다.")]
         public DeliveryAssetPack assetPack;
+        public DeliveryFirstPersonPresentation firstPerson;
         public Text confirmationDestination, confirmationBag, confirmationPlan;
         public Text menuStatus;
         public Text receiptHudLabel, receiptOrderBadge;
@@ -425,7 +426,7 @@ namespace CookAndRun.Delivery
         public void SetPortraitFrame(Sprite sprite) { if (portraitReaction) customerPortrait.sprite = sprite; }
         public void ShowCustomerResponse(string response)
         {
-            speechText.text=response;speech.gameObject.SetActive(true);
+            speechText.text=DeliveryReadableStyle.DisplayText(response);speech.gameObject.SetActive(true);
             // 긴 대사를 읽을 수 있도록 장식 띠 대신 여백 있는 말풍선으로 표시한다.
             var image=speech.GetComponent<Image>();image.sprite=null;image.color=new Color(1,.97f,.86f);
             var outline=speech.GetComponent<Outline>();if(outline==null)outline=speech.gameObject.AddComponent<Outline>();
@@ -453,7 +454,7 @@ namespace CookAndRun.Delivery
         public void ShowTutorialContinue(bool passed)
         {
             ShowReturn();
-            body.text=passed?"튜토리얼을 통과했어요! 플레이할 스테이지를 선택해 보세요.":"아직 요청과 다른 부분이 있어요. 다시 연습해 정확히 배달해 보세요.";
+            body.text=passed?"튜토리얼을 통과했어요! 가게에서 주문을 받고 요리를 시작해 보세요.":"아직 요청과 다른 부분이 있어요. 다시 연습해 정확히 배달해 보세요.";
             ShowContinuationMessage(body.text);
             primary.transition=Selectable.Transition.ColorTint;
             primary.image.sprite=null;primary.image.overrideSprite=null;
@@ -544,7 +545,14 @@ namespace CookAndRun.Delivery
             float scale = Mathf.Min(1, (area.width - 32) / windowWidth, (area.height - 240) / windowHeight);
             r.localScale = Vector3.one * Mathf.Max(.3f, scale);
             r.anchoredPosition = new Vector2(area.xMin + 16 + windowWidth*.5f * scale, area.yMin + 16 + windowHeight*.5f * scale);
-            if (actionArea.activeSelf) ((RectTransform)actionArea.transform).anchoredPosition = FitBesidePlayer((RectTransform)actionArea.transform, area);
+            if (actionArea.activeSelf) {
+                var menu=(RectTransform)actionArea.transform;
+                if(firstPerson!=null && firstPerson.IsOpen) {
+                    float menuScale=Mathf.Min(1,area.width/1280f,area.height/720f);
+                    menu.localScale=Vector3.one*menuScale;
+                    menu.anchoredPosition=new Vector2(area.width*.32f,(firstPerson.animationPack!=null?-190:-175)*menuScale+(firstPerson.motionPack!=null && firstPerson.motionPack.continuousV41?firstPerson.composition.anchoredPosition.y:0));
+                } else menu.anchoredPosition = FitBesidePlayer(menu, area);
+            }
             if (prompt.activeSelf) {
                 if(!controller.CanStartInteraction)prompt.SetActive(false);
                 Vector2 p = WorldPoint(controller.InteractionTarget.position + Vector3.up * 2.2f);
@@ -584,6 +592,8 @@ namespace CookAndRun.Delivery
         }
         void LayoutFixedHud(Rect area)
         {
+            // Deliver의 튜토리얼 1인칭 구도와 머리 추적 말풍선이 사용하는 기존 HUD 배치는 보존한다.
+            if(firstPerson!=null)return;
             if(flowHud==null)flowHud=UnityEngine.Object.FindFirstObjectByType<Stage1HUD>();
             float top=flowHud!=null?96:16;
             var receiptRect=(RectTransform)receiptButton.transform;

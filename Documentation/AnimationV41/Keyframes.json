@@ -1,0 +1,98 @@
+[
+  {
+    "file": "Keyframes\\Calm-Closed.png",
+    "frame": 9,
+    "seconds": 0.3,
+    "phase": "Choosing"
+  },
+  {
+    "file": "Keyframes\\Calm-Calling.png",
+    "frame": 22,
+    "seconds": 0.7333333333333333,
+    "phase": "Calling"
+  },
+  {
+    "file": "Keyframes\\Calm-Offering.png",
+    "frame": 108,
+    "seconds": 3.6,
+    "phase": "Offering"
+  },
+  {
+    "file": "Keyframes\\Calm-Receiving.png",
+    "frame": 136,
+    "seconds": 4.533333333333333,
+    "phase": "Receiving"
+  },
+  {
+    "file": "Keyframes\\Calm-Retracting.png",
+    "frame": 149,
+    "seconds": 4.966666666666667,
+    "phase": "Retracting"
+  },
+  {
+    "file": "Keyframes\\Calm-Reacting.png",
+    "frame": 166,
+    "seconds": 5.533333333333333,
+    "phase": "Reacting"
+  },
+  {
+    "file": "Keyframes\\Calm-Turning.png",
+    "frame": 212,
+    "seconds": 7.066666666666666,
+    "phase": "Turning"
+  },
+  {
+    "file": "Keyframes\\Calm-ClosingDoor.png",
+    "frame": 243,
+    "seconds": 8.1,
+    "phase": "ClosingDoor"
+  },
+  {
+    "file": "Keyframes\\Angry-Reacting.png",
+    "frame": 166,
+    "seconds": 5.533333333333333,
+    "phase": "Reacting"
+  },
+  {
+    "file": "Keyframes\\Angry-Turning.png",
+    "frame": 212,
+    "seconds": 7.066666666666666,
+    "phase": "Turning"
+  },
+  {
+    "file": "Keyframes\\Angry-ClosingDoor.png",
+    "frame": 243,
+    "seconds": 8.1,
+    "phase": "ClosingDoor"
+  },
+  {
+    "file": "Keyframes\\Doorstep-Placing.png",
+    "frame": 46,
+    "seconds": 1.5333333333333334,
+    "phase": "Placing"
+  },
+  {
+    "file": "Keyframes\\Doorstep-GroundContact.png",
+    "frame": 80,
+    "seconds": 2.6666666666666665,
+    "phase": "GroundContact"
+  },
+  {
+    "file": "Keyframes\\Doorstep-Releasing.png",
+    "frame": 90,
+    "seconds": 3.0,
+    "phase": "Releasing"
+  },
+  {
+    "file": "Keyframes\\Doorstep-LookingUp.png",
+    "frame": 110,
+    "seconds": 3.6666666666666665,
+    "phase": "LookingUp"
+  },
+  {
+    "file": "Keyframes\\Doorstep-Reacting.png",
+    "frame": 130,
+    "seconds": 4.333333333333333,
+    "phase": "Reacting"
+  }
+]

@@ -1,0 +1,659 @@
+fileFormatVersion: 2
+guid: 82e955793113d00428747de6ec0b7134
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1458252095740506082
+    second: npc_receive_turn_walk_16_0
+  - first:
+      213: -160386935693616296
+    second: npc_receive_turn_walk_16_1
+  - first:
+      213: 941533896628624924
+    second: npc_receive_turn_walk_16_2
+  - first:
+      213: 8354334214309900921
+    second: npc_receive_turn_walk_16_3
+  - first:
+      213: -8874251991763212811
+    second: npc_receive_turn_walk_16_4
+  - first:
+      213: 3627274467181887862
+    second: npc_receive_turn_walk_16_5
+  - first:
+      213: 8665737621727516467
+    second: npc_receive_turn_walk_16_6
+  - first:
+      213: 4130320058483641313
+    second: npc_receive_turn_walk_16_7
+  - first:
+      213: -189155255549511327
+    second: npc_receive_turn_walk_16_8
+  - first:
+      213: 310606365891997210
+    second: npc_receive_turn_walk_16_9
+  - first:
+      213: 6400972799952505739
+    second: npc_receive_turn_walk_16_10
+  - first:
+      213: -1015005302386632934
+    second: npc_receive_turn_walk_16_11
+  - first:
+      213: 5044510192160837178
+    second: npc_receive_turn_walk_16_12
+  - first:
+      213: 2490259880460407158
+    second: npc_receive_turn_walk_16_13
+  - first:
+      213: 402771733362537688
+    second: npc_receive_turn_walk_16_14
+  - first:
+      213: 7966350490493662588
+    second: npc_receive_turn_walk_16_15
+  - first:
+      213: 7761316563656527179
+    second: npc_receive_turn_walk_16_16
+  - first:
+      213: -3013749319225271860
+    second: npc_receive_turn_walk_16_17
+  - first:
+      213: 1302662864259746168
+    second: npc_receive_turn_walk_16_18
+  - first:
+      213: -7087640244061728331
+    second: npc_receive_turn_walk_16_19
+  - first:
+      213: -8423452615354900712
+    second: npc_receive_turn_walk_16_20
+  - first:
+      213: -6905407975400029572
+    second: npc_receive_turn_walk_16_21
+  - first:
+      213: -2007738927414329625
+    second: npc_receive_turn_walk_16_22
+  - first:
+      213: -9019090686507793309
+    second: npc_receive_turn_walk_16_23
+  - first:
+      213: -4318166956806854989
+    second: npc_receive_turn_walk_16_24
+  - first:
+      213: -3410647040111500931
+    second: npc_receive_turn_walk_16_25
+  - first:
+      213: 65230223307512918
+    second: npc_receive_turn_walk_16_26
+  - first:
+      213: 6313780199447008862
+    second: npc_receive_turn_walk_16_27
+  - first:
+      213: -4745482843976871726
+    second: npc_receive_turn_walk_16_28
+  - first:
+      213: 5838974282348947272
+    second: npc_receive_turn_walk_16_29
+  - first:
+      213: 8906120921503123038
+    second: npc_receive_turn_walk_16_30
+  - first:
+      213: -3502890409535999500
+    second: npc_receive_turn_walk_16_31
+  - first:
+      213: -298440494868717877
+    second: npc_receive_turn_walk_16_32
+  - first:
+      213: -6858147204589829037
+    second: npc_receive_turn_walk_16_33
+  - first:
+      213: -6119266091861296528
+    second: npc_receive_turn_walk_16_34
+  - first:
+      213: -3260749168417404525
+    second: npc_receive_turn_walk_16_35
+  - first:
+      213: -8325637528245197393
+    second: npc_receive_turn_walk_16_36
+  - first:
+      213: 6945075063567899412
+    second: npc_receive_turn_walk_16_37
+  - first:
+      213: 7133115979215228191
+    second: npc_receive_turn_walk_16_38
+  - first:
+      213: -4482252625618937319
+    second: npc_receive_turn_walk_16_39
+  - first:
+      213: -7697829799380845914
+    second: npc_receive_turn_walk_16_40
+  - first:
+      213: 1620793140859256579
+    second: npc_receive_turn_walk_16_41
+  - first:
+      213: 2044829196512764110
+    second: npc_receive_turn_walk_16_42
+  - first:
+      213: 582281812916030811
+    second: npc_receive_turn_walk_16_43
+  - first:
+      213: -8039900506299788014
+    second: npc_receive_turn_walk_16_44
+  - first:
+      213: 2068877358135028731
+    second: npc_receive_turn_walk_16_45
+  - first:
+      213: -435237697516230919
+    second: npc_receive_turn_walk_16_46
+  - first:
+      213: 7537456276918002080
+    second: npc_receive_turn_walk_16_47
+  - first:
+      213: -5652911750633921010
+    second: npc_receive_turn_walk_16_48
+  - first:
+      213: 4937901569527666699
+    second: npc_receive_turn_walk_16_49
+  - first:
+      213: -7417868175466657222
+    second: npc_receive_turn_walk_16_50
+  - first:
+      213: 8014710453692643685
+    second: npc_receive_turn_walk_16_51
+  - first:
+      213: 3339256895144943054
+    second: npc_receive_turn_walk_16_52
+  - first:
+      213: -8210763268054898733
+    second: npc_receive_turn_walk_16_53
+  - first:
+      213: -587606200845270791
+    second: npc_receive_turn_walk_16_54
+  - first:
+      213: 6769780937324326639
+    second: npc_receive_turn_walk_16_55
+  - first:
+      213: -3361704404953837189
+    second: npc_receive_turn_walk_16_56
+  - first:
+      213: 5899228600579587697
+    second: npc_receive_turn_walk_16_57
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: 00_front_idle
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 940
+        width: 314
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5398089, y: 0.050955415}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd104cf2c5b198d488ec80732f88d6ca
+      internalID: -1158496281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_raise_hands
+      rect:
+        serializedVersion: 2
+        x: 314
+        y: 940
+        width: 313
+        height: 314
+      alignment: 9
+      pivot: {x: 0.51757187, y: 0.050955415}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1c6953a6d073194da5fc5cb00a5f0a2
+      internalID: 777688636
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_reach
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 940
+        width: 313
+        height: 314
+      alignment: 9
+      pivot: {x: 0.49361023, y: 0.050955415}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6136005cfe4279743ab115f11f143b1b
+      internalID: 484290167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_ready_to_grip
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 940
+        width: 314
+        height: 314
+      alignment: 9
+      pivot: {x: 0.46815288, y: 0.050955415}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4dd9f16cbc40e7f4eb45bc0ac43165ee
+      internalID: 1684076309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_hold_bag
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 627
+        width: 314
+        height: 313
+      alignment: 9
+      pivot: {x: 0.54140127, y: 0.05111821}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24f94d5852cb3044b9318656c6efc37b
+      internalID: 1058570532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 05_happy_bag
+      rect:
+        serializedVersion: 2
+        x: 314
+        y: 627
+        width: 313
+        height: 313
+      alignment: 9
+      pivot: {x: 0.51757187, y: 0.05111821}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: af31a5a0d8dc71048a693f2775ab2c86
+      internalID: -337403512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 06_annoyed_bag
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 627
+        width: 313
+        height: 313
+      alignment: 9
+      pivot: {x: 0.49201277, y: 0.05111821}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a0ed5ead51717d4f943dc27f4a1fec7
+      internalID: -1537048019
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 07_blink_bag
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 627
+        width: 314
+        height: 313
+      alignment: 9
+      pivot: {x: 0.46815288, y: 0.05111821}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7a9793a5f5adcf41ab6332aa059ca76
+      internalID: 1779654003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 08_turn_front_quarter
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 314
+        width: 314
+        height: 313
+      alignment: 9
+      pivot: {x: 0.52388537, y: 0.05111821}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b1680ed1fb65d44eb962edb7e364a61
+      internalID: 1694319940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 09_turn_profile
+      rect:
+        serializedVersion: 2
+        x: 314
+        y: 314
+        width: 313
+        height: 313
+      alignment: 9
+      pivot: {x: 0.46166134, y: 0.05111821}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c990a33c46b25ed4c8a2f0bd3877709f
+      internalID: 1660293015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 10_turn_rear_quarter
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 314
+        width: 313
+        height: 313
+      alignment: 9
+      pivot: {x: 0.442492, y: 0.05111821}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5ffb031810bf12408df18abbb4cbafc
+      internalID: -1487601480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 11_back_stand
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 314
+        width: 314
+        height: 313
+      alignment: 9
+      pivot: {x: 0.45700637, y: 0.05111821}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d583eee4aaabbf646814d90267fa0ecc
+      internalID: -1241340853
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 12_back_walk_left_pass
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 314
+        height: 314
+      alignment: 9
+      pivot: {x: 0.51592356, y: 0.050955415}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9cba2afa45a0c0d4c9786e441756d7f3
+      internalID: -1615894708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 13_back_walk_left_plant
+      rect:
+        serializedVersion: 2
+        x: 314
+        y: 0
+        width: 313
+        height: 314
+      alignment: 9
+      pivot: {x: 0.4968051, y: 0.050955415}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4f8c180eda62e5d4eb787f6b225f0bd0
+      internalID: -86018003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 14_back_walk_right_pass
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 0
+        width: 313
+        height: 314
+      alignment: 9
+      pivot: {x: 0.47603834, y: 0.05414013}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8e50245f0c364454091cce25001eb457
+      internalID: -1663257704
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 15_back_walk_right_plant
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 0
+        width: 314
+        height: 314
+      alignment: 9
+      pivot: {x: 0.4633758, y: 0.050955415}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67bf8be65ce7ce049be9a49905a13412
+      internalID: -1409807010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 82024038ad0e77c418459bc611878aed
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      00_front_idle: -1158496281
+      01_raise_hands: 777688636
+      02_reach: 484290167
+      03_ready_to_grip: 1684076309
+      04_hold_bag: 1058570532
+      05_happy_bag: -337403512
+      06_annoyed_bag: -1537048019
+      07_blink_bag: 1779654003
+      08_turn_front_quarter: 1694319940
+      09_turn_profile: 1660293015
+      10_turn_rear_quarter: -1487601480
+      11_back_stand: -1241340853
+      12_back_walk_left_pass: -1615894708
+      13_back_walk_left_plant: -86018003
+      14_back_walk_right_pass: -1663257704
+      15_back_walk_right_plant: -1409807010
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,1456 @@
+{
+  "package": "CookAndRun Delivery Animation Supplemental Assets",
+  "version": "v4-review",
+  "created_date": "2026-11-05",
+  "status": "art_and_integration_review_only",
+  "user_approved_visuals": false,
+  "unity_connected": false,
+  "unity_play_verified": false,
+  "environment_replacement_included": false,
+  "generation": "built-in image_gen; PNG artwork preserved without pixel editing",
+  "frame_order": "zero-based, top-left row-major",
+  "frame_rect_note": "Fixed cell rects. Never independently tight-crop or stretch pose bboxes. Initial anchors require actual scene calibration.",
+  "assets": [
+    {
+      "path": "Player/player_knock_fp_8.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "grid": [
+        4,
+        2
+      ],
+      "sha256": "b6ae9a82749873e6108957ad133b186f64421036594f2a8fa5641a72f5463204",
+      "alpha_stats": {
+        "zero": 746584,
+        "low_1_to_31": 300259,
+        "at_least_192": 516995
+      },
+      "frames": [
+        {
+          "index": 0,
+          "name": "low_ready",
+          "pixel_rect_top_left": [
+            0,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            94,
+            263,
+            384,
+            510
+          ]
+        },
+        {
+          "index": 1,
+          "name": "lift",
+          "pixel_rect_top_left": [
+            384,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            384,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            77,
+            158,
+            384,
+            510
+          ]
+        },
+        {
+          "index": 2,
+          "name": "anticipation",
+          "pixel_rect_top_left": [
+            768,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            768,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            29,
+            109,
+            384,
+            510
+          ]
+        },
+        {
+          "index": 3,
+          "name": "contact_1",
+          "pixel_rect_top_left": [
+            1152,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            1152,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            72,
+            158,
+            384,
+            510
+          ]
+        },
+        {
+          "index": 4,
+          "name": "recoil",
+          "pixel_rect_top_left": [
+            0,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            72,
+            137,
+            384,
+            512
+          ]
+        },
+        {
+          "index": 5,
+          "name": "contact_2",
+          "pixel_rect_top_left": [
+            384,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            384,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            40,
+            154,
+            384,
+            512
+          ]
+        },
+        {
+          "index": 6,
+          "name": "relax",
+          "pixel_rect_top_left": [
+            768,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            768,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            48,
+            169,
+            384,
+            512
+          ]
+        },
+        {
+          "index": 7,
+          "name": "lower",
+          "pixel_rect_top_left": [
+            1152,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            1152,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            77,
+            266,
+            384,
+            512
+          ]
+        }
+      ],
+      "alignment_verified_in_unity": false,
+      "render_as": "one sprite; paired left+right arms in each handoff/place frame",
+      "anchor_note": "Keep sleeve bases below viewport. Equal cell layout alone does not guarantee registered anatomical anchors; calibrate forearm bases and contact points without per-frame bbox scaling.",
+      "contact_frames": [
+        3,
+        5
+      ],
+      "suggested_frame_seconds": [
+        0.14,
+        0.15,
+        0.15,
+        0.09,
+        0.12,
+        0.09,
+        0.15,
+        0.18
+      ]
+    },
+    {
+      "path": "Player/player_handoff_fp_8.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "grid": [
+        4,
+        2
+      ],
+      "sha256": "f33b0a60f257145f163abb147b8a747a9a867c33ebdbed29eee3b57512d7c0c4",
+      "alpha_stats": {
+        "zero": 1010817,
+        "low_1_to_31": 210432,
+        "at_least_192": 341554
+      },
+      "frames": [
+        {
+          "index": 0,
+          "name": "low_grip",
+          "pixel_rect_top_left": [
+            0,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            5,
+            251,
+            381,
+            414
+          ]
+        },
+        {
+          "index": 1,
+          "name": "raise",
+          "pixel_rect_top_left": [
+            384,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            384,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            3,
+            206,
+            381,
+            414
+          ]
+        },
+        {
+          "index": 2,
+          "name": "offer",
+          "pixel_rect_top_left": [
+            768,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            768,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            3,
+            164,
+            381,
+            414
+          ]
+        },
+        {
+          "index": 3,
+          "name": "hold_contact",
+          "pixel_rect_top_left": [
+            1152,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            1152,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            3,
+            165,
+            380,
+            414
+          ]
+        },
+        {
+          "index": 4,
+          "name": "loosen",
+          "pixel_rect_top_left": [
+            0,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            5,
+            160,
+            382,
+            413
+          ]
+        },
+        {
+          "index": 5,
+          "name": "release",
+          "pixel_rect_top_left": [
+            384,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            384,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            3,
+            182,
+            381,
+            413
+          ]
+        },
+        {
+          "index": 6,
+          "name": "retract",
+          "pixel_rect_top_left": [
+            768,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            768,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            3,
+            223,
+            381,
+            413
+          ]
+        },
+        {
+          "index": 7,
+          "name": "lower_empty",
+          "pixel_rect_top_left": [
+            1152,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            1152,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            3,
+            264,
+            380,
+            413
+          ]
+        }
+      ],
+      "alignment_verified_in_unity": false,
+      "render_as": "one sprite; paired left+right arms in each handoff/place frame",
+      "anchor_note": "Keep sleeve bases below viewport. Equal cell layout alone does not guarantee registered anatomical anchors; calibrate forearm bases and contact points without per-frame bbox scaling.",
+      "suggested_frame_seconds": [
+        0.16,
+        0.2,
+        0.25,
+        0.24,
+        0.14,
+        0.15,
+        0.2,
+        0.18
+      ],
+      "handoff_note": "Existing v3 receiving NPC and settlement flow retained. Align held bag to receiver before switching to baked-in bag frame."
+    },
+    {
+      "path": "Player/player_place_down_fp_8.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "grid": [
+        4,
+        2
+      ],
+      "sha256": "67d2597348c5e0b53c17575deaf79f5f470f142fcd2d59016365233b808c3e87",
+      "alpha_stats": {
+        "zero": 991487,
+        "low_1_to_31": 154002,
+        "at_least_192": 414147
+      },
+      "frames": [
+        {
+          "index": 0,
+          "name": "low_grip",
+          "pixel_rect_top_left": [
+            0,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            3,
+            184,
+            382,
+            471
+          ]
+        },
+        {
+          "index": 1,
+          "name": "reach_down",
+          "pixel_rect_top_left": [
+            384,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            384,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            3,
+            195,
+            382,
+            471
+          ]
+        },
+        {
+          "index": 2,
+          "name": "lower",
+          "pixel_rect_top_left": [
+            768,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            768,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            3,
+            233,
+            382,
+            471
+          ]
+        },
+        {
+          "index": 3,
+          "name": "ground_contact",
+          "pixel_rect_top_left": [
+            1152,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            1152,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            3,
+            286,
+            384,
+            471
+          ]
+        },
+        {
+          "index": 4,
+          "name": "loosen_at_ground",
+          "pixel_rect_top_left": [
+            0,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            3,
+            273,
+            382,
+            471
+          ]
+        },
+        {
+          "index": 5,
+          "name": "release",
+          "pixel_rect_top_left": [
+            384,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            384,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            3,
+            282,
+            382,
+            471
+          ]
+        },
+        {
+          "index": 6,
+          "name": "retract",
+          "pixel_rect_top_left": [
+            768,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            768,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            3,
+            251,
+            382,
+            471
+          ]
+        },
+        {
+          "index": 7,
+          "name": "lower_empty",
+          "pixel_rect_top_left": [
+            1152,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            1152,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            3,
+            266,
+            384,
+            471
+          ]
+        }
+      ],
+      "alignment_verified_in_unity": false,
+      "render_as": "one sprite; paired left+right arms in each handoff/place frame",
+      "anchor_note": "Keep sleeve bases below viewport. Equal cell layout alone does not guarantee registered anatomical anchors; calibrate forearm bases and contact points without per-frame bbox scaling.",
+      "suggested_frame_seconds": [
+        0.18,
+        0.28,
+        0.35,
+        0.24,
+        0.15,
+        0.2,
+        0.26,
+        0.2
+      ],
+      "ground_contact_frame": 3,
+      "release_frame": 5,
+      "prop_frame_for_arm_frames": [
+        0,
+        1,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "prop_note": "Bag upright. Ground contact fixes bag base in world space. Camera tilt changes visible top face; do not merely slide a flat icon downward. Hand/prop contacts require actual scene calibration."
+    },
+    {
+      "path": "NPC/npc_wait_idle_8.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "grid": [
+        4,
+        2
+      ],
+      "sha256": "6c5f88abc93e612b0a2836b5d64e072ec3ea8c4f805e3eb9e76f9872c904d49a",
+      "alpha_stats": {
+        "zero": 907451,
+        "low_1_to_31": 98162,
+        "at_least_192": 555138
+      },
+      "frames": [
+        {
+          "index": 0,
+          "name": "neutral",
+          "pixel_rect_top_left": [
+            0,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            69,
+            41,
+            320,
+            472
+          ]
+        },
+        {
+          "index": 1,
+          "name": "inhale",
+          "pixel_rect_top_left": [
+            384,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            384,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            69,
+            40,
+            320,
+            472
+          ]
+        },
+        {
+          "index": 2,
+          "name": "inhale_peak",
+          "pixel_rect_top_left": [
+            768,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            768,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            69,
+            40,
+            320,
+            472
+          ]
+        },
+        {
+          "index": 3,
+          "name": "exhale",
+          "pixel_rect_top_left": [
+            1152,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            1152,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            69,
+            41,
+            320,
+            472
+          ]
+        },
+        {
+          "index": 4,
+          "name": "blink_half_closed",
+          "pixel_rect_top_left": [
+            0,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            69,
+            42,
+            320,
+            472
+          ]
+        },
+        {
+          "index": 5,
+          "name": "blink_closed",
+          "pixel_rect_top_left": [
+            384,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            384,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            69,
+            42,
+            320,
+            472
+          ]
+        },
+        {
+          "index": 6,
+          "name": "blink_half_open",
+          "pixel_rect_top_left": [
+            768,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            768,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            69,
+            42,
+            320,
+            472
+          ]
+        },
+        {
+          "index": 7,
+          "name": "relaxed_weight_shift",
+          "pixel_rect_top_left": [
+            1152,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            1152,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            69,
+            40,
+            324,
+            472
+          ]
+        }
+      ],
+      "alignment_verified_in_unity": false,
+      "breath_sequence": [
+        0,
+        1,
+        2,
+        3,
+        0
+      ],
+      "breath_seconds_per_frame": [
+        0.55,
+        0.6,
+        0.35,
+        0.65,
+        0.55
+      ],
+      "blink_sequence": [
+        4,
+        5,
+        6,
+        0
+      ],
+      "blink_seconds_per_frame": [
+        0.05,
+        0.09,
+        0.05,
+        0.1
+      ],
+      "blink_interval_seconds_range": [
+        2.5,
+        4.5
+      ]
+    },
+    {
+      "path": "NPC/npc_close_door_calm_8.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "grid": [
+        4,
+        2
+      ],
+      "sha256": "84628f21cb5930119fd75809ddadc32d05598d81c966a30fd3f74c72d4c87007",
+      "alpha_stats": {
+        "zero": 910058,
+        "low_1_to_31": 82719,
+        "at_least_192": 566839
+      },
+      "frames": [
+        {
+          "index": 0,
+          "name": "hold_both_hands",
+          "pixel_rect_top_left": [
+            0,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            67,
+            35,
+            320,
+            466
+          ],
+          "bag_baked_in": true,
+          "expression": "calm"
+        },
+        {
+          "index": 1,
+          "name": "cradle_bag_left_arm",
+          "pixel_rect_top_left": [
+            384,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            384,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            67,
+            35,
+            320,
+            466
+          ],
+          "bag_baked_in": true,
+          "expression": "calm"
+        },
+        {
+          "index": 2,
+          "name": "look_to_door",
+          "pixel_rect_top_left": [
+            768,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            768,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            66,
+            35,
+            321,
+            465
+          ],
+          "bag_baked_in": true,
+          "expression": "calm"
+        },
+        {
+          "index": 3,
+          "name": "reach_right_hand",
+          "pixel_rect_top_left": [
+            1152,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            1152,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            28,
+            35,
+            324,
+            466
+          ],
+          "bag_baked_in": true,
+          "expression": "calm"
+        },
+        {
+          "index": 4,
+          "name": "grip_handle",
+          "pixel_rect_top_left": [
+            0,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            42,
+            36,
+            325,
+            466
+          ],
+          "bag_baked_in": true,
+          "expression": "calm"
+        },
+        {
+          "index": 5,
+          "name": "pull_begin",
+          "pixel_rect_top_left": [
+            384,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            384,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            69,
+            36,
+            319,
+            466
+          ],
+          "bag_baked_in": true,
+          "expression": "calm"
+        },
+        {
+          "index": 6,
+          "name": "pull_continue",
+          "pixel_rect_top_left": [
+            768,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            768,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            66,
+            36,
+            316,
+            466
+          ],
+          "bag_baked_in": true,
+          "expression": "calm"
+        },
+        {
+          "index": 7,
+          "name": "pull_finish",
+          "pixel_rect_top_left": [
+            1152,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            1152,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            65,
+            36,
+            312,
+            467
+          ],
+          "bag_baked_in": true,
+          "expression": "calm"
+        }
+      ],
+      "alignment_verified_in_unity": false,
+      "suggested_frame_seconds": [
+        0.18,
+        0.22,
+        0.18,
+        0.22,
+        0.12,
+        0.24,
+        0.24,
+        0.18
+      ],
+      "door_motion_begins_at_frame": 5,
+      "grip_frame": 4,
+      "handle_side": "viewer_left; NPC right hand",
+      "bag_side": "viewer_right; NPC left arm",
+      "occlusion_note": "Door overlaps NPC during pull. No back-walk. Hide NPC only after fully occluded. Retain expression all the way through closure."
+    },
+    {
+      "path": "NPC/npc_close_door_angry_8.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "grid": [
+        4,
+        2
+      ],
+      "sha256": "3c3beb637209c8d692c4b74ed371bd06b83f7e776b70b498b4bcd66d612cb9eb",
+      "alpha_stats": {
+        "zero": 929199,
+        "low_1_to_31": 64687,
+        "at_least_192": 567048
+      },
+      "frames": [
+        {
+          "index": 0,
+          "name": "angry_hold_both_hands",
+          "pixel_rect_top_left": [
+            0,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            70,
+            35,
+            319,
+            466
+          ],
+          "bag_baked_in": true,
+          "expression": "angry"
+        },
+        {
+          "index": 1,
+          "name": "angry_cradle_bag_left_arm",
+          "pixel_rect_top_left": [
+            384,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            384,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            40,
+            35,
+            287,
+            466
+          ],
+          "bag_baked_in": true,
+          "expression": "angry"
+        },
+        {
+          "index": 2,
+          "name": "angry_look_to_door",
+          "pixel_rect_top_left": [
+            768,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            768,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            37,
+            35,
+            384,
+            466
+          ],
+          "bag_baked_in": true,
+          "expression": "angry"
+        },
+        {
+          "index": 3,
+          "name": "angry_reach_right_hand",
+          "pixel_rect_top_left": [
+            1152,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            1152,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            0,
+            35,
+            297,
+            466
+          ],
+          "bag_baked_in": true,
+          "expression": "angry"
+        },
+        {
+          "index": 4,
+          "name": "angry_grip_handle",
+          "pixel_rect_top_left": [
+            0,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            41,
+            36,
+            328,
+            467
+          ],
+          "bag_baked_in": true,
+          "expression": "angry"
+        },
+        {
+          "index": 5,
+          "name": "angry_pull_begin",
+          "pixel_rect_top_left": [
+            384,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            384,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            38,
+            36,
+            300,
+            466
+          ],
+          "bag_baked_in": true,
+          "expression": "angry"
+        },
+        {
+          "index": 6,
+          "name": "angry_pull_continue",
+          "pixel_rect_top_left": [
+            768,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            768,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            36,
+            36,
+            285,
+            466
+          ],
+          "bag_baked_in": true,
+          "expression": "angry"
+        },
+        {
+          "index": 7,
+          "name": "angry_pull_finish",
+          "pixel_rect_top_left": [
+            1152,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            1152,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            33,
+            36,
+            283,
+            466
+          ],
+          "bag_baked_in": true,
+          "expression": "angry"
+        }
+      ],
+      "alignment_verified_in_unity": false,
+      "suggested_frame_seconds": [
+        0.18,
+        0.22,
+        0.18,
+        0.22,
+        0.12,
+        0.24,
+        0.24,
+        0.18
+      ],
+      "door_motion_begins_at_frame": 5,
+      "grip_frame": 4,
+      "handle_side": "viewer_left; NPC right hand",
+      "bag_side": "viewer_right; NPC left arm",
+      "occlusion_note": "Door overlaps NPC during pull. No back-walk. Hide NPC only after fully occluded. Retain expression all the way through closure."
+    },
+    {
+      "path": "Props/delivery_bag_downview_4.png",
+      "size": [
+        2172,
+        724
+      ],
+      "mode": "RGBA",
+      "grid": [
+        4,
+        1
+      ],
+      "sha256": "e03be49ae549f0bf73185663fa8e17814b71fa37837e0d3d9c0041d32b474da2",
+      "alpha_stats": {
+        "zero": 1002224,
+        "low_1_to_31": 24356,
+        "at_least_192": 539854
+      },
+      "frames": [
+        {
+          "index": 0,
+          "name": "near_front",
+          "pixel_rect_top_left": [
+            0,
+            0,
+            543,
+            724
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            0,
+            543,
+            724
+          ],
+          "opaque_bbox_local_top_left": [
+            63,
+            155,
+            481,
+            578
+          ]
+        },
+        {
+          "index": 1,
+          "name": "look_down_mild",
+          "pixel_rect_top_left": [
+            543,
+            0,
+            543,
+            724
+          ],
+          "unity_rect_bottom_left": [
+            543,
+            0,
+            543,
+            724
+          ],
+          "opaque_bbox_local_top_left": [
+            67,
+            161,
+            479,
+            570
+          ]
+        },
+        {
+          "index": 2,
+          "name": "look_down_ground",
+          "pixel_rect_top_left": [
+            1086,
+            0,
+            543,
+            724
+          ],
+          "unity_rect_bottom_left": [
+            1086,
+            0,
+            543,
+            724
+          ],
+          "opaque_bbox_local_top_left": [
+            69,
+            175,
+            469,
+            562
+          ]
+        },
+        {
+          "index": 3,
+          "name": "look_down_ground_final",
+          "pixel_rect_top_left": [
+            1629,
+            0,
+            543,
+            724
+          ],
+          "unity_rect_bottom_left": [
+            1629,
+            0,
+            543,
+            724
+          ],
+          "opaque_bbox_local_top_left": [
+            69,
+            189,
+            469,
+            554
+          ]
+        }
+      ],
+      "alignment_verified_in_unity": false,
+      "anchor_note": "Bag base remains upright with fixed contact point. Views represent camera elevation, not bag falling or rotating onto its side."
+    }
+  ],
+  "review_reference": "Review/first_person_knock_master.png",
+  "production_atlas_count": 7,
+  "production_pose_count": 52
+}

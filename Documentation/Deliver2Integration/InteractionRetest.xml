@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-04 06:28:24Z" end-time="2026-11-04 06:28:36Z" duration="11.7054076">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="142" result="Passed" start-time="2026-11-04 06:28:24Z" end-time="2026-11-04 06:28:36Z" duration="11.705408" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1016" name="CookAndRun.BusinessClock.Tests.dll" fullname="C:/Users/김재우/Documents/GitHub/CookAndRun_v0.1/Library/ScriptAssemblies/CookAndRun.BusinessClock.Tests.dll" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-11-04 06:28:24Z" end-time="2026-11-04 06:28:36Z" duration="11.501945" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="39864" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1006" name="DeliveryInteractionLayoutTests" fullname="DeliveryInteractionLayoutTests" classname="DeliveryInteractionLayoutTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-04 06:28:24Z" end-time="2026-11-04 06:28:36Z" duration="11.498201" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1007" name="TutorialDoorPromptUsesNormalSpriteAndExactFConditions" fullname="DeliveryInteractionLayoutTests.TutorialDoorPromptUsesNormalSpriteAndExactFConditions" methodname="TutorialDoorPromptUsesNormalSpriteAndExactFConditions" classname="DeliveryInteractionLayoutTests" runstate="Runnable" seed="1255996336" result="Passed" start-time="2026-11-04 06:28:19Z" end-time="2026-11-04 06:28:36Z" duration="17.076764" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Tutorial player bounds=(1.41, 1.41, 0.20)
+Saving results to: C:/Users/김재우/AppData/LocalLow/DefaultCompany/CookAndRun_0_1\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -106,9 +106,13 @@ public sealed class DeliveryInteractionLayoutTests
             yield return PressF(keyboard,c);Assert.IsTrue(c.ExecuteCall(DeliveryAction.Knock));yield return null;
             Assert.IsFalse(c.CanStartInteraction);Assert.IsFalse(v.prompt.activeSelf);yield return PressF(keyboard,c);Assert.IsFalse(v.actionArea.activeSelf);
             yield return Until(()=>c.CustomerState==DeliveryCustomerState.Available);
+            Assert.IsTrue(v.actionArea.activeSelf,"Deliver는 노크가 끝나면 직접 전달 메뉴를 유지한다.");
+            c.Close();Assert.AreEqual(DeliveryAction.Knock,c.PerformedActions(c.data.order.orderId));
             c.player.position=c.customer.position+Vector3.left*(c.interactionRadius*.8f);yield return null;
-            Assert.IsTrue(c.CanStartInteraction,"고객 등장 후 NPC 근처에서 F 가능");Assert.IsTrue(v.prompt.activeSelf);
-            Assert.AreSame(c.customer,c.InteractionTarget);
+            Assert.IsFalse(c.CanStartInteraction,"NPC에 가까워도 기존 문 반경 밖이면 재진입 불가");Assert.IsFalse(v.prompt.activeSelf);
+            c.player.position=c.doorstep.position;yield return null;
+            Assert.IsTrue(c.CanStartInteraction,"Deliver의 근접 배달은 고객 등장 뒤에도 현관에서 진입");Assert.IsTrue(v.prompt.activeSelf);
+            Assert.AreSame(c.doorstep,c.InteractionTarget);
             yield return PressF(keyboard,c);Assert.IsTrue(v.actionArea.activeSelf);
             c.ChooseDelivery(DeliveryAction.Hand);c.SelectBag("봉투-03");yield return null;
             Capture(v,"BagContents",1920,1080);Capture(v,"BagContentsSmall",960,540);
@@ -119,8 +123,10 @@ public sealed class DeliveryInteractionLayoutTests
             Assert.AreEqual(-44,((RectTransform)v.resultScroll.transform).anchoredPosition.y,.01);
             Assert.AreEqual(TextAnchor.UpperLeft,v.confirmationBag.alignment);
             Capture(v,"ConfirmationRaised",1280,900,()=>Assert.LessOrEqual(v.confirmationBag.preferredHeight,v.resultScroll.content.rect.height));
-            c.Confirm();yield return Until(()=>c.ReactionFinished);Assert.IsFalse(c.LastResult.Success);Assert.IsTrue(v.speech.gameObject.activeSelf);
-            ValidateSpeech(v);Capture(v,"TutorialFailureSpeech",1280,900,()=>ValidateSpeech(v));
+            c.Confirm();yield return Until(()=>!string.IsNullOrEmpty(c.firstPerson.notice.text));Assert.IsFalse(c.LastResult.Success);
+            Assert.IsTrue(c.firstPerson.IsOpen);foreach(var reason in c.LastResult.Reasons)StringAssert.Contains(reason,c.firstPerson.notice.text);
+            Capture(v,"TutorialFailureSpeech",1280,900);
+            yield return Until(()=>c.ReactionFinished);Assert.IsFalse(c.firstPerson.IsOpen);Assert.IsFalse(c.playerMovement.enabled,"진입 전 비활성 이동 상태를 보존");
         } finally {InputSystem.RemoveDevice(keyboard);InputSystem.settings=previous;Object.Destroy(input);}
     }
 
@@ -171,8 +177,8 @@ public sealed class DeliveryInteractionLayoutTests
             Assert.Less(f.Session.RemainingSeconds,time,"NPC 대사 중 A 시간 진행 유지");
             c.AcknowledgeResult();yield return null;
             c.player.position=c.doors[run.Batch.Rooms[index]-101].position;yield return null;
-            Assert.IsFalse(c.CanStartInteraction,"완료된 현관은 중복 전달 메뉴를 열지 않는다.");
-            c.OpenInteraction();Assert.IsFalse(v.actionArea.activeSelf);
+            Assert.IsTrue(c.CanStartInteraction,"Deliver의 현관 진입 조건을 유지한다.");
+            c.OpenInteraction();Assert.IsTrue(v.actionArea.activeSelf);c.Close();
             c.player.position=c.doors[run.Batch.Rooms[2]-101].position;yield return null;c.OpenInteraction();
             Assert.IsTrue(v.actionButtons[0].gameObject.activeSelf);Assert.IsTrue(v.actionButtons[1].gameObject.activeSelf);Assert.IsTrue(v.actionButtons[2].gameObject.activeSelf);
             c.Close();

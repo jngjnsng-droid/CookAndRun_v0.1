@@ -1,0 +1,427 @@
+fileFormatVersion: 2
+guid: cd0394d251bbaa8488441f20349df2a2
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8356741018314800000
+    second: npc_close_door_calm_8_0
+  - first:
+      213: -791809471950858948
+    second: npc_close_door_calm_8_1
+  - first:
+      213: -7080939658033559532
+    second: npc_close_door_calm_8_2
+  - first:
+      213: 5789034430295699665
+    second: npc_close_door_calm_8_3
+  - first:
+      213: -2732113814941465672
+    second: npc_close_door_calm_8_4
+  - first:
+      213: 66864418167387931
+    second: npc_close_door_calm_8_5
+  - first:
+      213: 4306913597885386813
+    second: npc_close_door_calm_8_6
+  - first:
+      213: -1276957555544217030
+    second: npc_close_door_calm_8_7
+  - first:
+      213: 2746082496038518327
+    second: npc_close_door_calm_8_8
+  - first:
+      213: -4903122986982284353
+    second: npc_close_door_calm_8_9
+  - first:
+      213: 7968119088923120994
+    second: npc_close_door_calm_8_10
+  - first:
+      213: 7921230544916952183
+    second: npc_close_door_calm_8_11
+  - first:
+      213: 2713197414778914724
+    second: npc_close_door_calm_8_12
+  - first:
+      213: 685175453339806948
+    second: npc_close_door_calm_8_13
+  - first:
+      213: -3954380800298789947
+    second: npc_close_door_calm_8_14
+  - first:
+      213: -2967790417680870760
+    second: npc_close_door_calm_8_15
+  - first:
+      213: -7138752220065856423
+    second: npc_close_door_calm_8_16
+  - first:
+      213: 1683337743368185247
+    second: npc_close_door_calm_8_17
+  - first:
+      213: 6421641762145821076
+    second: npc_close_door_calm_8_18
+  - first:
+      213: -7170107880445374200
+    second: npc_close_door_calm_8_19
+  - first:
+      213: 3661878329254678896
+    second: npc_close_door_calm_8_20
+  - first:
+      213: -5361784577335460442
+    second: npc_close_door_calm_8_21
+  - first:
+      213: 4501325069049113473
+    second: npc_close_door_calm_8_22
+  - first:
+      213: 7475456001185796788
+    second: npc_close_door_calm_8_23
+  - first:
+      213: -7697603472870593272
+    second: npc_close_door_calm_8_24
+  - first:
+      213: 3602721498695247249
+    second: npc_close_door_calm_8_25
+  - first:
+      213: 2422567357978463309
+    second: npc_close_door_calm_8_26
+  - first:
+      213: 1901819705709637645
+    second: npc_close_door_calm_8_27
+  - first:
+      213: -256737304665549274
+    second: npc_close_door_calm_8_28
+  - first:
+      213: 2418765124889641313
+    second: npc_close_door_calm_8_29
+  - first:
+      213: -7178333728943798740
+    second: npc_close_door_calm_8_30
+  - first:
+      213: 1303117554239224864
+    second: npc_close_door_calm_8_31
+  - first:
+      213: 2375830132492271123
+    second: npc_close_door_calm_8_32
+  - first:
+      213: -3044408834335143237
+    second: npc_close_door_calm_8_33
+  - first:
+      213: 8910440125474374075
+    second: npc_close_door_calm_8_34
+  - first:
+      213: -1392129848096353518
+    second: npc_close_door_calm_8_35
+  - first:
+      213: 126219140138874158
+    second: npc_close_door_calm_8_36
+  - first:
+      213: 1559515200470375178
+    second: npc_close_door_calm_8_37
+  - first:
+      213: 871817214209060768
+    second: npc_close_door_calm_8_38
+  - first:
+      213: -8741749453094386925
+    second: npc_close_door_calm_8_39
+  - first:
+      213: 1660026853885612956
+    second: npc_close_door_calm_8_40
+  - first:
+      213: 2961917204967952695
+    second: npc_close_door_calm_8_41
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: 00_hold_both_hands
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 512
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5026042, y: 0.08984375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82eecc5b9b69f9c4fb29cbd33a2e525e
+      internalID: 756445305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_cradle_bag_left_arm
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 512
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5026042, y: 0.08984375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7f4d74e4c2324c47a73dcf3ee4b92e7
+      internalID: 76114902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_look_to_door
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 512
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5026042, y: 0.091796875}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 450767f4fba58fd499865075721d9750
+      internalID: -159501495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_reach_right_hand
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 512
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5104167, y: 0.08984375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2274a917f9d6cf445a794ac47baa4195
+      internalID: 1336207683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_grip_handle
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5130208, y: 0.08984375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4be6afb94950aa24ca02febbf05ba086
+      internalID: 1117410211
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 05_pull_begin
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.50390625, y: 0.08984375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3195d4b6669d0e14fba4a09b9eb385a7
+      internalID: 1740959379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 06_pull_continue
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.49609375, y: 0.08984375}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6ee66cf6d5a572249896fb3f71940d9a
+      internalID: 1332086737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 07_pull_finish
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 0
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.48958334, y: 0.087890625}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ba2f9d048d78f743a258ea07c339209
+      internalID: -525090858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: c18e90466825c174a8ac7ee3dd8eef9a
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      00_hold_both_hands: 756445305
+      01_cradle_bag_left_arm: 76114902
+      02_look_to_door: -159501495
+      03_reach_right_hand: 1336207683
+      04_grip_handle: 1117410211
+      05_pull_begin: 1740959379
+      06_pull_continue: 1332086737
+      07_pull_finish: -525090858
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

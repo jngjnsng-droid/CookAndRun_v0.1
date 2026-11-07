@@ -14,6 +14,8 @@ namespace CookAndRun.Delivery
                 return sharedFont;
             }
         }
+        /// <summary>표시 담당: 제공 글꼴에 맞춰 말줄임표만 마침표 3개로 표시한다. 요청 원문/판정 데이터는 변경하지 않는다.</summary>
+        public static string DisplayText(string value) => (value??"").Replace("…","...");
         public static void TextStyle(Text text,int size=0,bool strong=false) {
             if(text==null)return;
             var font=GameFont;if(font!=null){text.font=font;text.fontStyle=FontStyle.Normal;}

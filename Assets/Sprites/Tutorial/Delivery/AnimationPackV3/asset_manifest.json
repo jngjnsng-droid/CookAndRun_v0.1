@@ -1,0 +1,1170 @@
+{
+  "package": "CookAndRun Delivery Animation Assets",
+  "version": "review-v3-original-game-style",
+  "created_date": "2026-11-04",
+  "generation": "built-in image_gen; original envelope copied unchanged",
+  "status": "review_draft",
+  "unity_connected": false,
+  "unity_play_verified": false,
+  "frame_order": "row-major, top-left to right then next row; zero-based",
+  "rect_conventions": {
+    "pixel_rect_top_left": "x,y,width,height in PNG coordinates",
+    "unity_rect_bottom_left": "x,y,width,height in Unity Sprite rect coordinates",
+    "opaque_bbox_threshold": 192,
+    "bbox_note": "Read-only measurement for review. Do not replace fixed frame rects with independent tight crops."
+  },
+  "assets": [
+    {
+      "path": "Environment/porch_open_base.png",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB",
+      "sha256": "94e3b6538db32a121703724cff5e4babab08d2979383444a5e76f84651a5d228",
+      "new_generation": true,
+      "grid": null,
+      "frames": [
+        {
+          "index": 0,
+          "name": "static_open_porch_base",
+          "pixel_rect_top_left": [
+            0,
+            0,
+            1672,
+            941
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            0,
+            1672,
+            941
+          ]
+        }
+      ]
+    },
+    {
+      "path": "Environment/door_leaf_8.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "f588ebaec625d506ee7d3a82d9dfbefe68da153e15927ddfe32ee7fd2587744e",
+      "new_generation": true,
+      "grid": [
+        4,
+        2
+      ],
+      "alpha_verified": true,
+      "alpha_stats": {
+        "zero_pixels": 805757,
+        "at_least_192_pixels": 705629,
+        "low_alpha_1_to_31_pixels": 52092
+      },
+      "frames": [
+        {
+          "index": 0,
+          "name": "closed",
+          "pixel_rect_top_left": [
+            0,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            50,
+            65,
+            342,
+            447
+          ]
+        },
+        {
+          "index": 1,
+          "name": "open_12",
+          "pixel_rect_top_left": [
+            384,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            384,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            49,
+            47,
+            340,
+            458
+          ]
+        },
+        {
+          "index": 2,
+          "name": "open_25",
+          "pixel_rect_top_left": [
+            768,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            768,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            50,
+            38,
+            329,
+            471
+          ]
+        },
+        {
+          "index": 3,
+          "name": "open_38",
+          "pixel_rect_top_left": [
+            1152,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            1152,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            50,
+            28,
+            293,
+            479
+          ]
+        },
+        {
+          "index": 4,
+          "name": "open_50",
+          "pixel_rect_top_left": [
+            0,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            50,
+            22,
+            270,
+            487
+          ]
+        },
+        {
+          "index": 5,
+          "name": "open_62",
+          "pixel_rect_top_left": [
+            384,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            384,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            50,
+            21,
+            233,
+            489
+          ]
+        },
+        {
+          "index": 6,
+          "name": "open_73",
+          "pixel_rect_top_left": [
+            768,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            768,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            50,
+            22,
+            193,
+            489
+          ]
+        },
+        {
+          "index": 7,
+          "name": "open_82",
+          "pixel_rect_top_left": [
+            1152,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            1152,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            51,
+            27,
+            148,
+            488
+          ]
+        }
+      ],
+      "alignment_verified_in_unity": false,
+      "initial_pivot_unity_normalized": [
+        0.14,
+        0.5
+      ],
+      "pivot_note": "Initial estimate only; align the actual left hinge line across all frames. Preserve cell geometry; no per-frame bbox stretching.",
+      "suggested_seconds_per_frame": 0.08,
+      "sequence_open": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "sequence_close": [
+        7,
+        6,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ]
+    },
+    {
+      "path": "Player/player_knock_8.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "2d6a3dd58abecfd71889ed873c55c247389cf42c70842b47c28f7754b79e236c",
+      "new_generation": true,
+      "grid": [
+        4,
+        2
+      ],
+      "alpha_verified": true,
+      "alpha_stats": {
+        "zero_pixels": 1269269,
+        "at_least_192_pixels": 249560,
+        "low_alpha_1_to_31_pixels": 47211
+      },
+      "frames": [
+        {
+          "index": 0,
+          "name": "low_ready",
+          "pixel_rect_top_left": [
+            0,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            87,
+            301,
+            348,
+            466
+          ]
+        },
+        {
+          "index": 1,
+          "name": "lift",
+          "pixel_rect_top_left": [
+            384,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            384,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            90,
+            239,
+            348,
+            466
+          ]
+        },
+        {
+          "index": 2,
+          "name": "anticipation",
+          "pixel_rect_top_left": [
+            768,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            768,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            80,
+            196,
+            347,
+            467
+          ]
+        },
+        {
+          "index": 3,
+          "name": "contact_1",
+          "pixel_rect_top_left": [
+            1152,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            1152,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            85,
+            187,
+            347,
+            467
+          ]
+        },
+        {
+          "index": 4,
+          "name": "recoil",
+          "pixel_rect_top_left": [
+            0,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            87,
+            185,
+            348,
+            466
+          ]
+        },
+        {
+          "index": 5,
+          "name": "contact_2",
+          "pixel_rect_top_left": [
+            384,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            384,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            84,
+            190,
+            348,
+            466
+          ]
+        },
+        {
+          "index": 6,
+          "name": "relax",
+          "pixel_rect_top_left": [
+            768,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            768,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            80,
+            239,
+            348,
+            466
+          ]
+        },
+        {
+          "index": 7,
+          "name": "lower",
+          "pixel_rect_top_left": [
+            1152,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            1152,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            76,
+            292,
+            348,
+            466
+          ]
+        }
+      ],
+      "alignment_verified_in_unity": false,
+      "suggested_seconds_per_frame": [
+        0.12,
+        0.12,
+        0.14,
+        0.08,
+        0.1,
+        0.08,
+        0.14,
+        0.14
+      ],
+      "contact_frames": [
+        3,
+        5
+      ],
+      "initial_pivot_unity_normalized": [
+        0.8,
+        0.1
+      ]
+    },
+    {
+      "path": "Player/player_handoff_8.png",
+      "size": [
+        1536,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "942d0a9392b13b8261bdf445edfdf3715388ca89cb527ec3c81d468d02f4bf4a",
+      "new_generation": true,
+      "grid": [
+        4,
+        2
+      ],
+      "alpha_verified": true,
+      "alpha_stats": {
+        "zero_pixels": 707317,
+        "at_least_192_pixels": 288305,
+        "low_alpha_1_to_31_pixels": 565274
+      },
+      "frames": [
+        {
+          "index": 0,
+          "name": "low_grip",
+          "pixel_rect_top_left": [
+            0,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            22,
+            320,
+            358,
+            479
+          ]
+        },
+        {
+          "index": 1,
+          "name": "raise",
+          "pixel_rect_top_left": [
+            384,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            384,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            21,
+            272,
+            359,
+            478
+          ]
+        },
+        {
+          "index": 2,
+          "name": "offer",
+          "pixel_rect_top_left": [
+            768,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            768,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            22,
+            239,
+            359,
+            479
+          ]
+        },
+        {
+          "index": 3,
+          "name": "hold_at_contact",
+          "pixel_rect_top_left": [
+            1152,
+            0,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            1152,
+            512,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            22,
+            227,
+            360,
+            478
+          ]
+        },
+        {
+          "index": 4,
+          "name": "loosen",
+          "pixel_rect_top_left": [
+            0,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            22,
+            180,
+            359,
+            446
+          ]
+        },
+        {
+          "index": 5,
+          "name": "release",
+          "pixel_rect_top_left": [
+            384,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            384,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            21,
+            179,
+            359,
+            446
+          ]
+        },
+        {
+          "index": 6,
+          "name": "retract",
+          "pixel_rect_top_left": [
+            768,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            768,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            22,
+            225,
+            360,
+            446
+          ]
+        },
+        {
+          "index": 7,
+          "name": "lower_empty",
+          "pixel_rect_top_left": [
+            1152,
+            512,
+            384,
+            512
+          ],
+          "unity_rect_bottom_left": [
+            1152,
+            0,
+            384,
+            512
+          ],
+          "opaque_bbox_local_top_left": [
+            22,
+            296,
+            360,
+            446
+          ]
+        }
+      ],
+      "alignment_verified_in_unity": false,
+      "suggested_seconds_per_frame": [
+        0.15,
+        0.2,
+        0.25,
+        0.15,
+        0.12,
+        0.15,
+        0.2,
+        0.15
+      ],
+      "render_as": "one paired-arm sprite per frame; no bag drawn",
+      "initial_pivot_unity_normalized": [
+        0.5,
+        0.08
+      ]
+    },
+    {
+      "path": "NPC/npc_receive_turn_walk_16.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "sha256": "0295a2392b5ef9c124813cb56085197ba32fb9a95d7a3cc5c51a6a513e5e1acb",
+      "new_generation": true,
+      "grid": [
+        4,
+        4
+      ],
+      "alpha_verified": true,
+      "alpha_stats": {
+        "zero_pixels": 716423,
+        "at_least_192_pixels": 469698,
+        "low_alpha_1_to_31_pixels": 368272
+      },
+      "frames": [
+        {
+          "index": 0,
+          "name": "front_idle",
+          "pixel_rect_top_left": [
+            0,
+            0,
+            314,
+            314
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            940,
+            314,
+            314
+          ],
+          "opaque_bbox_local_top_left": [
+            86,
+            16,
+            254,
+            298
+          ],
+          "drawn_bag": "none"
+        },
+        {
+          "index": 1,
+          "name": "raise_hands",
+          "pixel_rect_top_left": [
+            314,
+            0,
+            313,
+            314
+          ],
+          "unity_rect_bottom_left": [
+            314,
+            940,
+            313,
+            314
+          ],
+          "opaque_bbox_local_top_left": [
+            78,
+            16,
+            247,
+            298
+          ],
+          "drawn_bag": "none"
+        },
+        {
+          "index": 2,
+          "name": "reach",
+          "pixel_rect_top_left": [
+            627,
+            0,
+            313,
+            314
+          ],
+          "unity_rect_bottom_left": [
+            627,
+            940,
+            313,
+            314
+          ],
+          "opaque_bbox_local_top_left": [
+            71,
+            16,
+            239,
+            298
+          ],
+          "drawn_bag": "none"
+        },
+        {
+          "index": 3,
+          "name": "ready_to_grip",
+          "pixel_rect_top_left": [
+            940,
+            0,
+            314,
+            314
+          ],
+          "unity_rect_bottom_left": [
+            940,
+            940,
+            314,
+            314
+          ],
+          "opaque_bbox_local_top_left": [
+            63,
+            16,
+            232,
+            298
+          ],
+          "drawn_bag": "none"
+        },
+        {
+          "index": 4,
+          "name": "hold_bag",
+          "pixel_rect_top_left": [
+            0,
+            314,
+            314,
+            313
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            627,
+            314,
+            313
+          ],
+          "opaque_bbox_local_top_left": [
+            86,
+            16,
+            255,
+            297
+          ],
+          "drawn_bag": "visible"
+        },
+        {
+          "index": 5,
+          "name": "happy_bag",
+          "pixel_rect_top_left": [
+            314,
+            314,
+            313,
+            313
+          ],
+          "unity_rect_bottom_left": [
+            314,
+            627,
+            313,
+            313
+          ],
+          "opaque_bbox_local_top_left": [
+            78,
+            16,
+            247,
+            297
+          ],
+          "drawn_bag": "visible"
+        },
+        {
+          "index": 6,
+          "name": "annoyed_bag",
+          "pixel_rect_top_left": [
+            627,
+            314,
+            313,
+            313
+          ],
+          "unity_rect_bottom_left": [
+            627,
+            627,
+            313,
+            313
+          ],
+          "opaque_bbox_local_top_left": [
+            70,
+            16,
+            239,
+            297
+          ],
+          "drawn_bag": "visible"
+        },
+        {
+          "index": 7,
+          "name": "blink_bag",
+          "pixel_rect_top_left": [
+            940,
+            314,
+            314,
+            313
+          ],
+          "unity_rect_bottom_left": [
+            940,
+            627,
+            314,
+            313
+          ],
+          "opaque_bbox_local_top_left": [
+            63,
+            16,
+            232,
+            297
+          ],
+          "drawn_bag": "visible"
+        },
+        {
+          "index": 8,
+          "name": "turn_front_quarter",
+          "pixel_rect_top_left": [
+            0,
+            627,
+            314,
+            313
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            314,
+            314,
+            313
+          ],
+          "opaque_bbox_local_top_left": [
+            82,
+            16,
+            248,
+            297
+          ],
+          "drawn_bag": "visible"
+        },
+        {
+          "index": 9,
+          "name": "turn_profile",
+          "pixel_rect_top_left": [
+            314,
+            627,
+            313,
+            313
+          ],
+          "unity_rect_bottom_left": [
+            314,
+            314,
+            313,
+            313
+          ],
+          "opaque_bbox_local_top_left": [
+            69,
+            16,
+            231,
+            297
+          ],
+          "drawn_bag": "visible"
+        },
+        {
+          "index": 10,
+          "name": "turn_rear_quarter",
+          "pixel_rect_top_left": [
+            627,
+            627,
+            313,
+            313
+          ],
+          "unity_rect_bottom_left": [
+            627,
+            314,
+            313,
+            313
+          ],
+          "opaque_bbox_local_top_left": [
+            61,
+            18,
+            219,
+            297
+          ],
+          "drawn_bag": "visible"
+        },
+        {
+          "index": 11,
+          "name": "back_stand",
+          "pixel_rect_top_left": [
+            940,
+            627,
+            314,
+            313
+          ],
+          "unity_rect_bottom_left": [
+            940,
+            314,
+            314,
+            313
+          ],
+          "opaque_bbox_local_top_left": [
+            60,
+            18,
+            228,
+            297
+          ],
+          "drawn_bag": "occluded_by_body"
+        },
+        {
+          "index": 12,
+          "name": "back_walk_left_pass",
+          "pixel_rect_top_left": [
+            0,
+            940,
+            314,
+            314
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            0,
+            314,
+            314
+          ],
+          "opaque_bbox_local_top_left": [
+            81,
+            20,
+            244,
+            298
+          ],
+          "drawn_bag": "occluded_by_body"
+        },
+        {
+          "index": 13,
+          "name": "back_walk_left_plant",
+          "pixel_rect_top_left": [
+            314,
+            940,
+            313,
+            314
+          ],
+          "unity_rect_bottom_left": [
+            314,
+            0,
+            313,
+            314
+          ],
+          "opaque_bbox_local_top_left": [
+            75,
+            20,
+            237,
+            298
+          ],
+          "drawn_bag": "occluded_by_body"
+        },
+        {
+          "index": 14,
+          "name": "back_walk_right_pass",
+          "pixel_rect_top_left": [
+            627,
+            940,
+            313,
+            314
+          ],
+          "unity_rect_bottom_left": [
+            627,
+            0,
+            313,
+            314
+          ],
+          "opaque_bbox_local_top_left": [
+            67,
+            20,
+            232,
+            297
+          ],
+          "drawn_bag": "occluded_by_body"
+        },
+        {
+          "index": 15,
+          "name": "back_walk_right_plant",
+          "pixel_rect_top_left": [
+            940,
+            940,
+            314,
+            314
+          ],
+          "unity_rect_bottom_left": [
+            940,
+            0,
+            314,
+            314
+          ],
+          "opaque_bbox_local_top_left": [
+            65,
+            20,
+            227,
+            298
+          ],
+          "drawn_bag": "occluded_by_body"
+        }
+      ],
+      "alignment_verified_in_unity": false,
+      "initial_pivot_unity_normalized": [
+        0.5,
+        0.04
+      ],
+      "transfer_transition": {
+        "before_frame": 3,
+        "after_frame": 4,
+        "hide_separate_envelope_at_frame": 4,
+        "note": "Align separate bag to bag painted in frame4 before switching."
+      },
+      "turn_sequence": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "turn_seconds_per_frame": 0.15,
+      "walk_sequence": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "walk_seconds_per_frame": 0.14,
+      "walk_loops_initial": 2
+    },
+    {
+      "path": "Props/delivery_envelope_original.png",
+      "size": [
+        1322,
+        1190
+      ],
+      "mode": "RGBA",
+      "sha256": "a36df2773ee426247af2191bc53441aa4d918e8d3d50e20edf55865c96d02c62",
+      "new_generation": false,
+      "grid": null,
+      "alpha_verified": true,
+      "alpha_stats": {
+        "zero_pixels": 1044523,
+        "at_least_192_pixels": 517566,
+        "low_alpha_1_to_31_pixels": 8082
+      },
+      "frames": [
+        {
+          "index": 0,
+          "name": "original_envelope",
+          "pixel_rect_top_left": [
+            0,
+            0,
+            1322,
+            1190
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            0,
+            1322,
+            1190
+          ],
+          "opaque_bbox_local_top_left": [
+            273,
+            239,
+            1091,
+            1050
+          ]
+        }
+      ]
+    }
+  ],
+  "revision_note": "Original gameplay screenshot/map/player outfit are the primary art reference. Porch background and both arm sheets restyled; door, NPC and envelope preserved from v1.",
+  "preview": {
+    "path": "Preview/original_game_style_preview.png",
+    "purpose": "AI-generated style reference, not Unity capture or production sprite"
+  },
+  "reference_files": [
+    "References/01_actual_gameplay.png",
+    "References/02_original_map.png",
+    "References/03_player_outfit.png"
+  ]
+}

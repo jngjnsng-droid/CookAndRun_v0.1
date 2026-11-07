@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="7" result="Passed" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-06 06:45:21Z" end-time="2026-11-06 06:45:32Z" duration="11.2324946">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="156" result="Passed" start-time="2026-11-06 06:45:21Z" end-time="2026-11-06 06:45:32Z" duration="11.232495" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1017" name="CookAndRun.BusinessClock.Tests.dll" fullname="C:/Users/김재우/Documents/GitHub/CookAndRun_v0.1/Library/ScriptAssemblies/CookAndRun.BusinessClock.Tests.dll" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-11-06 06:42:49Z" end-time="2026-11-06 06:44:46Z" duration="117.085755" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="21688" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1013" name="Stage0JourneyTests" fullname="Stage0JourneyTests" classname="Stage0JourneyTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-06 06:42:49Z" end-time="2026-11-06 06:44:46Z" duration="117.083512" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1015" name="RealCookingTutorialRetryThenStage1KeepsStagesAndClocksSeparate" fullname="Stage0JourneyTests.RealCookingTutorialRetryThenStage1KeepsStagesAndClocksSeparate" methodname="RealCookingTutorialRetryThenStage1KeepsStagesAndClocksSeparate" classname="Stage0JourneyTests" runstate="Runnable" seed="1472888459" result="Passed" start-time="2026-11-06 06:42:30Z" end-time="2026-11-06 06:44:46Z" duration="135.825336" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1192" name="CookAndRun.Delivery.Tests.dll" fullname="C:/Users/김재우/Documents/GitHub/CookAndRun_v0.1/Library/ScriptAssemblies/CookAndRun.Delivery.Tests.dll" runstate="Runnable" testcasecount="70" result="Passed" start-time="2026-11-06 06:45:21Z" end-time="2026-11-06 06:45:32Z" duration="11.119069" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="21688" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1119" name="DeliveryFirstPersonTests" fullname="DeliveryFirstPersonTests" classname="DeliveryFirstPersonTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-06 06:45:08Z" end-time="2026-11-06 06:45:18Z" duration="9.955736" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1121" name="MenuCallCancelAndHandoffConsumeExactlyOnce" fullname="DeliveryFirstPersonTests.MenuCallCancelAndHandoffConsumeExactlyOnce" methodname="MenuCallCancelAndHandoffConsumeExactlyOnce" classname="DeliveryFirstPersonTests" runstate="Runnable" seed="1787708846" result="Passed" start-time="2026-11-06 06:44:46Z" end-time="2026-11-06 06:45:05Z" duration="18.780949" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1120" name="SavedReferencesAndStage1Isolation" fullname="DeliveryFirstPersonTests.SavedReferencesAndStage1Isolation" methodname="SavedReferencesAndStage1Isolation" classname="DeliveryFirstPersonTests" runstate="Runnable" seed="1382737239" result="Passed" start-time="2026-11-06 06:45:05Z" end-time="2026-11-06 06:45:05Z" duration="0.694532" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1122" name="UncalledDoorDeliveryShowsNoNpcAndReportsOriginalReasons" fullname="DeliveryFirstPersonTests.UncalledDoorDeliveryShowsNoNpcAndReportsOriginalReasons" methodname="UncalledDoorDeliveryShowsNoNpcAndReportsOriginalReasons" classname="DeliveryFirstPersonTests" runstate="Runnable" seed="2030563883" result="Passed" start-time="2026-11-06 06:45:05Z" end-time="2026-11-06 06:45:18Z" duration="12.730883" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1123" name="DeliveryGameFontTests" fullname="DeliveryGameFontTests" classname="DeliveryGameFontTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-06 06:45:21Z" end-time="2026-11-06 06:45:32Z" duration="11.113626" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1126" name="FirstPersonReactionUsesCafe24AndFitsAcrossAspects" fullname="DeliveryGameFontTests.FirstPersonReactionUsesCafe24AndFitsAcrossAspects" methodname="FirstPersonReactionUsesCafe24AndFitsAcrossAspects" classname="DeliveryGameFontTests" runstate="Runnable" seed="19237463" result="Passed" start-time="2026-11-06 06:45:18Z" end-time="2026-11-06 06:45:29Z" duration="11.234059" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1125" name="NpcResponsesHaveGlyphsInProvidedFont" fullname="DeliveryGameFontTests.NpcResponsesHaveGlyphsInProvidedFont" methodname="NpcResponsesHaveGlyphsInProvidedFont" classname="DeliveryGameFontTests" runstate="Runnable" seed="1334664711" result="Passed" start-time="2026-11-06 06:45:29Z" end-time="2026-11-06 06:45:29Z" duration="0.033475" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1124" name="SavedScenesPrefabsAndStyleReferenceProvidedFont" fullname="DeliveryGameFontTests.SavedScenesPrefabsAndStyleReferenceProvidedFont" methodname="SavedScenesPrefabsAndStyleReferenceProvidedFont" classname="DeliveryGameFontTests" runstate="Runnable" seed="304489144" result="Passed" start-time="2026-11-06 06:45:29Z" end-time="2026-11-06 06:45:32Z" duration="2.654108" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:/Users/김재우/AppData/LocalLow/DefaultCompany/CookAndRun_0_1\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -8,7 +8,7 @@ namespace CookAndRun.Delivery
         Transform Player {get;}
         Transform Customer {get;}
         Transform Doorstep {get;}
-        /// <summary>읽기 전용: 집 안이면 문, 고객 등장 후에는 NPC. F 입력과 안내가 같은 대상을 사용한다.</summary>
+        /// <summary>프론트 읽기 전용: 각 Controller의 기존 F 진입 기준점. 안내는 이 위치를 사용하며 거리·고객 상태를 바꾸지 않는다.</summary>
         Transform InteractionTarget {get;}
         /// <summary>확정된 A 정산만 표시한다. 튜토리얼은 재화 정산 없음으로 구분하며 UI에서 돈을 변경하지 않는다.</summary>
         string SettlementSummary {get;}

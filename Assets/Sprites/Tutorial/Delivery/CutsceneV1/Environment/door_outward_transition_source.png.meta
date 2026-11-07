@@ -1,0 +1,356 @@
+fileFormatVersion: 2
+guid: ecaa358fe7707284a975f1f889751537
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2773764973925702665
+    second: door_outward_transition_source_0
+  - first:
+      213: -5896459543573555390
+    second: door_outward_transition_source_1
+  - first:
+      213: -2336927431108796244
+    second: door_outward_transition_source_2
+  - first:
+      213: -7138869094628348280
+    second: door_outward_transition_source_3
+  - first:
+      213: 1469231290129582610
+    second: door_outward_transition_source_4
+  - first:
+      213: 4256084311206782328
+    second: door_outward_transition_source_5
+  - first:
+      213: -7032582197644922691
+    second: door_outward_transition_source_6
+  - first:
+      213: 8551522908342943961
+    second: door_outward_transition_source_7
+  - first:
+      213: -2441504108009752137
+    second: door_outward_transition_source_8
+  - first:
+      213: 1222528799234989334
+    second: door_outward_transition_source_9
+  - first:
+      213: -3761543685453910626
+    second: door_outward_transition_source_10
+  - first:
+      213: -7600982033669537950
+    second: door_outward_transition_source_11
+  - first:
+      213: -7680938827446887362
+    second: door_outward_transition_source_12
+  - first:
+      213: 6788934286481254945
+    second: door_outward_transition_source_13
+  - first:
+      213: -5219260079105254617
+    second: door_outward_transition_source_14
+  - first:
+      213: 5321482525074553305
+    second: door_outward_transition_source_15
+  - first:
+      213: 3972419150424128751
+    second: door_outward_transition_source_16
+  - first:
+      213: -2206347136803480174
+    second: door_outward_transition_source_17
+  - first:
+      213: 1480426885070919892
+    second: door_outward_transition_source_18
+  - first:
+      213: 5906267458210814835
+    second: door_outward_transition_source_19
+  - first:
+      213: 7219027649257631887
+    second: door_outward_transition_source_20
+  - first:
+      213: -3495429777731291813
+    second: door_outward_transition_source_21
+  - first:
+      213: -8468906477938353938
+    second: door_outward_transition_source_22
+  - first:
+      213: -5495696086802283277
+    second: door_outward_transition_source_23
+  - first:
+      213: 110210614445335116
+    second: door_outward_transition_source_24
+  - first:
+      213: 6782979398138390396
+    second: door_outward_transition_source_25
+  - first:
+      213: 4145201625393411153
+    second: door_outward_transition_source_26
+  - first:
+      213: 511609158856778459
+    second: door_outward_transition_source_27
+  - first:
+      213: 979904208125849889
+    second: door_outward_transition_source_28
+  - first:
+      213: -7904466475688638072
+    second: door_outward_transition_source_29
+  - first:
+      213: -4051229460675109757
+    second: door_outward_transition_source_30
+  - first:
+      213: -2288301148521213743
+    second: door_outward_transition_source_31
+  - first:
+      213: -6700667206908513953
+    second: door_outward_transition_source_32
+  - first:
+      213: 3726803786676971331
+    second: door_outward_transition_source_33
+  - first:
+      213: -3114318686000390567
+    second: door_outward_transition_source_34
+  - first:
+      213: 4385241225369629866
+    second: door_outward_transition_source_35
+  - first:
+      213: -5357984469929071587
+    second: door_outward_transition_source_36
+  - first:
+      213: 2818242041968331546
+    second: door_outward_transition_source_37
+  - first:
+      213: -6283273384050357188
+    second: door_outward_transition_source_38
+  - first:
+      213: -3363794691322481985
+    second: door_outward_transition_source_39
+  - first:
+      213: 8317716187839764996
+    second: door_outward_transition_source_40
+  - first:
+      213: -8278481556195347518
+    second: door_outward_transition_source_41
+  - first:
+      213: 3385100680049927695
+    second: door_outward_transition_source_42
+  - first:
+      213: -6358796524808210412
+    second: door_outward_transition_source_43
+  - first:
+      213: -7912192022196752849
+    second: door_outward_transition_source_44
+  - first:
+      213: 4339072281521105748
+    second: door_outward_transition_source_45
+  - first:
+      213: 3216658876250272551
+    second: door_outward_transition_source_46
+  - first:
+      213: -6902268983419497204
+    second: door_outward_transition_source_47
+  - first:
+      213: -6286520736908999585
+    second: door_outward_transition_source_48
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: 00_unused
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 621
+        width: 634
+        height: 620
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e55ff3e8745d3714b841a6f245474158
+      internalID: -1776501094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_unused
+      rect:
+        serializedVersion: 2
+        x: 634
+        y: 621
+        width: 634
+        height: 620
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: afa64f28bd9a38e41ab0428d947ef90b
+      internalID: -386022483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_unused
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 634
+        height: 621
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 062f51151dd97c94e92d3fd31734dbd1
+      internalID: -1699824906
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_wide_open_transition
+      rect:
+        serializedVersion: 2
+        x: 634
+        y: 0
+        width: 634
+        height: 621
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 269646312b3384d43ab08147e01817e5
+      internalID: 13387521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 00aa3ae27149b9d4eaf41dcdbf64cf95
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      00_unused: -1776501094
+      01_unused: -386022483
+      02_unused: -1699824906
+      03_wide_open_transition: 13387521
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

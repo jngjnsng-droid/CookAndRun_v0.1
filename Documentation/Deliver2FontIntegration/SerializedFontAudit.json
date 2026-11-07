@@ -1,0 +1,44 @@
+﻿[
+    {
+        "path":  "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+        "onlyFontFieldsChanged":  false,
+        "texts":  144,
+        "fontOrExistingDefaultFieldsOnly":  true
+    },
+    {
+        "path":  "Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab",
+        "onlyFontFieldsChanged":  true,
+        "texts":  2,
+        "fontOrExistingDefaultFieldsOnly":  true
+    },
+    {
+        "path":  "Assets/Sprites/Common/Delivery/DeliveryTextStyle.asset",
+        "onlyFontFieldsChanged":  true,
+        "texts":  1,
+        "fontOrExistingDefaultFieldsOnly":  true
+    },
+    {
+        "path":  "Assets/Scenes/Stage1_Delivery.unity",
+        "onlyFontFieldsChanged":  false,
+        "texts":  18,
+        "fontOrExistingDefaultFieldsOnly":  true
+    },
+    {
+        "path":  "Assets/Scenes/Stage1_Delivery_Practice.unity",
+        "onlyFontFieldsChanged":  false,
+        "texts":  18,
+        "fontOrExistingDefaultFieldsOnly":  true
+    },
+    {
+        "path":  "Assets/Scenes/Tutorial_delivery.unity",
+        "onlyFontFieldsChanged":  true,
+        "texts":  150,
+        "fontOrExistingDefaultFieldsOnly":  true
+    },
+    {
+        "path":  "Assets/Scenes/Stage1_Start.unity",
+        "onlyFontFieldsChanged":  true,
+        "texts":  15,
+        "fontOrExistingDefaultFieldsOnly":  true
+    }
+]

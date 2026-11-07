@@ -1,0 +1,634 @@
+fileFormatVersion: 2
+guid: 1d8ea14217e4e544ea30782b8771565a
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4036855929254363191
+    second: npc_wait_idle_8_0
+  - first:
+      213: 796230174924313947
+    second: npc_wait_idle_8_1
+  - first:
+      213: -1032889432394496451
+    second: npc_wait_idle_8_2
+  - first:
+      213: -973740787015514774
+    second: npc_wait_idle_8_3
+  - first:
+      213: 4323170524085322905
+    second: npc_wait_idle_8_4
+  - first:
+      213: -7415339955958885540
+    second: npc_wait_idle_8_5
+  - first:
+      213: -6151191339227479899
+    second: npc_wait_idle_8_6
+  - first:
+      213: 1599799831555022397
+    second: npc_wait_idle_8_7
+  - first:
+      213: 1609542694437135246
+    second: npc_wait_idle_8_8
+  - first:
+      213: -6761894222168138970
+    second: npc_wait_idle_8_9
+  - first:
+      213: -902709326045317352
+    second: npc_wait_idle_8_10
+  - first:
+      213: -5642363153951834087
+    second: npc_wait_idle_8_11
+  - first:
+      213: -163584166222306812
+    second: npc_wait_idle_8_12
+  - first:
+      213: -6222291880538222838
+    second: npc_wait_idle_8_13
+  - first:
+      213: 840793144005092246
+    second: npc_wait_idle_8_14
+  - first:
+      213: -8793638239092347810
+    second: npc_wait_idle_8_15
+  - first:
+      213: -2018087383194929799
+    second: npc_wait_idle_8_16
+  - first:
+      213: -6727421392951632808
+    second: npc_wait_idle_8_17
+  - first:
+      213: -6643238254001234894
+    second: npc_wait_idle_8_18
+  - first:
+      213: -8996881043636597182
+    second: npc_wait_idle_8_19
+  - first:
+      213: -6455895895052489918
+    second: npc_wait_idle_8_20
+  - first:
+      213: 4204380801188073536
+    second: npc_wait_idle_8_21
+  - first:
+      213: -4252427376299771712
+    second: npc_wait_idle_8_22
+  - first:
+      213: 3174844184182185517
+    second: npc_wait_idle_8_23
+  - first:
+      213: -3815051512691614534
+    second: npc_wait_idle_8_24
+  - first:
+      213: -9001063751126506335
+    second: npc_wait_idle_8_25
+  - first:
+      213: 789178434433454276
+    second: npc_wait_idle_8_26
+  - first:
+      213: -4749737600779643806
+    second: npc_wait_idle_8_27
+  - first:
+      213: -8238645426216100151
+    second: npc_wait_idle_8_28
+  - first:
+      213: 823928348036139390
+    second: npc_wait_idle_8_29
+  - first:
+      213: 4510818364295917425
+    second: npc_wait_idle_8_30
+  - first:
+      213: 1469674328627400343
+    second: npc_wait_idle_8_31
+  - first:
+      213: -8481680976191447965
+    second: npc_wait_idle_8_32
+  - first:
+      213: 6877051247025149464
+    second: npc_wait_idle_8_33
+  - first:
+      213: 7435986577661217387
+    second: npc_wait_idle_8_34
+  - first:
+      213: -3226037551824700935
+    second: npc_wait_idle_8_35
+  - first:
+      213: -9016291078987314577
+    second: npc_wait_idle_8_36
+  - first:
+      213: 2294861099323286440
+    second: npc_wait_idle_8_37
+  - first:
+      213: 7239115080920540613
+    second: npc_wait_idle_8_38
+  - first:
+      213: -7494710690371536234
+    second: npc_wait_idle_8_39
+  - first:
+      213: -101747005116914821
+    second: npc_wait_idle_8_40
+  - first:
+      213: -4929371409850599049
+    second: npc_wait_idle_8_41
+  - first:
+      213: 6276606301471380267
+    second: npc_wait_idle_8_42
+  - first:
+      213: 4526933514424775593
+    second: npc_wait_idle_8_43
+  - first:
+      213: 9168690663479345191
+    second: npc_wait_idle_8_44
+  - first:
+      213: -7167764449604109424
+    second: npc_wait_idle_8_45
+  - first:
+      213: -668457097256472782
+    second: npc_wait_idle_8_46
+  - first:
+      213: 9122456804907410023
+    second: npc_wait_idle_8_47
+  - first:
+      213: 4197241816428505715
+    second: npc_wait_idle_8_48
+  - first:
+      213: -6136065013765747384
+    second: npc_wait_idle_8_49
+  - first:
+      213: 8492265907977124411
+    second: npc_wait_idle_8_50
+  - first:
+      213: 101912682223475451
+    second: npc_wait_idle_8_51
+  - first:
+      213: 4421866372055035801
+    second: npc_wait_idle_8_52
+  - first:
+      213: 4368683025553950191
+    second: npc_wait_idle_8_53
+  - first:
+      213: 2036692312568339037
+    second: npc_wait_idle_8_54
+  - first:
+      213: 8204501371437760477
+    second: npc_wait_idle_8_55
+  - first:
+      213: 2166551031508158591
+    second: npc_wait_idle_8_56
+  - first:
+      213: -4583793222573105503
+    second: npc_wait_idle_8_57
+  - first:
+      213: 4018356765613874295
+    second: npc_wait_idle_8_58
+  - first:
+      213: -2684316604521709186
+    second: npc_wait_idle_8_59
+  - first:
+      213: -2756288084685384934
+    second: npc_wait_idle_8_60
+  - first:
+      213: -4074689554155661511
+    second: npc_wait_idle_8_61
+  - first:
+      213: -1976077652870716331
+    second: npc_wait_idle_8_62
+  - first:
+      213: -3260943848935477841
+    second: npc_wait_idle_8_63
+  - first:
+      213: -809545130933424310
+    second: npc_wait_idle_8_64
+  - first:
+      213: -657060696277813117
+    second: npc_wait_idle_8_65
+  - first:
+      213: 3079291293483199322
+    second: npc_wait_idle_8_66
+  - first:
+      213: 6960191593813043511
+    second: npc_wait_idle_8_67
+  - first:
+      213: -3367206685980512333
+    second: npc_wait_idle_8_68
+  - first:
+      213: 8529026111240044862
+    second: npc_wait_idle_8_69
+  - first:
+      213: 2255866828392426045
+    second: npc_wait_idle_8_70
+  - first:
+      213: -4966078063548394168
+    second: npc_wait_idle_8_71
+  - first:
+      213: 1263294367521243320
+    second: npc_wait_idle_8_72
+  - first:
+      213: 5017013964354513511
+    second: npc_wait_idle_8_73
+  - first:
+      213: 63142408073112038
+    second: npc_wait_idle_8_74
+  - first:
+      213: 6047620361142430785
+    second: npc_wait_idle_8_75
+  - first:
+      213: -2626953842854396093
+    second: npc_wait_idle_8_76
+  - first:
+      213: 8555740008367178224
+    second: npc_wait_idle_8_77
+  - first:
+      213: 9138878054314295003
+    second: npc_wait_idle_8_78
+  - first:
+      213: -1143502744076857222
+    second: npc_wait_idle_8_79
+  - first:
+      213: 964419158661377139
+    second: npc_wait_idle_8_80
+  - first:
+      213: -5950300209914441067
+    second: npc_wait_idle_8_81
+  - first:
+      213: -2940608550734114677
+    second: npc_wait_idle_8_82
+  - first:
+      213: -2518966670941241488
+    second: npc_wait_idle_8_83
+  - first:
+      213: -5887445118422149180
+    second: npc_wait_idle_8_84
+  - first:
+      213: -7167280117195670256
+    second: npc_wait_idle_8_85
+  - first:
+      213: -8519818909565661199
+    second: npc_wait_idle_8_86
+  - first:
+      213: 2550529646395381917
+    second: npc_wait_idle_8_87
+  - first:
+      213: -3231612424708566008
+    second: npc_wait_idle_8_88
+  - first:
+      213: 5182789941113397264
+    second: npc_wait_idle_8_89
+  - first:
+      213: -4349963825354483695
+    second: npc_wait_idle_8_90
+  - first:
+      213: 1439904600365917711
+    second: npc_wait_idle_8_91
+  - first:
+      213: -7797728152620860337
+    second: npc_wait_idle_8_92
+  - first:
+      213: 3270691129037425200
+    second: npc_wait_idle_8_93
+  - first:
+      213: -1565278096444113640
+    second: npc_wait_idle_8_94
+  - first:
+      213: -6072618092367391649
+    second: npc_wait_idle_8_95
+  - first:
+      213: -3514155719638157477
+    second: npc_wait_idle_8_96
+  - first:
+      213: -7961798244538593443
+    second: npc_wait_idle_8_97
+  - first:
+      213: 305056571382854794
+    second: npc_wait_idle_8_98
+  - first:
+      213: -6498283482746162777
+    second: npc_wait_idle_8_99
+  - first:
+      213: 1024444078291195610
+    second: npc_wait_idle_8_100
+  - first:
+      213: -4567454686769394038
+    second: npc_wait_idle_8_101
+  - first:
+      213: 1560877823636554470
+    second: npc_wait_idle_8_102
+  - first:
+      213: 8001659615462960489
+    second: npc_wait_idle_8_103
+  - first:
+      213: -1458711521735982310
+    second: npc_wait_idle_8_104
+  - first:
+      213: 1123668776860171407
+    second: npc_wait_idle_8_105
+  - first:
+      213: 5747523267168464856
+    second: npc_wait_idle_8_106
+  - first:
+      213: -1286677368288367240
+    second: npc_wait_idle_8_107
+  - first:
+      213: 8366046439117669337
+    second: npc_wait_idle_8_108
+  - first:
+      213: 1516307461540088590
+    second: npc_wait_idle_8_109
+  - first:
+      213: 9187663735914572478
+    second: npc_wait_idle_8_110
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: 00_neutral
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 512
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5052083, y: 0.078125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 635494446d9091c489ccd6b08653be43
+      internalID: -323987976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_inhale
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 512
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5052083, y: 0.078125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a210c4f223de52b4f9deb92a9ffdc811
+      internalID: 1147755386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_inhale_peak
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 512
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5052083, y: 0.078125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5eb1536b39e0cc64ab0aff688cee7207
+      internalID: -1480208840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_exhale
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 512
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5052083, y: 0.078125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e0109c74c199464cbaebee2ea15170d
+      internalID: 1460006652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_blink_half_closed
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5052083, y: 0.078125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fab044c04494ac443a5408a3a68115ed
+      internalID: -604942190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 05_blink_closed
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5052083, y: 0.078125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb3f60ec63ffc97419d622fac40f86b2
+      internalID: 1888378625
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 06_blink_half_open
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5052083, y: 0.078125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08500333162425540ab87937528f0b5f
+      internalID: 979119436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 07_relaxed_weight_shift
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 0
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5104167, y: 0.078125}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0eb90eec91f9d5446a90ee5af2cfb567
+      internalID: -1851561592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: d96953b5fc39fb748bd1d7af8cd028ff
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      00_neutral: -323987976
+      01_inhale: 1147755386
+      02_inhale_peak: -1480208840
+      03_exhale: 1460006652
+      04_blink_half_closed: -604942190
+      05_blink_closed: 1888378625
+      06_blink_half_open: 979119436
+      07_relaxed_weight_shift: -1851561592
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,0 +1,519 @@
+{
+  "version": "cutscene-assets-v1-review",
+  "unity_play_verified": false,
+  "pixel_threshold_for_opaque_measurements": 192,
+  "anchor_status": "Initial estimates derived from pixels, tune in actual scene.",
+  "door_open_sequence_asset_frame": [
+    [
+      "Environment/door_outward_4.png",
+      0
+    ],
+    [
+      "Environment/door_outward_4.png",
+      1
+    ],
+    [
+      "Environment/door_outward_4.png",
+      2
+    ],
+    [
+      "Environment/door_outward_transition_source.png",
+      3
+    ],
+    [
+      "Environment/door_outward_4.png",
+      3
+    ]
+  ],
+  "door_close_sequence_asset_frame": [
+    [
+      "Environment/door_outward_4.png",
+      3
+    ],
+    [
+      "Environment/door_outward_transition_source.png",
+      3
+    ],
+    [
+      "Environment/door_outward_4.png",
+      2
+    ],
+    [
+      "Environment/door_outward_4.png",
+      1
+    ],
+    [
+      "Environment/door_outward_4.png",
+      0
+    ]
+  ],
+  "door_open_opaque_width_ratio_vs_closed_before_registration": 0.173,
+  "bell_press_hand_frame": 2,
+  "bell_pressed_prop_frame": 1,
+  "assets": [
+    {
+      "path": "Environment/door_outward_4.png",
+      "png_size": [
+        1268,
+        1241
+      ],
+      "grid_columns_rows": [
+        2,
+        2
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "name": "closed",
+          "png_rect_top_left": [
+            0,
+            0,
+            634,
+            620
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            621,
+            634,
+            620
+          ],
+          "opaque_bounds_in_cell_top_left": [
+            199,
+            79,
+            512,
+            504
+          ],
+          "estimated_hinge_top_in_cell_top_left": [
+            212,
+            79
+          ],
+          "estimated_hinge_bottom_in_cell_top_left": [
+            212,
+            502
+          ]
+        },
+        {
+          "index": 1,
+          "name": "slight_open",
+          "png_rect_top_left": [
+            634,
+            0,
+            634,
+            620
+          ],
+          "unity_rect_bottom_left": [
+            634,
+            621,
+            634,
+            620
+          ],
+          "opaque_bounds_in_cell_top_left": [
+            139,
+            68,
+            437,
+            517
+          ],
+          "estimated_hinge_top_in_cell_top_left": [
+            151,
+            85
+          ],
+          "estimated_hinge_bottom_in_cell_top_left": [
+            151,
+            499
+          ]
+        },
+        {
+          "index": 2,
+          "name": "half_open",
+          "png_rect_top_left": [
+            0,
+            620,
+            634,
+            621
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            0,
+            634,
+            621
+          ],
+          "opaque_bounds_in_cell_top_left": [
+            216,
+            51,
+            458,
+            524
+          ],
+          "estimated_hinge_top_in_cell_top_left": [
+            226,
+            87
+          ],
+          "estimated_hinge_bottom_in_cell_top_left": [
+            226,
+            485
+          ]
+        },
+        {
+          "index": 3,
+          "name": "fully_open",
+          "png_rect_top_left": [
+            634,
+            620,
+            634,
+            621
+          ],
+          "unity_rect_bottom_left": [
+            634,
+            0,
+            634,
+            621
+          ],
+          "opaque_bounds_in_cell_top_left": [
+            137,
+            55,
+            191,
+            530
+          ],
+          "estimated_hinge_top_in_cell_top_left": [
+            141,
+            79
+          ],
+          "estimated_hinge_bottom_in_cell_top_left": [
+            141,
+            493
+          ]
+        }
+      ]
+    },
+    {
+      "path": "Environment/door_outward_transition_source.png",
+      "png_size": [
+        1268,
+        1241
+      ],
+      "grid_columns_rows": [
+        2,
+        2
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "name": "unused",
+          "png_rect_top_left": [
+            0,
+            0,
+            634,
+            620
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            621,
+            634,
+            620
+          ],
+          "opaque_bounds_in_cell_top_left": [
+            200,
+            80,
+            510,
+            503
+          ],
+          "estimated_hinge_top_in_cell_top_left": [
+            212,
+            80
+          ],
+          "estimated_hinge_bottom_in_cell_top_left": [
+            212,
+            502
+          ]
+        },
+        {
+          "index": 1,
+          "name": "unused",
+          "png_rect_top_left": [
+            634,
+            0,
+            634,
+            620
+          ],
+          "unity_rect_bottom_left": [
+            634,
+            621,
+            634,
+            620
+          ],
+          "opaque_bounds_in_cell_top_left": [
+            142,
+            68,
+            436,
+            516
+          ],
+          "estimated_hinge_top_in_cell_top_left": [
+            154,
+            87
+          ],
+          "estimated_hinge_bottom_in_cell_top_left": [
+            154,
+            497
+          ]
+        },
+        {
+          "index": 2,
+          "name": "unused",
+          "png_rect_top_left": [
+            0,
+            620,
+            634,
+            621
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            0,
+            634,
+            621
+          ],
+          "opaque_bounds_in_cell_top_left": [
+            217,
+            53,
+            456,
+            523
+          ],
+          "estimated_hinge_top_in_cell_top_left": [
+            227,
+            90
+          ],
+          "estimated_hinge_bottom_in_cell_top_left": [
+            227,
+            483
+          ]
+        },
+        {
+          "index": 3,
+          "name": "wide_open_transition",
+          "png_rect_top_left": [
+            634,
+            620,
+            634,
+            621
+          ],
+          "unity_rect_bottom_left": [
+            634,
+            0,
+            634,
+            621
+          ],
+          "opaque_bounds_in_cell_top_left": [
+            141,
+            55,
+            260,
+            530
+          ],
+          "estimated_hinge_top_in_cell_top_left": [
+            146,
+            95
+          ],
+          "estimated_hinge_bottom_in_cell_top_left": [
+            146,
+            479
+          ]
+        }
+      ]
+    },
+    {
+      "path": "Props/brass_bell_button_2.png",
+      "png_size": [
+        1774,
+        887
+      ],
+      "grid_columns_rows": [
+        2,
+        1
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "name": "idle",
+          "png_rect_top_left": [
+            0,
+            0,
+            887,
+            887
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            0,
+            887,
+            887
+          ],
+          "opaque_bounds_in_cell_top_left": [
+            265,
+            135,
+            624,
+            736
+          ],
+          "estimated_button_center_in_cell_top_left": [
+            444,
+            655
+          ]
+        },
+        {
+          "index": 1,
+          "name": "pressed",
+          "png_rect_top_left": [
+            887,
+            0,
+            887,
+            887
+          ],
+          "unity_rect_bottom_left": [
+            887,
+            0,
+            887,
+            887
+          ],
+          "opaque_bounds_in_cell_top_left": [
+            265,
+            135,
+            623,
+            736
+          ],
+          "estimated_button_center_in_cell_top_left": [
+            444,
+            655
+          ]
+        }
+      ]
+    },
+    {
+      "path": "Player/player_bell_press_fp_4.png",
+      "png_size": [
+        1448,
+        1086
+      ],
+      "grid_columns_rows": [
+        2,
+        2
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "name": "prepare",
+          "png_rect_top_left": [
+            0,
+            0,
+            724,
+            543
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            543,
+            724,
+            543
+          ],
+          "opaque_bounds_in_cell_top_left": [
+            271,
+            113,
+            644,
+            497
+          ],
+          "estimated_fingertip_in_cell_top_left": [
+            275,
+            134
+          ],
+          "estimated_sleeve_base_in_cell_top_left": [
+            511,
+            496
+          ]
+        },
+        {
+          "index": 1,
+          "name": "extend",
+          "png_rect_top_left": [
+            724,
+            0,
+            724,
+            543
+          ],
+          "unity_rect_bottom_left": [
+            724,
+            543,
+            724,
+            543
+          ],
+          "opaque_bounds_in_cell_top_left": [
+            184,
+            97,
+            592,
+            497
+          ],
+          "estimated_fingertip_in_cell_top_left": [
+            188,
+            119
+          ],
+          "estimated_sleeve_base_in_cell_top_left": [
+            458,
+            496
+          ]
+        },
+        {
+          "index": 2,
+          "name": "press",
+          "png_rect_top_left": [
+            0,
+            543,
+            724,
+            543
+          ],
+          "unity_rect_bottom_left": [
+            0,
+            0,
+            724,
+            543
+          ],
+          "opaque_bounds_in_cell_top_left": [
+            220,
+            114,
+            642,
+            481
+          ],
+          "estimated_fingertip_in_cell_top_left": [
+            224,
+            134
+          ],
+          "estimated_sleeve_base_in_cell_top_left": [
+            510,
+            480
+          ]
+        },
+        {
+          "index": 3,
+          "name": "release",
+          "png_rect_top_left": [
+            724,
+            543,
+            724,
+            543
+          ],
+          "unity_rect_bottom_left": [
+            724,
+            0,
+            724,
+            543
+          ],
+          "opaque_bounds_in_cell_top_left": [
+            193,
+            107,
+            592,
+            481
+          ],
+          "estimated_fingertip_in_cell_top_left": [
+            197,
+            128
+          ],
+          "estimated_sleeve_base_in_cell_top_left": [
+            459,
+            480
+          ]
+        }
+      ]
+    }
+  ]
+}

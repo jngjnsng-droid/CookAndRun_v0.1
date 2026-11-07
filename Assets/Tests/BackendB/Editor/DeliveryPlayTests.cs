@@ -84,6 +84,7 @@ public sealed class DeliveryPlayTests
             ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.F);
             Assert.IsTrue(v.actionArea.activeSelf,"합성 F 입력으로 저장된 메뉴 열기");
             ApplyKeys(c,keyboard);
+            yield return null; // 진입 프레임에는 마우스도 실행하지 않는다.
             ClickSavedUi(v,(RectTransform)v.actionButtons[2].transform.Find("ActionIcon"));
             Assert.IsTrue(v.bagArea.activeInHierarchy,"아이콘 영역도 전달 버튼 전체로 연결");
             ClickSavedUi(v,(RectTransform)v.slots[2].transform); Assert.IsTrue(v.slots[2].selection.enabled);
@@ -135,6 +136,7 @@ public sealed class DeliveryPlayTests
             Assert.IsTrue(v.prompt.activeSelf);
             typeof(TutorialDeliveryController).GetMethod("OpenOrder", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(c, null);
             Assert.IsTrue(v.actionArea.activeSelf); Assert.IsFalse(c.npcRenderer.enabled);
+            yield return null;
             v.actionButtons[2].onClick.Invoke(); Assert.IsTrue(v.bagArea.activeSelf);
             var bagId = attempt == 0 ? "봉투-03" : "봉투-01";
             c.SelectBag(bagId); v.ShowTooltip(c.data.practiceBags[attempt == 0 ? 2 : 0]);
@@ -149,11 +151,11 @@ public sealed class DeliveryPlayTests
             float deadline=Time.realtimeSinceStartup+8;
             while(!c.ReactionFinished && Time.realtimeSinceStartup<deadline) yield return null;
             Assert.IsTrue(c.ReactionFinished);
-            Assert.IsFalse(c.npcRenderer.enabled, "고객을 부르지 않은 배달은 초상만 사용");
-            Assert.IsFalse(v.customerPortrait.gameObject.activeSelf);Assert.IsTrue(v.speech.gameObject.activeSelf);Assert.IsTrue(v.resultScroll.gameObject.activeSelf);
-            Assert.IsTrue(v.primary.interactable);
+            Assert.IsFalse(c.npcRenderer.enabled, "고객을 부르지 않은 배달은 NPC 없이 완료");
+            Assert.IsFalse(v.customerPortrait.gameObject.activeSelf);
+            Assert.IsFalse(c.firstPerson.IsOpen);Assert.IsTrue(c.playerMovement.enabled);
             if (attempt == 0) { yield return null; Capture(v, "DeliveryResult"); }
-            v.primary.onClick.Invoke(); Assert.AreEqual(attempt==0?"스테이지 선택하기":"튜토리얼 다시 하기", v.primaryLabel.text);
+            Assert.AreEqual(attempt==0?"가게에서 시작하기":"주방에서 다시 준비하기", c.firstPerson.returnButton.GetComponentInChildren<UnityEngine.UI.Text>().text);
             Assert.AreEqual(4, c.RemainingBags); Assert.AreEqual(1, events);
             c.DeliveryCompleted -= handler;
             if (attempt != 0)
@@ -188,6 +190,7 @@ public sealed class DeliveryPlayTests
             scaler.enabled = false;
             canvas.scaleFactor = Mathf.Sqrt((width / scaler.referenceResolution.x) * (height / scaler.referenceResolution.y));
             Canvas.ForceUpdateCanvases();
+            if(view.firstPerson!=null)typeof(DeliveryFirstPersonPresentation).GetMethod("LateUpdate",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(view.firstPerson,null);
             typeof(TutorialDeliveryView).GetMethod("LateUpdate", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(view,null);
             Canvas.ForceUpdateCanvases();
             var minimap = Object.FindFirstObjectByType<DeliveryMinimap>();
@@ -196,7 +199,10 @@ public sealed class DeliveryPlayTests
             RenderTexture.active = target; image.ReadPixels(new Rect(0, 0, width, height), 0, 0); image.Apply();
             // Unity 종료 시 정리되는 Temp 대신 검증 자료 폴더에 보관한다.
             var directory = System.IO.Path.GetFullPath(Application.dataPath + "/../Documentation/DeliveryValidation");
+            string captureRoot=System.Environment.GetEnvironmentVariable("CNR_DELIVERY_CAPTURE_ROOT");
+            if(!string.IsNullOrEmpty(captureRoot) && !name.StartsWith("Closeup/") && !name.StartsWith("../"))name=captureRoot+"/"+name;
             System.IO.Directory.CreateDirectory(directory);
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(System.IO.Path.Combine(directory,name+".png")));
             System.IO.File.WriteAllBytes(System.IO.Path.Combine(directory, name + ".png"), image.EncodeToPNG());
         }
         finally

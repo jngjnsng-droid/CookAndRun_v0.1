@@ -1,0 +1,18 @@
+﻿{
+    "branch":  "Deliver",
+    "unity":  "6000.0.65f1",
+    "fullRun":  {
+                    "failed":  "0",
+                    "total":  "135",
+                    "passed":  "135"
+                },
+    "finalPresentation":  {
+                              "failed":  "0",
+                              "total":  "8",
+                              "passed":  "8"
+                          },
+    "manualGameView":  "Computer Use interrupted by physical Escape. Native F entry not verified; see work status.",
+    "apngFrames":  106,
+    "apngFps":  20,
+    "committed":  false
+}

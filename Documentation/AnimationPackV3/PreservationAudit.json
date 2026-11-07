@@ -1,0 +1,50 @@
+﻿{
+    "Branch":  "Deliver",
+    "Head":  "c83c00a",
+    "ControllerUnchangedSinceStart":  true,
+    "ProductionAssets":  [
+                             {
+                                 "Source":  "Environment/porch_open_base.png",
+                                 "Imported":  "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/Environment/porch_open_base.png",
+                                 "MatchesManifest":  true,
+                                 "OriginalUnchanged":  true,
+                                 "Sha256":  "94e3b6538db32a121703724cff5e4babab08d2979383444a5e76f84651a5d228"
+                             },
+                             {
+                                 "Source":  "Environment/door_leaf_8.png",
+                                 "Imported":  "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/Environment/door_leaf_8.png",
+                                 "MatchesManifest":  true,
+                                 "OriginalUnchanged":  true,
+                                 "Sha256":  "f588ebaec625d506ee7d3a82d9dfbefe68da153e15927ddfe32ee7fd2587744e"
+                             },
+                             {
+                                 "Source":  "Player/player_knock_8.png",
+                                 "Imported":  "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/Player/player_knock_8.png",
+                                 "MatchesManifest":  true,
+                                 "OriginalUnchanged":  true,
+                                 "Sha256":  "2d6a3dd58abecfd71889ed873c55c247389cf42c70842b47c28f7754b79e236c"
+                             },
+                             {
+                                 "Source":  "Player/player_handoff_8.png",
+                                 "Imported":  "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/Player/player_handoff_8.png",
+                                 "MatchesManifest":  true,
+                                 "OriginalUnchanged":  true,
+                                 "Sha256":  "942d0a9392b13b8261bdf445edfdf3715388ca89cb527ec3c81d468d02f4bf4a"
+                             },
+                             {
+                                 "Source":  "NPC/npc_receive_turn_walk_16.png",
+                                 "Imported":  "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/NPC/npc_receive_turn_walk_16.png",
+                                 "MatchesManifest":  true,
+                                 "OriginalUnchanged":  true,
+                                 "Sha256":  "0295a2392b5ef9c124813cb56085197ba32fb9a95d7a3cc5c51a6a513e5e1acb"
+                             },
+                             {
+                                 "Source":  "Props/delivery_envelope_original.png",
+                                 "Imported":  "Assets/Sprites/Common/Delivery/Process/delivery_envelope.png",
+                                 "MatchesManifest":  true,
+                                 "OriginalUnchanged":  true,
+                                 "Sha256":  "a36df2773ee426247af2191bc53441aa4d918e8d3d50e20edf55865c96d02c62"
+                             }
+                         ],
+    "PreviewUsedAsGameAsset":  false
+}

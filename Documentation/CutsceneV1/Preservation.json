@@ -1,0 +1,13 @@
+{
+  "sourcePngMatches": {
+    "Environment/door_outward_4.png": true,
+    "Environment/door_outward_transition_source.png": true,
+    "Props/brass_bell_button_2.png": true,
+    "Player/player_bell_press_fp_4.png": true
+  },
+  "duplicateGuids": [],
+  "changedExistingRuntimeMetas": [],
+  "controllerPreserved": true,
+  "originalV42ProfilePreserved": true,
+  "timeManagerRestored": true
+}

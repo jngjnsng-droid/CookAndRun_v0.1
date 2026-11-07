@@ -1,0 +1,33 @@
+{
+    "font": "Assets/Resources/Fonts/Cafe24Ssurround-v2.0.ttf",
+    "saved": [
+        {
+            "path": "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+            "texts": 144
+        },
+        {
+            "path": "Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab",
+            "texts": 2
+        },
+        {
+            "path": "Assets/Sprites/Common/Delivery/DeliveryTextStyle.asset",
+            "texts": 1
+        },
+        {
+            "path": "Assets/Scenes/Stage1_Delivery.unity",
+            "texts": 18
+        },
+        {
+            "path": "Assets/Scenes/Stage1_Delivery_Practice.unity",
+            "texts": 18
+        },
+        {
+            "path": "Assets/Scenes/Tutorial_delivery.unity",
+            "texts": 150
+        },
+        {
+            "path": "Assets/Scenes/Stage1_Start.unity",
+            "texts": 15
+        }
+    ]
+}

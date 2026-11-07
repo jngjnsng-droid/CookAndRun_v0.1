@@ -1,0 +1,2650 @@
+[
+  {
+    "path": "Assets/Animations/TutorialPlayer_Delivery.controller",
+    "guid": "7d2ffa04d3a7fce449e0fc993751063e",
+    "bytes": 6218,
+    "guidRefs": [
+      "Assets/Prefabs/Stage1/Stage1Player.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Animations/TutorialPlayer_Delivery_Idle.anim",
+    "guid": "f8619876239d84b48bc8b42d5444fb5d",
+    "bytes": 3087,
+    "guidRefs": [
+      "Assets/Animations/TutorialPlayer_Delivery.controller"
+    ],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Animations/TutorialPlayer_Delivery_Run.anim",
+    "guid": "cd456503b91085c4b88b902ef3dc5c23",
+    "bytes": 2919,
+    "guidRefs": [
+      "Assets/Animations/TutorialPlayer_Delivery.controller"
+    ],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Animations/TutorialPlayer_Delivery_Walk.anim",
+    "guid": "9fc08dc1e7268bb46903ee4b84a70dd0",
+    "bytes": 2882,
+    "guidRefs": [
+      "Assets/Animations/TutorialPlayer_Delivery.controller"
+    ],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Resources/DeliveryUiArtwork.asset",
+    "guid": "16960ed7ceeb4f50b26a42ea0a2c1672",
+    "bytes": 2810,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Codes/BackendB/Runtime/DeliveryReadableStyle.cs",
+      "Assets/Codes/BackendB/Runtime/Stage1OrderBoard.cs"
+    ]
+  },
+  {
+    "path": "Assets/Scenes/Stage1_Delivery.unity",
+    "guid": "f1fe679da2cbe754e85b20c7b47b8f9f",
+    "bytes": 172784,
+    "guidRefs": [
+      "ProjectSettings/EditorBuildSettings.asset"
+    ],
+    "textRefs": [
+      "Assets/Scenes/Stage1_Delivery_Practice.unity",
+      "Assets/Scenes/Stage1_Start.unity",
+      "Assets/Tests/BackendB/Editor/DeliveryFirstPersonTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryMotionV4Tests.cs",
+      "Assets/Tests/BackendB/Editor/GameJourneyTests.cs",
+      "Assets/Tests/BackendB/Editor/Stage1Tests.cs",
+      "Assets/Tests/BackendA/Editor/BusinessClockTests.cs",
+      "Assets/Tests/BackendA/Editor/DeliveryInteractionLayoutTests.cs",
+      "Assets/Tests/BackendA/Editor/Stage0JourneyTests.cs",
+      "Assets/Codes/BackendB/Editor/Stage1Setup.cs",
+      "Assets/Codes/BackendB/Runtime/Stage1HUD.cs",
+      "Assets/Codes/BackendB/Runtime/Stage1Run.cs",
+      "ProjectSettings/EditorBuildSettings.asset"
+    ]
+  },
+  {
+    "path": "Assets/Scenes/Stage1_Delivery_Practice.unity",
+    "guid": "44447e02075876043a252dbcc316a100",
+    "bytes": 172815,
+    "guidRefs": [
+      "ProjectSettings/EditorBuildSettings.asset"
+    ],
+    "textRefs": [
+      "Assets/Tests/BackendB/Editor/Stage1Tests.cs",
+      "Assets/Codes/BackendB/Editor/Stage1Setup.cs",
+      "ProjectSettings/EditorBuildSettings.asset"
+    ]
+  },
+  {
+    "path": "Assets/Tests/BackendB/Editor/CookAndRun.Delivery.Tests.asmdef",
+    "guid": "cd18a9769ba8d0a4191f3b2c376d630b",
+    "bytes": 304,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Tests/BackendB/Editor/DeliveryAnimationPackTests.cs",
+    "guid": "514d6091ba8ee4c49ab09e59345cac7d",
+    "bytes": 4993,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Tests/BackendB/Editor/DeliveryArtworkTests.cs",
+    "guid": "8e9fd9e78e964bf4ab708acd4101004f",
+    "bytes": 27071,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Tests/BackendB/Editor/DeliveryAssetPackTests.cs",
+    "guid": "9b07a6ae28be39f4ca78df34ddfe53e6",
+    "bytes": 5743,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Tests/BackendB/Editor/DeliveryCompletionTests.cs",
+    "guid": "c25b1e5a1dd183947bd1d554b0ccf42b",
+    "bytes": 13672,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Tests/BackendB/Editor/DeliveryCutsceneTests.cs",
+    "guid": "8c3579ed9a535e24e8557b68d4d8af54",
+    "bytes": 6744,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Tests/BackendB/Editor/DeliveryFirstPersonTests.cs",
+    "guid": "d587d19e2b643c54990925ab623edd84",
+    "bytes": 8519,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Tests/BackendB/Editor/DeliveryGameFontTests.cs",
+    "guid": "6d9c4c058b11e48459ac57da56b83fb0",
+    "bytes": 5402,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Tests/BackendB/Editor/DeliveryMinimapTests.cs",
+    "guid": "1620438ed155f6e44b4f874b1274fa6c",
+    "bytes": 9626,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Tests/BackendB/Editor/DeliveryMotionV4Tests.cs",
+    "guid": "212badd5c07f1a34aaab0f9bfc6f4e6c",
+    "bytes": 13154,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Tests/BackendB/Editor/DeliveryPlayTests.cs",
+    "guid": "8e65fb2e518b78540ad279c747363481",
+    "bytes": 17446,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Tests/BackendB/Editor/DeliveryAnimationPackTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryArtworkTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryAssetPackTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryCompletionTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryCutsceneTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryFirstPersonTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryGameFontTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryMinimapTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryMotionV4Tests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryV41Tests.cs",
+      "Assets/Tests/BackendB/Editor/TutorialOrderConfirmationTests.cs"
+    ]
+  },
+  {
+    "path": "Assets/Tests/BackendB/Editor/DeliveryRigidPoseTests.cs",
+    "guid": "38c4705b98c1bc14bb805bbe9e931de7",
+    "bytes": 1480,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Tests/BackendB/Editor/DeliverySceneTests.cs",
+    "guid": "a2093b4cd163af342a136e93196a0e81",
+    "bytes": 4045,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Tests/BackendB/Editor/DeliveryTests.cs",
+    "guid": "449f414d4b4f6ee488acf99a5ec5a376",
+    "bytes": 5907,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Tests/BackendB/Editor/DeliveryV41Tests.cs",
+    "guid": "f37a71b839d9a844f819b9771c26f405",
+    "bytes": 8491,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Tests/BackendB/Editor/GameJourneyTests.cs",
+    "guid": "c80196672ceb41a992f5a7a29cd0ff4f",
+    "bytes": 14473,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Tests/BackendB/Editor/Stage1Tests.cs",
+    "guid": "f0cc9fe2926956843824da8ffc35b3f7",
+    "bytes": 32715,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Tests/BackendB/Editor/TutorialOrderConfirmationTests.cs",
+    "guid": "1706c9f10e46448897dfdcf959f207c3",
+    "bytes": 7486,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Tests/BackendA/Editor/DeliveryInteractionLayoutTests.cs",
+    "guid": "af9b7e92424b43bba025273222f90b6e",
+    "bytes": 15643,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/TutorialPlayer_Delivery.png",
+    "guid": "79351514a11b0ef4e8e83dd810b5b911",
+    "bytes": 1277702,
+    "guidRefs": [
+      "Assets/Animations/TutorialPlayer_Delivery_Idle.anim",
+      "Assets/Animations/TutorialPlayer_Delivery_Walk.anim",
+      "Assets/Prefabs/Stage1/Stage1Player.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Animations/TutorialPlayer_Delivery.controller"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/TutorialPlayer_DeliveryRun.png",
+    "guid": "dc99314f1d751d34298c4613ec71a64e",
+    "bytes": 1698815,
+    "guidRefs": [
+      "Assets/Animations/TutorialPlayer_Delivery_Run.anim"
+    ],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/tutorial_npc_reactions.png",
+    "guid": "f4c33bd51514f054ba2916e0028ae457",
+    "bytes": 1238335,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryArtSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/asset_manifest.json",
+    "guid": "ed22a4fb47f6995489a39f06066e8313",
+    "bytes": 25289,
+    "guidRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/DeliveryAnimationPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/README_KO.md",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/README_KO.md",
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/README_KO.md",
+      "Assets/Codes/BackendB/Editor/DeliveryAnimationPackSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryCutsceneSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryMotionV4Setup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/DeliveryAnimationPack.asset",
+    "guid": "7d6ba73b0bd7f8849b751ef8da926e9f",
+    "bytes": 6872,
+    "guidRefs": [
+      "Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Tests/BackendB/Editor/DeliveryAnimationPackTests.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryAnimationPackSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/EnvelopeOriginal.asset",
+    "guid": "1ea1e919d56679e4887774896d164379",
+    "bytes": 4907,
+    "guidRefs": [
+      "Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/DeliveryAnimationPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAnimationPackSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/README_KO.md",
+    "guid": "1d545d92729adbc4d8ac4e5999057f0e",
+    "bytes": 8826,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAnimationPackSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryCutsceneSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryMotionV4Setup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/AngryHandleGrip0.asset",
+    "guid": "ef63431fc2883794a814bbe6087d5d4d",
+    "bytes": 4862,
+    "guidRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/TutorialMotion.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV41/TutorialMotionV41.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV42/TutorialMotionV42.asset",
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/TutorialCutsceneMotion.asset"
+    ],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/AngryHandleGrip1.asset",
+    "guid": "7c5c98d9dabeeb34f897a5c9a1ff0de2",
+    "bytes": 4867,
+    "guidRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/TutorialMotion.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV41/TutorialMotionV41.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV42/TutorialMotionV42.asset",
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/TutorialCutsceneMotion.asset"
+    ],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/AngryHandleGrip2.asset",
+    "guid": "fe4ddfaf7a05be04a835c8a83c19697e",
+    "bytes": 4867,
+    "guidRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/TutorialMotion.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV41/TutorialMotionV41.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV42/TutorialMotionV42.asset",
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/TutorialCutsceneMotion.asset"
+    ],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/AngryHandleGrip3.asset",
+    "guid": "3be47860117fec249bc9a9de89d8573c",
+    "bytes": 4872,
+    "guidRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/TutorialMotion.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV41/TutorialMotionV41.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV42/TutorialMotionV42.asset",
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/TutorialCutsceneMotion.asset"
+    ],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/asset_manifest.json",
+    "guid": "e499cfc83371ba648975440a158a1e55",
+    "bytes": 32052,
+    "guidRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/TutorialMotion.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV41/TutorialMotionV41.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV42/TutorialMotionV42.asset",
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/TutorialCutsceneMotion.asset"
+    ],
+    "textRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/README_KO.md",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/README_KO.md",
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/README_KO.md",
+      "Assets/Codes/BackendB/Editor/DeliveryAnimationPackSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryCutsceneSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryMotionV4Setup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/CalmHandleGrip0.asset",
+    "guid": "69ea18308d8a7924ba02ba43a144394b",
+    "bytes": 4861,
+    "guidRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/TutorialMotion.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV41/TutorialMotionV41.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV42/TutorialMotionV42.asset",
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/TutorialCutsceneMotion.asset"
+    ],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/CalmHandleGrip1.asset",
+    "guid": "d8f4dcad98c19b844a6c85ccf4f363d8",
+    "bytes": 4866,
+    "guidRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/TutorialMotion.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV41/TutorialMotionV41.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV42/TutorialMotionV42.asset",
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/TutorialCutsceneMotion.asset"
+    ],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/CalmHandleGrip2.asset",
+    "guid": "f0bf948fd16a55644a814ebe235485c3",
+    "bytes": 4866,
+    "guidRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/TutorialMotion.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV41/TutorialMotionV41.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV42/TutorialMotionV42.asset",
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/TutorialCutsceneMotion.asset"
+    ],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/CalmHandleGrip3.asset",
+    "guid": "b8e9b27d4d33cad4c8d133bc9eae7594",
+    "bytes": 4871,
+    "guidRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/TutorialMotion.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV41/TutorialMotionV41.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV42/TutorialMotionV42.asset",
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/TutorialCutsceneMotion.asset"
+    ],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/ExistingWallTile.asset",
+    "guid": "e2998cb3723ca584ba034fcc8914f188",
+    "bytes": 4878,
+    "guidRefs": [
+      "Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryMotionV4Setup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/PixelEdges.mat",
+    "guid": "26b33141d2babc94c808e58dd14af387",
+    "bytes": 1059,
+    "guidRefs": [
+      "Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/TutorialMotion.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV41/TutorialMotionV41.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV42/TutorialMotionV42.asset",
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/TutorialCutsceneMotion.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryMotionV4Setup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/README_KO.md",
+    "guid": "c6ebb1ec2ca26084d83dc9ea8d8e6523",
+    "bytes": 5569,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAnimationPackSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryCutsceneSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryMotionV4Setup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/TutorialMotion.asset",
+    "guid": "47e5da577ee7b4a429fa09bfa6bbd614",
+    "bytes": 11331,
+    "guidRefs": [
+      "Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Tests/BackendB/Editor/DeliveryMotionV4Tests.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryMotionV4Setup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryV41Setup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationV41/SoftWoodKnock.wav",
+    "guid": "fad49dd256de406479df7d5ffef31588",
+    "bytes": 7540,
+    "guidRefs": [
+      "Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryV41Setup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationV41/TutorialMotionV41.asset",
+    "guid": "3df889fe76afd68428e855821206e41c",
+    "bytes": 15216,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryV41Setup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryV42Setup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationV42/TutorialMotionV42.asset",
+    "guid": "06b8f4c57caf5ae43a0f50097850a914",
+    "bytes": 15262,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryCutsceneSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryV42Setup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/CutsceneV1/asset_manifest.json",
+    "guid": "7b4af3763f4b63647bdf3e72655ab161",
+    "bytes": 10941,
+    "guidRefs": [
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/CutscenePack.asset"
+    ],
+    "textRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/README_KO.md",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/README_KO.md",
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/README_KO.md",
+      "Assets/Codes/BackendB/Editor/DeliveryAnimationPackSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryCutsceneSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryMotionV4Setup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/CutsceneV1/BrassBell.wav",
+    "guid": "b2e78a0d1d37eff44a416c459237841e",
+    "bytes": 63548,
+    "guidRefs": [
+      "Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryCutsceneSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/CutsceneV1/CutscenePack.asset",
+    "guid": "b2c8ec04fdc950f48afbdcbdd9358677",
+    "bytes": 2190,
+    "guidRefs": [
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/TutorialCutsceneMotion.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryCutsceneSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/CutsceneV1/generation_prompts.json",
+    "guid": "cb6de79abe4340c4a8e828f27d76be8b",
+    "bytes": 6091,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/README_KO.md",
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/README_KO.md",
+      "Assets/Codes/BackendB/Editor/DeliveryCutsceneSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/CutsceneV1/README_KO.md",
+    "guid": "5125307e2aeb1ec41ba1ef93869a840d",
+    "bytes": 3919,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAnimationPackSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryCutsceneSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryMotionV4Setup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/CutsceneV1/TutorialCutsceneMotion.asset",
+    "guid": "830483ce13a974d4fa7ea6a4fb331f91",
+    "bytes": 15350,
+    "guidRefs": [
+      "Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryCutsceneSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/Entrance/tutorial_doorframe_foreground.png",
+    "guid": "9e722c9e84101e344bc64d2da579ca8f",
+    "bytes": 431894,
+    "guidRefs": [
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Tutorial/Delivery/FirstPerson/Completed/PorchFrameWithoutDuplicateSteps.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryFirstPersonCompletionSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryFirstPersonSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/Entrance/tutorial_doorway_base.png",
+    "guid": "a4dd923f9907eee48b9c65f7b1bcb15c",
+    "bytes": 529740,
+    "guidRefs": [
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Tutorial/Delivery/FirstPerson/Completed/InteriorOnly.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryFirstPersonCompletionSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryFirstPersonSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/Entrance/tutorial_door_opening_sheet.png",
+    "guid": "edf1debcfe5708f449b45a79f8d5e15b",
+    "bytes": 454332,
+    "guidRefs": [
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryFirstPersonSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/Entrance/tutorial_npc_exit_walk_sheet.png",
+    "guid": "b9ca6976a737ac347afcfcf67d9f0a6a",
+    "bytes": 1023429,
+    "guidRefs": [
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/FirstPerson/fp_delivery_hands_pose_sheet.png",
+    "guid": "29f219565c6418345ae50524912c02b3",
+    "bytes": 1472316,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryFirstPersonSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/FirstPerson/fp_porch_wall.png",
+    "guid": "2408bb33865a3c149b22d290efb6260b",
+    "bytes": 2252036,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryFirstPersonSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/FirstPerson/tutorial_npc_front_sheet.png",
+    "guid": "59ad9def9e4c5924281c09f275cb136a",
+    "bytes": 2049711,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryFirstPersonSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/FirstPerson/ui_npc_speech_bubble.png",
+    "guid": "a73cf4c26ac602240b6b25ab6fcfca66",
+    "bytes": 694769,
+    "guidRefs": [
+      "Assets/Sprites/Tutorial/Delivery/FirstPerson/Completed/SpeechBodyFramed.asset",
+      "Assets/Sprites/Tutorial/Delivery/FirstPerson/Completed/SpeechBodyWithoutFixedTail.asset",
+      "Assets/Sprites/Tutorial/Delivery/FirstPerson/Completed/SpeechTail.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryFirstPersonSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/FirstPerson/Closeup/Arm0Pose0.asset",
+    "guid": "00c6211f5c3ef1145a5ad8e4960558f7",
+    "bytes": 5077,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/FirstPerson/Closeup/Arm0Pose3.asset",
+    "guid": "f435cf5fd04a0184191feafcf614f41a",
+    "bytes": 5078,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/FirstPerson/Closeup/Arm0Pose4.asset",
+    "guid": "00368d54744000d4eb1dbf5233307d79",
+    "bytes": 5080,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/FirstPerson/Closeup/Arm0Pose5.asset",
+    "guid": "5a85ba06e613aed45a1576248bd78525",
+    "bytes": 5081,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/FirstPerson/Closeup/Arm1Pose0.asset",
+    "guid": "9d6029e998b6d8c49b0893a3f3a52adc",
+    "bytes": 5080,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/FirstPerson/Closeup/Arm1Pose3.asset",
+    "guid": "549347547fdcb1246911c49220968d16",
+    "bytes": 5081,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/FirstPerson/Closeup/Arm1Pose4.asset",
+    "guid": "96bf45c8ad282b34290dcc653983d130",
+    "bytes": 5080,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/FirstPerson/Closeup/Arm1Pose5.asset",
+    "guid": "70b40fa7c846fb44f8fa09c6cf970136",
+    "bytes": 5081,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/FirstPerson/Closeup/player_short_cute_arms_v3.png",
+    "guid": "22c3f11084ca88447b6545212cf33e4f",
+    "bytes": 1555319,
+    "guidRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/DeliveryAnimationPack.asset",
+      "Assets/Sprites/Tutorial/Delivery/FirstPerson/Closeup/Arm0Pose0.asset",
+      "Assets/Sprites/Tutorial/Delivery/FirstPerson/Closeup/Arm0Pose3.asset",
+      "Assets/Sprites/Tutorial/Delivery/FirstPerson/Closeup/Arm0Pose4.asset",
+      "Assets/Sprites/Tutorial/Delivery/FirstPerson/Closeup/Arm0Pose5.asset",
+      "Assets/Sprites/Tutorial/Delivery/FirstPerson/Closeup/Arm1Pose0.asset",
+      "Assets/Sprites/Tutorial/Delivery/FirstPerson/Closeup/Arm1Pose3.asset",
+      "Assets/Sprites/Tutorial/Delivery/FirstPerson/Closeup/Arm1Pose4.asset",
+      "Assets/Sprites/Tutorial/Delivery/FirstPerson/Closeup/Arm1Pose5.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryCloseupSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/FirstPerson/Closeup/RoundedSpeechBody.asset",
+    "guid": "f1346825045b5004d8001110942814a2",
+    "bytes": 5099,
+    "guidRefs": [
+      "Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryCloseupSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/FirstPerson/Closeup/speech_body_without_tail_v3.png",
+    "guid": "0766888999a46fd48b6e9dcd26e606ec",
+    "bytes": 731954,
+    "guidRefs": [
+      "Assets/Sprites/Tutorial/Delivery/FirstPerson/Closeup/RoundedSpeechBody.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryCloseupSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/FirstPerson/Completed/InteriorOnly.asset",
+    "guid": "870d53b9408a5ee45a1315447da14e10",
+    "bytes": 5082,
+    "guidRefs": [
+      "Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryFirstPersonCompletionSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/FirstPerson/Completed/npc_fullbody_poses_v2.png",
+    "guid": "32cdb4f75590b694d9fa3af49e5f55f2",
+    "bytes": 1034612,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryFirstPersonCompletionSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/FirstPerson/Completed/player_cute_arms_v2.png",
+    "guid": "27a03650130939f4e8c10cbdf602c2b2",
+    "bytes": 1537451,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryFirstPersonCompletionSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/FirstPerson/Completed/PorchFrameWithoutDuplicateSteps.asset",
+    "guid": "bc523358fa019f445bd8b6199ba6873f",
+    "bytes": 5101,
+    "guidRefs": [
+      "Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryFirstPersonCompletionSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/FirstPerson/Completed/SpeechBodyFramed.asset",
+    "guid": "e094a7305c2d45f40b517d565ae298eb",
+    "bytes": 5096,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryFirstPersonCompletionSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/FirstPerson/Completed/SpeechBodyWithoutFixedTail.asset",
+    "guid": "0ec0895a703c9f949a0952f2599307b0",
+    "bytes": 5101,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/FirstPerson/Completed/SpeechTail.asset",
+    "guid": "c0ce1dafacff5e84c8455a2c85bd8ed3",
+    "bytes": 5085,
+    "guidRefs": [
+      "Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryFirstPersonCompletionSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/CutsceneV1/Environment/door_outward_4.png",
+    "guid": "f98838c5edbf26146bd2b1407d45190c",
+    "bytes": 675486,
+    "guidRefs": [
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/CutscenePack.asset"
+    ],
+    "textRefs": [
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/asset_manifest.json",
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/README_KO.md"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/CutsceneV1/Environment/door_outward_transition_source.png",
+    "guid": "ecaa358fe7707284a975f1f889751537",
+    "bytes": 675102,
+    "guidRefs": [
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/CutscenePack.asset"
+    ],
+    "textRefs": [
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/asset_manifest.json",
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/README_KO.md"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/CutsceneV1/Player/player_bell_press_fp_4.png",
+    "guid": "a7c52322e6f1e764ca9778989af7a51f",
+    "bytes": 486230,
+    "guidRefs": [
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/CutscenePack.asset"
+    ],
+    "textRefs": [
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/asset_manifest.json",
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/README_KO.md",
+      "Assets/Codes/BackendB/Editor/DeliveryCutsceneSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/CutsceneV1/Props/brass_bell_button_2.png",
+    "guid": "e06213ebf89404547a0287ef96737512",
+    "bytes": 477199,
+    "guidRefs": [
+      "Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/CutscenePack.asset"
+    ],
+    "textRefs": [
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/asset_manifest.json",
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/README_KO.md",
+      "Assets/Codes/BackendB/Editor/DeliveryCutsceneSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/NPC/npc_close_door_angry_8.png",
+    "guid": "c323224fe38a23a47b18302deca9d0ff",
+    "bytes": 1988543,
+    "guidRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/AngryHandleGrip0.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/AngryHandleGrip1.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/AngryHandleGrip2.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/AngryHandleGrip3.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/TutorialMotion.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV41/TutorialMotionV41.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV42/TutorialMotionV42.asset",
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/TutorialCutsceneMotion.asset"
+    ],
+    "textRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/asset_manifest.json",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/README_KO.md",
+      "Assets/Codes/BackendB/Editor/DeliveryMotionV4Setup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/NPC/npc_close_door_calm_8.png",
+    "guid": "cd0394d251bbaa8488441f20349df2a2",
+    "bytes": 1951954,
+    "guidRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/CalmHandleGrip0.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/CalmHandleGrip1.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/CalmHandleGrip2.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/CalmHandleGrip3.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/TutorialMotion.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV41/TutorialMotionV41.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV42/TutorialMotionV42.asset",
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/TutorialCutsceneMotion.asset"
+    ],
+    "textRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/asset_manifest.json",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/README_KO.md",
+      "Assets/Codes/BackendB/Editor/DeliveryMotionV4Setup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/NPC/npc_wait_idle_8.png",
+    "guid": "1d8ea14217e4e544ea30782b8771565a",
+    "bytes": 1847023,
+    "guidRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/TutorialMotion.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV41/TutorialMotionV41.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV42/TutorialMotionV42.asset",
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/TutorialCutsceneMotion.asset"
+    ],
+    "textRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/asset_manifest.json",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/README_KO.md",
+      "Assets/Codes/BackendB/Editor/DeliveryMotionV4Setup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/Player/player_handoff_fp_8.png",
+    "guid": "02e65165ba24e9c4ba0113bd821bae3c",
+    "bytes": 1565278,
+    "guidRefs": [
+      "Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/TutorialMotion.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV41/TutorialMotionV41.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV42/TutorialMotionV42.asset",
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/TutorialCutsceneMotion.asset"
+    ],
+    "textRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/asset_manifest.json",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/README_KO.md",
+      "Assets/Codes/BackendB/Editor/DeliveryMotionV4Setup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/Player/player_knock_fp_8.png",
+    "guid": "3d9f1438454a82d43b5d8860a514ee37",
+    "bytes": 1526474,
+    "guidRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/TutorialMotion.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV41/TutorialMotionV41.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV42/TutorialMotionV42.asset",
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/TutorialCutsceneMotion.asset"
+    ],
+    "textRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/asset_manifest.json",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/README_KO.md",
+      "Assets/Codes/BackendB/Editor/DeliveryMotionV4Setup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/Player/player_place_down_fp_8.png",
+    "guid": "36f9a5c3480e5f34f9b83d956e8c0d43",
+    "bytes": 1545616,
+    "guidRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/TutorialMotion.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV41/TutorialMotionV41.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV42/TutorialMotionV42.asset",
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/TutorialCutsceneMotion.asset"
+    ],
+    "textRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/asset_manifest.json",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/README_KO.md",
+      "Assets/Codes/BackendB/Editor/DeliveryMotionV4Setup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/Props/delivery_bag_downview_4.png",
+    "guid": "1a5f1fa54c130244590a8b90e3d95c15",
+    "bytes": 695500,
+    "guidRefs": [
+      "Assets/Prefabs/Tutorial/Delivery/TutorialGroundDelivery.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/TutorialMotion.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV41/TutorialMotionV41.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV42/TutorialMotionV42.asset",
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/TutorialCutsceneMotion.asset"
+    ],
+    "textRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/asset_manifest.json",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/README_KO.md",
+      "Assets/Codes/BackendB/Editor/DeliveryMotionV4Setup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/Environment/door_leaf_8.png",
+    "guid": "91b1ed65428b6054d9dc29d4675c0a3b",
+    "bytes": 1792955,
+    "guidRefs": [
+      "Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/DeliveryAnimationPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/asset_manifest.json",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/README_KO.md"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/Environment/porch_open_base.png",
+    "guid": "a114554118e8b7f4a916f198d6998d83",
+    "bytes": 1691450,
+    "guidRefs": [
+      "Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/DeliveryAnimationPack.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/ExistingWallTile.asset"
+    ],
+    "textRefs": [
+      "Assets/Tests/BackendB/Editor/DeliveryMotionV4Tests.cs",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/asset_manifest.json",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/README_KO.md"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/NPC/npc_receive_turn_walk_16.png",
+    "guid": "82e955793113d00428747de6ec0b7134",
+    "bytes": 1470815,
+    "guidRefs": [
+      "Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/DeliveryAnimationPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/asset_manifest.json",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/README_KO.md"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/Player/player_handoff_8.png",
+    "guid": "d2cb34cc90ee26742b6b758c4a2356a1",
+    "bytes": 1567941,
+    "guidRefs": [
+      "Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/DeliveryAnimationPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/asset_manifest.json",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/README_KO.md"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/Player/player_knock_8.png",
+    "guid": "8b4056c42d36f9142900b5d90393f5a1",
+    "bytes": 1385934,
+    "guidRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/DeliveryAnimationPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/asset_manifest.json",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/README_KO.md"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/DeliveryArtwork.asset",
+    "guid": "def278401384f254b95a245b2b9d7b75",
+    "bytes": 2811,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Resources/DeliveryUiArtwork.asset",
+      "Assets/Codes/BackendB/Editor/DeliveryArtSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryExperienceSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset",
+    "guid": "6c8f1aef15abd4d4b926a3d891512d38",
+    "bytes": 6091,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryAssetPack.cs",
+      "Assets/Codes/BackendB/Runtime/TutorialDeliveryView.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/DeliveryTextStyle.asset",
+    "guid": "cfd2e9f5b1a71084e919e1fc25172a2d",
+    "bytes": 628,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Tests/BackendB/Editor/DeliveryGameFontTests.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryExperienceSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryGameFontSetup.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryTextStyle.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/delivery_action_icons.png",
+    "guid": "acc6ef2e21a8a224d93c5f92594dba92",
+    "bytes": 1236096,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Resources/DeliveryUiArtwork.asset",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Common/Delivery/DeliveryArtwork.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryArtSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryExperienceSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/delivery_bag.png",
+    "guid": "4e78d908f908d7a45864b7aaa9a0dcbc",
+    "bytes": 1243849,
+    "guidRefs": [
+      "Assets/Resources/DeliveryUiArtwork.asset",
+      "Assets/Sprites/Common/Delivery/DeliveryArtwork.asset"
+    ],
+    "textRefs": [
+      "Assets/Sprites/stage1/Food/delivery_food_icons_v1.png.meta",
+      "Assets/Codes/Packing/PackingView.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryArtSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryExperienceSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/delivery_food_icons.png",
+    "guid": "fc27a3cafe6d55e488d14798807f9a01",
+    "bytes": 910912,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Resources/DeliveryUiArtwork.asset",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Common/Delivery/DeliveryArtwork.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/Packing/PackingView.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryArtSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryExperienceSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/delivery_receipt.png",
+    "guid": "19dcba98d5a89d947ab7c1cf49faeb38",
+    "bytes": 1819854,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Resources/DeliveryUiArtwork.asset",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Common/Delivery/DeliveryArtwork.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryArtSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryExperienceSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/delivery_ui.png",
+    "guid": "b583e0045301d8f4ca8d2a36ce6ae853",
+    "bytes": 937308,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Resources/DeliveryUiArtwork.asset",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Common/Delivery/DeliveryArtwork.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryArtSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryExperienceSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/RequestBlur.mat",
+    "guid": "1925eff6f89bf2646b86bbf1adfc9e73",
+    "bytes": 895,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryArtSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryExperienceSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Interaction/icon_action_doorbell.png",
+    "guid": "11a3908635ec99e44bf49b65828ecacb",
+    "bytes": 483625,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryInteractionSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Interaction/icon_action_knock.png",
+    "guid": "015976c2f78eba64ea47d9da8a55dd3b",
+    "bytes": 608916,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryInteractionSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Interaction/icon_action_leave_at_door.png",
+    "guid": "bfcba550cf85ffc43ac913912ba9fe60",
+    "bytes": 703410,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryInteractionSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Interaction/interaction_action_buttons.png",
+    "guid": "ee63b28eb39ffa94e89d73e061625d28",
+    "bytes": 1238468,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Tests/BackendB/Editor/DeliveryArtworkTests.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryInteractionSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Interaction/interaction_blank_buttons.png",
+    "guid": "8504cc72c1489b745b1e595e8cdf1c86",
+    "bytes": 88325,
+    "guidRefs": [
+      "Assets/Scenes/Stage1_Delivery.unity",
+      "Assets/Scenes/Stage1_Delivery_Practice.unity",
+      "Assets/Scenes/Stage1_Start.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryInteractionSetup.cs",
+      "Assets/Codes/BackendB/Editor/Stage1Setup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Interaction/interaction_keycaps_check.png",
+    "guid": "267a1ecf991b7304fb72baf7f2807d97",
+    "bytes": 1124655,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Tests/BackendB/Editor/DeliveryArtworkTests.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryInteractionSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Interaction/ui_action_bell_2_states.png",
+    "guid": "90ddee910aff8b84186415ebc3254486",
+    "bytes": 1284808,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Interaction/ui_action_hand_over_1_states.png",
+    "guid": "5f2e7ef56b5a0534687cf33a516d7e63",
+    "bytes": 872848,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Interaction/ui_action_knock_1_states.png",
+    "guid": "ee7873809caa2f1479af1073368de584",
+    "bytes": 1092253,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Interaction/ui_action_leave_at_door_2_states.png",
+    "guid": "3ab4e33d3a183d74db11d2813e43a89d",
+    "bytes": 901192,
+    "guidRefs": [
+      "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Interaction/ui_action_leave_at_door_3_states.png",
+    "guid": "bf0ed194097179747850f352d666e98e",
+    "bytes": 878170,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Interaction/ui_prompt_f_interact_states.png",
+    "guid": "b280a98bbf3313846bf80e975d3b67d8",
+    "bytes": 1010007,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Process/delivery_bag_empty.png",
+    "guid": "8e89a41b49511a04e81ed8c37cdc9a82",
+    "bytes": 1193360,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Process/delivery_envelope.png",
+    "guid": "68663607378f26f42a030acc1875d514",
+    "bytes": 616216,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Resources/DeliveryUiArtwork.asset",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Common/Delivery/DeliveryArtwork.asset",
+      "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/EnvelopeOriginal.asset"
+    ],
+    "textRefs": [
+      "Assets/Tests/BackendB/Editor/DeliveryAnimationPackTests.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryAnimationPackSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryFirstPersonSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Process/ui_delivery_bag_panel.png",
+    "guid": "06273d59de1876f4fb57d2347fc795be",
+    "bytes": 1064448,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Process/ui_delivery_confirm_button_states.png",
+    "guid": "a7a4b9b412208a340afd355ae5480052",
+    "bytes": 989344,
+    "guidRefs": [
+      "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Process/ui_delivery_confirm_panel.png",
+    "guid": "a2123e25043f9264da069de446e91cc2",
+    "bytes": 1279502,
+    "guidRefs": [
+      "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Process/ui_delivery_details_button_states.png",
+    "guid": "cb0ca7c1e3033374f910656f84ea3925",
+    "bytes": 988538,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Process/ui_delivery_reaction_button_states.png",
+    "guid": "2441ce3d14b1ab747a4fd560eeeeae69",
+    "bytes": 967930,
+    "guidRefs": [
+      "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Process/ui_delivery_reselect_button_states.png",
+    "guid": "0b4450ce640fbc242a60a6c63af33294",
+    "bytes": 1093423,
+    "guidRefs": [
+      "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Process/ui_delivery_result_panel.png",
+    "guid": "522c8229d42e95445bfa6c5d1bc220ca",
+    "bytes": 1032971,
+    "guidRefs": [
+      "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Process/ui_delivery_return_button_states.png",
+    "guid": "240f71c1fbd8ee64b8d1650c2d5bca5f",
+    "bytes": 1038762,
+    "guidRefs": [
+      "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Process/ui_delivery_review_button_states.png",
+    "guid": "558d4e010d8408e428a4ffa92f95e126",
+    "bytes": 1176458,
+    "guidRefs": [
+      "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Process/ui_envelope_contents_panel.png",
+    "guid": "3200557c0c2778247a9d592813525e0b",
+    "bytes": 1289476,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Process/ui_selected_slot_frame.png",
+    "guid": "7e45167ae9422c3499b2cbf6b2fb8527",
+    "bytes": 358868,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Resources/DeliveryUiArtwork.asset",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Common/Delivery/DeliveryArtwork.asset",
+      "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Process/ui_selection_check.png",
+    "guid": "94ef86afc365eea449e73b17b9a28d85",
+    "bytes": 511141,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Receipt/ui_receipt_back_button_states.png",
+    "guid": "3117d3f436bc4fd4c8f8b7c5747e2484",
+    "bytes": 899469,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Receipt/ui_receipt_button_states.png",
+    "guid": "0f1922f3231606a458397a02efaf41f2",
+    "bytes": 780617,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Receipt/ui_receipt_close_button_states.png",
+    "guid": "742f830e2ba34994fa3b9f78c8242e46",
+    "bytes": 631867,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Receipt/ui_receipt_detail_panel.png",
+    "guid": "22473281cab31fa48974e7621b99d466",
+    "bytes": 1371385,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Receipt/ui_receipt_list_item_states.png",
+    "guid": "fd90c853521a75c44b443e66bc7a0c05",
+    "bytes": 1169022,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Stage1_Delivery.unity",
+      "Assets/Scenes/Stage1_Delivery_Practice.unity",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Sprites/Common/Delivery/Receipt/ui_receipt_list_panel.png",
+    "guid": "0d78676c8ada2334aa28ce14a6b47547",
+    "bytes": 1125173,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab",
+    "guid": "74abfaa07c40c4d4a854242ef42ee279",
+    "bytes": 73637,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Tests/BackendB/Editor/DeliveryAnimationPackTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryCutsceneTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryFirstPersonTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryMotionV4Tests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryRigidPoseTests.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryAnimationPackSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryCloseupSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryCutsceneSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryFirstPersonCompletionSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryFirstPersonSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryMotionV4Setup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryV41Setup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryV42Setup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Prefabs/Tutorial/Delivery/TutorialGroundDelivery.prefab",
+    "guid": "87e7ee5430bc9644fb9b3742bf638c5e",
+    "bytes": 2505,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryMotionV4Setup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+    "guid": "df60da64b3e791846a159c9520a7be60",
+    "bytes": 788566,
+    "guidRefs": [
+      "Assets/Scenes/Stage1_Delivery.unity",
+      "Assets/Scenes/Stage1_Delivery_Practice.unity"
+    ],
+    "textRefs": [
+      "Assets/Scenes/Stage1_Delivery.unity",
+      "Assets/Scenes/Stage1_Delivery_Practice.unity",
+      "Assets/Tests/BackendB/Editor/DeliveryAssetPackTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryFirstPersonTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliverySceneTests.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryExperienceSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryGraphicsSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryInteractionSetup.cs",
+      "Assets/Codes/BackendB/Editor/Stage1Setup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/TutorialPractice.asset",
+    "guid": "361d4a4e6f6a26d489996ad4149bc001",
+    "bytes": 5940,
+    "guidRefs": [
+      "Assets/Scenes/Stage1_Delivery.unity",
+      "Assets/Scenes/Stage1_Delivery_Practice.unity",
+      "Assets/Scenes/Stage1_Start.unity"
+    ],
+    "textRefs": [
+      "Assets/Tests/BackendB/Editor/TutorialOrderConfirmationTests.cs",
+      "Assets/Codes/BackendB/Editor/Stage1Setup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/TutorialZeroCola.asset",
+    "guid": "bde253d217e8486ba7ff4935d053ee8c",
+    "bytes": 6000,
+    "guidRefs": [
+      "Assets/Scenes/Stage1_Start.unity",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Tests/BackendB/Editor/TutorialOrderConfirmationTests.cs",
+      "Assets/Codes/BackendB/Editor/TutorialDeliverySetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Core/CookAndRun.Delivery.asmdef",
+    "guid": "d288b9a209c85274cb53623cc53af3d8",
+    "bytes": 114,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Codes/BurgerAssemblyController.cs",
+      "Assets/Tests/BackendB/Editor/CookAndRun.Delivery.Tests.asmdef",
+      "Assets/Tests/BackendB/Editor/DeliveryAnimationPackTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryArtworkTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryAssetPackTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryCompletionTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryCutsceneTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryFirstPersonTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryGameFontTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryMinimapTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryMotionV4Tests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryPlayTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryRigidPoseTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliverySceneTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryV41Tests.cs",
+      "Assets/Tests/BackendB/Editor/GameJourneyTests.cs",
+      "Assets/Tests/BackendB/Editor/Stage1Tests.cs",
+      "Assets/Tests/BackendB/Editor/TutorialOrderConfirmationTests.cs",
+      "Assets/Tests/BackendA/Editor/BurgerAssemblyOverlayTests.cs",
+      "Assets/Tests/BackendA/Editor/BusinessClockTests.cs",
+      "Assets/Tests/BackendA/Editor/CookAndRun.BusinessClock.Tests.asmdef",
+      "Assets/Tests/BackendA/Editor/DeliveryInteractionLayoutTests.cs",
+      "Assets/Tests/BackendA/Editor/PackingFryerRegressionTests.cs",
+      "Assets/Tests/BackendA/Editor/Stage0JourneyTests.cs",
+      "Assets/Codes/Grill/BurgerDetailsPanel.cs",
+      "Assets/Codes/Opening/KitchenOpening.cs",
+      "Assets/Codes/Packing/KitchenStage1Link.cs",
+      "Assets/Codes/Packing/PackingController.cs",
+      "Assets/Codes/Packing/PackingView.cs",
+      "Assets/Codes/BackendB/Core/DeliveryModel.cs",
+      "Assets/Codes/BackendB/Core/PackedBagAdapter.cs",
+      "Assets/Codes/BackendB/Core/Stage1Batch.cs",
+      "Assets/Codes/BackendB/Editor/CookAndRun.Delivery.Editor.asmdef",
+      "Assets/Codes/BackendB/Editor/DeliveryAnimationPackSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryArtSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryCloseupSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryCutsceneSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryExperienceSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryFirstPersonCompletionSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryFirstPersonSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryGameFontSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryGraphicsAudit.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryGraphicsSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryInteractionSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryMinimapSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryMotionV4Setup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryV41GameViewReview.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryV41MediaExport.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryV41Setup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryV41VideoReview.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryV42Setup.cs",
+      "Assets/Codes/BackendB/Editor/Stage1Setup.cs",
+      "Assets/Codes/BackendB/Editor/TutorialDeliverySetup.cs",
+      "Assets/Codes/BackendB/Runtime/CookAndRun.Delivery.Unity.asmdef",
+      "Assets/Codes/BackendB/Runtime/DeliveryAnimationAssetPack.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryArtAssets.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryAssetPack.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryBagSlot.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryCharacterPresentation.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryContactShadow.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryContentsHover.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryCutscenePack.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryDoorProjection.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonAnimationV3.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonAnimationV4.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonAnimationV41.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonAnimationV42.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonCutscene.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonMotionPack.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonPresentation.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryFoodHover.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryItemList.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryMinimap.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryNpcDoorReach.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryPixelButton.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryPorchBackdrop.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryPorchFloor.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryReadableStyle.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryReceiptView.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryRegisteredArms.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryRequestBlur.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryTextStyle.cs",
+      "Assets/Codes/BackendB/Runtime/IDeliveryViewContext.cs",
+      "Assets/Codes/BackendB/Runtime/Stage1CameraFollow.cs",
+      "Assets/Codes/BackendB/Runtime/Stage1DeliveryController.cs",
+      "Assets/Codes/BackendB/Runtime/Stage1Entry.cs",
+      "Assets/Codes/BackendB/Runtime/Stage1HUD.cs",
+      "Assets/Codes/BackendB/Runtime/Stage1OrderBoard.cs",
+      "Assets/Codes/BackendB/Runtime/Stage1Run.cs",
+      "Assets/Codes/BackendB/Runtime/TutorialDeliveryController.cs",
+      "Assets/Codes/BackendB/Runtime/TutorialDeliveryData.cs",
+      "Assets/Codes/BackendB/Runtime/TutorialDeliveryView.cs",
+      "Assets/Codes/BackendB/Runtime/TutorialEntrancePresentation.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Core/DeliveryModel.cs",
+    "guid": "27caabd71e8948f48b1fd9ceb0413583",
+    "bytes": 12748,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Codes/BackendB/Core/PackedBagAdapter.cs",
+    "guid": "aafaf1580a1145e2a1b793c8b3989b4e",
+    "bytes": 2831,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Tests/BackendB/Editor/GameJourneyTests.cs",
+      "Assets/Tests/BackendB/Editor/TutorialOrderConfirmationTests.cs",
+      "Assets/Codes/Packing/PackingController.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Core/Stage1Batch.cs",
+    "guid": "5d31bc76e7cb55a40953640b0a18fb5e",
+    "bytes": 6336,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Tests/BackendB/Editor/Stage1Tests.cs",
+      "Assets/Codes/BackendB/Runtime/Stage1Run.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Editor/CookAndRun.Delivery.Editor.asmdef",
+    "guid": "31152dcd41b48884188fceda5a4f88dd",
+    "bytes": 233,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Tests/BackendB/Editor/DeliveryArtworkTests.cs",
+      "Assets/Tests/BackendB/Editor/GameJourneyTests.cs",
+      "Assets/Tests/BackendA/Editor/BurgerAssemblyOverlayTests.cs",
+      "Assets/Tests/BackendA/Editor/PackingFryerRegressionTests.cs",
+      "Assets/Tests/BackendA/Editor/Stage0JourneyTests.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryAnimationPackSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryArtSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryCloseupSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryCutsceneSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryExperienceSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryFirstPersonCompletionSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryFirstPersonSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryGameFontSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryGraphicsAudit.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryGraphicsSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryInteractionSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryMinimapSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryMotionV4Setup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryV41GameViewReview.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryV41MediaExport.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryV41Setup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryV41VideoReview.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryV42Setup.cs",
+      "Assets/Codes/BackendB/Editor/Stage1Setup.cs",
+      "Assets/Codes/BackendB/Editor/TutorialDeliverySetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Editor/DeliveryAnimationPackSetup.cs",
+    "guid": "8f8e621eaa2de534ea1f704eebb51608",
+    "bytes": 12656,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Codes/BackendB/Editor/DeliveryArtSetup.cs",
+    "guid": "a293ae7d67f787e46b93192f309bfcba",
+    "bytes": 26152,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs",
+    "guid": "2bf574c2256d18e4cadcdc9b279c2ecd",
+    "bytes": 22084,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Codes/BackendB/Editor/DeliveryCloseupSetup.cs",
+    "guid": "8d7075711e518fe44bff8e40c167bfd2",
+    "bytes": 4869,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Codes/BackendB/Editor/DeliveryCutsceneSetup.cs",
+    "guid": "48b6128473758054185f5bb00afebf51",
+    "bytes": 9421,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Codes/BackendB/Editor/DeliveryExperienceSetup.cs",
+    "guid": "5f1f433739fee064eb550010e00b850c",
+    "bytes": 18505,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Codes/BackendB/Editor/DeliveryFirstPersonCompletionSetup.cs",
+    "guid": "da0d5547330213547b26f7645c7738ae",
+    "bytes": 8962,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryCloseupSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Editor/DeliveryFirstPersonSetup.cs",
+    "guid": "f9ecd030aff9d5a44b7daa8c74f75204",
+    "bytes": 10432,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Codes/BackendB/Editor/DeliveryGameFontSetup.cs",
+    "guid": "caca73ffa1981bf4abfbb0066ebfc03c",
+    "bytes": 4036,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Codes/BackendB/Editor/DeliveryGraphicsAudit.cs",
+    "guid": "0d0753535920ec1468c8b39290ce2fec",
+    "bytes": 8250,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Tests/BackendB/Editor/DeliveryArtworkTests.cs",
+      "Assets/Tests/BackendB/Editor/GameJourneyTests.cs",
+      "Assets/Tests/BackendA/Editor/BurgerAssemblyOverlayTests.cs",
+      "Assets/Tests/BackendA/Editor/PackingFryerRegressionTests.cs",
+      "Assets/Tests/BackendA/Editor/Stage0JourneyTests.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryGraphicsSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Editor/DeliveryGraphicsSetup.cs",
+    "guid": "b1c8cd5a4fcf10446bccbddcaf3d547b",
+    "bytes": 9121,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Codes/BackendB/Editor/DeliveryInteractionSetup.cs",
+    "guid": "93b9ac1a93371e9499382c73a1335f96",
+    "bytes": 16389,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Codes/BackendB/Editor/DeliveryMinimapSetup.cs",
+    "guid": "cebb40e230cb386479f08f439d36977e",
+    "bytes": 5722,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Codes/BackendB/Editor/DeliveryMotionV4Setup.cs",
+    "guid": "5207a5b22baab654ca70cb3e1889d03c",
+    "bytes": 16363,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Codes/BackendB/Editor/DeliveryV41GameViewReview.cs",
+    "guid": "84c704dbaa031374b9571edfc14f1422",
+    "bytes": 3085,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Codes/BackendB/Editor/DeliveryV41MediaExport.cs",
+    "guid": "0bfdbaee97426004583a276bc0a8e386",
+    "bytes": 2895,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Codes/BackendB/Editor/DeliveryV41Setup.cs",
+    "guid": "f7f06fd5ab2aa1245912ceab40359abb",
+    "bytes": 9541,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Codes/BackendB/Editor/DeliveryV41VideoReview.cs",
+    "guid": "bfc3840e95550c2488e41d1d10161f98",
+    "bytes": 4051,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Codes/BackendB/Editor/DeliveryV42Setup.cs",
+    "guid": "581abad6e99619c459aef61f9743cd26",
+    "bytes": 1921,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Codes/BackendB/Editor/Stage1Setup.cs",
+    "guid": "858e59a5e6647fa47b42d65a037c3f9e",
+    "bytes": 17269,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Codes/BackendB/Editor/TutorialDeliverySetup.cs",
+    "guid": "b7d60cb0991a85849ab2160b0c74b72a",
+    "bytes": 10574,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/CookAndRun.Delivery.Unity.asmdef",
+    "guid": "fadeb2a3a502e9041b4e63b1f13a3409",
+    "bytes": 167,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Tests/BackendB/Editor/CookAndRun.Delivery.Tests.asmdef",
+      "Assets/Tests/BackendA/Editor/CookAndRun.BusinessClock.Tests.asmdef",
+      "Assets/Codes/BackendB/Editor/CookAndRun.Delivery.Editor.asmdef"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryAnimationAssetPack.cs",
+    "guid": "54fdcb73791c95148be9f19752e502be",
+    "bytes": 1995,
+    "guidRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV3/DeliveryAnimationPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Tests/BackendB/Editor/DeliveryAnimationPackTests.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryAnimationPackSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryV41Setup.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonPresentation.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryArtAssets.cs",
+    "guid": "42b4f5aef2d7a2745a460625409fad5d",
+    "bytes": 756,
+    "guidRefs": [
+      "Assets/Resources/DeliveryUiArtwork.asset",
+      "Assets/Sprites/Common/Delivery/DeliveryArtwork.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryArtSetup.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryItemList.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryReadableStyle.cs",
+      "Assets/Codes/BackendB/Runtime/Stage1OrderBoard.cs",
+      "Assets/Codes/BackendB/Runtime/TutorialDeliveryView.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryAssetPack.cs",
+    "guid": "9ae648be60b96084691ee824fbf31efb",
+    "bytes": 1283,
+    "guidRefs": [
+      "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset"
+    ],
+    "textRefs": [
+      "Assets/Sprites/Common/Delivery/DeliveryAssetPack.asset",
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs",
+      "Assets/Codes/BackendB/Runtime/TutorialDeliveryView.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryBagSlot.cs",
+    "guid": "09ecdffebc2b42e4884ebd1c33d36293",
+    "bytes": 1941,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/TutorialDeliverySetup.cs",
+      "Assets/Codes/BackendB/Runtime/TutorialDeliveryView.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryCharacterPresentation.cs",
+    "guid": "cd40740ddf8dee94593f4be4d5eb604d",
+    "bytes": 2340,
+    "guidRefs": [
+      "Assets/Prefabs/Stage1/Stage1Player.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Tests/BackendB/Editor/DeliveryArtworkTests.cs",
+      "Assets/Tests/BackendA/Editor/DeliveryInteractionLayoutTests.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryGraphicsAudit.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryGraphicsSetup.cs",
+      "Assets/Codes/BackendB/Runtime/TutorialDeliveryController.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryContactShadow.cs",
+    "guid": "81cca27dd13144442b33c04b6b35c671",
+    "bytes": 943,
+    "guidRefs": [
+      "Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryMotionV4Setup.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonAnimationV4.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryContentsHover.cs",
+    "guid": "83f90b3a9c8c98d48b45a3faffdd5c1e",
+    "bytes": 546,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryExperienceSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryCutscenePack.cs",
+    "guid": "083f2eb29fed7f34eb57303d89475db1",
+    "bytes": 630,
+    "guidRefs": [
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/CutscenePack.asset"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryCutsceneSetup.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonMotionPack.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryDoorProjection.cs",
+    "guid": "af485261e49a99c409ee55b69c648525",
+    "bytes": 3230,
+    "guidRefs": [
+      "Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryV41Setup.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonAnimationV41.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonAnimationV3.cs",
+    "guid": "f9bf002a8c5c6d544a31538491fcdb69",
+    "bytes": 13184,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonAnimationV4.cs",
+    "guid": "ecfd26aa0931ade4c9612cac0a717359",
+    "bytes": 18399,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonAnimationV41.cs",
+    "guid": "d1578cf64466864459b861d2755e1137",
+    "bytes": 11930,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonAnimationV42.cs",
+    "guid": "3851d7b80cd63134e88c464954d74dbb",
+    "bytes": 3590,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonCutscene.cs",
+    "guid": "d3edefd92237df541a6a036ee1c5a760",
+    "bytes": 4596,
+    "guidRefs": [],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonMotionPack.cs",
+    "guid": "f054d273fb0b7844799857f8c7145f35",
+    "bytes": 3948,
+    "guidRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/TutorialMotion.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV41/TutorialMotionV41.asset",
+      "Assets/Sprites/Tutorial/Delivery/AnimationV42/TutorialMotionV42.asset",
+      "Assets/Sprites/Tutorial/Delivery/CutsceneV1/TutorialCutsceneMotion.asset"
+    ],
+    "textRefs": [
+      "Assets/Tests/BackendB/Editor/DeliveryMotionV4Tests.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryCutsceneSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryMotionV4Setup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryV41Setup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryV42Setup.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonPresentation.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryPorchFloor.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonPresentation.cs",
+    "guid": "5f313d2ca3c7b094c8620c1f73d71033",
+    "bytes": 18247,
+    "guidRefs": [
+      "Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Tests/BackendB/Editor/DeliveryAnimationPackTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryCutsceneTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryFirstPersonTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryMotionV4Tests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryPlayTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryRigidPoseTests.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryFirstPersonSetup.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonAnimationV3.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonAnimationV4.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonAnimationV41.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonAnimationV42.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonCutscene.cs",
+      "Assets/Codes/BackendB/Runtime/TutorialDeliveryController.cs",
+      "Assets/Codes/BackendB/Runtime/TutorialDeliveryView.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryFoodHover.cs",
+    "guid": "af85d276badf4386bc676537baa4d93e",
+    "bytes": 649,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Codes/BackendB/Runtime/DeliveryItemList.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryItemList.cs",
+    "guid": "1b635f174c28a5a4a8f40192fa7c50a5",
+    "bytes": 9802,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryArtSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryFoodHover.cs",
+      "Assets/Codes/BackendB/Runtime/TutorialDeliveryView.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryMinimap.cs",
+    "guid": "0869bcf0da864444dbcf6b30ad4986c7",
+    "bytes": 8883,
+    "guidRefs": [
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Scenes/Tutorial_delivery.unity",
+      "Assets/Tests/BackendB/Editor/DeliveryArtworkTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryMinimapTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryPlayTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliverySceneTests.cs",
+      "Assets/Tests/BackendA/Editor/DeliveryInteractionLayoutTests.cs",
+      "Assets/Tests/BackendA/Editor/Stage0JourneyTests.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryExperienceSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryGraphicsAudit.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryInteractionSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryMinimapSetup.cs",
+      "Assets/Codes/BackendB/Runtime/Stage1HUD.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryNpcDoorReach.cs",
+    "guid": "2ca637608aaa4ba4a9a2423ac7a063cd",
+    "bytes": 2014,
+    "guidRefs": [
+      "Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryV41Setup.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonAnimationV41.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryPixelButton.cs",
+    "guid": "1e2dca155a5e4e4daee0c46b39bdd09c",
+    "bytes": 1558,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Codes/BackendB/Runtime/DeliveryReadableStyle.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryPixelUI.shader",
+    "guid": "27eb980805d683244bff87cd84278f1b",
+    "bytes": 2008,
+    "guidRefs": [
+      "Assets/Sprites/Tutorial/Delivery/AnimationPackV4/PixelEdges.mat"
+    ],
+    "textRefs": []
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryPorchBackdrop.cs",
+    "guid": "d829a0d4aa04cfa44908ef2a7f380226",
+    "bytes": 4374,
+    "guidRefs": [
+      "Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryV41Setup.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonAnimationV41.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryPorchFloor.cs",
+    "guid": "0fdef193edaf1074fb09f36557ca6797",
+    "bytes": 1951,
+    "guidRefs": [
+      "Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryMotionV4Setup.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonAnimationV4.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryReadableStyle.cs",
+    "guid": "84a66b3969e447a48b15834acbd752c6",
+    "bytes": 6023,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Codes/BurgerAssemblyController.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryGameFontTests.cs",
+      "Assets/Codes/Grill/BurgerDetailsPanel.cs",
+      "Assets/Codes/Opening/KitchenOpening.cs",
+      "Assets/Codes/Packing/PackingView.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonAnimationV3.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonAnimationV4.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonPresentation.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryItemList.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryTextStyle.cs",
+      "Assets/Codes/BackendB/Runtime/Stage1HUD.cs",
+      "Assets/Codes/BackendB/Runtime/Stage1OrderBoard.cs",
+      "Assets/Codes/BackendB/Runtime/TutorialDeliveryView.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryReceiptView.cs",
+    "guid": "e3fc5e256f63978448f34184e12588bd",
+    "bytes": 2139,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryArtSetup.cs",
+      "Assets/Codes/BackendB/Runtime/TutorialDeliveryView.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryRegisteredArms.cs",
+    "guid": "45226c74dd4444145b865a340690d494",
+    "bytes": 4259,
+    "guidRefs": [
+      "Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryV41Setup.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryFirstPersonAnimationV41.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryRequestBlur.cs",
+    "guid": "cb1e038962803d2408f20afba0960c1e",
+    "bytes": 3186,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryArtSetup.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryReceiptView.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/DeliveryTextStyle.cs",
+    "guid": "30059e6b8aa21d94cbacd2871cb41776",
+    "bytes": 890,
+    "guidRefs": [
+      "Assets/Sprites/Common/Delivery/DeliveryTextStyle.asset"
+    ],
+    "textRefs": [
+      "Assets/Tests/BackendB/Editor/DeliveryGameFontTests.cs",
+      "Assets/Sprites/Common/Delivery/DeliveryTextStyle.asset",
+      "Assets/Codes/BackendB/Editor/DeliveryExperienceSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryGameFontSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/IDeliveryViewContext.cs",
+    "guid": "12f1deebf95b4e44eafb6d42579576b3",
+    "bytes": 1595,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Codes/BackendB/Runtime/Stage1DeliveryController.cs",
+      "Assets/Codes/BackendB/Runtime/TutorialDeliveryController.cs",
+      "Assets/Codes/BackendB/Runtime/TutorialDeliveryView.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/RequestGaussianBlur.shader",
+    "guid": "43fc9099d9f22d34eadff7d771941f8c",
+    "bytes": 1180,
+    "guidRefs": [
+      "Assets/Sprites/Common/Delivery/RequestBlur.mat"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryArtSetup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/Stage1CameraFollow.cs",
+    "guid": "31c5f257288aa6346beb1416f81ba742",
+    "bytes": 729,
+    "guidRefs": [
+      "Assets/Scenes/Stage1_Delivery.unity",
+      "Assets/Scenes/Stage1_Delivery_Practice.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/Stage1Setup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/Stage1DeliveryController.cs",
+    "guid": "fa717800d557c9d48a2a93cee2ea3b88",
+    "bytes": 19102,
+    "guidRefs": [
+      "Assets/Scenes/Stage1_Delivery.unity",
+      "Assets/Scenes/Stage1_Delivery_Practice.unity"
+    ],
+    "textRefs": [
+      "Assets/Tests/BackendB/Editor/Stage1Tests.cs",
+      "Assets/Tests/BackendA/Editor/BusinessClockTests.cs",
+      "Assets/Tests/BackendA/Editor/DeliveryInteractionLayoutTests.cs",
+      "Assets/Codes/BackendB/Editor/Stage1Setup.cs",
+      "Assets/Codes/BackendB/Runtime/Stage1HUD.cs",
+      "Assets/Codes/BackendB/Runtime/TutorialDeliveryView.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/Stage1Entry.cs",
+    "guid": "21fc379c7684507449960afd0adc1ea9",
+    "bytes": 1018,
+    "guidRefs": [
+      "Assets/Scenes/Stage1_Start.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/Stage1Setup.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/Stage1HUD.cs",
+    "guid": "401e1a7805f64b842a820597d7584a20",
+    "bytes": 13241,
+    "guidRefs": [
+      "Assets/Scenes/Stage1_Delivery.unity",
+      "Assets/Scenes/Stage1_Delivery_Practice.unity",
+      "Assets/Scenes/Stage1_Start.unity"
+    ],
+    "textRefs": [
+      "Assets/Tests/BackendB/Editor/GameJourneyTests.cs",
+      "Assets/Tests/BackendA/Editor/DeliveryInteractionLayoutTests.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryGraphicsAudit.cs",
+      "Assets/Codes/BackendB/Editor/Stage1Setup.cs",
+      "Assets/Codes/BackendB/Runtime/Stage1Run.cs",
+      "Assets/Codes/BackendB/Runtime/TutorialDeliveryView.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/Stage1OrderBoard.cs",
+    "guid": "b33b805be66c4c6181a9d398176fc9dc",
+    "bytes": 7322,
+    "guidRefs": [],
+    "textRefs": [
+      "Assets/Tests/BackendA/Editor/Stage0JourneyTests.cs",
+      "Assets/Codes/BackendB/Runtime/Stage1HUD.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/Stage1Run.cs",
+    "guid": "afb7fb8793132ba46b9fb1ed037d402e",
+    "bytes": 12233,
+    "guidRefs": [
+      "Assets/Scenes/Stage1_Delivery.unity",
+      "Assets/Scenes/Stage1_Delivery_Practice.unity",
+      "Assets/Scenes/Stage1_Start.unity"
+    ],
+    "textRefs": [
+      "Assets/Tests/BackendB/Editor/GameJourneyTests.cs",
+      "Assets/Tests/BackendB/Editor/Stage1Tests.cs",
+      "Assets/Tests/BackendB/Editor/TutorialOrderConfirmationTests.cs",
+      "Assets/Tests/BackendA/Editor/BusinessClockTests.cs",
+      "Assets/Tests/BackendA/Editor/DeliveryInteractionLayoutTests.cs",
+      "Assets/Tests/BackendA/Editor/PackingFryerRegressionTests.cs",
+      "Assets/Tests/BackendA/Editor/Stage0JourneyTests.cs",
+      "Assets/Codes/Opening/KitchenOpening.cs",
+      "Assets/Codes/Packing/KitchenStage1Link.cs",
+      "Assets/Codes/Packing/PackingController.cs",
+      "Assets/Codes/Packing/PackingView.cs",
+      "Assets/Codes/BackendB/Editor/Stage1Setup.cs",
+      "Assets/Codes/BackendB/Runtime/Stage1DeliveryController.cs",
+      "Assets/Codes/BackendB/Runtime/Stage1Entry.cs",
+      "Assets/Codes/BackendB/Runtime/Stage1HUD.cs",
+      "Assets/Codes/BackendB/Runtime/Stage1OrderBoard.cs",
+      "Assets/Codes/BackendB/Runtime/TutorialDeliveryController.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/TutorialDeliveryController.cs",
+    "guid": "8f1ee45b657e8324097cea87450d41e6",
+    "bytes": 27529,
+    "guidRefs": [
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Tests/BackendB/Editor/DeliveryAnimationPackTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryArtworkTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryAssetPackTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryCompletionTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryCutsceneTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryFirstPersonTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryGameFontTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryMinimapTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryMotionV4Tests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryPlayTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryRigidPoseTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliverySceneTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryV41Tests.cs",
+      "Assets/Tests/BackendB/Editor/GameJourneyTests.cs",
+      "Assets/Tests/BackendB/Editor/TutorialOrderConfirmationTests.cs",
+      "Assets/Tests/BackendA/Editor/DeliveryInteractionLayoutTests.cs",
+      "Assets/Tests/BackendA/Editor/Stage0JourneyTests.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryAnimationPackSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryArtSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryCloseupSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryCutsceneSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryExperienceSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryFirstPersonCompletionSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryFirstPersonSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryGraphicsAudit.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryGraphicsSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryInteractionSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryMinimapSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryMotionV4Setup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryV41GameViewReview.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryV41Setup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryV42Setup.cs",
+      "Assets/Codes/BackendB/Editor/Stage1Setup.cs",
+      "Assets/Codes/BackendB/Editor/TutorialDeliverySetup.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryMinimap.cs",
+      "Assets/Codes/BackendB/Runtime/Stage1HUD.cs",
+      "Assets/Codes/BackendB/Runtime/TutorialEntrancePresentation.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/TutorialDeliveryData.cs",
+    "guid": "bebb2bcb2c146a24ab2271628c25c607",
+    "bytes": 2212,
+    "guidRefs": [
+      "Assets/Codes/BackendB/TutorialPractice.asset",
+      "Assets/Codes/BackendB/TutorialZeroCola.asset"
+    ],
+    "textRefs": [
+      "Assets/Tests/BackendB/Editor/DeliveryGameFontTests.cs",
+      "Assets/Tests/BackendB/Editor/TutorialOrderConfirmationTests.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryExperienceSetup.cs",
+      "Assets/Codes/BackendB/Editor/Stage1Setup.cs",
+      "Assets/Codes/BackendB/Editor/TutorialDeliverySetup.cs",
+      "Assets/Codes/BackendB/Runtime/IDeliveryViewContext.cs",
+      "Assets/Codes/BackendB/Runtime/Stage1DeliveryController.cs",
+      "Assets/Codes/BackendB/Runtime/Stage1Run.cs",
+      "Assets/Codes/BackendB/Runtime/TutorialDeliveryController.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/TutorialDeliveryView.cs",
+    "guid": "f2697dbee00f6844393f1486a055a776",
+    "bytes": 43879,
+    "guidRefs": [
+      "Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab",
+      "Assets/Scenes/Stage1_Delivery.unity",
+      "Assets/Scenes/Stage1_Delivery_Practice.unity",
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Tests/BackendB/Editor/DeliveryArtworkTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryAssetPackTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryFirstPersonTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryMinimapTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliveryPlayTests.cs",
+      "Assets/Tests/BackendB/Editor/DeliverySceneTests.cs",
+      "Assets/Tests/BackendA/Editor/DeliveryInteractionLayoutTests.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryArtSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryExperienceSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryGraphicsAudit.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryGraphicsSetup.cs",
+      "Assets/Codes/BackendB/Editor/DeliveryInteractionSetup.cs",
+      "Assets/Codes/BackendB/Editor/Stage1Setup.cs",
+      "Assets/Codes/BackendB/Editor/TutorialDeliverySetup.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryBagSlot.cs",
+      "Assets/Codes/BackendB/Runtime/DeliveryContentsHover.cs",
+      "Assets/Codes/BackendB/Runtime/Stage1DeliveryController.cs",
+      "Assets/Codes/BackendB/Runtime/TutorialDeliveryController.cs"
+    ]
+  },
+  {
+    "path": "Assets/Codes/BackendB/Runtime/TutorialEntrancePresentation.cs",
+    "guid": "bd2eeebbc6dbaaf41865ca9d3b72b89b",
+    "bytes": 3259,
+    "guidRefs": [
+      "Assets/Scenes/Tutorial_delivery.unity"
+    ],
+    "textRefs": [
+      "Assets/Codes/BackendB/Editor/DeliveryAssetPackSetup.cs",
+      "Assets/Codes/BackendB/Runtime/TutorialDeliveryController.cs"
+    ]
+  }
+]

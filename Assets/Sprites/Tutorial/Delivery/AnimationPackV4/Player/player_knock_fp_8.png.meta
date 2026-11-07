@@ -1,0 +1,526 @@
+fileFormatVersion: 2
+guid: 3d9f1438454a82d43b5d8860a514ee37
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7150695359858787677
+    second: player_knock_fp_8_0
+  - first:
+      213: 3251210500387932467
+    second: player_knock_fp_8_1
+  - first:
+      213: -5016798882178475832
+    second: player_knock_fp_8_2
+  - first:
+      213: 2927174894187548509
+    second: player_knock_fp_8_3
+  - first:
+      213: -477959742250566802
+    second: player_knock_fp_8_4
+  - first:
+      213: -5660681483829327130
+    second: player_knock_fp_8_5
+  - first:
+      213: 5145128606873816657
+    second: player_knock_fp_8_6
+  - first:
+      213: 13753839669398774
+    second: player_knock_fp_8_7
+  - first:
+      213: -2906937920549283294
+    second: player_knock_fp_8_8
+  - first:
+      213: -8277165809025634701
+    second: player_knock_fp_8_9
+  - first:
+      213: 5727663170005724403
+    second: player_knock_fp_8_10
+  - first:
+      213: 5818436082060265784
+    second: player_knock_fp_8_11
+  - first:
+      213: -6101907590759624314
+    second: player_knock_fp_8_12
+  - first:
+      213: -8230423942281102647
+    second: player_knock_fp_8_13
+  - first:
+      213: -5697832201979323331
+    second: player_knock_fp_8_14
+  - first:
+      213: -2359661823472305357
+    second: player_knock_fp_8_15
+  - first:
+      213: -8395866160970227162
+    second: player_knock_fp_8_16
+  - first:
+      213: -6156165856976691628
+    second: player_knock_fp_8_17
+  - first:
+      213: 6950302589692374305
+    second: player_knock_fp_8_18
+  - first:
+      213: -4784531623973026829
+    second: player_knock_fp_8_19
+  - first:
+      213: -2559596174116044185
+    second: player_knock_fp_8_20
+  - first:
+      213: -2203941856043375357
+    second: player_knock_fp_8_21
+  - first:
+      213: 5946609952183656314
+    second: player_knock_fp_8_22
+  - first:
+      213: -1905523435030679044
+    second: player_knock_fp_8_23
+  - first:
+      213: 7293705311706238254
+    second: player_knock_fp_8_24
+  - first:
+      213: -7621416025165358394
+    second: player_knock_fp_8_25
+  - first:
+      213: -1609752952811529744
+    second: player_knock_fp_8_26
+  - first:
+      213: 9054872321286304061
+    second: player_knock_fp_8_27
+  - first:
+      213: -2095482330308645637
+    second: player_knock_fp_8_28
+  - first:
+      213: 3882288823672401551
+    second: player_knock_fp_8_29
+  - first:
+      213: -6990725611384757591
+    second: player_knock_fp_8_30
+  - first:
+      213: 3842927774754321680
+    second: player_knock_fp_8_31
+  - first:
+      213: 851529033223098605
+    second: player_knock_fp_8_32
+  - first:
+      213: 7341343001730746196
+    second: player_knock_fp_8_33
+  - first:
+      213: 1422419100737634346
+    second: player_knock_fp_8_34
+  - first:
+      213: -5030853132716607447
+    second: player_knock_fp_8_35
+  - first:
+      213: -5344140032550673695
+    second: player_knock_fp_8_36
+  - first:
+      213: 8889469670518805229
+    second: player_knock_fp_8_37
+  - first:
+      213: -3053983394144463514
+    second: player_knock_fp_8_38
+  - first:
+      213: 5047460318654153940
+    second: player_knock_fp_8_39
+  - first:
+      213: -3049713999117184875
+    second: player_knock_fp_8_40
+  - first:
+      213: -6599641222321859298
+    second: player_knock_fp_8_41
+  - first:
+      213: -6294734820542700716
+    second: player_knock_fp_8_42
+  - first:
+      213: 6109087228907061466
+    second: player_knock_fp_8_43
+  - first:
+      213: 416841308213838096
+    second: player_knock_fp_8_44
+  - first:
+      213: 9221275428785378663
+    second: player_knock_fp_8_45
+  - first:
+      213: 4749152857718038591
+    second: player_knock_fp_8_46
+  - first:
+      213: 7644565281167371189
+    second: player_knock_fp_8_47
+  - first:
+      213: -5749381284507839052
+    second: player_knock_fp_8_48
+  - first:
+      213: -3515771118256364355
+    second: player_knock_fp_8_49
+  - first:
+      213: -999065503167213485
+    second: player_knock_fp_8_50
+  - first:
+      213: -1417261212631859414
+    second: player_knock_fp_8_51
+  - first:
+      213: -7543061478012612433
+    second: player_knock_fp_8_52
+  - first:
+      213: -1871777321023791709
+    second: player_knock_fp_8_53
+  - first:
+      213: 9045267469734227720
+    second: player_knock_fp_8_54
+  - first:
+      213: -8290484616903707750
+    second: player_knock_fp_8_55
+  - first:
+      213: -4578764854478243577
+    second: player_knock_fp_8_56
+  - first:
+      213: 2954463348699718845
+    second: player_knock_fp_8_57
+  - first:
+      213: 1825729306378911865
+    second: player_knock_fp_8_58
+  - first:
+      213: -3974717382702911466
+    second: player_knock_fp_8_59
+  - first:
+      213: 6075670947311541254
+    second: player_knock_fp_8_60
+  - first:
+      213: 7596951608077807951
+    second: player_knock_fp_8_61
+  - first:
+      213: 7882716318184004583
+    second: player_knock_fp_8_62
+  - first:
+      213: -3661192488337042800
+    second: player_knock_fp_8_63
+  - first:
+      213: 8909261418929142455
+    second: player_knock_fp_8_64
+  - first:
+      213: -7780992193211688228
+    second: player_knock_fp_8_65
+  - first:
+      213: -1713108006791946902
+    second: player_knock_fp_8_66
+  - first:
+      213: 7988386737425375531
+    second: player_knock_fp_8_67
+  - first:
+      213: 5681983621903790242
+    second: player_knock_fp_8_68
+  - first:
+      213: 7668297754149676493
+    second: player_knock_fp_8_69
+  - first:
+      213: 5436813450130844338
+    second: player_knock_fp_8_70
+  - first:
+      213: 5906323662567200930
+    second: player_knock_fp_8_71
+  - first:
+      213: 8615992960217871827
+    second: player_knock_fp_8_72
+  - first:
+      213: -6031060783707750230
+    second: player_knock_fp_8_73
+  - first:
+      213: -5317582936383413243
+    second: player_knock_fp_8_74
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: 00_low_ready
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 512
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 24b472212cee91345851e12f8b843645
+      internalID: -243713759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_lift
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 512
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cfce992b75b5158478d9b0e547a9eaf6
+      internalID: 1352699020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_anticipation
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 512
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 278e1e9ef787ffd4f8d0adf393917325
+      internalID: 938666015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_contact_1
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 512
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea70eb19e1075894d98cf1f7a8ee683d
+      internalID: -1971722181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_recoil
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bafb5ba8fb5dfa14392b4794dadc9d23
+      internalID: -1343606326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 05_contact_2
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 0
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 722e2b044cf76404597bb58fa6402b18
+      internalID: -163289340
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 06_relax
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 0
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 27134343e88f19249831657ab34f2aa6
+      internalID: 815720802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 07_lower
+      rect:
+        serializedVersion: 2
+        x: 1152
+        y: 0
+        width: 384
+        height: 512
+      alignment: 9
+      pivot: {x: 0.5, y: 0.08}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a138359ffcb5fc84b97999cfbfb47030
+      internalID: 1425307009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 3b17b3c2f85a93745a1cc654e3d6d3c1
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      00_low_ready: -243713759
+      01_lift: 1352699020
+      02_anticipation: 938666015
+      03_contact_1: -1971722181
+      04_recoil: -1343606326
+      05_contact_2: -163289340
+      06_relax: 815720802
+      07_lower: 1425307009
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
