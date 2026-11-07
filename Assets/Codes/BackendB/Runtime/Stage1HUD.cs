@@ -32,7 +32,16 @@ namespace CookAndRun.Delivery
         Stage1DeliveryController delivery;
         RectTransform kitchenInventory, burgerFinish;
         readonly Vector3[] reservedCorners=new Vector3[4];
-        void OnEnable() {BindDisplayFlow();}
+        void OnEnable() {BindDisplayFlow();RefreshVisibility();}
+        void RefreshVisibility()
+        {
+            var canvas=GetComponent<Canvas>();
+            var flow=Flow.Instance;
+            string scene=SceneManager.GetActiveScene().name;
+            // 초기화 전과 시작 중간 씬에서는 HUD를 숨긴다. 오프닝 중에는 기존 로딩 잠금을 따른다.
+            if(canvas!=null)canvas.enabled=run!=null && run.Batch!=null && flow!=null &&
+                !flow.IsSwitchingScene && flow.Session.LoadingDepth==0 && scene!="MainPlay" && scene!="Stage1_Start";
+        }
         void LateUpdate() {RefreshResponsiveLayout();}
         /// <summary>화면 표시 담당: 해상도/Free Aspect 변경 시 상단·하단 여백과 모달 배율만 갱신한다.
         /// Canvas 루트나 주인공/맵 Scale은 변경하지 않는다. 시간·돈·주문 상태에는 영향이 없다.</summary>
@@ -209,6 +218,7 @@ namespace CookAndRun.Delivery
         public void OpenOrders() {ordersPanel.SetActive(true);}
         void Update()
         {
+            RefreshVisibility();
             if(run==null || run.Batch==null)return;
             var f=Flow.Instance;var s=f.Session;
             bool playing=s.State==SessionState.Playing;
@@ -217,8 +227,6 @@ namespace CookAndRun.Delivery
                 UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame) {
                 f.ConsumePauseShortcut();CloseOrders();
             }
-            var canvas=GetComponent<Canvas>();
-            if(canvas!=null)canvas.enabled=!f.IsSwitchingScene && s.LoadingDepth==0 && SceneManager.GetActiveScene().name!="MainPlay";
             bool kitchen=SceneManager.GetActiveScene().name=="Kitchen";
             bool apartment=SceneManager.GetActiveScene().name.StartsWith("Stage1_Delivery") || (run.IsTutorial && SceneManager.GetActiveScene().name==run.DeliveryScene);
             if(HasCounterPanels) {

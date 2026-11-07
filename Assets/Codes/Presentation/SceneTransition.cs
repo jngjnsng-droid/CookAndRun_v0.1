@@ -42,7 +42,9 @@ namespace CookAndRun.Presentation
         private IEnumerator Run(string sceneName)
         {
             busy = true;
-            bool skip = sceneName == "Making_Burger" || SceneManager.GetActiveScene().name == "Making_Burger";
+            // 시작 준비 씬은 연출 없이 연결하고, Kitchen 진입 때 로딩 화면을 한 번만 재생한다.
+            bool skip = sceneName == "Stage1_Start" || sceneName == "Making_Burger" ||
+                SceneManager.GetActiveScene().name == "Making_Burger";
             GameplayLoadingBridge.RunReset += RenewLoading;
             RenewLoading();
             GameplayLoadingBridge.IsTransitionActive = true;
