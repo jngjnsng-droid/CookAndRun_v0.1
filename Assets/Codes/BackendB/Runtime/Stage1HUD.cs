@@ -169,6 +169,10 @@ namespace CookAndRun.Delivery
                 s.LoadingDepth==0 && SceneManager.GetActiveScene().name!="MainPlay";
             bool kitchen=SceneManager.GetActiveScene().name=="Kitchen";
             bool apartment=SceneManager.GetActiveScene().name.StartsWith("Stage1_Delivery") || (run.IsTutorial && SceneManager.GetActiveScene().name==run.DeliveryScene);
+            // 튜토리얼 배달은 영수증으로 조회한다. 같은 왼쪽 위 위치의 주방용 주문 탭만 숨긴다.
+            // 본편의 오른쪽 전체 주문 창은 별도 조회 기능이므로 유지한다.
+            bool tutorialDelivery=apartment && run.IsTutorial;
+            if(tutorialDelivery)ordersPanel.SetActive(false);
             int seconds=run.IsTutorial?(int)s.ElapsedSeconds:(int)Math.Ceiling(s.RemainingSeconds);
             SetTimer(seconds);
             modeLabel.text=run.practiceMode?"배달 연습 모드 · 연습용 봉투 사용":"조리·포장한 음식을 골라 요청대로 배달하세요.";
@@ -183,7 +187,7 @@ namespace CookAndRun.Delivery
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
             var tutorial=run.IsTutorial?UnityEngine.Object.FindFirstObjectByType<TutorialDeliveryController>():null;
             bool tutorialModal=tutorial!=null && (tutorial.ReceiptOpen || tutorial.view.window.activeSelf || tutorial.LastResult!=null || (tutorial.firstPerson!=null && tutorial.firstPerson.IsOpen));
-            orders.gameObject.SetActive(playing && !s.IsPaused && (run.IsTutorial || !ordersPanel.activeSelf) && !tutorialModal &&
+            orders.gameObject.SetActive(playing && !tutorialDelivery && !s.IsPaused && (run.IsTutorial || !ordersPanel.activeSelf) && !tutorialModal &&
                 (delivery==null || !delivery.IsModalOpen));
             if(navigation!=null)navigation.SetActive(playing && !s.IsPaused && (run.IsTutorial || !ordersPanel.activeSelf) && !tutorialModal && (delivery==null || !delivery.IsModalOpen));
             if(s.LastResult!=null) {

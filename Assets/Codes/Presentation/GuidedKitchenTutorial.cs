@@ -108,8 +108,11 @@ namespace CookAndRun.Presentation
             var run=Stage1Run.Instance;var pack=Object.FindFirstObjectByType<PackingController>();
             bool ownedPacking=pack!=null&&pack.IsOpen;
             string scene=SceneManager.GetActiveScene().name;
+            var delivery=scene=="Tutorial_delivery"?Object.FindFirstObjectByType<TutorialDeliveryController>():null;
+            bool deliveryModal=delivery!=null && (delivery.ReceiptOpen || delivery.view.window.activeSelf ||
+                delivery.view.actionArea.activeSelf || delivery.LastResult!=null || (delivery.firstPerson!=null && delivery.firstPerson.IsOpen));
             bool show=GameplayLoadingBridge.IsTutorialMode&&run!=null&&!GameplayLoadingBridge.IsSceneSwitching&&!GameplayLoadingBridge.IsTransitionActive&&
-                !GameplayLoadingBridge.IsSystemMenuOpen&&(GameplayLoadingBridge.CanGuideTutorial||ownedPacking)&&
+                !GameplayLoadingBridge.IsSystemMenuOpen&&!deliveryModal&&(GameplayLoadingBridge.CanGuideTutorial||ownedPacking)&&
                 (scene=="Kitchen"||scene=="Making_Burger"||scene=="Tutorial_delivery");
             panel.SetActive(show);
             if(!show){trackedPlayer=null;HideTarget();RestorePrompt();return;}
@@ -215,7 +218,7 @@ namespace CookAndRun.Presentation
                     if(assemblyController!=null&&assemblyController.HasTutorialPlan)
                     {
                         body=assemblyController.TutorialInstruction;
-                        if(assemblyController.TutorialRecipeReady)Target(assemblyController.TutorialFinishButton,"완성 버튼을 눌러 주세요.");
+                        if(assemblyController.TutorialRecipeReady)Target(assemblyController.TutorialFinishButton,"F 또는 완성 버튼을 눌러 주세요.");
                         else Target(assemblyController.TutorialTargetPosition,TutorialBurgerPlan.IngredientObjectName(assemblyController.NextTutorialIngredientIndex==9&&assemblyController.LayerCount==0?BurgerIngredient.BottomBun:(BurgerIngredient)assemblyController.NextTutorialIngredientIndex)+" 올리세요.");
                     }
                     else

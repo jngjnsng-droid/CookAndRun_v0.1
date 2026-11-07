@@ -1,0 +1,110 @@
+using System;
+using System.Collections;
+using System.Linq;
+using CookAndRun.Cooking;
+using CookAndRun.Delivery;
+using CookAndRun.Progression;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
+
+public sealed class InputAndReceiptRegressionTests
+{
+    static Type Runtime(string name) => AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType(name)).First(t=>t!=null);
+    static Component Find(string name) => (Component)Object.FindFirstObjectByType(Runtime(name));
+    static object Call(object target,string name,params object[] args) => target.GetType().GetMethod(name).Invoke(target,args);
+    static object Read(object target,string name) => target.GetType().GetProperty(name).GetValue(target);
+    static IEnumerator Until(Func<bool> condition)
+    {
+        float deadline=Time.realtimeSinceStartup+40;
+        while(!condition() && Time.realtimeSinceStartup<deadline)yield return null;
+        Assert.IsTrue(condition(),"씬/입력 준비 시간 초과");
+    }
+    static IEnumerator Load(string name) {var op=SceneManager.LoadSceneAsync(name);while(!op.isDone)yield return null;}
+    static IEnumerator StartTutorial()
+    {
+        GameplayLoadingBridge.SceneLoader=Load;
+        var flow=GameFlowController.EnsureExists();Assert.IsTrue(flow.StartTutorialGame());
+        yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && flow.CanAcceptActions);
+        var opening=Find("CookAndRun.Opening.KitchenOpening");
+        ((Button)Read(opening,"OrderReceiptButton")).onClick.Invoke();Stage1Run.Instance.hud.ordersClose.onClick.Invoke();
+        yield return Until(()=>flow.TutorialGuide.Step==TutorialGuideStep.Move);
+    }
+    static void KeyPress(Component target,Keyboard keyboard,Key key)
+    {
+        InputSystem.QueueStateEvent(keyboard,new KeyboardState(key));InputSystem.Update();target.SendMessage("Update");
+        InputSystem.QueueStateEvent(keyboard,new KeyboardState());InputSystem.Update();
+    }
+    [UnityTest] public IEnumerator TutorialBurgerCanBeAssembledUndoneAndFinishedWithKeyboard()
+    {
+        yield return new EnterPlayMode();yield return KeyboardJourney();yield return new ExitPlayMode();
+    }
+    static IEnumerator KeyboardJourney()
+    {
+        yield return StartTutorial();
+        var inventory=Find("CookAndRun.Cooking.KitchenPattyInventory");
+        var tray=Runtime("CookAndRun.Cooking.PattyTrayStock").GetProperty("Instance").GetValue(null);
+        Assert.IsTrue((bool)Call(inventory,"TryAddCookedPatty"));Call(inventory,"MoveAllCookedPattiesTo",tray);
+        Assert.IsTrue((bool)Runtime("CookAndRun.Cooking.BurgerAssemblyOverlay").GetMethod("TryOpen").Invoke(null,null));
+        yield return null;yield return null;
+        var assembly=Find("CookAndRun.Cooking.BurgerAssemblyController");
+        var original=InputSystem.settings;var settings=Object.Instantiate(original);
+        settings.editorInputBehaviorInPlayMode=InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;InputSystem.settings=settings;
+        var keyboard=InputSystem.AddDevice<Keyboard>();InputSystem.EnableDevice(keyboard);keyboard.MakeCurrent();
+        try {
+            KeyPress(assembly,keyboard,Key.F);Assert.AreEqual(1,Read(assembly,"LayerCount"));yield return null;
+            KeyPress(assembly,keyboard,Key.Backspace);Assert.AreEqual(0,Read(assembly,"LayerCount"));yield return null;
+            // 안내 재료와 다른 선택으로 이동해도 튜토리얼 F는 안내된 다음 재료를 한 번만 올린다.
+            KeyPress(assembly,keyboard,Key.A);yield return null;
+            for(int i=0;i<6;i++) {KeyPress(assembly,keyboard,Key.F);Assert.AreEqual(i+1,Read(assembly,"LayerCount"));yield return null;}
+            Assert.IsTrue((bool)Read(assembly,"TutorialRecipeReady"));
+            KeyPress(assembly,keyboard,Key.F);yield return null;
+            Assert.IsNull(Find("CookAndRun.Cooking.BurgerAssemblyController"));
+            var burger=(BurgerRecipe)Call(inventory,"GetBurger",0);
+            Assert.AreEqual(6,burger.Layers.Count);Assert.AreEqual(0,burger.CountOf(BurgerIngredient.Onion));
+            Assert.AreEqual(0,tray.GetType().GetProperty("Count").GetValue(tray));
+        } finally {InputSystem.RemoveDevice(keyboard);InputSystem.settings=original;Object.DestroyImmediate(settings);}
+    }
+    [UnityTest] public IEnumerator DeliveryReceiptsHideKitchenTabAndGuideUntilClosed()
+    {
+        yield return new EnterPlayMode();yield return ReceiptJourney();yield return new ExitPlayMode();
+    }
+    static IEnumerator ReceiptJourney()
+    {
+        yield return StartTutorial();
+        var flow=GameFlowController.Instance;
+        var observed=new TutorialGuideObservation {walkedDistance=1,ranDistance=1,cookedPatties=1,trayPatties=1,fries=1,drinks=1,burgers=1,packingFoods=3,packedBags=1};
+        for(int i=0;i<9;i++)flow.ObserveTutorialGuide(observed);
+        Assert.AreEqual(TutorialGuideStep.Deliver,flow.TutorialGuide.Step);
+        yield return Load("Tutorial_delivery");yield return null;yield return null;
+        var c=Object.FindFirstObjectByType<TutorialDeliveryController>();var hud=Stage1Run.Instance.hud;
+        var guide=Find("CookAndRun.Presentation.GuidedKitchenTutorial");
+        var panel=(GameObject)guide.GetType().GetField("panel").GetValue(guide);
+        Assert.IsFalse(hud.orders.gameObject.activeSelf);Assert.IsFalse(hud.ordersPanel.activeSelf);
+        Assert.IsTrue(c.view.receiptButton.gameObject.activeInHierarchy);Assert.IsTrue(panel.activeSelf);
+        Capture("DeliveryClosed",1280,720);
+        c.view.receiptButton.onClick.Invoke();yield return null;yield return null;
+        Assert.IsTrue(c.ReceiptOpen);Assert.IsFalse(panel.activeSelf);
+        Assert.IsFalse(((Image)guide.GetType().GetField("targetArrow").GetValue(guide)).gameObject.activeSelf);
+        Capture("ReceiptPortrait",523,807);Capture("ReceiptLandscape",1280,720);
+        c.view.receiptEntry.onClick.Invoke();yield return null;Assert.IsFalse(panel.activeSelf);
+        c.view.CloseReceipts();yield return null;yield return null;Assert.IsTrue(panel.activeSelf);
+        Assert.IsFalse(hud.orders.gameObject.activeSelf);
+    }
+    static void Capture(string name,int width,int height)
+    {
+        Runtime("CookAndRun.Delivery.Editor.DeliveryGraphicsAudit").GetMethod("CaptureScene").Invoke(null,
+            new object[]{"UserSettings/FeedbackValidation/"+name+".png",width,height});
+    }
+    [UnityTearDown] public IEnumerator Cleanup()
+    {
+        GameplayLoadingBridge.SceneLoader=null;Time.timeScale=1;
+        if(Application.isPlaying)yield return new ExitPlayMode();
+    }
+}

@@ -331,8 +331,11 @@ public sealed class Stage1DeliveryTests
                     Canvas.ForceUpdateCanvases();camera.Render();hud.RefreshResponsiveLayout();Canvas.ForceUpdateCanvases();camera.Render();
                     var controller=Object.FindFirstObjectByType<Stage1DeliveryController>();
                     Assert.IsFalse(controller.selectedReceiptLabel.gameObject.activeSelf);
-                    foreach(var rect in new[]{(RectTransform)hud.status.transform.parent,hud.status.rectTransform,hud.modeLabel.rectTransform,
-                        (RectTransform)hud.travel.transform,(RectTransform)hud.orders.transform,(RectTransform)hud.clear.transform}) {
+                    // 합병 후 사용하지 않는 기존 수치 바 대신 실제 표시되는 타이머/버튼의 경계를 검사한다.
+                    var timer=(RectTransform)typeof(Stage1HUD).GetField("timerRoot",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).GetValue(hud);
+                    Assert.IsNotNull(timer);Assert.IsTrue(timer.gameObject.activeInHierarchy);
+                    foreach(var rect in new[]{timer,hud.modeLabel.rectTransform,
+                        (RectTransform)hud.travel.transform,(RectTransform)hud.orders.transform,(RectTransform)hud.clear.transform}.Where(r=>r.gameObject.activeInHierarchy)) {
                         var corners=new Vector3[4];rect.GetWorldCorners(corners);
                         foreach(var corner in corners) {
                             var point=RectTransformUtility.WorldToScreenPoint(camera,corner);

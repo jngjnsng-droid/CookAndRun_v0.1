@@ -28,33 +28,45 @@ def write(name, samples, peak=.48):
 
 def babble(male, success):
     rng = random.Random(600 + 31 * male + success)
-    syllables = 10 if success else 8
-    syllable = .112 if male else .103
-    gap = .028 if success else .018
+    # Uneven syllables grouped like a short spoken phrase, with a held final vowel.
+    rhythm = [.10, .075, .13, .085, .115, .08, .105, .19] if success else [.11, .075, .145, .09, .13, .21]
     result = [0.] * int(.03 * RATE)
-    vowels = [(750, 1200), (440, 1800), (320, 850), (520, 1050)]
-    for n in range(syllables):
-        f1, f2 = vowels[(n * 3 + male) % len(vowels)]
-        base = (190 if male else 295) * rng.uniform(.90, 1.12)
-        contour = (1 + .28 * n / syllables) if success else (1.22 - .32 * n / syllables)
-        phase = 0.
-        duration = syllable * (1.5 if n == syllables-1 else 1.)
+    vowels = [(700, 1220), (420, 1760), (330, 870), (520, 1040), (470, 2050)]
+    phase = 0.
+    breath = jitter = 0.
+    for n, beat in enumerate(rhythm):
+        vowel = vowels[(n * 3 + male) % len(vowels)]
+        next_vowel = vowels[(n * 3 + male + 1) % len(vowels)]
+        base = (175 if male else 265) * rng.uniform(.94, 1.06)
+        contour = (1 + .20 * n / len(rhythm)) if success else (1.16 - .23 * n / len(rhythm))
+        duration = beat * (1.08 if male else 1.) * rng.uniform(.94, 1.06)
+        emphasis = rng.uniform(.76, 1.)
+        nasal = n % 3 == 1
         for i in range(int(duration * RATE)):
             t = i / RATE
             u = t / duration
-            frequency = base * contour * (1 + .055 * math.sin(2*math.pi*22*t))
+            # Slow pitch inflection and tiny irregularities replace the old 22 Hz robotic warble.
+            jitter = .985 * jitter + .015 * rng.uniform(-1, 1)
+            glide = .10 * math.sin(math.pi*u) + ((.09 if success else -.17) * u if n==len(rhythm)-1 else -.035*u)
+            frequency = base * contour * (1 + glide + .012*math.sin(2*math.pi*4.7*t) + .035*jitter)
             phase += frequency / RATE
-            # Short voiced ba/bo/be-like bursts with changing formants, not pitched TTS.
+            # Moving vowel resonances and soft m/b/d-like onsets keep the syllables connected.
+            shift = (1.08 if not male else .96)
+            f1 = (vowel[0] + (next_vowel[0]-vowel[0]) * u*.24) * shift
+            f2 = (vowel[1] + (next_vowel[1]-vowel[1]) * u*.24) * shift
             voiced = 0.
-            for h in range(1, 15):
+            for h in range(1, 20):
                 hz = h * frequency
-                weight = (.12 / h + math.exp(-((hz-f1)/240)**2)
-                          + .48 * math.exp(-((hz-f2)/350)**2)) / h**.4
-                voiced += weight * math.sin(2*math.pi*h*phase)
-            envelope = min(1., t/.009) * min(1., (duration-t)/.017)
-            pop = rng.uniform(-1, 1) * math.exp(-t*350) * .20
-            result.append((voiced * .23 + pop) * envelope * (1-.17*u))
-        result += [0.] * int((gap + (.06 if n == syllables//2 else 0)) * RATE)
+                weight = (.38 / h + math.exp(-((hz-f1)/190)**2)
+                          + .42 * math.exp(-((hz-f2)/290)**2)) / h**.85
+                if nasal: weight *= .55 + .45*min(1., t/.035)
+                voiced += weight * math.sin(2*math.pi*h*phase + .12*h)
+            envelope = math.sin(math.pi*.5*min(1., t/.016)) * math.sin(math.pi*.5*min(1., (duration-t)/.028))
+            breath = .65 * breath + .35 * rng.uniform(-1, 1)
+            aspiration = breath * (.025 + .10*math.exp(-t*110))
+            result.append((voiced * .26 + aspiration) * envelope * emphasis * (1-.14*u))
+        gap = rng.uniform(.008, .024) + (.095 if n==2 else 0)
+        result += [0.] * int(gap * RATE)
     result += [0.] * int(.04*RATE)
     return result
 
