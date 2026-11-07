@@ -4,6 +4,8 @@ namespace CookAndRun.Delivery
     public sealed class DeliveryArtAssets : ScriptableObject
     {
         public Sprite receipt, bag, tooltip, confirmation, result, button, highlightedButton, pressedButton, prompt, close, selection;
+        /// <summary>오프닝 주문서·안내 창에서 재사용하는 StageInfo_UI 배경.</summary>
+        public Sprite stageInfoPanel;
         public Sprite[] foods, actions;
         public Sprite Food(string id)
         {

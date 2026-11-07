@@ -32,6 +32,8 @@ namespace CookAndRun.Opening
         private int loadingId;
         private Canvas canvas;
         private Image blocker, bubble;
+        private RectTransform orderPanels;
+        private Image hintBackground, receiptBackground;
         private Text dialogue, money, notice, hint;
         private Button receipt;
         private Font font;
@@ -232,22 +234,19 @@ namespace CookAndRun.Opening
             dialogue = Label("Dialogue", bubbleRect, Vector2.one * 0.5f, new Vector2(0, 20), new Vector2(1040, 195), 36);
             money = Label("MoneyPlaceholder", ui.transform, new Vector2(0.5f, 0), new Vector2(0, 200), new Vector2(820, 80), 32);
             money.text = "첫 주문으로 가게의 하루를 시작해 보자!"; money.color = new Color(1, 0.88f, 0.45f); money.gameObject.SetActive(false);
-            var hintPanel=Rect("FirstOrderHintPanel",ui.transform,new Vector2(1,.5f),new Vector2(-230,110),new Vector2(400,76));
-            hint = Label("TutorialHint", hintPanel, Vector2.one*.5f, Vector2.zero, new Vector2(360,54),24);
-            hint.color = new Color(.23f,.10f,.025f);
-            // 첫 주문 안내를 주문서 버튼 옆에 고정해 하단 인벤토리/배달 버튼과 겹치지 않게 한다.
-            CookAndRun.Delivery.DeliveryReadableStyle.FramePanel(hintPanel.gameObject);
-            hint.resizeTextForBestFit=true;hint.resizeTextMinSize=18;hint.resizeTextMaxSize=24;
+            var artwork = Resources.Load<CookAndRun.Delivery.DeliveryArtAssets>("DeliveryUiArtwork");
+            var panelSprite = artwork == null ? null : artwork.stageInfoPanel;
+            orderPanels = Rect("FirstOrderPanels", ui.transform, new Vector2(1, .5f),
+                new Vector2(-270, 62.5f), Vector2.zero);
+            CreateOrderPanel("FirstOrderHintPanel", panelSprite, "TutorialHint", out hint, out hintBackground);
             notice = Label("Surprise", ui.transform, new Vector2(0.5f, 0.6f), Vector2.zero, new Vector2(100, 100), 72);
             notice.color = new Color(1, 0.8f, 0.2f);
-            var receiptRect = Rect("FirstOrderReceipt", ui.transform, new Vector2(1, 0.5f), new Vector2(-230, 15), new Vector2(360, 88));
-            var paper = receiptRect.gameObject.AddComponent<Image>(); paper.color = new Color(1, 0.95f, 0.8f);
-            receipt = receiptRect.gameObject.AddComponent<Button>(); receipt.targetGraphic = paper; receipt.interactable = false;
-            receiptRect.gameObject.AddComponent<Outline>().effectColor = new Color(1, 0.6f, 0.1f);
-            var text = Label("OrderLabel", receiptRect, Vector2.one * 0.5f, Vector2.zero, new Vector2(310, 64), 30);
+            var receiptRect = CreateOrderPanel("FirstOrderReceipt", panelSprite, "OrderLabel",
+                out var text, out receiptBackground);
+            var hitArea = receiptRect.gameObject.AddComponent<Image>(); hitArea.color = Color.clear;
+            receipt = receiptRect.gameObject.AddComponent<Button>();
+            receipt.targetGraphic = receiptBackground; receipt.interactable = false;
             text.text = "주문서 확인";
-            CookAndRun.Delivery.DeliveryReadableStyle.SkinButton(receipt);
-            text.resizeTextMaxSize=30;text.resizeTextMinSize=20;
             receipt.onClick.AddListener(CheckOrder); receipt.gameObject.SetActive(false);
             sound = gameObject.AddComponent<AudioSource>(); sound.playOnAwake = false;
             chime = AudioClip.Create("TemporaryDoorChime", 22050, 1, 22050, false);
@@ -258,6 +257,52 @@ namespace CookAndRun.Opening
                 samples[i] = Mathf.Sin(2 * Mathf.PI * (time < 0.38f ? 880 : 659.25f) * local) * Mathf.Exp(-local * 7) * Mathf.Min(1, local * 100) * 0.18f;
             }
             chime.SetData(samples, 0); Say(null);
+            RefreshOrderPanelLayout();
+        }
+        private RectTransform CreateOrderPanel(string name, Sprite sprite, string labelName,
+            out Text label, out Image background)
+        {
+            var panel = Rect(name, orderPanels, Vector2.one * .5f, Vector2.zero, Vector2.zero);
+            background = Rect("StageInfoBackground", panel, Vector2.one * .5f,
+                Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
+            background.sprite = sprite; background.preserveAspect = true; background.raycastTarget = false;
+            label = Label(labelName, background.transform, Vector2.one * .5f, Vector2.zero, Vector2.zero, 24);
+            label.rectTransform.anchorMin = new Vector2(.08f, .34f);
+            label.rectTransform.anchorMax = new Vector2(.92f, .67f);
+            label.color = CookAndRun.Delivery.DeliveryReadableStyle.Ink;
+            label.fontStyle = FontStyle.Normal; label.resizeTextMinSize = 1;
+            return panel;
+        }
+        private void LateUpdate() { RefreshOrderPanelLayout(); }
+        private void RefreshOrderPanelLayout()
+        {
+            if (orderPanels == null || canvas == null || receipt == null) return;
+            Rect area = ((RectTransform)canvas.transform).rect;
+            if (area.width <= 0 || area.height <= 0) return;
+            float aspect = hintBackground.sprite == null ? 2108f / 683f :
+                hintBackground.sprite.rect.width / hintBackground.sprite.rect.height;
+            var settings = hint.GetGenerationSettings(Vector2.zero);
+            settings.fontSize = 18; settings.resizeTextForBestFit = false;
+            float textWidth = hint.cachedTextGeneratorForLayout.GetPreferredWidth(hint.text, settings) / hint.pixelsPerUnit;
+            float desiredWidth = Mathf.Clamp(textWidth / .84f + 32, 480, 720);
+            float margin = Mathf.Min(30, area.width * .05f, area.height * .05f);
+            // 원본의 투명 여백은 유지하고, 실제 테두리 높이만 패널 간격과 버튼 클릭 영역에 사용한다.
+            float scale = Mathf.Min(1, (area.width - margin * 2) / desiredWidth,
+                (area.height - margin * 2) / (desiredWidth / aspect * .56f * 2 + 16));
+            float width = desiredWidth * scale, imageHeight = width / aspect;
+            float panelHeight = imageHeight * .56f, gap = 16 * scale;
+            float groupHeight = panelHeight * 2 + gap;
+            orderPanels.sizeDelta = new Vector2(width, groupHeight);
+            orderPanels.anchoredPosition = new Vector2(-margin - width * .5f,
+                Mathf.Clamp(62.5f, -area.height * .5f + margin + groupHeight * .5f,
+                    area.height * .5f - margin - groupHeight * .5f));
+            foreach (var background in new[] { hintBackground, receiptBackground })
+            {
+                var panel = (RectTransform)background.transform.parent;
+                panel.sizeDelta = new Vector2(width, panelHeight);
+                panel.anchoredPosition = new Vector2(0, (panelHeight + gap) * (background == hintBackground ? .5f : -.5f));
+                background.rectTransform.sizeDelta = new Vector2(width, imageHeight);
+            }
         }
         private static RectTransform Rect(string name, Transform parent, Vector2 anchor, Vector2 position, Vector2 size)
         {

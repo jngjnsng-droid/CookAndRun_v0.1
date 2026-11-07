@@ -188,6 +188,35 @@ public sealed class Stage0JourneyTests
         } finally {SceneManager.sceneLoaded-=onLoaded;}
     }
 
+    static void AssertOpeningOrderPanels(UnityEngine.UI.Button receipt)
+    {
+        var hintPanel=receipt.transform.parent.Find("FirstOrderHintPanel");
+        var receiptLabel=receipt.GetComponentInChildren<UnityEngine.UI.Text>();
+        var hintLabel=hintPanel.GetComponentInChildren<UnityEngine.UI.Text>();
+        Assert.AreEqual("먼저 주문서를 확인해 보세요!",hintLabel.text);
+        foreach(var label in new[]{hintLabel,receiptLabel}) {
+            var background=label.transform.parent.GetComponent<UnityEngine.UI.Image>();
+            Assert.AreEqual("Assets/Sprites/Button_UI/StageInfo_UI.png",UnityEditor.AssetDatabase.GetAssetPath(background.sprite));
+            Assert.AreEqual("StageInfo_UI_0",background.sprite.name);
+            Assert.IsTrue(background.preserveAspect);
+            Assert.IsFalse(background.raycastTarget);
+            Assert.AreEqual(background.sprite.rect.width/background.sprite.rect.height,
+                background.rectTransform.rect.width/background.rectTransform.rect.height,.001f);
+            Assert.AreSame(DeliveryReadableStyle.GameFont,label.font);
+            Assert.AreEqual(DeliveryReadableStyle.Ink,label.color);
+            Assert.AreEqual(TextAnchor.MiddleCenter,label.alignment);
+            Assert.IsFalse(label.raycastTarget);
+            Assert.IsTrue(label.resizeTextForBestFit);
+            var generator=new TextGenerator();
+            Assert.IsTrue(generator.Populate(label.text,label.GetGenerationSettings(label.rectTransform.rect.size)));
+            Assert.Greater(generator.verts.Count,4,"안내와 버튼 문구가 실제로 렌더링되어야 한다.");
+        }
+        Assert.IsFalse(ScreenBounds((RectTransform)receipt.transform).Overlaps(ScreenBounds((RectTransform)hintPanel)),
+            "주문 안내와 버튼의 표시·클릭 영역을 분리한다.");
+        Assert.IsNull(receipt.transform.Find("PixelFrame"));
+        Assert.IsNull(hintPanel.Find("CasualFrame"));
+    }
+
     [UnityTest] public IEnumerator OrderBoardUsesActualRecipesAndKeepsBusinessClockRunning()
     {
         yield return new EnterPlayMode();
@@ -195,6 +224,7 @@ public sealed class Stage0JourneyTests
         var opening=Find("KitchenOpening");
         var first=(UnityEngine.UI.Button)Get(opening,"receipt");
         Assert.AreEqual("주문서 확인",first.GetComponentInChildren<UnityEngine.UI.Text>().text);
+        AssertOpeningOrderPanels(first);
         Capture("FirstOrderPrompt");
         first.onClick.Invoke();yield return null;
         var run=Stage1Run.Instance;var hud=run.hud;
