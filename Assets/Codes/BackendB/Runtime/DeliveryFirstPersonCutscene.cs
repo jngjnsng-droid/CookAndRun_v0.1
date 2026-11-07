@@ -45,7 +45,7 @@ namespace CookAndRun.Delivery
                     Vector2 point=Vector2.Lerp(from,to,Mathf.SmoothStep(0,1,t/duration));
                     if(frame==2)point=target;
                     PoseHandV4(pack.bellHands,frame,pack.bellHandScale,pack.bellFingertips[frame],point);
-                    if(frame==2&&BellPressTick<0){cutsceneBell.sprite=pack.bellStates[1];BellPressTick=BellSoundTick=Time.frameCount;BellSoundCount++;Sound(bellSound);}
+                    if(frame==2&&BellPressTick<0){cutsceneBell.sprite=pack.bellStates[1];BellPressTick=BellSoundTick=Time.frameCount;BellSoundCount++;Sound(bellSound, CookAndRun.Audio.SoundCue.Bell);}
                 });
             }
             hands.gameObject.SetActive(false);yield return Timeline(.12f,t=>{});npc.gameObject.SetActive(true);SetSupplementNpc(DeliveryNpcPoseSet.Idle,0);yield return DoorCutscene(true);Phase=DeliveryPresentationPhase.Choosing;

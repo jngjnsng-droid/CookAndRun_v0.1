@@ -24,10 +24,10 @@ public sealed class GameAudioTests
     }
     static GameAudio Audio => Object.FindFirstObjectByType<GameAudio>();
 
-    [Test] public void AllEffectsAndFourSpokenLinesContainAudio()
+    [Test] public void AllEffectsAndFourBabbleReactionsContainAudio()
     {
         var clips = Resources.LoadAll<AudioClip>("Audio/CookAndRun");
-        Assert.AreEqual(17, clips.Length, "13개 효과음과 남녀 성공/실패 대사 4개");
+        Assert.AreEqual(24, clips.Length, "20개 효과음과 남녀 성공/실패 옹알이 4개");
         foreach(var clip in clips)
         {
             Assert.That(clip.length, Is.InRange(.05f, 10f), clip.name);

@@ -1,3 +1,4 @@
+using CookAndRun.Audio;
 using UnityEngine;
 using CookAndRun.Progression;
 
@@ -81,9 +82,11 @@ namespace CookAndRun.Cooking
             if (!inventory.TryAddItem((FoodItem)((int)FoodItem.ColaCan + number - 1)))
             {
                 fullFlashUntil = Time.unscaledTime + 0.3f;
+                GameAudio.Play(SoundCue.Rejected);
                 RefreshPrompt();
                 return false;
             }
+            GameAudio.Play(SoundCue.DrinkPickup);
             return true;
         }
         private void Update()

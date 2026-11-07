@@ -180,6 +180,7 @@ namespace CookAndRun.Delivery
             if(stage!=1 || ReceiptOpen || customerState!=DeliveryCustomerState.Inside || !InDoorRange || !CanAct || LastResult!=null || (action!=DeliveryAction.Bell && action!=DeliveryAction.Knock)) return false;
             performed[data.order.orderId]=PerformedActions(data.order.orderId)|action;
             if(run!=null)run.RecordTutorialCall(action);
+            if(firstPerson==null)GameAudio.Play(action==DeliveryAction.Bell?SoundCue.Bell:SoundCue.Knock);
             activeCall=action;customerState=DeliveryCustomerState.Emerging; stage=0; view.Hide();
             emergence=StartCoroutine(Emerge()); return true;
         }
@@ -274,7 +275,7 @@ namespace CookAndRun.Delivery
         IEnumerator PresentDelivery(DeliveryResult result)
         {
             if(firstPerson!=null) {
-                view.Hide();yield return firstPerson.Deliver(result,data.GetResponse(result));
+                view.Hide();yield return firstPerson.Deliver(result,GameAudio.ReactionLine(result.Success),customerVoice);
                 // 화면 복귀는 실제 닫힘 완료 뒤다. A 응답 대기 때문에 이동 잠금을 영원히 붙잡지 않는다.
                 if(!firstPerson.DoorIsClosed)yield return firstPerson.CloseDoor();
                 HideCompletedWorldNpc();

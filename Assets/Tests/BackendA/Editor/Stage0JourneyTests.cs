@@ -190,7 +190,7 @@ public sealed class Stage0JourneyTests
         StartMenu();yield return ReadyKitchen();Assert.AreEqual(token, run.AttemptToken);
         yield return CookAndPack();yield return Travel(run.DeliveryScene);
         Canvas.ForceUpdateCanvases();hud.RefreshResponsiveLayout();Canvas.ForceUpdateCanvases();
-        var timerBounds=ScreenBounds((RectTransform)hud.status.transform.parent);
+        var timerBounds=ScreenBounds((RectTransform)Get(hud,"timerRoot"));
         Assert.IsFalse(timerBounds.Overlaps(ScreenBounds(Object.FindFirstObjectByType<TutorialDeliveryController>().view.receiptButton.GetComponent<RectTransform>())));
         Assert.IsFalse(timerBounds.Overlaps(ScreenBounds(Object.FindFirstObjectByType<DeliveryMinimap>().panel)));
         Capture("Stage0Delivery");
@@ -204,13 +204,13 @@ public sealed class Stage0JourneyTests
         tutorial.player.position = tutorial.doorstep.position;yield return null;
         tutorial.SendMessage("OpenOrder");Assert.IsTrue(tutorial.ExecuteCall(DeliveryAction.Bell));
         yield return Until(() => tutorial.CustomerState == DeliveryCustomerState.Available);
-        tutorial.player.position = tutorial.customer.position;yield return null;
+        tutorial.player.position = tutorial.doorstep.position;yield return null;
         tutorial.SendMessage("OpenOrder");tutorial.ChooseDelivery(DeliveryAction.Hand);
         tutorial.SelectBag(run.Batch.Delivery.BagIds[0]);tutorial.OpenConfirmation();tutorial.Confirm();
         Assert.IsFalse(tutorial.LastResult.Success, "요청 위반은 튜토리얼 통과가 아니다");
         yield return Until(() => tutorial.ReactionFinished);
-        Assert.AreEqual("지금 장난해요?!",tutorial.view.speechText.text);
-        Assert.AreSame(GameAudio.ReactionClip(NpcVoice.Female,false),((AudioSource)Get(Object.FindFirstObjectByType<GameAudio>(),"speech")).clip);
+        StringAssert.Contains("지금 장난해요?!",tutorial.firstPerson.notice.text);
+        Assert.IsNull(((AudioSource)Get(Object.FindFirstObjectByType<GameAudio>(),"speech")).clip,"1인칭 연출 종료 시 음성 중단");
         Assert.AreEqual(0,GameAudio.PlayDelivery(tutorial.LastResult,false,NpcVoice.Female,tutorial),"실제 실패 반응은 이미 한 번 재생됨");
         tutorial.AcknowledgeResult();Assert.IsFalse(flow.ReportTutorialDelivery(token,true), "확인 뒤에도 늦은 중복 결과를 거부한다");
         tutorial.ReturnToShop();yield return ReadyKitchen();
@@ -227,8 +227,8 @@ public sealed class Stage0JourneyTests
         before = session.ElapsedSeconds;yield return new WaitForSecondsRealtime(.2f);
         Assert.Greater(session.ElapsedSeconds, before, "NPC 반응에도 같은 A 시간 진행");
         yield return Until(() => tutorial.ReactionFinished);
-        Assert.AreEqual("배달의 황족이군요!!",tutorial.view.speechText.text);
-        Assert.AreSame(GameAudio.ReactionClip(NpcVoice.Female,true),((AudioSource)Get(Object.FindFirstObjectByType<GameAudio>(),"speech")).clip);
+        StringAssert.Contains("배달 완료",tutorial.firstPerson.notice.text);
+        Assert.IsNull(((AudioSource)Get(Object.FindFirstObjectByType<GameAudio>(),"speech")).clip,"1인칭 연출 종료 시 음성 중단");
         Assert.AreEqual(0,GameAudio.PlayDelivery(tutorial.LastResult,true,NpcVoice.Female,tutorial),"실제 성공 반응은 이미 한 번 재생됨");
         tutorial.AcknowledgeResult();
         Assert.AreEqual(0, session.ChapterNumber, "확인만으로 맵 전환하지 않는다");

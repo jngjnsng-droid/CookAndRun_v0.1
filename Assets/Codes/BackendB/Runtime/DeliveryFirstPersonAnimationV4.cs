@@ -110,7 +110,7 @@ namespace CookAndRun.Delivery
                 var contact=new Vector2(hands.sprite.rect.width*.05f,hands.sprite.rect.height*.95f);
                 Vector2 target=motionPack.porchPosition+(animationPack.bellPixels-animationPack.porch.rect.size*.5f)*motionPack.porchPixelScale;
                 Vector2 origin=target-(contact-hands.sprite.pivot)*v4HandScale;
-                yield return Animate(.25f,t=>{v4HandPosition=origin+Vector2.down*(350*(1-t));LayoutHandsV4();});Sound(bellSound);
+                yield return Animate(.25f,t=>{v4HandPosition=origin+Vector2.down*(350*(1-t));LayoutHandsV4();});Sound(bellSound, CookAndRun.Audio.SoundCue.Bell);
                 yield return Animate(.14f,t=>{v4HandPosition=origin+Vector2.left*(Mathf.Sin(t*Mathf.PI)*6);LayoutHandsV4();});
                 yield return Animate(.25f,t=>{v4HandPosition=origin+Vector2.down*(400*t);LayoutHandsV4();});
             }else{
@@ -121,7 +121,7 @@ namespace CookAndRun.Delivery
                     yield return Animate(motionPack.knockSeconds[frame],t=>{
                         Vector2 contact=Vector2.Lerp(from,to,t);PoseHandV4(motionPack.knock,f,motionPack.knockScale,motionPack.knockContactPixels[f],contact);
                         if(f==3 || f==5)LastKnockContact=contact;
-                    });previous=to;if(frame==3 || frame==5)Sound(knockSound);
+                    });previous=to;if(frame==3 || frame==5)Sound(knockSound, CookAndRun.Audio.SoundCue.Knock);
                 }
                 Vector2 start=v4HandPosition;yield return Animate(.15f,t=>{v4HandPosition=start+Vector2.down*(260*t);LayoutHandsV4();});
             }
@@ -187,11 +187,11 @@ namespace CookAndRun.Delivery
         }
         IEnumerator DeliverV4(DeliveryResult result,string response)
         {
-            bool doorDelivery=(result.Actions&DeliveryAction.Door)!=0;OpenV4(!doorDelivery);v4DoorAccepted=doorDelivery;v4Failed=!result.Success;Sound(deliverySound);
+            bool doorDelivery=(result.Actions&DeliveryAction.Door)!=0;OpenV4(!doorDelivery);v4DoorAccepted=doorDelivery;v4Failed=!result.Success;Sound(deliverySound, CookAndRun.Audio.SoundCue.Handoff);
             if(doorDelivery)yield return PlaceV4();else yield return HandoffV4();
             Phase=DeliveryPresentationPhase.Reacting;if(!doorDelivery)SetNpcV3(result.Success?5:6);
             notice.text=DeliveryReadableStyle.DisplayText((doorDelivery?"":response+"\n")+(result.Success?"배달 완료":"배달 완료 · 요청 확인")+"\n"+string.Join("\n",result.Reasons));
-            noticeBubble.gameObject.SetActive(true);LayoutSpeech();yield return Animate(1.5f,t=>LayoutSpeech());
+            noticeBubble.gameObject.SetActive(true);LayoutSpeech();yield return Animate(Mathf.Max(1.5f,ReactionAudio(result)),t=>LayoutSpeech());
             noticeBubble.gameObject.SetActive(false);notice.gameObject.SetActive(false);speechTail.gameObject.SetActive(false);
             if(!doorDelivery)yield return CloseDoorV4();Phase=DeliveryPresentationPhase.Finished;
         }

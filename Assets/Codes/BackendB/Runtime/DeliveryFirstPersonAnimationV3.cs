@@ -77,7 +77,7 @@ namespace CookAndRun.Delivery
                 Vector2 finger=new Vector2(hands.sprite.rect.width*.05f,hands.sprite.rect.height*.95f);
                 Vector2 target=animationPack.PorchPoint(animationPack.bellPixels)-(finger-hands.sprite.pivot)*v3HandScale;
                 yield return Animate(.25f,t=>{v3HandPosition=Vector2.Lerp(target+Vector2.down*350,target,t);LayoutHandsV3();});
-                Sound(bellSound);yield return Animate(.14f,t=>{v3HandPosition=target+Vector2.left*(Mathf.Sin(t*Mathf.PI)*7);LayoutHandsV3();});
+                Sound(bellSound, CookAndRun.Audio.SoundCue.Bell);yield return Animate(.14f,t=>{v3HandPosition=target+Vector2.left*(Mathf.Sin(t*Mathf.PI)*7);LayoutHandsV3();});
                 yield return Animate(.25f,t=>{v3HandPosition=target+Vector2.down*(t*400);LayoutHandsV3();});
             } else {
                 v3HandScale=1.15f;hands.gameObject.SetActive(true);
@@ -85,7 +85,7 @@ namespace CookAndRun.Delivery
                 for(int frame=0;frame<8;frame++) {
                     int current=frame;v3HandFrame=frame;hands.sprite=animationPack.knock[frame];
                     Vector2 from=frame==0?new Vector2(x[frame],-500):v3HandPosition,to=new Vector2(x[frame],-355-(frame==7?60:0));
-                    if(frame==3 || frame==5)Sound(knockSound);
+                    if(frame==3 || frame==5)Sound(knockSound, CookAndRun.Audio.SoundCue.Knock);
                     yield return Animate(animationPack.knockSeconds[frame],t=>{
                         v3HandPosition=Vector2.Lerp(from,to,t);LayoutHandsV3();
                         if(current==3 || current==5)LastKnockContact=v3HandPosition+(new Vector2(85,267)-hands.sprite.pivot)*v3HandScale;
@@ -120,7 +120,7 @@ namespace CookAndRun.Delivery
         }
         IEnumerator DeliverV3(DeliveryResult result,string response)
         {
-            bool atDoor=(result.Actions&DeliveryAction.Door)!=0;OpenV3(!atDoor);Phase=DeliveryPresentationPhase.Offering;Sound(deliverySound);
+            bool atDoor=(result.Actions&DeliveryAction.Door)!=0;OpenV3(!atDoor);Phase=DeliveryPresentationPhase.Offering;Sound(deliverySound, CookAndRun.Audio.SoundCue.Handoff);
             Vector2 target=atDoor?new Vector2(0,-300):InComposition(npcGrip.position);float x=target.x;
             envelope.gameObject.SetActive(true);envelope.rectTransform.anchoredPosition=new Vector2(x,-430);envelope.rectTransform.localScale=Vector3.one*1.10f;
             yield return OfferV3(0,new Vector2(x,-278),.16f,1.10f);
@@ -141,7 +141,7 @@ namespace CookAndRun.Delivery
             yield return Animate(.12f,t=>{v3HandPosition.y-=Time.deltaTime*1400;LayoutHandsV3();});hands.gameObject.SetActive(false);
             Phase=DeliveryPresentationPhase.Reacting;if(!atDoor)SetNpcV3(result.Success?5:6);
             notice.text=DeliveryReadableStyle.DisplayText((atDoor?"":response+"\n")+(result.Success?"배달 완료":"배달 완료 · 요청 확인")+"\n"+string.Join("\n",result.Reasons));
-            noticeBubble.gameObject.SetActive(true);LayoutSpeech();yield return Animate(1.5f,t=>LayoutSpeech());
+            noticeBubble.gameObject.SetActive(true);LayoutSpeech();yield return Animate(Mathf.Max(1.5f,ReactionAudio(result)),t=>LayoutSpeech());
             noticeBubble.gameObject.SetActive(false);notice.gameObject.SetActive(false);speechTail.gameObject.SetActive(false);
             if(!atDoor) {
                 Phase=DeliveryPresentationPhase.Turning;

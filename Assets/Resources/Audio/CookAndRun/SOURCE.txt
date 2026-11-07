@@ -11,11 +11,11 @@ User-selected replacements, 2026-11-05:
 Original procedural synthesis using filtered seeded noise and irregular crackle.
 These are short cooking-start effects, not sampled recordings or cooking loops.
 
-female-success.wav / female-failure.wav / male-success.wav / male-failure.wav:
-Rendered locally with installed Windows Microsoft Heami Desktop Korean SAPI TTS.
-Female: pitch absmiddle=1, Rate=0. Male: pitch absmiddle=-7, Rate=-1.
-The male variant is a lower-pitched rendering of the same installed voice, not a separate male voice model.
-Success text: 배달의 황족이군요!!
-Failure text: 지금 장난해요?!
-The game plays the rendered WAV files without runtime TTS or a network service.
-SAPI pitch reference: https://learn.microsoft.com/en-us/previous-versions/windows/desktop/ee431815(v=vs.85)
+14-knock.wav through 20-discard.wav and all four NPC reaction WAVs:
+Original deterministic procedural synthesis (2026-11-07).
+Generator: Documentation/AudioTools/generate_character_audio.py.
+NPC voices are rhythmic voiced syllables with harmonic formants, not TTS or spoken Korean.
+Male/female use different registers, formants and timing; success/failure use different contours.
+No Animal Crossing audio or other third-party recordings were used.
+The prior Windows Heami TTS clips have been replaced.
+No BGM assets are generated or modified.

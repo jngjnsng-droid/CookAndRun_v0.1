@@ -68,7 +68,7 @@ namespace CookAndRun.Delivery
                 if(motionPack.cutscenePack!=null){yield return BellCutscene();yield break;}
                 registeredArms.enabled=false;v4HandFrame=-1;v4HandScale=1.5f;hands.sprite=animationPack.bellFallback;hands.gameObject.SetActive(true);
                 Vector2 contact=new Vector2(hands.sprite.rect.width*.05f,hands.sprite.rect.height*.95f),target=backdrop.Point(animationPack.bellPixels),origin=target-(contact-hands.sprite.pivot)*v4HandScale;
-                yield return Timeline(.64f,t=>{float offset=t<.25f?350*(1-Mathf.SmoothStep(0,1,t/.25f)):t<.39f?0:400*Mathf.SmoothStep(0,1,(t-.39f)/.25f);v4HandPosition=origin+Vector2.down*offset;LayoutHandsV4();});Sound(bellSound);
+                yield return Timeline(.64f,t=>{float offset=t<.25f?350*(1-Mathf.SmoothStep(0,1,t/.25f)):t<.39f?0:400*Mathf.SmoothStep(0,1,(t-.39f)/.25f);v4HandPosition=origin+Vector2.down*offset;LayoutHandsV4();});Sound(bellSound, CookAndRun.Audio.SoundCue.Bell);
             }else{
                 float[] times={0,.18f,.32f,.44f,.56f,.68f,.82f,1.02f,1.18f};Vector2 hit=motionPack.knockTarget;
                 var points=new[]{hit+new Vector2(210,-500),hit+new Vector2(60,-140),hit+new Vector2(5,-14),hit,hit+new Vector2(12,-23),hit,hit+new Vector2(65,-100),hit+new Vector2(220,-360),hit+new Vector2(280,-650)};
@@ -76,7 +76,7 @@ namespace CookAndRun.Delivery
                 yield return Timeline(times[8],t=>{
                     int segment=0;while(segment<7 && t>times[segment+1])segment++;float u=Mathf.Clamp01((t-times[segment])/(times[segment+1]-times[segment]));int pose=Mathf.Min(7,u<.5f?segment:segment+1);
                     Vector2 p=Curve(t,times,points,3,5);RegisterKnock(pose,p,Mathf.Lerp(widths[segment],widths[segment+1],u));
-                    if(KnockContacts==0 && t>=times[3]){KnockContacts=1;LastKnockContact=hit;Sound(knockSound);}if(KnockContacts==1 && t>=times[5]){KnockContacts=2;LastKnockContact=hit;Sound(knockSound);}
+                    if(KnockContacts==0 && t>=times[3]){KnockContacts=1;LastKnockContact=hit;Sound(knockSound, CookAndRun.Audio.SoundCue.Knock);}if(KnockContacts==1 && t>=times[5]){KnockContacts=2;LastKnockContact=hit;Sound(knockSound, CookAndRun.Audio.SoundCue.Knock);}
                 });
             }
             hands.gameObject.SetActive(false);registeredArms.enabled=false;npc.gameObject.SetActive(true);SetSupplementNpc(DeliveryNpcPoseSet.Idle,0);

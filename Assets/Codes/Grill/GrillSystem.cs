@@ -222,9 +222,12 @@ namespace CookAndRun.Cooking
             int index = FindNearestSlot();
             if (index < 0) return false;
             var model = slots[index].model;
-            bool wasEmpty = model.State == PattyState.Empty;
+            var previousState = model.State;
+            bool wasEmpty = previousState == PattyState.Empty;
             bool changed = model.TryInteract(TryStoreCookedPatty);
             if (changed && wasEmpty && model.State == PattyState.Cooking) GameAudio.Play(SoundCue.GrillStart);
+            if (changed && previousState == PattyState.Cooked) GameAudio.Play(SoundCue.FoodPickup);
+            if (changed && previousState == PattyState.Burnt) GameAudio.Play(SoundCue.Discard);
             RefreshAll();
             return changed;
         }

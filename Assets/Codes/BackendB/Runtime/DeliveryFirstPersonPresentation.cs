@@ -55,6 +55,7 @@ namespace CookAndRun.Delivery
         /// <summary>Controller가 취소/중단/복귀 시 호출. 표시만 닫는다. 이동 복원은 Controller 담당이며 확정 주문을 되돌리지 않는다.</summary>
         public void Close()
         {
+            CookAndRun.Audio.GameAudio.StopVoice(this);
             if(motionPack!=null)ResetV4();
             if(animationPack!=null)ResetV3();
             overlay.SetActive(false);hands.gameObject.SetActive(false);envelope.gameObject.SetActive(false);noticeBubble.gameObject.SetActive(false);
@@ -62,7 +63,7 @@ namespace CookAndRun.Delivery
             if(speechTail!=null)speechTail.gameObject.SetActive(false);Phase=DeliveryPresentationPhase.Closed;if(audioSource!=null)audioSource.Stop();
         }
         /// <summary>Controller가 닫힘 완료 후 호출. passed는 실제 결과. 기존 ReturnToShop 요청 버튼만 표시한다.</summary>
-        public void ShowReturn(bool passed) {returnButton.gameObject.SetActive(true);returnButton.GetComponentInChildren<Text>().text=passed?"가게에서 시작하기":"주방에서 다시 준비하기";}
+        public void ShowReturn(bool passed) {returnButton.gameObject.SetActive(true);returnButton.GetComponentInChildren<Text>().text=passed?"스테이지 선택하기":"주방에서 다시 준비하기";}
         void SetNpc(int frame)
         {
             if(animationPack!=null){SetNpcV3(frame);return;}
@@ -108,7 +109,10 @@ namespace CookAndRun.Delivery
             gripping=true;hands.sprite=leftArmFrames[pose];rightHand.sprite=rightArmFrames[pose];
             hands.gameObject.SetActive(true);rightHand.gameObject.SetActive(true);LayoutGrippingArms();
         }
-        void Sound(AudioClip clip) {if(audioSource!=null && clip!=null)audioSource.PlayOneShot(clip);}
+        void Sound(AudioClip clip, CookAndRun.Audio.SoundCue fallback) {
+            if(audioSource!=null && clip!=null) { audioSource.mute=Application.isBatchMode;audioSource.PlayOneShot(clip); }
+            else CookAndRun.Audio.GameAudio.Play(fallback);
+        }
         IEnumerator Animate(float seconds,Action<float> sample)
         {
             float elapsed=0;while(elapsed<seconds) {if(Time.deltaTime>0){sample(Mathf.SmoothStep(0,1,elapsed/seconds));elapsed+=Time.deltaTime;}yield return null;}
@@ -123,19 +127,29 @@ namespace CookAndRun.Delivery
             Phase=DeliveryPresentationPhase.Calling;gripping=false;bool bell=action==DeliveryAction.Bell;int pose=bell?2:1;float x=bell?520:-190,reachScale=bell?1.6f:1.35f;
             hands.rectTransform.anchorMin=hands.rectTransform.anchorMax=new Vector2(.5f,0);hands.rectTransform.pivot=new Vector2(.5f,0);
             yield return Animate(.32f,t=>Arms(pose,Mathf.Lerp(.8f,reachScale,t),Mathf.Lerp(0,x,t),Mathf.Lerp(360,0,t)));
-            Sound(bell?bellSound:knockSound);
+            Sound(bell?bellSound:knockSound, bell?CookAndRun.Audio.SoundCue.Bell:CookAndRun.Audio.SoundCue.Knock);
             for(int i=0;i<(bell?1:3);i++)yield return Animate(.18f,t=>Arms(pose,reachScale-Mathf.Sin(t*Mathf.PI)*.035f,x));
             yield return Animate(.3f,t=>Arms(pose,reachScale,x,t*500));hands.gameObject.SetActive(false);npc.gameObject.SetActive(true);SetNpc(0);
             for(int i=1;i<=3;i++){SetDoor(i);yield return Animate(.13f,t=>{});}Phase=DeliveryPresentationPhase.Choosing;
         }
         /// <summary>Controller 전용. TryDeliverAccepted가 수락한 저장 결과와 응답을 받는다. 거부된 요청에는 호출하지 않는다.
         /// 수령/팔 회수/실내 보행/완전 닫힘을 마친 뒤 반환한다. 재생 도중 데이터 소비/정산은 하지 않는다.</summary>
-        public IEnumerator Deliver(DeliveryResult result,string response)
+        public IEnumerator Deliver(DeliveryResult result,string response, CookAndRun.Audio.NpcVoice voice=CookAndRun.Audio.NpcVoice.Female)
+        {
+            // 프론트/B: 실제 NPC 음색을 전달. 문 앞 배달은 음성을 생략. 기존 결과를 읽기만 한다.
+            reactionVoice=voice;
+            yield return DeliverSequence(result,response);
+            if((result.Actions&DeliveryAction.Door)==0 && DoorIsClosed) CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.DoorClose);
+        }
+        CookAndRun.Audio.NpcVoice reactionVoice;
+        float ReactionAudio(DeliveryResult result) => CookAndRun.Audio.GameAudio.PlayDelivery(result,result.Success,
+            (result.Actions&DeliveryAction.Door)!=0?CookAndRun.Audio.NpcVoice.None:reactionVoice,this);
+        IEnumerator DeliverSequence(DeliveryResult result,string response)
         {
             if(motionPack!=null){yield return DeliverV4(result,response);yield break;}
             if(animationPack!=null){yield return DeliverV3(result,response);yield break;}
             bool atDoor=(result.Actions&DeliveryAction.Door)!=0;Open(!atDoor);Phase=DeliveryPresentationPhase.Offering;
-            envelope.gameObject.SetActive(true);Sound(deliverySound);
+            envelope.gameObject.SetActive(true);Sound(deliverySound, CookAndRun.Audio.SoundCue.Handoff);
             Vector2 from=new Vector2(-120,-270),target=atDoor?new Vector2(-120,-306):InComposition(npcGrip.position);
             envelope.rectTransform.anchoredPosition=from+Vector2.down*90;envelope.rectTransform.localScale=Vector3.one;
             GripPose(0);
@@ -156,7 +170,7 @@ namespace CookAndRun.Delivery
             Phase=DeliveryPresentationPhase.Retracting;GripPose(5);yield return Animate(.4f,t=>{releaseDrop=t*270;LayoutGrippingArms();});hands.gameObject.SetActive(false);rightHand.gameObject.SetActive(false);gripping=false;
             Phase=DeliveryPresentationPhase.Reacting;if(!atDoor)SetNpc(result.Success?4:5);
             notice.text=DeliveryReadableStyle.DisplayText((atDoor?"":response+"\n")+(result.Success?"배달 완료":"배달 완료 · 요청 확인")+"\n"+string.Join("\n",result.Reasons));
-            noticeBubble.gameObject.SetActive(true);LayoutSpeech();yield return Animate(1.6f,t=>LayoutSpeech());
+            noticeBubble.gameObject.SetActive(true);LayoutSpeech();yield return Animate(Mathf.Max(1.6f,ReactionAudio(result)),t=>LayoutSpeech());
             noticeBubble.gameObject.SetActive(false);notice.gameObject.SetActive(false);speechTail.gameObject.SetActive(false);
             if(!atDoor) {
                 Phase=DeliveryPresentationPhase.Turning;foreach(int i in new[]{6,7,8}){SetNpc(i);yield return Animate(.15f,t=>{});}
