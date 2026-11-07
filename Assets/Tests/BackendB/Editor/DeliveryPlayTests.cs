@@ -91,6 +91,7 @@ public sealed class DeliveryPlayTests
             ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Escape);
             Assert.IsFalse(v.IsReceiptOpen);Assert.IsTrue(v.window.activeSelf,"첫 ESC는 영수증만 닫고 가방 복원");
             ApplyKeys(c,keyboard);
+            yield return null; // 전역 ESC 중복 소비는 프레임 단위이므로 두 번째 입력은 다음 프레임에 보낸다.
             ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Escape);
             Assert.IsFalse(v.window.activeSelf);Assert.IsNull(c.LastResult);Assert.AreEqual(5,c.RemainingBags);
         } finally { UnityEngine.InputSystem.InputSystem.RemoveDevice(keyboard); UnityEngine.InputSystem.InputSystem.settings=previousSettings;Object.Destroy(inputSettings); }
@@ -152,15 +153,10 @@ public sealed class DeliveryPlayTests
             Assert.IsFalse(v.customerPortrait.gameObject.activeSelf);Assert.IsTrue(v.speech.gameObject.activeSelf);Assert.IsTrue(v.resultScroll.gameObject.activeSelf);
             Assert.IsTrue(v.primary.interactable);
             if (attempt == 0) { yield return null; Capture(v, "DeliveryResult"); }
-            v.primary.onClick.Invoke(); Assert.AreEqual(attempt==0?"가게에서 시작하기":"튜토리얼 다시 하기", v.primaryLabel.text);
+            v.primary.onClick.Invoke(); Assert.AreEqual(attempt==0?"스테이지 선택하기":"튜토리얼 다시 하기", v.primaryLabel.text);
             Assert.AreEqual(4, c.RemainingBags); Assert.AreEqual(1, events);
             c.DeliveryCompleted -= handler;
-            if (attempt == 0)
-            {
-                c.shopScene = "missing-shop"; c.ReturnToShop(); StringAssert.Contains("빌드 목록", v.message.text);
-                c.shopScene = "Stage1_Start";
-            }
-            else
+            if (attempt != 0)
             {
                 c.ReturnToShop(); c.ReturnToShop();
                 yield return null;

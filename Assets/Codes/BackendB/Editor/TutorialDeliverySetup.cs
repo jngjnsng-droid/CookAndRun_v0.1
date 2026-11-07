@@ -32,7 +32,6 @@ namespace CookAndRun.Delivery.Editor
             controller.playerMovement = player.GetComponents<Behaviour>().First(b => b.GetType().Name == "PlayerMovement");
             controller.playerBody = player.GetComponent<Rigidbody2D>(); controller.playerAnimator = player.GetComponent<Animator>();
             controller.npcRenderer = npc.GetComponent<SpriteRenderer>(); controller.npcAnimator = npc.GetComponent<Animator>();
-            controller.shopScene = "Kitchen";
             controller.data = Sample();
             var canvasGO = new GameObject("DeliveryCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             canvasGO.transform.SetParent(root.transform, false);

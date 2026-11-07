@@ -23,6 +23,10 @@ public sealed class DeliveryArtworkTests
         while(CookAndRun.Progression.GameplayLoadingBridge.IsLoading && Time.realtimeSinceStartup<openingDeadline)yield return null;
         Assert.IsFalse(CookAndRun.Progression.GameplayLoadingBridge.IsLoading);
         var kitchenPlayer=Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).First(b=>b.GetType().Name=="PlayerMovement");
+        // Cooking 병합 후 주방 오프닝은 카메라를 일시 확대한다. 기존 연출이 로딩 잠금을 해제한 뒤 원래 시야를 검증한다.
+        float kitchenReadyDeadline=Time.realtimeSinceStartup+30;
+        while(CookAndRun.Progression.GameplayLoadingBridge.IsLoading && Time.realtimeSinceStartup<kitchenReadyDeadline) yield return null;
+        Assert.IsFalse(CookAndRun.Progression.GameplayLoadingBridge.IsLoading,"주방 오프닝/페이드 종료");
         Assert.AreEqual(Vector3.one,kitchenPlayer.transform.localScale);Assert.AreEqual(5.1f,Camera.main.orthographicSize,.001);
         yield return new WaitForSecondsRealtime(1.2f);
         CaptureGraphicsScene("KitchenPlayReference");

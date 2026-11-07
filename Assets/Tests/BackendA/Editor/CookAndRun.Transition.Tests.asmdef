@@ -1,13 +1,13 @@
 {
-  "name": "CookAndRun.BusinessClock.Tests",
+  "name": "CookAndRun.Transition.Tests",
   "references": [
     "CookAndRun.Progression",
     "CookAndRun.Progression.Unity",
+    "Unity.ugui",
+    "Unity.InputSystem",
     "CookAndRun.Delivery",
     "CookAndRun.Delivery.Unity",
     "CookAndRun.Cooking.Core",
-    "Unity.ugui",
-    "Unity.InputSystem",
     "CookAndRun.Audio"
   ],
   "includePlatforms": [

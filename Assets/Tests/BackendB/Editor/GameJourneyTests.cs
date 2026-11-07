@@ -63,7 +63,7 @@ public sealed class GameJourneyTests
         yield return Journey();
         yield return new ExitPlayMode();
     }
-    [UnityTest] public IEnumerator OriginalMenuStillStartsKitchenDirectly()
+    [UnityTest] public IEnumerator OriginalMenuStartsKitchenTutorial()
     {
         yield return new EnterPlayMode();
         var loading=SceneManager.LoadSceneAsync("MainMenuScene");while(!loading.isDone)yield return null;yield return null;
@@ -71,7 +71,7 @@ public sealed class GameJourneyTests
         Assert.IsNotNull(menu);Assert.IsNull(Object.FindFirstObjectByType(RuntimeType("MainPlayMenuManager")));
         type.GetField("fadeDuration").SetValue(menu,0f);Call(menu,"GameStart");
         yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen","original menu must still start Kitchen directly");
-        Assert.IsNull(Stage1Run.Instance);Assert.AreEqual("MainMenuScene",Flow.Instance.MenuSceneName);
+        Assert.IsNotNull(Stage1Run.Instance);Assert.IsTrue(Flow.Instance.TutorialMode);Assert.AreEqual("MainMenuScene",Flow.Instance.MenuSceneName);
         yield return new ExitPlayMode();
     }
     static Rect ScreenBounds(RectTransform rect)

@@ -30,7 +30,7 @@ public class GameRuleUI : MonoBehaviour
         if (gamerule == null) return;
 
         if (gamerule.activeSelf &&
-            Input.GetKeyDown(KeyCode.Escape))
+            Input.GetKeyDown(KeyCode.Escape) && !CookAndRun.Progression.GameplayLoadingBridge.PauseShortcutConsumedThisFrame)
         {
             CloseGameRule();
         }

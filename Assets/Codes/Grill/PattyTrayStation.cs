@@ -18,6 +18,12 @@ namespace CookAndRun.Cooking
         private Vector2 interactionPoint;
         private readonly List<SpriteRenderer> patties = new List<SpriteRenderer>();
         private bool inputBlocked;
+        /// <summary>튜토리얼 프론트의 중복 안내 숨김용 기존 F 표시. 표시만 숨기며 입력 판정은 바꾸지 않는다.</summary>
+        public SpriteRenderer TutorialPrompt => prompt;
+        /// <summary>튜토리얼 프론트가 읽는 패티 트레이 중심(월드 좌표). 설치 전에는 루트 위치다.</summary>
+        public Vector3 TutorialTargetPosition => config!=null&&background!=null?MapPoint(config.pattyTrayCenter):transform.position;
+        /// <summary>프론트가 읽는 트레이의 실제 상호작용 거리 충족 여부. 입력/음식을 변경하지 않는다.</summary>
+        public bool IsTutorialInRange => player!=null&&config!=null&&((Vector2)player.position-interactionPoint).sqrMagnitude<=config.interactionDistance*config.interactionDistance;
         /// <summary>공유 F 담당이 읽는 접근 거리 제곱(월드 단위²). 입력 차단/패티 없음/범위 밖은 양의 무한대.</summary>
         public float InteractionDistanceSquared
         {

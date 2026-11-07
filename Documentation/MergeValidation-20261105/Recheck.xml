@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="4" result="Passed" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-05 05:41:23Z" end-time="2026-11-05 05:41:40Z" duration="17.0283172">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="152" result="Passed" start-time="2026-11-05 05:41:23Z" end-time="2026-11-05 05:41:40Z" duration="17.028317" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1159" name="CookAndRun.Delivery.Tests.dll" fullname="/private/tmp/CookAndRun-MergeValidation/Library/ScriptAssemblies/CookAndRun.Delivery.Tests.dll" runstate="Runnable" testcasecount="51" result="Passed" start-time="2026-11-05 05:41:20Z" end-time="2026-11-05 05:41:21Z" duration="1.599732" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="3851" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1109" name="DeliveryPlayTests" fullname="DeliveryPlayTests" classname="DeliveryPlayTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-05 05:41:20Z" end-time="2026-11-05 05:41:21Z" duration="1.598152" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1111" name="KeyboardAndPointerRoutingUseSavedUi" fullname="DeliveryPlayTests.KeyboardAndPointerRoutingUseSavedUi" methodname="KeyboardAndPointerRoutingUseSavedUi" classname="DeliveryPlayTests" runstate="Runnable" seed="619317006" result="Passed" start-time="2026-11-05 05:41:18Z" end-time="2026-11-05 05:41:21Z" duration="3.534443" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1188" name="CookAndRun.Transition.Tests.dll" fullname="/private/tmp/CookAndRun-MergeValidation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="18" result="Passed" start-time="2026-11-05 05:41:23Z" end-time="2026-11-05 05:41:40Z" duration="16.934618" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="3851" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1184" name="TutorialGuidanceTests" fullname="TutorialGuidanceTests" classname="TutorialGuidanceTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-05 05:41:23Z" end-time="2026-11-05 05:41:40Z" duration="16.933411" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1185" name="ActualOrderDrivesNoOnionRecipeAndQuantityChanges" fullname="TutorialGuidanceTests.ActualOrderDrivesNoOnionRecipeAndQuantityChanges" methodname="ActualOrderDrivesNoOnionRecipeAndQuantityChanges" classname="TutorialGuidanceTests" runstate="Runnable" seed="2144604604" result="Passed" start-time="2026-11-05 05:41:21Z" end-time="2026-11-05 05:41:21Z" duration="0.004434" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1186" name="ProvidedArtHasNoYellowBackingAndTextIsWhite" fullname="TutorialGuidanceTests.ProvidedArtHasNoYellowBackingAndTextIsWhite" methodname="ProvidedArtHasNoYellowBackingAndTextIsWhite" classname="TutorialGuidanceTests" runstate="Runnable" seed="1064242596" result="Passed" start-time="2026-11-05 05:41:21Z" end-time="2026-11-05 05:41:21Z" duration="0.007129" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1187" name="StationsPointToRealTargetsAndAssemblyHighlightsActualOrder" fullname="TutorialGuidanceTests.StationsPointToRealTargetsAndAssemblyHighlightsActualOrder" methodname="StationsPointToRealTargetsAndAssemblyHighlightsActualOrder" classname="TutorialGuidanceTests" runstate="Runnable" seed="626246314" result="Passed" start-time="2026-11-05 05:41:21Z" end-time="2026-11-05 05:41:40Z" duration="18.889255" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: /Users/jeongjinseong/Library/Application Support/DefaultCompany/CookAndRun_0_1/TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -19,8 +19,14 @@ namespace CookAndRun.Opening
         private Camera view;
         private CinemachineBrain brain;
         private bool brainWasEnabled, animatorWasEnabled, holding, restored;
+        private AnimatorUpdateMode animatorUpdateMode;
         private Animator animator;
         private SpriteRenderer actor, playerRenderer;
+        private PlayerMovement playerMovement;
+        private Rigidbody2D playerBody;
+        private Transform playerTransform;
+        private bool movementWasEnabled, bodyWasSimulated;
+        private Vector3 playerStartPosition;
         private bool playerWasVisible;
         private float actorHeight;
         private Sprite originalSprite;
@@ -43,6 +49,8 @@ namespace CookAndRun.Opening
         public event Action OrderChecked;
         /// <summary>프론트 담당: 화면을 열 때 읽는 주문서 확인 여부. false면 아직 첫 주문서를 누르지 않은 상태다.</summary>
         public bool IsOrderChecked { get; private set; }
+        /// <summary>튜토리얼 표시 담당이 읽는 왼쪽 위 주문 요청사항 버튼. 첫 주문 알림이 끝나기 전에는 null이다.</summary>
+        public Button OrderReceiptButton => receipt;
         /// <summary>메뉴 담당: 새 게임을 시작한 직후 호출. 다음 Kitchen에서 오프닝 재생을 허용하며 진행 데이터는 변경하지 않는다.</summary>
         public static void AllowReplay() { played = false; }
 
@@ -57,6 +65,8 @@ namespace CookAndRun.Opening
         private static void SceneLoaded(Scene scene, LoadSceneMode mode)
         {
             if (scene.name != "Kitchen" || played) return;
+            CookAndRun.Delivery.Stage1HUD.OpeningOrderPending = true;
+            CookAndRun.Delivery.Stage1HUD.OpeningOrderReady = false;
             foreach (var root in scene.GetRootGameObjects())
                 if (root.GetComponentInChildren<KitchenOpening>(true) != null) return;
             var rootObject = new GameObject("KitchenOpening");
@@ -78,6 +88,12 @@ namespace CookAndRun.Opening
                 Destroy(gameObject); yield break;
             }
             played = true;
+            playerTransform = player.transform;
+            playerStartPosition = playerTransform.position;
+            playerMovement = player;
+            movementWasEnabled = player.enabled;
+            playerBody = player.GetComponent<Rigidbody2D>();
+            bodyWasSimulated = playerBody != null && playerBody.simulated;
             playerRenderer = actor;
             playerWasVisible = actor.enabled;
             // Player_Sprite_0의 첫 칸(295×295)에서 실제 캐릭터 영역은 (63,32,174,245).
@@ -88,7 +104,7 @@ namespace CookAndRun.Opening
             originalSprite = actor.sprite;
             animator = actor.GetComponent<Animator>();
             animatorWasEnabled = animator != null && animator.enabled;
-            if (animator != null) animator.enabled = false;
+            if (animator != null) animatorUpdateMode = animator.updateMode;
             var visual = new GameObject("OpeningActor");
             visual.transform.SetParent(player.transform, false);
             visual.transform.localPosition = new Vector3(
@@ -97,7 +113,7 @@ namespace CookAndRun.Opening
             actor = visual.AddComponent<SpriteRenderer>();
             actor.sortingLayerID = playerRenderer.sortingLayerID;
             actor.sortingOrder = playerRenderer.sortingOrder;
-            playerRenderer.enabled = false;
+            visual.SetActive(false);
             brain = view.GetComponent<CinemachineBrain>();
             brainWasEnabled = brain != null && brain.enabled;
             // 기존 카메라의 첫 프레임 계산 후 복귀 구도를 보관한다.
@@ -111,7 +127,7 @@ namespace CookAndRun.Opening
             if (brain != null) brain.enabled = false;
             // 시트의 불투명 몸체를 측정한 발 중심/바닥과 기준 키(원본 픽셀 단위).
             // 한숨 입김은 몸체 측정에서 제외한다. 같은 시트 안에서는 키를 고정해 숙이는 동작을 보존한다.
-            sigh = Frames(sighTexture, new[] { 263f, 240.5f, 223.5f, 209.5f }, 82f, 503f);
+            sigh = Frames(sighTexture, new[] { 263f, 240.5f, 223.5f, 209.5f }, 82f, 503f, true);
             resolve = Frames(resolveTexture, new[] { 273f, 279.5f, 279.5f, 279f }, 62f, 566f);
             BuildUI(bubbleTexture);
             var closePosition = new Vector3(playerRenderer.bounds.center.x, playerRenderer.bounds.center.y + 0.4f, cameraPosition.z);
@@ -119,41 +135,111 @@ namespace CookAndRun.Opening
             view.transform.position = closePosition;
             view.orthographicSize = closeSize;
             SetFrame(sigh[0]);
-            // 페이드 인 동안에는 대사 시간을 소모하지 않는다.
+            var fryer = FindFirstObjectByType<CookAndRun.Cooking.FryerSystem>();
+            float fryerX = fryer != null ? fryer.TutorialTargetPosition.x : playerStartPosition.x - 2f;
+            float entranceX = fryerX < playerStartPosition.x - .5f ? fryerX : playerStartPosition.x - 2f;
+            var entrance = new Vector3(entranceX, playerStartPosition.y, playerStartPosition.z);
+            var walkingCameraPosition = new Vector3((entranceX + playerStartPosition.x) * .5f,
+                closePosition.y, closePosition.z);
+            float walkingCameraSize = Mathf.Max(closeSize,
+                (playerStartPosition.x - entranceX) / Mathf.Max(.1f, view.aspect * 1.5f));
+            playerTransform.position = entrance;
+            view.transform.position = walkingCameraPosition;
+            view.orthographicSize = walkingCameraSize;
+            if (playerMovement != null) playerMovement.enabled = false;
+            if (playerBody != null) playerBody.simulated = false;
+            if (animator != null)
+            {
+                // A의 로딩 잠금은 Time.timeScale을 0으로 두므로 걷기 프레임만 실시간으로 재생한다.
+                animator.updateMode = AnimatorUpdateMode.UnscaledTime;
+                animator.enabled = true;
+                animator.SetBool("isWalking", true);
+                animator.SetFloat("SpeedY", .5f);
+            }
+            // 검정 로딩 뒤 주방이 밝아지기 시작하면 튀김기 쪽에서 천천히 걸어온다.
             if (GameplayLoadingBridge.IsTransitionActive)
-                while (GameplayLoadingBridge.IsTransitionActive) yield return null;
-            else yield return new WaitForSecondsRealtime(1.6f);
-            Say("남은 돈이... 이것뿐이네."); money.gameObject.SetActive(true);
-            SetFrame(sigh[0]); yield return new WaitForSecondsRealtime(0.5f);
-            SetFrame(sigh[1]); yield return new WaitForSecondsRealtime(0.6f);
-            SetFrame(sigh[2]); yield return new WaitForSecondsRealtime(0.6f);
-            SetFrame(sigh[3]); yield return new WaitForSecondsRealtime(0.7f);
+            {
+                while (GameplayLoadingBridge.IsTransitionActive &&
+                    !CookAndRun.Presentation.SceneTransition.IsKitchenRevealActive) yield return null;
+                yield return WalkToStart(entrance, playerStartPosition, walkingCameraPosition,
+                    closePosition, walkingCameraSize, closeSize, 3f);
+            }
+            else yield return WalkToStart(entrance, playerStartPosition, walkingCameraPosition,
+                closePosition, walkingCameraSize, closeSize, 1.6f);
+            // 도착한 자리에서 기본 대기 자세로 잠깐 멈춘 뒤 대사와 연출을 시작한다.
+            if (animator != null) animator.SetBool("isWalking", false);
+            yield return WaitForPresentation(0.5f);
+            if (animator != null) { animator.enabled = false; animator.updateMode = animatorUpdateMode; }
+            playerRenderer.enabled = false;
+            actor.gameObject.SetActive(true);
+            if (playerBody != null) playerBody.simulated = bodyWasSimulated;
+            if (playerMovement != null) playerMovement.enabled = movementWasEnabled;
+            Say("남은 돈이... 이것뿐이네.");
+            SetFrame(sigh[0]); yield return WaitForPresentation(0.5f);
+            SetFrame(sigh[1]); yield return WaitForPresentation(0.6f);
+            SetFrame(sigh[2]); yield return WaitForPresentation(0.6f);
+            SetFrame(sigh[3]); yield return WaitForPresentation(0.7f);
             Say("가게 준비에 다 써버렸잖아...\n배달 기사를 구할 돈도 없는데.");
-            yield return new WaitForSecondsRealtime(3.2f);
+            yield return WaitForPresentation(3.2f);
             Say(null); money.gameObject.SetActive(false);
             // 같은 공간의 배경 전체가 들어오도록 실제 카메라를 뒤로 이동한다.
             Bounds shop = ShopBounds();
             var widePosition = new Vector3(shop.center.x, shop.center.y, cameraPosition.z);
             float wideSize = Mathf.Max(shop.extents.y, shop.extents.x / Mathf.Max(0.1f, view.aspect)) * 1.03f;
             yield return MoveCamera(closePosition, closeSize, widePosition, wideSize, 2.5f);
-            SetFrame(resolve[1]); notice.text = "!"; receipt.gameObject.SetActive(true);
+            SetFrame(resolve[1]); notice.text = "!";
             sound.PlayOneShot(chime);
             Say("앗, 첫 주문이다!");
-            yield return new WaitForSecondsRealtime(1.5f);
+            yield return WaitForPresentation(1.5f);
             notice.text = "";
             Say("좋아! 요리도 배달도\n내가 직접 하자!");
-            SetFrame(resolve[2]); yield return new WaitForSecondsRealtime(0.45f);
-            SetFrame(resolve[3]); yield return new WaitForSecondsRealtime(1.85f);
+            SetFrame(resolve[2]); yield return WaitForPresentation(0.45f);
+            SetFrame(resolve[3]); yield return WaitForPresentation(1.85f);
             Say(null);
             yield return MoveCamera(widePosition, wideSize, cameraPosition, cameraSize, 0.8f);
             Restore();
-            hint.text = "먼저 주문서를 확인해 보세요!";
+            hint.text = "";
             blocker.raycastTarget = false;
-            receipt.interactable = true;
+            // 첫 주문도 이후 조리 중 사용할 왼쪽 위 주문 요청사항 버튼으로 확인한다.
+            var run=CookAndRun.Delivery.Stage1Run.Instance;
+            receipt=run!=null&&run.hud!=null?run.hud.orders:null;
+            if(receipt!=null) {
+                receipt.onClick.AddListener(CheckOrder);
+                CookAndRun.Delivery.Stage1HUD.OpeningOrderReady = true;
+            }
             // 첫 주문 데이터는 미정: 확인 동작만 연결하고 임의의 레시피/보상을 지급하지 않는다.
         }
 
-        private Sprite[] Frames(Texture2D texture, float[] footCenters, float footY, float referenceHeight)
+        private IEnumerator WaitForPresentation(float seconds)
+        {
+            float elapsed = 0;
+            while (elapsed < seconds)
+            {
+                if (!GameplayLoadingBridge.IsSystemMenuOpen) elapsed += Time.unscaledDeltaTime;
+                yield return null;
+            }
+        }
+
+        private IEnumerator WalkToStart(Vector3 from, Vector3 to, Vector3 cameraFrom,
+            Vector3 cameraTo, float sizeFrom, float sizeTo, float seconds)
+        {
+            float elapsed = 0f;
+            while (elapsed < seconds)
+            {
+                if (!GameplayLoadingBridge.IsSystemMenuOpen) elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.Clamp01(elapsed / seconds);
+                playerTransform.position = Vector3.Lerp(from, to, t);
+                view.transform.position = Vector3.Lerp(cameraFrom, cameraTo, t);
+                view.orthographicSize = Mathf.Lerp(sizeFrom, sizeTo, t);
+                yield return null;
+            }
+            playerTransform.position = to;
+            view.transform.position = cameraTo;
+            view.orthographicSize = sizeTo;
+        }
+
+        private Sprite[] Frames(Texture2D texture, float[] footCenters, float footY, float referenceHeight,
+            bool hideFinalBreath = false)
         {
             var frames = new Sprite[4];
             float width = texture.width / 4f;
@@ -162,9 +248,29 @@ namespace CookAndRun.Opening
                 // 가져오기 해상도가 바뀌어도 원본 2172×724 기준 비율을 유지한다.
                 frames[i] = MakeSprite(texture, new Rect(i * width, 0, width, texture.height),
                     new Vector2(footCenters[i] / 543f, footY / 724f));
+                if (hideFinalBreath && i == 3) HideBreathWithoutCroppingHat(frames[i], width, texture.height);
                 frameReferenceHeights.Add(frames[i], referenceHeight / 724f * texture.height / 100f);
             }
             return frames;
+        }
+        private static void HideBreathWithoutCroppingHat(Sprite sprite, float width, float height)
+        {
+            // 마지막 칸의 입김은 오른쪽 중간에만 있다. 위쪽 모자는 전체 폭을 유지한다.
+            // OverrideGeometry의 좌표는 피벗 기준 월드 단위가 아니라 스프라이트 사각형의 픽셀 좌표다.
+            float left=1f,bottom=1f,right=width-1f,top=height-1f;
+            float breathLeft=width*390f/543f;
+            float breathBottom=height*200f/724f;
+            float breathTop=height*345f/724f;
+            var vertices = new Vector2[]
+            {
+                new(left, bottom), new(right, bottom), new(left, breathBottom), new(right, breathBottom),
+                new(left, breathBottom), new(breathLeft, breathBottom), new(left, breathTop), new(breathLeft, breathTop),
+                new(left, breathTop), new(right, breathTop), new(left, top), new(right, top)
+            };
+            sprite.OverrideGeometry(vertices, new ushort[]
+            {
+                0, 2, 1, 1, 2, 3, 4, 6, 5, 5, 6, 7, 8, 10, 9, 9, 10, 11
+            });
         }
         private Sprite MakeSprite(Texture2D texture, Rect rect, Vector2 pivot)
         {
@@ -207,6 +313,7 @@ namespace CookAndRun.Opening
             float elapsed = 0;
             while (elapsed < duration)
             {
+                if (GameplayLoadingBridge.IsSystemMenuOpen) { yield return null; continue; }
                 elapsed += Time.unscaledDeltaTime;
                 float t = Mathf.SmoothStep(0, 1, Mathf.Clamp01(elapsed / duration));
                 view.transform.position = Vector3.Lerp(from, to, t);
@@ -235,20 +342,11 @@ namespace CookAndRun.Opening
             var hintPanel=Rect("FirstOrderHintPanel",ui.transform,new Vector2(1,.5f),new Vector2(-230,110),new Vector2(400,76));
             hint = Label("TutorialHint", hintPanel, Vector2.one*.5f, Vector2.zero, new Vector2(360,54),24);
             hint.color = new Color(.23f,.10f,.025f);
-            // 첫 주문 안내를 주문서 버튼 옆에 고정해 하단 인벤토리/배달 버튼과 겹치지 않게 한다.
+            // 첫 주문 안내는 왼쪽 위 HUD 버튼을 가리키며 조리 화면을 가리지 않는다.
             CookAndRun.Delivery.DeliveryReadableStyle.FramePanel(hintPanel.gameObject);
             hint.resizeTextForBestFit=true;hint.resizeTextMinSize=18;hint.resizeTextMaxSize=24;
             notice = Label("Surprise", ui.transform, new Vector2(0.5f, 0.6f), Vector2.zero, new Vector2(100, 100), 72);
             notice.color = new Color(1, 0.8f, 0.2f);
-            var receiptRect = Rect("FirstOrderReceipt", ui.transform, new Vector2(1, 0.5f), new Vector2(-230, 15), new Vector2(360, 88));
-            var paper = receiptRect.gameObject.AddComponent<Image>(); paper.color = new Color(1, 0.95f, 0.8f);
-            receipt = receiptRect.gameObject.AddComponent<Button>(); receipt.targetGraphic = paper; receipt.interactable = false;
-            receiptRect.gameObject.AddComponent<Outline>().effectColor = new Color(1, 0.6f, 0.1f);
-            var text = Label("OrderLabel", receiptRect, Vector2.one * 0.5f, Vector2.zero, new Vector2(310, 64), 30);
-            text.text = "주문서 확인";
-            CookAndRun.Delivery.DeliveryReadableStyle.SkinButton(receipt);
-            text.resizeTextMaxSize=30;text.resizeTextMinSize=20;
-            receipt.onClick.AddListener(CheckOrder); receipt.gameObject.SetActive(false);
             sound = gameObject.AddComponent<AudioSource>(); sound.playOnAwake = false;
             chime = AudioClip.Create("TemporaryDoorChime", 22050, 1, 22050, false);
             var samples = new float[22050];
@@ -282,14 +380,15 @@ namespace CookAndRun.Opening
                 Vector3 point = view.WorldToViewportPoint(actor.bounds.max + Vector3.up * 0.15f);
                 notice.rectTransform.anchorMin = notice.rectTransform.anchorMax = new Vector2(point.x, point.y);
             }
-            if (receipt != null && receipt.interactable && !IsOrderChecked)
-                receipt.transform.localScale = Vector3.one * (1 + Mathf.Sin(Time.unscaledTime * 4) * 0.035f);
         }
         private void CheckOrder()
         {
             if (IsOrderChecked) return;
-            IsOrderChecked = true; receipt.gameObject.SetActive(false);
-            hint.text = "주문서 확인 완료! 조리대 앞으로 이동해 보세요. (이동: ← → / A D)";
+            IsOrderChecked = true;
+            if(receipt!=null)receipt.onClick.RemoveListener(CheckOrder);
+            CookAndRun.Delivery.Stage1HUD.OpeningOrderPending = false;
+            CookAndRun.Delivery.Stage1HUD.OpeningOrderReady = false;
+            hint.text = "";
             OrderChecked?.Invoke();
             var run=CookAndRun.Delivery.Stage1Run.Instance;
             if(run!=null && run.hud!=null) {
@@ -300,18 +399,21 @@ namespace CookAndRun.Opening
         private void Restore()
         {
             if (restored) return; restored = true;
+            if (playerTransform != null) playerTransform.position = playerStartPosition;
+            if (playerBody != null) playerBody.simulated = bodyWasSimulated;
+            if (playerMovement != null) playerMovement.enabled = movementWasEnabled;
             foreach (var entry in inventoryVisibility)
                 if (entry.Key != null) entry.Key.enabled = entry.Value;
             inventoryVisibility.Clear();
             if (actor != null && actor != playerRenderer) actor.gameObject.SetActive(false);
             if (playerRenderer != null) playerRenderer.enabled = playerWasVisible;
-            if (animator != null) animator.enabled = animatorWasEnabled;
+            if (animator != null) { animator.updateMode = animatorUpdateMode; animator.enabled = animatorWasEnabled; }
             if (view != null && cameraSize > 0) { view.transform.position = cameraPosition; view.orthographicSize = cameraSize; }
             if (brain != null) brain.enabled = brainWasEnabled;
             if (holding && flow != null) flow.EndLoading(loadingId);
             holding = false;
         }
-        private void OnDisable() { StopAllCoroutines(); Restore(); if (canvas != null) canvas.gameObject.SetActive(false); }
+        private void OnDisable() { if(receipt!=null)receipt.onClick.RemoveListener(CheckOrder); CookAndRun.Delivery.Stage1HUD.OpeningOrderPending = false; CookAndRun.Delivery.Stage1HUD.OpeningOrderReady = false; StopAllCoroutines(); Restore(); if (canvas != null) canvas.gameObject.SetActive(false); }
         private void OnDestroy()
         {
             foreach (var sprite in ownedSprites) if (sprite != null) Destroy(sprite);

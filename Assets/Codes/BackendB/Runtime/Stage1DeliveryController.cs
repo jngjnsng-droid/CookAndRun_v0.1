@@ -156,7 +156,7 @@ namespace CookAndRun.Delivery
             } else view.SetPrompt(false);
             if(stage==1 && !InRange)Close();
             var k=Keyboard.current;if(k==null)return;
-            if(k.escapeKey.wasPressedThisFrame) {
+            if(k.escapeKey.wasPressedThisFrame && !CookAndRun.Progression.GameplayLoadingBridge.PauseShortcutConsumedThisFrame) {
                 if(view.IsReceiptOpen) {Flow.Instance.ConsumePauseShortcut();GameAudio.Play(SoundCue.Cancel);view.CloseReceipts();}
                 else if(stage!=0) {Flow.Instance.ConsumePauseShortcut();Close();}
                 return;

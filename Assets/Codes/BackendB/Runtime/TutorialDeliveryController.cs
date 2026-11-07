@@ -41,7 +41,6 @@ namespace CookAndRun.Delivery
         [Min(.05f)] public float fadeSeconds = .35f;
         public Sprite[] happyFrames, angryFrames;
         [Min(.1f)] public float reactionSeconds = 2f;
-        public string shopScene = "Stage1_Start";
         DeliverySession session;
         Stage1Run run;
         bool ownsData;
@@ -121,7 +120,7 @@ namespace CookAndRun.Delivery
             view.SetPrompt(CanStartInteraction);
             if((stage==1 && !CanOpenMenu) || ((stage==2 || stage==4) && !CanDeliver)) Close();
             if(Keyboard.current==null) return;
-            if(Keyboard.current.escapeKey.wasPressedThisFrame) { if(ReceiptOpen || stage!=0)Flow.Instance?.ConsumePauseShortcut();if(ReceiptOpen) {GameAudio.Play(SoundCue.Cancel);view.CloseReceipts();} else Close(); return; }
+            if(Keyboard.current.escapeKey.wasPressedThisFrame && !CookAndRun.Progression.GameplayLoadingBridge.PauseShortcutConsumedThisFrame) { if(ReceiptOpen || stage!=0)Flow.Instance?.ConsumePauseShortcut();if(ReceiptOpen) {GameAudio.Play(SoundCue.Cancel);view.CloseReceipts();} else Close(); return; }
             if(stage==0 && Keyboard.current.fKey.wasPressedThisFrame) { OpenOrder(); return; }
             if(stage==1 && !ReceiptOpen && view.actionArea.activeInHierarchy && CanAct) {
                 var keys=Keyboard.current;
@@ -276,6 +275,8 @@ namespace CookAndRun.Delivery
             if(run!=null && LastResult?.Success!=true)view.primaryLabel.text="튜토리얼 다시 도전";
             if(run!=null && LastResult?.Success!=true)view.ShowContinuationMessage("튜토리얼은 정확한 배달까지 연습합니다.\n주방에서 주문대로 다시 조리·포장한 후 재배달해 주세요.");
         }
+        /// <summary>프론트 결과 계속/재시도 버튼 연결. 인자/반환값 없음. 실제 0번 성공은 A 검증 후 선택 화면,
+        /// 실패는 같은 주방 재조리로 복귀한다. 독립 연습 실패만 연습 씬 재시작. 중복 요청은 무시한다.</summary>
         public void ReturnToShop()
         {
             if(!isActiveAndEnabled || stage!=6 || returning || LastResult==null) return;
@@ -286,7 +287,13 @@ namespace CookAndRun.Delivery
                 return;
             }
             // 실패는 연습 씬 전체를 재시작해 호출 기록/연습 봉투를 복원한다.
-            string nextScene=LastResult.Success?shopScene:"Tutorial_delivery";
+            if(LastResult.Success)
+            {
+                if(Flow.EnsureExists().ReturnToStageSelection())returning=true;
+                else view.SetMessage("스테이지 선택 씬과 전환 상태를 확인하세요.");
+                return;
+            }
+            string nextScene="Tutorial_delivery";
             if(string.IsNullOrWhiteSpace(nextScene) || !Application.CanStreamedLevelBeLoaded(nextScene)) { view.SetMessage("가게 씬을 빌드 목록에 등록하세요: "+nextScene); return; }
             returning=true;
             try {

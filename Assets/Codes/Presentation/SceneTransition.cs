@@ -15,10 +15,13 @@ namespace CookAndRun.Presentation
         private CanvasGroup group;
         private Image character;
         private Sprite[] frames;
+        private Material characterMaterial;
         private bool busy;
         private float animationStart;
         private int token;
         private bool holding;
+        /// <summary>주방 오프닝 프론트가 읽는 밝아지는 연출 시작 여부. false면 검정 로딩 화면이 아직 가려진 상태다.</summary>
+        public static bool IsKitchenRevealActive { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register()
@@ -43,46 +46,74 @@ namespace CookAndRun.Presentation
         {
             busy = true;
             bool skip = sceneName == "Making_Burger" || SceneManager.GetActiveScene().name == "Making_Burger";
+            bool startingTutorial = sceneName == "Stage1_Start";
             GameplayLoadingBridge.RunReset += RenewLoading;
             RenewLoading();
             GameplayLoadingBridge.IsTransitionActive = true;
             try
             {
                 if (!skip) EnsureView();
-                if (!skip) character.color = Color.white;
                 float started = Time.realtimeSinceStartup;
                 animationStart = started;
                 float fade = config == null ? 0.6f : Mathf.Max(0.01f, config.fadeSeconds);
-                if (!skip) yield return Fade(0, 1, fade);
+                float revealFade = startingTutorial ? 3f : sceneName == "Kitchen" ? 2f : fade;
+                if (!skip)
+                {
+                    group.blocksRaycasts = true;
+                    if (startingTutorial)
+                    {
+                        // 시작 메뉴를 2초 동안 검게 덮은 뒤 오토바이를 표시한다.
+                        character.color = Color.clear;
+                        yield return Fade(0, 1, 2f, true);
+                        character.color = Color.white;
+                        animationStart = Time.realtimeSinceStartup;
+                    }
+                    else { group.alpha = 1; character.color = Color.white; }
+                }
                 var operation = SceneManager.LoadSceneAsync(sceneName);
                 if (operation == null) throw new InvalidOperationException("씬 로드 요청 실패: " + sceneName);
                 while (!operation.isDone) yield return null;
-                // 새 씬 Start에서 초기화되는 회차와 로딩 잠금을 반영한다.
+                // Stage1_Start는 공유 Run/HUD를 준비하는 중간 씬이다. 화면을 열지 않고
+                // 같은 로딩 아래에서 주방까지 이동한다. 영속 Entry는 목적지를 확인해 재전환하지 않는다.
+                if (sceneName == "Stage1_Start")
+                {
+                    sceneName = "Kitchen";
+                    operation = SceneManager.LoadSceneAsync(sceneName);
+                    if (operation == null) throw new InvalidOperationException("씬 로드 요청 실패: " + sceneName);
+                    while (!operation.isDone) yield return null;
+                }
+                // 주방 오프닝의 카메라/화면 초기화가 검정 배경 아래에서 끝나도록 기다린다.
                 yield return null;
                 if (!skip)
                 {
                     float total = config == null ? 3f : Mathf.Max(fade * 2, config.totalSeconds);
-                    while (Time.realtimeSinceStartup - started < total - fade) yield return null;
+                    while (Time.realtimeSinceStartup - started < total - revealFade) yield return null;
+                    // 로딩이 빨라도 오토바이가 적어도 한 번은 움직이게 한다.
+                    if (startingTutorial)
+                        while (Time.realtimeSinceStartup - animationStart < 1f) yield return null;
                     if (sceneName == "Kitchen")
                     {
                         // 오토바이만 먼저 지운다. 검정 배경은 완전히 불투명하게 유지한다.
                         float fadeStarted = Time.realtimeSinceStartup;
-                        while (Time.realtimeSinceStartup - fadeStarted < fade)
+                        float actorFade = startingTutorial ? .25f : fade;
+                        while (Time.realtimeSinceStartup - fadeStarted < actorFade)
                         {
                             character.color = new Color(1, 1, 1,
-                                1 - Mathf.Clamp01((Time.realtimeSinceStartup - fadeStarted) / fade));
+                                1 - Mathf.Clamp01((Time.realtimeSinceStartup - fadeStarted) / actorFade));
                             yield return null;
                         }
                         character.color = new Color(1, 1, 1, 0);
-                        // 완전한 검정 프레임을 표시한 뒤 주방을 2초 동안 밝힌다.
+                        // 완전한 검정 프레임을 표시한 뒤 주방을 서서히 밝힌다.
                         yield return null;
-                        yield return Fade(1, 0, 2f);
+                        IsKitchenRevealActive = true;
+                        yield return Fade(1, 0, revealFade, startingTutorial);
                     }
                     else yield return Fade(1, 0, fade);
                 }
             }
             finally
             {
+                IsKitchenRevealActive = false;
                 if (group != null) { group.alpha = 0; group.blocksRaycasts = false; }
                 GameplayLoadingBridge.IsTransitionActive = false;
                 GameplayLoadingBridge.RunReset -= RenewLoading;
@@ -126,6 +157,12 @@ namespace CookAndRun.Presentation
             character = actor.GetComponent<Image>();
             character.preserveAspect = true;
             character.raycastTarget = false;
+            var silhouetteShader = Resources.Load<Shader>("LoadingSilhouette");
+            if (silhouetteShader != null)
+            {
+                characterMaterial = new Material(silhouetteShader);
+                character.material = characterMaterial;
+            }
             if (config == null || config.sheet == null)
             {
                 Debug.LogWarning("LoadingAnimation 시트가 없어 검은 페이드만 재생합니다.");
@@ -149,13 +186,15 @@ namespace CookAndRun.Presentation
             character.sprite = frames[index];
         }
 
-        private IEnumerator Fade(float from, float to, float seconds)
+        private IEnumerator Fade(float from, float to, float seconds, bool ease = false)
         {
             group.blocksRaycasts = true;
             float started = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - started < seconds)
             {
-                group.alpha = Mathf.Lerp(from, to, (Time.realtimeSinceStartup - started) / seconds);
+                float progress = Mathf.Clamp01((Time.realtimeSinceStartup - started) / seconds);
+                if (ease) progress = Mathf.SmoothStep(0f, 1f, progress);
+                group.alpha = Mathf.Lerp(from, to, progress);
                 yield return null;
             }
             group.alpha = to;
@@ -164,6 +203,7 @@ namespace CookAndRun.Presentation
         private void OnDestroy()
         {
             if (instance == this) instance = null;
+            if (characterMaterial != null) Destroy(characterMaterial);
             if (frames != null) foreach (var frame in frames) if (frame != null) Destroy(frame);
         }
     }

@@ -1,0 +1,16 @@
+{
+  "name": "CookAndRun.BackendA.Integration.Tests",
+  "references": [
+    "CookAndRun.Cooking.Core",
+    "CookAndRun.Delivery",
+    "CookAndRun.Delivery.Unity",
+    "CookAndRun.Progression",
+    "CookAndRun.Progression.Unity"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

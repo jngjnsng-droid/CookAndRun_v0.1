@@ -15,6 +15,9 @@ namespace CookAndRun.Cooking
         private Sprite menuSprite;
         private bool inputBlocked;
         private float fullFlashUntil;
+        private Vector3 tutorialTarget;
+        /// <summary>튜토리얼 프론트가 읽는 냉장고의 보이는 왼쪽 문 위치(월드 좌표). 생성 전에는 루트 위치다.</summary>
+        public Vector3 TutorialTargetPosition => tutorialTarget;
 
         /// <summary>프론트 표시 담당이 읽는 근접 여부. 냉장고 앞 선분까지의 거리로 판정한다.</summary>
         public bool IsInRange
@@ -40,6 +43,7 @@ namespace CookAndRun.Cooking
             Bounds bounds = background.sprite.bounds;
             Vector3 start = background.transform.TransformPoint(new Vector3(Mathf.Lerp(bounds.min.x, bounds.max.x, config.refrigeratorHorizontalRange.x), 0, 0));
             Vector3 end = background.transform.TransformPoint(new Vector3(Mathf.Lerp(bounds.min.x, bounds.max.x, config.refrigeratorHorizontalRange.y), 0, 0));
+            tutorialTarget=background.transform.TransformPoint(new Vector3(Mathf.Lerp(bounds.min.x,bounds.max.x,Mathf.Lerp(config.refrigeratorHorizontalRange.x,config.refrigeratorHorizontalRange.y,.25f)),bounds.center.y,0));
             rangeStart = new Vector2(start.x, player.position.y);
             rangeEnd = new Vector2(end.x, player.position.y);
             transform.position = new Vector3((start.x + end.x) / 2, player.position.y, 0);

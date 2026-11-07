@@ -58,7 +58,8 @@ namespace CookAndRun.Cooking
             }
             foreach (var canvas in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
             {
-                if (canvas.transform.IsChildOf(transform)) continue;
+                if (canvas.transform.IsChildOf(transform) || canvas.GetComponentInParent<CookAndRun.Presentation.GlobalPauseMenu>() != null ||
+                    canvas.GetComponentInParent<CookAndRun.Presentation.GuidedKitchenTutorial>() != null) continue;
                 var group = canvas.GetComponent<CanvasGroup>();
                 bool added = group == null;
                 if (added) group = canvas.gameObject.AddComponent<CanvasGroup>();
@@ -70,6 +71,7 @@ namespace CookAndRun.Cooking
 
         private void Update()
         {
+            if (GameplayLoadingBridge.IsSystemMenuOpen || GameplayLoadingBridge.PauseShortcutConsumedThisFrame) return;
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
                 CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.Cancel);
             if ((Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) ||
