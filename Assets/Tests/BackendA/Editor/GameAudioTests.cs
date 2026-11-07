@@ -27,7 +27,7 @@ public sealed class GameAudioTests
     [Test] public void AllEffectsAndFourBabbleReactionsContainAudio()
     {
         var clips = Resources.LoadAll<AudioClip>("Audio/CookAndRun");
-        Assert.AreEqual(24, clips.Length, "20개 효과음과 남녀 성공/실패 옹알이 4개");
+        Assert.AreEqual(25, clips.Length, "21개 효과음과 남녀 성공/실패 옹알이 4개");
         foreach(var clip in clips)
         {
             Assert.That(clip.length, Is.InRange(.05f, 10f), clip.name);

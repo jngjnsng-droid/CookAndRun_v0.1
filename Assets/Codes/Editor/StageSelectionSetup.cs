@@ -66,6 +66,7 @@ public static class StageSelectionSetup
             UnityEventTools.AddIntPersistentListener(button.onClick,selection.SelectStage,i);
             var label=Picture(map,"Stage"+i+"Label",Part(labels[i]),0,0,240,110);Anchor(label.rectTransform,new Vector2(xs[i],.29f));
         }
+        InstallTutorialClearBadge(selection,Part(27));
         var question=Picture(map,"FinalStageQuestion",Part(29),0,0,100,126);Anchor(question.rectTransform,new Vector2(.918f,.65f));
         var title=Picture(root,"StageSelectionTitle",Part(22),0,-24,390,144);Anchor(title.rectTransform,new Vector2(.5f,1));title.rectTransform.pivot=new Vector2(.5f,1);
         var shop=Picture(root,"ShopButton",Part(19),30,28,276,142);Anchor(shop.rectTransform,Vector2.zero);shop.rectTransform.pivot=Vector2.zero;
@@ -80,6 +81,34 @@ public static class StageSelectionSetup
         UnityEventTools.AddPersistentListener(leftButton.onClick,scroll.MoveLeft);UnityEventTools.AddPersistentListener(rightButton.onClick,scroll.MoveRight);
         new GameObject("EventSystem",typeof(EventSystem),typeof(InputSystemUIInputModule));
         EditorSceneManager.SaveScene(scene,"Assets/Scenes/Stage_Select.unity");
+    }
+    // 사용자 요청 클리어 표시는 기존 아틀라스 리본을 재사용한다. 저장된 다른 배치/버튼은 보존한다.
+    static void InstallTutorialClearBadge(StageSelectionScreen selection,Sprite ribbon)
+    {
+        var map=selection.transform.Find("MapViewport/MapContent");
+        var badge=map.Find("TutorialClearBadge")?.GetComponent<Image>();
+        if(badge==null)badge=Picture(map,"TutorialClearBadge",ribbon,0,0,220,84);
+        badge.sprite=ribbon;badge.raycastTarget=false;
+        Anchor(badge.rectTransform,new Vector2(.078f,.20f));
+        selection.tutorialClearBadge=badge.gameObject;badge.gameObject.SetActive(false);
+    }
+    /// <summary>편집 담당: 기존 선택 씬에 클리어 리본 연결만 추가한다. 전체 선택 화면을 재생성하지 않는다.</summary>
+    public static void AddTutorialClearBadge()
+    {
+        if(EditorApplication.isPlayingOrWillChangePlaymode)throw new InvalidOperationException("Play 종료 후 실행하세요.");
+        if(Enumerable.Range(0,SceneManager.sceneCount).Any(i=>SceneManager.GetSceneAt(i).isDirty))throw new InvalidOperationException("씬을 먼저 저장하세요.");
+        var previous=EditorSceneManager.GetSceneManagerSetup();
+        try {
+            var scene=EditorSceneManager.OpenScene("Assets/Scenes/Stage_Select.unity");
+            var path=AssetDatabase.FindAssets("t:Texture2D",new[]{"Assets/Sprites/Stage_Select"}).Select(AssetDatabase.GUIDToAssetPath)
+                .Single(p=>AssetDatabase.LoadAllAssetsAtPath(p).OfType<Sprite>().Count()>1);
+            var ribbon=AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().Single(s=>s.name.EndsWith("_27",StringComparison.Ordinal));
+            InstallTutorialClearBadge(Object.FindFirstObjectByType<StageSelectionScreen>(),ribbon);
+            EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);
+        } finally {
+            if(previous.Any(s=>s.isLoaded && s.isActive))EditorSceneManager.RestoreSceneManagerSetup(previous);
+            else EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        }
     }
     static void BuildPause()
     {

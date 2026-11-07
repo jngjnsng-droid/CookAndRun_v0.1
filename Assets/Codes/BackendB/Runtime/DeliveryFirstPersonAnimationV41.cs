@@ -76,7 +76,7 @@ namespace CookAndRun.Delivery
                 yield return Timeline(times[8],t=>{
                     int segment=0;while(segment<7 && t>times[segment+1])segment++;float u=Mathf.Clamp01((t-times[segment])/(times[segment+1]-times[segment]));int pose=Mathf.Min(7,u<.5f?segment:segment+1);
                     Vector2 p=Curve(t,times,points,3,5);RegisterKnock(pose,p,Mathf.Lerp(widths[segment],widths[segment+1],u));
-                    if(KnockContacts==0 && t>=times[3]){KnockContacts=1;LastKnockContact=hit;Sound(knockSound, CookAndRun.Audio.SoundCue.Knock);}if(KnockContacts==1 && t>=times[5]){KnockContacts=2;LastKnockContact=hit;Sound(knockSound, CookAndRun.Audio.SoundCue.Knock);}
+                    if(KnockContacts==0 && t>=times[3]){KnockContacts=1;LastKnockContact=hit;Sound(knockSound, CookAndRun.Audio.SoundCue.KnockTap);}if(KnockContacts==1 && t>=times[5]){KnockContacts=2;LastKnockContact=hit;Sound(knockSound, CookAndRun.Audio.SoundCue.KnockTap);}
                 });
             }
             hands.gameObject.SetActive(false);registeredArms.enabled=false;npc.gameObject.SetActive(true);SetSupplementNpc(DeliveryNpcPoseSet.Idle,0);

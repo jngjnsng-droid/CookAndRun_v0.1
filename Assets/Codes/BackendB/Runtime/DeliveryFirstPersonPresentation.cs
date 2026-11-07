@@ -127,8 +127,11 @@ namespace CookAndRun.Delivery
             Phase=DeliveryPresentationPhase.Calling;gripping=false;bool bell=action==DeliveryAction.Bell;int pose=bell?2:1;float x=bell?520:-190,reachScale=bell?1.6f:1.35f;
             hands.rectTransform.anchorMin=hands.rectTransform.anchorMax=new Vector2(.5f,0);hands.rectTransform.pivot=new Vector2(.5f,0);
             yield return Animate(.32f,t=>Arms(pose,Mathf.Lerp(.8f,reachScale,t),Mathf.Lerp(0,x,t),Mathf.Lerp(360,0,t)));
-            Sound(bell?bellSound:knockSound, bell?CookAndRun.Audio.SoundCue.Bell:CookAndRun.Audio.SoundCue.Knock);
-            for(int i=0;i<(bell?1:3);i++)yield return Animate(.18f,t=>Arms(pose,reachScale-Mathf.Sin(t*Mathf.PI)*.035f,x));
+            if(bell)Sound(bellSound,CookAndRun.Audio.SoundCue.Bell);
+            for(int i=0;i<(bell?1:2);i++) {
+                if(!bell)Sound(knockSound,CookAndRun.Audio.SoundCue.KnockTap);
+                yield return Animate(.24f,t=>Arms(pose,reachScale-Mathf.Sin(t*Mathf.PI)*.035f,x));
+            }
             yield return Animate(.3f,t=>Arms(pose,reachScale,x,t*500));hands.gameObject.SetActive(false);npc.gameObject.SetActive(true);SetNpc(0);
             for(int i=1;i<=3;i++){SetDoor(i);yield return Animate(.13f,t=>{});}Phase=DeliveryPresentationPhase.Choosing;
         }

@@ -173,7 +173,7 @@ MonoBehaviour:
   noticeBubble: {fileID: 8461212349331547363}
   returnButton: {fileID: 1919504820969661418}
   audioSource: {fileID: 8913950421344940019}
-  knockSound: {fileID: 8300000, guid: fad49dd256de406479df7d5ffef31588, type: 3}
+  knockSound: {fileID: 8300000, guid: c82bd6c2217148f98fa8e05984992baa, type: 3}
   bellSound: {fileID: 8300000, guid: b2e78a0d1d37eff44a416c459237841e, type: 3}
   deliverySound: {fileID: 0}
   doorBottomOffsets:

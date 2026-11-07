@@ -121,7 +121,7 @@ namespace CookAndRun.Delivery
                     yield return Animate(motionPack.knockSeconds[frame],t=>{
                         Vector2 contact=Vector2.Lerp(from,to,t);PoseHandV4(motionPack.knock,f,motionPack.knockScale,motionPack.knockContactPixels[f],contact);
                         if(f==3 || f==5)LastKnockContact=contact;
-                    });previous=to;if(frame==3 || frame==5)Sound(knockSound, CookAndRun.Audio.SoundCue.Knock);
+                    });previous=to;if(frame==3 || frame==5)Sound(knockSound, CookAndRun.Audio.SoundCue.KnockTap);
                 }
                 Vector2 start=v4HandPosition;yield return Animate(.15f,t=>{v4HandPosition=start+Vector2.down*(260*t);LayoutHandsV4();});
             }

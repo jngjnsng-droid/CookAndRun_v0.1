@@ -4,6 +4,16 @@ using UnityEngine;
 /// <summary>프론트의 저장된 버튼 연결만 담당한다. 재화/시간/진행 변경은 A 관리자에 위임한다.</summary>
 public sealed class StageSelectionScreen : MonoBehaviour
 {
+    /// <summary>프론트: 기존 스테이지 아틀라스의 클리어 리본을 편집 시 연결한다. 미연결은 표시만 생략한다.</summary>
+    public GameObject tutorialClearBadge;
+    Flow flow;
+    void OnEnable()
+    {
+        flow=Flow.EnsureExists();flow.Changed+=Refresh;
+        Refresh();
+    }
+    void OnDisable() {if(flow!=null)flow.Changed-=Refresh;}
+    void Refresh() {if(tutorialClearBadge!=null)tutorialClearBadge.SetActive(flow!=null && flow.TutorialCleared);}
     /// <summary>프론트: 스테이지 버튼 OnClick에 0~5 정수 연결. 전환 거절 시 현재 화면을 유지한다.
     /// 시간/주문은 관리자와 Stage1Entry가 시작하므로 여기서 추가 변경하지 않는다.</summary>
     public void SelectStage(int stageNumber) => Flow.EnsureExists().TrySelectStage(stageNumber);

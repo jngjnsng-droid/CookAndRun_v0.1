@@ -108,12 +108,10 @@ namespace CookAndRun.Presentation
             var run=Stage1Run.Instance;var pack=Object.FindFirstObjectByType<PackingController>();
             bool ownedPacking=pack!=null&&pack.IsOpen;
             string scene=SceneManager.GetActiveScene().name;
-            var delivery=scene=="Tutorial_delivery"?Object.FindFirstObjectByType<TutorialDeliveryController>():null;
-            bool deliveryModal=delivery!=null && (delivery.ReceiptOpen || delivery.view.window.activeSelf ||
-                delivery.view.actionArea.activeSelf || delivery.LastResult!=null || (delivery.firstPerson!=null && delivery.firstPerson.IsOpen));
+            // 주방 단계 관측이 남아 있어도 배달 맵에서는 냉장고/조리대 안내를 표시하지 않는다.
             bool show=GameplayLoadingBridge.IsTutorialMode&&run!=null&&!GameplayLoadingBridge.IsSceneSwitching&&!GameplayLoadingBridge.IsTransitionActive&&
-                !GameplayLoadingBridge.IsSystemMenuOpen&&!deliveryModal&&(GameplayLoadingBridge.CanGuideTutorial||ownedPacking)&&
-                (scene=="Kitchen"||scene=="Making_Burger"||scene=="Tutorial_delivery");
+                !GameplayLoadingBridge.IsSystemMenuOpen&&(GameplayLoadingBridge.CanGuideTutorial||ownedPacking)&&
+                (scene=="Kitchen"||scene=="Making_Burger");
             panel.SetActive(show);
             if(!show){trackedPlayer=null;HideTarget();RestorePrompt();return;}
             if(runToken!=run.AttemptToken){runToken=run.AttemptToken;walked=ran=0;sawOrder=false;displayed=(TutorialGuideStep)(-1);moveKeySeen=runKeySeen=false;moveKeyHeldFor=runKeyHeldFor=0;}

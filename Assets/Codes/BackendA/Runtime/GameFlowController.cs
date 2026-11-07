@@ -59,6 +59,9 @@ namespace CookAndRun.Progression
         public bool Stage1Mode {get;private set;}
         /// <summary>프론트/B 읽기: 실제 A 챕터 번호가 0인 조리·배달 튜토리얼. 화면 표시에만 0을 덧씌우지 않는다.</summary>
         public bool TutorialMode => HasRun && Session.ChapterNumber == 0;
+        /// <summary>선택 화면 담당 읽기: 성공 반응을 확인하고 튜토리얼 완료가 수락되면 true다.
+        /// Changed를 OnEnable에 구독/OnDisable에 해제하고 구독 직후 현재 값을 읽는다. 재선택으로 지우거나 재화에 반영하지 않는다.</summary>
+        public bool TutorialCleared { get; private set; }
         private bool tutorialSucceeded, tutorialDeliveryReported;
         private int publishedStage1Orders;
         /// <summary>표시 전용: 모달 UI가 영업 타이머를 멈추었는지 여부. 동작 입력과 Time.timeScale은 유지한다.</summary>
@@ -311,9 +314,12 @@ namespace CookAndRun.Progression
         /// true이면 선택 화면을 연다. 실패/중복은 false이며 본편 세션은 스테이지 1 선택 때 시작한다.</summary>
         public bool CompleteTutorialStage(int token, long target)
         {
-            if (!TutorialMode || !CanAcceptActions || token != Session.RunId || !tutorialSucceeded || Phase != OrderPhase.AwaitingOrder || target<0 || !CanLoad("Kitchen")) return false;
+            if (!TutorialMode || !CanAcceptActions || token != Session.RunId || !tutorialSucceeded || Phase != OrderPhase.AwaitingOrder || target<0) return false;
+            if (!ReturnToStageSelection()) return false;
             tutorialSucceeded = false;
-            return ReturnToStageSelection();
+            TutorialCleared = true;
+            Publish();
+            return true;
         }
 
         /// <summary>

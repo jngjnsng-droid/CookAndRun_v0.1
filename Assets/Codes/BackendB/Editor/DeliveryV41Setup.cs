@@ -73,7 +73,7 @@ namespace CookAndRun.Delivery.Editor
             p.handleGrip.gameObject.SetActive(false);p.handleGrip.sprite=null;
             p.registeredArms=p.hands.GetComponent<DeliveryRegisteredArms>()??p.hands.gameObject.AddComponent<DeliveryRegisteredArms>();p.registeredArms.enabled=false;
             p.npcDoorReach=p.npc.GetComponent<DeliveryNpcDoorReach>()??p.npc.gameObject.AddComponent<DeliveryNpcDoorReach>();p.npcDoorReach.enabled=false;
-            p.knockSound=AssetDatabase.LoadAssetAtPath<AudioClip>(Folder+"SoftWoodKnock.wav");if(p.audioSource==null)p.audioSource=p.gameObject.GetComponent<AudioSource>();if(p.audioSource==null)p.audioSource=p.gameObject.AddComponent<AudioSource>();p.audioSource.playOnAwake=false;p.audioSource.spatialBlend=0;p.audioSource.volume=.65f;
+            p.knockSound=Resources.Load<AudioClip>("Audio/CookAndRun/21-knock-tap");if(p.audioSource==null)p.audioSource=p.gameObject.GetComponent<AudioSource>();if(p.audioSource==null)p.audioSource=p.gameObject.AddComponent<AudioSource>();p.audioSource.playOnAwake=false;p.audioSource.spatialBlend=0;p.audioSource.volume=.65f;
             p.Open(false);p.Close();p.returnButton.gameObject.SetActive(false);EditorUtility.SetDirty(p);PrefabUtility.SaveAsPrefabAsset(p.gameObject,"Assets/Prefabs/Tutorial/Delivery/TutorialFirstPersonPresentation.prefab");EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);AssetDatabase.SaveAssets();
             Debug.Log("V41_SAVED: full viewport backdrop; .90 aperture; fixed-height continuous original door; registered arms; connected NPC behind door");
         }

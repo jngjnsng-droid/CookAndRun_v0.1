@@ -71,6 +71,28 @@ def babble(male, success):
     return result
 
 
+def knock(double=False):
+    """Dry wooden taps; the animation uses one tap per contact, other callers use a pair."""
+    rng = random.Random(1407)
+    starts = (0., .24) if double else (0.,)
+    duration = starts[-1] + .15
+    samples = []
+    body = 0.
+    for i in range(int(duration*RATE)):
+        t=i/RATE
+        body=.45*body+.55*rng.uniform(-1,1)
+        value=0.
+        for start in starts:
+            dt=t-start
+            if 0 <= dt < .15:
+                attack=min(1.,dt/.0015)
+                value += attack*(.65*math.sin(2*math.pi*320*dt)*math.exp(-dt*62)
+                    + .22*math.sin(2*math.pi*770*dt)*math.exp(-dt*100)
+                    + body*.55*math.exp(-dt*145)) * min(1.,(.15-dt)/.02)
+        samples.append(value)
+    return samples
+
+
 def foley(duration, events, noise=.0, frequency=180):
     rng = random.Random(79)
     samples = []
@@ -95,7 +117,6 @@ if __name__ == '__main__':
             write(('male-' if male else 'female-') + ('success' if success else 'failure'),
                   babble(male, success), .45)
     definitions = {
-        '14-knock': (.14, [(0, 155, 38)], 1.2),
         '15-bell': (.85, [(0, 784, 7), (.27, 622, 7)], .02),
         '16-handoff': (.32, [(0, 160, 17), (.07, 240, 22)], 3.8),
         '17-door-close': (.25, [(0, 95, 24), (.06, 320, 55)], 1.4),
@@ -105,4 +126,6 @@ if __name__ == '__main__':
     }
     for name, (duration, events, noise) in definitions.items():
         write(name, foley(duration, events, noise), .35)
-    print('Generated 4 NPC babble clips and 7 interaction effects (no playback).')
+    write('14-knock', knock(double=True), .65)
+    write('21-knock-tap', knock(), .65)
+    print('Generated 4 NPC babble clips and 8 interaction effects (no playback).')

@@ -85,7 +85,7 @@ namespace CookAndRun.Delivery
                 for(int frame=0;frame<8;frame++) {
                     int current=frame;v3HandFrame=frame;hands.sprite=animationPack.knock[frame];
                     Vector2 from=frame==0?new Vector2(x[frame],-500):v3HandPosition,to=new Vector2(x[frame],-355-(frame==7?60:0));
-                    if(frame==3 || frame==5)Sound(knockSound, CookAndRun.Audio.SoundCue.Knock);
+                    if(frame==3 || frame==5)Sound(knockSound, CookAndRun.Audio.SoundCue.KnockTap);
                     yield return Animate(animationPack.knockSeconds[frame],t=>{
                         v3HandPosition=Vector2.Lerp(from,to,t);LayoutHandsV3();
                         if(current==3 || current==5)LastKnockContact=v3HandPosition+(new Vector2(85,267)-hands.sprite.pivot)*v3HandScale;

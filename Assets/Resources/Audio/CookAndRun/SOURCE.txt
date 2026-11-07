@@ -12,7 +12,7 @@ User feedback, 2026-11-07: 01-click.wav now reuses the exact C4 02-cancel.wav au
 Original procedural synthesis using filtered seeded noise and irregular crackle.
 These are short cooking-start effects, not sampled recordings or cooking loops.
 
-14-knock.wav through 20-discard.wav and all four NPC reaction WAVs:
+14-knock.wav through 21-knock-tap.wav and all four NPC reaction WAVs:
 Original deterministic procedural synthesis (2026-11-07).
 Generator: Documentation/AudioTools/generate_character_audio.py.
 NPC voices are rhythmic voiced syllables with harmonic formants, not TTS or spoken Korean.
@@ -22,3 +22,5 @@ replace the initial uniform syllables and 22 Hz pitch wobble.
 No Animal Crossing audio or other third-party recordings were used.
 The prior Windows Heami TTS clips have been replaced.
 No BGM assets are generated or modified.
+Knock revision: 14-knock contains two dry wooden taps 0.24 seconds apart;
+21-knock-tap is a single contact for the two animated hand strikes.
