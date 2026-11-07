@@ -1,4 +1,5 @@
 using System;
+using CookAndRun.Audio;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -123,6 +124,7 @@ namespace CookAndRun.Cooking
         {
             if (float.IsPositiveInfinity(InteractionDistanceSquared) || !GrillInteractionInput.IsNearest(this)) return 0;
             int moved = inventory.MoveFinishedFoodsTo(shared);
+            if (moved == 0) GameAudio.Play(SoundCue.Rejected);
             selected.Clear(); NotifyChanged();
             view.ShowMessage(moved > 0 ? moved + "개를 포장대로 옮겼어요." : "옮길 완성 음식이 없어요. 패티는 조리 인벤토리에 남습니다.");
             return moved;
@@ -135,7 +137,7 @@ namespace CookAndRun.Cooking
             if (open && (!CanAct() || !IsNearTable())) return false;
             IsOpen = open;
             if (open) { loadingId = flow.BeginLoading(); holdsLoading = true; openPacking = this; }
-            else ReleaseLoading();
+            else { ReleaseLoading(); GameAudio.Play(SoundCue.Cancel); }
             view.SetOpen(open); NotifyChanged(); return true;
         }
         /// <summary>선택 표시 담당이 0 기반 대기 슬롯의 선택 여부를 읽는다.</summary>
@@ -152,10 +154,10 @@ namespace CookAndRun.Cooking
         public bool TryPackSelected()
         {
             if (!IsOpen || !holdsLoading || !GameplayLoadingBridge.CanUseOwnedOverlay(loadingId)) return false;
-            if (TotalBagCount >= shared.BagCapacity) {view.ShowMessage("배달 가방이 가득 찼어요. 먼저 배달을 완료해 주세요.");return false;}
+            if (TotalBagCount >= shared.BagCapacity) {GameAudio.Play(SoundCue.Rejected);view.ShowMessage("배달 가방이 가득 찼어요. 먼저 배달을 완료해 주세요.");return false;}
             if (!shared.TryPack(new SortedSet<int>(selected), out var bag))
-            { view.ShowMessage(shared.Bags.Count >= shared.BagCapacity ? "배달 가방이 가득 찼어요. 음식은 그대로 유지됩니다." : "봉투에 함께 담을 음식을 먼저 선택해 주세요."); return false; }
-            selected.Clear(); NotifyChanged(); view.ShowMessage(bag.Contents.Count + "개를 종이봉투에 담았어요."); return true;
+            { GameAudio.Play(SoundCue.Rejected); view.ShowMessage(shared.Bags.Count >= shared.BagCapacity ? "배달 가방이 가득 찼어요. 음식은 그대로 유지됩니다." : "봉투에 함께 담을 음식을 먼저 선택해 주세요."); return false; }
+            GameAudio.Play(SoundCue.Packed); selected.Clear(); NotifyChanged(); view.ShowMessage(bag.Contents.Count + "개를 종이봉투에 담았어요."); return true;
         }
         private void NotifyChanged()
         {

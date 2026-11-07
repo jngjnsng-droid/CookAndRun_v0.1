@@ -1,4 +1,5 @@
 using UnityEngine;
+using CookAndRun.Audio;
 using CookAndRun.Progression;
 
 namespace CookAndRun.Cooking
@@ -113,7 +114,9 @@ namespace CookAndRun.Cooking
             if (!CanInteract() || !GrillInteractionInput.IsNearest(this)) return false;
             int index = FindNearestSlot();
             if (index < 0) return false;
+            bool wasEmpty = slots[index].state.State == PattyState.Empty;
             bool changed = slots[index].state.TryInteract(() => inventory.TryAddItem(FoodItem.FrenchFries));
+            if (changed && wasEmpty && slots[index].state.State == PattyState.Cooking) GameAudio.Play(SoundCue.FryerStart);
             RefreshAll();
             return changed;
         }

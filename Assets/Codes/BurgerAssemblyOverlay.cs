@@ -70,6 +70,8 @@ namespace CookAndRun.Cooking
 
         private void Update()
         {
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+                CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.Cancel);
             if ((Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) ||
                 Time.timeScale <= 0 || GameplayLoadingBridge.IsLoading)
                 Close();

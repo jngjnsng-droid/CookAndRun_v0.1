@@ -1,4 +1,5 @@
 using System;
+using CookAndRun.Audio;
 using UnityEngine;
 using CookAndRun.Progression;
 
@@ -189,13 +190,28 @@ namespace CookAndRun.Cooking
             foreach (Slot slot in slots) slot.model.Tick(Time.deltaTime, cookSeconds, burnAfterSeconds);
             selectedSlotIndex = CanInteract() && GrillInteractionInput.IsNearest(this) ? FindNearestSlot() : -1;
             if (selectedSlotIndex >= 0 && GrillInteractionInput.TryConsumePress(this))
-                slots[selectedSlotIndex].model.TryInteract(TryStoreCookedPatty);
+                TryInteract();
             RefreshAll();
+        }
+
+        /// <summary>조리 입력 담당의 F/기존 버튼 요청. 가장 가까운 철판 칸만 시작·회수·폐기한다.
+        /// 범위 밖/입력 차단/조리 중/보관 실패는 false이며 음식 상태를 유지한다. 빈 칸의 조리 시작 성공에만 시작음을 한 번 재생한다.</summary>
+        public bool TryInteract()
+        {
+            if (!CanInteract() || !GrillInteractionInput.IsNearest(this)) return false;
+            int index = FindNearestSlot();
+            if (index < 0) return false;
+            var model = slots[index].model;
+            bool wasEmpty = model.State == PattyState.Empty;
+            bool changed = model.TryInteract(TryStoreCookedPatty);
+            if (changed && wasEmpty && model.State == PattyState.Cooking) GameAudio.Play(SoundCue.GrillStart);
+            RefreshAll();
+            return changed;
         }
 
         private bool CanInteract()
         {
-            if (player == null || inputBlocked || BurgerAssemblyOverlay.BlocksKitchenInput || Time.timeScale <= 0f ||
+            if (!isActiveAndEnabled || player == null || inputBlocked || BurgerAssemblyOverlay.BlocksKitchenInput || Time.timeScale <= 0f ||
                 flow == null || flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions) ||
                 Input.GetKeyDown(KeyCode.Escape)) return false;
             foreach (GameRuleUI window in ruleWindows)

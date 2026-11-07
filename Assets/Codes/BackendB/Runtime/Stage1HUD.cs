@@ -1,4 +1,5 @@
 using System;
+using CookAndRun.Audio;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
@@ -98,14 +99,14 @@ namespace CookAndRun.Delivery
             DeliveryReadableStyle.FramePanel(status.transform.parent.gameObject);
             orderBoard=ordersPanel.AddComponent<Stage1OrderBoard>();orderBoard.Initialize(run,ordersText,ordersClose);
             travel.onClick.AddListener(()=>run.Travel(SceneManager.GetActiveScene().name=="Kitchen"?run.DeliveryScene:"Kitchen"));
-            clear.onClick.AddListener(()=>run.Clear());orders.onClick.AddListener(()=>ordersPanel.SetActive(!ordersPanel.activeSelf));
+            clear.onClick.AddListener(()=>run.Clear());orders.onClick.AddListener(()=> { if(ordersPanel.activeSelf) CloseOrders(); else OpenOrders(); });
             retry.onClick.AddListener(run.Retry);resume.onClick.AddListener(()=>Flow.Instance.SetPaused(false));
             menu.onClick.AddListener(()=>Flow.Instance.ReturnToMenu());ordersClose.onClick.AddListener(CloseOrders);
         }
         /// <summary>씬 전환/닫기 버튼에서 호출. 주문 조회는 시간을 멈추지 않으며 이전 정지 토큰도 해제한다.</summary>
-        public void CloseOrders() {ordersPanel.SetActive(false);if(Flow.Instance!=null)Flow.Instance.SetBusinessClockSuspended(this,false);}
+        public void CloseOrders() {if(ordersPanel.activeSelf && Flow.Instance!=null && Flow.Instance.Session.State==SessionState.Playing)GameAudio.Play(SoundCue.Cancel);ordersPanel.SetActive(false);if(Flow.Instance!=null)Flow.Instance.SetBusinessClockSuspended(this,false);}
         /// <summary>첫 주문 확인 연결에서 호출. 현재 주문을 기존 전체 주문 창에 표시하며 조회 중 영업 시간은 흐른다.</summary>
-        public void OpenOrders() {ordersPanel.SetActive(true);}
+        public void OpenOrders() {if(!ordersPanel.activeSelf)GameAudio.Play(SoundCue.OrderPaper);ordersPanel.SetActive(true);}
         void Update()
         {
             if(run==null || run.Batch==null)return;

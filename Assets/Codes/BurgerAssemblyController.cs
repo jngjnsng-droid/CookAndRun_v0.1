@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CookAndRun.Audio;
 using CookAndRun.Progression;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -119,6 +120,7 @@ namespace CookAndRun.Cooking
             var overlay = GetComponentInParent<BurgerAssemblyOverlay>();
             if (overlay == null && !Application.CanStreamedLevelBeLoaded("Kitchen")) return;
             if (!CanUseInput()) return;
+            GameAudio.Play(SoundCue.Cancel);
             // 화면 닫기는 저장된 조립을 보존한다. 취소 버튼은 마지막 레이어만 되돌린다.
             if (overlay != null) overlay.Close();
             else BurgerKitchenReturn.LoadKitchen();
@@ -141,11 +143,12 @@ namespace CookAndRun.Cooking
         /// </summary>
         public bool TryCompleteBurger()
         {
-            if (!CanCompleteBurger) return false;
+            if (!CanCompleteBurger) { if(CanUseInput()) GameAudio.Play(SoundCue.Rejected); return false; }
             if (pendingBurger == null) pendingBurger = new BurgerRecipe(recipeLayers);
             bool completed = completion.TryCompleteWithCommit(layers.Count, AvailablePatties,
                 amount => amount == pendingBurger.PattyCount && KitchenPattyInventory.TryStoreBurger(pendingBurger, stock.TryConsume));
-            if(completed)BurgerDraftWorkspace.Clear(SelectedDraft);
+            if(completed) { BurgerDraftWorkspace.Clear(SelectedDraft); GameAudio.Play(SoundCue.BurgerReady); }
+            else GameAudio.Play(SoundCue.Rejected);
             RefreshFinishButton();
             return completed;
         }
@@ -194,7 +197,7 @@ namespace CookAndRun.Cooking
             if(recipeLayers[last]==BurgerIngredient.Patty && !completion.TryRemovePatty())return false;
             var image=layers[last];image.gameObject.SetActive(false);Destroy(image.gameObject);
             layers.RemoveAt(last);recipeLayers.RemoveAt(last);accumulatedHeight=layerHeights[last];layerHeights.RemoveAt(last);
-            pendingBurger=null;BurgerDraftWorkspace.Save(SelectedDraft,recipeLayers);RefreshFinishButton();return true;
+            pendingBurger=null;BurgerDraftWorkspace.Save(SelectedDraft,recipeLayers);RefreshFinishButton();GameAudio.Play(SoundCue.Cancel);return true;
         }
         void BuildDraftControls()
         {
@@ -303,7 +306,7 @@ namespace CookAndRun.Cooking
             Sprite sprite = addingBottomBun ? bottomBun : ingredients[selectedIngredientIndex];
             if (sprite == null) return false;
             bool addingPatty = selectedIngredientIndex == 0;
-            if (addingPatty && (stock == null || !completion.TryAddPatty(restoringDraft?int.MaxValue:AvailablePatties))) return false;
+            if (addingPatty && (stock == null || !completion.TryAddPatty(restoringDraft?int.MaxValue:AvailablePatties))) { if(!restoringDraft) GameAudio.Play(SoundCue.Rejected); return false; }
             var renderer = new GameObject("Layer" + layers.Count + "_" + sprite.name).AddComponent<SpriteRenderer>();
             renderer.transform.SetParent(layerRoot, false);
             renderer.sprite = sprite;
@@ -341,7 +344,7 @@ namespace CookAndRun.Cooking
             layers.Add(renderer);
             recipeLayers.Add(addingBottomBun ? BurgerIngredient.BottomBun : (BurgerIngredient)selectedIngredientIndex);
             pendingBurger = null;
-            if(!restoringDraft)BurgerDraftWorkspace.Save(SelectedDraft,recipeLayers);
+            if(!restoringDraft) { BurgerDraftWorkspace.Save(SelectedDraft,recipeLayers); GameAudio.Play(SoundCue.Ingredient); }
             RefreshFinishButton();
             return true;
         }

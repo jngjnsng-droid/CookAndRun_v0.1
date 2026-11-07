@@ -1,4 +1,5 @@
 using System;
+using CookAndRun.Audio;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -13,6 +14,8 @@ namespace CookAndRun.Delivery
     public sealed class TutorialDeliveryController : MonoBehaviour, IDeliveryViewContext
     {
         public TutorialDeliveryData data;
+        /// <summary>프론트 음성 연결. 현재 튜토리얼 원화는 여성 NPC이며, 원화를 교체하면 이 값도 함께 지정한다.</summary>
+        public NpcVoice customerVoice = NpcVoice.Female;
         TutorialDeliveryData IDeliveryViewContext.PresentationData => data;
         Transform IDeliveryViewContext.Player => player;
         Transform IDeliveryViewContext.Customer => customer;
@@ -118,7 +121,7 @@ namespace CookAndRun.Delivery
             view.SetPrompt(CanStartInteraction);
             if((stage==1 && !CanOpenMenu) || ((stage==2 || stage==4) && !CanDeliver)) Close();
             if(Keyboard.current==null) return;
-            if(Keyboard.current.escapeKey.wasPressedThisFrame) { if(ReceiptOpen || stage!=0)Flow.Instance?.ConsumePauseShortcut();if(ReceiptOpen) view.CloseReceipts(); else Close(); return; }
+            if(Keyboard.current.escapeKey.wasPressedThisFrame) { if(ReceiptOpen || stage!=0)Flow.Instance?.ConsumePauseShortcut();if(ReceiptOpen) {GameAudio.Play(SoundCue.Cancel);view.CloseReceipts();} else Close(); return; }
             if(stage==0 && Keyboard.current.fKey.wasPressedThisFrame) { OpenOrder(); return; }
             if(stage==1 && !ReceiptOpen && view.actionArea.activeInHierarchy && CanAct) {
                 var keys=Keyboard.current;
@@ -202,6 +205,7 @@ namespace CookAndRun.Delivery
         public void Close()
         {
             if(stage==5 || stage==6 || returning) return;
+            if(stage!=0) GameAudio.Play(SoundCue.Cancel);
             selectedBag=null; method=DeliveryAction.None; stage=0; view.Hide(); UnlockPlayer();
         }
         /// <summary>프론트 확인 취소/다시 선택: 유효한 전달 방식과 거리일 때만 가방 표시. 소비/재판정 없음.</summary>
@@ -242,12 +246,14 @@ namespace CookAndRun.Delivery
         IEnumerator PresentDelivery(DeliveryResult result)
         {
             yield return view.AnimateHandoff((result.Actions & DeliveryAction.Door)!=0 ? doorstep : interactionAnchor);
-            view.ShowReaction(result,data.GetResponse(result),!worldReaction);
-            view.ShowCustomerResponse(data.GetResponse(result));
-            yield return React(result.Success);
+            string response=GameAudio.ReactionLine(result.Success);
+            float audioSeconds=GameAudio.PlayDelivery(result,result.Success,customerVoice,this);
+            view.ShowReaction(result,response,!worldReaction);
+            view.ShowCustomerResponse(response);
+            yield return React(result.Success,audioSeconds);
             reaction=null; view.AllowResultAcknowledge();
         }
-        IEnumerator React(bool success)
+        IEnumerator React(bool success,float audioSeconds)
         {
             var frames=success?happyFrames:angryFrames;
             bool available=frames!=null && frames.Length>0 && Array.TrueForAll(frames,s=>s!=null);
@@ -255,7 +261,7 @@ namespace CookAndRun.Delivery
             npcReactionActive=worldReaction;
             if(worldReaction && available && npcAnimator!=null) npcAnimator.enabled=false;
             float elapsed=0;
-            while(elapsed<Mathf.Max(.1f,reactionSeconds)) {
+            while(elapsed<Mathf.Max(Mathf.Max(.1f,reactionSeconds),audioSeconds)) {
                 if(available) { var frame=frames[Mathf.Min(frames.Length-1,(int)(elapsed*6)%frames.Length)]; if(worldReaction && npcRenderer!=null) npcRenderer.sprite=frame; view.SetPortraitFrame(frame); }
                 elapsed+=Time.unscaledDeltaTime; yield return null;
             }
@@ -291,6 +297,7 @@ namespace CookAndRun.Delivery
         }
         void OnDisable()
         {
+            GameAudio.StopVoice(this);
             UnlockPlayer();
             if(reaction!=null) { StopCoroutine(reaction); RestoreNpc(); reaction=null; resumeReaction=true; }
             if(view!=null && stage<5) Close();

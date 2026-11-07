@@ -1,4 +1,5 @@
 using System;
+using CookAndRun.Audio;
 using System.Collections;
 using System.Linq;
 using UnityEngine;
@@ -94,7 +95,7 @@ namespace CookAndRun.Delivery
                 if(assetPack!=null) receiptPanel.GetComponent<Image>().color=Color.clear;
             });
             receiptBack.onClick.AddListener(controller.OpenTravelReceipt);
-            receiptClose.onClick.AddListener(CloseReceipts);
+            receiptClose.onClick.AddListener(() => { GameAudio.Play(SoundCue.Cancel); CloseReceipts(); });
             previousPage.onClick.AddListener(() => { page--; RefreshBags(); });
             nextPage.onClick.AddListener(() => { page++; RefreshBags(); });
             actionButtons[0].onClick.AddListener(() => controller.ActivateInteractionSlot(2));
@@ -196,6 +197,7 @@ namespace CookAndRun.Delivery
         }
         public void OpenReceiptList(DeliveryOrder value, bool completed)
         {
+            if (!receiptPanel.activeSelf) GameAudio.Play(SoundCue.OrderPaper);
             resumeMenu = resumeMenu || actionArea.activeSelf;
             resumeWindow = resumeWindow || window.activeSelf;
             actionArea.SetActive(false); window.SetActive(false); HideTooltip(); prompt.SetActive(false);
@@ -366,7 +368,7 @@ namespace CookAndRun.Delivery
             bag.anchoredPosition=savedBagPosition;bag.sizeDelta=savedBagSize;
             scroll.anchoredPosition=savedScrollPosition;scroll.sizeDelta=savedScrollSize;
         }
-        public void SetMessage(string value) { message.text = value; }
+        public void SetMessage(string value) { message.text = value; if(!string.IsNullOrEmpty(value))GameAudio.Play(SoundCue.Rejected); }
         public void BeginHandoff(DeliveryResult result)
         {
             presentedResult = result; selectedId = null; CloseReceipts(); HideTooltip();

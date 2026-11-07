@@ -1,0 +1,21 @@
+CookAndRun audio previews, 2026-11-05
+
+01-click.wav through 11-stage-failure.wav:
+Original procedural synthesis for this project (sine tones, envelopes and seeded noise).
+These are the previously provided local preview effects; no third-party recordings were sampled.
+
+User-selected replacements, 2026-11-05:
+02-cancel.wav: C4-double-tap.wav (original procedural double tap).
+05-ingredient.wav: I4-board-tap.wav (original procedural board tap).
+12-grill-start.wav / 13-fryer-start.wav:
+Original procedural synthesis using filtered seeded noise and irregular crackle.
+These are short cooking-start effects, not sampled recordings or cooking loops.
+
+female-success.wav / female-failure.wav / male-success.wav / male-failure.wav:
+Rendered locally with installed Windows Microsoft Heami Desktop Korean SAPI TTS.
+Female: pitch absmiddle=1, Rate=0. Male: pitch absmiddle=-7, Rate=-1.
+The male variant is a lower-pitched rendering of the same installed voice, not a separate male voice model.
+Success text: 배달의 황족이군요!!
+Failure text: 지금 장난해요?!
+The game plays the rendered WAV files without runtime TTS or a network service.
+SAPI pitch reference: https://learn.microsoft.com/en-us/previous-versions/windows/desktop/ee431815(v=vs.85)

@@ -1,4 +1,5 @@
 using System.Collections;
+using CookAndRun.Audio;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -16,6 +17,10 @@ namespace CookAndRun.Delivery
         public Animator playerAnimator;
         public Transform[] doors;
         public SpriteRenderer[] customers,doorBags;
+        /// <summary>프론트 음성 연결: customers와 같은 순서. 기존 씬은 할머니/남성 회사원/여성 주민이다. 성별은 판정과 무관하다.</summary>
+        public NpcVoice[] customerVoices = { NpcVoice.Female, NpcVoice.Male, NpcVoice.Female };
+        /// <summary>실제 현관의 NPC 음성(읽기 전용). 선택 영수증과 무관하며 NPC가 없거나 연결이 누락되면 None이다.</summary>
+        public NpcVoice CurrentCustomerVoice => run != null && run.Batch != null && CustomerIndex >= 0 && customerVoices != null && CustomerIndex < customerVoices.Length ? customerVoices[CustomerIndex] : NpcVoice.None;
         public TutorialDeliveryView view;
         public Button[] receiptEntries;
         public Text[] receiptLabels;
@@ -152,7 +157,7 @@ namespace CookAndRun.Delivery
             if(stage==1 && !InRange)Close();
             var k=Keyboard.current;if(k==null)return;
             if(k.escapeKey.wasPressedThisFrame) {
-                if(view.IsReceiptOpen) {Flow.Instance.ConsumePauseShortcut();view.CloseReceipts();}
+                if(view.IsReceiptOpen) {Flow.Instance.ConsumePauseShortcut();GameAudio.Play(SoundCue.Cancel);view.CloseReceipts();}
                 else if(stage!=0) {Flow.Instance.ConsumePauseShortcut();Close();}
                 return;
             }
@@ -239,10 +244,11 @@ namespace CookAndRun.Delivery
         {
             yield return view.AnimateHandoff(method==DeliveryAction.Hand?Customer:TargetDoor);
             if(run.Ended)yield break;
-            string response=result.Success?"오! 주문 그대로네요. 오늘도 배달의 달인!":"앗, 제 주문이 길을 잃었네요! 다음엔 영수증도 같이 봐주세요.";
-            view.customerPortrait.sprite=customers[run.SelectedOrder].sprite;
+            string response=GameAudio.ReactionLine(result.Success);
+            float audioSeconds=GameAudio.PlayDelivery(result,result.Success,CurrentCustomerVoice,this);
+            view.customerPortrait.sprite=CustomerIndex>=0?customers[CustomerIndex].sprite:null;
             view.ShowReaction(result,response,CustomerState!=DeliveryCustomerState.Available);view.ShowCustomerResponse(response);
-            yield return new WaitForSecondsRealtime(1.2f);
+            yield return new WaitForSecondsRealtime(Mathf.Max(1.2f,audioSeconds));
             if(run.Ended)yield break;
             finishedReaction=true;view.AllowResultAcknowledge();
             view.primary.onClick.RemoveAllListeners();view.primary.onClick.AddListener(AcknowledgeResult);
@@ -267,7 +273,7 @@ namespace CookAndRun.Delivery
         }
         public void ReturnToShop() {if(CanAct)run.Travel("Kitchen");}
         /// <summary>ESC/닫기. 결과 처리 중에는 무시하고 실제 호출 기록은 보존한다.</summary>
-        public void Close() {if(stage==5)return;stage=0;selectedBag=null;method=DeliveryAction.None;view.Hide();}
+        public void Close() {if(stage==5)return;if(stage!=0 || view.window.activeSelf || view.actionArea.activeSelf)GameAudio.Play(SoundCue.Cancel);stage=0;selectedBag=null;method=DeliveryAction.None;view.Hide();}
         void LateUpdate()
         {
             if(run==null)return;
@@ -293,6 +299,7 @@ namespace CookAndRun.Delivery
         }
         void OnDisable()
         {
+            GameAudio.StopVoice(this);
             if(locked && playerMovement!=null)playerMovement.enabled=oldMovement;
             if(Flow.Instance!=null)Flow.Instance.SetBusinessClockSuspended(this,false);
             if(run!=null && player!=null && !run.Ended)run.ReturnPositionX=player.position.x;
