@@ -1,5 +1,8 @@
 # 백엔드 A 작동 코드 연결 안내
 
+> 2026-11-08 표현 연결: [Audio-Integration.md](Audio-Integration.md)의 조립·조리·포장·배달 피드백을 추가했다. `SessionFeedback`은 `Session.RunId`, `RemainingSeconds`, `CompletedOrders`, `ChapterRevenue`, `LastResult`와 `TutorialGuide.Step`을 읽기만 한다. 본편 30초/10초 경고는 회차마다 각 한 번, 튜토리얼에는 없다. HUD는 현재 표시 영역만 `Bind`로 전달한다. 정산 금액 표시는 실제 수익 증가분이며 UI에서 재화나 시간을 추가 변경하지 않는다. 새 효과 API는 표시 담당용으로 기존 조리/포장/배달 성공 뒤에만 호출하고 복원/실패에는 실행하지 않는다. BGM·NPC 음성 원본·A 판정·시간·재고 규칙은 유지한다.
+> 관련 고유 테스트 37개 최종 통과. 세부 결과와 무음 렌더 검증 범위는 위 사운드 문서 및 `UserSettings/FeedbackValidation-20261108/summary.json`을 따른다. 새 회차의 표현 정리는 이미 확정된 모델 데이터를 되돌리지 않는다.
+
 > 2026-11-07 배달 안내/튜토리얼 완료 보완: `GuidedKitchenTutorial`은 Kitchen/Making_Burger에서만 표시한다. 음료 챙기기 등 이전 단계가 남아 있어도 배달 씬에 주방 안내/화살표를 띄우지 않으며 실제 F 상호작용 안내는 유지한다. `GameFlowController.TutorialCleared`는 성공 반응 확인 뒤 `CompleteTutorialStage`가 선택 화면 복귀를 수락한 경우에만 true다. 실패/잘못된 토큰/반응 미확인/전환 거절은 완료로 기록하지 않는다. `StageSelectionScreen`은 OnEnable에서 Changed 구독 후 현재 값을 읽고 OnDisable에서 해제하며, 기존 아틀라스의 클리어 리본 표시만 갱신한다. 재선택은 계속 가능하다.
 > 현재 클리어 기록은 실행 중 메모리에 보관한다. 메뉴·선택 화면 재방문과 튜토리얼 재플레이에는 유지되며 게임 종료 후 저장은 아직 적용하지 않았다.
 > 검증: Unity 6000.0.65f1 분리 복사본에서 관련 고유 테스트 12개 최종 통과. 음료 단계가 남은 배달 진입, 실제 조리/실패/재도전/성공, 실패·미확인·잘못된 토큰의 클리어 거절, 완료 리본/재선택 유지, 노크 두 접촉과 음원을 검사했다. 결과와 화면 렌더는 `UserSettings/TutorialCompletionValidation-20261107`에 있으며 테스트는 무음이다.

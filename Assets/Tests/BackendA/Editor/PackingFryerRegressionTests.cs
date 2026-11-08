@@ -95,7 +95,9 @@ public sealed class PackingFryerRegressionTests
         // 포장 이후 남은 슬롯 인덱스에 맞춰 상세 내용도 다시 계산한다.
         Hover(buttons[0],true);Assert.IsTrue((bool)Call(packing,"ToggleSelection",0));Assert.IsFalse(description.gameObject.activeInHierarchy);
         Assert.IsTrue((bool)Call(packing,"TryPackSelected"));Hover(buttons[0],true);
-        StringAssert.Contains("양파 × 2",description.text);Assert.AreEqual(5,state.Count);
+        Assert.IsTrue(ingredientNames.Where(t=>t.gameObject.activeSelf).Any(t=>t.text=="양파"));
+        Assert.IsTrue(ingredientCounts.Where(t=>t.gameObject.activeSelf).Any(t=>t.text=="× 2"));
+        Assert.IsFalse(ingredientNames.Where(t=>t.gameObject.activeSelf).Any(t=>t.text=="치즈"));Assert.AreEqual(5,state.Count);
         Assert.IsTrue((bool)Call(packing,"SetOpen",false));Assert.IsFalse(description.gameObject.activeInHierarchy);
         model.Reset();player.transform.position=((Transform)Get(frySlot,"point")).position;
         yield return null;Assert.IsTrue((bool)Call(fryer,"TryInteract"));
@@ -115,6 +117,8 @@ public sealed class PackingFryerRegressionTests
             Assert.IsTrue((bool)Call(assembly,"TryPlaceSelectedIngredient"));
         }
         ((Button)Get(assembly,"finishButton")).onClick.Invoke();
+        Assert.AreEqual("Making_Burger",SceneManager.GetActiveScene().name,"본편 완성은 연속 조리를 유지한다.");
+        ((Button)Get(assembly,"backButton")).onClick.Invoke();
         yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && Flow.Instance.CanAcceptActions);yield return null;
         fryer=Find("FryerSystem");var restored=(FryerSlotState)Get(Slot(fryer,0),"state");
         Assert.AreSame(model,restored,"씬 왕복에서 동일 튀김 기록 유지");Assert.AreNotEqual(PattyState.Empty,restored.State);

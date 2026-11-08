@@ -71,6 +71,7 @@ namespace CookAndRun.Delivery
         void SetNpc(int frame)
         {
             if(animationPack!=null){SetNpcV3(frame);return;}
+            if(Phase==DeliveryPresentationPhase.WalkingInside && VisibleNpcFrame!=frame)NpcFootstep();
             VisibleNpcFrame=frame;npc.sprite=npcFrames[frame];npc.rectTransform.sizeDelta=npc.sprite.rect.size*npcPixelScale;
             float foot=npc.sprite.pivot.x/npc.sprite.rect.width;npc.rectTransform.pivot=new Vector2(foot,0);
             npcHead.anchorMin=npcHead.anchorMax=npcGrip.anchorMin=npcGrip.anchorMax=new Vector2(foot,0);
@@ -80,6 +81,7 @@ namespace CookAndRun.Delivery
         void SetDoor(int frame)
         {
             if(animationPack!=null){SetDoorV3(frame);return;}
+            OpeningSound(frame>0);
             var s=doorFrames[frame];door.sprite=s;door.rectTransform.pivot=new Vector2(s.pivot.x/s.rect.width,s.pivot.y/s.rect.height);
             float scale=doorPixelScale*doorFrames[0].rect.height/s.rect.height;
             door.rectTransform.sizeDelta=s.rect.size*scale;door.rectTransform.anchoredPosition=doorHinge;DoorIsClosed=frame==0;doorFrame=frame;
@@ -149,8 +151,19 @@ namespace CookAndRun.Delivery
             if((result.Actions&DeliveryAction.Door)==0 && DoorIsClosed) CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.DoorClose);
         }
         CookAndRun.Audio.NpcVoice reactionVoice;
-        float ReactionAudio(DeliveryResult result) => CookAndRun.Audio.GameAudio.PlayDelivery(result,result.Success,
-            (result.Actions&DeliveryAction.Door)!=0?CookAndRun.Audio.NpcVoice.None:reactionVoice,this);
+        float ReactionAudio(DeliveryResult result)
+        {
+            float seconds=CookAndRun.Audio.GameAudio.PlayDelivery(result,result.Success,
+                (result.Actions&DeliveryAction.Door)!=0?CookAndRun.Audio.NpcVoice.None:reactionVoice,this);
+            if(seconds>0)CookAndRun.Feedback.GameFeedback.Celebrate(npc.gameObject.activeInHierarchy?npcHead:notice.rectTransform,result.Success,!npc.gameObject.activeInHierarchy,npc.gameObject.activeInHierarchy?new Vector2(-40,-10):Vector2.zero);
+            return seconds;
+        }
+        void OpeningSound(bool opening)
+        {
+            if(opening&&DoorIsClosed&&Phase==DeliveryPresentationPhase.Calling)
+                CookAndRun.Audio.GameAudio.PlayThrottled(CookAndRun.Audio.SoundCue.DoorOpen,.3f);
+        }
+        void NpcFootstep() { CookAndRun.Audio.GameAudio.PlayThrottled(CookAndRun.Audio.SoundCue.NpcStep,.22f); }
         IEnumerator DeliverSequence(DeliveryResult result,string response)
         {
             if(motionPack!=null){yield return DeliverV4(result,response);yield break;}

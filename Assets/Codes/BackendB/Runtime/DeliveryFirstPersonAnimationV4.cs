@@ -62,6 +62,7 @@ namespace CookAndRun.Delivery
         }
         void SetSupplementNpc(DeliveryNpcPoseSet set,int frame)
         {
+            if(Phase==DeliveryPresentationPhase.Turning && (frame==1||frame==3) && (NpcPoseSet!=set||VisibleNpcFrame!=frame))NpcFootstep();
             NpcPoseSet=set;VisibleNpcFrame=frame;
             var sprites=set==DeliveryNpcPoseSet.Idle?motionPack.idle:set==DeliveryNpcPoseSet.AngryClose?motionPack.angryClose:motionPack.calmClose;
             var heads=set==DeliveryNpcPoseSet.Idle?motionPack.idleHeads:set==DeliveryNpcPoseSet.AngryClose?motionPack.angryHeads:motionPack.calmHeads;
@@ -157,6 +158,7 @@ namespace CookAndRun.Delivery
             LayoutViewV4();var before=new Vector3[4];envelope.rectTransform.GetWorldCorners(before);
             envelope.transform.SetParent(groundAnchor,true);var r=envelope.rectTransform;r.anchorMin=r.anchorMax=Vector2.one*.5f;r.anchoredPosition=Vector2.zero;r.localScale=Vector3.one;
             var after=new Vector3[4];r.GetWorldCorners(after);for(int i=0;i<4;i++)GroundTransferError=Mathf.Max(GroundTransferError,Vector2.Distance(InComposition(before[i]),InComposition(after[i])));
+            CookAndRun.Feedback.GameFeedback.Contact(envelope);
             BagGrounded=true;GroundContactTick=Time.frameCount;groundShadow.gameObject.SetActive(true);Phase=DeliveryPresentationPhase.GroundContact;
         }
         IEnumerator PlaceV4()

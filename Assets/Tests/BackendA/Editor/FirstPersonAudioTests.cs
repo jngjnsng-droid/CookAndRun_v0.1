@@ -39,6 +39,10 @@ public sealed class FirstPersonAudioTests
             Assert.AreEqual(hand?DeliveryAction.Hand:DeliveryAction.Door,c.LastResult.Actions & (DeliveryAction.Hand|DeliveryAction.Door));
             Assert.AreEqual(c.customerVoice,Read(p,"reactionVoice"));
             var audio=Object.FindFirstObjectByType<GameAudio>();var source=(AudioSource)Read(audio,"speech");
+            if(hand) Assert.GreaterOrEqual(((int[])Read(audio,"playedFrames"))[(int)SoundCue.DoorOpen],0,"실제 문 열림에 한 번 연결");
+            yield return null;
+            var audit=System.Array.Find(System.AppDomain.CurrentDomain.GetAssemblies(),a=>a.GetType("CookAndRun.Delivery.Editor.DeliveryGraphicsAudit")!=null);
+            audit.GetType("CookAndRun.Delivery.Editor.DeliveryGraphicsAudit").GetMethod("CaptureScene").Invoke(null,new object[]{"Documentation/FeedbackValidation/"+(hand?"NpcReaction":"DoorContactResult")+".png",1280,720});
             if(hand) {
                 float audioDeadline=Time.realtimeSinceStartup+3;
                 while(source.clip==null && p.Phase==DeliveryPresentationPhase.Reacting && Time.realtimeSinceStartup<audioDeadline)yield return null;

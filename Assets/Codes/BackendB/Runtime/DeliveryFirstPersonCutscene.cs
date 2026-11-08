@@ -22,7 +22,7 @@ namespace CookAndRun.Delivery
         }
         void SetCutsceneDoor(int index)
         {
-            var pack=motionPack.cutscenePack;index=Mathf.Clamp(index,0,4);CutsceneDoorPose=index;doorFrame=Mathf.RoundToInt(index*7/4f);DoorIsClosed=index==0;
+            OpeningSound(index>0);var pack=motionPack.cutscenePack;index=Mathf.Clamp(index,0,4);CutsceneDoorPose=index;doorFrame=Mathf.RoundToInt(index*7/4f);DoorIsClosed=index==0;
             doorProjection.enabled=false;doorProjection.SetAngle(index*motionPack.doorOpenAngle/4);
             var sprite=pack.doorSequence[index];float scale=cutsceneHingeSpan/Vector2.Distance(pack.doorHingeTop[index],pack.doorHingeBottom[index]);door.sprite=sprite;
             var r=door.rectTransform;r.anchorMin=r.anchorMax=Vector2.one*.5f;r.pivot=pack.doorHingeBottom[index]/sprite.rect.size;r.sizeDelta=sprite.rect.size*scale;r.anchoredPosition=cutsceneHingeBottom;r.localScale=Vector3.one;r.localRotation=Quaternion.identity;

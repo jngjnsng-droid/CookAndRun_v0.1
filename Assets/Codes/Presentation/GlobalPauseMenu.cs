@@ -54,6 +54,7 @@ namespace CookAndRun.Presentation
         public void OpenMenu()
         {
             if (opening || GameplayLoadingBridge.IsSystemMenuOpen || !GameplayLoadingBridge.SetSystemMenuOpen(true)) return;
+            CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.MenuOpen);
             opening = true; int request = ++operation;
             StartCoroutine(CaptureAndShow(request));
         }
@@ -85,6 +86,7 @@ namespace CookAndRun.Presentation
         /// <summary>프론트 게임 재개 버튼/ESC. 캡처 대기 중 취소도 가능하며 원래 정지 상태를 A가 복원한다.</summary>
         public void ResumeGame()
         {
+            if (GameplayLoadingBridge.IsSystemMenuOpen) CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.Cancel);
             operation++; opening = false; panel.SetActive(false);
             GameplayLoadingBridge.SetSystemMenuOpen(false); PlayerPrefs.Save();
         }

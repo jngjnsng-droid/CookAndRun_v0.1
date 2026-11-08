@@ -70,6 +70,7 @@ namespace CookAndRun.Presentation
                     }
                     else { group.alpha = 1; character.color = Color.white; }
                 }
+                if (!skip) CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.Departure);
                 var operation = SceneManager.LoadSceneAsync(sceneName);
                 if (operation == null) throw new InvalidOperationException("씬 로드 요청 실패: " + sceneName);
                 while (!operation.isDone) yield return null;

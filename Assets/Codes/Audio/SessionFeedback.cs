@@ -1,0 +1,68 @@
+using CookAndRun.Audio;
+using CookAndRun.Progression;
+using UnityEngine;
+
+namespace CookAndRun.Feedback
+{
+    /// <summary>프론트 표현 전용. A의 현재 회차/시간/정산을 읽으며 장면 왕복에도 알림을 반복하지 않는다.</summary>
+    public sealed class SessionFeedback : MonoBehaviour
+    {
+        static SessionFeedback instance;
+        GameFlowController flow;
+        RectTransform timer, wallet, result;
+        int runId = -1, chapterNumber = -1, completed, guide;
+        long revenue;
+        double remaining;
+        bool warned30, warned10;
+        ChapterResult chapter;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reset() { instance = null; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Bootstrap()
+        {
+            if (instance == null) new GameObject("Session feedback").AddComponent<SessionFeedback>();
+        }
+        void Awake() { instance = this; DontDestroyOnLoad(gameObject); flow = GameFlowController.EnsureExists(); }
+        void OnDestroy() { if(instance==this)instance=null; }
+
+        /// <summary>HUD 표시 담당이 현재 화면의 타이머/재화/결과 영역을 매 갱신에 연결한다. 상태 변경 없이 읽으며 파괴된 대상은 자동 무시한다.</summary>
+        public static void Bind(RectTransform clock, RectTransform money, RectTransform outcome)
+        {
+            if(instance==null)return;
+            instance.timer=clock;instance.wallet=money;instance.result=outcome;
+        }
+        void LateUpdate()
+        {
+            if(flow==null || !flow.HasRun)return;
+            var s=flow.Session;
+            int step=(int)flow.TutorialGuide.Step;
+            if(runId!=s.RunId || chapterNumber!=s.ChapterNumber) {
+                GameFeedback.ClearTransient();
+                runId=s.RunId;chapterNumber=s.ChapterNumber;remaining=s.RemainingSeconds;completed=s.CompletedOrders;
+                revenue=s.ChapterRevenue;guide=step;warned30=warned10=false;chapter=s.LastResult;
+                return;
+            }
+            if(!flow.TutorialMode && s.State==SessionState.Playing) {
+                bool warning=false;
+                if(!warned30 && remaining>30 && s.RemainingSeconds<=30){warned30=true;warning=true;}
+                if(!warned10 && remaining>10 && s.RemainingSeconds<=10){warned10=true;warning=true;}
+                if(warning) {
+                    GameAudio.PlayThrottled(SoundCue.TimeWarning,.2f);
+                    GameFeedback.Pulse(timer,s.RemainingSeconds<=10?new Color(1,.3f,.15f):GameFeedback.Gold);
+                }
+            }
+            remaining=s.RemainingSeconds;
+            if(flow.TutorialMode) {
+                if(step>guide) GameAudio.PlayThrottled(SoundCue.TutorialStep,.2f);
+                guide=step; // 재도전의 뒤로 이동은 무음, 다시 달성한 단계는 실제 전진 때만 알린다.
+            }
+            if(s.CompletedOrders>completed) GameFeedback.Money(wallet,s.ChapterRevenue-revenue);
+            completed=s.CompletedOrders;revenue=s.ChapterRevenue;
+            if(s.LastResult!=null && !ReferenceEquals(chapter,s.LastResult) && result!=null && result.gameObject.activeInHierarchy) {
+                chapter=s.LastResult;
+                if(chapter.Passed)GameFeedback.Stamp(result);
+            }
+        }
+    }
+}

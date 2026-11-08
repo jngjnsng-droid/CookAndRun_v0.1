@@ -63,7 +63,8 @@ namespace CookAndRun.Cooking
             foreach (var canvas in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
             {
                 if (canvas.transform.IsChildOf(transform) || canvas.GetComponentInParent<CookAndRun.Presentation.GlobalPauseMenu>() != null ||
-                    canvas.GetComponentInParent<CookAndRun.Presentation.GuidedKitchenTutorial>() != null) continue;
+                    canvas.GetComponentInParent<CookAndRun.Presentation.GuidedKitchenTutorial>() != null ||
+                    canvas.GetComponentInParent<CookAndRun.Feedback.GameFeedback>() != null) continue;
                 bool sharedHud = canvas.GetComponent<CookAndRun.Delivery.Stage1HUD>() != null;
                 bool inventory = canvas.GetComponent<KitchenInventoryView>() != null;
                 if (sharedHud || inventory)

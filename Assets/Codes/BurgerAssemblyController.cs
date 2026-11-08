@@ -190,7 +190,11 @@ namespace CookAndRun.Cooking
             if (pendingBurger == null) pendingBurger = new BurgerRecipe(recipeLayers);
             bool completed = completion.TryCompleteWithCommit(layers.Count, AvailablePatties,
                 amount => amount == pendingBurger.PattyCount && KitchenPattyInventory.TryStoreBurger(pendingBurger, stock.TryConsume));
-            if(completed) { BurgerDraftWorkspace.Clear(SelectedDraft); GameAudio.Play(SoundCue.BurgerReady); }
+            if(completed) {
+                BurgerDraftWorkspace.Clear(SelectedDraft); GameAudio.Play(SoundCue.BurgerReady);
+                CookAndRun.Feedback.GameFeedback.BurstWorld(MapPoint(new Vector2(836, 650)), CookAndRun.Feedback.GameFeedback.Gold);
+                KitchenInventoryView.CelebrateNewestBurger();
+            }
             else GameAudio.Play(SoundCue.Rejected);
             RefreshFinishButton();
             return completed;
@@ -254,7 +258,7 @@ namespace CookAndRun.Cooking
         public bool SelectDraft(int index)
         {
             if(!CanUseInput() || !BurgerDraftWorkspace.Select(index))return false;
-            LoadDraft();return true;
+            LoadDraft();if(index<draftButtons.Count)CookAndRun.Feedback.GameFeedback.Pulse((RectTransform)draftButtons[index].transform);return true;
         }
         void LoadDraft()
         {
@@ -447,7 +451,16 @@ namespace CookAndRun.Cooking
             layers.Add(renderer);
             recipeLayers.Add(addingBottomBun ? BurgerIngredient.BottomBun : (BurgerIngredient)selectedIngredientIndex);
             pendingBurger = null;
-            if(!restoringDraft) { BurgerDraftWorkspace.Save(SelectedDraft,recipeLayers); GameAudio.Play(SoundCue.Ingredient); }
+            if(!restoringDraft) {
+                BurgerDraftWorkspace.Save(SelectedDraft,recipeLayers);
+                Vector2 center=Vector2.zero;
+                foreach(var point in ContainerOutlines[selectedIngredientIndex])center+=point;
+                center/=ContainerOutlines[selectedIngredientIndex].Length;
+                renderer.gameObject.AddComponent<IngredientLandingFeedback>().Begin(MapPoint(center),selectedIngredientIndex);
+                var path=highlightPaths[selectedIngredientIndex];var world=new Vector3[path.Length];
+                for(int i=0;i<path.Length;i++)world[i]=highlightRoot.TransformPoint(path[i]);
+                CookAndRun.Feedback.GameFeedback.OutlineWorld(world,renderer);
+            }
             RefreshFinishButton();
             feedbackUntil=0;
             if(NextTutorialIngredientIndex>=0)selectedIngredientIndex=NextTutorialIngredientIndex;

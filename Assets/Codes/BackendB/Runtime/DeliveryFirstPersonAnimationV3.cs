@@ -46,7 +46,7 @@ namespace CookAndRun.Delivery
         void SetDoorV3(int frame)
         {
             if(motionPack!=null && motionPack.continuousV41 && doorProjection!=null){SetDoorAngleV41(frame*motionPack.doorOpenAngle/7);return;}
-            doorFrame=frame;DoorIsClosed=frame==0;door.sprite=animationPack.doors[frame];
+            OpeningSound(frame>0);doorFrame=frame;DoorIsClosed=frame==0;door.sprite=animationPack.doors[frame];
             door.rectTransform.pivot=door.sprite.pivot/door.sprite.rect.size;
             door.rectTransform.sizeDelta=door.sprite.rect.size*doorPixelScale;
             door.rectTransform.anchoredPosition=doorHinge;
@@ -111,6 +111,7 @@ namespace CookAndRun.Delivery
         }
         void TransferV3()
         {
+            CookAndRun.Feedback.GameFeedback.Contact(envelope);
             var before=SeparateBagCornersV3();Vector2 center=InComposition(npcGrip.position),half=animationPack.npcBagPixels.size*npcPixelScale*.5f;
             var after=new[]{center+new Vector2(-half.x,-half.y),center+new Vector2(-half.x,half.y),center+half,center+new Vector2(half.x,-half.y)};
             for(int i=0;i<4;i++)TransferContinuityError=Mathf.Max(TransferContinuityError,Vector2.Distance(before[i],after[i]));
@@ -153,7 +154,7 @@ namespace CookAndRun.Delivery
                         float progress=(current+t)/12f;
                         npc.rectTransform.anchoredPosition=start+new Vector2(415*progress,240*progress)+Vector2.up*(current%2==0?Mathf.Sin(t*Mathf.PI)*2:0);
                         npc.rectTransform.localScale=Vector3.one*Mathf.Lerp(1,.68f,progress);
-                    });CompletedWalkSteps++;
+                    });CompletedWalkSteps++;NpcFootstep();
                 }
                 var bounds=animationPack.npcOpaquePixels[VisibleNpcFrame];var sprite=npc.sprite;
                 Vector2 left=((RectTransform)npc.transform.parent).InverseTransformPoint(npc.rectTransform.TransformPoint((new Vector2(bounds.xMin,bounds.center.y)-sprite.pivot)*npcPixelScale));

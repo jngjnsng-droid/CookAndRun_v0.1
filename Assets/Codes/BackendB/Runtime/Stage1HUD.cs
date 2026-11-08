@@ -61,7 +61,7 @@ namespace CookAndRun.Delivery
             if(canvas!=null)canvas.enabled=run!=null && run.Batch!=null && flow!=null &&
                 !flow.IsSwitchingScene && flow.Session.LoadingDepth==0 && scene!="MainPlay" && scene!="Stage1_Start";
         }
-        void LateUpdate() {RefreshResponsiveLayout();}
+        void LateUpdate() {RefreshResponsiveLayout();CookAndRun.Feedback.SessionFeedback.Bind(TimerRect, moneyPanel!=null?moneyPanel.rectTransform:HeaderRect, resultImage!=null?resultImage.rectTransform:null);}
         /// <summary>화면 표시 담당: 해상도/Free Aspect 변경 시 상단·하단 여백과 모달 배율만 갱신한다.
         /// Canvas 루트나 주인공/맵 Scale은 변경하지 않는다. 시간·돈·주문 상태에는 영향이 없다.</summary>
         public void RefreshResponsiveLayout()
