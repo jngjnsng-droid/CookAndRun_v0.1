@@ -301,12 +301,15 @@ namespace CookAndRun.Progression
             tutorialDeliveryReported = true; tutorialSucceeded = success; Phase = OrderPhase.CustomerReaction; Publish(); return true;
         }
 
-        /// <summary>0번 B가 실패 결과 확인 후 주방 재조리를 요청할 때 현재 토큰으로 호출한다.
-        /// 확인한 실패에서만 다음 실제 전달 보고를 허용한다. 시간/재화/회차는 유지하며 성공/중복 요청은 false다.</summary>
-        public bool PrepareTutorialRetry(int token)
+        /// <summary>0번 B가 확인한 실패를 재시도할 때 현재 회차 token으로 호출한다. deliveryOnly는 실제 음식 일치와
+        /// 봉투 체크포인트를 검증한 Stage1Run만 true로 전달한다. true면 조리/포장 안내를 유지하고 배달부터 재개한다.
+        /// 시간/재화/회차는 유지한다. 성공/중복/오래된 토큰은 false이며 프론트가 별도로 음식/보상을 지급하지 않는다.</summary>
+        public bool PrepareTutorialRetry(int token, bool deliveryOnly = false)
         {
             if(!TutorialMode || !CanAcceptActions || token!=Session.RunId || !tutorialDeliveryReported || tutorialSucceeded || Phase!=OrderPhase.AwaitingOrder)return false;
-            tutorialDeliveryReported=false;TutorialGuide.RestartCooking();Publish();return true;
+            tutorialDeliveryReported=false;
+            if(deliveryOnly)TutorialGuide.RestartDelivery();else TutorialGuide.RestartCooking();
+            Publish();return true;
         }
 
         /// <summary>B가 성공 결과의 NPC 반응·확인을 마친 뒤 계속 버튼에서 호출한다.

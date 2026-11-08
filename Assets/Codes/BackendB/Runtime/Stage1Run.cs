@@ -31,6 +31,14 @@ namespace CookAndRun.Delivery
         public DeliveryAction TutorialCalls { get; private set; }
         /// <summary>튜토리얼 화면 재연결 시 읽는 반응 확인 여부. OnDisable/씬 왕복으로 초기화하지 않는다.</summary>
         public bool TutorialResultAcknowledged { get; private set; }
+        /// <summary>B 표시/콜백 담당 읽기: 명시적 재시도마다 증가. 씬 시작에 저장하고 이전 세대 콜백은 무시한다.</summary>
+        public int TutorialDeliveryGeneration { get; private set; }
+        /// <summary>안내 담당 읽기: 실제 영수증 요청 확인 여부. 메뉴 취소/씬 왕복에 보존하고 명시적 재시도에서 초기화한다.</summary>
+        public bool TutorialRequestsRead { get; private set; }
+        TutorialDeliveryCheckpoint tutorialCheckpoint;
+        bool retryingTutorial;
+        /// <summary>결과 표시 담당 읽기: 정확한 음식의 실패이며 실제 봉투 체크포인트가 있을 때만 배달 재시도가 가능하다.</summary>
+        public bool CanRetryDeliveryOnly => IsTutorial && tutorialCheckpoint!=null && tutorialCheckpoint.CanRestore(Batch?.Delivery);
         public Stage1Batch Batch {get;private set;}
         public int SelectedOrder {get;set;}
         public int UnlockedStage {get;private set;}=1;
@@ -78,6 +86,7 @@ namespace CookAndRun.Delivery
             Batch=new Stage1Batch(unchecked(Environment.TickCount+AttemptToken),AttemptToken.ToString());
             TutorialCalls=DeliveryAction.None;
             TutorialResultAcknowledged=false;
+            TutorialDeliveryGeneration++;TutorialRequestsRead=false;tutorialCheckpoint=null;retryingTutorial=false;
             if(IsTutorial)Batch.InitializeTutorial(TutorialSource.order);else NextBatch();
         }
         /// <summary>모든 주문 결과 확인 후 호출한다. 남은 음식 봉투·금액·시간을 유지하고 새 주문 ID를 발급한다.</summary>
@@ -143,6 +152,19 @@ namespace CookAndRun.Delivery
         {
             if(IsTutorial && (action==DeliveryAction.Bell || action==DeliveryAction.Knock))TutorialCalls|=action;
         }
+        /// <summary>B 안내가 영수증 상세 요청을 실제 표시한 뒤 호출. 인자/반환 없음. 본편은 무시하고 주문/음식을 변경하지 않는다.</summary>
+        public void MarkTutorialRequestsRead() { if(IsTutorial)TutorialRequestsRead=true; }
+        /// <summary>B 원자적 전달 수락 콜백: 소비 전 실제 주문과 선택 봉투를 복사하고 A에 결과를 보고한다.
+        /// 세대는 씬 시작 값. 오래된 콜백/중복/본편은 false로 무소비. 보상 지급 없음.</summary>
+        public bool AcceptTutorialDelivery(DeliveryResult result,int generation)
+        {
+            if(result==null || !IsTutorial || retryingTutorial || generation!=TutorialDeliveryGeneration)return false;
+            var order=Batch.Delivery.ReadOrder(result.OrderId);var bag=Batch.Delivery.ReadBag(result.BagId);
+            if(order==null || bag==null)return false;
+            var checkpoint=new TutorialDeliveryCheckpoint(order,bag);
+            if(!Flow.Instance.ReportTutorialDelivery(AttemptToken,result.Success))return false;
+            tutorialCheckpoint=checkpoint;return true;
+        }
         /// <summary>튜토리얼 반응 확인 뒤 복귀 버튼 담당이 한 번 호출. 공유 세션의 실제 성공과 A의 반응 종료를 확인한다.
         /// 성공하면 스테이지 선택 화면을 연다. 본편 초기 주문/180초는 1번 선택 때 시작한다. 실패/중복/로딩 중은 false.</summary>
         public bool CompleteTutorial()
@@ -151,13 +173,25 @@ namespace CookAndRun.Delivery
                 !Flow.Instance.CompleteTutorialStage(AttemptToken,revenueTarget))return false;
             return true;
         }
-        /// <summary>잘못 배달한 0번의 결과 확인 후 복귀 담당이 호출. 재조리 기회를 주며 같은 세션/시간/미소비 봉투를 보존한다.
-        /// 성공 주문/본편/정지 중은 false. 소비된 봉투를 자동 지급하거나 새 실패 제한을 만들지 않는다.</summary>
+        /// <summary>0번 결과 버튼 담당이 확인된 실패에서 한 번 호출. 실제 음식 일치+체크포인트가 있으면 실제 봉투만
+        /// 한 번 복원해 기존 배달 시작 씬, 음식 오류면 봉투 복원 없이 Kitchen으로 이동한다. 시간/재화/회차는 유지한다.
+        /// 성공/본편/정지/중복/미등록 씬은 false. 메뉴 닫기나 일반 씬 재진입에서는 호출하지 않는다.</summary>
         public bool RetryTutorialDelivery()
         {
-            if(!IsTutorial || !TutorialResultAcknowledged || Batch.Delivery.GetResult(Batch.OrderIds[0])?.Success!=false ||
-                !Flow.Instance.PrepareTutorialRetry(AttemptToken) || !Batch.Delivery.ReopenFailedTutorialOrder(Batch.OrderIds[0]))return false;
-            TutorialCalls=DeliveryAction.None;TutorialResultAcknowledged=false;NotifyChanged();return Flow.Instance.LoadGameplayScene("Kitchen");
+            if(!IsTutorial || retryingTutorial || !TutorialResultAcknowledged || Batch.Delivery.GetResult(Batch.OrderIds[0])?.Success!=false ||
+                !Flow.Instance.CanAcceptActions || Flow.Instance.IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive)return false;
+            bool deliveryOnly=CanRetryDeliveryOnly;
+            string destination=deliveryOnly?DeliveryScene:"Kitchen";
+            if(!Application.CanStreamedLevelBeLoaded(destination))return false;
+            retryingTutorial=true;
+            bool prepared=deliveryOnly?
+                tutorialCheckpoint.TryRestore(Batch.Delivery,()=>Flow.Instance.PrepareTutorialRetry(AttemptToken,true)):
+                Flow.Instance.PrepareTutorialRetry(AttemptToken) && Batch.Delivery.ReopenFailedTutorialOrder(Batch.OrderIds[0]);
+            if(!prepared){retryingTutorial=false;return false;}
+            TutorialDeliveryGeneration++;TutorialCalls=DeliveryAction.None;TutorialResultAcknowledged=false;TutorialRequestsRead=false;
+            ReturnPositionX=null;tutorialCheckpoint=null;
+            bool loaded=Flow.Instance.LoadGameplayScene(destination);
+            retryingTutorial=false;NotifyChanged();return loaded;
         }
         /// <summary>B가 NPC 반응 종료 후 확인 버튼에서 호출. 실제 저장된 결과와 A 반응 단계를 검증하고 확인 여부를 보존한다.
         /// 결과 없음/정지/중복 확인은 false. 단계 전환은 이후 복귀 버튼에서 요청한다.</summary>

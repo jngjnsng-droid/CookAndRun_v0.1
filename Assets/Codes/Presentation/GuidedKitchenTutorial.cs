@@ -37,6 +37,10 @@ namespace CookAndRun.Presentation
         BurgerAssemblyController assemblyController;
         SpriteRenderer promptToHide, hiddenPrompt, extraPromptToHide, hiddenExtra;
         bool previousPromptOff, previousExtraOff;
+        bool deliveryGuide;
+        string deliveryGuideKey;
+        float deliveryGuideChangedAt, selectedBagSeenFor;
+        string observedBag;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatic(){instance=null;}
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Bootstrap(){var prefab=Resources.Load<GuidedKitchenTutorial>("GuidedKitchenTutorial");if(prefab!=null)Instantiate(prefab);}
@@ -108,6 +112,16 @@ namespace CookAndRun.Presentation
             var run=Stage1Run.Instance;var pack=Object.FindFirstObjectByType<PackingController>();
             bool ownedPacking=pack!=null&&pack.IsOpen;
             string scene=SceneManager.GetActiveScene().name;
+            var delivery=Object.FindFirstObjectByType<TutorialDeliveryController>();
+            deliveryGuide=GameplayLoadingBridge.IsTutorialMode && run!=null && delivery!=null && scene==run.DeliveryScene;
+            if(deliveryGuide) {
+                RestorePrompt();trackedPlayer=null;assemblyController=null;
+                bool visible=delivery.CanShowGuide && !GameplayLoadingBridge.IsSceneSwitching && !GameplayLoadingBridge.IsTransitionActive &&
+                    !GameplayLoadingBridge.IsSystemMenuOpen && (delivery.InteractionStage!=6 || delivery.LastResult?.Success==true);
+                panel.SetActive(visible);
+                if(!visible){HideTarget();return;}
+                RefreshDelivery(delivery,run);return;
+            }
             // 주방 단계 관측이 남아 있어도 배달 맵에서는 냉장고/조리대 안내를 표시하지 않는다.
             bool show=GameplayLoadingBridge.IsTutorialMode&&run!=null&&!GameplayLoadingBridge.IsSceneSwitching&&!GameplayLoadingBridge.IsTransitionActive&&
                 !GameplayLoadingBridge.IsSystemMenuOpen&&(GameplayLoadingBridge.CanGuideTutorial||ownedPacking)&&
@@ -163,6 +177,65 @@ namespace CookAndRun.Presentation
             if(order?.expected?.foods!=null)foreach(var food in order.expected.foods)
                 switch(food.id){case "cola":return FoodItem.ColaCan;case "cola-bottle":return FoodItem.ColaBottle;case "zero-cola":return FoodItem.ZeroColaCan;case "zero-cola-bottle":return FoodItem.ZeroColaBottle;}
             return FoodItem.ZeroColaCan;
+        }
+        void RefreshDelivery(TutorialDeliveryController delivery,Stage1Run run)
+        {
+            var view=delivery.view;
+            worldTarget=null;uiTarget=null;targetText="";
+            card.gameObject.SetActive(false);
+            foreach(var key in pressedKeys)key.gameObject.SetActive(false);
+            progress.gameObject.SetActive(true);instruction.gameObject.SetActive(true);
+            progress.text="배달 안내";
+            ((RectTransform)panel.transform).sizeDelta=new Vector2(460,154);
+            instruction.rectTransform.anchoredPosition=new Vector2(0,-48);
+            instruction.rectTransform.sizeDelta=new Vector2(424,94);
+            string text,hint,keyName;
+            if(delivery.InteractionStage==6) {
+                keyName="success";text=delivery.TutorialResultMessage;
+                hint="스테이지 선택하기를 눌러 튜토리얼을 마무리하세요.";
+                uiTarget=delivery.firstPerson!=null?delivery.firstPerson.returnButton.transform as RectTransform:view.primary.transform as RectTransform;
+            } else if(view.receiptPanel.activeSelf) {
+                bool detail=view.receiptImage.gameObject.activeInHierarchy;
+                keyName=detail?"requests-detail":"requests-list";
+                text="손님이 어떻게 받아 달라고 했는지 확인해요.";
+                hint=detail?"호출·전달 요청을 읽고 빨간 X로 닫아 주세요.":"영수증을 눌러 호출·전달 요청을 확인하세요.";
+                uiTarget=detail?view.receipt.requestScroll.transform as RectTransform:view.receiptEntry.transform as RectTransform;
+            } else if(delivery.InteractionStage==4) {
+                keyName="confirm";text="주문과 봉투 내용을 비교하고 전달을 확인하세요.";
+                hint="음식·재료·수량과 전달 방식을 확인한 뒤 전달 확정을 누르세요.";
+                uiTarget=view.primary.transform as RectTransform;
+            } else if(delivery.InteractionStage==2) {
+                if(observedBag!=delivery.SelectedBagId){observedBag=delivery.SelectedBagId;selectedBagSeenFor=0;}
+                if(observedBag!=null && view.tooltip.activeInHierarchy)selectedBagSeenFor+=Time.deltaTime;
+                bool contents=observedBag!=null;
+                keyName=contents?(selectedBagSeenFor<2?"bag-contents":"bag-review"):"bag";
+                text=contents?"주문과 봉투 내용을 비교하고 전달을 확인하세요.":"포장한 봉투를 선택하세요.";
+                hint=contents?"선택한 봉투의 음식·재료·수량을 확인하고 전달 확인을 누르세요.":"배달 가방에서 실제로 포장한 봉투를 눌러 주세요.";
+                uiTarget=contents?(selectedBagSeenFor<2?view.contents.transform as RectTransform:view.primary.transform as RectTransform):null;
+                if(!contents)foreach(var slot in view.slots)if(slot.gameObject.activeInHierarchy && slot.BagId!=null){uiTarget=slot.button.transform as RectTransform;break;}
+            } else if(delivery.InteractionStage==1) {
+                bool available=delivery.CustomerState==DeliveryCustomerState.Available;
+                if(!delivery.RequestsRead && !available) {
+                    keyName="read";text="손님이 어떻게 받아 달라고 했는지 확인해요.";
+                    hint="영수증의 호출·전달 요청을 읽어 보세요.";uiTarget=view.receiptButton.transform as RectTransform;
+                } else {
+                    var action=TutorialDeliveryGuidePlan.NextAction(delivery.data.order,delivery.PerformedActions(delivery.data.order.orderId),available);
+                    keyName="action-"+action;
+                    text=action==DeliveryAction.Hand?"직접 전달을 선택하세요.":DeliveryJudge.ActionName(action)+"를 선택하세요.";
+                    hint="이번 주문의 요청: "+delivery.data.order.requestText;
+                    int index=action==DeliveryAction.Bell?0:action==DeliveryAction.Knock?1:action==DeliveryAction.Door?2:3;
+                    uiTarget=view.actionButtons[index].transform as RectTransform;
+                }
+            } else {
+                bool near=delivery.CanStartInteraction;
+                keyName=near?"door":"destination";
+                text=near?"F를 눌러 배달을 시작하세요.":"표시된 집으로 배달해 주세요.";
+                hint=near?"문 가까이에서 F를 누르면 배달 메뉴가 열려요.":"화살표가 가리키는 집의 현관으로 이동하세요.";
+                worldTarget=delivery.doorstep.position+Vector3.up*(near?1.5f:3f);
+            }
+            string identity=run.AttemptToken+":"+run.TutorialDeliveryGeneration+":"+keyName;
+            if(deliveryGuideKey!=identity){deliveryGuideKey=identity;deliveryGuideChangedAt=Time.time;}
+            instruction.text=Time.time-deliveryGuideChangedAt>=6?hint:text;
         }
         void Target(Vector3 point,string text){worldTarget=point;targetText=text;}
         void Target(Button button,string text){if(button!=null){uiTarget=button.transform as RectTransform;targetText=text;}}
@@ -275,17 +348,25 @@ namespace CookAndRun.Presentation
             bool left=hasTarget&&point.x>0;
             cardRect.anchorMin=cardRect.anchorMax=new Vector2(left?0:1,1);cardRect.pivot=new Vector2(left?0:1,1);cardRect.anchoredPosition=new Vector2(left?28:-28,-128);
             if(!hasTarget){HideTarget();return;}
-            targetArrow.gameObject.SetActive(true);targetLabelPanel.gameObject.SetActive(true);targetLabel.text=targetText;
+            targetArrow.gameObject.SetActive(true);targetLabelPanel.gameObject.SetActive(!deliveryGuide);targetLabel.text=targetText;
             float edge=canvas.rect.width*.5f;
+            Vector2 originalPoint=point;
             point.x=Mathf.Clamp(point.x,-edge+48,edge-48);
+            point.y=Mathf.Clamp(point.y,canvas.rect.yMin+70,canvas.rect.yMax-150);
             float bob=Mathf.Sin(Time.unscaledTime*4)*5;
             bool pointUp=uiTarget!=null&&point.y>canvas.rect.yMax-200;
             var arrow=targetArrow.rectTransform;
             arrow.anchoredPosition=point+new Vector2(0,pointUp?-88-bob:68+bob);
             arrow.localEulerAngles=new Vector3(0,0,pointUp?90:-90);
+            if(deliveryGuide && worldTarget.HasValue && originalPoint!=point) {
+                // 화면 밖 목적지는 가장자리에서 실제 방향으로 향한다. 공용 화살표 원본은 오른쪽을 향한다.
+                arrow.anchoredPosition=point;
+                Vector2 direction=originalPoint-point;
+                arrow.localEulerAngles=new Vector3(0,0,Mathf.Atan2(direction.y,direction.x)*Mathf.Rad2Deg);
+            }
             float labelY=point.y+(pointUp?-170:148);
             targetLabelPanel.anchoredPosition=new Vector2(Mathf.Clamp(point.x,-edge+190,edge-190),Mathf.Clamp(labelY,canvas.rect.yMin+60,canvas.rect.yMax-158));
-            bool finish=assemblyController!=null&&assemblyController.TutorialRecipeReady&&uiTarget!=null;
+            bool finish=uiTarget!=null && (deliveryGuide || (assemblyController!=null&&assemblyController.TutorialRecipeReady));
             finishOutline.gameObject.SetActive(finish);
             if(finish)
             {

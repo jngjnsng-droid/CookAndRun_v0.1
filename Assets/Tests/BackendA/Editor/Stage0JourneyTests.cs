@@ -218,12 +218,11 @@ public sealed class Stage0JourneyTests
         Assert.IsNull(((AudioSource)Get(Object.FindFirstObjectByType<GameAudio>(),"speech")).clip,"1인칭 연출 종료 시 음성 중단");
         Assert.AreEqual(0,GameAudio.PlayDelivery(tutorial.LastResult,false,NpcVoice.Female,tutorial),"실제 실패 반응은 이미 한 번 재생됨");
         tutorial.AcknowledgeResult();Assert.IsFalse(flow.ReportTutorialDelivery(token,true), "확인 뒤에도 늦은 중복 결과를 거부한다");
-        tutorial.ReturnToShop();yield return ReadyKitchen();
+        tutorial.ReturnToShop();yield return Until(() => SceneManager.GetActiveScene().name == run.DeliveryScene && flow.CanAcceptActions);yield return null;
         Assert.AreSame(session, flow.Session);Assert.AreEqual(0, session.ChapterNumber);
-        Assert.AreEqual(token, run.AttemptToken);Assert.AreEqual(0, run.Batch.Delivery.BagCount);
+        Assert.AreEqual(token, run.AttemptToken);Assert.AreEqual(1, run.Batch.Delivery.BagCount);
         Assert.AreEqual(0, session.CompletedOrders);Assert.AreEqual(0, session.ChapterRevenue);
 
-        yield return CookAndPack();yield return Travel(run.DeliveryScene);
         tutorial = Object.FindFirstObjectByType<TutorialDeliveryController>();
         tutorial.player.position = tutorial.doorstep.position;yield return null;
         tutorial.SendMessage("OpenOrder");tutorial.ChooseDelivery(DeliveryAction.Door);

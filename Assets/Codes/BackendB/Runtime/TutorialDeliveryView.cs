@@ -227,7 +227,7 @@ namespace CookAndRun.Delivery
             actionArea.SetActive(true); prompt.SetActive(false);
             bool inside = state == DeliveryCustomerState.Inside;
             actionButtons[0].gameObject.SetActive(inside); actionButtons[1].gameObject.SetActive(inside);
-            actionButtons[2].gameObject.SetActive(inside); actionButtons[3].gameObject.SetActive(!inside);
+            actionButtons[2].gameObject.SetActive(inside || (controller is TutorialDeliveryController tutorial && tutorial.AllowsDoorAfterCall)); actionButtons[3].gameObject.SetActive(!inside);
             ((RectTransform)actionButtons[3].transform).anchoredPosition = inside ? handMenuPosition : ((RectTransform)actionButtons[1].transform).anchoredPosition;
             ((RectTransform)actionButtons[2].transform).anchoredPosition = inside ? doorMenuPosition : handMenuPosition;
             Keycap(actionButtons[3]).sprite = keyOne;
@@ -454,6 +454,8 @@ namespace CookAndRun.Delivery
         public void ShowTutorialContinue(bool passed)
         {
             ShowReturn();
+            ApplyResultLayout();
+            title.text=passed?"튜토리얼 완료":"배달 결과";
             body.text=passed?"튜토리얼을 통과했어요! 가게에서 주문을 받고 요리를 시작해 보세요.":"아직 요청과 다른 부분이 있어요. 다시 연습해 정확히 배달해 보세요.";
             ShowContinuationMessage(body.text);
             primary.transition=Selectable.Transition.ColorTint;
