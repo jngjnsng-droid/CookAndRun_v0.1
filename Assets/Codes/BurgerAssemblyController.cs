@@ -10,7 +10,7 @@ using UnityEngine.UI;
 
 namespace CookAndRun.Cooking
 {
-    /// <summary>F/통·트레이 클릭과 A/D로 조립한다. 튜토리얼 F는 다음 재료 추가와 완성까지 처리하며 Backspace는 마지막 재료를 취소한다.</summary>
+    /// <summary>1~3으로 조립 작업을 전환한다. F는 윗번이 있으면 저장하고, 없으면 재료를 추가한다. 통 클릭·A/D·Backspace는 기존 조작을 유지한다.</summary>
     public sealed class BurgerAssemblyController : MonoBehaviour
     {
         [SerializeField] private SpriteRenderer background;
@@ -236,6 +236,7 @@ namespace CookAndRun.Cooking
         {
             EnsureInventoryView();
             BuildDraftControls();
+            BurgerDraftWorkspace.Select(0);
             LoadDraft();
         }
         private void EnsureInventoryView()
@@ -307,9 +308,8 @@ namespace CookAndRun.Cooking
                 Time.timeScale <= 0 || (Keyboard.current?.escapeKey.wasPressedThisFrame ?? false)) return false;
             var flow = GameFlowController.Instance;
             if (flow != null && (flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions))) return false;
-            var hud = CookAndRun.Delivery.Stage1Run.Instance == null ? null : CookAndRun.Delivery.Stage1Run.Instance.hud;
-            if ((hud != null && hud.ordersPanel.activeInHierarchy) ||
-                FindFirstObjectByType<BurgerDetailsPanel>() != null) return false;
+            // 주문창은 조립을 잠그지 않으며, 창 위의 클릭은 기존 UI 레이캐스트로 차단한다.
+            if (FindFirstObjectByType<BurgerDetailsPanel>() != null) return false;
             if (ruleWindows != null)
                 foreach (var window in ruleWindows) if (window != null && window.IsOpen) return false;
             return true;
@@ -322,18 +322,31 @@ namespace CookAndRun.Cooking
             if (Time.frameCount <= initializedFrame || !CanUseInput()) return;
             var keyboard = Keyboard.current;
             if (keyboard != null) {
+                if (keyboard.digit1Key.wasPressedThisFrame || keyboard.numpad1Key.wasPressedThisFrame) { SelectDraft(0); return; }
+                if (keyboard.digit2Key.wasPressedThisFrame || keyboard.numpad2Key.wasPressedThisFrame) { SelectDraft(1); return; }
+                if (keyboard.digit3Key.wasPressedThisFrame || keyboard.numpad3Key.wasPressedThisFrame) { SelectDraft(2); return; }
                 if (keyboard.backspaceKey.wasPressedThisFrame) { TryUndoLastIngredient(); return; }
                 if (keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame) SelectIngredient(-1);
                 if (keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame) SelectIngredient(1);
                 if (keyboard.fKey.wasPressedThisFrame) {
-                    // 튜토리얼의 노란 안내와 F가 항상 같은 재료를 가리킨다. 완성도 같은 버튼 경로로 확정한다.
-                    if (TutorialRecipeReady) OnFinishClicked();
-                    else { if (NextTutorialIngredientIndex >= 0) selectedIngredientIndex = NextTutorialIngredientIndex; TryPlaceSelectedIngredient(); }
+                    HandleAssemblyInteraction();
                     return;
                 }
             }
             bool placeFromMouse = Input.GetMouseButtonDown(0) && HandleMouseClick();
             if (placeFromMouse) TryPlaceSelectedIngredient();
+        }
+
+        private void HandleAssemblyInteraction()
+        {
+            // 윗번 저장과 재료 추가는 같은 F 입력에서 함께 실행하지 않는다.
+            if (recipeLayers.Count > 0 && recipeLayers[recipeLayers.Count - 1] == BurgerIngredient.TopBun)
+            {
+                if (TryCompleteBurger()) LoadDraft();
+                return;
+            }
+            if (NextTutorialIngredientIndex >= 0) selectedIngredientIndex = NextTutorialIngredientIndex;
+            TryPlaceSelectedIngredient();
         }
 
         // 통·트레이 클릭은 해당 재료를 선택하고 추가를 요청한다. F와 동시에 눌러도 한 번만 올린다.
@@ -403,7 +416,7 @@ namespace CookAndRun.Cooking
         public bool TryPlaceSelectedIngredient()
         {
             if ((!restoringDraft && !CanUseInput()) || background == null || background.sprite == null || layerRoot == null) return false;
-            if(tutorialPlan!=null && (NextTutorialIngredientIndex<0 || selectedIngredientIndex!=NextTutorialIngredientIndex))
+            if(!restoringDraft && tutorialPlan!=null && (NextTutorialIngredientIndex<0 || selectedIngredientIndex!=NextTutorialIngredientIndex))
             {
                 int next=NextTutorialIngredientIndex;
                 tutorialFeedback=next<0?"재료는 다 올렸어요. F 또는 완성 버튼을 눌러 주세요.":"지금은 "+TutorialBurgerPlan.IngredientObjectName(tutorialPlan.Layers[recipeLayers.Count])+" 올릴 차례예요.\nF를 누르거나 노란 테두리의 통을 골라 주세요.";
