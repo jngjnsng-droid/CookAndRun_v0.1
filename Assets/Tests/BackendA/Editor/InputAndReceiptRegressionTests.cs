@@ -65,7 +65,8 @@ public sealed class InputAndReceiptRegressionTests
             for(int i=0;i<6;i++) {KeyPress(assembly,keyboard,Key.F);Assert.AreEqual(i+1,Read(assembly,"LayerCount"));yield return null;}
             Assert.IsTrue((bool)Read(assembly,"TutorialRecipeReady"));
             KeyPress(assembly,keyboard,Key.F);yield return null;
-            Assert.IsNull(Find("CookAndRun.Cooking.BurgerAssemblyController"));
+            Assert.IsNotNull(Find("CookAndRun.Cooking.BurgerAssemblyController"),"F 저장 후에도 조립 화면을 유지한다.");
+            Assert.AreEqual(0,Read(assembly,"LayerCount"));
             var burger=(BurgerRecipe)Call(inventory,"GetBurger",0);
             Assert.AreEqual(6,burger.Layers.Count);Assert.AreEqual(0,burger.CountOf(BurgerIngredient.Onion));
             Assert.AreEqual(0,tray.GetType().GetProperty("Count").GetValue(tray));
