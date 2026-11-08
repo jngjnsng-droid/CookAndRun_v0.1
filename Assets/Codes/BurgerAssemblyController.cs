@@ -304,9 +304,8 @@ namespace CookAndRun.Cooking
                 Time.timeScale <= 0 || (Keyboard.current?.escapeKey.wasPressedThisFrame ?? false)) return false;
             var flow = GameFlowController.Instance;
             if (flow != null && (flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions))) return false;
-            var hud = CookAndRun.Delivery.Stage1Run.Instance == null ? null : CookAndRun.Delivery.Stage1Run.Instance.hud;
-            if ((hud != null && hud.ordersPanel.activeInHierarchy) ||
-                FindFirstObjectByType<BurgerDetailsPanel>() != null) return false;
+            // 주문창은 조립을 잠그지 않으며, 창 위의 클릭은 기존 UI 레이캐스트로 차단한다.
+            if (FindFirstObjectByType<BurgerDetailsPanel>() != null) return false;
             if (ruleWindows != null)
                 foreach (var window in ruleWindows) if (window != null && window.IsOpen) return false;
             return true;

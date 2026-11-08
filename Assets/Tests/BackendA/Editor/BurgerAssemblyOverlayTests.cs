@@ -398,4 +398,153 @@ public sealed class BurgerAssemblyOverlayTests
             Object.DestroyImmediate(settings);
         }
     }
+
+    [UnityTest]
+    public IEnumerator OpenOrderRequestsAllowAssemblyAndKeepUIClicksBlocked()
+    {
+        yield return new EnterPlayMode();
+        yield return VerifyAssemblyWithOrderRequests();
+        yield return new ExitPlayMode();
+    }
+
+    private static Vector2 UIPosition(RectTransform rect)
+    {
+        Canvas.ForceUpdateCanvases();
+        var canvas = rect.GetComponentInParent<Canvas>();
+        Camera camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+        return RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(rect.rect.center));
+    }
+
+    private static bool PointerBlocked(Component assembly, Vector2 position) => (bool)assembly.GetType()
+        .GetMethod("IsPointerOverUI", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(assembly, new object[] { position });
+
+    private static IEnumerator ClickOrderButton(Mouse mouse, Component assembly, Button button)
+    {
+        Assert.IsTrue(button.IsInteractable());
+        Vector2 position = UIPosition((RectTransform)button.transform);
+        Assert.IsTrue(PointerBlocked(assembly, position), "주문 버튼의 실제 화면 영역은 재료 클릭에서 제외한다.");
+        var hits = new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
+        var events = UnityEngine.EventSystems.EventSystem.current;
+        events.RaycastAll(new UnityEngine.EventSystems.PointerEventData(events) { position = position }, hits);
+        Assert.AreSame(button, hits[0].gameObject.GetComponentInParent<Button>());
+        foreach (ushort buttons in new ushort[] { 0, 1, 0 })
+        {
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = position, buttons = buttons });
+            InputSystem.Update();
+            events.currentInputModule.Process();
+            yield return null;
+        }
+    }
+
+    private static IEnumerator VerifyAssemblyWithOrderRequests()
+    {
+        var loading = SceneManager.LoadSceneAsync("Stage1_Start");
+        while (!loading.isDone) yield return null;
+        var flow = GameFlowController.EnsureExists();
+        float deadline = Time.realtimeSinceStartup + 40;
+        while (SceneManager.GetActiveScene().name != "Kitchen" || !flow.CanAcceptActions ||
+            CookAndRun.Delivery.Stage1Run.Instance == null || CookAndRun.Delivery.Stage1Run.Instance.hud == null)
+        {
+            Assert.Less(Time.realtimeSinceStartup, deadline);
+            yield return null;
+        }
+        yield return null;
+        if (CookAndRun.Delivery.Stage1HUD.OpeningOrderPending)
+        {
+            while (!CookAndRun.Delivery.Stage1HUD.OpeningOrderReady)
+            {
+                Assert.Less(Time.realtimeSinceStartup, deadline);
+                yield return null;
+            }
+            CookAndRun.Delivery.Stage1Run.Instance.hud.orders.onClick.Invoke();
+            CookAndRun.Delivery.Stage1Run.Instance.hud.CloseOrders();
+            yield return null;
+        }
+        Assert.IsTrue((bool)RuntimeType("BurgerAssemblyOverlay").GetMethod("TryOpen").Invoke(null, null));
+        yield return null;
+        yield return null;
+        var assembly = (Component)Object.FindFirstObjectByType(RuntimeType("BurgerAssemblyController"));
+        var inventory = Object.FindFirstObjectByType(RuntimeType("KitchenPattyInventory"));
+        var tray = RuntimeType("PattyTrayStock").GetProperty("Instance").GetValue(null);
+        var hud = CookAndRun.Delivery.Stage1Run.Instance.hud;
+        var settings = ConfigureKeyboard(out var previous, out var keyboard);
+        var previousMouse = Mouse.current;
+        var mouse = InputSystem.AddDevice<Mouse>();
+        InputSystem.EnableDevice(mouse); mouse.MakeCurrent();
+        try
+        {
+            for (int i = 0; i < 2; i++) Assert.IsTrue((bool)Call(inventory, "TryAddCookedPatty"));
+            Call(inventory, "MoveAllCookedPattiesTo", tray);
+            hud.OpenOrders();
+            yield return null;
+            Assert.IsTrue(hud.ordersPanel.activeInHierarchy);
+            Assert.IsTrue(GameFlowController.Instance.CanAcceptActions);
+            Press(assembly, keyboard, Key.F);
+            Assert.AreEqual(1, Read(assembly, "LayerCount"), "주문창이 열려 있어도 F로 재료를 추가한다.");
+            Press(assembly, keyboard, Key.D);
+            Assert.AreEqual(0, Read(assembly, "SelectedIngredientIndex"));
+            Press(assembly, keyboard, Key.F);
+            Assert.AreEqual(2, Read(assembly, "LayerCount"));
+            Press(assembly, keyboard, Key.A);
+            Assert.AreEqual(9, Read(assembly, "SelectedIngredientIndex"));
+            Press(assembly, keyboard, Key.RightArrow);
+            Assert.AreEqual(0, Read(assembly, "SelectedIngredientIndex"));
+            Press(assembly, keyboard, Key.LeftArrow);
+            Assert.AreEqual(9, Read(assembly, "SelectedIngredientIndex"));
+            Press(assembly, keyboard, Key.Digit2); Press(assembly, keyboard, Key.F);
+            Assert.AreEqual(1, Read(assembly, "SelectedDraft"));
+            Assert.AreEqual(1, Read(assembly, "LayerCount"));
+            Press(assembly, keyboard, Key.Digit3); Press(assembly, keyboard, Key.F);
+            Assert.AreEqual(2, Read(assembly, "SelectedDraft"));
+            Press(assembly, keyboard, Key.Digit1);
+            Assert.AreEqual(2, Read(assembly, "LayerCount"));
+            Press(assembly, keyboard, Key.F); Press(assembly, keyboard, Key.F);
+            Assert.AreEqual(0, Read(assembly, "LayerCount"));
+            Assert.AreEqual(1, Read(tray, "Count"));
+            Assert.AreEqual(1, ((BurgerRecipe)Call(inventory, "GetBurger", 0)).PattyCount);
+            Assert.AreEqual(1, BurgerDraftWorkspace.Read(1).Count);
+            Assert.AreEqual(1, BurgerDraftWorkspace.Read(2).Count);
+            Assert.IsTrue(hud.ordersPanel.activeInHierarchy, "저장 후에도 보고 있던 주문창과 조립 화면을 유지한다.");
+            Assert.IsTrue(PointerBlocked(assembly, UIPosition((RectTransform)hud.ordersPanel.transform)), "주문창 배경도 뒤쪽 재료 클릭을 차단한다.");
+            var point = (Vector3)assembly.GetType().GetMethod("MapPoint", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(assembly, new object[] { new Vector2(350, 480) });
+            Assert.IsFalse(PointerBlocked(assembly, Camera.main.WorldToScreenPoint(point)), "창 밖의 양상추 통은 기존 클릭 경로를 유지한다.");
+            int selected = (int)Read(assembly, "SelectedIngredientIndex");
+            yield return ClickOrderButton(mouse, assembly, hud.ordersClose);
+            Assert.IsFalse(hud.ordersPanel.activeSelf);
+            Assert.AreEqual(0, Read(assembly, "LayerCount"));
+            Assert.AreEqual(selected, Read(assembly, "SelectedIngredientIndex"));
+            yield return ClickOrderButton(mouse, assembly, hud.orders);
+            Assert.IsTrue(hud.ordersPanel.activeSelf);
+            Assert.AreEqual(0, Read(assembly, "LayerCount"));
+            Assert.AreEqual(selected, Read(assembly, "SelectedIngredientIndex"));
+            Press(assembly, keyboard, Key.F);
+            Assert.AreEqual(1, Read(assembly, "LayerCount"));
+            Time.timeScale = 0;
+            Assert.IsFalse((bool)Call(assembly, "SelectDraft", 1));
+            Assert.IsFalse((bool)Call(assembly, "TryPlaceSelectedIngredient"));
+            Assert.IsFalse((bool)Call(assembly, "TryCompleteBurger"));
+            Time.timeScale = 1;
+            int token = GameplayLoadingBridge.Begin();
+            try
+            {
+                Assert.IsFalse((bool)Call(assembly, "SelectDraft", 1));
+                Assert.IsFalse((bool)Call(assembly, "TryPlaceSelectedIngredient"));
+                Assert.IsFalse((bool)Call(assembly, "TryCompleteBurger"));
+            }
+            finally { GameplayLoadingBridge.End(token); }
+            Assert.AreEqual(1, Read(assembly, "LayerCount"));
+            Assert.AreEqual(1, Read(tray, "Count"));
+            Assert.AreEqual(1, Read(inventory, "Count"));
+        }
+        finally
+        {
+            Time.timeScale = 1;
+            InputSystem.RemoveDevice(mouse);
+            if (previousMouse != null && previousMouse.added) previousMouse.MakeCurrent();
+            InputSystem.RemoveDevice(keyboard);
+            InputSystem.settings = previous;
+            Object.DestroyImmediate(settings);
+        }
+    }
 }
