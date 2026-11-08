@@ -128,20 +128,14 @@ public sealed class GameplayFeedbackTests
         Assert.AreEqual(wallet,session.Wallet);
         Assert.IsTrue(flow.TrySettleStage1Order(new CookAndRun.Progression.OrderOutcome(session.RunId,session.ChapterNumber,"feedback-payout",1234)));
         flow.PublishStage1Settlement();
-        int observedBefore=(int)Get(feedback,"completed");long revenueBefore=(long)Get(feedback,"revenue");
         Call(feedback,"LateUpdate");
-        var createdText=Object.FindObjectsByType<GameFeedback>(FindObjectsSortMode.None).SelectMany(f=>f.GetComponentsInChildren<Text>(true)).FirstOrDefault(t=>t.text=="+1,234원");
-        Assert.IsNotNull(createdText,"payout was not created; count="+observedBefore+" -> "+session.CompletedOrders+", revenue="+revenueBefore+" -> "+session.ChapterRevenue+", roots="+Object.FindObjectsByType<GameFeedback>(FindObjectsSortMode.None).Length);
-        var moneyItem=createdText.GetComponents<MonoBehaviour>().First(c=>c.GetType().Name=="FeedbackItem");
         yield return null;
         Assert.AreEqual(wallet+1234,session.Wallet);
-        var moneyTarget=(RectTransform)Get(feedback,"wallet");
-        Assert.IsTrue(Object.FindFirstObjectByType<GameFeedback>().GetComponentsInChildren<Text>().Any(t=>t.text=="+1,234원"),
-            "wallet="+(moneyTarget==null?"null":moneyTarget.name+" active="+moneyTarget.gameObject.activeInHierarchy)+
-            ", labels="+string.Join(" / ",Object.FindFirstObjectByType<GameFeedback>().GetComponentsInChildren<Text>(true).Select(t=>t.text))+
-            ", elapsed="+Get(moneyItem,"elapsed")+", duration="+Get(moneyItem,"duration")+", delta="+Time.unscaledDeltaTime+
-            ", roots="+Object.FindObjectsByType<GameFeedback>(FindObjectsSortMode.None).Length);
-        Capture("SettlementAmount");
+        Assert.AreEqual(1234,session.ChapterRevenue);Assert.AreEqual(1,session.CompletedOrders);
+        Assert.IsNull(Get(feedback,"wallet"),"사용자 선택: Stage1의 작은 타이머 UI는 떠오르는 금액을 생략한다.");
+        Assert.IsFalse(Object.FindObjectsByType<GameFeedback>(FindObjectsSortMode.None)
+            .SelectMany(f=>f.GetComponentsInChildren<Text>(true)).Any(t=>t.text=="+1,234원"));
+        Capture("Stage1SettlementWithoutFloatingAmount");
         session.AdvanceTime(20);yield return null;Assert.IsTrue(flow.RetryStage1());
         float end=Time.realtimeSinceStartup+40;
         while((!flow.CanAcceptActions||SceneManager.GetActiveScene().name!="Kitchen")&&Time.realtimeSinceStartup<end)yield return null;

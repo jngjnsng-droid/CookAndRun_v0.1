@@ -26,7 +26,8 @@ namespace CookAndRun.Feedback
         void Awake() { instance = this; DontDestroyOnLoad(gameObject); flow = GameFlowController.EnsureExists(); }
         void OnDestroy() { if(instance==this)instance=null; }
 
-        /// <summary>HUD 표시 담당이 현재 화면의 타이머/재화/결과 영역을 매 갱신에 연결한다. 상태 변경 없이 읽으며 파괴된 대상은 자동 무시한다.</summary>
+        /// <summary>HUD 표시 담당이 현재 화면의 타이머/재화/결과 영역을 매 갱신에 연결한다. money=null이면 떠오르는 정산 금액 표시를 생략한다.
+        /// 상태 변경 없이 읽으며 null/파괴된 대상은 자동 무시한다. 실제 재화·결과는 A의 값을 그대로 사용한다.</summary>
         public static void Bind(RectTransform clock, RectTransform money, RectTransform outcome)
         {
             if(instance==null)return;

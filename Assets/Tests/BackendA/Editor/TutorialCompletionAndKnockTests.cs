@@ -12,6 +12,8 @@ using Object=UnityEngine.Object;
 
 public sealed class TutorialCompletionAndKnockTests
 {
+    [SetUp] public void SaveClearProgress()=>StageClearTestState.Save(nameof(TutorialCompletionAndKnockTests));
+    [TearDown] public void RestoreClearProgress()=>StageClearTestState.Restore(nameof(TutorialCompletionAndKnockTests));
     static IEnumerator Load(string scene){var op=SceneManager.LoadSceneAsync(scene);while(!op.isDone)yield return null;}
     static IEnumerator Until(Func<bool> condition)
     {
@@ -45,9 +47,8 @@ public sealed class TutorialCompletionAndKnockTests
         var badge=(RectTransform)screen.tutorialClearBadge.transform;
         var stage=(RectTransform)GameObject.Find("Stage0Button").transform;
         Assert.Greater(badge.position.y,stage.position.y,"clear ribbon is above the stage number");
-        Assert.Greater(badge.rect.width,stage.rect.width,"clear ribbon is prominent");
-        Assert.Greater(badge.GetSiblingIndex(),stage.GetSiblingIndex());
-        Assert.IsNotNull(badge.GetComponent<Shadow>());
+        Assert.AreEqual(new Vector2(150,58),badge.sizeDelta,"Stage1 브랜치의 작은 리본 크기를 사용한다.");
+        Assert.AreEqual(.56f,stage.GetComponent<Button>().colors.normalColor.r,.001f);
         Assert.IsTrue(badge.GetComponentsInChildren<Graphic>().All(g=>!g.raycastTarget),"clear badge cannot block stage selection");
         Assert.AreEqual(wallet,flow.Session.Wallet);
         Capture("TutorialCleared");

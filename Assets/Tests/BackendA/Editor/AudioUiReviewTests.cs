@@ -21,6 +21,8 @@ using Flow=CookAndRun.Progression.GameFlowController;
 
 public sealed class AudioUiReviewTests
 {
+    [SetUp] public void SaveClearProgress()=>StageClearTestState.Save(nameof(AudioUiReviewTests));
+    [TearDown] public void RestoreClearProgress()=>StageClearTestState.Restore(nameof(AudioUiReviewTests));
     const BindingFlags Flags=BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance;
     static object Get(object obj,string name)=>obj.GetType().GetField(name,Flags).GetValue(obj);
     static void Set(object obj,string name,object value)=>obj.GetType().GetField(name,Flags).SetValue(obj,value);
@@ -41,6 +43,28 @@ public sealed class AudioUiReviewTests
         Assert.AreEqual(1,Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None).Count(l=>l.isActiveAndEnabled));
         if(Stage1HUD.OpeningOrderPending)Call(Find("KitchenOpening"),"CheckOrder");
         Stage1Run.Instance.hud.CloseOrders();yield return null;
+    }
+
+    [Test] public void MergedScenesUseExactlyOneMainBranchBgm()
+    {
+        var previous=UnityEditor.SceneManagement.EditorSceneManager.GetSceneManagerSetup();
+        string[] scenes={"MainPlay","Kitchen","Stage1_Delivery","Tutorial_delivery","Stage_Select"};
+        string[] clips={"MainBGM","KitchenBGM","DeliveryBGM","DeliveryBGM","StageSelectBGM"};
+        try {
+            for(int i=0;i<scenes.Length;i++) {
+                var scene=UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/"+scenes[i]+".unity");
+                var sources=scene.GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<AudioSource>(true))
+                    .Where(s=>s.gameObject.name=="BGMPlayer").ToArray();
+                Assert.AreEqual(1,sources.Length,scenes[i]+" must not double the BGM");
+                var source=sources.Single();Assert.IsNotNull(source.clip);
+                Assert.AreEqual("Assets/Sprites/Audio/BGM/"+clips[i]+".mp3",UnityEditor.AssetDatabase.GetAssetPath(source.clip));
+                Assert.IsTrue(source.enabled && source.gameObject.activeInHierarchy && source.loop && source.playOnAwake);
+                Assert.AreEqual(.2f,source.volume,.001f);
+            }
+        } finally {
+            if(previous.Any(s=>s.isLoaded && s.isActive))UnityEditor.SceneManagement.EditorSceneManager.RestoreSceneManagerSetup(previous);
+            else UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene);
+        }
     }
 
     [UnityTest] public IEnumerator ClickSurvivesBackgroundCuesSelfClosingButtonsAndSubmit()
@@ -152,19 +176,17 @@ public sealed class AudioUiReviewTests
         yield return Until(()=>SceneManager.GetActiveScene().name=="Stage_Select" && !flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
         var screen=Object.FindFirstObjectByType<StageSelectionScreen>();
         var map=screen.tutorialClearBadge.transform.parent;
-        var badge=map.Find("Stage1ClearBadge").GetComponent<RectTransform>();
-        Assert.IsTrue(badge.gameObject.activeInHierarchy);
+        Assert.IsNull(map.Find("Stage1ClearBadge"),"Stage1의 번호/이름표 색상 방식만 사용한다.");
         for(int i=0;i<=5;i++)Assert.AreEqual(i==1,flow.IsStageCleared(i));
         Assert.IsFalse(screen.tutorialClearBadge.activeSelf);
-        for(int i=2;i<=5;i++)Assert.IsFalse(map.Find("Stage"+i+"ClearBadge").gameObject.activeSelf);
-        var button=map.Find("Stage1Button").GetComponent<RectTransform>();
-        Assert.Greater(badge.position.y,button.position.y);Assert.Greater(badge.GetSiblingIndex(),button.GetSiblingIndex());
-        Assert.IsTrue(badge.GetComponentsInChildren<Graphic>().All(g=>!g.raycastTarget));
+        var button=map.Find("Stage1Button").GetComponent<Button>();
+        Assert.IsTrue(button.interactable);Assert.AreEqual(.56f,button.colors.normalColor.r,.001f);
+        Assert.AreEqual(2,PlayerPrefs.GetInt("CookAndRun.ClearedStages"),"1번의 성공만 저장한다.");
         AtSize("Stage1Cleared",1280,720,()=>{});
         Assert.IsTrue(flow.TrySelectStage(1));yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && flow.CanAcceptActions);
         Assert.IsTrue(flow.IsStageCleared(1));
         Assert.IsTrue(flow.ReturnToStageSelection());yield return Until(()=>SceneManager.GetActiveScene().name=="Stage_Select" && !flow.IsSwitchingScene);
-        yield return null;Assert.IsTrue(GameObject.Find("Stage1ClearBadge").activeInHierarchy);
+        yield return null;Assert.AreEqual(.56f,GameObject.Find("Stage1Button").GetComponent<Button>().colors.normalColor.r,.001f);
     }
 
     [UnityTest] public IEnumerator TimeoutMarksPassingStageAndDoesNotMarkFailure()
@@ -313,15 +335,17 @@ public sealed class AudioUiReviewTests
         Assert.IsNotNull(content.Find("Item_patty"));Assert.IsNotNull(content.Find("Item_cheese"));Assert.IsNotNull(content.Find("Item_tomato"));
         Assert.IsNull(content.Find("Item_lettuce"));Assert.AreEqual(0,run.SelectedOrder,"query tabs do not silently select a delivery");
         AtSize("Order105",1280,720,()=>{
+            ((ScrollRect)Get(board,"scroll")).verticalNormalizedPosition=0;Canvas.ForceUpdateCanvases();
             var viewport=content.parent as RectTransform;
             foreach(var id in new[]{"bun","patty","cheese","tomato"}) {
                 Rect r=DeliveryUiLayout.Bounds((RectTransform)content.Find("Item_"+id),viewport);
                 Assert.GreaterOrEqual(r.yMin,viewport.rect.yMin);Assert.LessOrEqual(r.yMax,viewport.rect.yMax);
             }
         });
-        // Also check the base order's lettuce and tomato are visible together without scrolling.
+        // Stage1의 작은 주문서는 스크롤 아래쪽에서 실제 버거 재료 전체를 확인할 수 있어야 한다.
         tabs.Find("Order0").GetComponent<Button>().onClick.Invoke();yield return null;
         AtSize("OrderAllIngredients",960,540,()=>{
+            ((ScrollRect)Get(board,"scroll")).verticalNormalizedPosition=0;Canvas.ForceUpdateCanvases();
             var viewport=content.parent as RectTransform;
             foreach(var id in new[]{"bun","patty","cheese","lettuce","tomato"}) {
                 var item=content.Find("Item_"+id);Assert.IsNotNull(item);
@@ -395,4 +419,22 @@ public sealed class AudioUiReviewTests
         }
     }
     [UnityTearDown] public IEnumerator Cleanup(){if(Application.isPlaying)yield return new ExitPlayMode();}
+}
+
+// Play Mode 도메인 재로드를 넘어서 테스트 전 저장값을 복구한다. 실제 저장 기능을 끄지 않는다.
+static class StageClearTestState
+{
+    const string Key="CookAndRun.ClearedStages";
+    public static void Save(string owner)
+    {
+        UnityEditor.SessionState.SetBool(owner+".HadClear",PlayerPrefs.HasKey(Key));
+        UnityEditor.SessionState.SetInt(owner+".Clear",PlayerPrefs.GetInt(Key,0));
+        PlayerPrefs.SetInt(Key,0);
+    }
+    public static void Restore(string owner)
+    {
+        if(UnityEditor.SessionState.GetBool(owner+".HadClear",false))PlayerPrefs.SetInt(Key,UnityEditor.SessionState.GetInt(owner+".Clear",0));
+        else PlayerPrefs.DeleteKey(Key);
+        PlayerPrefs.Save();
+    }
 }

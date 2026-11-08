@@ -1,5 +1,13 @@
 # 효과음 및 NPC 음성 연결
 
+## 2026-11-09 main·Stage1 병합 음향 연결
+
+- 사용자 선택에 따라 MainPlay의 중복 BGMPlayer는 main의 `Assets/Sprites/Audio/BGM/MainBGM.mp3`(0.2) 하나만 연결한다. 기존 `MainPlayBGM.mp3` 에셋은 삭제하지 않는다. Kitchen/Stage1_Delivery/Tutorial_delivery/Stage_Select도 main의 각 씬 BGM 연결을 가져왔다. 선택 화면은 Stage1의 버튼/이름표 구성에 main의 BGM 오브젝트를 함께 보존한다.
+- 효과음 관리자·C4/I4·NPC 음성·출발음 타이밍은 Deliver2를 유지한다. Stage1의 월세 연출은 브랜치에 연결된 도장/결심 효과음을 사용하며 연출 잠금/첫 주문 준비 순서를 변경하지 않는다.
+- 주문 버튼 아래 안내 칸만 제거했다. 새 묶음의 `OrderArrived`와 짧은 버튼 강조는 그대로이며 조회/왕복/정지 복귀에서 중복 재생하지 않는다. 모든 검증은 `-muteAudio`로 실행한다.
+- Stage1에서는 사용자 선택에 따라 떠오르는 정산 금액 표시를 생략한다. 실제 재화/결과창과 배달·스테이지 효과음, 30초/10초 경고는 유지한다. 재화 패널을 사용하는 화면의 기존 금액 연출은 변경하지 않는다.
+- 병합 검증: 고유 53개 자동 검사 항목의 마지막 결과가 모두 통과했다. 다섯 씬의 BGMPlayer/클립/0.2 음량 단일 연결과 기존 시작 클릭·오토바이·조리·포장·배달·NPC 반응을 확인했다. main BGM, Stage1 원화, 기존 효과음/음성 파일은 해당 원본과 동일하다. 검증 내역은 `UserSettings/MergeReview-20261109/summary.json`에 있으며 스피커 청감 평가는 하지 않았다.
+
 ## 2026-11-09 시작 클릭·오토바이·누락 동작 보완
 
 - `MainPlayMenuManager.GameStart`와 `MainMenuManager.GameStart`는 시작 요청을 처음 수락한 프레임에 직접 `Click`을 재생한다. 일반 버튼 콜백 연결/예약 시점에 의존하지 않으며 같은 프레임의 중복음은 기존 관리자가 제거한다. 이미 시작 중인 재입력에는 추가 재생하지 않는다.

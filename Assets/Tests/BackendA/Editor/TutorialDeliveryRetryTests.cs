@@ -12,6 +12,8 @@ using Object=UnityEngine.Object;
 
 public sealed class TutorialDeliveryRetryTests
 {
+    [SetUp] public void SaveClearProgress()=>StageClearTestState.Save(nameof(TutorialDeliveryRetryTests));
+    [TearDown] public void RestoreClearProgress()=>StageClearTestState.Restore(nameof(TutorialDeliveryRetryTests));
     static Meal Meal(int count=1) => new Meal {foods={new Amount("cola","실제 포장 음료",count)}};
     static DeliveryOrder Order() => new DeliveryOrder {orderId="order",customerId="customer",destinationId="door",expected=Meal(),required=DeliveryAction.Door,forbidden=DeliveryAction.Bell};
     [Test] public void CheckpointRestoresActualIdAndLabelsOnceAndRejectsReentry()

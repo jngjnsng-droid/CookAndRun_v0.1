@@ -62,7 +62,12 @@ namespace CookAndRun.Delivery
             if(canvas!=null)canvas.enabled=run!=null && run.Batch!=null && flow!=null &&
                 !flow.IsSwitchingScene && !flow.IsStage1OpeningPending && flow.Session.LoadingDepth==0 && scene!="MainPlay" && scene!="Stage1_Start";
         }
-        void LateUpdate() {RefreshResponsiveLayout();CookAndRun.Feedback.SessionFeedback.Bind(TimerRect, moneyPanel!=null?moneyPanel.rectTransform:HeaderRect, resultImage!=null?resultImage.rectTransform:null);}
+        void LateUpdate() {
+            RefreshResponsiveLayout();
+            // 작은 타이머 UI(0/1번)에는 재화 칸이 없다. 숨긴 칸을 따라가는 정산 금액 효과도 생략한다.
+            CookAndRun.Feedback.SessionFeedback.Bind(TimerRect, UseCounterPanels?moneyPanel.rectTransform:null,
+                resultImage!=null?resultImage.rectTransform:null);
+        }
         /// <summary>화면 표시 담당: 해상도/Free Aspect 변경 시 상단·하단 여백과 모달 배율만 갱신한다.
         /// Canvas 루트나 주인공/맵 Scale은 변경하지 않는다. 시간·돈·주문 상태에는 영향이 없다.</summary>
         public void RefreshResponsiveLayout()

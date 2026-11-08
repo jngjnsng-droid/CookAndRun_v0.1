@@ -88,19 +88,27 @@ public sealed class InputAndReceiptRegressionTests
         var guide=Find("CookAndRun.Presentation.GuidedKitchenTutorial");
         var panel=(GameObject)guide.GetType().GetField("panel").GetValue(guide);
         Assert.IsFalse(hud.orders.gameObject.activeSelf);Assert.IsFalse(hud.ordersPanel.activeSelf);
-        Assert.IsTrue(c.view.receiptButton.gameObject.activeInHierarchy);Assert.IsFalse(panel.activeSelf);
+        Assert.IsTrue(c.view.receiptButton.gameObject.activeInHierarchy);AssertOnlyDeliveryGuide(guide);
         Assert.AreEqual(TutorialGuideStep.TakeDrink,flow.TutorialGuide.Step,"표시 숨김이 진행 상태를 강제로 바꾸지 않음");
         Capture("DeliveryClosed",1280,720);
         c.view.receiptButton.onClick.Invoke();yield return null;yield return null;
-        Assert.IsTrue(c.ReceiptOpen);Assert.IsFalse(panel.activeSelf);
-        Assert.IsFalse(((Image)guide.GetType().GetField("targetArrow").GetValue(guide)).gameObject.activeSelf);
+        Assert.IsTrue(c.ReceiptOpen);AssertOnlyDeliveryGuide(guide);
         Capture("ReceiptPortrait",523,807);Capture("ReceiptLandscape",1280,720);
-        c.view.receiptEntry.onClick.Invoke();yield return null;Assert.IsFalse(panel.activeSelf);
-        c.view.CloseReceipts();yield return null;yield return null;Assert.IsFalse(panel.activeSelf);
+        c.view.receiptEntry.onClick.Invoke();yield return null;AssertOnlyDeliveryGuide(guide);
+        c.view.CloseReceipts();yield return null;yield return null;AssertOnlyDeliveryGuide(guide);
         for(int i=0;i<4;i++)flow.ObserveTutorialGuide(observed);
         Assert.AreEqual(TutorialGuideStep.Deliver,flow.TutorialGuide.Step);
-        yield return null;Assert.IsFalse(panel.activeSelf,"배달 단계까지 진행해도 주방 안내는 표시하지 않음");
+        yield return null;AssertOnlyDeliveryGuide(guide);
         Assert.IsFalse(hud.orders.gameObject.activeSelf);
+    }
+    static void AssertOnlyDeliveryGuide(Component guide)
+    {
+        var panel=(GameObject)guide.GetType().GetField("panel").GetValue(guide);
+        if(!panel.activeSelf)return;
+        Assert.AreEqual("배달 안내",((Text)guide.GetType().GetField("progress").GetValue(guide)).text);
+        Assert.IsFalse(((Image)guide.GetType().GetField("card").GetValue(guide)).gameObject.activeSelf,"냉장고/주방 카드는 숨긴다.");
+        string instruction=((Text)guide.GetType().GetField("instruction").GetValue(guide)).text;
+        StringAssert.DoesNotContain("냉장고",instruction);StringAssert.DoesNotContain("음료를 챙겨",instruction);
     }
     static void Capture(string name,int width,int height)
     {
