@@ -103,6 +103,7 @@ namespace CookAndRun.Cooking
             for (int i = 0; i < burger.Layers.Count; i++)
                 text.Append(i + 1).Append(". ").Append(BurgerRecipe.GetIngredientName(burger.Layers[i])).Append(" × 1\n");
             description.text = text.ToString();
+            if (!gameObject.activeSelf) CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.OrderPaper);
             gameObject.SetActive(true);
             transform.SetAsLastSibling();
             FitPanel();
@@ -110,7 +111,10 @@ namespace CookAndRun.Cooking
         }
 
         /// <summary>닫기 버튼 담당이 호출. 상세 창만 숨기며 버거와 재료 정보는 인벤토리에 그대로 보관한다.</summary>
-        public void Close() { gameObject.SetActive(false); }
+        public void Close() {
+            if (!gameObject.activeSelf) return;
+            gameObject.SetActive(false);CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.Cancel);
+        }
 
         private void LateUpdate()
         {

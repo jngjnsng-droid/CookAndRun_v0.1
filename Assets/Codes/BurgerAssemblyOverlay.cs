@@ -48,6 +48,7 @@ namespace CookAndRun.Cooking
             root.transform.position = new Vector3(10000, 10000, 0);
             instance.HideKitchen();
             root.SetActive(true);
+            CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.MenuOpen);
             return true;
         }
 

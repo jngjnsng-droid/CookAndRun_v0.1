@@ -7,9 +7,12 @@ using System.Reflection;
 using CookAndRun.Audio;
 using CookAndRun.Cooking;
 using CookAndRun.Delivery;
+using CookAndRun.Progression;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -85,7 +88,7 @@ public sealed class AudioUiReviewTests
         Assert.IsNull(Object.FindFirstObjectByType<GameAudio>(),"cleanup callbacks must not recreate audio during shutdown");
     }
 
-    [UnityTest] public IEnumerator AssemblyFinishIsClickableBesideOrderButtonAtFourSizes()
+    [UnityTest] public IEnumerator AllAssemblyControlsStaySeparateAtSixSizesAndEveryIngredient()
     {yield return new EnterPlayMode();yield return AssemblyJourney();yield return new ExitPlayMode();}
     static IEnumerator AssemblyJourney()
     {
@@ -93,19 +96,199 @@ public sealed class AudioUiReviewTests
         Assert.IsTrue((bool)Runtime("BurgerAssemblyOverlay").GetMethod("TryOpen").Invoke(null,null));yield return null;
         var hud=Object.FindFirstObjectByType<BurgerAssemblyHud>();
         var finish=(RectTransform)Get(hud,"finishButtonRect");var back=(RectTransform)Get(hud,"backButtonRect");
-        foreach(var size in new[]{new Vector2Int(960,540),new Vector2Int(1280,720),new Vector2Int(1920,1080),new Vector2Int(523,807)}) {
-            AtSize("Assembly-"+size.x,size.x,size.y,()=>{
+        var assembly=Find("BurgerAssemblyController");
+        var prompt=(Image)Get(hud,"ingredientPrompt");
+        foreach(var size in new[]{new Vector2Int(960,540),new Vector2Int(1280,720),new Vector2Int(1920,1080),new Vector2Int(523,807),new Vector2Int(1488,371),new Vector2Int(1488,837)})
+        for(int ingredient=0;ingredient<10;ingredient++) {
+            Set(assembly,"selectedIngredientIndex",ingredient);Call(assembly,"RefreshHighlight");
+            AtSize("Assembly-"+size.x+"x"+size.y,size.x,size.y,()=>{
                 var root=(RectTransform)hud.transform;
                 Rect order=DeliveryUiLayout.Bounds((RectTransform)Stage1Run.Instance.hud.orders.transform,root);
                 Rect complete=DeliveryUiLayout.Bounds(finish,root);
                 Assert.IsFalse(order.Overlaps(complete),size+" order overlaps finish");
                 Assert.IsFalse(order.Overlaps(DeliveryUiLayout.Bounds(back,root)),size+" order overlaps back");
                 Assert.GreaterOrEqual(complete.yMin,root.rect.yMin);Assert.LessOrEqual(complete.yMax,root.rect.yMax);
+                var controls=new List<RectTransform>{finish,back,prompt.rectTransform,(RectTransform)Stage1Run.Instance.hud.orders.transform};
+                var drafts=(RectTransform)Get(hud,"draftControls");
+                controls.AddRange(drafts.GetComponentsInChildren<Button>().Select(b=>(RectTransform)b.transform));
+                Assert.IsTrue(prompt.enabled,"input hint remains visible");
+                for(int i=0;i<controls.Count;i++) {
+                    Rect a=DeliveryUiLayout.Bounds(controls[i],root);
+                    Assert.GreaterOrEqual(a.xMin,root.rect.xMin-.1f,controls[i].name);
+                    Assert.LessOrEqual(a.xMax,root.rect.xMax+.1f,controls[i].name);
+                    for(int j=i+1;j<controls.Count;j++)Assert.IsFalse(a.Overlaps(DeliveryUiLayout.Bounds(controls[j],root)),
+                        size+" ingredient="+ingredient+" overlap: "+controls[i].name+" / "+controls[j].name);
+                }
                 var canvas=finish.GetComponentInParent<Canvas>();
                 var point=RectTransformUtility.WorldToScreenPoint(canvas.worldCamera,finish.TransformPoint(finish.rect.center));
                 var hits=new List<RaycastResult>();EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current){position=point},hits);
                 Assert.IsNotEmpty(hits);Assert.AreSame(finish.gameObject,hits[0].gameObject.GetComponentInParent<Button>().gameObject,size+" first raycast must reach finish");
-            });
+            },ingredient==9);
+        }
+    }
+
+    [UnityTest] public IEnumerator Stage1ClearMarksItsMapNumberAndSurvivesReplay()
+    {yield return new EnterPlayMode();yield return ClearJourney();yield return new ExitPlayMode();}
+    static IEnumerator Until(Func<bool> condition)
+    {
+        float end=Time.realtimeSinceStartup+40;
+        while(!condition() && Time.realtimeSinceStartup<end)yield return null;
+        Assert.IsTrue(condition(),"scene/result transition timed out");yield return null;
+    }
+    static void EarnTarget()
+    {
+        var flow=Flow.Instance;
+        for(int i=0;i<3;i++)Assert.IsTrue(flow.TrySettleStage1Order(new OrderOutcome(flow.Session.RunId,1,"clear-check-"+i,8000)));
+        flow.PublishStage1Settlement();
+    }
+    static IEnumerator ClearJourney()
+    {
+        yield return Kitchen();var flow=Flow.Instance;
+        Assert.IsFalse(flow.IsStageCleared(1));Assert.IsFalse(flow.TryClearStage1());Assert.IsFalse(flow.IsStageCleared(1));
+        EarnTarget();
+        Assert.IsTrue(flow.TryClearStage1());Assert.IsTrue(flow.Session.LastResult.Passed);Assert.IsTrue(flow.IsStageCleared(1));
+        Assert.IsFalse(flow.TryClearStage1());Assert.IsFalse(flow.TutorialCleared);
+        Assert.IsTrue(flow.ReturnToStageSelection());
+        yield return Until(()=>SceneManager.GetActiveScene().name=="Stage_Select" && !flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
+        var screen=Object.FindFirstObjectByType<StageSelectionScreen>();
+        var map=screen.tutorialClearBadge.transform.parent;
+        var badge=map.Find("Stage1ClearBadge").GetComponent<RectTransform>();
+        Assert.IsTrue(badge.gameObject.activeInHierarchy);
+        for(int i=0;i<=5;i++)Assert.AreEqual(i==1,flow.IsStageCleared(i));
+        Assert.IsFalse(screen.tutorialClearBadge.activeSelf);
+        for(int i=2;i<=5;i++)Assert.IsFalse(map.Find("Stage"+i+"ClearBadge").gameObject.activeSelf);
+        var button=map.Find("Stage1Button").GetComponent<RectTransform>();
+        Assert.Greater(badge.position.y,button.position.y);Assert.Greater(badge.GetSiblingIndex(),button.GetSiblingIndex());
+        Assert.IsTrue(badge.GetComponentsInChildren<Graphic>().All(g=>!g.raycastTarget));
+        AtSize("Stage1Cleared",1280,720,()=>{});
+        Assert.IsTrue(flow.TrySelectStage(1));yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && flow.CanAcceptActions);
+        Assert.IsTrue(flow.IsStageCleared(1));
+        Assert.IsTrue(flow.ReturnToStageSelection());yield return Until(()=>SceneManager.GetActiveScene().name=="Stage_Select" && !flow.IsSwitchingScene);
+        yield return null;Assert.IsTrue(GameObject.Find("Stage1ClearBadge").activeInHierarchy);
+    }
+
+    [UnityTest] public IEnumerator TimeoutMarksPassingStageAndDoesNotMarkFailure()
+    {yield return new EnterPlayMode();yield return TimeoutJourney();yield return new ExitPlayMode();}
+    static IEnumerator TimeoutJourney()
+    {
+        yield return Kitchen();var flow=Flow.Instance;
+        flow.Session.AdvanceTime(flow.Session.RemainingSeconds-.001);
+        yield return Until(()=>flow.Session.State==SessionState.Result);
+        Assert.IsFalse(flow.Session.LastResult.Passed);Assert.IsFalse(flow.IsStageCleared(1));
+        Stage1Run.Instance.Retry();yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && flow.CanAcceptActions);
+        EarnTarget();flow.Session.AdvanceTime(flow.Session.RemainingSeconds-.001);
+        yield return Until(()=>flow.Session.State==SessionState.Result);
+        Assert.IsTrue(flow.Session.LastResult.Passed);Assert.IsTrue(flow.IsStageCleared(1));
+        Assert.IsFalse(flow.IsStageCleared(-1));Assert.IsFalse(flow.IsStageCleared(6));
+    }
+
+    static void Press(Component target,Key key)
+    {
+        var keyboard=Keyboard.current??InputSystem.AddDevice<Keyboard>();
+        InputSystem.QueueStateEvent(keyboard,new KeyboardState(key));InputSystem.Update();
+        Assert.IsTrue(keyboard[key].wasPressedThisFrame,"test key was not delivered: "+key);
+        Call(target,"Update");
+        InputSystem.QueueStateEvent(keyboard,new KeyboardState());InputSystem.Update();
+    }
+    [UnityTest] public IEnumerator KeyboardAndWindowActionsPlayOnlyForAcceptedChanges()
+    {yield return new EnterPlayMode();yield return ActionsJourney();yield return new ExitPlayMode();}
+    static IEnumerator ActionsJourney()
+    {
+        var settings=InputSystem.settings;var background=settings.backgroundBehavior;var editor=settings.editorInputBehaviorInPlayMode;
+        var previous=Keyboard.current;var keyboard=InputSystem.AddDevice<Keyboard>();
+        settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
+        settings.editorInputBehaviorInPlayMode=InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        InputSystem.EnableDevice(keyboard);keyboard.MakeCurrent();
+        try {yield return ExerciseActions();}
+        finally {
+            settings.backgroundBehavior=background;settings.editorInputBehaviorInPlayMode=editor;
+            if(keyboard.added)InputSystem.RemoveDevice(keyboard);if(previous!=null && previous.added)previous.MakeCurrent();
+        }
+    }
+    static IEnumerator ExerciseActions()
+    {
+        yield return Kitchen();
+        Assert.IsTrue((bool)Runtime("BurgerAssemblyOverlay").GetMethod("TryOpen").Invoke(null,null));
+        Assert.AreEqual(Time.frameCount,Played(SoundCue.MenuOpen));yield return null;yield return null;
+        int opened=Played(SoundCue.MenuOpen);
+        Assert.IsFalse((bool)Runtime("BurgerAssemblyOverlay").GetMethod("TryOpen").Invoke(null,null));Assert.AreEqual(opened,Played(SoundCue.MenuOpen));
+        var assembly=Find("BurgerAssemblyController");Press(assembly,Key.D);Assert.AreEqual(Time.frameCount,Played(SoundCue.Click));yield return null;
+        Set(assembly,"selectedIngredientIndex",9);Call(assembly,"RefreshHighlight");
+        int ingredient=Played(SoundCue.Ingredient);Press(assembly,Key.F);Assert.AreEqual(ingredient,Played(SoundCue.Ingredient));
+        yield return new WaitForSecondsRealtime(.4f);Assert.Greater(Played(SoundCue.Ingredient),ingredient);
+        Press(assembly,Key.Backspace);Assert.AreEqual(Time.frameCount,Played(SoundCue.Cancel));yield return null;
+        Set(assembly,"selectedIngredientIndex",0);Press(assembly,Key.F);Assert.AreEqual(Time.frameCount,Played(SoundCue.Rejected));yield return null;
+        Call(assembly,"OnBackClicked");Assert.AreEqual(Time.frameCount,Played(SoundCue.Cancel));yield return null;
+        var recipe=new BurgerRecipe(new[]{BurgerIngredient.BottomBun,BurgerIngredient.Patty,BurgerIngredient.TopBun});
+        Assert.IsTrue((bool)Runtime("KitchenPattyInventory").GetMethod("TryStoreBurger").Invoke(null,new object[]{recipe,new Func<int,bool>(_=>true)}));
+        var inventory=Find("KitchenInventoryView");Call(inventory,"SelectSlot",0);
+        Assert.AreEqual(Time.frameCount,Played(SoundCue.OrderPaper));yield return null;
+        var details=Find("BurgerDetailsPanel");int detailOpened=Played(SoundCue.OrderPaper);
+        Call(inventory,"SelectSlot",0);Assert.AreEqual(detailOpened,Played(SoundCue.OrderPaper));
+        Call(details,"Close");Assert.AreEqual(Time.frameCount,Played(SoundCue.Cancel));yield return null;
+        int detailClosed=Played(SoundCue.Cancel);Call(details,"Close");Assert.AreEqual(detailClosed,Played(SoundCue.Cancel));
+        var pause=Find("GlobalPauseMenu");Call(pause,"OpenMenu");yield return null;yield return null;
+        Call(pause,"OpenSettings");Assert.AreEqual(Time.frameCount,Played(SoundCue.MenuOpen));yield return null;
+        Call(pause,"CloseSettings");Assert.AreEqual(Time.frameCount,Played(SoundCue.Cancel));yield return null;Call(pause,"ResumeGame");
+        var flow=Flow.Instance;flow.ReturnToMenu();
+        yield return Until(()=>!flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive && !flow.HasRun);
+        // 설명창은 주방이 아니라 실제 MainPlay 메뉴에 연결되어 있다.
+        yield return Load("MainPlay");
+        var rule=Find("GameRuleUI");Call(rule,"OpenGameRule");Assert.AreEqual(Time.frameCount,Played(SoundCue.OrderPaper));yield return null;
+        int paper=Played(SoundCue.OrderPaper);Call(rule,"OpenGameRule");Assert.AreEqual(paper,Played(SoundCue.OrderPaper));
+        Press(rule,Key.Escape);Assert.AreEqual(Time.frameCount,Played(SoundCue.Cancel));Assert.IsFalse(GameplayLoadingBridge.IsSystemMenuOpen);
+        Assert.IsFalse((bool)rule.GetType().GetProperty("IsOpen").GetValue(rule));yield return null;
+        int cancel=Played(SoundCue.Cancel);Call(rule,"CloseGameRule");Assert.AreEqual(cancel,Played(SoundCue.Cancel));
+    }
+
+    [UnityTest] public IEnumerator StartupMenusPlayClickImmediatelyAndEngineAfterLoading()
+    {yield return new EnterPlayMode();yield return StartupJourney();yield return new ExitPlayMode();}
+    static IEnumerator StartupJourney()
+    {
+        foreach(string menu in new[]{"MainPlay","MainMenuScene"}) {
+            // 실제 SceneTransition을 유지한다. 빠른 테스트용 DirectLoad로 전환 연출을 대체하지 않는다.
+            Assert.IsNotNull(GameplayLoadingBridge.SceneLoader);
+            var operation=SceneManager.LoadSceneAsync(menu);while(!operation.isDone)yield return null;
+            var flow=Flow.Instance;var audio=Object.FindFirstObjectByType<GameAudio>();
+            var button=GameObject.Find("StartButton").GetComponent<Button>();
+            var canvas=button.GetComponentInParent<Canvas>();var rect=(RectTransform)button.transform;
+            Canvas.ForceUpdateCanvases();
+            var point=RectTransformUtility.WorldToScreenPoint(canvas.renderMode==RenderMode.ScreenSpaceOverlay?null:canvas.worldCamera,rect.TransformPoint(rect.rect.center));
+            var data=new PointerEventData(EventSystem.current){position=point,button=PointerEventData.InputButton.Left};
+            var hits=new List<RaycastResult>();EventSystem.current.RaycastAll(data,hits);
+            Assert.IsNotEmpty(hits);Assert.AreSame(button,hits[0].gameObject.GetComponentInParent<Button>());
+            int beforeEngine=Played(SoundCue.Departure);
+            ExecuteEvents.Execute(button.gameObject,data,ExecuteEvents.pointerDownHandler);
+            ExecuteEvents.Execute(button.gameObject,data,ExecuteEvents.pointerUpHandler);
+            ExecuteEvents.Execute(button.gameObject,data,ExecuteEvents.pointerClickHandler);
+            Assert.AreEqual(Time.frameCount,Played(SoundCue.Click),menu+" first available click must sound synchronously");
+            Assert.Greater(((AudioSource)Get(audio,"ui")).volume,0);
+            float end=Time.realtimeSinceStartup+45,engineStarted=-1,actorEnded=-1;bool heard=false;
+            while(Time.realtimeSinceStartup<end) {
+                if(Played(SoundCue.Departure)>beforeEngine && !heard) {
+                    heard=true;engineStarted=Time.realtimeSinceStartup;
+                    Assert.AreEqual("Kitchen",SceneManager.GetActiveScene().name,"engine starts after the blocking scene work");
+                    var transition=Find("SceneTransition");
+                    Assert.Greater(((Image)Get(transition,"character")).color.a,0);
+                    Assert.Greater(((CanvasGroup)Get(transition,"group")).alpha,0);
+                }
+                if(heard && actorEnded<0) {
+                    var transition=Find("SceneTransition");
+                    if(((Image)Get(transition,"character")).color.a<=0)actorEnded=Time.realtimeSinceStartup;
+                }
+                if(!heard && GameplayLoadingBridge.IsTransitionActive) {
+                    var transition=Find("SceneTransition");
+                    Assert.AreEqual(0,((Image)Get(transition,"character")).color.a,"the motorcycle must not start silently during loading");
+                }
+                Assert.AreEqual(1,Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None).Count(l=>l.isActiveAndEnabled));
+                if(SceneManager.GetActiveScene().name=="Kitchen" && flow.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive)break;
+                yield return null;
+            }
+            Assert.IsTrue(heard,menu+" engine cue was not played");
+            Assert.AreEqual("Kitchen",SceneManager.GetActiveScene().name);Assert.IsTrue(flow.CanAcceptActions);
+            Assert.AreSame(audio,Object.FindFirstObjectByType<GameAudio>(),"playing sources survive the scene load");
+            Assert.GreaterOrEqual(actorEnded-engineStarted,Resources.Load<AudioClip>("Audio/CookAndRun/33-departure").length-.1f);
+            flow.ReturnToMenu();yield return Until(()=>!flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive && !flow.HasRun);
         }
     }
 
@@ -158,6 +341,7 @@ public sealed class AudioUiReviewTests
         yield return Load("Stage1_Delivery");var controller=Object.FindFirstObjectByType<Stage1DeliveryController>();
         controller.player.position=controller.doors[4].position;yield return null;
         controller.OpenInteraction();yield return null;
+        Assert.GreaterOrEqual(Played(SoundCue.MenuOpen),0);
         Assert.IsTrue(controller.selectedReceiptLabel.gameObject.activeInHierarchy);
         StringAssert.Contains("현재 105호",controller.selectedReceiptLabel.text);StringAssert.Contains("호수가 다릅니다",controller.selectedReceiptLabel.text);
         AtSize("WrongReceiptWarning",1280,720,()=>{
@@ -183,7 +367,7 @@ public sealed class AudioUiReviewTests
         Assert.AreEqual(0,Flow.Instance.Session.SettledOrders.Last().AppliedPenaltyPercent);Assert.AreEqual(8000,Flow.Instance.Session.SettledOrders.Last().NetReward);
     }
 
-    static void AtSize(string name,int width,int height,Action inspect)
+    static void AtSize(string name,int width,int height,Action inspect,bool capture=true)
     {
         var camera=Camera.main;var target=new RenderTexture(width,height,24);var oldTarget=camera.targetTexture;var oldActive=RenderTexture.active;
         var canvases=Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Where(c=>c.isRootCanvas&&c.renderMode==RenderMode.ScreenSpaceOverlay).ToArray();
@@ -201,9 +385,10 @@ public sealed class AudioUiReviewTests
             foreach(var view in Object.FindObjectsByType<TutorialDeliveryView>(FindObjectsSortMode.None))Call(view,"LateUpdate");
             foreach(var delivery in Object.FindObjectsByType<Stage1DeliveryController>(FindObjectsSortMode.None))Call(delivery,"LateUpdate");
             Canvas.ForceUpdateCanvases();inspect();
+            if(!capture)return;
             camera.Render();RenderTexture.active=target;var image=new Texture2D(width,height,TextureFormat.RGB24,false);
-            image.ReadPixels(new Rect(0,0,width,height),0,0);image.Apply();Directory.CreateDirectory("UserSettings/AudioUiReviewCaptures");
-            File.WriteAllBytes("UserSettings/AudioUiReviewCaptures/"+name+".png",image.EncodeToPNG());Object.DestroyImmediate(image);
+            image.ReadPixels(new Rect(0,0,width,height),0,0);image.Apply();Directory.CreateDirectory("UserSettings/StageClearLayoutCaptures");
+            File.WriteAllBytes("UserSettings/StageClearLayoutCaptures/"+name+".png",image.EncodeToPNG());Object.DestroyImmediate(image);
         } finally {
             for(int i=0;i<canvases.Length;i++){canvases[i].renderMode=RenderMode.ScreenSpaceOverlay;canvases[i].worldCamera=cameras[i];canvases[i].planeDistance=distances[i];canvases[i].scaleFactor=scales[i];if(scalers[i]!=null)scalers[i].enabled=enabled[i];}
             camera.targetTexture=oldTarget;RenderTexture.active=oldActive;Object.DestroyImmediate(target);

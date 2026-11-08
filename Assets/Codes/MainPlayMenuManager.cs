@@ -38,6 +38,7 @@ public class MainPlayMenuManager : MonoBehaviour
         }
 
         isStarting = true;
+        CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.Click);
         StartCoroutine(FadeOutAndLoadScene());
     }
 

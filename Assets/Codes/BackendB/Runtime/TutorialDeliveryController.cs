@@ -198,6 +198,7 @@ namespace CookAndRun.Delivery
         {
             if(!CanStartInteraction) return;
             stage=1; openedFrame=Time.frameCount; view.CloseReceipts();
+            GameAudio.Play(SoundCue.MenuOpen);
             if(firstPerson!=null) {LockPlayer();firstPerson.Open(customerState==DeliveryCustomerState.Available);}
             view.ShowInteractionMenu(customerState);
         }

@@ -93,9 +93,9 @@ namespace CookAndRun.Presentation
         /// <summary>프론트 스테이지 선택 버튼. 메뉴를 닫고 A의 선택 화면 이동을 요청한다.</summary>
         public void SelectStage() { ResumeGame(); GameplayLoadingBridge.ReturnToStageSelection(); }
         /// <summary>프론트 환경설정 버튼. 게임 정지를 유지한 채 음량/전체 화면 설정을 표시한다.</summary>
-        public void OpenSettings() { choices.SetActive(false); settingsPanel.SetActive(true); }
+        public void OpenSettings() { if(settingsPanel.activeSelf)return;choices.SetActive(false);settingsPanel.SetActive(true);CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.MenuOpen); }
         /// <summary>프론트 설정 뒤로 버튼. 게임 정지를 유지하고 다섯 선택지로 돌아간다.</summary>
-        public void CloseSettings() { settingsPanel.SetActive(false); choices.SetActive(true); PlayerPrefs.Save(); }
+        public void CloseSettings() { if(!settingsPanel.activeSelf)return;settingsPanel.SetActive(false);choices.SetActive(true);CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.Cancel);PlayerPrefs.Save(); }
         /// <summary>프론트 메인 메뉴 버튼. A에 현재 회차 종료와 메뉴 복귀를 요청한다.</summary>
         public void MainMenu() { ResumeGame(); GameplayLoadingBridge.ReturnToMenu(); }
         /// <summary>프론트 게임 종료 버튼. 에디터는 Play 종료, 플레이어는 종료 요청한다.</summary>

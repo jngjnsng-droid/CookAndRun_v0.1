@@ -52,7 +52,7 @@ namespace CookAndRun.Audio
             effects = Source(.7f); speech = Source(.9f); ui = Source(.85f); footsteps = Source(.7f);
             fallbackListener = gameObject.AddComponent<AudioListener>(); fallbackListener.enabled = false;
             // 첫 메뉴 입력부터 준비한다. BGM 소스와 분리하여 씬 전환에도 클릭을 끝까지 재생한다.
-            foreach (var cue in new[] { SoundCue.Click, SoundCue.Cancel }) {
+            foreach (var cue in new[] { SoundCue.Click, SoundCue.Cancel, SoundCue.Departure }) {
                 var clip = Resources.Load<AudioClip>(Root + Files[(int)cue]);
                 clips[cue] = clip; if (clip != null) clip.LoadAudioData();
             }

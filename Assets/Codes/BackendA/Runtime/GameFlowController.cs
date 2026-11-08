@@ -61,7 +61,17 @@ namespace CookAndRun.Progression
         public bool TutorialMode => HasRun && Session.ChapterNumber == 0;
         /// <summary>선택 화면 담당 읽기: 성공 반응을 확인하고 튜토리얼 완료가 수락되면 true다.
         /// Changed를 OnEnable에 구독/OnDisable에 해제하고 구독 직후 현재 값을 읽는다. 재선택으로 지우거나 재화에 반영하지 않는다.</summary>
-        public bool TutorialCleared { get; private set; }
+        public bool TutorialCleared => IsStageCleared(0);
+        private readonly System.Collections.Generic.HashSet<int> clearedStages = new System.Collections.Generic.HashSet<int>();
+        /// <summary>선택 화면 담당 읽기: 해당 스테이지(0=튜토리얼, 1~5=본편)의 수락된 클리어 여부다.
+        /// Changed를 OnEnable에 구독하고 OnDisable에 해제한 뒤, 구독 직후 이 함수를 읽어 표시한다.
+        /// 미클리어/범위 밖은 false. 재시작·메뉴 왕복으로 지우지 않으며 현재 실행 중 메모리에만 보관한다.</summary>
+        public bool IsStageCleared(int stageNumber) => stageNumber >= 0 && stageNumber <= 5 && clearedStages.Contains(stageNumber);
+        private void RecordChapterClear(ChapterResult result)
+        {
+            if (result != null && result.Passed && result.ChapterNumber >= 1 && result.ChapterNumber <= 5)
+                clearedStages.Add(result.ChapterNumber);
+        }
         private bool tutorialSucceeded, tutorialDeliveryReported;
         private int publishedStage1Orders;
         /// <summary>표시 전용: 모달 UI가 영업 타이머를 멈추었는지 여부. 동작 입력과 Time.timeScale은 유지한다.</summary>
@@ -196,6 +206,7 @@ namespace CookAndRun.Progression
                 ActiveOrderId = null; // 미완료 주문은 정산하지 않는다.
                 Phase = OrderPhase.AwaitingOrder;
                 ApplyTimeScale();
+                RecordChapterClear(Session.LastResult);
                 ChapterEnded?.Invoke(Session.LastResult); // B는 조리/입력/진행 중 주문을 정리한다.
             }
             Publish();
@@ -320,7 +331,7 @@ namespace CookAndRun.Progression
             if (!TutorialMode || !CanAcceptActions || token != Session.RunId || !tutorialSucceeded || Phase != OrderPhase.AwaitingOrder || target<0) return false;
             if (!ReturnToStageSelection()) return false;
             tutorialSucceeded = false;
-            TutorialCleared = true;
+            clearedStages.Add(0);
             Publish();
             return true;
         }
@@ -537,7 +548,7 @@ namespace CookAndRun.Progression
         public bool TryClearStage1()
         {
             if(!Stage1Mode || !CanAcceptActions || !Session.TryFinishEarly())return false;
-            ActiveOrderId=null;Phase=OrderPhase.AwaitingOrder;Publish();ChapterEnded?.Invoke(Session.LastResult);return true;
+            ActiveOrderId=null;Phase=OrderPhase.AwaitingOrder;RecordChapterClear(Session.LastResult);Publish();ChapterEnded?.Invoke(Session.LastResult);return true;
         }
         /// <summary>실패 결과의 재도전 버튼. 같은 챕터를 복구하며 UI/배달 데이터는 호출자가 새 시도로 초기화한다.</summary>
         public bool RetryStage1()

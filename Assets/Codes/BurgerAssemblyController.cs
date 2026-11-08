@@ -393,8 +393,9 @@ namespace CookAndRun.Cooking
         /// <summary>입력 담당이 A/왼쪽=-1, D/오른쪽=1로 호출. 양 끝에서 반대쪽 재료로 순환하며 선택 테두리를 함께 이동한다.</summary>
         public void SelectIngredient(int direction)
         {
-            if (!CanUseInput() || ingredients.Length == 0) return;
+            if (!CanUseInput() || ingredients.Length == 0 || direction == 0) return;
             selectedIngredientIndex = (selectedIngredientIndex + direction + ingredients.Length) % ingredients.Length;
+            GameAudio.Play(SoundCue.Click);
             RefreshHighlight();
         }
 
@@ -407,7 +408,7 @@ namespace CookAndRun.Cooking
                 int next=NextTutorialIngredientIndex;
                 tutorialFeedback=next<0?"재료는 다 올렸어요. F 또는 완성 버튼을 눌러 주세요.":"지금은 "+TutorialBurgerPlan.IngredientObjectName(tutorialPlan.Layers[recipeLayers.Count])+" 올릴 차례예요.\nF를 누르거나 노란 테두리의 통을 골라 주세요.";
                 feedbackUntil=Time.unscaledTime+2.5f;
-                if(next>=0)selectedIngredientIndex=next;RefreshHighlight();return false;
+                if(next>=0)selectedIngredientIndex=next;RefreshHighlight();GameAudio.Play(SoundCue.Rejected);return false;
             }
             bool addingBottomBun = layers.Count == 0 && selectedIngredientIndex == ingredients.Length - 1;
             Sprite sprite = addingBottomBun ? bottomBun : ingredients[selectedIngredientIndex];

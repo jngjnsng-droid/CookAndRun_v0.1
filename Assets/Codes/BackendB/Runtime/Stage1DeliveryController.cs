@@ -153,6 +153,7 @@ namespace CookAndRun.Delivery
                 if(next<0)return;run.SelectedOrder=next;UpdateSelected();
             }
             stage=1;view.ShowInteractionMenu(CustomerState);
+            GameAudio.Play(SoundCue.MenuOpen);
             ShowOrderContext();
             if(CustomerIndex>=0 && run.Batch.Delivery.IsCompleted(run.Batch.OrderIds[CustomerIndex])) {
                 view.actionButtons[0].gameObject.SetActive(false);view.actionButtons[1].gameObject.SetActive(false);
