@@ -108,7 +108,7 @@ public sealed class TutorialDeliveryRetryTests
         c.ChooseDelivery(DeliveryAction.Hand);c.SelectBag("packed-checkpoint");c.OpenConfirmation();c.Confirm();c.Confirm();
         Assert.IsFalse(c.LastResult.Success);Assert.IsTrue(c.LastResult.FoodMatches);Assert.IsTrue(run.CanRetryDeliveryOnly);
         yield return Until(()=>c.ReactionFinished);c.AcknowledgeResult();
-        Assert.AreEqual("배달 다시 하기",c.view.primaryLabel.text);StringAssert.Contains("음식은 잘 준비했어요",c.view.body.text);
+        Assert.AreEqual("배달 다시 하기",c.view.primaryLabel.text);StringAssert.Contains("음식은 잘 준비했어요",c.view.message.text);
         int generation=run.TutorialDeliveryGeneration;long wallet=flow.Session.Wallet;int token=run.AttemptToken;
         var oldResult=c.LastResult;
         c.ReturnToShop();c.ReturnToShop();Assert.IsFalse(run.RetryTutorialDelivery());
@@ -117,7 +117,7 @@ public sealed class TutorialDeliveryRetryTests
         Assert.IsFalse(run.AcceptTutorialDelivery(oldResult,generation),"이전 배달의 늦은 수락 콜백 거부");
         Assert.AreEqual(TutorialGuideStep.Deliver,flow.TutorialGuide.Step);
         Assert.AreEqual(1,run.Batch.Delivery.BagCount);Assert.AreEqual("실제 포장 유지",run.Batch.Delivery.ReadBag("packed-checkpoint").contents.foods[0].label);
-        Assert.AreEqual(DeliveryAction.None,run.TutorialCalls);Assert.IsFalse(run.TutorialResultAcknowledged);Assert.IsFalse(run.TutorialRequestsRead);
+        Assert.AreEqual(DeliveryAction.None,run.TutorialCalls);Assert.IsFalse(run.TutorialResultAcknowledged);Assert.IsTrue(run.TutorialRequestsRead);
         c=Object.FindFirstObjectByType<TutorialDeliveryController>();
         Assert.IsNull(c.LastResult);Assert.AreEqual(DeliveryCustomerState.Inside,c.CustomerState);
         Assert.Greater(Vector2.Distance(c.player.position,c.doorstep.position),c.doorRadius);
@@ -127,7 +127,7 @@ public sealed class TutorialDeliveryRetryTests
         c.ChooseDelivery(DeliveryAction.Door);c.SelectBag("packed-checkpoint");c.OpenConfirmation();c.Confirm();
         Assert.IsTrue(c.LastResult.Success);yield return Until(()=>c.ReactionFinished);c.AcknowledgeResult();
         yield return null;
-        StringAssert.Contains("모두 지켰어요",((UnityEngine.UI.Text)Field(Guide(),"instruction")).text);
+        StringAssert.Contains("음식 — 성공",c.view.body.text);StringAssert.Contains("배달 조건 — 성공",c.view.body.text);
         Assert.AreEqual(wallet,flow.Session.Wallet);Assert.AreEqual(0,flow.Session.CompletedOrders);Assert.AreEqual(0,flow.Session.ChapterRevenue);
         c.ReturnToShop();yield return Until(()=>SceneManager.GetActiveScene().name=="Stage_Select" && !flow.IsSwitchingScene);Assert.IsTrue(flow.TutorialCleared);
     }

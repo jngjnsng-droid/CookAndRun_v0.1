@@ -10,6 +10,7 @@ using UnityEngine.UI;
 namespace CookAndRun.Presentation
 {
     /// <summary>공용 크림색 설명 칸과 키 눌림 이미지, 실제 상호작용 지점의 화살표로 안내한다. 상태 변경은 A에 요청한다.</summary>
+    [DefaultExecutionOrder(22000)]
     public sealed class GuidedKitchenTutorial : MonoBehaviour
     {
         public GameObject panel;
@@ -41,12 +42,15 @@ namespace CookAndRun.Presentation
         string deliveryGuideKey;
         float deliveryGuideChangedAt, selectedBagSeenFor;
         string observedBag;
+        TutorialDeliveryController guidedDelivery;
+        bool doorVisible;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatic(){instance=null;}
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Bootstrap(){var prefab=Resources.Load<GuidedKitchenTutorial>("GuidedKitchenTutorial");if(prefab!=null)Instantiate(prefab);}
         void Awake()
         {
             if(instance!=null){Destroy(gameObject);return;}instance=this;DontDestroyOnLoad(gameObject);
+            DeliveryUiLayout.GuideCard=panel.transform as RectTransform;
             var movement=art.movementAtlas!=null?art.movementAtlas:art.move.texture;
             movementTexture=movement;
             moveCard=Sprite.Create(movement,new Rect(0,877,movement.width,435),Vector2.one*.5f,100,0,SpriteMeshType.FullRect);
@@ -117,7 +121,7 @@ namespace CookAndRun.Presentation
             if(deliveryGuide) {
                 RestorePrompt();trackedPlayer=null;assemblyController=null;
                 bool visible=delivery.CanShowGuide && !GameplayLoadingBridge.IsSceneSwitching && !GameplayLoadingBridge.IsTransitionActive &&
-                    !GameplayLoadingBridge.IsSystemMenuOpen && (delivery.InteractionStage!=6 || delivery.LastResult?.Success==true);
+                    !GameplayLoadingBridge.IsSystemMenuOpen && delivery.InteractionStage!=6;
                 panel.SetActive(visible);
                 if(!visible){HideTarget();return;}
                 RefreshDelivery(delivery,run);return;
@@ -194,7 +198,7 @@ namespace CookAndRun.Presentation
                 keyName="success";text=delivery.TutorialResultMessage;
                 hint="스테이지 선택하기를 눌러 튜토리얼을 마무리하세요.";
                 uiTarget=delivery.firstPerson!=null?delivery.firstPerson.returnButton.transform as RectTransform:view.primary.transform as RectTransform;
-            } else if(view.receiptPanel.activeSelf) {
+            } else if(view.receiptPanel.activeSelf && !delivery.RequestsRead) {
                 bool detail=view.receiptImage.gameObject.activeInHierarchy;
                 keyName=detail?"requests-detail":"requests-list";
                 text="손님이 어떻게 받아 달라고 했는지 확인해요.";
@@ -231,8 +235,11 @@ namespace CookAndRun.Presentation
                 keyName=near?"door":"destination";
                 text=near?"F를 눌러 배달을 시작하세요.":"표시된 집으로 배달해 주세요.";
                 hint=near?"문 가까이에서 F를 누르면 배달 메뉴가 열려요.":"화살표가 가리키는 집의 현관으로 이동하세요.";
-                worldTarget=delivery.doorstep.position+Vector3.up*(near?1.5f:3f);
+                worldTarget=delivery.doorstep.position;
             }
+            guidedDelivery=delivery;
+            // 읽은 상세는 재안내하지 않는다. 영수증은 자유롭게 열고 닫으며 숨겨진 다음 행동 버튼도 강조하지 않는다.
+            if(delivery.RequestsRead && view.receiptPanel.activeSelf){uiTarget=null;worldTarget=null;}
             string identity=run.AttemptToken+":"+run.TutorialDeliveryGeneration+":"+keyName;
             if(deliveryGuideKey!=identity){deliveryGuideKey=identity;deliveryGuideChangedAt=Time.time;}
             instruction.text=Time.time-deliveryGuideChangedAt>=6?hint:text;
@@ -302,7 +309,7 @@ namespace CookAndRun.Presentation
                     if(pack!=null){body=pack.IsTutorialInRange?"F를 눌러 완성한 음식 3개를 포장대로 옮기세요.":"포장대로 이동하세요.";Target(pack.TutorialTargetPosition,body);promptToHide=pack.TutorialDepositPrompt;}break;
                 case TutorialGuideStep.PackBag:
                     title="한 봉투에 포장해요";image=packing;
-                    if(pack!=null){body=pack.IsOpen?"음식 3개를 선택하고 포장 버튼을 누르세요.":pack.IsTutorialInRange?"C를 눌러 포장 창을 여세요.":"포장대로 이동하세요.";if(!pack.IsOpen)Target(pack.TutorialTargetPosition,body);promptToHide=pack.TutorialDepositPrompt;extraPromptToHide=pack.TutorialOpenPrompt;}break;
+                    if(pack!=null){body=pack.IsOpen?"음식 3개를 선택하고 포장 버튼을 누르세요.":pack.IsTutorialInRange?"C를 눌러 포장 창을 여세요.":"포장대로 이동하세요.";if(pack.IsOpen)image=null;else Target(pack.TutorialTargetPosition,body);promptToHide=pack.TutorialDepositPrompt;extraPromptToHide=pack.TutorialOpenPrompt;}break;
                 case TutorialGuideStep.Deliver:
                     title="이제 배달해 볼까요?";
                     var delivery=Object.FindFirstObjectByType<TutorialDeliveryController>();
@@ -338,30 +345,71 @@ namespace CookAndRun.Presentation
             Vector2 point=Vector2.zero;bool hasTarget=false;
             if(uiTarget!=null)
             {
-                if(!uiTarget.gameObject.activeInHierarchy){HideTarget();return;}
-                var targetCanvas=uiTarget.GetComponentInParent<Canvas>(true);if(targetCanvas==null){HideTarget();return;}var cam=targetCanvas.renderMode==RenderMode.ScreenSpaceOverlay?null:targetCanvas.worldCamera;
-                hasTarget=RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas,RectTransformUtility.WorldToScreenPoint(cam,uiTarget.TransformPoint(uiTarget.rect.center)),canvasCamera,out point);
+                var targetCanvas=uiTarget.GetComponentInParent<Canvas>(true);
+                if(DeliveryUiLayout.Visible(uiTarget) && targetCanvas!=null) {
+                    var cam=targetCanvas.renderMode==RenderMode.ScreenSpaceOverlay?null:targetCanvas.worldCamera;
+                    hasTarget=RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas,RectTransformUtility.WorldToScreenPoint(cam,uiTarget.TransformPoint(uiTarget.rect.center)),canvasCamera,out point);
+                }
             }
             else if(worldTarget.HasValue&&camera!=null)
                 hasTarget=RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas,camera.WorldToScreenPoint(worldTarget.Value),canvasCamera,out point);
+            if(deliveryGuide)DeliveryUiLayout.PositionDeliveryGuide();
+            var obstacles=DeliveryUiLayout.HudObstacles(canvas,null,deliveryGuide);
+            var packingView=Object.FindFirstObjectByType<PackingView>();
+            if(packingView!=null)DeliveryUiLayout.Reserve(obstacles,packingView.InventoryRect,canvas);
+            var arrow=targetArrow.rectTransform;
+            float bob=Mathf.Sin(Time.unscaledTime*4)*5;
+            bool destination=deliveryGuide && worldTarget.HasValue && guidedDelivery!=null;
+            Vector2 arrowSize=new Vector2(arrow.rect.height,arrow.rect.width);
+            if(destination && camera!=null) {
+                var door=guidedDelivery.doorstep.position;
+                // 가시성은 실제 현관 영역만 사용한다. UI 여백/미니맵 회피와 독립이며 가장자리의 일부 문도 포함한다.
+                var a=camera.WorldToViewportPoint(door+new Vector3(-.3f,-.55f));
+                var b=camera.WorldToViewportPoint(door+new Vector3(.3f,.55f));
+                float margin=doorVisible?2f/Mathf.Max(1,camera.pixelWidth):0;
+                doorVisible=a.z>0 && b.x>=-margin && a.x<=1+margin && b.y>=0 && a.y<=1;
+                if(doorVisible) {
+                    RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas,camera.WorldToScreenPoint(door+guidedDelivery.destinationGuideRoofOffset),canvasCamera,out var roof);
+                    point=DeliveryUiLayout.Place(canvas.rect,arrowSize+new Vector2(0,10),roof+Vector2.up*(arrowSize.y*.5f+14),obstacles,true);
+                    arrow.localEulerAngles=new Vector3(0,0,-90);
+                } else {
+                    Vector2 direction=point-canvas.rect.center;
+                    if(a.z<0)direction=-direction;
+                    var half=canvas.rect.size*.5f-arrowSize*.5f-Vector2.one*20;
+                    float t=Mathf.Min(half.x/Mathf.Max(.001f,Mathf.Abs(direction.x)),half.y/Mathf.Max(.001f,Mathf.Abs(direction.y)));
+                    var edgePoint=canvas.rect.center+direction*t;
+                    var actual=point;
+                    point=DeliveryUiLayout.Place(canvas.rect,arrow.rect.size+Vector2.one*12,edgePoint,obstacles,Mathf.Abs(direction.x)>Mathf.Abs(direction.y));
+                    direction=actual-point;arrow.localEulerAngles=new Vector3(0,0,Mathf.Atan2(direction.y,direction.x)*Mathf.Rad2Deg);
+                }
+                arrow.anchoredPosition=point+Vector2.up*bob;
+                obstacles.Add(new Rect(point-arrowSize*.5f-Vector2.one*14,arrowSize+Vector2.one*28));
+            }
             var cardRect=(RectTransform)panel.transform;
-            bool left=hasTarget&&point.x>0;
-            cardRect.anchorMin=cardRect.anchorMax=new Vector2(left?0:1,1);cardRect.pivot=new Vector2(left?0:1,1);cardRect.anchoredPosition=new Vector2(left?28:-28,-128);
+            if(!deliveryGuide) {
+                bool assembly=assemblyController!=null;
+                bool left=assembly || (hasTarget && point.x>0);
+                cardRect.anchorMin=cardRect.anchorMax=cardRect.pivot=Vector2.one*.5f;
+                float top=canvas.rect.yMax-112;
+                if(assembly && DeliveryUiLayout.Visible(assemblyController.DraftControls)) {
+                    top=Mathf.Min(top,DeliveryUiLayout.Bounds(assemblyController.DraftControls,canvas).yMin-16);
+                    DeliveryUiLayout.Reserve(obstacles,assemblyController.DraftControls,canvas,16);
+                }
+                var preferred=new Vector2(left?canvas.rect.xMin+cardRect.rect.width*.5f+24:canvas.rect.xMax-cardRect.rect.width*.5f-24,top-cardRect.rect.height*.5f);
+                cardRect.anchoredPosition=DeliveryUiLayout.Place(canvas.rect,cardRect.rect.size,preferred,obstacles,assembly);
+            }
             if(!hasTarget){HideTarget();return;}
             targetArrow.gameObject.SetActive(true);targetLabelPanel.gameObject.SetActive(!deliveryGuide);targetLabel.text=targetText;
             float edge=canvas.rect.width*.5f;
-            Vector2 originalPoint=point;
             point.x=Mathf.Clamp(point.x,-edge+48,edge-48);
             point.y=Mathf.Clamp(point.y,canvas.rect.yMin+70,canvas.rect.yMax-150);
-            float bob=Mathf.Sin(Time.unscaledTime*4)*5;
             bool pointUp=uiTarget!=null&&point.y>canvas.rect.yMax-200;
-            var arrow=targetArrow.rectTransform;
-            arrow.anchoredPosition=point+new Vector2(0,pointUp?-88-bob:68+bob);
-            arrow.localEulerAngles=new Vector3(0,0,pointUp?90:-90);
-            if(deliveryGuide && worldTarget.HasValue && originalPoint!=point) {
-                // 화면 밖 목적지는 가장자리에서 실제 방향으로 향한다. 공용 화살표 원본은 오른쪽을 향한다.
-                arrow.anchoredPosition=point;
-                Vector2 direction=originalPoint-point;
+            if(!destination) {
+                var arrowObstacles=DeliveryUiLayout.HudObstacles(canvas);
+                arrowObstacles.RemoveAll(r=>r.Contains(point));
+                DeliveryUiLayout.Reserve(arrowObstacles,cardRect,canvas,14);
+                arrow.anchoredPosition=DeliveryUiLayout.Place(canvas.rect,arrow.rect.size+Vector2.one*12,point+new Vector2(0,pointUp?-88-bob:68+bob),arrowObstacles);
+                Vector2 direction=point-arrow.anchoredPosition;
                 arrow.localEulerAngles=new Vector3(0,0,Mathf.Atan2(direction.y,direction.x)*Mathf.Rad2Deg);
             }
             float labelY=point.y+(pointUp?-170:148);
@@ -385,6 +433,6 @@ namespace CookAndRun.Presentation
         }
         void RestorePrompt(){if(hiddenPrompt!=null)hiddenPrompt.forceRenderingOff=previousPromptOff;if(hiddenExtra!=null)hiddenExtra.forceRenderingOff=previousExtraOff;hiddenPrompt=null;hiddenExtra=null;}
         void HideTarget(){targetArrow.gameObject.SetActive(false);targetLabelPanel.gameObject.SetActive(false);finishOutline.gameObject.SetActive(false);}
-        void OnDestroy(){RestorePrompt();foreach(var sprite in owned)if(sprite!=null)Destroy(sprite);if(instance==this)instance=null;}
+        void OnDestroy(){RestorePrompt();foreach(var sprite in owned)if(sprite!=null)Destroy(sprite);if(instance==this){instance=null;DeliveryUiLayout.GuideCard=null;}}
     }
 }

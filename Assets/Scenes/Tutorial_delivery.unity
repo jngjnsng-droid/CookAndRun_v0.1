@@ -13241,6 +13241,7 @@ MonoBehaviour:
   customerArrival: {fileID: 368353937}
   interactionAnchor: {fileID: 145726540}
   doorRadius: 0.75
+  destinationGuideRoofOffset: {x: 0, y: 2.1, z: 0}
   emergenceDelay: 0.6
   fadeSeconds: 0.35
   happyFrames:

@@ -422,7 +422,33 @@ NPC가 문을 닫을 때 `handleGrip`의 복제 손을 표시하지 않는다. `
 - `DeliveryResult.FoodMatches`는 실제 전달 직전 음식·수량·개별 햄버거 재료 비교 결과다. `Reasons` 문자열은 설명에만 사용한다. 본편의 소비·감액·정산 경로는 바꾸지 않는다.
 - B의 `Confirm` 수락 콜백은 `Stage1Run.AcceptTutorialDelivery(result, generation)`을 거쳐 A `ReportTutorialDelivery`를 요청한다. 이때 실제 선택 봉투 ID/내용과 주문을 깊은 복사한 `TutorialDeliveryCheckpoint`를 보관한다. `expected`로 복원 봉투를 만들지 않는다. 화면에서 음식·시간·보상을 별도로 변경하지 않는다.
 - 프론트는 결과 확인 후 기존 `ReturnToShop` 버튼 경로만 사용한다. `CanRetryDeliveryOnly`가 true면 버튼은 **배달 다시 하기**, false면 **주방에서 다시 준비하기**다. 판정 이유는 `TutorialResultMessage`로 읽는다. 새 결과 화면은 현재 속성을 즉시 읽으며 별도 이벤트 구독은 필요 없다. 기존 `DeliveryCompleted`는 OnEnable 구독/OnDisable 해제, 구독 직후 `LastResult` 읽기 계약을 유지한다.
-- `RetryTutorialDelivery`는 음식이 맞는 실패에서 체크포인트를 단 한 번 복원하고 A `PrepareTutorialRetry(token, true)`로 조리/포장 안내 상태를 유지한다. 실패 주문·호출 기록·결과 확인·요청 확인을 초기화하고 배달 씬을 재로드해 저장된 시작 위치, 문/NPC/바닥 봉투/선택창/말풍선/카메라/입력 잠금을 초기 상태로 복구한다. `TutorialDeliveryGeneration`으로 이전 Controller의 수락 요청을 거부한다. 버튼 중복 입력은 결과/재시도 잠금으로 거부한다. 음식 오류는 기존 `PrepareTutorialRetry(token)` → `RestartCooking` → Kitchen 경로이며 소비한 봉투는 복원하지 않는다.
+- `RetryTutorialDelivery`는 음식이 맞는 실패에서 체크포인트를 단 한 번 복원하고 A `PrepareTutorialRetry(token, true)`로 조리/포장 안내 상태를 유지한다. 실패 주문·호출 기록·결과 확인을 초기화하되 영수증 요청 확인 이력은 유지한다. 배달 씬을 재로드해 저장된 시작 위치, 문/NPC/바닥 봉투/선택창/말풍선/카메라/입력 잠금을 초기 상태로 복구한다. `TutorialDeliveryGeneration`으로 이전 Controller의 수락 요청을 거부한다. 버튼 중복 입력은 결과/재시도 잠금으로 거부한다. 음식 오류는 기존 `PrepareTutorialRetry(token)` → `RestartCooking` → Kitchen 경로이며 소비한 봉투는 복원하지 않는다.
 - 일반 메뉴 닫기/씬 왕복은 체크포인트를 복원하거나 실패 기록을 지우지 않는다. 시간·재화·회차·미소비 봉투는 유지하며 튜토리얼 보고/재시도는 본편 보상을 지급하지 않는다. 실제 화면의 요청 상태는 Controller의 읽기 속성으로 관측하고 변경은 Controller → Run → GameFlowController 요청 경로를 사용한다.
 - 회귀 검증은 `Assets/Tests/BackendA/Editor/TutorialDeliveryRetryTests.cs`에서 실제 씬의 정상 완료, 정확한 음식의 오배달/복원/중복 입력, 음식 오류의 주방 복귀, 단순 씬 재진입 시 실패 보존을 확인한다. 기존 `Stage0JourneyTests`의 실제 조리·포장 흐름도 배달 전용 재시도 기대값으로 갱신했다.
 - 이번 변경의 최종 검증: Unity 6000.0.65f1의 별도 프로젝트에서 새 재시도/안내/본편 씬 검사와 기존 음식·소비·감액·원자적 정산 검사 **25/25 통과**. 결과는 로컬 `UserSettings/DeliveryGuideTests-Focused.xml`에 보관한다. 새 씬 검사는 포장 인계 경계에 테스트 봉투를 수신시켜 배달 이후 경로를 검증하며 조리 조작 전체를 재검증하지 않는다. 수동 화면 검수는 수행하지 않았다.
+
+### 2026-11-08 음식 정보·배달 UI 표시 보완
+
+- 포장대는 `PackingState.GetBurger`의 실제 `BurgerRecipe.Layers`/`CountOf`를 읽어 기존 조립 스프라이트(`IngredientArtwork`)와 재료 이름·개수를 행으로 표시한다. 주문 expected 데이터는 표시 원본으로 사용하지 않는다. 감자튀김/음료도 현재 페이지의 실제 슬롯 사각형을 기준으로 정보창을 배치하고, 포장 인벤토리·버튼·안내 카드를 피한다. 기존 `Changed` 구독/해제 계약을 유지하며 슬롯 선택·페이지·닫힘·비활성화 때 이전 상세를 정리한다.
+- `DeliveryUiLayout`은 각 Canvas 사이의 실제 화면 사각형을 변환해 타이머·미니맵·영수증·가방·메뉴·안내 카드의 여유 공간을 계산한다. 공용 픽셀 프레임과 기존 Sprite를 재사용하며 원본 텍스처 비율이나 판정 거리는 바꾸지 않는다. `Stage1HUD.TimerRect`, 포장 View의 읽기 전용 영역 속성은 표시 배치용이다. 이벤트 구독 없이 LateUpdate에서 현재 활성 영역을 읽는다.
+- 목적지 화살표는 보정 전 실제 현관 영역의 카메라 가시성을 검사한다. 일부라도 보이는 현관은 지붕 위에서 아래쪽을 가리키고, 실제 화면 밖에 있을 때만 가장자리 방향 표시를 사용한다. 미니맵 회피로 위치가 보정되어도 가시성 판정은 바뀌지 않는다. 기존 현관에 대한 `destinationGuideRoofOffset`은 튜토리얼 씬에 저장한 표시 오프셋이며 F 거리/콜라이더와 무관하다.
+- `RequestsRead`는 영수증 목록만 열 때는 false, 실제 상세를 표시한 뒤 true다. 확인 이후에는 영수증을 다시 열어도 읽기 화살표/테두리를 표시하지 않는다. 취소·씬 왕복·배달 재시도에서 유지하고 완전히 새 튜토리얼의 `FreshAttempt`에서만 초기화한다.
+- `DeliveryMinimap`은 튜토리얼/본편 구분 없이 활성 `DeliveryFirstPersonPresentation.IsOpen`을 읽어 미니맵 전체 CanvasGroup을 숨기고 3인칭 복귀 시 원래 표시를 복원한다. 컴포넌트/목적지 갱신/완료 판정은 계속 실행한다. 호출·전달·문 닫힘 연출에도 같은 표시 규칙을 적용한다.
+- 공용 결과 View는 실제 `DeliveryResult.FoodReasons`와 `DeliveryReasons`를 각각 **음식 — 성공/실패**, **배달 조건 — 성공/실패**로 표시한다. null 결과는 확인하지 않음이다. 두 목록은 기존 비교 함수의 결과를 분리 보관한 것이며 `Reasons`의 합계·성공 여부·소비·정산·재도전 분기는 유지한다. 제목은 한 번만 표시하고 상세/본편 정산만 스크롤한다. 다음 행동 설명과 버튼은 스크롤 밖의 고정 영역에 둔다. 성공/실패 모두 기존 결과 창과 `ReturnToShop` 연결을 사용한다.
+- 이번 표시 변경 검사는 `Assets/Tests/BackendA/Editor/DeliveryUiRefinementTests.cs`에 있다. 960×540·1280×720에서 실제 UI 사각형, 실제 재료 아이콘/개수, 페이지/닫힘 정리, 현관 가시성/가장자리 전환과 F 안내 간격, 읽은 영수증 재열기, 1인칭 미니맵 숨김·복원과 숨김 중 좌표 갱신, 분리 결과/긴 상세 스크롤/고정 버튼을 검사해 **7/7 통과**했다. 녹화·이미지 파일 생성 없이 컴파일과 해당 부분 검사만 실행했다. 결과 파일은 로컬 `UserSettings/DeliveryUiRefinement.xml`이다.
+
+### 2026-11-08 원본 에셋 구획과 안내 고정 배치
+
+- 햄버거 조립 안내는 왼쪽을 유지하고 `BurgerAssemblyController.DraftControls`의 실제 하단보다 최소 16 Canvas 단위 아래에 놓는다. 기존 LateUpdate도 같은 기준을 사용하므로 탭/안내 위치가 실행 중 되돌아가지 않는다. 조립·재료 입력에는 영향을 주지 않는다.
+- 배달 안내는 대상 위치와 관계없이 우측 상단에 고정한다. 3인칭에서 미니맵이 보이면 그 아래 16 단위 간격을 확보하고, 1인칭에서 미니맵을 숨기면 상단 여백으로 복귀한다. `TutorialDeliveryView`가 다른 창을 배치하기 전에 `DeliveryUiLayout.PositionDeliveryGuide`로 안내 영역을 먼저 확보하고 영수증·가방·봉투 상세를 그 영역 밖에 배치한다. 화살표와 강조만 실제 대상을 추적한다.
+- `DeliveryAssetLayout`은 기존 Sprite의 잘림 영역과 실제 표시 비율을 사용해 원본 PNG의 빈 칸을 UI 좌표로 변환한다. 영수증 목록의 개수/상태는 제목 아래 별도 칸에, 항목은 그 아래 마스크/스크롤에 배치한다. 기존 항목과 클릭 콜백을 재사용한다. 상세의 주문 번호·배달지·주문 내역·합계·요청도 각 원본 빈 칸 안에 표시하며 주문 내역과 요청은 독립적으로 스크롤한다.
+- 봉투 내용은 원본의 요약 칸, 음식 칸, 햄버거 번호 칸, 재료 칸을 분리한다. 기존 음식/재료 아이콘과 실제 봉투 데이터를 유지하며 이름·개수·체크 열은 서로 겹치지 않는다. 긴 이름은 행 높이를 실제 글자 높이에 맞추고 음식/재료 본문은 각 마스크 안에서 스크롤한다. 에셋에 그려진 제목은 동적 제목으로 반복하지 않는다.
+- 튜토리얼/본편 결과는 기존 `DeliveryAssetPack.resultPanel`을 원본 종횡비로 표시한다. 에셋의 결과 제목을 사용하고 동적 제목은 숨긴다. 기존 음식/배달 조건 구역과 실제 판정 사유는 본문 칸 안에서만 스크롤하며, 다음 행동 안내와 기존 빈 버튼 Sprite/실제 동작 문구는 하단의 고정 칸에 둔다. 판정·정산·재도전·배달 애니메이션 경로는 변경하지 않는다.
+- 현재 확인: Unity 6000.0.65f1 컴파일 및 `DeliveryUiRefinementTests` **8/8 통과**. 960×540·1280×720에서 조립 탭/안내 여백, 배달 안내 우측 고정과 다른 창의 회피, 원본 에셋의 영수증/봉투 본문 영역, 열 간격, 결과 에셋/제목 중복 제거/긴 본문 스크롤/버튼 글자 높이를 확인했다. 기존 미니맵 숨김·복원과 영수증 재열기 검사도 함께 통과했다. 수동 화면 검수·녹화·이미지 내보내기는 하지 않았다. 결과는 로컬 `UserSettings/DeliveryUiRefinement.xml`이다.
+
+### 2026-11-08 봉투 음료 아이콘과 상시 햄버거 재료
+
+- 주방의 `KitchenFoodSprites.Beverage(config, 0~3)`가 기존 주방 음료 텍스처/영역에서 만든 Sprite를 공용으로 보관한다. 일반 캔/병, 제로 캔/병 순서이며 주방 인벤토리·포장대·배달 `DeliveryArtAssets.Food`가 같은 Sprite 참조를 사용한다. `BeforeSceneLoad` 및 편집기 초기화에서 `SetBeverageProvider`를 연결한다. 공유 음료 Sprite는 View에서 Destroy하지 않으며 공용 캐시가 수명을 관리한다. 원본 이미지나 Importer, 창/아이콘 영역의 위치는 변경하지 않는다.
+- 기존 `DeliveryItemList.Show(meal, actual)`는 선택한 실제 봉투의 음식과 모든 햄버거 재료·개수를 즉시 갱신한다. 햄버거가 여러 개면 같은 재료 스크롤 안에 `햄버거 1`, `햄버거 2` 등으로 구분하고 기존 행을 재사용/확장한다. 실제 재료만 합산하며 `catalog`의 없는 재료나 주문 정답을 끼워 넣지 않는다. 햄버거가 없으면 기존 번호 칸에 `햄버거 없음`을 표시한다. 새 봉투에서는 이전 행·호버·스크롤 관성을 초기화한다.
+- `InspectFood`/`ClearFoodHover`는 `HoveredFoodId`만 갱신한다. 음식 진입·클릭·이탈은 재료 목록이나 그 스크롤을 갱신하지 않는다. 선택한 봉투의 고정 창은 기존 `ScheduleTooltipHide` 선택 상태 검사를 계속 사용한다. 새 이벤트 구독은 필요 없으며 음식 호버 표시 담당은 현재 `HoveredFoodId`를 읽는다. 음식·봉투 소비/판정은 기존 Controller → Run → GameFlowController 경로를 유지한다.
+- 이번 확인은 `Assets/Tests/BackendA/Editor/DeliveryBagContentsTests.cs` 한 건으로 한정해 **1/1 통과**했다. 네 음료의 주방/배달 Sprite 동일 참조와 비율 유지, 주방 씬 해제 후 수명, 세 햄버거의 즉시 표시/연속 스크롤, 음식 호버·클릭·이탈 후 재료/스크롤 유지, 다른 실제 봉투 선택/햄버거 없는 봉투의 이전 행 정리를 확인했다. 컴파일 확인 외 녹화·이미지 파일 생성은 수행하지 않았다. 결과는 로컬 `UserSettings/DeliveryBagContents.xml`이다.

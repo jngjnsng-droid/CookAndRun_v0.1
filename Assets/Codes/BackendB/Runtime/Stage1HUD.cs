@@ -30,6 +30,8 @@ namespace CookAndRun.Delivery
         Stage1OrderBoard orderBoard;
         Stage1DeliveryController delivery;
         RectTransform timerRoot;
+        /// <summary>표시 배치 담당이 매 프레임 읽는 기존 타이머 영역(Canvas 단위). 초기화 전 null이며 시간 변경 요청이 아니다.</summary>
+        public RectTransform TimerRect => timerRoot;
         Image[] timerDigits;
         int shownSeconds=-1;
         RectTransform kitchenInventory, burgerFinish;

@@ -189,6 +189,12 @@ namespace CookAndRun.Cooking
             return completed;
         }
 
+        /// <summary>포장 정보 표시 담당: 저장된 실제 재료 종류로 기존 조립 스프라이트를 읽는다. 없으면 null이며 재료/주문은 변경하지 않는다.</summary>
+        public Sprite IngredientArtwork(BurgerIngredient ingredient)
+        {
+            if(ingredient==BurgerIngredient.BottomBun)return bottomBun;
+            int index=(int)ingredient;return index>=0 && index<ingredients.Length?ingredients[index]:null;
+        }
         private void Awake()
         {
             initializedFrame = Time.frameCount;
@@ -248,6 +254,7 @@ namespace CookAndRun.Cooking
             var canvas=finishButton.GetComponentInParent<Canvas>();
             var bar=new GameObject("BurgerDraftControls",typeof(RectTransform));bar.transform.SetParent(canvas.transform,false);
             var rect=(RectTransform)bar.transform;rect.anchorMin=new Vector2(0,1);rect.anchorMax=Vector2.one;rect.pivot=new Vector2(.5f,1);
+            draftControls=rect;
             rect.anchoredPosition=new Vector2(0,-88);rect.sizeDelta=new Vector2(-40,48);
             var layout=bar.AddComponent<HorizontalLayoutGroup>();layout.spacing=10;layout.childControlWidth=true;layout.childControlHeight=true;layout.childForceExpandWidth=true;
             for(int i=0;i<3;i++) {
@@ -257,6 +264,10 @@ namespace CookAndRun.Cooking
             undoButton=CookAndRun.Delivery.DeliveryReadableStyle.CreateButton(bar.transform,"UndoIngredient","재료 되돌리기");
             undoButton.onClick.AddListener(()=>TryUndoLastIngredient());
         }
+
+        RectTransform draftControls;
+        /// <summary>튜토리얼 배치 담당이 읽는 기존 햄버거 탭의 실제 영역. 생성 전 null이며 조립 상태를 바꾸지 않는다.</summary>
+        public RectTransform DraftControls => draftControls;
 
         private bool CanUseInput()
         {

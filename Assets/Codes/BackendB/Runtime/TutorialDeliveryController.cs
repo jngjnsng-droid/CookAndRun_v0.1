@@ -40,6 +40,8 @@ namespace CookAndRun.Delivery
         public Transform doorstep, customerArrival, interactionAnchor;
         [Tooltip("문 기준 F 안내/메뉴 진입 반경(월드 단위). 플레이어 몸통 폭 약 1 기준 가까운 문 앞에서만 허용한다.")]
         [Min(.1f)] public float doorRadius = .75f;
+        [Tooltip("목적지 안내 전용: 기존 맵의 현관에서 지붕 바로 위까지의 월드 오프셋. 거리/판정에는 사용하지 않습니다.")]
+        public Vector3 destinationGuideRoofOffset=new Vector3(0,2.1f,0);
         [Min(0)] public float emergenceDelay = .6f;
         [Min(.05f)] public float fadeSeconds = .35f;
         public Sprite[] happyFrames, angryFrames;
@@ -373,15 +375,12 @@ namespace CookAndRun.Delivery
         {
             if(run==null || LastResult==null || LastResult.Success)return;
             view.primaryLabel.text=CanRetryDeliveryOnly?"배달 다시 하기":"주방에서 다시 준비하기";
-            view.ShowContinuationMessage(TutorialResultMessage);
+            view.ShowDeliveryOutcome(LastResult,CanRetryDeliveryOnly?"음식은 잘 준비했어요. 전달 요청을 확인하고 다시 배달해 봐요.":"주문에 맞게 음식을 다시 준비해 주세요.");
         }
         void ShowTutorialReturn()
         {
-            firstPerson.ShowReturn(LastResult.Success);
-            if(run!=null && !LastResult.Success) {
-                view.ShowTutorialContinue(false);ShowRetryReason();
-                firstPerson.returnButton.gameObject.SetActive(false);
-            }
+            view.ShowTutorialContinue(LastResult.Success);ShowRetryReason();
+            firstPerson.returnButton.gameObject.SetActive(false);
         }
         void OnDisable()
         {

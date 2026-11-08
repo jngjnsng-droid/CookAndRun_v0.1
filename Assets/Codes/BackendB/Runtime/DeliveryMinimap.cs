@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using System.Collections.Generic;
 
 namespace CookAndRun.Delivery
 {
@@ -33,6 +34,10 @@ namespace CookAndRun.Delivery
         TutorialDeliveryController subscribed;
         bool completed;
         bool warned;
+        struct Visibility {public float alpha;public bool raycasts,interactable;}
+        readonly Dictionary<CanvasGroup,Visibility> hiddenGroups=new Dictionary<CanvasGroup,Visibility>();
+        /// <summary>표시/검증 담당 읽기: 1인칭 동안 전체 미니맵을 숨겼는지 나타낸다. 목적지·판정 갱신은 계속된다.</summary>
+        public bool HiddenForFirstPerson { get; private set; }
 
         /// <summary>프론트/테스트: 현재 목적지 완료 표시. 판정 성공·실패와 무관하게 유효 전달 완료면 true.</summary>
         public bool DestinationCompleted => completed;
@@ -47,6 +52,7 @@ namespace CookAndRun.Delivery
         {
             if (subscribed != null) subscribed.DeliveryCompleted -= OnDeliveryCompleted;
             subscribed = null;
+            RestoreVisibility();
         }
         void OnDeliveryCompleted(DeliveryResult result) { Refresh(); }
         void LateUpdate() { Refresh(); }
@@ -54,6 +60,7 @@ namespace CookAndRun.Delivery
         /// <summary>프론트/테스트: 현재 Transform/LastResult를 읽어 표시를 동기화. 수량·시간·돈 변경 없음.</summary>
         public void Refresh()
         {
+            RefreshVisibility();
             if (mapSource == null || mapSource.sprite == null || mapImage == null || playerMarker == null || destinationMarker == null ||
                 normalizedRegion.width <= 0 || normalizedRegion.height <= 0 || normalizedRegion.xMin < 0 || normalizedRegion.yMin < 0 ||
                 normalizedRegion.xMax > 1 || normalizedRegion.yMax > 1 || mapDisplaySize.x <= 0 || mapDisplaySize.y <= 0)
@@ -88,6 +95,28 @@ namespace CookAndRun.Delivery
             if (destinationLegend != null) destinationLegend.text = completed ? "◆ 배달 완료" : "◆ 배달 대상";
             FitDeliveryWindow();
         }
+        /// <summary>시점 표시 담당이 Open/Close 직후 또는 LateUpdate에 호출. 활성 1인칭이 하나라도 있으면
+        /// 지도 배경·마커·설명 전체의 표시만 숨기며 이 컴포넌트와 데이터 갱신은 중지하지 않는다.</summary>
+        public void RefreshVisibility()
+        {
+            bool hide=false;
+            foreach(var presentation in Object.FindObjectsByType<DeliveryFirstPersonPresentation>(FindObjectsSortMode.None))
+                if(presentation.isActiveAndEnabled && presentation.IsOpen){hide=true;break;}
+            HiddenForFirstPerson=hide;
+            if(!hide){RestoreVisibility();return;}
+            foreach(var target in new Transform[]{panel,mapImage==null?null:mapImage.transform,playerMarker,destinationMarker,
+                destinationColor==null?null:destinationColor.transform,destinationSymbol==null?null:destinationSymbol.transform,destinationLegend==null?null:destinationLegend.transform}) {
+                if(target==null || (target!=panel && panel!=null && target.IsChildOf(panel)))continue;
+                var group=target.GetComponent<CanvasGroup>();if(group==null)group=target.gameObject.AddComponent<CanvasGroup>();
+                if(!hiddenGroups.ContainsKey(group))hiddenGroups.Add(group,new Visibility {alpha=group.alpha,raycasts=group.blocksRaycasts,interactable=group.interactable});
+                group.alpha=0;group.blocksRaycasts=false;group.interactable=false;
+            }
+        }
+        void RestoreVisibility()
+        {
+            foreach(var entry in hiddenGroups)if(entry.Key!=null){entry.Key.alpha=entry.Value.alpha;entry.Key.blocksRaycasts=entry.Value.raycasts;entry.Key.interactable=entry.Value.interactable;}
+            hiddenGroups.Clear();HiddenForFirstPerson=false;
+        }
         void UpdateMarker(RectTransform marker, Transform target, Vector3 offset)
         {
             marker.gameObject.SetActive(target != null);
@@ -119,15 +148,8 @@ namespace CookAndRun.Delivery
         }
         void FitDeliveryWindow()
         {
-            if (deliveryWindow == null || !deliveryWindow.gameObject.activeSelf || canvas == null || panel == null) return;
-            var area = ((RectTransform)canvas.transform).rect;
-            float reserved = panel.rect.height + 32;
-            float scale = Mathf.Min(1, Mathf.Max(1, area.height - reserved - 16) / deliveryWindow.rect.height,
-                Mathf.Max(1, area.width - 32) / deliveryWindow.rect.width);
-            deliveryWindow.localScale = Vector3.one * scale;
-            float halfWidth = deliveryWindow.rect.width * scale * .5f;
-            float x = deliveryWindow.rect.width > 600 ? 0 : Mathf.Clamp(-300, area.xMin + 16 + halfWidth, area.xMax - 16 - halfWidth);
-            deliveryWindow.anchoredPosition = new Vector2(x, area.yMin + 16 + deliveryWindow.rect.height * scale * .5f);
+            // 공용 View가 실제 타이머/영수증/미니맵 사각형을 모아 한 번만 배치한다.
+            // 미니맵이 별도로 창 위치를 덮어쓰면 서로 다른 Canvas에서 배치가 왕복하므로 여기서는 이동하지 않는다.
         }
     }
 }

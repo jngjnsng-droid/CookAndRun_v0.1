@@ -149,7 +149,7 @@ namespace CookAndRun.Cooking
         }
         private void Release(Sprite sprite)
         {
-            if (sprite == null) return;
+            if (sprite == null || KitchenFoodSprites.IsSharedBeverage(sprite)) return;
             if (Application.isPlaying) Destroy(sprite); else DestroyImmediate(sprite);
         }
     }

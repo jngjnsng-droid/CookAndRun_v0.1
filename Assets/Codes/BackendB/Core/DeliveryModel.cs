@@ -47,14 +47,18 @@ namespace CookAndRun.Delivery
         public string BagId { get; }
         public DeliveryAction Actions { get; }
         public IReadOnlyList<string> Reasons { get; }
+        /// <summary>결과 표시 담당 읽기: 실제 음식·재료·수량 비교 사유. 빈 목록은 평가한 음식 일치이며 문자열 접두사로 분류하지 않는다.</summary>
+        public IReadOnlyList<string> FoodReasons { get; }
+        /// <summary>결과 표시 담당 읽기: 실제 호출·전달 요청 및 배달지 오류 사유. 빈 목록은 평가한 배달 조건 일치다.</summary>
+        public IReadOnlyList<string> DeliveryReasons { get; }
         /// <summary>프론트/B 결과 분기용 읽기: 전달 직전 실제 음식·버거 재료·수량 비교 결과. 실패 문구와 무관하며 보상은 변경하지 않는다.</summary>
         public bool FoodMatches { get; }
         public bool Success => Reasons.Count == 0;
-        internal DeliveryResult(DeliveryOrder order, string bagId, DeliveryAction actions, List<string> reasons, bool foodMatches)
+        internal DeliveryResult(DeliveryOrder order, string bagId, DeliveryAction actions, List<string> reasons, List<string> foodReasons, List<string> deliveryReasons)
         {
             OrderId = order.orderId; CustomerId = order.customerId; DestinationId = order.destinationId;
             BagId = bagId; Actions = actions; Reasons = reasons.AsReadOnly();
-            FoodMatches = foodMatches;
+            FoodReasons=foodReasons.AsReadOnly();DeliveryReasons=deliveryReasons.AsReadOnly();FoodMatches=foodReasons.Count==0;
         }
     }
     /// <summary>UI/씬/재화에 의존하지 않는 봉투 보관 및 전달. 외부 데이터는 복사해 보관한다.</summary>
@@ -133,9 +137,11 @@ namespace CookAndRun.Delivery
             else if (!ValidPlan(plan)) rejection = "문 앞에 두기 또는 직접 전달 중 하나를 선택하세요.";
             if (rejection.Length != 0) return false;
             var order = orders[orderId];
-            var reasons = DeliveryJudge.Compare(order, bags[bagId].contents, plan);
-            if(!string.IsNullOrEmpty(extraReason))reasons.Add(extraReason);
-            result = new DeliveryResult(order, bagId, plan, reasons, DeliveryJudge.CompareFood(order.expected,bags[bagId].contents).Count==0);
+            var foodReasons=DeliveryJudge.CompareFood(order.expected,bags[bagId].contents);
+            var deliveryReasons=DeliveryJudge.CompareRequests(order,plan);
+            if(!string.IsNullOrEmpty(extraReason))deliveryReasons.Add(extraReason);
+            var reasons=foodReasons.Concat(deliveryReasons).ToList();
+            result = new DeliveryResult(order, bagId, plan, reasons, foodReasons, deliveryReasons);
             committing=true;
             try {if(accept!=null && !accept(result)) {result=null;rejection="종료되었거나 정산이 거부되었습니다.";return false;}}
             finally {committing=false;}
@@ -192,6 +198,12 @@ namespace CookAndRun.Delivery
         public static List<string> Compare(DeliveryOrder order, Meal actual, DeliveryAction plan)
         {
             var reasons = CompareFood(order.expected,actual);
+            reasons.AddRange(CompareRequests(order,plan));return reasons;
+        }
+        /// <summary>결과 표시/판정 담당: 실제 행동 비트와 필수·금지 요청만 비교한다. 음식/게임 상태를 변경하지 않고 위반 목록을 반환한다.</summary>
+        public static List<string> CompareRequests(DeliveryOrder order,DeliveryAction plan)
+        {
+            var reasons=new List<string>();
             foreach (DeliveryAction action in new[] { DeliveryAction.Bell, DeliveryAction.Knock, DeliveryAction.Door, DeliveryAction.Hand })
             {
                 if ((order.required & action) != 0 && (plan & action) == 0) reasons.Add(ActionName(action) + " 필수 요청을 지키지 않았습니다.");

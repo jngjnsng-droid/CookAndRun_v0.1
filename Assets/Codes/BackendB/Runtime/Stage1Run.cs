@@ -188,7 +188,7 @@ namespace CookAndRun.Delivery
                 tutorialCheckpoint.TryRestore(Batch.Delivery,()=>Flow.Instance.PrepareTutorialRetry(AttemptToken,true)):
                 Flow.Instance.PrepareTutorialRetry(AttemptToken) && Batch.Delivery.ReopenFailedTutorialOrder(Batch.OrderIds[0]);
             if(!prepared){retryingTutorial=false;return false;}
-            TutorialDeliveryGeneration++;TutorialCalls=DeliveryAction.None;TutorialResultAcknowledged=false;TutorialRequestsRead=false;
+            TutorialDeliveryGeneration++;TutorialCalls=DeliveryAction.None;TutorialResultAcknowledged=false;
             ReturnPositionX=null;tutorialCheckpoint=null;
             bool loaded=Flow.Instance.LoadGameplayScene(destination);
             retryingTutorial=false;NotifyChanged();return loaded;

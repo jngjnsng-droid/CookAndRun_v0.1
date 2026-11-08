@@ -2,9 +2,30 @@ using UnityEngine;
 
 namespace CookAndRun.Cooking
 {
-    /// <summary>원본 PNG/meta를 변경하지 않고 실제 음식 영역을 잘라 중앙 정렬용 Sprite를 만든다. 호출한 표시 담당이 Destroy한다.</summary>
+    /// <summary>원본 PNG/meta를 변경하지 않고 기존 음식 영역을 표시한다. 일반 Sprite는 호출자가 해제하고 공용 음료 Sprite는 캐시가 소유한다.</summary>
     public static class KitchenFoodSprites
     {
+        static readonly Sprite[] beverages=new Sprite[4];
+        static readonly System.Collections.Generic.List<Sprite> sharedBeverages=new System.Collections.Generic.List<Sprite>();
+        static readonly Texture2D[] beverageTextures=new Texture2D[4];
+        static readonly Rect[] beverageRects=new Rect[4];
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetBeverages()
+        {
+            foreach(var sprite in sharedBeverages)if(sprite!=null){if(Application.isPlaying)Object.Destroy(sprite);else Object.DestroyImmediate(sprite);}
+            sharedBeverages.Clear();System.Array.Clear(beverages,0,4);System.Array.Clear(beverageTextures,0,4);
+        }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void ConnectDeliveryBeverages()
+        {
+            CookAndRun.Delivery.DeliveryArtAssets.SetBeverageProvider(index=>Beverage(Resources.Load<KitchenCookingConfig>("KitchenCookingConfig"),index));
+        }
+        #if UNITY_EDITOR
+        [UnityEditor.InitializeOnLoadMethod]
+        static void ConnectEditorDeliveryBeverages() { ConnectDeliveryBeverages(); }
+        #endif
+        /// <summary>주방/포장 View 해제 담당: 공용 음료 Sprite면 true. 씬을 닫아도 유지하며 View에서 해제하지 않는다.</summary>
+        public static bool IsSharedBeverage(Sprite sprite) => sprite!=null && sharedBeverages.Contains(sprite);
         public static Sprite Crop(Texture2D texture, Rect sourcePixels, Vector2 sourceSize, string label, Vector2? pivot = null)
         {
             if (texture == null) return null;
@@ -36,11 +57,17 @@ namespace CookAndRun.Cooking
         /// <summary>인벤토리/포장 표시 담당이 완성품 ff_suc의 투명 여백을 제외한 Sprite를 만든다. 호출자가 해제한다.</summary>
         public static Sprite CookedFries(KitchenCookingConfig config)
             => Crop(config.fryInventoryTexture, config.fryInventoryRect, new Vector2(1254, 1254), "CookedFries_Inventory");
+        /// <summary>주방/배달 공용 표시 담당: 기존 주방 텍스처/영역으로 만든 같은 Sprite 참조를 반환한다.
+        /// 0~3은 일반 캔/병, 제로 캔/병. 연결 누락/범위 밖은 null이며 반환값은 공용 캐시가 소유한다.</summary>
         public static Sprite Beverage(KitchenCookingConfig config, int index)
         {
-            if (index < 0 || index >= 4 || config.beverageTextures == null || config.beverageTextures.Length <= index ||
+            if (config==null || index < 0 || index >= 4 || config.beverageTextures == null || config.beverageTextures.Length <= index ||
                 config.beverageTextureRects == null || config.beverageTextureRects.Length <= index) return null;
-            return Crop(config.beverageTextures[index], config.beverageTextureRects[index], new Vector2(1254, 1254), "Beverage" + (index + 1));
+            var texture=config.beverageTextures[index];var rect=config.beverageTextureRects[index];
+            if(beverages[index]!=null && beverageTextures[index]==texture && beverageRects[index]==rect)return beverages[index];
+            var sprite=Crop(texture,rect,new Vector2(1254,1254),"Beverage"+(index+1));
+            beverages[index]=sprite;beverageTextures[index]=texture;beverageRects[index]=rect;
+            if(sprite!=null)sharedBeverages.Add(sprite);return sprite;
         }
     }
 }
