@@ -89,7 +89,10 @@ public static class StageSelectionSetup
         var badge=map.Find("TutorialClearBadge")?.GetComponent<Image>();
         if(badge==null)badge=Picture(map,"TutorialClearBadge",ribbon,0,0,220,84);
         badge.sprite=ribbon;badge.raycastTarget=false;
-        Anchor(badge.rectTransform,new Vector2(.078f,.20f));
+        Anchor(badge.rectTransform,new Vector2(.078f,.41f));
+        badge.rectTransform.anchoredPosition=new Vector2(0,70);
+        badge.rectTransform.sizeDelta=new Vector2(252,96);
+        badge.rectTransform.localRotation=Quaternion.Euler(0,0,-8);
         selection.tutorialClearBadge=badge.gameObject;badge.gameObject.SetActive(false);
     }
     /// <summary>편집 담당: 기존 선택 씬에 클리어 리본 연결만 추가한다. 전체 선택 화면을 재생성하지 않는다.</summary>

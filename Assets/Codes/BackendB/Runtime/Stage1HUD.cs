@@ -89,6 +89,7 @@ namespace CookAndRun.Delivery
             requestRect.sizeDelta=new Vector2(requestWidth,requestHeight);
             // 새 주문을 확인하기 전 짧게 강조한다. 기존 주문 버튼과 같은 좌표계로 좁은 화면에서도 붙여 표시한다.
             bool arrivalVisible=orderNotice!=null && orderNotice.gameObject.activeSelf;
+            if (assembly && arrivalVisible) { orderNotice.gameObject.SetActive(false); arrivalVisible=false; }
             requestRect.localScale=Vector3.one*(arrivalVisible && arrivalAge<2 ? 1+.025f*Mathf.Sin(arrivalAge*Mathf.PI*4) : 1);
             if(orderNotice!=null) {
                 orderNotice.anchorMin=orderNotice.anchorMax=orderNotice.pivot=new Vector2(1,1);

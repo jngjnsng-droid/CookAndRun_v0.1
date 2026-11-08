@@ -153,6 +153,7 @@ namespace CookAndRun.Delivery
                 if(next<0)return;run.SelectedOrder=next;UpdateSelected();
             }
             stage=1;view.ShowInteractionMenu(CustomerState);
+            ShowOrderContext();
             if(CustomerIndex>=0 && run.Batch.Delivery.IsCompleted(run.Batch.OrderIds[CustomerIndex])) {
                 view.actionButtons[0].gameObject.SetActive(false);view.actionButtons[1].gameObject.SetActive(false);
             }
@@ -192,6 +193,46 @@ namespace CookAndRun.Delivery
         {
             if(!CanDeliver || view.IsReceiptOpen || (stage!=1&&stage!=2&&stage!=4))return;
             stage=2;view.ShowBags(run.Batch.Delivery,Order,run.Batch.Calls(run.SelectedOrder)|method);
+            ShowOrderContext();
+        }
+        // 조회 탭으로 전달 대상을 몰래 바꾸지 않는다. 현재 영수증과 실제 현관의 차이를 행동 전에 표시한다.
+        void ShowOrderContext()
+        {
+            bool mismatch=Order.destinationId!=targetRoom.ToString();
+            string context=mismatch
+                ? $"현재 {targetRoom}호 / 선택 주문 {Order.destinationId}호\n호수가 다릅니다! 영수증에서 전달할 주문을 확인하세요."
+                : $"현재 {targetRoom}호 · 선택 주문 {Order.destinationId}호";
+            if(selectedReceiptLabel!=null)selectedReceiptLabel.text=context;
+        }
+        // 같은 프론트 View가 창을 배치하기 전에 호출한다. 현재 영역만 갱신하며 주문/시간을 변경하지 않는다.
+        internal void LayoutOrderContext()
+        {
+            if(selectedReceiptLabel==null)return;
+            bool visible=(stage==1||stage==2||stage==4) && !view.IsReceiptOpen;
+            selectedReceiptLabel.gameObject.SetActive(visible);
+            var background=view.transform.Find("선택 주문 배경") as RectTransform;
+            if(background!=null)background.gameObject.SetActive(visible);
+            if(!visible)return;
+            var root=(RectTransform)view.transform;
+            float width=Mathf.Min(560,root.rect.width-32), top=106;
+            if(run.hud.HeaderRect!=null)top=Mathf.Max(top,root.rect.yMax-DeliveryUiLayout.Bounds(run.hud.HeaderRect,root).yMin+12);
+            foreach(var reserved in new[]{view.receiptButton.transform as RectTransform,run.hud.orders.transform as RectTransform,view.minimapHud}) {
+                if(!DeliveryUiLayout.Visible(reserved))continue;
+                Rect occupied=DeliveryUiLayout.Bounds(reserved,root);
+                if(occupied.xMax>-width*.5f && occupied.xMin<width*.5f)
+                    top=Mathf.Max(top,root.rect.yMax-occupied.yMin+12);
+            }
+            var rect=selectedReceiptLabel.rectTransform;
+            rect.anchorMin=rect.anchorMax=rect.pivot=new Vector2(.5f,1);
+            rect.sizeDelta=new Vector2(width,64);rect.anchoredPosition=new Vector2(0,-top);
+            selectedReceiptLabel.alignment=TextAnchor.MiddleCenter;selectedReceiptLabel.raycastTarget=false;
+            selectedReceiptLabel.resizeTextForBestFit=true;selectedReceiptLabel.resizeTextMinSize=14;selectedReceiptLabel.resizeTextMaxSize=20;
+            selectedReceiptLabel.color=Order.destinationId==targetRoom.ToString()?DeliveryReadableStyle.Ink:new Color(.65f,.12f,.05f);
+            if(background!=null) {
+                background.anchorMin=background.anchorMax=background.pivot=rect.pivot;
+                background.sizeDelta=rect.sizeDelta+new Vector2(12,4);background.anchoredPosition=rect.anchoredPosition;
+                var image=background.GetComponent<Image>();if(image!=null)image.raycastTarget=false;
+            }
         }
         /// <summary>가방 선택 콜백. 버전을 보관해 오래된 확인 요청을 거부한다.</summary>
         public void SelectBag(string id)
@@ -205,13 +246,14 @@ namespace CookAndRun.Delivery
             var bag=run.Batch.Delivery.ReadBag(selectedBag);if(bag==null)return;
             stage=4;view.ShowConfirmation(bag,run.Batch.Calls(run.SelectedOrder)|method);
             view.confirmationDestination.text=$"주문 {Order.destinationId}호 / 현재 {targetRoom}호";
+            if(Order.destinationId!=targetRoom.ToString())view.confirmationDestination.text+="\n호수 불일치 · 100% 감액";
         }
         /// <summary>최종 전달 확정. 오배달도 감액 후 완료하고 봉투 하나만 소비. 종료/재선택/중복/이전 시도는 무소비.</summary>
         public void Confirm()
         {
             if(stage!=4 || !CanDeliver || view.IsReceiptOpen)return;
             int token=run.AttemptToken;
-            string extra=Order.destinationId!=targetRoom.ToString()?"배달 호수가 다릅니다. 100% 감액됩니다.":null;
+            string extra=Order.destinationId!=targetRoom.ToString()?$"{Order.destinationId}호 주문을 {targetRoom}호에 전달했습니다. 100% 감액됩니다.":null;
             if(!run.Batch.Delivery.TryDeliverAccepted(Order.orderId,selectedBag,run.Batch.Calls(run.SelectedOrder)|method,
                 selectedRevision,true,r=>run.Settle(r,targetRoom,token),extra,out var result,out var rejection)) {view.SetMessage(rejection);return;}
             lastResult=result;stage=5;finishedReaction=false;
@@ -256,6 +298,7 @@ namespace CookAndRun.Delivery
         {
             if(run==null)return;
             if(run.Ended) {AbortForEnd();return;}
+            LayoutOrderContext();
             bool modal=!run.Ended && (view.IsReceiptOpen || view.window.activeSelf || stage==5 || run.hud.ordersPanel.activeSelf);
             if(modal && run.hud.navigation!=null)run.hud.navigation.SetActive(false);
             // 영수증/전체 주문과 NPC 전달·반응·결과 확인 중에는 영업 시간 진행.

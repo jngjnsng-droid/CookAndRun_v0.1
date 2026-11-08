@@ -1,5 +1,6 @@
 using Flow = CookAndRun.Progression.GameFlowController;
 using UnityEngine;
+using UnityEngine.UI;
 
 /// <summary>프론트의 저장된 버튼 연결만 담당한다. 재화/시간/진행 변경은 A 관리자에 위임한다.</summary>
 public sealed class StageSelectionScreen : MonoBehaviour
@@ -10,6 +11,15 @@ public sealed class StageSelectionScreen : MonoBehaviour
     void OnEnable()
     {
         flow=Flow.EnsureExists();flow.Changed+=Refresh;
+        if(tutorialClearBadge!=null) {
+            var rect=(RectTransform)tutorialClearBadge.transform;
+            rect.localRotation=Quaternion.Euler(0,0,-8);
+            rect.SetAsLastSibling();
+            var shadow=tutorialClearBadge.GetComponent<Shadow>();
+            if(shadow==null)shadow=tutorialClearBadge.AddComponent<Shadow>();
+            shadow.effectColor=new Color(.2f,.09f,.02f,.8f);shadow.effectDistance=new Vector2(3,-4);
+            foreach(var graphic in tutorialClearBadge.GetComponentsInChildren<Graphic>(true))graphic.raycastTarget=false;
+        }
         Refresh();
     }
     void OnDisable() {if(flow!=null)flow.Changed-=Refresh;}

@@ -176,7 +176,7 @@ public sealed class GameplayFeedbackTests
         var player=Find("PlayerMovement");var motion=Find("PlayerMotionFeedback");var body=player.GetComponent<Rigidbody2D>();body.simulated=false;
         int step=Played(SoundCue.FootstepKitchen);Call(motion,"LateUpdate");Assert.AreEqual(step,Played(SoundCue.FootstepKitchen));
         body.linearVelocity=new Vector2(5,0);
-        for(int i=0;i<3;i++){player.transform.position+=Vector3.right*.7f;Call(motion,"LateUpdate");}
+        for(int i=0;i<4;i++){player.transform.position+=Vector3.right*.7f;Call(motion,"LateUpdate");}
         Assert.AreEqual(Time.frameCount,Played(SoundCue.FootstepKitchen));
         var audio=Object.FindFirstObjectByType<GameAudio>();GameAudio.QueueClick();audio.SendMessage("LateUpdate");
         Assert.AreEqual(Time.frameCount,Played(SoundCue.Click),"footsteps must not suppress an unrelated UI click");

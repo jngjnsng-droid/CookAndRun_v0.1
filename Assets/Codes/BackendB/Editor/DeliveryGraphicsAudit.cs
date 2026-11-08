@@ -93,6 +93,7 @@ namespace CookAndRun.Delivery.Editor
                 Canvas.ForceUpdateCanvases();
                 foreach(var map in Object.FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))map.Refresh();
                 foreach(var hud in Object.FindObjectsByType<Stage1HUD>(FindObjectsSortMode.None))hud.RefreshResponsiveLayout();
+                foreach(var hud in Object.FindObjectsByType<CookAndRun.Cooking.BurgerAssemblyHud>(FindObjectsSortMode.None))hud.SendMessage("LateUpdate");
                 Canvas.ForceUpdateCanvases();
                 foreach(var view in Object.FindObjectsByType<TutorialDeliveryView>(FindObjectsSortMode.None))view.SendMessage("LateUpdate");
                 foreach(var feedback in Object.FindObjectsByType<CookAndRun.Feedback.GameFeedback>(FindObjectsSortMode.None))feedback.RefreshLayout();

@@ -42,6 +42,13 @@ public sealed class TutorialCompletionAndKnockTests
         var screen=Object.FindFirstObjectByType<StageSelectionScreen>();
         Assert.IsNotNull(screen.tutorialClearBadge);Assert.IsTrue(screen.tutorialClearBadge.activeSelf);
         Assert.IsTrue(GameObject.Find("Stage0Button").GetComponent<Button>().interactable);
+        var badge=(RectTransform)screen.tutorialClearBadge.transform;
+        var stage=(RectTransform)GameObject.Find("Stage0Button").transform;
+        Assert.Greater(badge.position.y,stage.position.y,"clear ribbon is above the stage number");
+        Assert.Greater(badge.rect.width,stage.rect.width,"clear ribbon is prominent");
+        Assert.Greater(badge.GetSiblingIndex(),stage.GetSiblingIndex());
+        Assert.IsNotNull(badge.GetComponent<Shadow>());
+        Assert.IsTrue(badge.GetComponentsInChildren<Graphic>().All(g=>!g.raycastTarget),"clear badge cannot block stage selection");
         Assert.AreEqual(wallet,flow.Session.Wallet);
         Capture("TutorialCleared");
         Assert.IsTrue(flow.TrySelectStage(0));

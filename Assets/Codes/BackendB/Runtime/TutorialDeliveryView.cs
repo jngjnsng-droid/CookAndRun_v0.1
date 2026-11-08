@@ -621,6 +621,7 @@ namespace CookAndRun.Delivery
             if (receiptOrderBadge != null) receiptOrderBadge.text = controller.PendingOrderCount.ToString();
             var area = ((RectTransform)transform).rect;
             LayoutFixedHud(area);
+            if(controller is Stage1DeliveryController stage1)stage1.LayoutOrderContext();
             if(controller is TutorialDeliveryController)DeliveryUiLayout.PositionDeliveryGuide();
             LayoutReceiptArtwork();
             ((RectTransform)skip.transform).anchoredPosition = new Vector2(0, area.yMin + 42);
@@ -688,6 +689,13 @@ namespace CookAndRun.Delivery
             var receiptRect=(RectTransform)receiptButton.transform;
             receiptRect.anchorMin=receiptRect.anchorMax=receiptRect.pivot=new Vector2(0,1);
             receiptRect.anchoredPosition=new Vector2(16,-top);
+            if(flowHud!=null && DeliveryUiLayout.Visible(flowHud.HeaderRect)) {
+                var root=(RectTransform)transform;
+                Rect header=DeliveryUiLayout.Bounds(flowHud.HeaderRect,root);
+                Rect receiptBounds=DeliveryUiLayout.Bounds(receiptRect,root);
+                if(header.Overlaps(receiptBounds))
+                    receiptRect.anchoredPosition=new Vector2(16,-Mathf.Max(top,area.yMax-header.yMin+12));
+            }
             if(minimapHud!=null) {
                 minimapHud.anchorMin=minimapHud.anchorMax=minimapHud.pivot=Vector2.one;
                 minimapHud.anchoredPosition=new Vector2(-16,-top);
@@ -710,6 +718,8 @@ namespace CookAndRun.Delivery
             float top=area.yMax-overlayGap;
             if(flowHud==null)flowHud=UnityEngine.Object.FindFirstObjectByType<Stage1HUD>();
             if(flowHud!=null)Reserve(flowHud.TimerRect,ref top);
+            if(controller is Stage1DeliveryController stage1 && stage1.selectedReceiptLabel!=null)
+                Reserve(stage1.selectedReceiptLabel.rectTransform,ref top);
             Reserve(receiptButton.transform as RectTransform,ref top);Reserve(minimapHud,ref top);
             return top;
         }

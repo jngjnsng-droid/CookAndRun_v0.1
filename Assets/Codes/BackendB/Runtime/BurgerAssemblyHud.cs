@@ -72,8 +72,18 @@ namespace CookAndRun.Cooking
             float padding = Mathf.Min(Padding, area.width * .05f, area.height * .05f);
             float scale = Mathf.Max(.05f, Mathf.Min(1, area.width * .25f / finishSize.x,
                 (area.height - padding * 2 - 56) / (finishSize.y + ButtonGap + backSize.y)));
-            PlaceButton(finishButtonRect, finishSize * scale, padding, padding);
-            PlaceButton(backButtonRect, backSize * scale, padding, padding + (finishSize.y + ButtonGap) * scale);
+            float buttonTop = padding;
+            if (sharedHud != null) {
+                if (sharedHud.HeaderRect != null)
+                    buttonTop = Mathf.Max(buttonTop, area.yMax - InCanvas(sharedHud.HeaderRect).yMin + 12);
+                if (sharedHud.orders != null && sharedHud.orders.gameObject.activeInHierarchy) {
+                    Rect order = InCanvas((RectTransform)sharedHud.orders.transform);
+                    float left = area.xMax - padding - finishSize.x * scale;
+                    if (order.xMax > left) buttonTop = Mathf.Max(buttonTop, area.yMax - order.yMin + 12);
+                }
+            }
+            PlaceButton(finishButtonRect, finishSize * scale, padding, buttonTop);
+            PlaceButton(backButtonRect, backSize * scale, padding, buttonTop + (finishSize.y + ButtonGap) * scale);
 
             float width = 400 * Mathf.Max(.05f, Mathf.Min(1, (area.width - 32) / 1416));
             float aspect = stagePanel.sprite.rect.width / stagePanel.sprite.rect.height;
@@ -88,7 +98,7 @@ namespace CookAndRun.Cooking
             float headerBottom = padding + rect.rect.height;
             if (sharedHud != null && sharedHud.HeaderRect != null)
                 headerBottom = area.yMax - InCanvas(sharedHud.HeaderRect).yMin;
-            float top = Mathf.Max(headerBottom, padding + (finishSize.y + ButtonGap + backSize.y) * scale) + 12;
+            float top = Mathf.Max(headerBottom, buttonTop + (finishSize.y + ButtonGap + backSize.y) * scale) + 12;
             draftControls.anchorMin = new Vector2(0, 1);
             draftControls.anchorMax = Vector2.one;
             draftControls.pivot = new Vector2(.5f, 1);

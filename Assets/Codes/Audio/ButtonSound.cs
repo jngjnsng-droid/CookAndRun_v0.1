@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using UnityEngine.Events;
 
 namespace CookAndRun.Audio
 {
@@ -10,8 +11,16 @@ namespace CookAndRun.Audio
     public sealed class ButtonSound : MonoBehaviour, IPointerDownHandler, IPointerClickHandler, ISubmitHandler
     {
         Button button;
+        UnityAction clicked;
         bool acceptedPress;
-        void Awake() { button = GetComponent<Button>(); }
+        void Awake() { button = GetComponent<Button>(); clicked = Clicked; }
+        // Audio 관리자가 입력 전에 복구한다. 화면의 RemoveAllListeners와 Submit 중 비활성화도 지원한다.
+        internal void RefreshBinding()
+        {
+            button.onClick.RemoveListener(clicked);
+            button.onClick.AddListener(clicked);
+        }
+        void Clicked() { GameAudio.QueueClick(); }
         /// <summary>EventSystem 전용. 누를 당시 활성/상호작용 가능 여부만 저장하며 오른쪽 버튼은 무시한다.</summary>
         public void OnPointerDown(PointerEventData data)
         {

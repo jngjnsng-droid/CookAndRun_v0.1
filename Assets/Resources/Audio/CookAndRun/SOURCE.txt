@@ -38,3 +38,8 @@ Includes cooking-ready, tray/table deposits, bag rustle, clock/tutorial cues,
 door opening, quiet kitchen/outdoor/NPC footsteps, engine departure and menu opening.
 No third-party recordings, voice generation service or BGM assets used.
 The generator only writes these twelve files and never plays audio.
+
+Footwear revision (2026-11-08), 30-step-kitchen / 31-step-outdoor / 32-npc-step:
+Original filtered seeded noise with heel/toe envelopes and a brief sole scuff.
+No pitched oscillators or third-party recordings. Each clip is 0.24 seconds.
+Reproduce only these three files with write_steps() in generate_feedback_audio.py.

@@ -32,9 +32,11 @@ public sealed class PlayerMotionFeedback : MonoBehaviour
         running=nowRunning;
         if(moved<.001f){distance=0;return;}
         distance+=moved;
-        if(distance<(running?1.8f:1.35f))return;
-        distance=0;
+        // 기본 속도에서 걷기 약 0.46초/뛰기 약 0.30초 간격. 실제 이동이 멈추면 소리도 멈춘다.
+        float stride = running ? 3f : 2.3f;
+        if(distance<stride)return;
+        distance-=stride;
         bool kitchen=SceneManager.GetActiveScene().name=="Kitchen";
-        GameAudio.PlayThrottled(kitchen?SoundCue.FootstepKitchen:SoundCue.FootstepOutdoor,.15f);
+        GameAudio.PlayThrottled(kitchen?SoundCue.FootstepKitchen:SoundCue.FootstepOutdoor,.23f);
     }
 }
