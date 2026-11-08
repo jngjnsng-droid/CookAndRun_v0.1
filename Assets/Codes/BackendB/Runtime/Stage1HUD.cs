@@ -34,7 +34,8 @@ namespace CookAndRun.Delivery
         /// <summary>조립 화면 표시 담당이 읽는 공용 헤더와 스테이지 이미지 연결 여부.</summary>
         public RectTransform HeaderRect => UseCounterPanels ? statusGroup : timerRoot;
         public bool HasStagePanel => stagePanel != null;
-        bool UseCounterPanels => HasCounterPanels && run != null && !run.IsTutorial;
+        // 0번과 1번은 같은 중앙 픽셀 타이머/작은 주문서를 사용한다.
+        bool UseCounterPanels => HasCounterPanels && run != null && !run.IsTutorial && Flow.Instance != null && Flow.Instance.Session.ChapterNumber > 1;
         bool AssemblyOpen => CookAndRun.Cooking.BurgerAssemblyHud.Active != null || SceneManager.GetActiveScene().name=="Making_Burger";
         Stage1Run run;
         Stage1OrderBoard orderBoard;
@@ -59,7 +60,7 @@ namespace CookAndRun.Delivery
             string scene=SceneManager.GetActiveScene().name;
             // 초기화 전과 시작 중간 씬에서는 HUD를 숨긴다. 오프닝 중에는 기존 로딩 잠금을 따른다.
             if(canvas!=null)canvas.enabled=run!=null && run.Batch!=null && flow!=null &&
-                !flow.IsSwitchingScene && flow.Session.LoadingDepth==0 && scene!="MainPlay" && scene!="Stage1_Start";
+                !flow.IsSwitchingScene && !flow.IsStage1OpeningPending && flow.Session.LoadingDepth==0 && scene!="MainPlay" && scene!="Stage1_Start";
         }
         void LateUpdate() {RefreshResponsiveLayout();CookAndRun.Feedback.SessionFeedback.Bind(TimerRect, moneyPanel!=null?moneyPanel.rectTransform:HeaderRect, resultImage!=null?resultImage.rectTransform:null);}
         /// <summary>화면 표시 담당: 해상도/Free Aspect 변경 시 상단·하단 여백과 모달 배율만 갱신한다.
@@ -80,7 +81,7 @@ namespace CookAndRun.Delivery
                 timerRoot.anchoredPosition=new Vector2(0,-12);
             }
             var requestRect=(RectTransform)orders.transform;
-            bool compact=run!=null && run.IsTutorial;
+            bool compact=run!=null;
             requestRect.anchorMin=requestRect.anchorMax=requestRect.pivot=new Vector2(compact?0:1,1);
             float requestWidth=compact?Mathf.Min(164,width*.26f):Mathf.Min(300,width*.42f);
             float requestHeight=requestWidth*204f/810f;
@@ -98,7 +99,7 @@ namespace CookAndRun.Delivery
                 top.anchoredPosition=new Vector2(16,-12);top.sizeDelta=new Vector2(Mathf.Max(120,available),48);
                 if(!HasCounterPanels)TopText(status,6,34,24);
             }
-            if(HasCounterPanels)LayoutCounterPanels(top);
+            if(UseCounterPanels)LayoutCounterPanels(top);
             if(navigation!=null) {
                 var nav=(RectTransform)navigation.transform;
                 nav.anchorMin=Vector2.zero;nav.anchorMax=new Vector2(1,0);nav.pivot=new Vector2(.5f,0);
@@ -122,8 +123,9 @@ namespace CookAndRun.Delivery
             orderRect.anchorMin=orderRect.anchorMax=orderRect.pivot=new Vector2(compact?0:1,1);
             float panelTop=compact?Mathf.Max(requestTop+requestHeight+8,width<900?88f:0f):requestTop+requestHeight+8;
             orderRect.anchoredPosition=new Vector2(compact?16:-16,-panelTop);
-            orderRect.sizeDelta=compact?new Vector2(276,234):new Vector2(760,610);
-            if(compact)ordersPanel.transform.localScale=Vector3.one*Mathf.Min(1,(height+orderRect.anchoredPosition.y-12)/234f);
+            float compactHeight=run!=null && !run.IsTutorial?350:234;
+            orderRect.sizeDelta=compact?new Vector2(276,compactHeight):new Vector2(760,610);
+            if(compact)ordersPanel.transform.localScale=Vector3.one*Mathf.Min(1,(height+orderRect.anchoredPosition.y-12)/compactHeight);
             else FitPanel(ordersPanel,760,610,width,height);
             FitPanel(resultPanel,610,620,width,height);FitPanel(pausePanel,440,220,width,height);
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();

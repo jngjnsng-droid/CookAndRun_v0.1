@@ -9,12 +9,32 @@ namespace CookAndRun.Progression
     /// 공통 전환 표현은 프론트가 등록하며 백엔드는 UI 없이도 로드한다.</summary>
     public static class GameplayLoadingBridge
     {
+        /// <summary>선택 화면 프론트가 번호(0~5, 단위 없음)로 클리어 여부만 읽는다. 범위 오류는 false.
+        /// 재선택/주문/재화/시간을 변경하지 않으며 표시용으로 사용한다.</summary>
+        public static bool IsStageCleared(int stageNumber) => GameFlowController.EnsureExists().IsStageCleared(stageNumber);
+        /// <summary>선택 버튼 표시 담당: OnEnable 구독/OnDisable 해제. 실제 성공 기록 추가 시 색상만 갱신한다.
+        /// 구독 직후 IsStageCleared를 읽어 현재 상태를 표시하고 중복 클리어 처리는 요청하지 않는다.</summary>
+        public static event Action StageClearsChanged
+        {
+            add { GameFlowController.EnsureExists().StageClearsChanged += value; }
+            remove { if (GameFlowController.Instance != null) GameFlowController.Instance.StageClearsChanged -= value; }
+        }
         /// <summary>프론트가 매 프레임 읽는 전역 메뉴/ESC 소비/튜토리얼 상태. 값을 직접 변경하지 않는다.</summary>
         public static bool IsSystemMenuOpen => GameFlowController.Instance != null && GameFlowController.Instance.IsSystemMenuOpen;
         /// <summary>이번 프레임 ESC 처리 여부. 다른 모달은 true이면 같은 ESC를 다시 처리하지 않는다.</summary>
         public static bool PauseShortcutConsumedThisFrame => GameFlowController.Instance != null && GameFlowController.Instance.PauseShortcutConsumedThisFrame;
         /// <summary>프론트가 읽는 실제 씬 전환 여부. 포장 창 등 소유한 모달 로딩과 구분한다.</summary>
         public static bool IsSceneSwitching => GameFlowController.Instance != null && GameFlowController.Instance.IsSwitchingScene;
+        /// <summary>1번 연출 프론트 읽기: 선택 버튼에서 예약한 입력/시계 잠금. 구독은 별도로 필요 없으며 새 화면도 즉시 읽는다.</summary>
+        public static bool IsStage1OpeningPending => GameFlowController.Instance != null && GameFlowController.Instance.IsStage1OpeningPending;
+        /// <summary>오프닝 프론트 읽기: 연출 잠금을 제외한 실제 씬 로딩/페이드 여부. false가 된 뒤 연출을 시작한다.</summary>
+        public static bool IsSceneLoading => GameFlowController.Instance != null &&
+            (GameFlowController.Instance.IsSwitchingScene || GameFlowController.Instance.Session.LoadingDepth > 0);
+        /// <summary>오프닝 담당이 실제 본편 세션 준비 후 저장하는 회차 토큰(단위 없음). 완료/취소 시 그대로 전달한다.</summary>
+        public static int Stage1OpeningToken => GameFlowController.EnsureExists().Session.RunId;
+        /// <summary>오프닝 프론트: 주문 준비 또는 취소 정리 후 저장한 토큰으로 완료를 요청한다.
+        /// 이전 회차/중복이면 false로 무변경이며 재화/시간을 별도로 수정하지 않는다.</summary>
+        public static bool CompleteStage1Opening(int token) => GameFlowController.Instance != null && GameFlowController.Instance.CompleteStage1Opening(token);
         /// <summary>표시 담당이 읽는 실제 0번 회차 여부. 상태 변경은 시작/진행 요청을 사용한다.</summary>
         public static bool IsTutorialMode => GameFlowController.Instance != null && GameFlowController.Instance.TutorialMode;
         /// <summary>안내 담당이 실제 행동 관측을 보낼 수 있는 상태. 일반 씬 전환/정지 중에는 false다.</summary>
@@ -76,6 +96,7 @@ namespace CookAndRun.Progression
         /// 실제 씬 전환·중첩 로딩·일시정지·정산 중에는 false다. 토큰 소유 확인은 호출자가 담당한다.</summary>
         public static bool CanUseOwnedOverlay(int runToken) => GameFlowController.Instance!=null &&
             GameFlowController.Instance.Session.RunId==runToken &&
+            !GameFlowController.Instance.IsStage1OpeningPending &&
             !GameFlowController.Instance.IsSwitchingScene && !GameFlowController.Instance.Session.IsPaused &&
             GameFlowController.Instance.Session.LoadingDepth==1 &&
             (!GameFlowController.Instance.HasRun || GameFlowController.Instance.Session.State==SessionState.Playing);
@@ -85,13 +106,15 @@ namespace CookAndRun.Progression
         {
             var flow = GameFlowController.Instance;
             return flow == null || (!flow.IsSwitchingScene && !flow.Session.IsPaused &&
+                !flow.IsStage1OpeningPending &&
                 (!flow.HasRun || flow.Session.State == SessionState.Playing) &&
                 (flow.Session.LoadingDepth == 0 || (ownedPackingOverlay && flow.Session.LoadingDepth == 1)));
         }
         /// <summary>포장 창을 ESC로 닫을 때 호출. 같은 입력으로 일시정지까지 열리는 것을 막는다.</summary>
         public static void ConsumePauseShortcut() {GameFlowController.Instance?.ConsumePauseShortcut();}
-        /// <summary>조리 입력 담당이 읽는 전체 씬 로딩/포장 잠금 상태.</summary>
+        /// <summary>조리 입력 담당이 읽는 전체 씬 로딩/포장/1번 시작 연출 잠금 상태. 화면에서 직접 수정하지 않는다.</summary>
         public static bool IsLoading => GameFlowController.Instance!=null &&
-            (GameFlowController.Instance.IsSwitchingScene || GameFlowController.Instance.Session.LoadingDepth>0);
+            (GameFlowController.Instance.IsSwitchingScene || GameFlowController.Instance.Session.LoadingDepth>0 ||
+             GameFlowController.Instance.IsStage1OpeningPending);
     }
 }

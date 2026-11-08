@@ -20,7 +20,7 @@ namespace CookAndRun.Delivery
         public void Initialize(Stage1Run source,Text legacy,Button close)
         {
             run=source;art=Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork");
-            compact=run!=null && run.IsTutorial;
+            compact=run!=null;
             legacy.gameObject.SetActive(false);
             DeliveryReadableStyle.FramePanel(gameObject);
             if(compact) {
@@ -30,7 +30,17 @@ namespace CookAndRun.Delivery
                 closeRect.anchoredPosition=new Vector2(236,-5);closeRect.sizeDelta=new Vector2(34,34);
                 var arrow=close.GetComponent<Image>();arrow.sprite=OrderHudAtlas.RedClose();arrow.preserveAspect=true;
                 var closeLabel=close.GetComponentInChildren<Text>(true);if(closeLabel!=null)closeLabel.gameObject.SetActive(false);
-                content=Rect(transform,"Summary",8,40,260,188);
+                if(run.IsTutorial) content=Rect(transform,"Summary",8,40,260,188);
+                else
+                {
+                    tabs=Rect(transform,"Orders",8,40,260,32);
+                    var compactViewport=Rect(transform,"OrderViewport",8,80,260,258);
+                    compactViewport.gameObject.AddComponent<RectMask2D>();
+                    var compactHit=compactViewport.gameObject.AddComponent<Image>();compactHit.color=Color.clear;
+                    scroll=compactViewport.gameObject.AddComponent<ScrollRect>();scroll.horizontal=false;
+                    scroll.movementType=ScrollRect.MovementType.Clamped;scroll.scrollSensitivity=28;
+                    content=Rect(compactViewport,"Details",0,0,260,258);scroll.viewport=compactViewport;scroll.content=content;
+                }
                 return;
             }
             var cr=(RectTransform)close.transform;cr.anchorMin=cr.anchorMax=cr.pivot=new Vector2(0,1);
@@ -56,7 +66,23 @@ namespace CookAndRun.Delivery
             revision=session.Revision;batchKey=key;dirty=false;
             if(compact) {
                 Clear(content);
-                if(run.Batch.OrderIds.Length>0)CompactOrder(session.ReadOrder(run.Batch.OrderIds[0]));
+                var compactIds=run.Batch.OrderIds;
+                selected=Mathf.Clamp(selected,0,Mathf.Max(0,compactIds.Length-1));
+                if(tabs!=null)
+                {
+                    Clear(tabs);
+                    for(int i=0;i<compactIds.Length;i++)
+                    {
+                        int index=i;var value=session.ReadOrder(compactIds[i]);
+                        var button=DeliveryReadableStyle.CreateButton(tabs,"Order"+i,
+                            (selected==i?"● ":"")+value.destinationId+"호"+(session.IsCompleted(compactIds[i])?" 완료":""));
+                        Place((RectTransform)button.transform,i*87,0,82,30);
+                        var text=button.GetComponentInChildren<Text>();DeliveryReadableStyle.TextStyle(text,13);
+                        text.resizeTextForBestFit=true;text.resizeTextMinSize=10;text.resizeTextMaxSize=13;
+                        button.onClick.AddListener(()=>{selected=index;dirty=true;Refresh();});
+                    }
+                }
+                if(compactIds.Length>0)CompactOrder(session.ReadOrder(compactIds[selected]));
                 return;
             }
             Clear(tabs);Clear(content);
@@ -97,17 +123,19 @@ namespace CookAndRun.Delivery
         void CompactOrder(DeliveryOrder order)
         {
             if(order?.expected==null)return;
+            float offset=run.IsTutorial?0:28;
+            if(!run.IsTutorial)Label(content,"Destination",order.destinationId+"호 · "+(run.Batch.Delivery.IsCompleted(order.orderId)?"완료":"배달 대기"),8,0,244,24,14);
             var foods=order.expected.foods.GroupBy(a=>a.id)
                 .Select(g=>new Amount(g.Key,Name(g.First()),g.Sum(a=>a.count))).Take(3).ToArray();
             for(int i=0;i<foods.Length;i++) {
                 var item=foods[i];float x=i*86;
-                var icon=Rect(content,"FoodIcon_"+i,x+23,0,38,38).gameObject.AddComponent<Image>();
+                var icon=Rect(content,"FoodIcon_"+i,x+23,offset,38,38).gameObject.AddComponent<Image>();
                 icon.sprite=art!=null?art.Food(item.id):null;icon.preserveAspect=true;icon.raycastTarget=false;
-                var name=Label(content,"FoodName_"+i,Name(item)+(item.count>1?" ×"+item.count:""),x,40,84,38,13);
+                var name=Label(content,"FoodName_"+i,Name(item)+(item.count>1?" ×"+item.count:""),x,40+offset,84,38,13);
                 name.alignment=TextAnchor.UpperCenter;name.resizeTextForBestFit=true;
                 name.resizeTextMinSize=11;name.resizeTextMaxSize=13;
             }
-            var divider=Rect(content,"Divider",4,84,252,2).gameObject.AddComponent<Image>();
+            var divider=Rect(content,"Divider",4,84+offset,252,2).gameObject.AddComponent<Image>();
             divider.color=new Color(.61f,.36f,.12f);divider.raycastTarget=false;
             int row=0;
             bool withoutOnion=order.expected.burgers.Count>0 &&
@@ -115,12 +143,35 @@ namespace CookAndRun.Delivery
             if(withoutOnion)CompactRequest("양파 빼기",art!=null?art.Food("onion"):null,true,row++);
             if((order.forbidden&DeliveryAction.Bell)!=0)CompactRequest("벨 누르지 않기",ActionIcon(0),true,row++);
             if((order.required&DeliveryAction.Door)!=0)CompactRequest("문 앞에 놓기",ActionIcon(2),false,row++);
-            if(row==0)Label(content,"Request",order.requestText,8,94,244,80,14);
+            if(!run.IsTutorial)
+            {
+                if((order.forbidden&DeliveryAction.Knock)!=0)CompactRequest("노크하지 않기",ActionIcon(1),true,row++);
+                if((order.required&DeliveryAction.Hand)!=0)CompactRequest("직접 전달하기",null,false,row++);
+                if((order.required&DeliveryAction.Bell)!=0)CompactRequest("벨 누르기",ActionIcon(0),false,row++);
+                if((order.required&DeliveryAction.Knock)!=0)CompactRequest("노크하기",ActionIcon(1),false,row++);
+                float y=100+offset+row*30;
+                for(int i=0;i<order.expected.burgers.Count;i++)
+                {
+                    Label(content,"BurgerTitle_"+i,"햄버거 "+(i+1)+" · 구성 재료",8,y,244,26,14);y+=28;
+                    foreach(var a in order.expected.burgers[i].ingredients.GroupBy(a=>a.id)
+                        .Select(g=>new Amount(g.Key,Name(g.First()),g.Sum(a=>a.count))))
+                    {
+                        var item=Rect(content,"Item_"+a.id,8,y,244,28);
+                        var icon=Rect(item,"Icon",0,0,24,24).gameObject.AddComponent<Image>();
+                        icon.sprite=art!=null?art.Food(a.id):null;icon.preserveAspect=true;icon.raycastTarget=false;
+                        Label(item,"Name",Name(a),32,1,158,24,13);
+                        Label(item,"Quantity","× "+a.count,192,1,48,24,13);y+=28;
+                    }
+                }
+                content.sizeDelta=new Vector2(260,Mathf.Max(258,y+8));
+                scroll.StopMovement();scroll.verticalNormalizedPosition=1;
+            }
+            else if(row==0)Label(content,"Request",order.requestText,8,94,244,80,14);
         }
         Sprite ActionIcon(int index) => art!=null && art.actions!=null && index<art.actions.Length?art.actions[index]:null;
         void CompactRequest(string caption,Sprite sprite,bool prohibited,int row)
         {
-            float y=92+row*30;
+            float y=92+row*30+(run.IsTutorial?0:28);
             if(sprite!=null) {
                 var icon=Rect(content,"RequestIcon_"+row,8,y,26,26).gameObject.AddComponent<Image>();
                 icon.sprite=sprite;icon.preserveAspect=true;icon.raycastTarget=false;

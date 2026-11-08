@@ -58,7 +58,7 @@ public static class StageSelectionSetup
         var viewport=Rect(root,"MapViewport",0,0,0,0);Stretch(viewport);viewport.gameObject.AddComponent<RectMask2D>();
         var map=Rect(viewport,"MapContent",0,0,3240,1080);map.anchorMin=map.anchorMax=map.pivot=Vector2.zero;
         var background=Picture(map,"StageMap",sprite,0,0,0,0);Stretch(background.rectTransform);background.preserveAspect=false;
-        float[] xs={.078f,.249f,.419f,.585f,.757f,.918f};int[] parts={0,1,2,3,5,6};int[] labels={12,13,14,15,16,18};
+        float[] xs={.078f,.25115f,.419f,.585f,.757f,.9215f};int[] parts={0,1,2,3,5,6};int[] labels={12,13,14,15,16,18};
         for(int i=0;i<=5;i++)
         {
             var badge=Picture(map,"Stage"+i+"Button",Part(parts[i]),0,0,154,154);Anchor(badge.rectTransform,new Vector2(xs[i],.41f));
@@ -81,6 +81,7 @@ public static class StageSelectionSetup
         UnityEventTools.AddPersistentListener(leftButton.onClick,scroll.MoveLeft);UnityEventTools.AddPersistentListener(rightButton.onClick,scroll.MoveRight);
         new GameObject("EventSystem",typeof(EventSystem),typeof(InputSystemUIInputModule));
         EditorSceneManager.SaveScene(scene,"Assets/Scenes/Stage_Select.unity");
+        StageSelectionRefinement.Configure();
     }
     // 사용자 요청 클리어 표시는 기존 아틀라스 리본을 재사용한다. 저장된 다른 배치/버튼은 보존한다.
     static void InstallTutorialClearBadge(StageSelectionScreen selection,Sprite ribbon)
