@@ -461,3 +461,10 @@ NPC가 문을 닫을 때 `handleGrip`의 복제 손을 표시하지 않는다. `
 - `Stage1HUD.HeaderRect`와 `TimerRect`는 표시 배치 담당이 매 프레임 읽는 현재 헤더/타이머의 RectTransform이다. 본편은 원격의 시간·재화·스테이지 패널을 사용하고, 튜토리얼은 최근 중앙 숫자 타이머와 작은 주문 탭을 유지한다. 초기화 전에는 null일 수 있다. 재화·시간을 변경하는 API가 아니다.
 - 공용 HUD는 OnEnable/Start에서 Flow.Changed를 구독하고 OnDisable에서 해제하며, 새 화면은 현재 Session의 값을 읽어 즉시 갱신한다. 화면은 시간이나 재화를 차감하지 않는다.
 - 첫 주문 확인은 최근의 공용 주문 탭과 `KitchenOpening.OrderChecked` 경로를 유지한다. 원격의 StageInfo 에셋은 안내 배경으로 재사용하며, 중복 주문 버튼과 임시 생성 음원을 다시 추가하지 않는다. 시작 중간 씬의 검정 카메라는 반영하고 주방까지 이어지는 단일 로딩 연출을 유지한다.
+
+## 2026-11-08 튜토리얼 대상 표시 연결
+
+- 안내 담당은 `TutorialDeliveryController.NeedsReceiptCloseGuide`를 매 프레임 읽는다. 최초 상세 표시 때의 `TutorialDeliveryView.ReceiptVisit`에만 닫기 안내가 이어진다. 같은 열린 창의 상세/목록 왕복은 실제 위치로 이동하는 공용 X 버튼을 가리키며, 닫은 뒤 재열기에는 반복하지 않는다. 이벤트 구독은 없고 새 화면은 현재 프로퍼티를 읽는다. 기존 `RequestsRead`는 취소/배달 재시도에 유지하며 새 튜토리얼에서 초기화한다.
+- `DeliveryUiLayout.ImageBounds`는 Sprite 메시와 PreserveAspect의 실제 표시 외곽을, `Bounds(target, localArea, root)`는 원본 정보 구역을 서로 다른 Canvas 좌표로 변환한다. 표시 담당만 호출하며 재화·입력·주문 판정은 변경하지 않는다. 영수증 버튼은 실제 이미지와 개수 배지를 함께 감싸고, X/확정 버튼은 각각의 이미지 외곽만 사용한다.
+- `DeliveryItemList.IngredientsGuideBounds(root)`는 원본 봉투 에셋의 아래쪽 햄버거 재료 제목·본문만 반환한다. 실제 음식/재료 데이터와 호버·스크롤 갱신 경로는 유지한다. 안내 Canvas는 250으로 조립 UI/HUD 앞에서 표시하며 기존 루트의 화살표/테두리/문구는 마스크를 상속하거나 클릭을 가로채지 않는다.
+- `DeliveryUiRefinementTests`의 조립/배달 두 흐름을 960×540, 1280×720에서 확인했다. 실제 주문의 다음 재료마다 아래 방향 화살표와 위쪽 문구, 완성 버튼 앞쪽 표시/입력 통과, 영수증 버튼·배지 외곽과 짧은 화살촉 간격, 상세→목록의 X 안내/재열기 반복 방지, 햄버거 재료 구역과 확정 버튼의 개별 테두리가 통과했다. 화면 파일·녹화는 생성하지 않았다. 결과는 `UserSettings/TutorialMarkers.xml`의 배달 항목과 `UserSettings/TutorialAssemblyMarkers.xml`의 조립 항목에 있다.

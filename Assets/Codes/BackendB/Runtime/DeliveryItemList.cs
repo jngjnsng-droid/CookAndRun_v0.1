@@ -24,6 +24,14 @@ namespace CookAndRun.Delivery
         public Text burgerLabel;
         Meal shown;
         bool actualContents;
+        Image artworkBackground;
+        /// <summary>튜토리얼 표시 담당: 햄버거 재료 제목과 본문만 root Canvas 단위로 읽는다.
+        /// LayoutArtwork 이후 호출하며 음식 목록·봉투 요약은 제외한다. 에셋이 없으면 재료 스크롤 영역을 반환한다. 실제 재료/스크롤은 변경하지 않는다.</summary>
+        public Rect IngredientsGuideBounds(RectTransform root)
+        {
+            return artworkBackground!=null ? DeliveryUiLayout.Bounds(artworkBackground.rectTransform,
+                DeliveryAssetLayout.Area(artworkBackground,new Rect(78,780,912,620)),root) : DeliveryUiLayout.Bounds(scroll.viewport,root);
+        }
         /// <summary>음식 호버 표시 담당 읽기: 현재 호버한 실제 음식 ID. null은 호버 없음이며 햄버거 재료/스크롤을 변경하지 않는다.</summary>
         public string HoveredFoodId { get; private set; }
         readonly List<Entry> entries = new List<Entry>();
@@ -108,6 +116,7 @@ namespace CookAndRun.Delivery
         /// 실제 표시 중인 행의 높이를 측정하며 스크롤/페이지/실제 봉투 데이터는 유지한다.</summary>
         public void LayoutArtwork(Image background)
         {
+            artworkBackground=background;
             if(foodContent==null || foodRows==null || foodRows.Length==0)return;
             ApplyReadableRows();
             var foodViewport=foodContent.parent as RectTransform;

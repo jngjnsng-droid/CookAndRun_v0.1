@@ -62,14 +62,18 @@ namespace CookAndRun.Delivery
         int sessionAttemptToken;
         int deliveryGeneration;
         bool requestsRead;
+        int firstReadReceiptVisit=-1;
         /// <summary>안내 표시 담당 읽기: 연출/로딩/정지 중에는 false. 현재 상태를 읽기만 하며 일반 스테이지에는 연결하지 않는다.</summary>
         public bool CanShowGuide => CanAct && !returning && customerState!=DeliveryCustomerState.Emerging && stage!=5 && reaction==null;
         /// <summary>안내 표시 담당이 매 프레임 읽는 현재 선택 단계(0 이동, 1 행동, 2 봉투, 4 확인, 6 결과). 상태 변경 없음.</summary>
         public int InteractionStage => stage;
         /// <summary>안내 담당 읽기: 유효한 선택 봉투 ID. null이면 선택 없음. 소비/수정은 Confirm 경로에서만 수행한다.</summary>
         public string SelectedBagId => selectedBag;
-        /// <summary>안내 담당 읽기: 실제 요청 상세를 표시한 이력. 취소해도 유지하며 배달 재시도에서만 초기화한다.</summary>
+        /// <summary>안내 담당 읽기: 실제 요청 상세를 표시한 이력. 취소·배달 재시도에도 유지하며 새 튜토리얼에서 초기화한다.</summary>
         public bool RequestsRead => run!=null?run.TutorialRequestsRead:requestsRead;
+        /// <summary>안내 담당이 매 프레임 읽는 최초 상세 확인 후 닫기 안내 여부. 같은 열람 회차의 실제 열린 창에만 true다.
+        /// 목록/상세 왕복은 유지하고 닫은 뒤 재열기·씬 재진입에는 반복하지 않는다. 판정/입력/읽기 이력은 변경하지 않는다.</summary>
+        public bool NeedsReceiptCloseGuide => firstReadReceiptVisit>=0 && ReceiptOpen && view.ReceiptVisit==firstReadReceiptVisit;
         /// <summary>안내 담당 읽기: 음식 판정 및 체크포인트가 허용하는 배달 전용 재시도 여부.</summary>
         public bool CanRetryDeliveryOnly => run!=null && run.CanRetryDeliveryOnly;
         /// <summary>튜토리얼 메뉴 표시 담당 읽기: 호출 후에도 주문이 문 앞 전달을 요구하면 기존 문 앞 버튼을 허용한다. 본편에는 적용하지 않는다.</summary>
@@ -147,6 +151,7 @@ namespace CookAndRun.Delivery
         {
             if(view==null || session==null || data==null) return;
             if(CanAct && ReceiptOpen && view.receiptImage.gameObject.activeInHierarchy) {
+                if(!RequestsRead)firstReadReceiptVisit=view.ReceiptVisit;
                 requestsRead=true;run?.MarkTutorialRequestsRead();
             }
             view.SetReceiptButton(stage!=5 && stage!=6);

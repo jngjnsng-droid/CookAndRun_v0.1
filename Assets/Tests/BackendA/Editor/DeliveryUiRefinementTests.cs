@@ -93,6 +93,22 @@ public sealed class DeliveryUiRefinementTests
     {
         Inside(DeliveryUiLayout.Bounds(target,background.rectTransform),DeliveryAssetLayout.Area(background,blank));
     }
+    static void MarkerPointsAt(Component guide,Rect focus,bool outline=true)
+    {
+        var root=guide.transform as RectTransform;var arrow=(Image)Field(guide,"targetArrow");
+        Assert.IsTrue(arrow.gameObject.activeSelf);Assert.IsFalse(arrow.raycastTarget);Assert.IsFalse(arrow.maskable);
+        var bounds=DeliveryUiLayout.Bounds(arrow.rectTransform,root);Inside(bounds,root.rect);
+        Assert.IsFalse(bounds.Overlaps(focus),"화살표는 대상 바깥에서 가리킨다");
+        var direction=(focus.center-arrow.rectTransform.anchoredPosition).normalized;
+        Assert.Greater(Vector2.Dot(arrow.rectTransform.right,direction),.97f,"오른쪽 원본 화살촉의 실제 대상 방향: 대상="+focus.center+", 화살표="+arrow.rectTransform.anchoredPosition);
+        var highlight=(RectTransform)Field(guide,"finishOutline");
+        Assert.AreEqual(outline,highlight.gameObject.activeSelf);
+        if(outline) {
+            var frame=DeliveryUiLayout.Bounds(highlight,root);
+            Assert.That(frame.xMin,Is.EqualTo(focus.xMin-6).Within(.1));Assert.That(frame.xMax,Is.EqualTo(focus.xMax+6).Within(.1));
+            Assert.That(frame.yMin,Is.EqualTo(focus.yMin-6).Within(.1));Assert.That(frame.yMax,Is.EqualTo(focus.yMax+6).Within(.1));
+        }
+    }
     [UnityTest] public IEnumerator AssemblyGuideStaysLeftBelowExistingDraftTabs()
     {
         yield return new EnterPlayMode();yield return AssemblyJourney();yield return new ExitPlayMode();
@@ -122,10 +138,29 @@ public sealed class DeliveryUiRefinementTests
         for(int i=0;i<30 && !(bool)assembly.GetType().GetProperty("TutorialRecipeReady").GetValue(assembly);i++) {
             int next=(int)assembly.GetType().GetProperty("NextTutorialIngredientIndex").GetValue(assembly);
             Call(assembly,"SelectIngredient",next-(int)Field(assembly,"selectedIngredientIndex"));
+            foreach(var size in new[]{new Vector2Int(960,540),new Vector2Int(1280,720)})using(new LayoutSize(size.x,size.y)) {
+                yield return null;yield return null;
+                var arrow=((Image)Field(guide,"targetArrow")).rectTransform;
+                var camera=Find("BurgerAssemblyOverlay").GetComponentInChildren<Camera>();
+                var guideCanvas=guide.GetComponent<Canvas>();
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(root,camera.WorldToScreenPoint((Vector3)assembly.GetType().GetProperty("TutorialTargetPosition").GetValue(assembly)),guideCanvas.renderMode==RenderMode.ScreenSpaceOverlay?null:guideCanvas.worldCamera,out var target);
+                MarkerPointsAt(guide,new Rect(target,Vector2.zero),false);
+                Assert.That(Mathf.DeltaAngle(arrow.localEulerAngles.z,-90),Is.EqualTo(0).Within(.01),"모든 실제 다음 재료는 위에서 아래로 안내");
+                var label=DeliveryUiLayout.Bounds((RectTransform)Field(guide,"targetLabelPanel"),root);
+                Assert.Greater(label.yMin,DeliveryUiLayout.Bounds(arrow,root).yMax);Inside(label,root.rect);
+                Assert.IsFalse(label.Overlaps(DeliveryUiLayout.Bounds(tabs,root)));
+            }
             Assert.IsTrue((bool)Call(assembly,"TryPlaceSelectedIngredient"));
         }
         Assert.IsTrue((bool)assembly.GetType().GetProperty("TutorialRecipeReady").GetValue(assembly));
-        ((Button)assembly.GetType().GetProperty("TutorialFinishButton").GetValue(assembly)).onClick.Invoke();
+        var finish=(Button)assembly.GetType().GetProperty("TutorialFinishButton").GetValue(assembly);
+        foreach(var size in new[]{new Vector2Int(960,540),new Vector2Int(1280,720)})using(new LayoutSize(size.x,size.y)) {
+            yield return null;yield return null;MarkerPointsAt(guide,DeliveryUiLayout.ImageBounds(finish.image,root));
+            Assert.Greater(guide.GetComponent<Canvas>().sortingOrder,finish.GetComponentInParent<Canvas>().sortingOrder);
+            Assert.IsFalse(guide.GetComponent<GraphicRaycaster>().enabled);
+            Assert.IsFalse(DeliveryUiLayout.Bounds(((Image)Field(guide,"targetArrow")).rectTransform,root).Overlaps(DeliveryUiLayout.Bounds(tabs,root)));
+        }
+        finish.onClick.Invoke();
         yield return null;
         Assert.IsFalse(Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).Any(c=>c.GetType().Name=="BurgerAssemblyOverlay"));
         Assert.IsNotNull(Call(inventory,"GetBurger",0));
@@ -197,6 +232,19 @@ public sealed class DeliveryUiRefinementTests
             Assert.That(DeliveryUiLayout.Bounds(card.transform as RectTransform,canvas).center.x,Is.EqualTo(fixedCard.center.x).Within(.5f),"안내 대상/카메라 이동은 우측 고정 카드를 움직이지 않음");
         }
         camera.transform.position=originalCamera;for(int i=0;i<followers.Length;i++)followers[i].enabled=followerStates[i];
+        c.playerBody.simulated=false;c.player.position=c.doorstep.position;yield return null;
+        c.SendMessage("OpenOrder");yield return null;yield return null;
+        foreach(var size in new[]{new Vector2Int(960,540),new Vector2Int(1280,720)})using(new LayoutSize(size.x,size.y)) {
+            yield return null;yield return null;
+            var focus=DeliveryUiLayout.ImageBounds(c.view.receiptButton.image,canvas);
+            var badge=DeliveryUiLayout.Bounds(c.view.receiptOrderBadge.rectTransform,canvas);
+            focus=Rect.MinMaxRect(Mathf.Min(focus.xMin,badge.xMin),Mathf.Min(focus.yMin,badge.yMin),Mathf.Max(focus.xMax,badge.xMax),Mathf.Max(focus.yMax,badge.yMax));
+            MarkerPointsAt(guide,focus);
+            Assert.Less(arrow.rectTransform.anchoredPosition.y,focus.yMin);
+            Assert.That(Mathf.DeltaAngle(arrow.rectTransform.localEulerAngles.z,90),Is.EqualTo(0).Within(.01));
+            Assert.Less(focus.yMin-DeliveryUiLayout.Bounds(arrow.rectTransform,canvas).yMax,15,"버튼 바로 아래의 짧은 화살촉 간격");
+        }
+        c.Close();yield return null;
         c.OpenTravelReceipt();yield return null;
         Assert.IsFalse(c.RequestsRead,"목록만 열면 미확인");
         foreach(var size in new[]{new Vector2Int(960,540),new Vector2Int(1280,720)})using(new LayoutSize(size.x,size.y)) {
@@ -213,9 +261,15 @@ public sealed class DeliveryUiRefinementTests
             c.OpenTravelReceipt();yield return null;
         }
         c.view.receiptEntry.onClick.Invoke();yield return null;yield return null;
-        Assert.IsTrue(c.RequestsRead);Assert.IsFalse(arrow.gameObject.activeSelf);Assert.IsFalse(((RectTransform)Field(guide,"finishOutline")).gameObject.activeSelf);
+        Assert.IsTrue(c.RequestsRead);Assert.IsTrue(c.NeedsReceiptCloseGuide);
+        Assert.AreEqual("X를 눌러 영수증 창을 닫아 주세요.",((Text)Field(guide,"instruction")).text);
+        MarkerPointsAt(guide,DeliveryUiLayout.ImageBounds(c.view.receiptClose.image,canvas));
+        c.view.receiptBack.onClick.Invoke();yield return null;yield return null;
+        Assert.IsTrue(c.view.receiptList.activeInHierarchy);Assert.IsTrue(c.NeedsReceiptCloseGuide);
+        Assert.AreEqual("X를 눌러 영수증 창을 닫아 주세요.",((Text)Field(guide,"instruction")).text);
+        MarkerPointsAt(guide,DeliveryUiLayout.ImageBounds(c.view.receiptClose.image,canvas));
         c.view.CloseReceipts();c.OpenTravelReceipt();yield return null;c.view.receiptEntry.onClick.Invoke();yield return null;
-        Assert.IsFalse(arrow.gameObject.activeSelf,"읽은 영수증 재열기에서 재안내 없음");c.view.CloseReceipts();
+        Assert.IsFalse(c.NeedsReceiptCloseGuide);Assert.IsFalse(arrow.gameObject.activeSelf,"읽은 영수증 재열기에서 재안내 없음");c.view.CloseReceipts();
         c.playerBody.simulated=false;c.player.position=c.doorstep.position;yield return null;yield return null;
         Assert.IsFalse(DeliveryUiLayout.Bounds(arrow.rectTransform,canvas).Overlaps(DeliveryUiLayout.Bounds(c.view.prompt.transform as RectTransform,canvas)),"현관 F 안내와 지붕 화살표 간격");
         c.SendMessage("OpenOrder");yield return null;
@@ -242,6 +296,21 @@ public sealed class DeliveryUiRefinementTests
             }
         }
         c.view.HideTooltip();
+        Assert.IsTrue(run.TryReceiveCookedBag(bag,run.AttemptToken));
+        c.SendMessage("OpenOrder");yield return null;c.ChooseDelivery(DeliveryAction.Door);c.SelectBag(bag.id);
+        foreach(var size in new[]{new Vector2Int(960,540),new Vector2Int(1280,720)})using(new LayoutSize(size.x,size.y)) {
+            yield return null;yield return null;
+            var focus=c.view.contents.IngredientsGuideBounds(canvas);MarkerPointsAt(guide,focus);
+            Assert.IsFalse(focus.Overlaps(DeliveryUiLayout.Bounds(c.view.contents.foodContent.parent as RectTransform,canvas)));
+            Inside(DeliveryUiLayout.Bounds(c.view.contents.scroll.viewport,canvas),focus);
+            Inside(DeliveryUiLayout.Bounds(c.view.contents.burgerLabel.rectTransform,canvas),focus);
+            string ingredientsBeforeHover=string.Join("|",c.view.contents.rows.Where(r=>r.root.activeInHierarchy).Select(r=>r.label.text+r.quantity.text));
+            c.view.contents.InspectFood("zero-cola");c.view.contents.ClearFoodHover("zero-cola");yield return null;
+            Assert.AreEqual(ingredientsBeforeHover,string.Join("|",c.view.contents.rows.Where(r=>r.root.activeInHierarchy).Select(r=>r.label.text+r.quantity.text)));
+        }
+        c.OpenConfirmation();yield return null;yield return null;
+        MarkerPointsAt(guide,DeliveryUiLayout.ImageBounds(c.view.primary.image,canvas));
+        c.Close();
         foreach(var size in new[]{new Vector2Int(960,540),new Vector2Int(1280,720)})using(new LayoutSize(size.x,size.y)) {
             c.view.ShowReaction(ManyReasons(),"확인해 주세요.",false);c.view.ShowDeliveryOutcome(ManyReasons(),"주문에 맞게 음식을 다시 준비해 주세요.");
             yield return null;yield return null;Canvas.ForceUpdateCanvases();

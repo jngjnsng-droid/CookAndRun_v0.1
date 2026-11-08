@@ -50,6 +50,9 @@ namespace CookAndRun.Delivery
         public Vector2 speechPadding=new Vector2(16,12);
         [Min(0)] public float overlayGap=12;
         public bool IsReceiptOpen => receiptPanel.activeSelf;
+        /// <summary>튜토리얼 표시 담당이 읽는 영수증 열람 회차. 닫힌 목록을 새로 열 때만 증가한다.
+        /// 상세/목록 왕복은 같은 회차이며 읽기 완료나 주문 판정을 변경하지 않는다.</summary>
+        public int ReceiptVisit { get; private set; }
         IDeliveryViewContext controller;
         DeliverySession session;
         DeliveryOrder order;
@@ -219,6 +222,7 @@ namespace CookAndRun.Delivery
         }
         public void OpenReceiptList(DeliveryOrder value, bool completed)
         {
+            if(!receiptPanel.activeSelf)ReceiptVisit++;
             if (!receiptPanel.activeSelf) GameAudio.Play(SoundCue.OrderPaper);
             resumeMenu = resumeMenu || actionArea.activeSelf;
             resumeWindow = resumeWindow || window.activeSelf;

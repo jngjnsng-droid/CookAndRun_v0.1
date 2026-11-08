@@ -33,7 +33,7 @@ namespace CookAndRun.Delivery
         public bool TutorialResultAcknowledged { get; private set; }
         /// <summary>B 표시/콜백 담당 읽기: 명시적 재시도마다 증가. 씬 시작에 저장하고 이전 세대 콜백은 무시한다.</summary>
         public int TutorialDeliveryGeneration { get; private set; }
-        /// <summary>안내 담당 읽기: 실제 영수증 요청 확인 여부. 메뉴 취소/씬 왕복에 보존하고 명시적 재시도에서 초기화한다.</summary>
+        /// <summary>안내 담당 읽기: 실제 영수증 요청 확인 여부. 메뉴 취소/씬 왕복/배달 재시도에 보존하고 새 튜토리얼에서 초기화한다.</summary>
         public bool TutorialRequestsRead { get; private set; }
         TutorialDeliveryCheckpoint tutorialCheckpoint;
         bool retryingTutorial;

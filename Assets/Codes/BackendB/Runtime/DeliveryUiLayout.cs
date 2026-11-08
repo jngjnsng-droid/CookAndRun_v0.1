@@ -34,13 +34,40 @@ namespace CookAndRun.Delivery
         public static Rect Bounds(RectTransform target,RectTransform root)
         {
             if(target==null || root==null)return new Rect();
+            return Bounds(target,target.rect,root);
+        }
+        /// <summary>안내 표시 담당: target 로컬 영역을 root Canvas 단위로 변환한다. 서로 다른 부모·배율·회전을 반영하며 데이터는 변경하지 않는다.</summary>
+        public static Rect Bounds(RectTransform target,Rect localArea,RectTransform root)
+        {
+            if(target==null || root==null)return new Rect();
             var source=target.GetComponentInParent<Canvas>();var destination=root.GetComponentInParent<Canvas>();
             Camera from=source!=null && source.renderMode!=RenderMode.ScreenSpaceOverlay?source.worldCamera:null;
             Camera to=destination!=null && destination.renderMode!=RenderMode.ScreenSpaceOverlay?destination.worldCamera:null;
-            var corners=new Vector3[4];target.GetWorldCorners(corners);
+            var corners=new[]{target.TransformPoint(localArea.min),target.TransformPoint(new Vector2(localArea.xMin,localArea.yMax)),
+                target.TransformPoint(localArea.max),target.TransformPoint(new Vector2(localArea.xMax,localArea.yMin))};
             Vector2 min=Vector2.positiveInfinity,max=Vector2.negativeInfinity;
             foreach(var corner in corners){RectTransformUtility.ScreenPointToLocalPointInRectangle(root,RectTransformUtility.WorldToScreenPoint(from,corner),to,out var p);min=Vector2.Min(min,p);max=Vector2.Max(max,p);}
             return Rect.MinMaxRect(min.x,min.y,max.x,max.y);
+        }
+        /// <summary>안내 표시 담당: Image의 실제 Sprite 메시 외곽을 root Canvas 단위로 읽는다.
+        /// PreserveAspect의 빈 여백과 잘린 Sprite 메시를 제외한다. Sprite가 없으면 해당 Image의 사각형을 반환한다.</summary>
+        public static Rect ImageBounds(UnityEngine.UI.Image image,RectTransform root)
+        {
+            var rect=image.rectTransform;var area=rect.rect;var sprite=image.overrideSprite;
+            if(sprite==null)sprite=image.sprite;
+            if(sprite!=null && image.type==UnityEngine.UI.Image.Type.Simple) {
+                if(image.preserveAspect) {
+                    float scale=Mathf.Min(area.width/sprite.rect.width,area.height/sprite.rect.height);
+                    area=new Rect(area.center-sprite.rect.size*scale*.5f,sprite.rect.size*scale);
+                }
+                var min=Vector2.positiveInfinity;var max=Vector2.negativeInfinity;
+                foreach(var vertex in sprite.vertices) {var p=vertex*sprite.pixelsPerUnit+sprite.pivot;min=Vector2.Min(min,p);max=Vector2.Max(max,p);}
+                if(min.x<=max.x) {
+                    var start=area.min;var scale=new Vector2(area.width/sprite.rect.width,area.height/sprite.rect.height);
+                    area=Rect.MinMaxRect(start.x+min.x*scale.x,start.y+min.y*scale.y,start.x+max.x*scale.x,start.y+max.y*scale.y);
+                }
+            }
+            return Bounds(rect,area,root);
         }
         /// <summary>표시 담당: 활성 대상만 여유 gap(Canvas 단위)를 포함해 장애물 목록에 추가한다. target 자체는 이동하지 않는다.</summary>
         public static void Reserve(List<Rect> obstacles,RectTransform target,RectTransform root,float gap=12)
