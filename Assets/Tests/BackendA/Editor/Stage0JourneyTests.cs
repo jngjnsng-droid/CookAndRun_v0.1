@@ -110,6 +110,7 @@ public sealed class Stage0JourneyTests
             Assert.IsTrue((bool)Call(assembly, "TryPlaceSelectedIngredient"));
         }
         ((UnityEngine.UI.Button)Get(assembly, "finishButton")).onClick.Invoke();
+        ((UnityEngine.UI.Button)Get(assembly, "backButton")).onClick.Invoke();
         yield return ReadyKitchen();yield return null;
         var packing = Find("PackingController");player = Find("PlayerMovement");
         var table = (Vector3)Get(packing, "table");
@@ -119,6 +120,77 @@ public sealed class Stage0JourneyTests
         for (int i = 0; i < 3; i++)Assert.IsTrue((bool)Call(packing, "ToggleSelection", i));
         Assert.IsTrue((bool)Call(packing, "TryPackSelected"));
         Assert.IsTrue((bool)Call(packing, "SetOpen", false));
+    }
+
+    [UnityTest] public IEnumerator StartupHidesGameplayHudUntilOpeningRestoresControl()
+    {
+        yield return new EnterPlayMode();
+        yield return VerifyStartupPresentation();
+        yield return new ExitPlayMode();
+    }
+    static IEnumerator VerifyStartupPresentation()
+    {
+        yield return Load("MainPlay");
+        bool entryLoaded=false, entryHudHidden=false;
+        Camera startupCamera=null;
+        UnityEngine.Events.UnityAction<Scene,LoadSceneMode> onLoaded=(scene,mode)=> {
+            if(scene.name!="Stage1_Start")return;
+            entryLoaded=true;
+            entryHudHidden=!Stage1Run.Instance.hud.GetComponent<Canvas>().enabled;
+            startupCamera=scene.GetRootGameObjects().SelectMany(root=>root.GetComponentsInChildren<Camera>()).SingleOrDefault();
+        };
+        SceneManager.sceneLoaded+=onLoaded;
+        try {
+            StartMenu();
+            yield return Until(()=>entryLoaded);
+            Assert.IsTrue(entryHudHidden,"시작 중간 씬의 첫 프레임부터 HUD를 숨긴다.");
+            Assert.IsNotNull(startupCamera,"Display 1 / No cameras rendering 안내가 표시되지 않게 한다.");
+            Assert.IsTrue(startupCamera.isActiveAndEnabled);
+            Assert.AreEqual(CameraClearFlags.SolidColor,startupCamera.clearFlags);
+            Assert.AreEqual(Color.black,startupCamera.backgroundColor);
+            Assert.AreEqual(0,startupCamera.cullingMask);
+            Assert.AreEqual(0,startupCamera.targetDisplay);
+            Assert.IsNull(startupCamera.targetTexture);
+            int openingFrames=0, loadingScreens=0;
+            bool wasLoadingVisible=false;
+            double? openingElapsed=null;
+            float deadline=Time.realtimeSinceStartup+40;
+            while(SceneManager.GetActiveScene().name!="Kitchen" || !Flow.Instance.CanAcceptActions) {
+                Assert.Less(Time.realtimeSinceStartup,deadline);
+                var loading=GameObject.Find("LoadingCanvas")?.GetComponent<CanvasGroup>();
+                var character=loading==null?null:loading.transform.Find("LoadingCharacter").GetComponent<UnityEngine.UI.Image>();
+                bool loadingVisible=loading!=null && loading.alpha>0 && character.enabled && character.color.a>0;
+                if(loadingVisible && !wasLoadingVisible)loadingScreens++;
+                wasLoadingVisible=loadingVisible;
+                var hud=Stage1Run.Instance.hud;
+                Assert.IsFalse(hud.GetComponent<Canvas>().enabled,"전환/오프닝 중 타이머·재화·스테이지·이동 UI를 숨긴다.");
+                if(SceneManager.GetActiveScene().name=="Kitchen") {
+                    openingFrames++;
+                    var inventory=Find("KitchenInventoryView").GetComponent<Canvas>();
+                    Assert.IsFalse(inventory.enabled,"오프닝 중 인벤토리도 숨긴다.");
+                    double elapsed=Flow.Instance.Session.ElapsedSeconds;
+                    if(openingElapsed.HasValue)Assert.AreEqual(openingElapsed.Value,elapsed,"오프닝 동안 기존 시계 정지를 유지한다.");
+                    openingElapsed=elapsed;
+                }
+                yield return null;
+            }
+            Assert.AreEqual(1,loadingScreens,"새 게임 시작부터 주방 오프닝까지 로딩 애니메이션은 한 번만 표시한다.");
+            Assert.Greater(openingFrames,1,"실제 주방 오프닝을 거친다.");
+            yield return null;
+            Assert.IsTrue(startupCamera==null,"시작 카메라는 중간 씬과 함께 제거한다.");
+            Assert.AreEqual("Kitchen",Camera.main.gameObject.scene.name);
+            Assert.IsTrue(Stage1Run.Instance.hud.GetComponent<Canvas>().enabled);
+            Assert.IsTrue(Find("KitchenInventoryView").GetComponent<Canvas>().enabled);
+            Assert.IsTrue(((UnityEngine.UI.Button)Get(Find("KitchenOpening"),"receipt")).interactable);
+            var session=Flow.Instance.Session;
+            double before=session.ElapsedSeconds;
+            yield return new WaitForSecondsRealtime(.15f);
+            Assert.Greater(session.ElapsedSeconds,before,"오프닝 종료 후 시계와 입력을 정상 복구한다.");
+            yield return Load("MainPlay");StartMenu();yield return ReadyKitchen();yield return null;
+            Assert.AreSame(session,Flow.Instance.Session,"메뉴 복귀 후 재개할 때도 진행 상태를 보존한다.");
+            Assert.IsTrue(Stage1Run.Instance.hud.GetComponent<Canvas>().enabled);
+            Assert.IsTrue(Find("KitchenInventoryView").GetComponent<Canvas>().enabled);
+        } finally {SceneManager.sceneLoaded-=onLoaded;}
     }
 
     [UnityTest] public IEnumerator OrderBoardUsesActualRecipesAndKeepsBusinessClockRunning()
@@ -131,6 +203,13 @@ public sealed class Stage0JourneyTests
         Capture("FirstOrderPrompt");
         first.onClick.Invoke();yield return null;
         var run=Stage1Run.Instance;var hud=run.hud;
+        // 폰트의 실제 줄 높이 때문에 시간·금액·스테이지 문자가 통째로 잘리지 않아야 한다.
+        foreach(var value in new[]{hud.status,(UnityEngine.UI.Text)Get(hud,"walletValue"),(UnityEngine.UI.Text)Get(hud,"stageSummary")}) {
+            Assert.IsNotEmpty(value.text);
+            var generator=new TextGenerator();
+            Assert.IsTrue(generator.Populate(value.text,value.GetGenerationSettings(value.rectTransform.rect.size)));
+            Assert.Greater(generator.verts.Count,4,value.name+" 숫자와 스테이지 정보가 실제로 렌더링되어야 한다.");
+        }
         Assert.IsTrue(hud.ordersPanel.activeSelf);
         var board=hud.ordersPanel.GetComponent<Stage1OrderBoard>();Assert.IsNotNull(board);
         Assert.IsFalse(hud.ordersText.gameObject.activeSelf);

@@ -1,0 +1,1911 @@
+fileFormatVersion: 2
+guid: 6dcd0bfc2c3f6944b9d5fa478b791617
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7043859890972430173
+    second: StageInfo_UI_0
+  - first:
+      213: -162740805001128435
+    second: StageInfo_UI_1
+  - first:
+      213: -5269079582985723889
+    second: StageInfo_UI_2
+  - first:
+      213: -8201335534955338219
+    second: StageInfo_UI_3
+  - first:
+      213: -2009260784739434426
+    second: StageInfo_UI_4
+  - first:
+      213: -7073850905355417959
+    second: StageInfo_UI_5
+  - first:
+      213: -1406366353653217796
+    second: StageInfo_UI_6
+  - first:
+      213: 5053126613518441260
+    second: StageInfo_UI_7
+  - first:
+      213: 3625141497692449057
+    second: StageInfo_UI_8
+  - first:
+      213: 8493309230041393517
+    second: StageInfo_UI_9
+  - first:
+      213: -3114253200941990368
+    second: StageInfo_UI_10
+  - first:
+      213: 4584681229414091433
+    second: StageInfo_UI_11
+  - first:
+      213: 1578081255447450576
+    second: StageInfo_UI_12
+  - first:
+      213: -6017925885633773743
+    second: StageInfo_UI_13
+  - first:
+      213: 2868689258695768725
+    second: StageInfo_UI_14
+  - first:
+      213: -5031331471132505255
+    second: StageInfo_UI_15
+  - first:
+      213: -4217742317062257216
+    second: StageInfo_UI_16
+  - first:
+      213: 1560399117510373104
+    second: StageInfo_UI_17
+  - first:
+      213: 1613596756922746235
+    second: StageInfo_UI_18
+  - first:
+      213: -6138396270138020635
+    second: StageInfo_UI_19
+  - first:
+      213: 7831492448182871967
+    second: StageInfo_UI_20
+  - first:
+      213: 2666917798315126249
+    second: StageInfo_UI_21
+  - first:
+      213: -195700823514045884
+    second: StageInfo_UI_22
+  - first:
+      213: -7465763486792688841
+    second: StageInfo_UI_23
+  - first:
+      213: 1695633931480425155
+    second: StageInfo_UI_24
+  - first:
+      213: 5626928293489662575
+    second: StageInfo_UI_25
+  - first:
+      213: 3676650662067206708
+    second: StageInfo_UI_26
+  - first:
+      213: 3135389033751164547
+    second: StageInfo_UI_27
+  - first:
+      213: -8633961374466415914
+    second: StageInfo_UI_28
+  - first:
+      213: 6097353482436736608
+    second: StageInfo_UI_29
+  - first:
+      213: -4609169915075164685
+    second: StageInfo_UI_30
+  - first:
+      213: -4819421000812665248
+    second: StageInfo_UI_31
+  - first:
+      213: -4882934736792052896
+    second: StageInfo_UI_32
+  - first:
+      213: 7273000753313199176
+    second: StageInfo_UI_33
+  - first:
+      213: 4505033391852744293
+    second: StageInfo_UI_34
+  - first:
+      213: -3512332473469325550
+    second: StageInfo_UI_35
+  - first:
+      213: 3689008188690477269
+    second: StageInfo_UI_36
+  - first:
+      213: 4230070520419387770
+    second: StageInfo_UI_37
+  - first:
+      213: 2549687796655337055
+    second: StageInfo_UI_38
+  - first:
+      213: 4371829804711371514
+    second: StageInfo_UI_39
+  - first:
+      213: -838228816412042507
+    second: StageInfo_UI_40
+  - first:
+      213: 6320189918573309840
+    second: StageInfo_UI_41
+  - first:
+      213: 5269033266220687441
+    second: StageInfo_UI_42
+  - first:
+      213: -8637982792071276629
+    second: StageInfo_UI_43
+  - first:
+      213: 8341744061610512100
+    second: StageInfo_UI_44
+  - first:
+      213: -3272098005080580800
+    second: StageInfo_UI_45
+  - first:
+      213: 4394881417459940198
+    second: StageInfo_UI_46
+  - first:
+      213: -8914463507068939310
+    second: StageInfo_UI_47
+  - first:
+      213: -6545673174999364353
+    second: StageInfo_UI_48
+  - first:
+      213: 4594863961442173477
+    second: StageInfo_UI_49
+  - first:
+      213: -6364420715958685388
+    second: StageInfo_UI_50
+  - first:
+      213: 3491351334373791495
+    second: StageInfo_UI_51
+  - first:
+      213: -7501628765939691467
+    second: StageInfo_UI_52
+  - first:
+      213: 1535935791375741934
+    second: StageInfo_UI_53
+  - first:
+      213: 3008486374787848415
+    second: StageInfo_UI_54
+  - first:
+      213: -7602979592665119185
+    second: StageInfo_UI_55
+  - first:
+      213: -2093699745612392076
+    second: StageInfo_UI_56
+  - first:
+      213: -3940724818743003739
+    second: StageInfo_UI_57
+  - first:
+      213: 8197953599643139508
+    second: StageInfo_UI_58
+  - first:
+      213: 4632605299737131567
+    second: StageInfo_UI_59
+  - first:
+      213: 3226612209328275629
+    second: StageInfo_UI_60
+  - first:
+      213: -8614992931451945970
+    second: StageInfo_UI_61
+  - first:
+      213: -6726530131984053822
+    second: StageInfo_UI_62
+  - first:
+      213: 9111622506101724055
+    second: StageInfo_UI_63
+  - first:
+      213: -1678237022064043475
+    second: StageInfo_UI_64
+  - first:
+      213: 6187081078556668384
+    second: StageInfo_UI_65
+  - first:
+      213: -66910281963571838
+    second: StageInfo_UI_66
+  - first:
+      213: 6351882855318758593
+    second: StageInfo_UI_67
+  - first:
+      213: -2087740396262490449
+    second: StageInfo_UI_68
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: StageInfo_UI_0
+      rect:
+        serializedVersion: 2
+        x: 45
+        y: 15
+        width: 2108
+        height: 683
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a077f6cfbe2f3e90800000000000000
+      internalID: -7043859890972430173
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_1
+      rect:
+        serializedVersion: 2
+        x: 378
+        y: 693
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d06527f9914ddbdf0800000000000000
+      internalID: -162740805001128435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_2
+      rect:
+        serializedVersion: 2
+        x: 706
+        y: 643
+        width: 73
+        height: 73
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f006fda390870e6b0800000000000000
+      internalID: -5269079582985723889
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_3
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 645
+        width: 58
+        height: 55
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 516e23398c00f2e80800000000000000
+      internalID: -8201335534955338219
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_4
+      rect:
+        serializedVersion: 2
+        x: 1215
+        y: 691
+        width: 17
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 640cb7836fbad14e0800000000000000
+      internalID: -2009260784739434426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_5
+      rect:
+        serializedVersion: 2
+        x: 1357
+        y: 695
+        width: 138
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99607389412a4dd90800000000000000
+      internalID: -7073850905355417959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_6
+      rect:
+        serializedVersion: 2
+        x: 1987
+        y: 650
+        width: 39
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf5407aa0459b7ce0800000000000000
+      internalID: -1406366353653217796
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_7
+      rect:
+        serializedVersion: 2
+        x: 619
+        y: 683
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2bd6d3e1ef402640800000000000000
+      internalID: 5053126613518441260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_8
+      rect:
+        serializedVersion: 2
+        x: 263
+        y: 648
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1296c7e3cf61f4230800000000000000
+      internalID: 3625141497692449057
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_9
+      rect:
+        serializedVersion: 2
+        x: 453
+        y: 663
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d69e928cebb4ed570800000000000000
+      internalID: 8493309230041393517
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_10
+      rect:
+        serializedVersion: 2
+        x: 457
+        y: 661
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02eba39b633f7c4d0800000000000000
+      internalID: -3114253200941990368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_11
+      rect:
+        serializedVersion: 2
+        x: 1302
+        y: 661
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9aac0a7994f00af30800000000000000
+      internalID: 4584681229414091433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_12
+      rect:
+        serializedVersion: 2
+        x: 777
+        y: 640
+        width: 10
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d3d5a17a8876e510800000000000000
+      internalID: 1578081255447450576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_13
+      rect:
+        serializedVersion: 2
+        x: 1882
+        y: 653
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15fbb269a480c7ca0800000000000000
+      internalID: -6017925885633773743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_14
+      rect:
+        serializedVersion: 2
+        x: 740
+        y: 626
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59a3a8b8ea1afc720800000000000000
+      internalID: 2868689258695768725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_15
+      rect:
+        serializedVersion: 2
+        x: 1906
+        y: 628
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95b47e32fae1d2ab0800000000000000
+      internalID: -5031331471132505255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_16
+      rect:
+        serializedVersion: 2
+        x: 638
+        y: 570
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c50f5d85b19775c0800000000000000
+      internalID: -4217742317062257216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_17
+      rect:
+        serializedVersion: 2
+        x: 1207
+        y: 570
+        width: 13
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0fee903eab6a7a510800000000000000
+      internalID: 1560399117510373104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_18
+      rect:
+        serializedVersion: 2
+        x: 233
+        y: 136
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b754a1383b5a46610800000000000000
+      internalID: 1613596756922746235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_19
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 103
+        width: 5
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ec27db6d1900daa0800000000000000
+      internalID: -6138396270138020635
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_20
+      rect:
+        serializedVersion: 2
+        x: 1818
+        y: 112
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f97281b73ec0fac60800000000000000
+      internalID: 7831492448182871967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_21
+      rect:
+        serializedVersion: 2
+        x: 2075
+        y: 122
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ed6dbd8b9bc20520800000000000000
+      internalID: 2666917798315126249
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_22
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 63
+        width: 31
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 442a13c432bb84df0800000000000000
+      internalID: -195700823514045884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_23
+      rect:
+        serializedVersion: 2
+        x: 79
+        y: 71
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73bd3a00aa7446890800000000000000
+      internalID: -7465763486792688841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_24
+      rect:
+        serializedVersion: 2
+        x: 2122
+        y: 79
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c26dfaa31a188710800000000000000
+      internalID: 1695633931480425155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_25
+      rect:
+        serializedVersion: 2
+        x: 2130
+        y: 80
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6adb0e587dd61e40800000000000000
+      internalID: 5626928293489662575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_26
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 31
+        width: 17
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43a78b32c46160330800000000000000
+      internalID: 3676650662067206708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_27
+      rect:
+        serializedVersion: 2
+        x: 279
+        y: 21
+        width: 50
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 386b465d6b3238b20800000000000000
+      internalID: 3135389033751164547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_28
+      rect:
+        serializedVersion: 2
+        x: 839
+        y: 41
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d26c76efd10e2880800000000000000
+      internalID: -8633961374466415914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_29
+      rect:
+        serializedVersion: 2
+        x: 1199
+        y: 47
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 066f1a6efa62e9450800000000000000
+      internalID: 6097353482436736608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_30
+      rect:
+        serializedVersion: 2
+        x: 1327
+        y: 17
+        width: 42
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f50786f160f800c0800000000000000
+      internalID: -4609169915075164685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_31
+      rect:
+        serializedVersion: 2
+        x: 1553
+        y: 39
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 066e087522afd1db0800000000000000
+      internalID: -4819421000812665248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_32
+      rect:
+        serializedVersion: 2
+        x: 1649
+        y: 38
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06b18105ab45c3cb0800000000000000
+      internalID: -4882934736792052896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_33
+      rect:
+        serializedVersion: 2
+        x: 1896
+        y: 23
+        width: 14
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 844b160b6a3eee460800000000000000
+      internalID: 7273000753313199176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_34
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 31
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 56ee7ae4008158e30800000000000000
+      internalID: 4505033391852744293
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_35
+      rect:
+        serializedVersion: 2
+        x: 253
+        y: 21
+        width: 16
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21faac97930b14fc0800000000000000
+      internalID: -3512332473469325550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_36
+      rect:
+        serializedVersion: 2
+        x: 454
+        y: 33
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d03764076df13330800000000000000
+      internalID: 3689008188690477269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_37
+      rect:
+        serializedVersion: 2
+        x: 541
+        y: 23
+        width: 21
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a790378f9ba34ba30800000000000000
+      internalID: 4230070520419387770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_38
+      rect:
+        serializedVersion: 2
+        x: 561
+        y: 26
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5e2acfca8f426320800000000000000
+      internalID: 2549687796655337055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_39
+      rect:
+        serializedVersion: 2
+        x: 643
+        y: 29
+        width: 16
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af269406b0cdbac30800000000000000
+      internalID: 4371829804711371514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_40
+      rect:
+        serializedVersion: 2
+        x: 658
+        y: 30
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5fa934525530e54f0800000000000000
+      internalID: -838228816412042507
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_41
+      rect:
+        serializedVersion: 2
+        x: 666
+        y: 30
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09f2191ce33d5b750800000000000000
+      internalID: 6320189918573309840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_42
+      rect:
+        serializedVersion: 2
+        x: 674
+        y: 15
+        width: 17
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 150eccec6dd5f1940800000000000000
+      internalID: 5269033266220687441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_43
+      rect:
+        serializedVersion: 2
+        x: 700
+        y: 29
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba797a6aa68bf1880800000000000000
+      internalID: -8637982792071276629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_44
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 31
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4eec48f0704d3c370800000000000000
+      internalID: 8341744061610512100
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_45
+      rect:
+        serializedVersion: 2
+        x: 843
+        y: 31
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04d58e0633c2792d0800000000000000
+      internalID: -3272098005080580800
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_46
+      rect:
+        serializedVersion: 2
+        x: 989
+        y: 33
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 66b3aa53d51cdfc30800000000000000
+      internalID: 4394881417459940198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_47
+      rect:
+        serializedVersion: 2
+        x: 1003
+        y: 17
+        width: 28
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d319f1dba6794480800000000000000
+      internalID: -8914463507068939310
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_48
+      rect:
+        serializedVersion: 2
+        x: 1028
+        y: 19
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffc0c548de81925a0800000000000000
+      internalID: -6545673174999364353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_49
+      rect:
+        serializedVersion: 2
+        x: 1134
+        y: 30
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5224105ad6c34cf30800000000000000
+      internalID: 4594863961442173477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_50
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 34
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 431352834190da7a0800000000000000
+      internalID: -6364420715958685388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_51
+      rect:
+        serializedVersion: 2
+        x: 1201
+        y: 13
+        width: 49
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7079f676a85c37030800000000000000
+      internalID: 3491351334373791495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_52
+      rect:
+        serializedVersion: 2
+        x: 1253
+        y: 25
+        width: 17
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5301059f16cd4e790800000000000000
+      internalID: -7501628765939691467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_53
+      rect:
+        serializedVersion: 2
+        x: 1269
+        y: 33
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee372cae67db05510800000000000000
+      internalID: 1535935791375741934
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_54
+      rect:
+        serializedVersion: 2
+        x: 1305
+        y: 31
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd815d01b6a40c920800000000000000
+      internalID: 3008486374787848415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_55
+      rect:
+        serializedVersion: 2
+        x: 1369
+        y: 17
+        width: 24
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f26c6a0c75acc7690800000000000000
+      internalID: -7602979592665119185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_56
+      rect:
+        serializedVersion: 2
+        x: 1422
+        y: 31
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 479927c9c2fa1f2e0800000000000000
+      internalID: -2093699745612392076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_57
+      rect:
+        serializedVersion: 2
+        x: 1605
+        y: 31
+        width: 28
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a5f14df7abbf49c0800000000000000
+      internalID: -3940724818743003739
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_58
+      rect:
+        serializedVersion: 2
+        x: 1697
+        y: 23
+        width: 12
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4bd3ddf3d5bf4c170800000000000000
+      internalID: 8197953599643139508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_59
+      rect:
+        serializedVersion: 2
+        x: 1729
+        y: 33
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2a7c6bb9f15a4040800000000000000
+      internalID: 4632605299737131567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_60
+      rect:
+        serializedVersion: 2
+        x: 1742
+        y: 27
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da043f485ba37cc20800000000000000
+      internalID: 3226612209328275629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_61
+      rect:
+        serializedVersion: 2
+        x: 1808
+        y: 30
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0c3e42b295617880800000000000000
+      internalID: -8614992931451945970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_62
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 23
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c90120db7096a2a0800000000000000
+      internalID: -6726530131984053822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_63
+      rect:
+        serializedVersion: 2
+        x: 808
+        y: 21
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 793d5a3d46cf27e70800000000000000
+      internalID: 9111622506101724055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_64
+      rect:
+        serializedVersion: 2
+        x: 854
+        y: 19
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2a96f2f154b5b8e0800000000000000
+      internalID: -1678237022064043475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_65
+      rect:
+        serializedVersion: 2
+        x: 1802
+        y: 19
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e139ebd57decd550800000000000000
+      internalID: 6187081078556668384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_66
+      rect:
+        serializedVersion: 2
+        x: 1807
+        y: 17
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2857dbbf379421ff0800000000000000
+      internalID: -66910281963571838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_67
+      rect:
+        serializedVersion: 2
+        x: 1873
+        y: 19
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c42b2e9dcb662850800000000000000
+      internalID: 6351882855318758593
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: StageInfo_UI_68
+      rect:
+        serializedVersion: 2
+        x: 1880
+        y: 15
+        width: 18
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fae7a81cb2bd603e0800000000000000
+      internalID: -2087740396262490449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      StageInfo_UI_0: -7043859890972430173
+      StageInfo_UI_1: -162740805001128435
+      StageInfo_UI_10: -3114253200941990368
+      StageInfo_UI_11: 4584681229414091433
+      StageInfo_UI_12: 1578081255447450576
+      StageInfo_UI_13: -6017925885633773743
+      StageInfo_UI_14: 2868689258695768725
+      StageInfo_UI_15: -5031331471132505255
+      StageInfo_UI_16: -4217742317062257216
+      StageInfo_UI_17: 1560399117510373104
+      StageInfo_UI_18: 1613596756922746235
+      StageInfo_UI_19: -6138396270138020635
+      StageInfo_UI_2: -5269079582985723889
+      StageInfo_UI_20: 7831492448182871967
+      StageInfo_UI_21: 2666917798315126249
+      StageInfo_UI_22: -195700823514045884
+      StageInfo_UI_23: -7465763486792688841
+      StageInfo_UI_24: 1695633931480425155
+      StageInfo_UI_25: 5626928293489662575
+      StageInfo_UI_26: 3676650662067206708
+      StageInfo_UI_27: 3135389033751164547
+      StageInfo_UI_28: -8633961374466415914
+      StageInfo_UI_29: 6097353482436736608
+      StageInfo_UI_3: -8201335534955338219
+      StageInfo_UI_30: -4609169915075164685
+      StageInfo_UI_31: -4819421000812665248
+      StageInfo_UI_32: -4882934736792052896
+      StageInfo_UI_33: 7273000753313199176
+      StageInfo_UI_34: 4505033391852744293
+      StageInfo_UI_35: -3512332473469325550
+      StageInfo_UI_36: 3689008188690477269
+      StageInfo_UI_37: 4230070520419387770
+      StageInfo_UI_38: 2549687796655337055
+      StageInfo_UI_39: 4371829804711371514
+      StageInfo_UI_4: -2009260784739434426
+      StageInfo_UI_40: -838228816412042507
+      StageInfo_UI_41: 6320189918573309840
+      StageInfo_UI_42: 5269033266220687441
+      StageInfo_UI_43: -8637982792071276629
+      StageInfo_UI_44: 8341744061610512100
+      StageInfo_UI_45: -3272098005080580800
+      StageInfo_UI_46: 4394881417459940198
+      StageInfo_UI_47: -8914463507068939310
+      StageInfo_UI_48: -6545673174999364353
+      StageInfo_UI_49: 4594863961442173477
+      StageInfo_UI_5: -7073850905355417959
+      StageInfo_UI_50: -6364420715958685388
+      StageInfo_UI_51: 3491351334373791495
+      StageInfo_UI_52: -7501628765939691467
+      StageInfo_UI_53: 1535935791375741934
+      StageInfo_UI_54: 3008486374787848415
+      StageInfo_UI_55: -7602979592665119185
+      StageInfo_UI_56: -2093699745612392076
+      StageInfo_UI_57: -3940724818743003739
+      StageInfo_UI_58: 8197953599643139508
+      StageInfo_UI_59: 4632605299737131567
+      StageInfo_UI_6: -1406366353653217796
+      StageInfo_UI_60: 3226612209328275629
+      StageInfo_UI_61: -8614992931451945970
+      StageInfo_UI_62: -6726530131984053822
+      StageInfo_UI_63: 9111622506101724055
+      StageInfo_UI_64: -1678237022064043475
+      StageInfo_UI_65: 6187081078556668384
+      StageInfo_UI_66: -66910281963571838
+      StageInfo_UI_67: 6351882855318758593
+      StageInfo_UI_68: -2087740396262490449
+      StageInfo_UI_7: 5053126613518441260
+      StageInfo_UI_8: 3625141497692449057
+      StageInfo_UI_9: 8493309230041393517
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

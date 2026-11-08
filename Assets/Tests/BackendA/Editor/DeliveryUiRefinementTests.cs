@@ -115,7 +115,20 @@ public sealed class DeliveryUiRefinementTests
                 Assert.LessOrEqual(text.preferredHeight,text.rectTransform.rect.height+1);
             }
         }
-        Call(Find("BurgerAssemblyOverlay"),"Close");
+        // 원격의 연속 조리 변경을 병합해도 튜토리얼 완성은 기존 포장 안내로 돌아간다.
+        var inventory=Find("KitchenPattyInventory");
+        Assert.IsTrue((bool)Call(inventory,"TryAddCookedPatty"));
+        Call(inventory,"MoveAllCookedPattiesTo",Field(assembly,"stock"));
+        for(int i=0;i<30 && !(bool)assembly.GetType().GetProperty("TutorialRecipeReady").GetValue(assembly);i++) {
+            int next=(int)assembly.GetType().GetProperty("NextTutorialIngredientIndex").GetValue(assembly);
+            Call(assembly,"SelectIngredient",next-(int)Field(assembly,"selectedIngredientIndex"));
+            Assert.IsTrue((bool)Call(assembly,"TryPlaceSelectedIngredient"));
+        }
+        Assert.IsTrue((bool)assembly.GetType().GetProperty("TutorialRecipeReady").GetValue(assembly));
+        ((Button)assembly.GetType().GetProperty("TutorialFinishButton").GetValue(assembly)).onClick.Invoke();
+        yield return null;
+        Assert.IsFalse(Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).Any(c=>c.GetType().Name=="BurgerAssemblyOverlay"));
+        Assert.IsNotNull(Call(inventory,"GetBurger",0));
     }
     [UnityTest] public IEnumerator PackingIconsUseActualRecipesAndFollowEachSlot()
     {

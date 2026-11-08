@@ -22,12 +22,12 @@ namespace CookAndRun.Delivery.Editor
         public static void Build()
         {
             if(File.Exists("Assets/Scenes/Stage1_Delivery.unity"))throw new InvalidOperationException("STAGE1 씬이 이미 있습니다. 기존 Inspector 편집을 보존합니다.");
+            string mapPath="Assets/Sprites/stage1/Map/apartment_corridor.png";
+            if(!File.Exists(mapPath))throw new FileNotFoundException("프로젝트의 STAGE1 맵 에셋을 복원해 주세요.",mapPath);
             AssetDatabase.Refresh();
             font=AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/Common/neodgm.ttf");
             blank=AssetDatabase.LoadAllAssetsAtPath("Assets/Sprites/Common/Delivery/Interaction/interaction_blank_buttons.png").OfType<Sprite>().First();
             Directory.CreateDirectory("Assets/Prefabs/Stage1");Directory.CreateDirectory("Assets/Sprites/stage1/Map");AssetDatabase.Refresh();
-            string mapPath="Assets/Sprites/stage1/Map/apartment_corridor.png";
-            if(!File.Exists(mapPath))File.Copy("C:/Users/user/OneDrive/바탕 화면/KakaoTalk_20261027_172334039.png",mapPath);
             AssetDatabase.ImportAsset(mapPath);
             var imp=(TextureImporter)AssetImporter.GetAtPath(mapPath);imp.textureType=TextureImporterType.Sprite;
             imp.spriteImportMode=SpriteImportMode.Single;imp.spritePixelsPerUnit=100;imp.filterMode=FilterMode.Point;imp.textureCompression=TextureImporterCompression.Uncompressed;imp.mipmapEnabled=false;imp.maxTextureSize=4096;imp.SaveAndReimport();

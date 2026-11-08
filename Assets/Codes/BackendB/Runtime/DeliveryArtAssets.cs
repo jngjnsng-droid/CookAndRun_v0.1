@@ -4,6 +4,8 @@ namespace CookAndRun.Delivery
     public sealed class DeliveryArtAssets : ScriptableObject
     {
         public Sprite receipt, bag, tooltip, confirmation, result, button, highlightedButton, pressedButton, prompt, close, selection;
+        /// <summary>오프닝 주문서·안내 창에서 재사용하는 StageInfo_UI 배경.</summary>
+        public Sprite stageInfoPanel;
         public Sprite[] foods, actions;
         static System.Func<int,Sprite> beverageProvider;
         /// <summary>주방 표시 담당이 BeforeSceneLoad에서 등록하는 공용 음료 Sprite 조회. 인덱스는 일반 캔/병, 제로 캔/병 순서(0~3).

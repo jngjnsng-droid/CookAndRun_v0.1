@@ -14,16 +14,16 @@ namespace CookAndRun.Delivery.Editor
     {
         const string Folder="Assets/Sprites/Tutorial/StyleAligned";
         const string Atlas=Folder+"/tutorial_npc_kitchen_style.png";
-        const string Generated="C:/Users/김재우/.codex/generated_images/01a18600-8f35-7ea3-9897-0beb235e0824/exec-a585ce46-af6e-4e46-abb8-a6d230650e75.png";
         [MenuItem("CookAndRun/Delivery/Align Character Presentation")]
         public static void Build()
         {
+            // 공유 프로젝트에 포함된 원본을 사용하며 개인 PC 경로에는 의존하지 않는다.
+            if(!File.Exists(Atlas))throw new FileNotFoundException("프로젝트의 NPC 원본 에셋을 복원해 주세요.",Atlas);
             var scene=EditorSceneManager.OpenScene("Assets/Scenes/Tutorial_delivery.unity");
             var c=Object.FindFirstObjectByType<TutorialDeliveryController>();
             if(c.customer.GetComponent<DeliveryCharacterPresentation>()!=null) throw new InvalidOperationException("현재 표시 연결을 보존합니다. 재적용하려면 기존 스타일 연결을 먼저 검토하세요.");
             var before=DeliveryGraphicsAudit.Describe(c.npcRenderer.sprite,c.npcRenderer);
             if(!AssetDatabase.IsValidFolder(Folder))AssetDatabase.CreateFolder("Assets/Sprites/Tutorial","StyleAligned");
-            if(!File.Exists(Atlas))File.Copy(Generated,Atlas);
             AssetDatabase.ImportAsset(Atlas,ImportAssetOptions.ForceSynchronousImport);
             var t=new Texture2D(2,2);ImageConversion.LoadImage(t,File.ReadAllBytes(Atlas));
             // 생성 시안의 실제 알파 행 간격을 확인한다. 단순 4등분으로 신발/증기 프레임을 자르지 않는다.

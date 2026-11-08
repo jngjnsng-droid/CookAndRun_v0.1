@@ -342,7 +342,15 @@ namespace CookAndRun.Opening
             hint = Label("TutorialHint", hintPanel, Vector2.one*.5f, Vector2.zero, new Vector2(360,54),24);
             hint.color = new Color(.23f,.10f,.025f);
             // 첫 주문 안내는 왼쪽 위 HUD 버튼을 가리키며 조리 화면을 가리지 않는다.
-            CookAndRun.Delivery.DeliveryReadableStyle.FramePanel(hintPanel.gameObject);
+            var artwork=Resources.Load<CookAndRun.Delivery.DeliveryArtAssets>("DeliveryUiArtwork");
+            if(artwork!=null && artwork.stageInfoPanel!=null) {
+                var background=hintPanel.gameObject.AddComponent<Image>();
+                background.sprite=artwork.stageInfoPanel;background.preserveAspect=true;background.raycastTarget=false;
+                hintPanel.sizeDelta=new Vector2(400,400*background.sprite.rect.height/background.sprite.rect.width);
+                hint.rectTransform.anchorMin=new Vector2(.08f,.34f);hint.rectTransform.anchorMax=new Vector2(.92f,.67f);
+                hint.rectTransform.anchoredPosition=hint.rectTransform.sizeDelta=Vector2.zero;
+            }
+            else CookAndRun.Delivery.DeliveryReadableStyle.FramePanel(hintPanel.gameObject);
             hint.resizeTextForBestFit=true;hint.resizeTextMinSize=18;hint.resizeTextMaxSize=24;
             notice = Label("Surprise", ui.transform, new Vector2(0.5f, 0.6f), Vector2.zero, new Vector2(100, 100), 72);
             notice.color = new Color(1, 0.8f, 0.2f);
