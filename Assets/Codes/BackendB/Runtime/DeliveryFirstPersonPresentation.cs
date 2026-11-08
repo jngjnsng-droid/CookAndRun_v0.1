@@ -41,6 +41,9 @@ namespace CookAndRun.Delivery
         /// <summary>Controller가 F/재개 시 호출. available은 기존 고객 등장 여부. 표시만 초기화하고 호출 기록은 보존한다.</summary>
         public void Open(bool available)
         {
+            // 파생 V3/V4 경로도 같은 프레임에 전체 미니맵 표시를 전환한다.
+            overlay.SetActive(true);
+            foreach(var map in FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))map.RefreshVisibility();
             if(motionPack!=null){OpenV4(available);return;}
             if(animationPack!=null){OpenV3(available);return;}
             DeliveryReadableStyle.TextStyle(notice);
@@ -59,6 +62,7 @@ namespace CookAndRun.Delivery
             if(motionPack!=null)ResetV4();
             if(animationPack!=null)ResetV3();
             overlay.SetActive(false);hands.gameObject.SetActive(false);envelope.gameObject.SetActive(false);noticeBubble.gameObject.SetActive(false);
+            foreach(var map in FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))map.RefreshVisibility();
             gripping=false;if(rightHand!=null)rightHand.gameObject.SetActive(false);
             if(speechTail!=null)speechTail.gameObject.SetActive(false);Phase=DeliveryPresentationPhase.Closed;if(audioSource!=null)audioSource.Stop();
         }

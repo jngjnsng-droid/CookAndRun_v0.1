@@ -141,15 +141,22 @@ namespace CookAndRun.Cooking
         private void OnFinishClicked()
         {
             var overlay = GetComponentInParent<BurgerAssemblyOverlay>();
-            if (overlay == null && !Application.CanStreamedLevelBeLoaded("Kitchen")) return;
+            if (tutorialPlan != null && overlay == null && !Application.CanStreamedLevelBeLoaded("Kitchen")) return;
             if (!TryCompleteBurger()) return;
-            if (overlay != null) {
-                int next=-1;
-                for(int i=0;i<3;i++)if(BurgerDraftWorkspace.Read(i).Count>0){next=i;break;}
-                if(next>=0) { BurgerDraftWorkspace.Select(next);LoadDraft(); }
-                else overlay.Close();
+            // 튜토리얼은 완성 뒤 기존 포장 안내로 복귀하고, 본편은 연속 조리를 유지한다.
+            if (tutorialPlan != null)
+            {
+                if (overlay != null) {
+                    int next = -1;
+                    for (int i = 0; i < 3; i++) if (BurgerDraftWorkspace.Read(i).Count > 0) { next = i; break; }
+                    if (next >= 0) { BurgerDraftWorkspace.Select(next); LoadDraft(); }
+                    else overlay.Close();
+                }
+                else BurgerKitchenReturn.LoadKitchen();
+                return;
             }
-            else BurgerKitchenReturn.LoadKitchen();
+            // 저장된 한 버거만 확정하고 현재 초안을 비워 연속 조리를 준비한다.
+            LoadDraft();
         }
         private void OnBackClicked()
         {
@@ -189,6 +196,12 @@ namespace CookAndRun.Cooking
             return completed;
         }
 
+        /// <summary>포장 정보 표시 담당: 저장된 실제 재료 종류로 기존 조립 스프라이트를 읽는다. 없으면 null이며 재료/주문은 변경하지 않는다.</summary>
+        public Sprite IngredientArtwork(BurgerIngredient ingredient)
+        {
+            if(ingredient==BurgerIngredient.BottomBun)return bottomBun;
+            int index=(int)ingredient;return index>=0 && index<ingredients.Length?ingredients[index]:null;
+        }
         private void Awake()
         {
             initializedFrame = Time.frameCount;
@@ -215,7 +228,28 @@ namespace CookAndRun.Cooking
             RefreshHighlight();
         }
 
-        private void Start() { BuildDraftControls(); LoadDraft(); }
+        private void Start()
+        {
+            EnsureInventoryView();
+            BuildDraftControls();
+            LoadDraft();
+        }
+        private void EnsureInventoryView()
+        {
+            if (FindFirstObjectByType<KitchenInventoryView>() != null) return;
+            var config = Resources.Load<KitchenCookingConfig>("KitchenCookingConfig");
+            if (config == null) return;
+            var inventory = FindFirstObjectByType<KitchenPattyInventory>();
+            if (inventory == null) {
+                var storage = new GameObject("AssemblyInventory");
+                storage.transform.SetParent(transform, false);
+                inventory = storage.AddComponent<KitchenPattyInventory>();
+            }
+            var view = new GameObject("InventoryHUD", typeof(RectTransform));
+            view.transform.SetParent(transform, false);
+            view.AddComponent<KitchenInventoryView>().Initialize(inventory, config);
+            view.GetComponent<Canvas>().sortingOrder = 210;
+        }
         /// <summary>슬롯 버튼이 0~2 번호로 호출. 다른 버거의 재료/완성품을 변경하지 않는다.</summary>
         public bool SelectDraft(int index)
         {
@@ -248,6 +282,7 @@ namespace CookAndRun.Cooking
             var canvas=finishButton.GetComponentInParent<Canvas>();
             var bar=new GameObject("BurgerDraftControls",typeof(RectTransform));bar.transform.SetParent(canvas.transform,false);
             var rect=(RectTransform)bar.transform;rect.anchorMin=new Vector2(0,1);rect.anchorMax=Vector2.one;rect.pivot=new Vector2(.5f,1);
+            draftControls=rect;
             rect.anchoredPosition=new Vector2(0,-88);rect.sizeDelta=new Vector2(-40,48);
             var layout=bar.AddComponent<HorizontalLayoutGroup>();layout.spacing=10;layout.childControlWidth=true;layout.childControlHeight=true;layout.childForceExpandWidth=true;
             for(int i=0;i<3;i++) {
@@ -258,12 +293,19 @@ namespace CookAndRun.Cooking
             undoButton.onClick.AddListener(()=>TryUndoLastIngredient());
         }
 
+        RectTransform draftControls;
+        /// <summary>튜토리얼 배치 담당이 읽는 기존 햄버거 탭의 실제 영역. 생성 전 null이며 조립 상태를 바꾸지 않는다.</summary>
+        public RectTransform DraftControls => draftControls;
+
         private bool CanUseInput()
         {
             if (!isActiveAndEnabled || completion.IsLocked ||
                 Time.timeScale <= 0 || (Keyboard.current?.escapeKey.wasPressedThisFrame ?? false)) return false;
             var flow = GameFlowController.Instance;
             if (flow != null && (flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions))) return false;
+            var hud = CookAndRun.Delivery.Stage1Run.Instance == null ? null : CookAndRun.Delivery.Stage1Run.Instance.hud;
+            if ((hud != null && hud.ordersPanel.activeInHierarchy) ||
+                FindFirstObjectByType<BurgerDetailsPanel>() != null) return false;
             if (ruleWindows != null)
                 foreach (var window in ruleWindows) if (window != null && window.IsOpen) return false;
             return true;

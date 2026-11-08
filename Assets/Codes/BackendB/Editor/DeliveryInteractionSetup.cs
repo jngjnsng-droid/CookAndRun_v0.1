@@ -13,7 +13,6 @@ namespace CookAndRun.Delivery.Editor
     public static class DeliveryInteractionSetup
     {
         const string Folder = "Assets/Sprites/Common/Delivery/Interaction";
-        const string Source = "C:/Users/김재우/Desktop/소설기 프로젝트/에셋/상호작용_1단계";
         static Font font;
         static readonly Color Ink = new Color(.20f,.095f,.055f);
         static void EnsureFolder(string path) { if(AssetDatabase.IsValidFolder(path)) return; int i=path.LastIndexOf('/'); EnsureFolder(path.Substring(0,i)); AssetDatabase.CreateFolder(path.Substring(0,i),path.Substring(i+1)); }
@@ -21,13 +20,14 @@ namespace CookAndRun.Delivery.Editor
         [MenuItem("CookAndRun/Delivery/Save Interaction Menu")]
         public static void Build()
         {
-            EnsureFolder(Folder);
-            foreach(string name in new[]{"interaction_action_buttons.png","interaction_keycaps_check.png","icon_action_knock.png","icon_action_doorbell.png","icon_action_leave_at_door.png"}) {
+            string[] files={"interaction_action_buttons.png","interaction_keycaps_check.png","icon_action_knock.png","icon_action_doorbell.png","icon_action_leave_at_door.png"};
+            // 원본은 저장소의 에셋을 재사용하고, 누락 여부를 먼저 확인해 부분 적용을 막는다.
+            foreach(string name in files) {
                 string target=Folder+"/"+name;
-                if(!File.Exists(target)) File.Copy(Source+"/"+name,target);
-                else if(!File.ReadAllBytes(target).SequenceEqual(File.ReadAllBytes(Source+"/"+name))) throw new InvalidOperationException("기존 에셋은 덮어쓰지 않습니다: "+target);
-                AssetDatabase.ImportAsset(target,ImportAssetOptions.ForceSynchronousImport);
+                if(!File.Exists(target))throw new FileNotFoundException("프로젝트의 상호작용 원본 에셋을 복원해 주세요.",target);
             }
+            EnsureFolder(Folder);
+            foreach(string name in files) AssetDatabase.ImportAsset(Folder+"/"+name,ImportAssetOptions.ForceSynchronousImport);
             var buttons=Load("interaction_action_buttons.png");
             var buttonRects=new Rect[9]; var buttonNames=new string[9];
             // 실제 2172×724 이미지: 각 탐색 영역에서 알파 경계로 여백을 제거한다. 724/3 균등 높이를 Sprite로 사용하지 않는다.

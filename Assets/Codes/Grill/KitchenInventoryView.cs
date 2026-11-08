@@ -102,6 +102,8 @@ namespace CookAndRun.Cooking
             if (flow != null && (flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions))) return;
             foreach (var window in ruleWindows)
                 if (window != null && window.IsOpen) return;
+            var hud = CookAndRun.Delivery.Stage1Run.Instance == null ? null : CookAndRun.Delivery.Stage1Run.Instance.hud;
+            if (hud != null && hud.ordersPanel.activeInHierarchy) return;
             var burger = inventory.GetBurger(slotIndex);
             if (burger != null)
             {
@@ -149,7 +151,7 @@ namespace CookAndRun.Cooking
         }
         private void Release(Sprite sprite)
         {
-            if (sprite == null) return;
+            if (sprite == null || KitchenFoodSprites.IsSharedBeverage(sprite)) return;
             if (Application.isPlaying) Destroy(sprite); else DestroyImmediate(sprite);
         }
     }

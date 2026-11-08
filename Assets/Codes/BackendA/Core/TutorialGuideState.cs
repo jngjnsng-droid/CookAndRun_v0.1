@@ -20,6 +20,8 @@ namespace CookAndRun.Progression
         public void Reset() { Step = TutorialGuideStep.ReadOrder; cooked = stored = fried = drank = assembled = deposited = packed = false; }
         /// <summary>A가 튜토리얼 실패 후 재조리를 준비할 때 호출한다. 이동/달리기 안내는 반복하지 않고 조리 증명만 초기화한다.</summary>
         public void RestartCooking() { Reset(); Step = TutorialGuideStep.CookPatty; }
+        /// <summary>A가 음식이 맞는 배달 재시도에서만 호출. 조리/포장 증명을 유지하며 목적지 안내부터 재개한다.</summary>
+        public void RestartDelivery() { Step = TutorialGuideStep.Deliver; }
         /// <summary>A가 실제 행동의 관측값을 받는다. 한 호출당 최대 한 단계 진행, true는 단계 변경이다.
         /// 부족한 행동/음수 거리/NaN은 false이며 보상이나 게임 판정에 영향을 주지 않는다.</summary>
         public bool Observe(TutorialGuideObservation value)

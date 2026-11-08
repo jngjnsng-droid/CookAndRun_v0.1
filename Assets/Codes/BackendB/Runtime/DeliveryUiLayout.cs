@@ -1,0 +1,111 @@
+using System.Collections.Generic;
+using UnityEngine;
+namespace CookAndRun.Delivery
+{
+    /// <summary>표시 전용 배치 도우미. 서로 다른 Canvas의 실제 사각형을 같은 좌표로 바꾸며 게임 상태는 변경하지 않는다.</summary>
+    public static class DeliveryUiLayout
+    {
+        /// <summary>안내 표시 담당이 Awake에 등록하고 파괴 시 해제하는 기존 카드 참조. 다른 패널은 이 영역을 피한다.</summary>
+        public static RectTransform GuideCard { get; set; }
+        /// <summary>배달 View/안내 담당이 LateUpdate 배치 전에 호출. 기존 카드를 우측 상단에 고정하고
+        /// 실제 미니맵/타이머 아래 여유를 확보한다. 다른 창이 이 영역을 피하며 안내 대상 위치는 카드에 영향을 주지 않는다.</summary>
+        public static void PositionDeliveryGuide()
+        {
+            if(!Visible(GuideCard))return;
+            var root=GuideCard.GetComponentInParent<Canvas>().transform as RectTransform;
+            var area=root.rect;var size=GuideCard.rect.size;
+            float x=area.xMax-20-size.x*.5f,top=area.yMax-20;
+            var fixedHud=new List<Rect>();
+            foreach(var map in Object.FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))Reserve(fixedHud,map.panel,root,16);
+            foreach(var hud in Object.FindObjectsByType<Stage1HUD>(FindObjectsSortMode.None))Reserve(fixedHud,hud.TimerRect,root,16);
+            foreach(var r in fixedHud)if(r.xMax>x-size.x*.5f && r.xMin<x+size.x*.5f)top=Mathf.Min(top,r.yMin);
+            GuideCard.anchorMin=GuideCard.anchorMax=GuideCard.pivot=Vector2.one*.5f;
+            GuideCard.anchoredPosition=new Vector2(x,top-size.y*.5f);
+        }
+        /// <summary>표시 담당: 활성 UI인지 검사한다. 숨긴 Canvas/CanvasGroup도 제외하며 데이터 갱신에는 사용하지 않는다.</summary>
+        public static bool Visible(RectTransform rect)
+        {
+            if(rect==null || !rect.gameObject.activeInHierarchy)return false;
+            foreach(var canvas in rect.GetComponentsInParent<Canvas>())if(!canvas.enabled)return false;
+            foreach(var group in rect.GetComponentsInParent<CanvasGroup>())if(group.alpha<=0)return false;
+            return true;
+        }
+        /// <summary>표시 담당: target의 실제 화면 사각형을 root Canvas 로컬 단위로 반환한다. null은 빈 사각형.</summary>
+        public static Rect Bounds(RectTransform target,RectTransform root)
+        {
+            if(target==null || root==null)return new Rect();
+            return Bounds(target,target.rect,root);
+        }
+        /// <summary>안내 표시 담당: target 로컬 영역을 root Canvas 단위로 변환한다. 서로 다른 부모·배율·회전을 반영하며 데이터는 변경하지 않는다.</summary>
+        public static Rect Bounds(RectTransform target,Rect localArea,RectTransform root)
+        {
+            if(target==null || root==null)return new Rect();
+            var source=target.GetComponentInParent<Canvas>();var destination=root.GetComponentInParent<Canvas>();
+            Camera from=source!=null && source.renderMode!=RenderMode.ScreenSpaceOverlay?source.worldCamera:null;
+            Camera to=destination!=null && destination.renderMode!=RenderMode.ScreenSpaceOverlay?destination.worldCamera:null;
+            var corners=new[]{target.TransformPoint(localArea.min),target.TransformPoint(new Vector2(localArea.xMin,localArea.yMax)),
+                target.TransformPoint(localArea.max),target.TransformPoint(new Vector2(localArea.xMax,localArea.yMin))};
+            Vector2 min=Vector2.positiveInfinity,max=Vector2.negativeInfinity;
+            foreach(var corner in corners){RectTransformUtility.ScreenPointToLocalPointInRectangle(root,RectTransformUtility.WorldToScreenPoint(from,corner),to,out var p);min=Vector2.Min(min,p);max=Vector2.Max(max,p);}
+            return Rect.MinMaxRect(min.x,min.y,max.x,max.y);
+        }
+        /// <summary>안내 표시 담당: Image의 실제 Sprite 메시 외곽을 root Canvas 단위로 읽는다.
+        /// PreserveAspect의 빈 여백과 잘린 Sprite 메시를 제외한다. Sprite가 없으면 해당 Image의 사각형을 반환한다.</summary>
+        public static Rect ImageBounds(UnityEngine.UI.Image image,RectTransform root)
+        {
+            var rect=image.rectTransform;var area=rect.rect;var sprite=image.overrideSprite;
+            if(sprite==null)sprite=image.sprite;
+            if(sprite!=null && image.type==UnityEngine.UI.Image.Type.Simple) {
+                if(image.preserveAspect) {
+                    float scale=Mathf.Min(area.width/sprite.rect.width,area.height/sprite.rect.height);
+                    area=new Rect(area.center-sprite.rect.size*scale*.5f,sprite.rect.size*scale);
+                }
+                var min=Vector2.positiveInfinity;var max=Vector2.negativeInfinity;
+                foreach(var vertex in sprite.vertices) {var p=vertex*sprite.pixelsPerUnit+sprite.pivot;min=Vector2.Min(min,p);max=Vector2.Max(max,p);}
+                if(min.x<=max.x) {
+                    var start=area.min;var scale=new Vector2(area.width/sprite.rect.width,area.height/sprite.rect.height);
+                    area=Rect.MinMaxRect(start.x+min.x*scale.x,start.y+min.y*scale.y,start.x+max.x*scale.x,start.y+max.y*scale.y);
+                }
+            }
+            return Bounds(rect,area,root);
+        }
+        /// <summary>표시 담당: 활성 대상만 여유 gap(Canvas 단위)를 포함해 장애물 목록에 추가한다. target 자체는 이동하지 않는다.</summary>
+        public static void Reserve(List<Rect> obstacles,RectTransform target,RectTransform root,float gap=12)
+        {
+            if(!Visible(target))return;var r=Bounds(target,root);r.min-=Vector2.one*gap;r.max+=Vector2.one*gap;obstacles.Add(r);
+        }
+        /// <summary>표시 담당: 현재 타이머·미니맵·배달 모달의 실제 영역을 수집한다. exclude는 배치 중인 자신의 패널이다.</summary>
+        public static List<Rect> HudObstacles(RectTransform root,RectTransform exclude=null,bool includeGuide=false)
+        {
+            var result=new List<Rect>();
+            foreach(var hud in Object.FindObjectsByType<Stage1HUD>(FindObjectsSortMode.None))Reserve(result,hud.TimerRect,root);
+            foreach(var map in Object.FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))Reserve(result,map.panel,root);
+            foreach(var view in Object.FindObjectsByType<TutorialDeliveryView>(FindObjectsSortMode.None)) {
+                foreach(var rect in new[]{view.receiptButton.transform as RectTransform,view.minimapHud,view.receiptPanel.transform as RectTransform,
+                    view.window.transform as RectTransform,view.actionArea.transform as RectTransform,view.prompt.transform as RectTransform,
+                    view.tooltip.transform as RectTransform,view.speech})
+                    if(rect!=exclude)Reserve(result,rect,root);
+            }
+            if(includeGuide && GuideCard!=exclude)Reserve(result,GuideCard,root);
+            return result;
+        }
+        /// <summary>표시/검증 담당: 크기와 화면 여백을 보존하며 선호 위치에서 가장 가까운 빈 영역을 선택한다.
+        /// 모든 후보가 막히면 겹침이 가장 작은 위치를 반환한다. 단위는 root Canvas 단위, 패널 비율은 바꾸지 않는다.</summary>
+        public static Vector2 Place(Rect area,Vector2 size,Vector2 preferred,IList<Rect> obstacles,bool keepX=false)
+        {
+            Vector2 half=size*.5f;area.min+=Vector2.one*16;area.max-=Vector2.one*16;
+            float minX=area.xMin+half.x,maxX=Mathf.Max(minX,area.xMax-half.x),minY=area.yMin+half.y,maxY=Mathf.Max(minY,area.yMax-half.y);
+            var xs=new List<float>{Mathf.Clamp(preferred.x,minX,maxX),minX,maxX};
+            var ys=new List<float>{Mathf.Clamp(preferred.y,minY,maxY),minY,maxY};
+            foreach(var r in obstacles){xs.Add(Mathf.Clamp(r.xMin-half.x,minX,maxX));xs.Add(Mathf.Clamp(r.xMax+half.x,minX,maxX));ys.Add(Mathf.Clamp(r.yMin-half.y,minY,maxY));ys.Add(Mathf.Clamp(r.yMax+half.y,minY,maxY));}
+            Vector2 best=preferred;float bestScore=float.PositiveInfinity;
+            for(int x=0;x<(keepX?1:xs.Count);x++)foreach(float y in ys) {
+                var p=new Vector2(xs[x],y);var candidate=new Rect(p-half,size);float overlap=0;
+                foreach(var r in obstacles){float w=Mathf.Max(0,Mathf.Min(r.xMax,candidate.xMax)-Mathf.Max(r.xMin,candidate.xMin));float h=Mathf.Max(0,Mathf.Min(r.yMax,candidate.yMax)-Mathf.Max(r.yMin,candidate.yMin));overlap+=w*h;}
+                float score=overlap*1000000+Vector2.SqrMagnitude(p-preferred);
+                if(score<bestScore){bestScore=score;best=p;}
+            }
+            return best;
+        }
+    }
+}

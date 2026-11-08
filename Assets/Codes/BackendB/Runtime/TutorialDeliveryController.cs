@@ -40,6 +40,8 @@ namespace CookAndRun.Delivery
         public Transform doorstep, customerArrival, interactionAnchor;
         [Tooltip("문 기준 F 안내/메뉴 진입 반경(월드 단위). 플레이어 몸통 폭 약 1 기준 가까운 문 앞에서만 허용한다.")]
         [Min(.1f)] public float doorRadius = .75f;
+        [Tooltip("목적지 안내 전용: 기존 맵의 현관에서 지붕 바로 위까지의 월드 오프셋. 거리/판정에는 사용하지 않습니다.")]
+        public Vector3 destinationGuideRoofOffset=new Vector3(0,2.1f,0);
         [Min(0)] public float emergenceDelay = .6f;
         [Min(.05f)] public float fadeSeconds = .35f;
         public Sprite[] happyFrames, angryFrames;
@@ -58,6 +60,27 @@ namespace CookAndRun.Delivery
         int openedFrame=-1;
         DeliveryAction activeCall;
         int sessionAttemptToken;
+        int deliveryGeneration;
+        bool requestsRead;
+        int firstReadReceiptVisit=-1;
+        /// <summary>안내 표시 담당 읽기: 연출/로딩/정지 중에는 false. 현재 상태를 읽기만 하며 일반 스테이지에는 연결하지 않는다.</summary>
+        public bool CanShowGuide => CanAct && !returning && customerState!=DeliveryCustomerState.Emerging && stage!=5 && reaction==null;
+        /// <summary>안내 표시 담당이 매 프레임 읽는 현재 선택 단계(0 이동, 1 행동, 2 봉투, 4 확인, 6 결과). 상태 변경 없음.</summary>
+        public int InteractionStage => stage;
+        /// <summary>안내 담당 읽기: 유효한 선택 봉투 ID. null이면 선택 없음. 소비/수정은 Confirm 경로에서만 수행한다.</summary>
+        public string SelectedBagId => selectedBag;
+        /// <summary>안내 담당 읽기: 실제 요청 상세를 표시한 이력. 취소·배달 재시도에도 유지하며 새 튜토리얼에서 초기화한다.</summary>
+        public bool RequestsRead => run!=null?run.TutorialRequestsRead:requestsRead;
+        /// <summary>안내 담당이 매 프레임 읽는 최초 상세 확인 후 닫기 안내 여부. 같은 열람 회차의 실제 열린 창에만 true다.
+        /// 목록/상세 왕복은 유지하고 닫은 뒤 재열기·씬 재진입에는 반복하지 않는다. 판정/입력/읽기 이력은 변경하지 않는다.</summary>
+        public bool NeedsReceiptCloseGuide => firstReadReceiptVisit>=0 && ReceiptOpen && view.ReceiptVisit==firstReadReceiptVisit;
+        /// <summary>안내 담당 읽기: 음식 판정 및 체크포인트가 허용하는 배달 전용 재시도 여부.</summary>
+        public bool CanRetryDeliveryOnly => run!=null && run.CanRetryDeliveryOnly;
+        /// <summary>튜토리얼 메뉴 표시 담당 읽기: 호출 후에도 주문이 문 앞 전달을 요구하면 기존 문 앞 버튼을 허용한다. 본편에는 적용하지 않는다.</summary>
+        public bool AllowsDoorAfterCall => data!=null && (data.order.required&DeliveryAction.Door)!=0;
+        /// <summary>결과 표시 담당 읽기: 실제 판정 이유와 재시도 경로. 문자열은 분기에 사용하지 않는다.</summary>
+        public string TutorialResultMessage => LastResult==null?"":LastResult.Success?"주문과 전달 요청을 모두 지켰어요.":
+            string.Join("\n",LastResult.Reasons)+(CanRetryDeliveryOnly?"\n음식은 잘 준비했어요. 전달 요청을 확인하고 다시 배달해 봐요.":"\n주방에서 주문에 맞게 음식을 다시 준비해 주세요.");
         DeliveryCustomerState customerState = DeliveryCustomerState.Inside;
         Coroutine emergence, reaction;
         Collider2D[] npcColliders;
@@ -88,8 +111,8 @@ namespace CookAndRun.Delivery
         /// 영수증·가방·전체 주문·일시정지·로딩·등장·완료 중은 false다. 시간/판정 상태를 변경하지 않는다.</summary>
         public bool CanStartInteraction => view!=null && stage==0 && !ReceiptOpen && !view.window.activeSelf &&
             CanOpenMenu && CanAct && LastResult==null && (run==null || run.hud==null || !run.hud.ordersPanel.activeSelf);
-        bool CanDeliver => CanAct && LastResult == null && (method == DeliveryAction.Door ? InDoorRange && customerState == DeliveryCustomerState.Inside : method == DeliveryAction.Hand && customerState == DeliveryCustomerState.Available && InCustomerRange);
-        bool CanAct { get { var flow=Flow.Instance; return isActiveAndEnabled && Time.timeScale>0 && (run==null || (run.AttemptToken==sessionAttemptToken && run.Batch.Delivery==session)) && (flow==null || !flow.HasRun || flow.CanAcceptActions); } }
+        bool CanDeliver => CanAct && LastResult == null && (method == DeliveryAction.Door ? InDoorRange && (customerState == DeliveryCustomerState.Inside || (AllowsDoorAfterCall && customerState==DeliveryCustomerState.Available)) : method == DeliveryAction.Hand && customerState == DeliveryCustomerState.Available && InCustomerRange);
+        bool CanAct { get { var flow=Flow.Instance; return isActiveAndEnabled && !returning && Time.timeScale>0 && (run==null || (run.AttemptToken==sessionAttemptToken && run.TutorialDeliveryGeneration==deliveryGeneration && run.Batch.Delivery==session)) && (flow==null || !flow.HasRun || flow.CanAcceptActions); } }
         void Awake() { Initialize(); }
         void Initialize()
         {
@@ -97,6 +120,7 @@ namespace CookAndRun.Delivery
             run=Stage1Run.Instance;
             if(run!=null && run.IsTutorial && data!=null) {
                 run.EnsureStarted();session=run.Batch.Delivery;sessionAttemptToken=run.AttemptToken;
+                deliveryGeneration=run.TutorialDeliveryGeneration;
                 data=Instantiate(data);ownsData=true;data.usePracticeBags=false;
                 data.order=session.ReadOrder(run.Batch.OrderIds[0]);
                 performed[data.order.orderId]=run.TutorialCalls;
@@ -114,7 +138,7 @@ namespace CookAndRun.Delivery
             if(firstPerson!=null)firstPerson.returnButton.onClick.AddListener(ReturnToShop);
             if(run==null)return;
             if(LastResult!=null) {
-                if(run.TutorialResultAcknowledged) {customerState=DeliveryCustomerState.Completed;stage=6;if(firstPerson!=null){HideCompletedWorldNpc();firstPerson.ShowReturn(LastResult.Success);}else {LockPlayer();view.ShowTutorialContinue(LastResult.Success);}return;}
+                if(run.TutorialResultAcknowledged) {customerState=DeliveryCustomerState.Completed;stage=6;if(firstPerson!=null){HideCompletedWorldNpc();ShowTutorialReturn();}else {LockPlayer();view.ShowTutorialContinue(LastResult.Success);ShowRetryReason();}return;}
                 customerState=DeliveryCustomerState.Completed;stage=5;LockPlayer();
                 view.BeginHandoff(LastResult);reaction=StartCoroutine(PresentDelivery(LastResult));
             } else if(run.TutorialCalls!=DeliveryAction.None) {
@@ -126,6 +150,10 @@ namespace CookAndRun.Delivery
         void Update()
         {
             if(view==null || session==null || data==null) return;
+            if(CanAct && ReceiptOpen && view.receiptImage.gameObject.activeInHierarchy) {
+                if(!RequestsRead)firstReadReceiptVisit=view.ReceiptVisit;
+                requestsRead=true;run?.MarkTutorialRequestsRead();
+            }
             view.SetReceiptButton(stage!=5 && stage!=6);
             view.SetPrompt(CanStartInteraction);
             if(firstPerson!=null && firstPerson.IsOpen && !CanAct) {
@@ -159,8 +187,8 @@ namespace CookAndRun.Delivery
                 if(slot<3) accepted=ExecuteCall(slot==1?DeliveryAction.Knock:DeliveryAction.Bell);
                 else { ChooseDelivery(DeliveryAction.Door); accepted=stage==2; }
             } else if(customerState==DeliveryCustomerState.Available) {
-                if(slot!=1) return false;
-                ChooseDelivery(DeliveryAction.Hand); accepted=stage==2;
+                if(slot!=1 && !(slot==2 && AllowsDoorAfterCall)) return false;
+                ChooseDelivery(slot==1?DeliveryAction.Hand:DeliveryAction.Door); accepted=stage==2;
             }
             if(accepted) lastMenuActionFrame=Time.frameCount;
             return accepted;
@@ -215,7 +243,7 @@ namespace CookAndRun.Delivery
         public void ChooseDelivery(DeliveryAction value)
         {
             if(stage!=1 || ReceiptOpen || !CanAct || LastResult!=null || (value!=DeliveryAction.Door && value!=DeliveryAction.Hand)) return;
-            if(value==DeliveryAction.Door ? !InDoorRange || customerState!=DeliveryCustomerState.Inside : customerState!=DeliveryCustomerState.Available || !InCustomerRange) return;
+            if(value==DeliveryAction.Door ? !InDoorRange || (customerState!=DeliveryCustomerState.Inside && !(AllowsDoorAfterCall && customerState==DeliveryCustomerState.Available)) : customerState!=DeliveryCustomerState.Available || !InCustomerRange) return;
             method=value; OpenBag();
         }
         public void OpenTravelReceipt() { if(CanAct && stage!=5 && stage!=6) view.OpenReceiptList(data.order,LastResult!=null); }
@@ -262,7 +290,7 @@ namespace CookAndRun.Delivery
             if(stage!=4 || ReceiptOpen) return;
             if(selectedOrderId!=data.order.orderId) {view.SetMessage("방문 주문이 변경되었습니다. 봉투를 다시 선택하세요.");return;}
             if(!session.TryDeliverAccepted(data.order.orderId,selectedBag,SelectedPlan,selectedRevision,CanDeliver,
-                run==null?(Func<DeliveryResult,bool>)null:r=>Flow.Instance.ReportTutorialDelivery(run.AttemptToken,r.Success),
+                run==null?(Func<DeliveryResult,bool>)null:r=>run.AcceptTutorialDelivery(r,deliveryGeneration),
                 null,out var result,out var rejection)) { view.SetMessage(rejection); return; }
             worldReaction=customerState==DeliveryCustomerState.Available;
             customerState=DeliveryCustomerState.Completed; stage=5;
@@ -280,7 +308,8 @@ namespace CookAndRun.Delivery
                 if(!firstPerson.DoorIsClosed)yield return firstPerson.CloseDoor();
                 HideCompletedWorldNpc();
                 if(run!=null && !run.TutorialResultAcknowledged && CanAct)run.AcknowledgeTutorialResult();
-                firstPerson.Close();view.Hide();reaction=null;stage=6;UnlockPlayer();firstPerson.ShowReturn(result.Success);yield break;
+                if(!CanAct)yield break;
+                firstPerson.Close();view.Hide();reaction=null;stage=6;UnlockPlayer();ShowTutorialReturn();yield break;
             }
             yield return view.AnimateHandoff((result.Actions & DeliveryAction.Door)!=0 ? doorstep : interactionAnchor);
             string response=GameAudio.ReactionLine(result.Success);
@@ -317,11 +346,10 @@ namespace CookAndRun.Delivery
             if(!isActiveAndEnabled || stage!=5 || reaction!=null || resumeReaction) return;
             if(run!=null && !run.AcknowledgeTutorialResult())return;
             stage=6; view.ShowTutorialContinue(LastResult != null && LastResult.Success);
-            if(run!=null && LastResult?.Success!=true)view.primaryLabel.text="튜토리얼 다시 도전";
-            if(run!=null && LastResult?.Success!=true)view.ShowContinuationMessage("튜토리얼은 정확한 배달까지 연습합니다.\n주방에서 주문대로 다시 조리·포장한 후 재배달해 주세요.");
+            ShowRetryReason();
         }
         /// <summary>프론트 결과 계속/재시도 버튼 연결. 인자/반환값 없음. 실제 0번 성공은 A 검증 후 선택 화면,
-        /// 실패는 같은 주방 재조리로 복귀한다. 독립 연습 실패만 연습 씬 재시작. 중복 요청은 무시한다.</summary>
+        /// 실패는 실제 음식 일치/체크포인트 검증 후 배달 재시작 또는 주방 재준비로 분기한다. 독립 연습 실패는 연습 씬 재시작. 중복 요청은 무시한다.</summary>
         public void ReturnToShop()
         {
             if(!isActiveAndEnabled || stage!=6 || returning || LastResult==null) return;
@@ -329,6 +357,7 @@ namespace CookAndRun.Delivery
                 returning=true;
                 bool accepted=LastResult.Success?run.CompleteTutorial():run.RetryTutorialDelivery();
                 if(!accepted)returning=false;
+                else {StopAllCoroutines();emergence=reaction=null;resumeReaction=false;GameAudio.StopVoice(this);if(firstPerson!=null){firstPerson.Close();firstPerson.returnButton.gameObject.SetActive(false);}view.Hide();UnlockPlayer();}
                 return;
             }
             // 실패는 연습 씬 전체를 재시작해 호출 기록/연습 봉투를 복원한다.
@@ -346,6 +375,17 @@ namespace CookAndRun.Delivery
                 if(flow!=null && flow.HasRun) { if(!flow.LoadGameplayScene(nextScene)) { returning=false; view.SetMessage("현재 A 상태에서 씬 전환이 거절되었습니다. 재시도하세요."); } }
                 else { StartCoroutine(CookAndRun.Progression.GameplayLoadingBridge.LoadScene(nextScene)); }
             } catch(Exception e) { returning=false; view.SetMessage("복귀 실패: "+e.Message); }
+        }
+        void ShowRetryReason()
+        {
+            if(run==null || LastResult==null || LastResult.Success)return;
+            view.primaryLabel.text=CanRetryDeliveryOnly?"배달 다시 하기":"주방에서 다시 준비하기";
+            view.ShowDeliveryOutcome(LastResult,CanRetryDeliveryOnly?"음식은 잘 준비했어요. 전달 요청을 확인하고 다시 배달해 봐요.":"주문에 맞게 음식을 다시 준비해 주세요.");
+        }
+        void ShowTutorialReturn()
+        {
+            view.ShowTutorialContinue(LastResult.Success);ShowRetryReason();
+            firstPerson.returnButton.gameObject.SetActive(false);
         }
         void OnDisable()
         {

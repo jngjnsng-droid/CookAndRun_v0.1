@@ -103,6 +103,8 @@ Core/DeliveryModel.cs의 음식·수량·개별 버거 재료·필수/금지 행
 공통 이미지/Artwork/블러 Material/TextStyle은 `Assets/Sprites/Common/Delivery`로 GUID를 유지해 이동했다. NPC 반응과 맵은 Tutorial 영역에 남긴다. 자세한 글꼴·에셋 기록은 [BackendB-DeliveryArtwork.md](BackendB-DeliveryArtwork.md).
 # 2026-11-04 근접 구도 보정
 
+2026-11-08 재시도 연결: 음식이 정확한 전달 요청 실패는 기존 결과 창에 판정 이유와 `배달 다시 하기`를 표시한다. `Stage1Run`이 전달 직전 실제 봉투/주문을 복사해 보관하며 명시적 버튼에서만 한 번 복원한다. 음식 오류는 기존 주방 재준비다. 일반 씬 재진입/메뉴 닫기는 실패를 지우지 않는다. 단계 안내는 기존 `GuidedKitchenTutorial` 카드/화살표/테두리를 재사용하며 실제 0번에만 표시한다. 상세 계약과 테스트는 [BackendA-Integration.md](BackendA-Integration.md)의 2026-11-08 항목을 따른다.
+
 튜토리얼은 `DeliveryCloseupSetup.Build`로 저장한 전용 씬/프리팹을 사용한다. 원래 맵의 집/닫힌 문을 유지하고 예전 월드 `TutorialEntrance` 덧그림 그룹만 비활성화했다. F 상호작용 기준점과 Collider는 이동하지 않았다. 고객의 논리 상태 `Available`은 1인칭 안에서의 직접 전달 가능 상태이며, 이 상태에서도 월드 NPC Renderer/Collider는 숨긴다. 공통/STAGE1 경로는 이 표시 규칙을 사용하지 않는다.
 
 짧고 둥근 맨손·반팔 보완본은 별도 V3 파일이며, 두 팔은 같은 봉투의 좌/우 접점을 따라 움직인다. 기존 TryDeliverAccepted 수락 이후에만 표시가 진행된다. 수령/회수/퇴장 시 소비·정산을 추가 호출하지 않으며, 문 닫힘 완료 후 기존 이동 화면으로 돌아간다. 세로 레터박스에서도 배경·NPC와 팔을 같은 1280×720 뷰포트로 자른다. 이전 V1/V2 설치 함수를 무심코 다시 실행하면 최신 구도를 덮어쓸 수 있다.

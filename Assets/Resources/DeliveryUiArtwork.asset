@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 42b4f5aef2d7a2745a460625409fad5d, type: 3}
   m_Name: DeliveryArtwork
   m_EditorClassIdentifier:
+  stageInfoPanel: {fileID: -7043859890972430173, guid: 6dcd0bfc2c3f6944b9d5fa478b791617, type: 3}
   receipt: {fileID: 8689129604628786623, guid: 19dcba98d5a89d947ab7c1cf49faeb38, type: 3}
   bag: {fileID: -2476387719830013798, guid: 4e78d908f908d7a45864b7aaa9a0dcbc, type: 3}
   tooltip: {fileID: -8118286791663184854, guid: b583e0045301d8f4ca8d2a36ce6ae853, type: 3}

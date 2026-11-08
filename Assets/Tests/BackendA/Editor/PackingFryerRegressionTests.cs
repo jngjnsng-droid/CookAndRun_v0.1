@@ -67,10 +67,14 @@ public sealed class PackingFryerRegressionTests
         yield return null;Assert.IsTrue((bool)Call(packing,"SetOpen",true));yield return null;
         var view=Find("PackingView");var buttons=(Button[])Get(view,"foodSlots");var description=(Text)Get(view,"foodDetailsText");
         Hover(buttons[0],true);yield return null;
-        StringAssert.Contains("치즈 × 2",description.text);StringAssert.DoesNotContain("양파",description.text);
+        var ingredientNames=(Text[])Get(view,"detailNames");var ingredientCounts=(Text[])Get(view,"detailCounts");
+        Assert.IsTrue(ingredientNames.Where(t=>t.gameObject.activeSelf).Any(t=>t.text=="치즈"));
+        Assert.IsTrue(ingredientCounts.Where(t=>t.gameObject.activeSelf).Any(t=>t.text=="× 2"));
+        Assert.IsFalse(ingredientNames.Where(t=>t.gameObject.activeSelf).Any(t=>t.text=="양파"));
         Capture("BurgerIngredients");
         Hover(buttons[1],true);Hover(buttons[0],false);
-        Assert.IsTrue(description.gameObject.activeInHierarchy);StringAssert.Contains("양파 × 2",description.text);StringAssert.DoesNotContain("치즈",description.text);
+        Assert.IsTrue(description.gameObject.activeInHierarchy);Assert.IsTrue(ingredientNames.Where(t=>t.gameObject.activeSelf).Any(t=>t.text=="양파"));
+        Assert.IsFalse(ingredientNames.Where(t=>t.gameObject.activeSelf).Any(t=>t.text=="치즈"));
         string[] drinkNames={"콜라 캔","콜라 페트","제로콜라 캔","제로콜라 페트"};
         for(int i=0;i<4;i++){Hover(buttons[20+i],true);StringAssert.Contains(drinkNames[i],description.text);}
         yield return null;Capture("DrinkType");
