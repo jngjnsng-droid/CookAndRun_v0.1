@@ -1,5 +1,13 @@
 # 효과음 및 NPC 음성 연결
 
+## 2026-11-09 Stage1 NPC 1인칭 응대
+
+- Stage1의 호출이 수락되면 새 1인칭 표시가 노크 두 접촉에 `KnockTap`, 벨 버튼 접촉에 `Bell`을 재생한다. 기존 Controller 호출음은 `firstPerson == null`일 때만 사용해 중복을 막는다.
+- 손을 거둔 뒤 문이 움직이기 시작할 때 `DoorOpen`, 봉투 전달에 `Handoff`, 실제 수락 결과의 표정/말풍선에 기존 성공·실패 및 남녀 옹알이, 문이 완전히 닫히면 `DoorClose`를 연결한다. 실제 현관의 할머니/여성은 Female, 회사원은 Male이며 선택 영수증이 음색을 바꾸지 않는다.
+- 문 앞 배달에는 손님을 표시하거나 NPC 음성을 재생하지 않는다. 정산 결과창을 다시 열 때 같은 결과 음성을 반복하지 않는다. 일시정지·비활성화·종료의 기존 정리 계약을 사용한다. BGM과 원본 WAV는 변경하지 않았다.
+- 영상 피드백 후 주문 없는 호수도 기존 주민 외형으로 응대하며 해당 외형의 남녀 음색을 사용한다. 현관 재진입 시 노크/벨을 실제로 다시 누르면 기존 호출음을 재생하지만, 영수증/주문 전환 자체는 호출음이나 대사를 재생하지 않는다.
+- 관련 고유 23개 자동 검사 항목이 최종 통과했다. 기존 NPC 음성 재생/닫힘 정리 검사와 세 NPC의 노크·벨·성공·실패 흐름을 포함하며 결과는 `UserSettings/Stage1InteractionReview/summary.json`에 있다. 실행은 `-muteAudio`로 진행해 스피커로 소리를 재생하거나 청감 평가하지 않았다.
+
 ## 2026-11-09 main·Stage1 병합 음향 연결
 
 - 사용자 선택에 따라 MainPlay의 중복 BGMPlayer는 main의 `Assets/Sprites/Audio/BGM/MainBGM.mp3`(0.2) 하나만 연결한다. 기존 `MainPlayBGM.mp3` 에셋은 삭제하지 않는다. Kitchen/Stage1_Delivery/Tutorial_delivery/Stage_Select도 main의 각 씬 BGM 연결을 가져왔다. 선택 화면은 Stage1의 버튼/이름표 구성에 main의 BGM 오브젝트를 함께 보존한다.

@@ -38,6 +38,7 @@ public sealed class TutorialCompletionAndKnockTests
         Assert.IsFalse(flow.CompleteTutorialStage(token,0),"반응 확인 전 미완료");
         Assert.IsTrue(flow.TryFinishCustomerReaction());Assert.IsFalse(flow.CompleteTutorialStage(token+1,0));
         Assert.IsTrue(flow.CompleteTutorialStage(token,0));Assert.IsTrue(flow.TutorialCleared);
+        Assert.IsFalse(flow.IsStageCleared(1),"튜토리얼 성공은 Stage1 클리어를 저장하지 않는다.");
         Assert.IsFalse(flow.CompleteTutorialStage(token,0),"완료 중복 거부");
         yield return Until(()=>SceneManager.GetActiveScene().name=="Stage_Select" && !flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
         yield return null;
@@ -49,6 +50,7 @@ public sealed class TutorialCompletionAndKnockTests
         Assert.Greater(badge.position.y,stage.position.y,"clear ribbon is above the stage number");
         Assert.AreEqual(new Vector2(150,58),badge.sizeDelta,"Stage1 브랜치의 작은 리본 크기를 사용한다.");
         Assert.AreEqual(.56f,stage.GetComponent<Button>().colors.normalColor.r,.001f);
+        Assert.AreEqual(1f,GameObject.Find("Stage1Button").GetComponent<Button>().colors.normalColor.r,.001f,"미클리어 Stage1은 기본 밝기다.");
         Assert.IsTrue(badge.GetComponentsInChildren<Graphic>().All(g=>!g.raycastTarget),"clear badge cannot block stage selection");
         Assert.AreEqual(wallet,flow.Session.Wallet);
         Capture("TutorialCleared");

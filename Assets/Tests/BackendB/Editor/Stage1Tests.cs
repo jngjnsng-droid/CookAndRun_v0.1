@@ -127,7 +127,9 @@ public sealed class Stage1DeliveryTests
             c.OpenInteraction();
             if((o.required&DeliveryAction.Door)==0) {
                 Assert.IsTrue(c.ActivateInteractionSlot((o.required&DeliveryAction.Bell)!=0?2:1));
-                yield return new WaitForSecondsRealtime(.6f);c.OpenInteraction();
+                float arrivalDeadline=Time.realtimeSinceStartup+15;
+                while(c.CustomerState!=DeliveryCustomerState.Available && Time.realtimeSinceStartup<arrivalDeadline)yield return null;
+                Assert.AreEqual(DeliveryCustomerState.Available,c.CustomerState);c.OpenInteraction();
                 Assert.IsFalse(c.view.actionButtons[2].gameObject.activeSelf);
                 c.ChooseDelivery(DeliveryAction.Door);Assert.IsFalse(c.view.window.activeSelf);
                 Assert.IsFalse(c.ActivateInteractionSlot(2));Assert.IsFalse(c.ActivateInteractionSlot(3));
@@ -142,7 +144,8 @@ public sealed class Stage1DeliveryTests
             if(i==0)Capture("DeliveryConfirmation");
             c.view.primary.onClick.Invoke();c.Confirm();Assert.NotNull(c.LastResult);Assert.IsTrue(c.LastResult.Success,string.Join(";",c.LastResult.Reasons));
             Assert.AreEqual((i+1)*8000,f.Session.ChapterRevenue);Assert.AreEqual(i+1,f.Session.CompletedOrders);
-            float until=Time.realtimeSinceStartup+4;while(!c.ReactionFinished&&Time.realtimeSinceStartup<until)yield return null;
+            float until=Time.realtimeSinceStartup+20;while(!c.ReactionFinished&&Time.realtimeSinceStartup<until)yield return null;
+            Assert.IsTrue(c.ReactionFinished,"수령·반응·문 닫기 후 결과 확인을 허용한다.");
             if(i==0)Capture("DeliveryResult");c.AcknowledgeResult();
             if(i<2)Assert.IsFalse(run.Batch.Outside[run.Batch.Rooms[i]-101],"완료 고객을 숨긴 뒤 직접 전달 상태가 남지 않음");
             yield return null;
@@ -208,7 +211,9 @@ public sealed class Stage1DeliveryTests
         Assert.AreEqual(0,Flow.Instance.Session.ChapterRevenue);Assert.AreEqual(100,Flow.Instance.Session.SettledOrders[0].AppliedPenaltyPercent);
         Assert.IsTrue(run.Batch.Delivery.IsCompleted(run.Batch.OrderIds[0]));Assert.AreEqual(0,run.Batch.Delivery.BagCount);
         Assert.IsFalse(run.TryReceiveCookedBag(bag,run.AttemptToken),"소비된 봉투의 중복 포장 콜백 거부");
-        yield return new WaitForSecondsRealtime(1);c.view.resultDetails.onClick.Invoke();Capture("WrongDelivery");
+        float resultDeadline=Time.realtimeSinceStartup+20;
+        while(!c.ReactionFinished && Time.realtimeSinceStartup<resultDeadline)yield return null;
+        Assert.IsTrue(c.ReactionFinished);c.view.resultDetails.onClick.Invoke();Capture("WrongDelivery");
         c.AcknowledgeResult();c.Confirm();Assert.AreEqual(1,Flow.Instance.Session.CompletedOrders);
         yield return new ExitPlayMode();
     }
@@ -240,7 +245,7 @@ public sealed class Stage1DeliveryTests
         c.player.position=c.doors[run.Batch.Rooms[0]-101].position;yield return null;
         c.OpenInteraction();c.ChooseDelivery(DeliveryAction.Door);c.SelectBag(delivered);c.OpenConfirmation();c.Confirm();
         // 문 앞 전달은 성공·감액 모두 고객 초상화를 쓰므로, 이전 결과가 남는 문제를 확실히 재현한다.
-        float until=Time.realtimeSinceStartup+4;while(!c.ReactionFinished&&Time.realtimeSinceStartup<until)yield return null;
+        float until=Time.realtimeSinceStartup+20;while(!c.ReactionFinished&&Time.realtimeSinceStartup<until)yield return null;
         Assert.IsTrue(c.ReactionFinished);Assert.IsTrue(view.speech.gameObject.activeSelf);
         Assert.IsFalse(view.customerPortrait.gameObject.activeSelf);Assert.IsFalse(view.resultDetails.gameObject.activeSelf);
         StringAssert.Contains("정산 금액",view.body.text);

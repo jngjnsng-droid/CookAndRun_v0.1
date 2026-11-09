@@ -1,0 +1,1034 @@
+fileFormatVersion: 2
+guid: d81b553909fcc8f44ab7337b44ab5e00
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 806140359185410432
+    second: grandmother_delivery_16_0
+  - first:
+      213: -5288409390887577023
+    second: grandmother_delivery_16_1
+  - first:
+      213: -4964282048753137491
+    second: grandmother_delivery_16_2
+  - first:
+      213: 9043191799501268895
+    second: grandmother_delivery_16_3
+  - first:
+      213: -1828446628363577085
+    second: grandmother_delivery_16_4
+  - first:
+      213: 4107537654408208589
+    second: grandmother_delivery_16_5
+  - first:
+      213: 7258300991433447128
+    second: grandmother_delivery_16_6
+  - first:
+      213: -369838877711570115
+    second: grandmother_delivery_16_7
+  - first:
+      213: -976130982407975351
+    second: grandmother_delivery_16_8
+  - first:
+      213: -5238984523979489245
+    second: grandmother_delivery_16_9
+  - first:
+      213: -4103305511355169059
+    second: grandmother_delivery_16_10
+  - first:
+      213: -6579215215439285760
+    second: grandmother_delivery_16_11
+  - first:
+      213: -7359431175114697412
+    second: grandmother_delivery_16_12
+  - first:
+      213: -4799396125406195937
+    second: grandmother_delivery_16_13
+  - first:
+      213: -5496618052605455816
+    second: grandmother_delivery_16_14
+  - first:
+      213: 758408691653390086
+    second: grandmother_delivery_16_15
+  - first:
+      213: 5945919653852086942
+    second: grandmother_delivery_16_16
+  - first:
+      213: 6384126762654517272
+    second: grandmother_delivery_16_17
+  - first:
+      213: -4902505889988903613
+    second: grandmother_delivery_16_18
+  - first:
+      213: -2192861556841815129
+    second: grandmother_delivery_16_19
+  - first:
+      213: 3081542056292772159
+    second: grandmother_delivery_16_20
+  - first:
+      213: -3019180262886879306
+    second: grandmother_delivery_16_21
+  - first:
+      213: 6310894998741826289
+    second: grandmother_delivery_16_22
+  - first:
+      213: 4336079939515971493
+    second: grandmother_delivery_16_23
+  - first:
+      213: 8252013271545197529
+    second: grandmother_delivery_16_24
+  - first:
+      213: -4911116320388128371
+    second: grandmother_delivery_16_25
+  - first:
+      213: -7400695698849390989
+    second: grandmother_delivery_16_26
+  - first:
+      213: 4340851287489200716
+    second: grandmother_delivery_16_27
+  - first:
+      213: 2908897271333513919
+    second: grandmother_delivery_16_28
+  - first:
+      213: -6095225291263952373
+    second: grandmother_delivery_16_29
+  - first:
+      213: -5791342600018015255
+    second: grandmother_delivery_16_30
+  - first:
+      213: 7570898568617688776
+    second: grandmother_delivery_16_31
+  - first:
+      213: 746975686967255909
+    second: grandmother_delivery_16_32
+  - first:
+      213: -6581007194391570409
+    second: grandmother_delivery_16_33
+  - first:
+      213: -3156784759226859430
+    second: grandmother_delivery_16_34
+  - first:
+      213: -8046691147750688508
+    second: grandmother_delivery_16_35
+  - first:
+      213: 4136954317828509057
+    second: grandmother_delivery_16_36
+  - first:
+      213: -8646733127772103050
+    second: grandmother_delivery_16_37
+  - first:
+      213: 6537443187967455271
+    second: grandmother_delivery_16_38
+  - first:
+      213: -3642773004748636734
+    second: grandmother_delivery_16_39
+  - first:
+      213: -6879233700253010215
+    second: grandmother_delivery_16_40
+  - first:
+      213: -4283591882094764178
+    second: grandmother_delivery_16_41
+  - first:
+      213: 2822717926343209264
+    second: grandmother_delivery_16_42
+  - first:
+      213: 2366922876326898985
+    second: grandmother_delivery_16_43
+  - first:
+      213: 5556961432680783612
+    second: grandmother_delivery_16_44
+  - first:
+      213: -7927285627452291407
+    second: grandmother_delivery_16_45
+  - first:
+      213: 1889982549759328891
+    second: grandmother_delivery_16_46
+  - first:
+      213: -8786956495695340287
+    second: grandmother_delivery_16_47
+  - first:
+      213: 3415627117683721650
+    second: grandmother_delivery_16_48
+  - first:
+      213: -5954371643363255055
+    second: grandmother_delivery_16_49
+  - first:
+      213: 7219161486397151497
+    second: grandmother_delivery_16_50
+  - first:
+      213: -4828565499678155333
+    second: grandmother_delivery_16_51
+  - first:
+      213: -7202330015685593520
+    second: grandmother_delivery_16_52
+  - first:
+      213: -6436002497012002168
+    second: grandmother_delivery_16_53
+  - first:
+      213: -4311975464342981507
+    second: grandmother_delivery_16_54
+  - first:
+      213: 3523115239871866045
+    second: grandmother_delivery_16_55
+  - first:
+      213: -2933110842435527501
+    second: grandmother_delivery_16_56
+  - first:
+      213: -3130579489155585247
+    second: grandmother_delivery_16_57
+  - first:
+      213: -3675412819416169291
+    second: grandmother_delivery_16_58
+  - first:
+      213: -2789031057478638411
+    second: grandmother_delivery_16_59
+  - first:
+      213: -1859751030396943924
+    second: grandmother_delivery_16_60
+  - first:
+      213: 4976463844021686874
+    second: grandmother_delivery_16_61
+  - first:
+      213: 2951466788134587248
+    second: grandmother_delivery_16_62
+  - first:
+      213: -2702705586576741471
+    second: grandmother_delivery_16_63
+  - first:
+      213: 1448551704920442425
+    second: grandmother_delivery_16_64
+  - first:
+      213: 4807524815010688267
+    second: grandmother_delivery_16_65
+  - first:
+      213: -6495140430721503583
+    second: grandmother_delivery_16_66
+  - first:
+      213: 8307625159643775554
+    second: grandmother_delivery_16_67
+  - first:
+      213: -6134141258385340525
+    second: grandmother_delivery_16_68
+  - first:
+      213: -4763706444426002459
+    second: grandmother_delivery_16_69
+  - first:
+      213: 1039060945097686443
+    second: grandmother_delivery_16_70
+  - first:
+      213: -1587151755427442761
+    second: grandmother_delivery_16_71
+  - first:
+      213: 8124582803565657095
+    second: grandmother_delivery_16_72
+  - first:
+      213: 4713818447364580775
+    second: grandmother_delivery_16_73
+  - first:
+      213: -8653976092684926645
+    second: grandmother_delivery_16_74
+  - first:
+      213: -8945698725793945687
+    second: grandmother_delivery_16_75
+  - first:
+      213: 8659766227398638021
+    second: grandmother_delivery_16_76
+  - first:
+      213: -4189112680143902576
+    second: grandmother_delivery_16_77
+  - first:
+      213: -8303897199034081708
+    second: grandmother_delivery_16_78
+  - first:
+      213: 494266261079827998
+    second: grandmother_delivery_16_79
+  - first:
+      213: -8977782309145865551
+    second: grandmother_delivery_16_80
+  - first:
+      213: -8982443207534283656
+    second: grandmother_delivery_16_81
+  - first:
+      213: 1381226788641352660
+    second: grandmother_delivery_16_82
+  - first:
+      213: -4857545405884406946
+    second: grandmother_delivery_16_83
+  - first:
+      213: -3770970263202914228
+    second: grandmother_delivery_16_84
+  - first:
+      213: -528071564939193581
+    second: grandmother_delivery_16_85
+  - first:
+      213: -2876845360713912480
+    second: grandmother_delivery_16_86
+  - first:
+      213: 7080633075440726721
+    second: grandmother_delivery_16_87
+  - first:
+      213: -5628064665215135321
+    second: grandmother_delivery_16_88
+  - first:
+      213: -5006887576721444766
+    second: grandmother_delivery_16_89
+  - first:
+      213: -5602079792739946827
+    second: grandmother_delivery_16_90
+  - first:
+      213: -9199656990586546795
+    second: grandmother_delivery_16_91
+  - first:
+      213: -1001689117148324264
+    second: grandmother_delivery_16_92
+  - first:
+      213: 1748141675291183321
+    second: grandmother_delivery_16_93
+  - first:
+      213: 293784484882974409
+    second: grandmother_delivery_16_94
+  - first:
+      213: 4419385997228070898
+    second: grandmother_delivery_16_95
+  - first:
+      213: -3607532235413032121
+    second: grandmother_delivery_16_96
+  - first:
+      213: -2741874695256407715
+    second: grandmother_delivery_16_97
+  - first:
+      213: 96690589020673960
+    second: grandmother_delivery_16_98
+  - first:
+      213: 491691946774335567
+    second: grandmother_delivery_16_99
+  - first:
+      213: -1907273288183631766
+    second: grandmother_delivery_16_100
+  - first:
+      213: -5375463277174722617
+    second: grandmother_delivery_16_101
+  - first:
+      213: 3958030586478948347
+    second: grandmother_delivery_16_102
+  - first:
+      213: 7949554947381940718
+    second: grandmother_delivery_16_103
+  - first:
+      213: -6212038918778812160
+    second: grandmother_delivery_16_104
+  - first:
+      213: -902820448597219507
+    second: grandmother_delivery_16_105
+  - first:
+      213: -6321223873318284320
+    second: grandmother_delivery_16_106
+  - first:
+      213: -1577187834007306683
+    second: grandmother_delivery_16_107
+  - first:
+      213: 1271055973619407058
+    second: grandmother_delivery_16_108
+  - first:
+      213: -5632922276769531150
+    second: grandmother_delivery_16_109
+  - first:
+      213: 2729444906725962308
+    second: grandmother_delivery_16_110
+  - first:
+      213: 50134850416005920
+    second: grandmother_delivery_16_111
+  - first:
+      213: 889998843621447597
+    second: grandmother_delivery_16_112
+  - first:
+      213: -4526387205183306739
+    second: grandmother_delivery_16_113
+  - first:
+      213: 1682682993884676083
+    second: grandmother_delivery_16_114
+  - first:
+      213: -1180250237075238541
+    second: grandmother_delivery_16_115
+  - first:
+      213: -8242105127758223955
+    second: grandmother_delivery_16_116
+  - first:
+      213: -4712791923928086930
+    second: grandmother_delivery_16_117
+  - first:
+      213: 5025171078080012796
+    second: grandmother_delivery_16_118
+  - first:
+      213: 3533177552037717411
+    second: grandmother_delivery_16_119
+  - first:
+      213: 8056259056866205521
+    second: grandmother_delivery_16_120
+  - first:
+      213: -3564171721159463281
+    second: grandmother_delivery_16_121
+  - first:
+      213: 5654784984267717434
+    second: grandmother_delivery_16_122
+  - first:
+      213: -3961697573364413222
+    second: grandmother_delivery_16_123
+  - first:
+      213: -7188745191185630922
+    second: grandmother_delivery_16_124
+  - first:
+      213: -3186597064057132570
+    second: grandmother_delivery_16_125
+  - first:
+      213: 984906966065787104
+    second: grandmother_delivery_16_126
+  - first:
+      213: -9021075978805198100
+    second: grandmother_delivery_16_127
+  - first:
+      213: -4907175676511392564
+    second: grandmother_delivery_16_128
+  - first:
+      213: -8887772495013397365
+    second: grandmother_delivery_16_129
+  - first:
+      213: 8188757733641224948
+    second: grandmother_delivery_16_130
+  - first:
+      213: -4229603286354818201
+    second: grandmother_delivery_16_131
+  - first:
+      213: 4685731903565265542
+    second: grandmother_delivery_16_132
+  - first:
+      213: 5380656433929304626
+    second: grandmother_delivery_16_133
+  - first:
+      213: -7419454876349031325
+    second: grandmother_delivery_16_134
+  - first:
+      213: 8350224499775952424
+    second: grandmother_delivery_16_135
+  - first:
+      213: -10537778835123581
+    second: grandmother_delivery_16_136
+  - first:
+      213: -7494802818769883215
+    second: grandmother_delivery_16_137
+  - first:
+      213: 4147019374308808758
+    second: grandmother_delivery_16_138
+  - first:
+      213: -4266633213292128404
+    second: grandmother_delivery_16_139
+  - first:
+      213: -5954231205257000197
+    second: grandmother_delivery_16_140
+  - first:
+      213: 5974197088287305238
+    second: grandmother_delivery_16_141
+  - first:
+      213: 4311504800326656153
+    second: grandmother_delivery_16_142
+  - first:
+      213: 4307007990293986780
+    second: grandmother_delivery_16_143
+  - first:
+      213: 3984516406941585442
+    second: grandmother_delivery_16_144
+  - first:
+      213: 2669751289762489344
+    second: grandmother_delivery_16_145
+  - first:
+      213: -870005469008005221
+    second: grandmother_delivery_16_146
+  - first:
+      213: -2559805678127889523
+    second: grandmother_delivery_16_147
+  - first:
+      213: -3189008780243186068
+    second: grandmother_delivery_16_148
+  - first:
+      213: 9078561008167857028
+    second: grandmother_delivery_16_149
+  - first:
+      213: -5558153465826793796
+    second: grandmother_delivery_16_150
+  - first:
+      213: 1789334083189641233
+    second: grandmother_delivery_16_151
+  - first:
+      213: 8906357639909210353
+    second: grandmother_delivery_16_152
+  - first:
+      213: 387675905026899551
+    second: grandmother_delivery_16_153
+  - first:
+      213: -1621569204146088219
+    second: grandmother_delivery_16_154
+  - first:
+      213: -1351843183737989316
+    second: grandmother_delivery_16_155
+  - first:
+      213: -1541871702477525577
+    second: grandmother_delivery_16_156
+  - first:
+      213: 3467096780955589202
+    second: grandmother_delivery_16_157
+  - first:
+      213: 9203766084279806404
+    second: grandmother_delivery_16_158
+  - first:
+      213: -3979479657615935943
+    second: grandmother_delivery_16_159
+  - first:
+      213: -878584942655923684
+    second: grandmother_delivery_16_160
+  - first:
+      213: 1540866268665772644
+    second: grandmother_delivery_16_161
+  - first:
+      213: 8136718268728089887
+    second: grandmother_delivery_16_162
+  - first:
+      213: -984550113153879239
+    second: grandmother_delivery_16_163
+  - first:
+      213: 8532772284861343077
+    second: grandmother_delivery_16_164
+  - first:
+      213: -8333947502591764798
+    second: grandmother_delivery_16_165
+  - first:
+      213: -7901687896300945432
+    second: grandmother_delivery_16_166
+  - first:
+      213: 5530204396708378809
+    second: grandmother_delivery_16_167
+  - first:
+      213: 1816644280235955852
+    second: grandmother_delivery_16_168
+  - first:
+      213: 7840117421979434107
+    second: grandmother_delivery_16_169
+  - first:
+      213: 8376107220737786045
+    second: grandmother_delivery_16_170
+  - first:
+      213: 1899300205242231678
+    second: grandmother_delivery_16_171
+  - first:
+      213: -1553989232396388146
+    second: grandmother_delivery_16_172
+  - first:
+      213: -8444026059252566994
+    second: grandmother_delivery_16_173
+  - first:
+      213: -4100230955394195162
+    second: grandmother_delivery_16_174
+  - first:
+      213: -2392339936402271019
+    second: grandmother_delivery_16_175
+  - first:
+      213: -9146133100734338389
+    second: grandmother_delivery_16_176
+  - first:
+      213: -1178568202781643698
+    second: grandmother_delivery_16_177
+  - first:
+      213: -8803874976568887336
+    second: grandmother_delivery_16_178
+  - first:
+      213: -4830676778785788343
+    second: grandmother_delivery_16_179
+  - first:
+      213: 8368354048052499289
+    second: grandmother_delivery_16_180
+  - first:
+      213: -6326962861927563286
+    second: grandmother_delivery_16_181
+  - first:
+      213: 2788283994372383201
+    second: grandmother_delivery_16_182
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 1
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: 00_wait
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 941
+        width: 313
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8ecfcaa437ba97e428506140bdac403d
+      internalID: 1464346370
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_blink
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 941
+        width: 314
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d39917c475588b4eb08b8f26cb27ee6
+      internalID: 548886805
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_reach_empty
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 941
+        width: 313
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ada12c64b7e876f43b9ecc3a5f7df307
+      internalID: -374034213
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_grasp_bag
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 941
+        width: 314
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d2c4ba96ba6a79e4f8f1c4168f9fae8b
+      internalID: 552716169
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_hold_bag
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 627
+        width: 313
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 30f4de5dfbc1fb943ae3d564ac522b4b
+      internalID: 1123829653
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 05_happy_bag
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 627
+        width: 314
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a97c28c16d82a84d81abb55bfa95490
+      internalID: 323781239
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 06_angry_bag
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 627
+        width: 313
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1085af430acc4a4990da18a6c9fa355
+      internalID: 1310990654
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 07_cradle_bag
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 627
+        width: 314
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6caa1123d054c524b96b7f87dd958b23
+      internalID: 541953745
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 08_calm_reach
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 314
+        width: 313
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 556ed492523e2174d8fed6a8460ce0b2
+      internalID: -1295189967
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 09_calm_grip
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 314
+        width: 314
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09d6c83478d1c9c488dd600497993b9c
+      internalID: -1062797698
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 10_calm_pull
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 314
+        width: 313
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 466848796dfeae645a9e12c66d3fbe5d
+      internalID: -757938139
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 11_calm_close
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 314
+        width: 314
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08b850fb13d8e774497c9a7834f1cddc
+      internalID: 337988886
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 12_angry_reach
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 313
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5bc44d27d52a4048ad80b7a473590f3
+      internalID: 1683938840
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 13_angry_grip
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 0
+        width: 314
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 00c1f7455b0311d42b8bb0c70d2754c1
+      internalID: 1073750647
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 14_angry_pull
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 0
+        width: 313
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 83bda1b439dd97d489491f6aeab8442a
+      internalID: 864853701
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 15_angry_close
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 0
+        width: 314
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 099e73d44911cfe459d1541288d199f5
+      internalID: -614194459
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID: a46a682b5207dbc4b8d6ae08c9c0060f
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      00_wait: 1464346370
+      01_blink: 548886805
+      02_reach_empty: -374034213
+      03_grasp_bag: 552716169
+      04_hold_bag: 1123829653
+      05_happy_bag: 323781239
+      06_angry_bag: 1310990654
+      07_cradle_bag: 541953745
+      08_calm_reach: -1295189967
+      09_calm_grip: -1062797698
+      10_calm_pull: -757938139
+      11_calm_close: 337988886
+      12_angry_reach: 1683938840
+      13_angry_grip: 1073750647
+      14_angry_pull: 864853701
+      15_angry_close: -614194459
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

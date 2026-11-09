@@ -44,6 +44,7 @@ namespace CookAndRun.Delivery
             // 파생 V3/V4 경로도 같은 프레임에 전체 미니맵 표시를 전환한다.
             overlay.SetActive(true);
             foreach(var map in FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))map.RefreshVisibility();
+            if(stage1Art!=null){OpenStage1(available);return;}
             if(motionPack!=null){OpenV4(available);return;}
             if(animationPack!=null){OpenV3(available);return;}
             DeliveryReadableStyle.TextStyle(notice);
@@ -128,6 +129,7 @@ namespace CookAndRun.Delivery
         /// <summary>Controller가 호출 기록을 승인한 후 호출. scaled 초를 사용하므로 명시적 일시정지 중 멈춘다. 반환 후 직접 전달을 허용한다.</summary>
         public IEnumerator Call(DeliveryAction action)
         {
+            if(stage1Art!=null){yield return CallStage1(action);yield break;}
             if(motionPack!=null){yield return CallV4(action);yield break;}
             if(animationPack!=null){yield return CallV3(action);yield break;}
             Phase=DeliveryPresentationPhase.Calling;gripping=false;bool bell=action==DeliveryAction.Bell;int pose=bell?2:1;float x=bell?520:-190,reachScale=bell?1.6f:1.35f;
@@ -166,6 +168,7 @@ namespace CookAndRun.Delivery
         void NpcFootstep() { CookAndRun.Audio.GameAudio.PlayThrottled(CookAndRun.Audio.SoundCue.NpcStep,.22f); }
         IEnumerator DeliverSequence(DeliveryResult result,string response)
         {
+            if(stage1Art!=null){yield return DeliverStage1(result,response);yield break;}
             if(motionPack!=null){yield return DeliverV4(result,response);yield break;}
             if(animationPack!=null){yield return DeliverV3(result,response);yield break;}
             bool atDoor=(result.Actions&DeliveryAction.Door)!=0;Open(!atDoor);Phase=DeliveryPresentationPhase.Offering;
@@ -205,6 +208,7 @@ namespace CookAndRun.Delivery
         /// <summary>Controller가 표시 종료 직전 닫힘 누락을 복구할 때 호출한다. scaled 초로 실제 닫힘을 끝낸 뒤 고객을 가린다. 소비/정산 없음.</summary>
         public IEnumerator CloseDoor()
         {
+            if(stage1Art!=null){yield return CloseStage1Door();yield break;}
             if(motionPack!=null){yield return CloseDoorV4();yield break;}
             if(animationPack!=null){yield return CloseDoorV3();yield break;}
             Phase=DeliveryPresentationPhase.ClosingDoor;
@@ -218,6 +222,8 @@ namespace CookAndRun.Delivery
             float maxWidth=animationPack!=null?Mathf.Clamp(625-head.x-24,280,455):455;
             float width=Mathf.Clamp(notice.preferredWidth+44,280,maxWidth);notice.rectTransform.sizeDelta=new Vector2(width-38,110);
             float height=Mathf.Clamp(notice.preferredHeight+42,92,180);Vector2 position=head+new Vector2(width*.5f+35,height*.5f+20);
+            // Stage1 문 앞 배달 안내는 커진 바닥 봉투를 가리지 않도록 화면 중앙 위에 둔다.
+            if(stage1Art!=null && !npc.gameObject.activeSelf)position=new Vector2(0,70);
             var area=((RectTransform)overlay.transform).rect;float scale=Mathf.Max(.01f,composition.localScale.x);Vector2 half=area.size/(2*scale);
             Vector2 bounds=animationPack!=null?Vector2.Min(half,new Vector2(640,360)):half;
             float top=animationPack!=null?Mathf.Min(350,half.y-110/scale):half.y-110/scale;
@@ -235,6 +241,7 @@ namespace CookAndRun.Delivery
         }
         void Layout()
         {
+            if(stage1Art!=null){LayoutStage1();return;}
             var area=((RectTransform)overlay.transform).rect;float scale=Mathf.Min(area.width/1280f,area.height/720f);composition.localScale=Vector3.one*scale;
             float fit=scale;var cut=motionPack!=null?motionPack.cutscenePack:null;if(cut!=null){scale*=cut.framingScale;composition.localScale=Vector3.one*scale;}
             bool full=motionPack!=null && motionPack.continuousV41;
@@ -244,7 +251,7 @@ namespace CookAndRun.Delivery
             armViewport.anchorMin=armViewport.anchorMax=Vector2.one*.5f;armViewport.anchoredPosition=full?Vector2.zero:composition.anchoredPosition;armViewport.sizeDelta=full?area.size:new Vector2(1280,720)*scale;
             if(motionPack!=null)LayoutViewV4();LayoutArms();LayoutSpeech();
         }
-        void LateUpdate() {if(!IsOpen)return;if(motionPack!=null)TickIdleV4();Layout();if(animationPack==null && Phase==DeliveryPresentationPhase.Choosing && npc.gameObject.activeSelf && Time.time>=idleAt){SetNpc(idleFrame++%2);idleAt=Time.time+.7f;}}
+        void LateUpdate() {if(!IsOpen)return;if(stage1Art!=null){TickStage1();return;}if(motionPack!=null)TickIdleV4();Layout();if(animationPack==null && Phase==DeliveryPresentationPhase.Choosing && npc.gameObject.activeSelf && Time.time>=idleAt){SetNpc(idleFrame++%2);idleAt=Time.time+.7f;}}
         void OnDisable(){if(overlay!=null)Close();}
     }
 }

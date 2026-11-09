@@ -1,0 +1,1109 @@
+fileFormatVersion: 2
+guid: 7d684010b716a9e46b66cf81e8612c9d
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4590707037362450904
+    second: woman_delivery_16_0
+  - first:
+      213: 6470718469120569616
+    second: woman_delivery_16_1
+  - first:
+      213: 2460849558024401458
+    second: woman_delivery_16_2
+  - first:
+      213: 5101395650135092900
+    second: woman_delivery_16_3
+  - first:
+      213: -7945768974909776667
+    second: woman_delivery_16_4
+  - first:
+      213: 7760921654555168917
+    second: woman_delivery_16_5
+  - first:
+      213: 3092251127248861586
+    second: woman_delivery_16_6
+  - first:
+      213: 8316604630439273403
+    second: woman_delivery_16_7
+  - first:
+      213: 3538058423077292244
+    second: woman_delivery_16_8
+  - first:
+      213: -4011759760550389254
+    second: woman_delivery_16_9
+  - first:
+      213: -3148193569426641122
+    second: woman_delivery_16_10
+  - first:
+      213: 1021767441154217261
+    second: woman_delivery_16_11
+  - first:
+      213: 3144204504386223697
+    second: woman_delivery_16_12
+  - first:
+      213: 1413402424205060818
+    second: woman_delivery_16_13
+  - first:
+      213: 1418994463835416863
+    second: woman_delivery_16_14
+  - first:
+      213: 825508362638821397
+    second: woman_delivery_16_15
+  - first:
+      213: 2890239924928530568
+    second: woman_delivery_16_16
+  - first:
+      213: 4045061774419319522
+    second: woman_delivery_16_17
+  - first:
+      213: -8155406833928133849
+    second: woman_delivery_16_18
+  - first:
+      213: -759925599756135880
+    second: woman_delivery_16_19
+  - first:
+      213: 2772434107243429342
+    second: woman_delivery_16_20
+  - first:
+      213: 692744573104039005
+    second: woman_delivery_16_21
+  - first:
+      213: -6152928278008958043
+    second: woman_delivery_16_22
+  - first:
+      213: -3590933294709377226
+    second: woman_delivery_16_23
+  - first:
+      213: -3697887361635290585
+    second: woman_delivery_16_24
+  - first:
+      213: -7783646528043272317
+    second: woman_delivery_16_25
+  - first:
+      213: 4481255736278077617
+    second: woman_delivery_16_26
+  - first:
+      213: -3869615200521919071
+    second: woman_delivery_16_27
+  - first:
+      213: -2290885499375892843
+    second: woman_delivery_16_28
+  - first:
+      213: 2933007886337482914
+    second: woman_delivery_16_29
+  - first:
+      213: 4432230844060840902
+    second: woman_delivery_16_30
+  - first:
+      213: 6048279089306842280
+    second: woman_delivery_16_31
+  - first:
+      213: 771325697918907510
+    second: woman_delivery_16_32
+  - first:
+      213: -5322111043323834109
+    second: woman_delivery_16_33
+  - first:
+      213: 7487332064238427614
+    second: woman_delivery_16_34
+  - first:
+      213: 6935777568749660350
+    second: woman_delivery_16_35
+  - first:
+      213: 4977380730628114101
+    second: woman_delivery_16_36
+  - first:
+      213: 4785879971646304950
+    second: woman_delivery_16_37
+  - first:
+      213: 8431600453952565292
+    second: woman_delivery_16_38
+  - first:
+      213: -4667664248068137390
+    second: woman_delivery_16_39
+  - first:
+      213: -1092507471030983434
+    second: woman_delivery_16_40
+  - first:
+      213: 3163735526491708714
+    second: woman_delivery_16_41
+  - first:
+      213: -2820147615939719883
+    second: woman_delivery_16_42
+  - first:
+      213: 1234345485711876146
+    second: woman_delivery_16_43
+  - first:
+      213: 11386205097843662
+    second: woman_delivery_16_44
+  - first:
+      213: 3358171565032485987
+    second: woman_delivery_16_45
+  - first:
+      213: 5601123328441564699
+    second: woman_delivery_16_46
+  - first:
+      213: 4683252940147822627
+    second: woman_delivery_16_47
+  - first:
+      213: 2993738115225491542
+    second: woman_delivery_16_48
+  - first:
+      213: -6681215290833623386
+    second: woman_delivery_16_49
+  - first:
+      213: 1574388936127848566
+    second: woman_delivery_16_50
+  - first:
+      213: 5252905359564700409
+    second: woman_delivery_16_51
+  - first:
+      213: -8606060207520117928
+    second: woman_delivery_16_52
+  - first:
+      213: 3573929353141422898
+    second: woman_delivery_16_53
+  - first:
+      213: -470865820184020363
+    second: woman_delivery_16_54
+  - first:
+      213: -3140907914978159086
+    second: woman_delivery_16_55
+  - first:
+      213: -6519396260383304055
+    second: woman_delivery_16_56
+  - first:
+      213: 9095435324486576700
+    second: woman_delivery_16_57
+  - first:
+      213: 4472245585066099502
+    second: woman_delivery_16_58
+  - first:
+      213: 2348582332150741428
+    second: woman_delivery_16_59
+  - first:
+      213: -8057156600536494942
+    second: woman_delivery_16_60
+  - first:
+      213: 2833985808266316567
+    second: woman_delivery_16_61
+  - first:
+      213: 8575301328246937604
+    second: woman_delivery_16_62
+  - first:
+      213: -5125263567732743799
+    second: woman_delivery_16_63
+  - first:
+      213: 7322269020037558491
+    second: woman_delivery_16_64
+  - first:
+      213: 7873211411476745789
+    second: woman_delivery_16_65
+  - first:
+      213: 5107389652344773937
+    second: woman_delivery_16_66
+  - first:
+      213: 3810589235925479101
+    second: woman_delivery_16_67
+  - first:
+      213: -8578114430076469292
+    second: woman_delivery_16_68
+  - first:
+      213: 3961078434070799550
+    second: woman_delivery_16_69
+  - first:
+      213: 5022497199436310113
+    second: woman_delivery_16_70
+  - first:
+      213: 806140976976124885
+    second: woman_delivery_16_71
+  - first:
+      213: -5169139533646516573
+    second: woman_delivery_16_72
+  - first:
+      213: -3424181683885489581
+    second: woman_delivery_16_73
+  - first:
+      213: 4540775806737384600
+    second: woman_delivery_16_74
+  - first:
+      213: -3495353026298125986
+    second: woman_delivery_16_75
+  - first:
+      213: 3771942193612168776
+    second: woman_delivery_16_76
+  - first:
+      213: 2507816734522949358
+    second: woman_delivery_16_77
+  - first:
+      213: -4457574656447257958
+    second: woman_delivery_16_78
+  - first:
+      213: -3926196424972441442
+    second: woman_delivery_16_79
+  - first:
+      213: 2980746744602188494
+    second: woman_delivery_16_80
+  - first:
+      213: -3042444025904911832
+    second: woman_delivery_16_81
+  - first:
+      213: -1739908225898567016
+    second: woman_delivery_16_82
+  - first:
+      213: -6647031662603544572
+    second: woman_delivery_16_83
+  - first:
+      213: 8142870604223311161
+    second: woman_delivery_16_84
+  - first:
+      213: -4442888194239900389
+    second: woman_delivery_16_85
+  - first:
+      213: 7879935410104266836
+    second: woman_delivery_16_86
+  - first:
+      213: -2450440694709667363
+    second: woman_delivery_16_87
+  - first:
+      213: 4540132512433725556
+    second: woman_delivery_16_88
+  - first:
+      213: 3446935785520826223
+    second: woman_delivery_16_89
+  - first:
+      213: -7048208177731476049
+    second: woman_delivery_16_90
+  - first:
+      213: -2939752726650391662
+    second: woman_delivery_16_91
+  - first:
+      213: -911074405757954549
+    second: woman_delivery_16_92
+  - first:
+      213: -4526767999385863815
+    second: woman_delivery_16_93
+  - first:
+      213: -8686655010317625351
+    second: woman_delivery_16_94
+  - first:
+      213: 7370388419132292786
+    second: woman_delivery_16_95
+  - first:
+      213: 2682188173685865302
+    second: woman_delivery_16_96
+  - first:
+      213: -5026536843475434282
+    second: woman_delivery_16_97
+  - first:
+      213: 2536821888253106164
+    second: woman_delivery_16_98
+  - first:
+      213: -2633703126072617173
+    second: woman_delivery_16_99
+  - first:
+      213: -2808759899894014442
+    second: woman_delivery_16_100
+  - first:
+      213: -4604284090691763447
+    second: woman_delivery_16_101
+  - first:
+      213: 7091645221635215873
+    second: woman_delivery_16_102
+  - first:
+      213: -8967926243361497564
+    second: woman_delivery_16_103
+  - first:
+      213: -559993711984447482
+    second: woman_delivery_16_104
+  - first:
+      213: 707846760766601758
+    second: woman_delivery_16_105
+  - first:
+      213: 5148741521344873751
+    second: woman_delivery_16_106
+  - first:
+      213: -156078956866939714
+    second: woman_delivery_16_107
+  - first:
+      213: -3266730681471041424
+    second: woman_delivery_16_108
+  - first:
+      213: 2878355135437002673
+    second: woman_delivery_16_109
+  - first:
+      213: 4817792038790551735
+    second: woman_delivery_16_110
+  - first:
+      213: -1698673515591912970
+    second: woman_delivery_16_111
+  - first:
+      213: -6890929827417658396
+    second: woman_delivery_16_112
+  - first:
+      213: -224745206159830460
+    second: woman_delivery_16_113
+  - first:
+      213: -6587691602982974562
+    second: woman_delivery_16_114
+  - first:
+      213: -5918121649703592374
+    second: woman_delivery_16_115
+  - first:
+      213: 2395232828597476546
+    second: woman_delivery_16_116
+  - first:
+      213: -7198148493249548897
+    second: woman_delivery_16_117
+  - first:
+      213: -7328333944366587662
+    second: woman_delivery_16_118
+  - first:
+      213: -1414906557029768563
+    second: woman_delivery_16_119
+  - first:
+      213: 2690013168901629974
+    second: woman_delivery_16_120
+  - first:
+      213: 8628303509861242290
+    second: woman_delivery_16_121
+  - first:
+      213: -4203546979601785511
+    second: woman_delivery_16_122
+  - first:
+      213: -8527092701665817022
+    second: woman_delivery_16_123
+  - first:
+      213: -2930182055350698464
+    second: woman_delivery_16_124
+  - first:
+      213: 8919887906869490007
+    second: woman_delivery_16_125
+  - first:
+      213: 3561297753816813278
+    second: woman_delivery_16_126
+  - first:
+      213: 5021750916311533967
+    second: woman_delivery_16_127
+  - first:
+      213: -2955393252139075195
+    second: woman_delivery_16_128
+  - first:
+      213: 3443457417641388898
+    second: woman_delivery_16_129
+  - first:
+      213: 6725380397276452613
+    second: woman_delivery_16_130
+  - first:
+      213: 4829025411302036397
+    second: woman_delivery_16_131
+  - first:
+      213: -7440642725129926448
+    second: woman_delivery_16_132
+  - first:
+      213: 9007732061891142910
+    second: woman_delivery_16_133
+  - first:
+      213: -714360493239095650
+    second: woman_delivery_16_134
+  - first:
+      213: -877824215393257233
+    second: woman_delivery_16_135
+  - first:
+      213: -4287817989901044570
+    second: woman_delivery_16_136
+  - first:
+      213: -533478263200001194
+    second: woman_delivery_16_137
+  - first:
+      213: 8607914670156965286
+    second: woman_delivery_16_138
+  - first:
+      213: -135589789649159253
+    second: woman_delivery_16_139
+  - first:
+      213: 7394025426960589161
+    second: woman_delivery_16_140
+  - first:
+      213: -8297948806388963791
+    second: woman_delivery_16_141
+  - first:
+      213: 1991514624718920086
+    second: woman_delivery_16_142
+  - first:
+      213: -7339929560571338968
+    second: woman_delivery_16_143
+  - first:
+      213: 8616856311337159148
+    second: woman_delivery_16_144
+  - first:
+      213: 4580499514222993219
+    second: woman_delivery_16_145
+  - first:
+      213: 4615556154838043952
+    second: woman_delivery_16_146
+  - first:
+      213: -634346607639803709
+    second: woman_delivery_16_147
+  - first:
+      213: -52449497649029960
+    second: woman_delivery_16_148
+  - first:
+      213: -1364765392811686977
+    second: woman_delivery_16_149
+  - first:
+      213: -6572320107004830708
+    second: woman_delivery_16_150
+  - first:
+      213: -5876322638758870608
+    second: woman_delivery_16_151
+  - first:
+      213: -3414565806069110336
+    second: woman_delivery_16_152
+  - first:
+      213: -3476300697659654747
+    second: woman_delivery_16_153
+  - first:
+      213: -3552322770283898308
+    second: woman_delivery_16_154
+  - first:
+      213: -8645218420726872599
+    second: woman_delivery_16_155
+  - first:
+      213: -7434999805552979982
+    second: woman_delivery_16_156
+  - first:
+      213: -2094538121052668670
+    second: woman_delivery_16_157
+  - first:
+      213: 2663426179464613546
+    second: woman_delivery_16_158
+  - first:
+      213: -4177731755936422292
+    second: woman_delivery_16_159
+  - first:
+      213: 4738358923988961782
+    second: woman_delivery_16_160
+  - first:
+      213: 1389216800359509613
+    second: woman_delivery_16_161
+  - first:
+      213: 4027846823366702406
+    second: woman_delivery_16_162
+  - first:
+      213: -182470861508294980
+    second: woman_delivery_16_163
+  - first:
+      213: -1908182425937221513
+    second: woman_delivery_16_164
+  - first:
+      213: -6789205987181510174
+    second: woman_delivery_16_165
+  - first:
+      213: 5995394579265642263
+    second: woman_delivery_16_166
+  - first:
+      213: -7448478191624380594
+    second: woman_delivery_16_167
+  - first:
+      213: 850983902620213712
+    second: woman_delivery_16_168
+  - first:
+      213: 2182906674209078115
+    second: woman_delivery_16_169
+  - first:
+      213: 5916177962138334519
+    second: woman_delivery_16_170
+  - first:
+      213: -3159572465539341048
+    second: woman_delivery_16_171
+  - first:
+      213: 6086623424019100469
+    second: woman_delivery_16_172
+  - first:
+      213: -9186897225597819362
+    second: woman_delivery_16_173
+  - first:
+      213: 8430141487740760890
+    second: woman_delivery_16_174
+  - first:
+      213: -134745878115898854
+    second: woman_delivery_16_175
+  - first:
+      213: -6590783076072465126
+    second: woman_delivery_16_176
+  - first:
+      213: -8402065225411035640
+    second: woman_delivery_16_177
+  - first:
+      213: 7746982357696111622
+    second: woman_delivery_16_178
+  - first:
+      213: -1776349115225169643
+    second: woman_delivery_16_179
+  - first:
+      213: 1371018315655008820
+    second: woman_delivery_16_180
+  - first:
+      213: -4142259970018497312
+    second: woman_delivery_16_181
+  - first:
+      213: 4840381811935415374
+    second: woman_delivery_16_182
+  - first:
+      213: 9139581867851377591
+    second: woman_delivery_16_183
+  - first:
+      213: 7267663487319131293
+    second: woman_delivery_16_184
+  - first:
+      213: -2804954975954655694
+    second: woman_delivery_16_185
+  - first:
+      213: 5439050179309790029
+    second: woman_delivery_16_186
+  - first:
+      213: -3113670522065879089
+    second: woman_delivery_16_187
+  - first:
+      213: 4852084754532488623
+    second: woman_delivery_16_188
+  - first:
+      213: 129988277815703763
+    second: woman_delivery_16_189
+  - first:
+      213: 5428301153894012262
+    second: woman_delivery_16_190
+  - first:
+      213: 7527143493302895706
+    second: woman_delivery_16_191
+  - first:
+      213: -7418351479759357313
+    second: woman_delivery_16_192
+  - first:
+      213: -3931221598966899195
+    second: woman_delivery_16_193
+  - first:
+      213: -835904883410729784
+    second: woman_delivery_16_194
+  - first:
+      213: -9059626392393039332
+    second: woman_delivery_16_195
+  - first:
+      213: -8511775957814425576
+    second: woman_delivery_16_196
+  - first:
+      213: -1306530284280433989
+    second: woman_delivery_16_197
+  - first:
+      213: 3138891876183411306
+    second: woman_delivery_16_198
+  - first:
+      213: 2957528839091664021
+    second: woman_delivery_16_199
+  - first:
+      213: 3935645206010117268
+    second: woman_delivery_16_200
+  - first:
+      213: -5213412438172770020
+    second: woman_delivery_16_201
+  - first:
+      213: -3059952095346000081
+    second: woman_delivery_16_202
+  - first:
+      213: 2379381871174555952
+    second: woman_delivery_16_203
+  - first:
+      213: 7688956521873236718
+    second: woman_delivery_16_204
+  - first:
+      213: -1887719414939976223
+    second: woman_delivery_16_205
+  - first:
+      213: 2166414635848733748
+    second: woman_delivery_16_206
+  - first:
+      213: -3299472085197284437
+    second: woman_delivery_16_207
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 1
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: 00_wait
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 941
+        width: 313
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cf439304491c77a4db70f6d6073df253
+      internalID: -193744143
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_blink
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 941
+        width: 314
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d8b3fc9a2b1d51b4e99996cb1f400f1c
+      internalID: -697350084
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_reach_empty
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 941
+        width: 313
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c9d14d1e00cca1548acad25e417589be
+      internalID: 500554320
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_grasp_bag
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 941
+        width: 314
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f481a6155cbce4e4f8aaa162e00b93b2
+      internalID: -886525821
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_hold_bag
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 627
+        width: 313
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5fadf1bded9d5cd45be8f332327f2471
+      internalID: -1622972291
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 05_happy_bag
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 627
+        width: 314
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4c36b094398b10247bc76d78b7a124d2
+      internalID: -1884963353
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 06_angry_bag
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 627
+        width: 313
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 439b06a3ec4ffe54986ce3ac57236dcb
+      internalID: 704742682
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 07_cradle_bag
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 627
+        width: 314
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6e4ca12e42f233640b4bd4dbc551eb1c
+      internalID: -463376298
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 08_calm_reach
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 314
+        width: 313
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e98195cfbea15b34aa0ba02969171173
+      internalID: -1099118127
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 09_calm_grip
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 314
+        width: 314
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b167b11d125f8c247890f349c68df14e
+      internalID: -369405951
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 10_calm_pull
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 314
+        width: 313
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b262a84fb71c5e343b60aa9405f9a8cb
+      internalID: 17613019
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 11_calm_close
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 314
+        width: 314
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6b916c24a6521dd4eaa679a8214d31bc
+      internalID: 944104688
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 12_angry_reach
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 313
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0eeb17a0e12b9014a98afb43793fe7c3
+      internalID: 708780891
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 13_angry_grip
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 0
+        width: 314
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 944fb688175e5cb45805601f4d4351b0
+      internalID: -1111433623
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 14_angry_pull
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 0
+        width: 313
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b668166f4357714982a77730be5b0cc
+      internalID: 141257751
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 15_angry_close
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 0
+        width: 314
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8523158baf488514e9a3a2144811c7dd
+      internalID: 2051944112
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID: eea01b9c686b18c4ca2c50e26201144f
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      00_wait: -193744143
+      01_blink: -697350084
+      02_reach_empty: 500554320
+      03_grasp_bag: -886525821
+      04_hold_bag: -1622972291
+      05_happy_bag: -1884963353
+      06_angry_bag: 704742682
+      07_cradle_bag: -463376298
+      08_calm_reach: -1099118127
+      09_calm_grip: -369405951
+      10_calm_pull: 17613019
+      11_calm_close: 944104688
+      12_angry_reach: 708780891
+      13_angry_grip: -1111433623
+      14_angry_pull: 141257751
+      15_angry_close: 2051944112
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

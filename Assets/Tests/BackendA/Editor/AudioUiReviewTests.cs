@@ -380,11 +380,14 @@ public sealed class AudioUiReviewTests
             Assert.IsFalse(warning.Overlaps(DeliveryUiLayout.Bounds((RectTransform)run.hud.orders.transform,root)));
         });
         controller.Close();controller.OpenTravelReceipt();controller.SelectReceipt(index);controller.view.CloseReceipts();
-        if((wanted.required&DeliveryAction.Hand)!=0) {
-            Assert.IsTrue(batch.Call(index,105,wanted.required&~DeliveryAction.Hand));batch.Outside[4]=true;
-        }
         controller.player.position=controller.doors[4].position+Vector3.right*.4f;yield return null;
-        controller.OpenInteraction();controller.ChooseDelivery((wanted.required&DeliveryAction.Hand)!=0?DeliveryAction.Hand:DeliveryAction.Door);
+        controller.OpenInteraction();yield return null;
+        // 현관은 항상 세 행동부터 시작한다. 이미 나온 상태를 주입하지 않고 실제 노크/벨로 응대한다.
+        if((wanted.required&DeliveryAction.Hand)!=0) {
+            Assert.IsTrue(controller.ActivateInteractionSlot((wanted.required&DeliveryAction.Bell)!=0?2:1));
+            yield return Until(()=>controller.CustomerState==DeliveryCustomerState.Available);
+        }
+        controller.ChooseDelivery((wanted.required&DeliveryAction.Hand)!=0?DeliveryAction.Hand:DeliveryAction.Door);
         controller.SelectBag(bag.id);controller.OpenConfirmation();
         StringAssert.Contains("주문 105호 / 현재 105호",controller.view.confirmationDestination.text);
         controller.Confirm();Assert.IsNotNull(controller.LastResult);Assert.IsTrue(controller.LastResult.Success);

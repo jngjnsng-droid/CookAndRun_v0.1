@@ -13,7 +13,7 @@ namespace CookAndRun.Delivery
         /// <summary>표시/검증 읽기 전용: 문 manifest의 현재 프레임(0 닫힘, 7 열림).</summary>
         public int VisibleDoorFrame=>doorFrame;
         /// <summary>표시/검증 읽기 전용: 별도 봉투 대신 NPC에 그려진 봉투가 보이는지 읽는다.</summary>
-        public bool NpcBagVisible=>npc.gameObject.activeSelf && (motionPack!=null && (NpcPoseSet==DeliveryNpcPoseSet.CalmClose || NpcPoseSet==DeliveryNpcPoseSet.AngryClose) || animationPack!=null && NpcPoseSet==DeliveryNpcPoseSet.Receiving && animationPack.HasPaintedBag(VisibleNpcFrame));
+        public bool NpcBagVisible=>npc.gameObject.activeSelf && (stage1Art!=null && VisibleNpcFrame>=3 || motionPack!=null && (NpcPoseSet==DeliveryNpcPoseSet.CalmClose || NpcPoseSet==DeliveryNpcPoseSet.AngryClose) || animationPack!=null && NpcPoseSet==DeliveryNpcPoseSet.Receiving && animationPack.HasPaintedBag(VisibleNpcFrame));
         /// <summary>표시/검증 읽기 전용: 마지막 보행 후 불투명 신체가 실제 문틀 마스크 밖에 들어간 상태.</summary>
         public bool ExitFullyOccluded {get;private set;}
         /// <summary>검증 읽기 전용: 종료된 보행 포즈 수. 주문 진행 수가 아니다.</summary>

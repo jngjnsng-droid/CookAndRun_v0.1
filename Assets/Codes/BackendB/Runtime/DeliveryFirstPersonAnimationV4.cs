@@ -31,7 +31,7 @@ namespace CookAndRun.Delivery
         public float GroundTransferError {get;private set;}
         /// <summary>검증 읽기: 고정된 지면 좌표를 투영한 값과 현재 봉투 바닥의 오차.</summary>
         public float GroundProjectionError=>!BagGrounded?0:Vector2.Distance(InComposition(envelope.rectTransform.position),motionPack.ProjectGround(motionPack.groundPoint,lookPitch,out _));
-        /// <summary>표시/검증 읽기: 손잡이를 잡은 뒤에만 문 움직임을 허용한다.</summary>
+        /// <summary>표시/검증 읽기: 문 접점에 손을 댄 뒤에만 닫기를 허용한다. 튜토리얼은 손잡이, Stage1은 안쪽 문 가장자리다.</summary>
         public bool DoorHandleContacted {get;private set;}
         /// <summary>이전 v4 전용: 외부 복제 손의 좌표 오차. v4.1에서는 복제 손을 그리지 않아 사용하지 않는다. 0을 팔 연결/가림 통과 근거로 쓰지 않는다.</summary>
         public float DoorHandleError {get;private set;}
