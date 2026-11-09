@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="13" result="Passed" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-09 09:40:44Z" end-time="2026-11-09 09:40:46Z" duration="2.7147311">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_StageIntroValidation" fullname="CookAndRun_StageIntroValidation" runstate="Runnable" testcasecount="226" result="Passed" start-time="2026-11-09 09:40:44Z" end-time="2026-11-09 09:40:46Z" duration="2.714731" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1289" name="CookAndRun.Transition.Tests.dll" fullname="/private/tmp/cook-tutorial-layout-validation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="65" result="Passed" start-time="2026-11-09 09:40:44Z" end-time="2026-11-09 09:40:46Z" duration="2.625133" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="8932" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1231" name="OrderArrivalTests" fullname="OrderArrivalTests" classname="OrderArrivalTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-09 09:35:55Z" end-time="2026-11-09 09:36:34Z" duration="39.094225" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1232" name="TutorialThenStage1AnnouncesEachBatchOnceWithoutChangingGameplay" fullname="OrderArrivalTests.TutorialThenStage1AnnouncesEachBatchOnceWithoutChangingGameplay" methodname="TutorialThenStage1AnnouncesEachBatchOnceWithoutChangingGameplay" classname="OrderArrivalTests" runstate="Runnable" seed="902554254" result="Passed" start-time="2026-11-09 09:35:53Z" end-time="2026-11-09 09:36:34Z" duration="40.837154" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+]]></output>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1249" name="Stage1OpeningTests" fullname="Stage1OpeningTests" classname="Stage1OpeningTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-09 09:36:36Z" end-time="2026-11-09 09:37:18Z" duration="42.100392" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1250" name="ArtHasTwelveFootAlignedFramesAndIndividualPropsWithTutorialFont" fullname="Stage1OpeningTests.ArtHasTwelveFootAlignedFramesAndIndividualPropsWithTutorialFont" methodname="ArtHasTwelveFootAlignedFramesAndIndividualPropsWithTutorialFont" classname="Stage1OpeningTests" runstate="Runnable" seed="331708136" result="Passed" start-time="2026-11-09 09:36:34Z" end-time="2026-11-09 09:36:34Z" duration="0.017575" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1251" name="SelectionOneLocksUntilBannerFadesAndStartsExactlyOneBatch" fullname="Stage1OpeningTests.SelectionOneLocksUntilBannerFadesAndStartsExactlyOneBatch" methodname="SelectionOneLocksUntilBannerFadesAndStartsExactlyOneBatch" classname="Stage1OpeningTests" runstate="Runnable" seed="1903227598" result="Passed" start-time="2026-11-09 09:36:34Z" end-time="2026-11-09 09:37:18Z" duration="43.865695" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1252" name="StageIntroductionTests" fullname="StageIntroductionTests" classname="StageIntroductionTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-09 09:37:20Z" end-time="2026-11-09 09:38:36Z" duration="76.706577" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1254" name="EarnedMoneySurvivesFailureRetryWithoutReusingSettlements" fullname="StageIntroductionTests.EarnedMoneySurvivesFailureRetryWithoutReusingSettlements" methodname="EarnedMoneySurvivesFailureRetryWithoutReusingSettlements" classname="StageIntroductionTests" runstate="Runnable" seed="2114040804" result="Passed" start-time="2026-11-09 09:37:18Z" end-time="2026-11-09 09:37:18Z" duration="0.003720" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1253" name="ProfilePreservesLongAmountsPurchasesAndMigratesClears" fullname="StageIntroductionTests.ProfilePreservesLongAmountsPurchasesAndMigratesClears" methodname="ProfilePreservesLongAmountsPurchasesAndMigratesClears" classname="StageIntroductionTests" runstate="Runnable" seed="97734487" result="Passed" start-time="2026-11-09 09:37:18Z" end-time="2026-11-09 09:37:18Z" duration="0.001877" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1255" name="SuccessfulTutorialToursMapAndUnlocksReplayWithPersistentEconomy" fullname="StageIntroductionTests.SuccessfulTutorialToursMapAndUnlocksReplayWithPersistentEconomy" methodname="SuccessfulTutorialToursMapAndUnlocksReplayWithPersistentEconomy" classname="StageIntroductionTests" runstate="Runnable" seed="462675090" result="Passed" start-time="2026-11-09 09:37:18Z" end-time="2026-11-09 09:38:36Z" duration="78.463465" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+]]></output>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1256" name="StageSelectionAppearanceTests" fullname="StageSelectionAppearanceTests" classname="StageSelectionAppearanceTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-09 09:38:38Z" end-time="2026-11-09 09:38:49Z" duration="10.744147" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1257" name="ButtonsHaveUniformVisibleSizeAndAlignedCaptionsWithoutChangingClicks" fullname="StageSelectionAppearanceTests.ButtonsHaveUniformVisibleSizeAndAlignedCaptionsWithoutChangingClicks" methodname="ButtonsHaveUniformVisibleSizeAndAlignedCaptionsWithoutChangingClicks" classname="StageSelectionAppearanceTests" runstate="Runnable" seed="378368185" result="Passed" start-time="2026-11-09 09:38:36Z" end-time="2026-11-09 09:38:37Z" duration="0.157026" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1258" name="ClearDimsButAllowsReplayAndHoverDarkensBothStates" fullname="StageSelectionAppearanceTests.ClearDimsButAllowsReplayAndHoverDarkensBothStates" methodname="ClearDimsButAllowsReplayAndHoverDarkensBothStates" classname="StageSelectionAppearanceTests" runstate="Runnable" seed="797210065" result="Passed" start-time="2026-11-09 09:38:37Z" end-time="2026-11-09 09:38:49Z" duration="12.504769" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1259" name="StageSelectionTests" fullname="StageSelectionTests" classname="StageSelectionTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-09 09:38:51Z" end-time="2026-11-09 09:40:03Z" duration="72.625150" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1261" name="BothMenusStartTutorialAndSelectionAllowsRepeatVisits" fullname="StageSelectionTests.BothMenusStartTutorialAndSelectionAllowsRepeatVisits" methodname="BothMenusStartTutorialAndSelectionAllowsRepeatVisits" classname="StageSelectionTests" runstate="Runnable" seed="1630715930" result="Passed" start-time="2026-11-09 09:38:49Z" end-time="2026-11-09 09:40:03Z" duration="74.214807" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1260" name="SelectionHasFiveWiredStagesQuestionAndUnwiredShop" fullname="StageSelectionTests.SelectionHasFiveWiredStagesQuestionAndUnwiredShop" methodname="SelectionHasFiveWiredStagesQuestionAndUnwiredShop" classname="StageSelectionTests" runstate="Runnable" seed="1237835139" result="Passed" start-time="2026-11-09 09:40:03Z" end-time="2026-11-09 09:40:03Z" duration="0.154761" asserts="0">
+          <properties />
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1262" name="TutorialCompletionAndKnockTests" fullname="TutorialCompletionAndKnockTests" classname="TutorialCompletionAndKnockTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-09 09:40:44Z" end-time="2026-11-09 09:40:46Z" duration="2.615287" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1263" name="ClearBadgeRequiresAcceptedSuccessAndSurvivesRepeatVisit" fullname="TutorialCompletionAndKnockTests.ClearBadgeRequiresAcceptedSuccessAndSurvivesRepeatVisit" methodname="ClearBadgeRequiresAcceptedSuccessAndSurvivesRepeatVisit" classname="TutorialCompletionAndKnockTests" runstate="Runnable" seed="1156516098" result="Passed" start-time="2026-11-09 09:40:03Z" end-time="2026-11-09 09:40:42Z" duration="38.581760" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1265" name="FirstPersonKnockUsesOneTapAtEachOfTwoContacts" fullname="TutorialCompletionAndKnockTests.FirstPersonKnockUsesOneTapAtEachOfTwoContacts" methodname="FirstPersonKnockUsesOneTapAtEachOfTwoContacts" classname="TutorialCompletionAndKnockTests" runstate="Runnable" seed="1318899853" result="Passed" start-time="2026-11-09 09:40:42Z" end-time="2026-11-09 09:40:46Z" duration="4.384788" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1264" name="KnockActionContainsTwoSeparatedDryTaps" fullname="TutorialCompletionAndKnockTests.KnockActionContainsTwoSeparatedDryTaps" methodname="KnockActionContainsTwoSeparatedDryTaps" classname="TutorialCompletionAndKnockTests" runstate="Runnable" seed="682620599" result="Passed" start-time="2026-11-09 09:40:46Z" end-time="2026-11-09 09:40:46Z" duration="0.006039" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: /Users/jeongjinseong/Library/Application Support/DefaultCompany/CookAndRun_StageIntroValidation/TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

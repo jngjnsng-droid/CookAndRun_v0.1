@@ -10,6 +10,6 @@
   <Project Path="CookAndRun.Cooking.Tests.csproj" />
   <Project Path="CookAndRun.Delivery.Tests.csproj" />
   <Project Path="CookAndRun.Audio.csproj" />
-  <Project Path="CookAndRun.BackendA.Integration.Tests.csproj" />
   <Project Path="CookAndRun.Progression.Unity.csproj" />
+  <Project Path="CookAndRun.BackendA.Integration.Tests.csproj" />
 </Solution>

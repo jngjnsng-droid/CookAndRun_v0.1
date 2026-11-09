@@ -13,6 +13,8 @@ using Object = UnityEngine.Object;
 
 public sealed class StageSelectionTests
 {
+    [SetUp] public void PrepareSavedProfile()=>TutorialTestActions.BeginSavedProfile(nameof(StageSelectionTests),63);
+    [TearDown] public void RestoreSavedProfile()=>TutorialTestActions.EndSavedProfile(nameof(StageSelectionTests));
     [Test]
     public void SelectionHasFiveWiredStagesQuestionAndUnwiredShop()
     {
@@ -63,6 +65,7 @@ public sealed class StageSelectionTests
             Assert.IsNotNull(menu, "메뉴 컴포넌트: " + name);
             type.GetMethod("GameStart").Invoke(menu, null);
             yield return Ready("Kitchen");
+            yield return TutorialTestActions.AcceptBriefing();
             yield return Until(() => flow.CanAcceptActions);
             Assert.IsTrue(flow.HasRun); Assert.IsTrue(flow.TutorialMode);
             Assert.IsFalse(flow.Session.CurrentRules.HasTimeLimit, "주방 튜토리얼은 본편 제한 시간을 사용하지 않는다.");

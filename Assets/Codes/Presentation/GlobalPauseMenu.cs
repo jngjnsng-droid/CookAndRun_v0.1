@@ -1,5 +1,6 @@
 using System.Collections;
 using CookAndRun.Progression;
+using CookAndRun.Cooking;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -45,15 +46,23 @@ namespace CookAndRun.Presentation
         void Update()
         {
             if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame || GameplayLoadingBridge.PauseShortcutConsumedThisFrame) return;
+            if (!GameplayLoadingBridge.IsSystemMenuOpen && !opening && !CanOpenInKitchen())
+                return; // 조립/배달 등 화면의 자체 ESC 닫기 처리를 보존한다.
             GameplayLoadingBridge.ConsumePauseShortcut();
             if (GameplayLoadingBridge.IsSystemMenuOpen && settingsPanel.activeSelf && panel.activeSelf) CloseSettings();
             else if (GameplayLoadingBridge.IsSystemMenuOpen || opening) ResumeGame();
             else OpenMenu();
         }
-        /// <summary>프론트 ESC/일시정지 버튼 요청. 씬 전환 중에는 무시하며 실제 정지는 A가 처리한다.</summary>
+        private static bool CanOpenInKitchen()
+        {
+            return SceneManager.GetActiveScene().name == "Kitchen" && !BurgerAssemblyOverlay.BlocksKitchenInput &&
+                GameplayLoadingBridge.CanOpenSystemMenu;
+        }
+        /// <summary>프론트 ESC/일시정지 버튼 요청. 주방 플레이 중에만 열며 조립/로딩/다른 씬에서는 무시한다.
+        /// 인자·반환값 없음. 실제 정지는 A가 처리하며 화면은 시간을 직접 변경하지 않는다.</summary>
         public void OpenMenu()
         {
-            if (opening || GameplayLoadingBridge.IsSystemMenuOpen || !GameplayLoadingBridge.SetSystemMenuOpen(true)) return;
+            if (!CanOpenInKitchen() || opening || GameplayLoadingBridge.IsSystemMenuOpen || !GameplayLoadingBridge.SetSystemMenuOpen(true)) return;
             opening = true; int request = ++operation;
             StartCoroutine(CaptureAndShow(request));
         }
@@ -69,11 +78,11 @@ namespace CookAndRun.Presentation
             if (capture != null)
             {
                 ReleaseTextures();
-                int w = Mathf.Max(16, capture.width / 4), h = Mathf.Max(16, capture.height / 4);
-                blurred = new RenderTexture(w, h, 0) { filterMode = FilterMode.Bilinear };
-                intermediate = new RenderTexture(w, h, 0) { filterMode = FilterMode.Bilinear };
+                int w = Mathf.Max(16, capture.width / 2), h = Mathf.Max(16, capture.height / 2);
+                blurred = new RenderTexture(w, h, 0) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+                intermediate = new RenderTexture(w, h, 0) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
                 Graphics.Blit(capture, blurred);
-                if (ownedBlur != null) for (int i = 0; i < 3; i++)
+                if (ownedBlur != null) for (int i = 0; i < 6; i++)
                 {
                     ownedBlur.SetVector("_Direction", new Vector4(1,0,0,0)); Graphics.Blit(blurred, intermediate, ownedBlur);
                     ownedBlur.SetVector("_Direction", new Vector4(0,1,0,0)); Graphics.Blit(intermediate, blurred, ownedBlur);

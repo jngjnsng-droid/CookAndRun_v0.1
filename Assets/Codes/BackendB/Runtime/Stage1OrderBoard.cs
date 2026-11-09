@@ -24,13 +24,13 @@ namespace CookAndRun.Delivery
             legacy.gameObject.SetActive(false);
             DeliveryReadableStyle.FramePanel(gameObject);
             if(compact) {
-                Label(transform,"Title","이번 주문",12,6,220,30,18);
+                if(!run.IsTutorial)Label(transform,"Title","이번 주문",12,6,220,30,18);
                 var closeRect=(RectTransform)close.transform;
                 closeRect.anchorMin=closeRect.anchorMax=closeRect.pivot=new Vector2(0,1);
                 closeRect.anchoredPosition=new Vector2(236,-5);closeRect.sizeDelta=new Vector2(34,34);
                 var arrow=close.GetComponent<Image>();arrow.sprite=OrderHudAtlas.RedClose();arrow.preserveAspect=true;
                 var closeLabel=close.GetComponentInChildren<Text>(true);if(closeLabel!=null)closeLabel.gameObject.SetActive(false);
-                if(run.IsTutorial) content=Rect(transform,"Summary",8,40,260,188);
+                if(run.IsTutorial) content=Rect(transform,"Summary",8,8,260,312);
                 else
                 {
                     tabs=Rect(transform,"Orders",8,40,260,32);
@@ -123,7 +123,31 @@ namespace CookAndRun.Delivery
         void CompactOrder(DeliveryOrder order)
         {
             if(order?.expected==null)return;
-            float offset=run.IsTutorial?0:28;
+            if(run.IsTutorial) {
+                Label(content,"Destination","배달지: "+run.TutorialSource.DestinationLabel,8,0,218,26,16);
+                Label(content,"ContentsHeading","구성 요소",8,36,244,24,16);
+                int foodIndex=0;
+                foreach(var food in order.expected.foods.Take(3)) {
+                    float x=foodIndex++*84;
+                    TutorialIcon("Food"+foodIndex,art!=null?art.Food(food.id):null,x+23,64,38);
+                    var name=Label(content,"FoodSummary"+foodIndex,Name(food)+" ×"+food.count,x,104,84,35,13);name.alignment=TextAnchor.UpperCenter;
+                }
+                Label(content,"CookingHeading","조리 · 기본 버거에서 변경",8,142,244,26,16);
+                int changeIndex=0;
+                foreach(var burger in order.expected.burgers)foreach(var ingredient in TutorialBurgerConvention.BasicIngredients()) {
+                    int count=burger.ingredients.Where(a=>a.id==ingredient.id).Sum(a=>a.count);
+                    if(count==ingredient.count)continue;
+                    TutorialChip("Cooking"+changeIndex,art!=null?art.Food(ingredient.id):null,
+                        ingredient.label+(count==0?" 빼기":" "+(count>ingredient.count?"+":"−")+System.Math.Abs(count-ingredient.count)),changeIndex++%2*126,172+(changeIndex-1)/2*40,count<ingredient.count);
+                }
+                float deliveryY=176+Mathf.Ceil(changeIndex/2f)*40;
+                Label(content,"DeliveryHeading","배달",8,deliveryY,244,26,16);deliveryY+=30;
+                int action=0;
+                if((order.forbidden&DeliveryAction.Bell)!=0)TutorialChip("NoBell",ActionIcon(0),"벨 금지",action++*126,deliveryY,true);
+                if((order.required&DeliveryAction.Door)!=0)TutorialChip("AtDoor",ActionIcon(2),"문 앞",action++*126,deliveryY,false);
+                return;
+            }
+            float offset=28;
             if(!run.IsTutorial)Label(content,"Destination",order.destinationId+"호 · "+(run.Batch.Delivery.IsCompleted(order.orderId)?"완료":"배달 대기"),8,0,244,24,14);
             var foods=order.expected.foods.GroupBy(a=>a.id)
                 .Select(g=>new Amount(g.Key,Name(g.First()),g.Sum(a=>a.count))).Take(3).ToArray();
@@ -167,6 +191,14 @@ namespace CookAndRun.Delivery
                 scroll.StopMovement();scroll.verticalNormalizedPosition=1;
             }
             else if(row==0)Label(content,"Request",order.requestText,8,94,244,80,14);
+        }
+        void TutorialIcon(string name,Sprite sprite,float x,float y,float size) {
+            var icon=Rect(content,name,x,y,size,size).gameObject.AddComponent<Image>();icon.sprite=sprite;icon.preserveAspect=true;icon.raycastTarget=false;
+        }
+        void TutorialChip(string name,Sprite sprite,string caption,float x,float y,bool minus) {
+            TutorialIcon(name+"Icon",sprite,x+4,y+3,32);
+            var text=Label(content,name+"Caption",caption,x+40,y,84,38,15);
+            text.color=minus?new Color(.65f,.18f,.08f):new Color(.15f,.36f,.20f);
         }
         Sprite ActionIcon(int index) => art!=null && art.actions!=null && index<art.actions.Length?art.actions[index]:null;
         void CompactRequest(string caption,Sprite sprite,bool prohibited,int row)

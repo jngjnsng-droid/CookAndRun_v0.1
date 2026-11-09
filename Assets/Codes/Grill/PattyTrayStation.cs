@@ -55,7 +55,7 @@ namespace CookAndRun.Cooking
             var texture = config.pattyTrayPromptTexture;
             promptSprite = KitchenFoodSprites.Crop(texture, config.pattyTrayPromptRect, new Vector2(2135, 737), "PattyTrayPrompt");
             prompt.sprite = promptSprite;
-            if (promptSprite != null) prompt.transform.localScale = Vector3.one * (config.promptWidth / promptSprite.bounds.size.x);
+            if (promptSprite != null) prompt.transform.localScale = Vector3.one * (KitchenFoodSprites.InteractionPromptScale(promptSprite));
             prompt.transform.position = center + config.promptOffset;
             Subscribe(); RefreshStack(); RefreshPrompt();
         }

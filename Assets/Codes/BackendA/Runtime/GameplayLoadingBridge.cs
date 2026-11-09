@@ -12,6 +12,12 @@ namespace CookAndRun.Progression
         /// <summary>선택 화면 프론트가 번호(0~5, 단위 없음)로 클리어 여부만 읽는다. 범위 오류는 false.
         /// 재선택/주문/재화/시간을 변경하지 않으며 표시용으로 사용한다.</summary>
         public static bool IsStageCleared(int stageNumber) => GameFlowController.EnsureExists().IsStageCleared(stageNumber);
+        /// <summary>선택 프론트가 0~5번 해금 여부를 조회한다. 범위 오류는 false이며 화면에서 추가 해금하지 않는다.</summary>
+        public static bool IsStageUnlocked(int stageNumber) => GameFlowController.EnsureExists().IsStageUnlocked(stageNumber);
+        /// <summary>선택 화면 프론트가 열릴 때 읽는 성공 후 소개 대기 여부. 상태 변경은 확인 요청으로만 처리한다.</summary>
+        public static bool StageIntroductionPending => GameFlowController.Instance!=null && GameFlowController.Instance.StageIntroductionPending;
+        /// <summary>마지막 계속하기 담당 요청. 현재 선택 씬의 대기 소개를 한 번 확인하면 true, 중복/전환 중은 false.</summary>
+        public static bool ConfirmStageIntroduction() => GameFlowController.EnsureExists().ConfirmStageIntroduction();
         /// <summary>선택 버튼 표시 담당: OnEnable 구독/OnDisable 해제. 실제 성공 기록 추가 시 색상만 갱신한다.
         /// 구독 직후 IsStageCleared를 읽어 현재 상태를 표시하고 중복 클리어 처리는 요청하지 않는다.</summary>
         public static event Action StageClearsChanged
@@ -19,6 +25,26 @@ namespace CookAndRun.Progression
             add { GameFlowController.EnsureExists().StageClearsChanged += value; }
             remove { if (GameFlowController.Instance != null) GameFlowController.Instance.StageClearsChanged -= value; }
         }
+        /// <summary>튜토리얼 설명 시작 버튼 담당 호출. true면 현재 설명 확인 수락, false면 중복/전환/다른 화면으로 무변경.
+        /// 시계 잠금은 A가 관리하므로 프론트가 timeScale/시간을 직접 변경하지 않는다.</summary>
+        public static bool ConfirmTutorialBriefing() => GameFlowController.EnsureExists().ConfirmTutorialBriefing();
+        /// <summary>스토리 직후 규칙 설명 확인 버튼 담당 호출. true면 규칙 확인 기록, false면 중복/잘못된 단계다.
+        /// 소유 로딩 잠금은 설명창이 End로 해제하며 시간·재화를 직접 바꾸지 않는다.</summary>
+        public static bool ConfirmTutorialRules() => GameFlowController.EnsureExists().ConfirmTutorialRules();
+        /// <summary>안내가 재연결 시 읽는 0번 패티 Space 요청 기록. 자동 완성 조건으로 쓰지 않으며 본편은 false다.</summary>
+        public static bool TutorialPattyLessonRead => IsTutorialMode && GameFlowController.Instance.TutorialPattyLessonRead;
+        /// <summary>안내가 재연결 시 읽는 0번 튀김 Space 요청 기록. 자동 완성 조건으로 쓰지 않으며 본편은 false다.</summary>
+        public static bool TutorialFriesLessonRead => IsTutorialMode && GameFlowController.Instance.TutorialFriesLessonRead;
+        /// <summary>조리 안내의 Space 입력 담당. fries=true는 튀김, false는 패티이며 true일 때만 확인을 수락한다.
+        /// 실패는 무변경. 안내는 로딩 잠금을 만들지 않으며 일반 이동과 조리를 유지한다.</summary>
+        public static bool ConfirmTutorialCookingLesson(bool fries) => GameFlowController.EnsureExists().ConfirmTutorialCookingLesson(fries);
+        /// <summary>조리 시간 소유자 B가 Cooking 슬롯 Tick 전에 호출. fries=true는 튀김, false는 패티.
+        /// true는 Space 요청 한 번 소비, false는 무변경. 완성 시점 이동만 하며 음식은 지급하지 않는다.</summary>
+        public static bool ConsumeTutorialCookingSkip(bool fries) => GameFlowController.Instance!=null && GameFlowController.Instance.ConsumeTutorialCookingSkip(fries);
+        /// <summary>일시정지 메뉴 프론트가 열기 전에 읽는다. 진행 중 회차이고 로딩/전환 중이 아니면 true.
+        /// 읽기 전용이며 화면 종류와 조립 모달 여부는 프론트가 추가 검사한다. false이면 메뉴 열기를 무시한다.</summary>
+        public static bool CanOpenSystemMenu => GameFlowController.Instance != null && GameFlowController.Instance.HasRun &&
+            GameFlowController.Instance.Session.State == SessionState.Playing && !IsLoading && !GameFlowController.Instance.IsSwitchingScene;
         /// <summary>프론트가 매 프레임 읽는 전역 메뉴/ESC 소비/튜토리얼 상태. 값을 직접 변경하지 않는다.</summary>
         public static bool IsSystemMenuOpen => GameFlowController.Instance != null && GameFlowController.Instance.IsSystemMenuOpen;
         /// <summary>이번 프레임 ESC 처리 여부. 다른 모달은 true이면 같은 ESC를 다시 처리하지 않는다.</summary>

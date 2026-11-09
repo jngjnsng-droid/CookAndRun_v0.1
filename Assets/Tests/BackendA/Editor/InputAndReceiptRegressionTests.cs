@@ -29,7 +29,7 @@ public sealed class InputAndReceiptRegressionTests
     static IEnumerator StartTutorial()
     {
         GameplayLoadingBridge.SceneLoader=Load;
-        var flow=GameFlowController.EnsureExists();Assert.IsTrue(flow.StartTutorialGame());
+        var flow=GameFlowController.EnsureExists();Assert.IsTrue(flow.StartTutorialGame());yield return TutorialTestActions.AcceptBriefing();
         yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && flow.CanAcceptActions);
         var opening=Find("CookAndRun.Opening.KitchenOpening");
         ((Button)Read(opening,"OrderReceiptButton")).onClick.Invoke();Stage1Run.Instance.hud.ordersClose.onClick.Invoke();
@@ -62,12 +62,12 @@ public sealed class InputAndReceiptRegressionTests
             KeyPress(assembly,keyboard,Key.Backspace);Assert.AreEqual(0,Read(assembly,"LayerCount"));yield return null;
             // 안내 재료와 다른 선택으로 이동해도 튜토리얼 F는 안내된 다음 재료를 한 번만 올린다.
             KeyPress(assembly,keyboard,Key.A);yield return null;
-            for(int i=0;i<6;i++) {KeyPress(assembly,keyboard,Key.F);Assert.AreEqual(i+1,Read(assembly,"LayerCount"));yield return null;}
+            for(int i=0;i<11;i++) {KeyPress(assembly,keyboard,Key.F);Assert.AreEqual(i+1,Read(assembly,"LayerCount"));yield return null;}
             Assert.IsTrue((bool)Read(assembly,"TutorialRecipeReady"));
             KeyPress(assembly,keyboard,Key.F);yield return null;
             Assert.IsNull(Find("CookAndRun.Cooking.BurgerAssemblyController"));
             var burger=(BurgerRecipe)Call(inventory,"GetBurger",0);
-            Assert.AreEqual(6,burger.Layers.Count);Assert.AreEqual(0,burger.CountOf(BurgerIngredient.Onion));
+            Assert.AreEqual(11,burger.Layers.Count);Assert.AreEqual(0,burger.CountOf(BurgerIngredient.Onion));
             Assert.AreEqual(0,tray.GetType().GetProperty("Count").GetValue(tray));
         } finally {InputSystem.RemoveDevice(keyboard);InputSystem.settings=original;Object.DestroyImmediate(settings);}
     }
@@ -79,7 +79,7 @@ public sealed class InputAndReceiptRegressionTests
     {
         yield return StartTutorial();
         var flow=GameFlowController.Instance;
-        var observed=new TutorialGuideObservation {walkedDistance=1,ranDistance=1,cookedPatties=1,trayPatties=1,fries=1,drinks=1,burgers=1,packingFoods=3,packedBags=1};
+        var observed=new TutorialGuideObservation {walkedDistance=1,ranDistance=1,cookedPatties=1,trayPatties=1,fries=1,drinks=1,burgers=1,packingFoods=3,packedBags=1,rulesRead=true};
         for(int i=0;i<5;i++)flow.ObserveTutorialGuide(observed);
         Assert.AreEqual(TutorialGuideStep.TakeDrink,flow.TutorialGuide.Step);
         yield return Load("Tutorial_delivery");yield return null;yield return null;
@@ -87,18 +87,20 @@ public sealed class InputAndReceiptRegressionTests
         var guide=Find("CookAndRun.Presentation.GuidedKitchenTutorial");
         var panel=(GameObject)guide.GetType().GetField("panel").GetValue(guide);
         Assert.IsFalse(hud.orders.gameObject.activeSelf);Assert.IsFalse(hud.ordersPanel.activeSelf);
-        Assert.IsTrue(c.view.receiptButton.gameObject.activeInHierarchy);Assert.IsFalse(panel.activeSelf);
+        Assert.IsTrue(c.view.receiptButton.gameObject.activeInHierarchy);Assert.IsTrue(panel.activeSelf);
+        Assert.AreEqual("배달 안내",((Text)guide.GetType().GetField("progress").GetValue(guide)).text);
+        StringAssert.DoesNotContain("냉장고",((Text)guide.GetType().GetField("instruction").GetValue(guide)).text);
         Assert.AreEqual(TutorialGuideStep.TakeDrink,flow.TutorialGuide.Step,"표시 숨김이 진행 상태를 강제로 바꾸지 않음");
         Capture("DeliveryClosed",1280,720);
         c.view.receiptButton.onClick.Invoke();yield return null;yield return null;
-        Assert.IsTrue(c.ReceiptOpen);Assert.IsFalse(panel.activeSelf);
-        Assert.IsFalse(((Image)guide.GetType().GetField("targetArrow").GetValue(guide)).gameObject.activeSelf);
+        Assert.IsTrue(c.ReceiptOpen);Assert.IsTrue(panel.activeSelf);
+        Assert.IsTrue(((Image)guide.GetType().GetField("targetArrow").GetValue(guide)).gameObject.activeSelf);
         Capture("ReceiptPortrait",523,807);Capture("ReceiptLandscape",1280,720);
-        c.view.receiptEntry.onClick.Invoke();yield return null;Assert.IsFalse(panel.activeSelf);
-        c.view.CloseReceipts();yield return null;yield return null;Assert.IsFalse(panel.activeSelf);
+        c.view.receiptEntry.onClick.Invoke();yield return null;Assert.IsTrue(panel.activeSelf);
+        c.view.CloseReceipts();yield return null;yield return null;Assert.IsTrue(panel.activeSelf);
         for(int i=0;i<4;i++)flow.ObserveTutorialGuide(observed);
         Assert.AreEqual(TutorialGuideStep.Deliver,flow.TutorialGuide.Step);
-        yield return null;Assert.IsFalse(panel.activeSelf,"배달 단계까지 진행해도 주방 안내는 표시하지 않음");
+        yield return null;Assert.IsTrue(panel.activeSelf,"배달 안내는 유지하고 주방 안내로 돌아가지 않음");
         Assert.IsFalse(hud.orders.gameObject.activeSelf);
     }
     static void Capture(string name,int width,int height)

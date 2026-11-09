@@ -82,7 +82,7 @@ public sealed class TutorialDeliveryRetryTests
         GameplayLoadingBridge.SceneLoader=Load;
         var flow=GameFlowController.EnsureExists();
         Assert.IsNotNull(flow);
-        Assert.IsTrue(flow.StartTutorialGame());
+        Assert.IsTrue(flow.StartTutorialGame());yield return TutorialTestActions.AcceptBriefing();
         yield return Ready("Kitchen");
         yield return null;
         var run=Stage1Run.Instance;Assert.IsNotNull(run,"튜토리얼 Run 준비");run.EnsureStarted();run.hud?.CloseOrders();
@@ -140,7 +140,7 @@ public sealed class TutorialDeliveryRetryTests
     static IEnumerator WrongFoodJourney()
     {
         GameplayLoadingBridge.SceneLoader=Load;
-        var flow=GameFlowController.EnsureExists();Assert.IsTrue(flow.StartTutorialGame());yield return Ready("Kitchen");yield return null;
+        var flow=GameFlowController.EnsureExists();Assert.IsTrue(flow.StartTutorialGame());yield return TutorialTestActions.AcceptBriefing();yield return Ready("Kitchen");yield return null;
         var run=Stage1Run.Instance;Assert.IsNotNull(run,"튜토리얼 Run 준비");run.EnsureStarted();run.hud?.CloseOrders();
         Assert.IsTrue(run.TryReceiveCookedBag(new Bag{id="wrong-food",contents=Meal(2)},run.AttemptToken));
         Assert.IsTrue(flow.LoadGameplayScene(run.DeliveryScene));yield return Ready(run.DeliveryScene);yield return null;

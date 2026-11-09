@@ -35,7 +35,7 @@ public sealed class DeliveryBagContentsTests
     }
     static IEnumerator Journey()
     {
-        GameplayLoadingBridge.SceneLoader=Load;var flow=GameFlowController.EnsureExists();Assert.IsTrue(flow.StartTutorialGame());
+        GameplayLoadingBridge.SceneLoader=Load;var flow=GameFlowController.EnsureExists();Assert.IsTrue(flow.StartTutorialGame());yield return TutorialTestActions.AcceptBriefing();
         yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && flow.CanAcceptActions);yield return null;yield return null;
         var inventory=Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).First(c=>c.GetType().Name=="KitchenInventoryView");
         var sprites=(Sprite[])Field(inventory,"itemSprites");var drinks=Enumerable.Range(0,4).Select(i=>sprites[(int)FoodItem.ColaCan+i]).ToArray();
@@ -53,7 +53,7 @@ public sealed class DeliveryBagContentsTests
         var list=c.view.contents;string initial=Snapshot(list);
         for(int i=1;i<=3;i++)StringAssert.Contains("햄버거 "+i,initial);
         Assert.Greater(list.rows.Count(r=>r.root.activeSelf),16,"모든 햄버거를 같은 스크롤에 표시");
-        StringAssert.Contains("치즈:×2",initial);StringAssert.Contains("치즈:×4",initial);
+        StringAssert.Contains("치즈 1개 추가",initial);StringAssert.Contains("치즈 3개 추가",initial);
         yield return null;yield return null;
         for(int i=0;i<4;i++) {
             Assert.IsNotNull(drinks[i],"주방 씬 해제 후 공용 Sprite 유지");
@@ -69,7 +69,7 @@ public sealed class DeliveryBagContentsTests
         }
         yield return null;Assert.AreEqual(initial,Snapshot(list));
         c.SelectBag("bag-changed");string next=Snapshot(list);
-        StringAssert.Contains("양파:×3",next);StringAssert.DoesNotContain("치즈",next);Assert.AreEqual("햄버거 1",list.burgerLabel.text);
+        StringAssert.Contains("양파 2개 추가",next);StringAssert.Contains("치즈 빼기",next);Assert.AreEqual("햄버거 1",list.burgerLabel.text);
         Assert.IsNull(list.HoveredFoodId);Assert.That(list.content.anchoredPosition.y,Is.EqualTo(0).Within(.01f));
         c.SelectBag("bag-no-burger");Assert.AreEqual("햄버거 없음",list.burgerLabel.text);Assert.AreEqual("",Snapshot(list));
         Assert.IsFalse(list.rows.Any(r=>r.root.activeSelf));Assert.AreEqual(3,run.Batch.Delivery.BagCount,"표시/호버는 봉투를 소비하지 않음");

@@ -45,7 +45,11 @@ namespace CookAndRun.Cooking
                 if (scene != "Kitchen" && scene != "Making_Burger") return;
             }
             float delta = packing ? Time.unscaledDeltaTime : Time.deltaTime;
-            foreach (var slot in slots) slot.Tick(delta);
+            foreach (var slot in slots) {
+                if(slot.State==PattyState.Cooking && GameplayLoadingBridge.ConsumeTutorialCookingSkip(true))
+                    slot.Tick(System.Math.Max(0,slot.CookSeconds-slot.ElapsedSeconds));
+                else slot.Tick(delta);
+            }
         }
     }
 }

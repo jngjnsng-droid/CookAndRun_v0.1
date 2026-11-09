@@ -301,12 +301,13 @@ namespace CookAndRun.Delivery
         public void ShowTooltip(Bag bag)
         {
             // 클릭 선택한 봉투는 다른 슬롯을 스쳐도 유지한다. 내용물 창의 음식에 접근할 수 있다.
-            if(selectedId!=null && bag.id!=selectedId && bagArea.activeInHierarchy)return;
+            bool tutorial=controller is TutorialDeliveryController && Stage1Run.Instance!=null && Stage1Run.Instance.IsTutorial;
+            if(!tutorial && selectedId!=null && bag.id!=selectedId && bagArea.activeInHierarchy)return;
             hoverPending = false; hoveredId = bag.id;
             tooltipText.text = FriendlyBagName(bag.id);
             contentsTitle.text = FriendlyBagName(bag.id) + " · 음식 " + bag.contents.foods.Sum(f=>(long)f.count) + "개";
             if(assetPack!=null && tooltipText!=contentsTitle)tooltipText.gameObject.SetActive(false);
-            contents.Show(bag.contents, true); tooltip.SetActive(true);
+            contents.Show(bag.contents, true, tutorial); tooltip.SetActive(true);
         }
         public void ScheduleTooltipHide() { if(selectedId!=null && bagArea.activeInHierarchy)return; hoverPending = true; hideAt = Time.unscaledTime + .15f; }
         public void KeepTooltip() { hoverPending = false; }

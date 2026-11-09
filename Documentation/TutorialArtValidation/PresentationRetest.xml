@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="4" result="Passed" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-09 08:39:05Z" end-time="2026-11-09 08:39:22Z" duration="17.0606201">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="222" result="Passed" start-time="2026-11-09 08:39:05Z" end-time="2026-11-09 08:39:22Z" duration="17.060620" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1284" name="CookAndRun.Transition.Tests.dll" fullname="/private/tmp/cook-tutorial-layout-validation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="61" result="Passed" start-time="2026-11-09 08:39:05Z" end-time="2026-11-09 08:39:22Z" duration="16.976110" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="7643" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1278" name="TutorialLessonRevisionTests" fullname="TutorialLessonRevisionTests" classname="TutorialLessonRevisionTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-09 08:38:45Z" end-time="2026-11-09 08:39:03Z" duration="18.261221" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1279" name="RulesConfirmedBeforeControlsDoNotRepeatAfterRunning" fullname="TutorialLessonRevisionTests.RulesConfirmedBeforeControlsDoNotRepeatAfterRunning" methodname="RulesConfirmedBeforeControlsDoNotRepeatAfterRunning" classname="TutorialLessonRevisionTests" runstate="Runnable" seed="171255656" result="Passed" start-time="2026-11-09 08:38:43Z" end-time="2026-11-09 08:38:43Z" duration="0.007559" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1280" name="StoryRulesControlsAndInstantCookingLessonsKeepButtonsAndStationsVisible" fullname="TutorialLessonRevisionTests.StoryRulesControlsAndInstantCookingLessonsKeepButtonsAndStationsVisible" methodname="StoryRulesControlsAndInstantCookingLessonsKeepButtonsAndStationsVisible" classname="TutorialLessonRevisionTests" runstate="Runnable" seed="1900072617" result="Passed" start-time="2026-11-09 08:38:43Z" end-time="2026-11-09 08:39:03Z" duration="20.019169" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[Packing UI stable layout average ms: 0.700222
+]]></output>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1281" name="TutorialRefreshTests" fullname="TutorialRefreshTests" classname="TutorialRefreshTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-09 08:39:05Z" end-time="2026-11-09 08:39:22Z" duration="16.970083" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1282" name="BasicBurgerAndRequestsUseRealDeltasWithoutChangingTheMainRecipe" fullname="TutorialRefreshTests.BasicBurgerAndRequestsUseRealDeltasWithoutChangingTheMainRecipe" methodname="BasicBurgerAndRequestsUseRealDeltasWithoutChangingTheMainRecipe" classname="TutorialRefreshTests" runstate="Runnable" seed="476656732" result="Passed" start-time="2026-11-09 08:39:03Z" end-time="2026-11-09 08:39:03Z" duration="0.002508" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1283" name="BriefingGatesClockAndDeliveryShowsAutomaticRequestsAndBagChanges" fullname="TutorialRefreshTests.BriefingGatesClockAndDeliveryShowsAutomaticRequestsAndBagChanges" methodname="BriefingGatesClockAndDeliveryShowsAutomaticRequestsAndBagChanges" classname="TutorialRefreshTests" runstate="Runnable" seed="1974830284" result="Passed" start-time="2026-11-09 08:39:03Z" end-time="2026-11-09 08:39:22Z" duration="18.757009" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: /Users/jeongjinseong/Library/Application Support/DefaultCompany/CookAndRun_0_1/TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

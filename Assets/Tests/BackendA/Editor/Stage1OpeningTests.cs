@@ -14,6 +14,8 @@ using Object = UnityEngine.Object;
 
 public sealed class Stage1OpeningTests
 {
+    [SetUp] public void PrepareSavedProfile()=>TutorialTestActions.BeginSavedProfile(nameof(Stage1OpeningTests),3);
+    [TearDown] public void RestoreSavedProfile()=>TutorialTestActions.EndSavedProfile(nameof(Stage1OpeningTests));
     static Type OpeningType => AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("CookAndRun.Opening.Stage1Opening")).First(t => t != null);
     static T Field<T>(object value, string name) => (T)value.GetType().GetField(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).GetValue(value);
 

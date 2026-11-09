@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="11" result="Failed(Child)" total="11" passed="9" failed="2" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-09 08:37:59Z" end-time="2026-11-09 08:37:59Z" duration="0.2340016">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="222" result="Failed" site="Child" start-time="2026-11-09 08:37:59Z" end-time="2026-11-09 08:37:59Z" duration="0.234002" total="11" passed="9" failed="2" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1284" name="CookAndRun.Transition.Tests.dll" fullname="/private/tmp/cook-tutorial-layout-validation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="61" result="Failed" site="Child" start-time="2026-11-09 08:37:59Z" end-time="2026-11-09 08:37:59Z" duration="0.194520" total="11" passed="9" failed="2" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="7531" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <output><![CDATA[ArgumentNullException: Value cannot be null.
+Parameter name: value
+UnityEngine.InputSystem.InputManager.set_settings (UnityEngine.InputSystem.InputSettings value) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:126)
+UnityEngine.InputSystem.InputManager.RestoreStateWithoutDevices (UnityEngine.InputSystem.InputManager+SerializedState state) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:4304)
+UnityEngine.InputSystem.InputSystem.InitializeInEditor (UnityEngine.InputSystem.LowLevel.IInputRuntime runtime) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3546)
+UnityEngine.InputSystem.InputSystem..cctor () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3496)
+Rethrow as TypeInitializationException: The type initializer for 'UnityEngine.InputSystem.InputSystem' threw an exception.
+UnityEngine.InputSystem.InputActionState.UnhookOnBeforeUpdate () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/Actions/InputActionState.cs:1260)
+UnityEngine.InputSystem.InputActionState.OnBeforeInitialUpdate () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/Actions/InputActionState.cs:1281)
+UnityEngine.InputSystem.Utilities.DelegateHelpers.InvokeCallbacksSafe (UnityEngine.InputSystem.Utilities.CallbackArray`1[System.Action]& callbacks, Unity.Profiling.ProfilerMarker marker, System.String callbackName, System.Object context) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/Utilities/DelegateHelpers.cs:21)
+UnityEngine.InputSystem.LowLevel.<>c__DisplayClass10_0:<set_onBeforeUpdate>b__0(NativeInputUpdateType)
+UnityEngineInternal.Input.NativeInputSystem:NotifyBeforeUpdate(NativeInputUpdateType) (at /Users/bokken/build/output/unity/unity/Modules/Input/Private/Input.cs:105)
+
+TypeInitializationException while executing 'InputSystem.onBeforeUpdate' callbacks
+ArgumentNullException: Value cannot be null.
+Parameter name: value
+UnityEngine.InputSystem.InputManager.set_settings (UnityEngine.InputSystem.InputSettings value) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:126)
+UnityEngine.InputSystem.InputManager.RestoreStateWithoutDevices (UnityEngine.InputSystem.InputManager+SerializedState state) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:4304)
+UnityEngine.InputSystem.InputSystem.InitializeInEditor (UnityEngine.InputSystem.LowLevel.IInputRuntime runtime) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3546)
+UnityEngine.InputSystem.InputSystem..cctor () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3496)
+Rethrow as TypeInitializationException: The type initializer for 'UnityEngine.InputSystem.InputSystem' threw an exception.
+UnityEngine.InputSystem.InputManager.CheckAllDevicesOptimizedControlsHaveValidState () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:3881)
+UnityEngine.InputSystem.InputManager.OnUpdate (UnityEngine.InputSystem.LowLevel.InputUpdateType updateType, UnityEngine.InputSystem.LowLevel.InputEventBuffer& eventBuffer) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:3196)
+UnityEngine.InputSystem.LowLevel.NativeInputRuntime+<>c__DisplayClass7_0.<set_onUpdate>b__0 (UnityEngineInternal.Input.NativeInputUpdateType updateType, UnityEngineInternal.Input.NativeInputEventBuffer* eventBufferPtr) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/NativeInputRuntime.cs:65)
+UnityEngine.InputSystem.LowLevel.<>c__DisplayClass7_0:<set_onUpdate>b__0(NativeInputUpdateType, NativeInputEventBuffer*)
+UnityEngineInternal.Input.NativeInputSystem:NotifyUpdate(NativeInputUpdateType, IntPtr) (at /Users/bokken/build/output/unity/unity/Modules/Input/Private/Input.cs:120)
+
+TypeInitializationException during event processing of Dynamic update; resetting event buffer
+ArgumentNullException: Value cannot be null.
+Parameter name: value
+UnityEngine.InputSystem.InputManager.set_settings (UnityEngine.InputSystem.InputSettings value) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:126)
+UnityEngine.InputSystem.InputManager.RestoreStateWithoutDevices (UnityEngine.InputSystem.InputManager+SerializedState state) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:4304)
+UnityEngine.InputSystem.InputSystem.InitializeInEditor (UnityEngine.InputSystem.LowLevel.IInputRuntime runtime) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3546)
+UnityEngine.InputSystem.InputSystem..cctor () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3496)
+Rethrow as TypeInitializationException: The type initializer for 'UnityEngine.InputSystem.InputSystem' threw an exception.
+UnityEngine.InputSystem.InputManager.CheckAllDevicesOptimizedControlsHaveValidState () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:3881)
+UnityEngine.InputSystem.InputManager.OnUpdate (UnityEngine.InputSystem.LowLevel.InputUpdateType updateType, UnityEngine.InputSystem.LowLevel.InputEventBuffer& eventBuffer) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:3196)
+UnityEngine.InputSystem.LowLevel.NativeInputRuntime+<>c__DisplayClass7_0.<set_onUpdate>b__0 (UnityEngineInternal.Input.NativeInputUpdateType updateType, UnityEngineInternal.Input.NativeInputEventBuffer* eventBufferPtr) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/NativeInputRuntime.cs:65)
+UnityEngine.InputSystem.LowLevel.<>c__DisplayClass7_0:<set_onUpdate>b__0(NativeInputUpdateType, NativeInputEventBuffer*)
+UnityEngineInternal.Input.NativeInputSystem:NotifyUpdate(NativeInputUpdateType, IntPtr) (at /Users/bokken/build/output/unity/unity/Modules/Input/Private/Input.cs:120)
+
+TypeInitializationException during event processing of Editor update; resetting event buffer
+]]></output>
+      <test-suite type="TestFixture" id="1226" name="InputAndReceiptRegressionTests" fullname="InputAndReceiptRegressionTests" classname="InputAndReceiptRegressionTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-09 08:36:37Z" end-time="2026-11-09 08:36:54Z" duration="16.522052" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1228" name="DeliveryNeverShowsKitchenGuideEvenWhenDrinkStepIsUnfinished" fullname="InputAndReceiptRegressionTests.DeliveryNeverShowsKitchenGuideEvenWhenDrinkStepIsUnfinished" methodname="DeliveryNeverShowsKitchenGuideEvenWhenDrinkStepIsUnfinished" classname="InputAndReceiptRegressionTests" runstate="Runnable" seed="1868744724" result="Passed" start-time="2026-11-09 08:36:16Z" end-time="2026-11-09 08:36:35Z" duration="19.411311" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1227" name="TutorialBurgerCanBeAssembledUndoneAndFinishedWithKeyboard" fullname="InputAndReceiptRegressionTests.TutorialBurgerCanBeAssembledUndoneAndFinishedWithKeyboard" methodname="TutorialBurgerCanBeAssembledUndoneAndFinishedWithKeyboard" classname="InputAndReceiptRegressionTests" runstate="Runnable" seed="1582573797" result="Passed" start-time="2026-11-09 08:36:35Z" end-time="2026-11-09 08:36:54Z" duration="18.303206" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1233" name="PackingFryerRegressionTests" fullname="PackingFryerRegressionTests" classname="PackingFryerRegressionTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-09 08:36:56Z" end-time="2026-11-09 08:37:02Z" duration="6.136398" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1234" name="PackingShowsActualContentsAndFryingSurvivesBurgerScene" fullname="PackingFryerRegressionTests.PackingShowsActualContentsAndFryingSurvivesBurgerScene" methodname="PackingShowsActualContentsAndFryingSurvivesBurgerScene" classname="PackingFryerRegressionTests" runstate="Runnable" seed="464527853" result="Passed" start-time="2026-11-09 08:36:54Z" end-time="2026-11-09 08:37:02Z" duration="7.891151" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1273" name="TutorialGuidanceTests" fullname="TutorialGuidanceTests" classname="TutorialGuidanceTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-09 08:37:23Z" end-time="2026-11-09 08:37:40Z" duration="17.283319" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1275" name="ActualOrderDrivesNoOnionRecipeAndQuantityChanges" fullname="TutorialGuidanceTests.ActualOrderDrivesNoOnionRecipeAndQuantityChanges" methodname="ActualOrderDrivesNoOnionRecipeAndQuantityChanges" classname="TutorialGuidanceTests" runstate="Runnable" seed="2125037264" result="Passed" start-time="2026-11-09 08:37:02Z" end-time="2026-11-09 08:37:02Z" duration="0.003476" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1274" name="MovementKeyHighlightsAndHoldsGuideForOneSecond" fullname="TutorialGuidanceTests.MovementKeyHighlightsAndHoldsGuideForOneSecond" methodname="MovementKeyHighlightsAndHoldsGuideForOneSecond" classname="TutorialGuidanceTests" runstate="Runnable" seed="1309307282" result="Passed" start-time="2026-11-09 08:37:02Z" end-time="2026-11-09 08:37:21Z" duration="19.397569" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1276" name="ProvidedArtUsesGameFontAndMovementAtlas" fullname="TutorialGuidanceTests.ProvidedArtUsesGameFontAndMovementAtlas" methodname="ProvidedArtUsesGameFontAndMovementAtlas" classname="TutorialGuidanceTests" runstate="Runnable" seed="1212169587" result="Passed" start-time="2026-11-09 08:37:21Z" end-time="2026-11-09 08:37:21Z" duration="0.013539" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1277" name="StationsPointToRealTargetsAndAssemblyHighlightsActualOrder" fullname="TutorialGuidanceTests.StationsPointToRealTargetsAndAssemblyHighlightsActualOrder" methodname="StationsPointToRealTargetsAndAssemblyHighlightsActualOrder" classname="TutorialGuidanceTests" runstate="Runnable" seed="477904084" result="Passed" start-time="2026-11-09 08:37:21Z" end-time="2026-11-09 08:37:40Z" duration="19.049290" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1278" name="TutorialLessonRevisionTests" fullname="TutorialLessonRevisionTests" classname="TutorialLessonRevisionTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-11-09 08:37:42Z" end-time="2026-11-09 08:37:57Z" duration="15.250845" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1279" name="RulesConfirmedBeforeControlsDoNotRepeatAfterRunning" fullname="TutorialLessonRevisionTests.RulesConfirmedBeforeControlsDoNotRepeatAfterRunning" methodname="RulesConfirmedBeforeControlsDoNotRepeatAfterRunning" classname="TutorialLessonRevisionTests" runstate="Runnable" seed="1119206380" result="Passed" start-time="2026-11-09 08:37:40Z" end-time="2026-11-09 08:37:40Z" duration="0.001067" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1280" name="StoryRulesControlsAndInstantCookingLessonsKeepButtonsAndStationsVisible" fullname="TutorialLessonRevisionTests.StoryRulesControlsAndInstantCookingLessonsKeepButtonsAndStationsVisible" methodname="StoryRulesControlsAndInstantCookingLessonsKeepButtonsAndStationsVisible" classname="TutorialLessonRevisionTests" runstate="Runnable" seed="1861164402" result="Failed" start-time="2026-11-09 08:37:40Z" end-time="2026-11-09 08:37:57Z" duration="17.046075" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <failure>
+            <message><![CDATA[  제공 이미지 위에 중복 문구를 덧씌우지 않는다.
+  Expected: <empty>
+  But was:  < <Surprise (UnityEngine.UI.Text)> >
+]]></message>
+            <stack-trace><![CDATA[at TutorialLessonRevisionTests+<Journey>d__10.MoveNext () [0x00194] in /private/tmp/cook-tutorial-layout-validation/Assets/Tests/BackendA/Editor/TutorialLessonRevisionTests.cs:64
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@24afccc4ed24/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+          <output><![CDATA[Assertion failed
+]]></output>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1281" name="TutorialRefreshTests" fullname="TutorialRefreshTests" classname="TutorialRefreshTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-11-09 08:37:59Z" end-time="2026-11-09 08:37:59Z" duration="0.184324" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <output><![CDATA[ArgumentNullException: Value cannot be null.
+Parameter name: value
+UnityEngine.InputSystem.InputManager.set_settings (UnityEngine.InputSystem.InputSettings value) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:126)
+UnityEngine.InputSystem.InputManager.RestoreStateWithoutDevices (UnityEngine.InputSystem.InputManager+SerializedState state) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:4304)
+UnityEngine.InputSystem.InputSystem.InitializeInEditor (UnityEngine.InputSystem.LowLevel.IInputRuntime runtime) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3546)
+UnityEngine.InputSystem.InputSystem..cctor () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3496)
+Rethrow as TypeInitializationException: The type initializer for 'UnityEngine.InputSystem.InputSystem' threw an exception.
+UnityEngine.InputSystem.InputActionState.UnhookOnBeforeUpdate () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/Actions/InputActionState.cs:1260)
+UnityEngine.InputSystem.InputActionState.OnBeforeInitialUpdate () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/Actions/InputActionState.cs:1281)
+UnityEngine.InputSystem.Utilities.DelegateHelpers.InvokeCallbacksSafe (UnityEngine.InputSystem.Utilities.CallbackArray`1[System.Action]& callbacks, Unity.Profiling.ProfilerMarker marker, System.String callbackName, System.Object context) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/Utilities/DelegateHelpers.cs:21)
+UnityEngine.InputSystem.LowLevel.<>c__DisplayClass10_0:<set_onBeforeUpdate>b__0(NativeInputUpdateType)
+UnityEngineInternal.Input.NativeInputSystem:NotifyBeforeUpdate(NativeInputUpdateType) (at /Users/bokken/build/output/unity/unity/Modules/Input/Private/Input.cs:105)
+
+TypeInitializationException while executing 'InputSystem.onBeforeUpdate' callbacks
+ArgumentNullException: Value cannot be null.
+Parameter name: value
+UnityEngine.InputSystem.InputManager.set_settings (UnityEngine.InputSystem.InputSettings value) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:126)
+UnityEngine.InputSystem.InputManager.RestoreStateWithoutDevices (UnityEngine.InputSystem.InputManager+SerializedState state) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:4304)
+UnityEngine.InputSystem.InputSystem.InitializeInEditor (UnityEngine.InputSystem.LowLevel.IInputRuntime runtime) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3546)
+UnityEngine.InputSystem.InputSystem..cctor () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3496)
+Rethrow as TypeInitializationException: The type initializer for 'UnityEngine.InputSystem.InputSystem' threw an exception.
+UnityEngine.InputSystem.InputManager.CheckAllDevicesOptimizedControlsHaveValidState () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:3881)
+UnityEngine.InputSystem.InputManager.OnUpdate (UnityEngine.InputSystem.LowLevel.InputUpdateType updateType, UnityEngine.InputSystem.LowLevel.InputEventBuffer& eventBuffer) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:3196)
+UnityEngine.InputSystem.LowLevel.NativeInputRuntime+<>c__DisplayClass7_0.<set_onUpdate>b__0 (UnityEngineInternal.Input.NativeInputUpdateType updateType, UnityEngineInternal.Input.NativeInputEventBuffer* eventBufferPtr) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/NativeInputRuntime.cs:65)
+UnityEngine.InputSystem.LowLevel.<>c__DisplayClass7_0:<set_onUpdate>b__0(NativeInputUpdateType, NativeInputEventBuffer*)
+UnityEngineInternal.Input.NativeInputSystem:NotifyUpdate(NativeInputUpdateType, IntPtr) (at /Users/bokken/build/output/unity/unity/Modules/Input/Private/Input.cs:120)
+
+TypeInitializationException during event processing of Dynamic update; resetting event buffer
+ArgumentNullException: Value cannot be null.
+Parameter name: value
+UnityEngine.InputSystem.InputManager.set_settings (UnityEngine.InputSystem.InputSettings value) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:126)
+UnityEngine.InputSystem.InputManager.RestoreStateWithoutDevices (UnityEngine.InputSystem.InputManager+SerializedState state) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:4304)
+UnityEngine.InputSystem.InputSystem.InitializeInEditor (UnityEngine.InputSystem.LowLevel.IInputRuntime runtime) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3546)
+UnityEngine.InputSystem.InputSystem..cctor () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3496)
+Rethrow as TypeInitializationException: The type initializer for 'UnityEngine.InputSystem.InputSystem' threw an exception.
+UnityEngine.InputSystem.InputManager.CheckAllDevicesOptimizedControlsHaveValidState () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:3881)
+UnityEngine.InputSystem.InputManager.OnUpdate (UnityEngine.InputSystem.LowLevel.InputUpdateType updateType, UnityEngine.InputSystem.LowLevel.InputEventBuffer& eventBuffer) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:3196)
+UnityEngine.InputSystem.LowLevel.NativeInputRuntime+<>c__DisplayClass7_0.<set_onUpdate>b__0 (UnityEngineInternal.Input.NativeInputUpdateType updateType, UnityEngineInternal.Input.NativeInputEventBuffer* eventBufferPtr) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/NativeInputRuntime.cs:65)
+UnityEngine.InputSystem.LowLevel.<>c__DisplayClass7_0:<set_onUpdate>b__0(NativeInputUpdateType, NativeInputEventBuffer*)
+UnityEngineInternal.Input.NativeInputSystem:NotifyUpdate(NativeInputUpdateType, IntPtr) (at /Users/bokken/build/output/unity/unity/Modules/Input/Private/Input.cs:120)
+
+TypeInitializationException during event processing of Editor update; resetting event buffer
+]]></output>
+        <test-case id="1282" name="BasicBurgerAndRequestsUseRealDeltasWithoutChangingTheMainRecipe" fullname="TutorialRefreshTests.BasicBurgerAndRequestsUseRealDeltasWithoutChangingTheMainRecipe" methodname="BasicBurgerAndRequestsUseRealDeltasWithoutChangingTheMainRecipe" classname="TutorialRefreshTests" runstate="Runnable" seed="1482204586" result="Passed" start-time="2026-11-09 08:37:57Z" end-time="2026-11-09 08:37:57Z" duration="0.004032" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1283" name="BriefingGatesClockAndDeliveryShowsAutomaticRequestsAndBagChanges" fullname="TutorialRefreshTests.BriefingGatesClockAndDeliveryShowsAutomaticRequestsAndBagChanges" methodname="BriefingGatesClockAndDeliveryShowsAutomaticRequestsAndBagChanges" classname="TutorialRefreshTests" runstate="Runnable" seed="1521835451" result="Failed" start-time="2026-11-09 08:37:59Z" end-time="2026-11-09 08:37:59Z" duration="0.176334" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <failure>
+            <message><![CDATA[Unhandled log message: '[Exception] ArgumentNullException: Value cannot be null.
+Parameter name: value'. Use UnityEngine.TestTools.LogAssert.Expect]]></message>
+            <stack-trace><![CDATA[UnityEngine.InputSystem.InputManager.set_settings (UnityEngine.InputSystem.InputSettings value) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:126)
+UnityEngine.InputSystem.InputManager.RestoreStateWithoutDevices (UnityEngine.InputSystem.InputManager+SerializedState state) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:4304)
+UnityEngine.InputSystem.InputSystem.InitializeInEditor (UnityEngine.InputSystem.LowLevel.IInputRuntime runtime) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3546)
+UnityEngine.InputSystem.InputSystem..cctor () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3496)
+Rethrow as TypeInitializationException: The type initializer for 'UnityEngine.InputSystem.InputSystem' threw an exception.
+UnityEngine.InputSystem.InputActionState.UnhookOnBeforeUpdate () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/Actions/InputActionState.cs:1260)
+UnityEngine.InputSystem.InputActionState.OnBeforeInitialUpdate () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/Actions/InputActionState.cs:1281)
+UnityEngine.InputSystem.Utilities.DelegateHelpers.InvokeCallbacksSafe (UnityEngine.InputSystem.Utilities.CallbackArray`1[System.Action]& callbacks, Unity.Profiling.ProfilerMarker marker, System.String callbackName, System.Object context) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/Utilities/DelegateHelpers.cs:21)
+UnityEngine.InputSystem.LowLevel.<>c__DisplayClass10_0:<set_onBeforeUpdate>b__0(NativeInputUpdateType)
+UnityEngineInternal.Input.NativeInputSystem:NotifyBeforeUpdate(NativeInputUpdateType) (at /Users/bokken/build/output/unity/unity/Modules/Input/Private/Input.cs:105)
+
+]]></stack-trace>
+          </failure>
+          <output><![CDATA[ArgumentNullException: Value cannot be null.
+Parameter name: value
+UnityEngine.InputSystem.InputManager.set_settings (UnityEngine.InputSystem.InputSettings value) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:126)
+UnityEngine.InputSystem.InputManager.RestoreStateWithoutDevices (UnityEngine.InputSystem.InputManager+SerializedState state) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:4304)
+UnityEngine.InputSystem.InputSystem.InitializeInEditor (UnityEngine.InputSystem.LowLevel.IInputRuntime runtime) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3546)
+UnityEngine.InputSystem.InputSystem..cctor () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3496)
+Rethrow as TypeInitializationException: The type initializer for 'UnityEngine.InputSystem.InputSystem' threw an exception.
+UnityEngine.InputSystem.InputActionState.UnhookOnBeforeUpdate () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/Actions/InputActionState.cs:1260)
+UnityEngine.InputSystem.InputActionState.OnBeforeInitialUpdate () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/Actions/InputActionState.cs:1281)
+UnityEngine.InputSystem.Utilities.DelegateHelpers.InvokeCallbacksSafe (UnityEngine.InputSystem.Utilities.CallbackArray`1[System.Action]& callbacks, Unity.Profiling.ProfilerMarker marker, System.String callbackName, System.Object context) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/Utilities/DelegateHelpers.cs:21)
+UnityEngine.InputSystem.LowLevel.<>c__DisplayClass10_0:<set_onBeforeUpdate>b__0(NativeInputUpdateType)
+UnityEngineInternal.Input.NativeInputSystem:NotifyBeforeUpdate(NativeInputUpdateType) (at /Users/bokken/build/output/unity/unity/Modules/Input/Private/Input.cs:105)
+
+TypeInitializationException while executing 'InputSystem.onBeforeUpdate' callbacks
+ArgumentNullException: Value cannot be null.
+Parameter name: value
+UnityEngine.InputSystem.InputManager.set_settings (UnityEngine.InputSystem.InputSettings value) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:126)
+UnityEngine.InputSystem.InputManager.RestoreStateWithoutDevices (UnityEngine.InputSystem.InputManager+SerializedState state) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:4304)
+UnityEngine.InputSystem.InputSystem.InitializeInEditor (UnityEngine.InputSystem.LowLevel.IInputRuntime runtime) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3546)
+UnityEngine.InputSystem.InputSystem..cctor () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3496)
+Rethrow as TypeInitializationException: The type initializer for 'UnityEngine.InputSystem.InputSystem' threw an exception.
+UnityEngine.InputSystem.InputManager.CheckAllDevicesOptimizedControlsHaveValidState () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:3881)
+UnityEngine.InputSystem.InputManager.OnUpdate (UnityEngine.InputSystem.LowLevel.InputUpdateType updateType, UnityEngine.InputSystem.LowLevel.InputEventBuffer& eventBuffer) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:3196)
+UnityEngine.InputSystem.LowLevel.NativeInputRuntime+<>c__DisplayClass7_0.<set_onUpdate>b__0 (UnityEngineInternal.Input.NativeInputUpdateType updateType, UnityEngineInternal.Input.NativeInputEventBuffer* eventBufferPtr) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/NativeInputRuntime.cs:65)
+UnityEngine.InputSystem.LowLevel.<>c__DisplayClass7_0:<set_onUpdate>b__0(NativeInputUpdateType, NativeInputEventBuffer*)
+UnityEngineInternal.Input.NativeInputSystem:NotifyUpdate(NativeInputUpdateType, IntPtr) (at /Users/bokken/build/output/unity/unity/Modules/Input/Private/Input.cs:120)
+
+TypeInitializationException during event processing of Dynamic update; resetting event buffer
+ArgumentNullException: Value cannot be null.
+Parameter name: value
+UnityEngine.InputSystem.InputManager.set_settings (UnityEngine.InputSystem.InputSettings value) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:126)
+UnityEngine.InputSystem.InputManager.RestoreStateWithoutDevices (UnityEngine.InputSystem.InputManager+SerializedState state) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:4304)
+UnityEngine.InputSystem.InputSystem.InitializeInEditor (UnityEngine.InputSystem.LowLevel.IInputRuntime runtime) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3546)
+UnityEngine.InputSystem.InputSystem..cctor () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3496)
+Rethrow as TypeInitializationException: The type initializer for 'UnityEngine.InputSystem.InputSystem' threw an exception.
+UnityEngine.InputSystem.InputManager.CheckAllDevicesOptimizedControlsHaveValidState () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:3881)
+UnityEngine.InputSystem.InputManager.OnUpdate (UnityEngine.InputSystem.LowLevel.InputUpdateType updateType, UnityEngine.InputSystem.LowLevel.InputEventBuffer& eventBuffer) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:3196)
+UnityEngine.InputSystem.LowLevel.NativeInputRuntime+<>c__DisplayClass7_0.<set_onUpdate>b__0 (UnityEngineInternal.Input.NativeInputUpdateType updateType, UnityEngineInternal.Input.NativeInputEventBuffer* eventBufferPtr) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/NativeInputRuntime.cs:65)
+UnityEngine.InputSystem.LowLevel.<>c__DisplayClass7_0:<set_onUpdate>b__0(NativeInputUpdateType, NativeInputEventBuffer*)
+UnityEngineInternal.Input.NativeInputSystem:NotifyUpdate(NativeInputUpdateType, IntPtr) (at /Users/bokken/build/output/unity/unity/Modules/Input/Private/Input.cs:120)
+
+TypeInitializationException during event processing of Editor update; resetting event buffer
+ArgumentNullException: Value cannot be null.
+Parameter name: value
+UnityEngine.InputSystem.InputManager.set_settings (UnityEngine.InputSystem.InputSettings value) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:126)
+UnityEngine.InputSystem.InputManager.RestoreStateWithoutDevices (UnityEngine.InputSystem.InputManager+SerializedState state) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:4304)
+UnityEngine.InputSystem.InputSystem.InitializeInEditor (UnityEngine.InputSystem.LowLevel.IInputRuntime runtime) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3546)
+UnityEngine.InputSystem.InputSystem..cctor () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3496)
+Rethrow as TypeInitializationException: The type initializer for 'UnityEngine.InputSystem.InputSystem' threw an exception.
+UnityEngine.InputSystem.AnalyticExtensions.Send[TSource] (TSource analytic) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputAnalytics.cs:281)
+UnityEngine.InputSystem.Editor.InputExitPlayModeAnalytic.OnPlayModeStateChange (UnityEditor.PlayModeStateChange change) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/Editor/Analytics/InputExitPlayModeAnalytic.cs:86)
+UnityEditor.EditorApplication.Internal_PlayModeStateChanged (UnityEditor.PlayModeStateChange state) (at /Users/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:487)
+UnityEditor.EditorApplication:Internal_CallUpdateFunctions() (at /Users/bokken/build/output/unity/unity/Editor/Mono/EditorApplication.cs:384)
+
+ArgumentNullException: Value cannot be null.
+Parameter name: value
+UnityEngine.InputSystem.InputManager.set_settings (UnityEngine.InputSystem.InputSettings value) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:126)
+UnityEngine.InputSystem.InputManager.RestoreStateWithoutDevices (UnityEngine.InputSystem.InputManager+SerializedState state) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:4304)
+UnityEngine.InputSystem.InputSystem.InitializeInEditor (UnityEngine.InputSystem.LowLevel.IInputRuntime runtime) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3546)
+UnityEngine.InputSystem.InputSystem..cctor () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3496)
+Rethrow as TypeInitializationException: The type initializer for 'UnityEngine.InputSystem.InputSystem' threw an exception.
+UnityEngine.InputSystem.InputActionState.UnhookOnBeforeUpdate () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/Actions/InputActionState.cs:1260)
+UnityEngine.InputSystem.InputActionState.OnBeforeInitialUpdate () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/Actions/InputActionState.cs:1281)
+UnityEngine.InputSystem.Utilities.DelegateHelpers.InvokeCallbacksSafe (UnityEngine.InputSystem.Utilities.CallbackArray`1[System.Action]& callbacks, Unity.Profiling.ProfilerMarker marker, System.String callbackName, System.Object context) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/Utilities/DelegateHelpers.cs:21)
+UnityEngine.InputSystem.LowLevel.<>c__DisplayClass10_0:<set_onBeforeUpdate>b__0(NativeInputUpdateType)
+UnityEngineInternal.Input.NativeInputSystem:NotifyBeforeUpdate(NativeInputUpdateType) (at /Users/bokken/build/output/unity/unity/Modules/Input/Private/Input.cs:105)
+
+TypeInitializationException while executing 'InputSystem.onBeforeUpdate' callbacks
+ArgumentNullException: Value cannot be null.
+Parameter name: value
+UnityEngine.InputSystem.InputManager.set_settings (UnityEngine.InputSystem.InputSettings value) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:126)
+UnityEngine.InputSystem.InputManager.RestoreStateWithoutDevices (UnityEngine.InputSystem.InputManager+SerializedState state) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:4304)
+UnityEngine.InputSystem.InputSystem.InitializeInEditor (UnityEngine.InputSystem.LowLevel.IInputRuntime runtime) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3546)
+UnityEngine.InputSystem.InputSystem..cctor () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3496)
+Rethrow as TypeInitializationException: The type initializer for 'UnityEngine.InputSystem.InputSystem' threw an exception.
+UnityEngine.InputSystem.InputManager.CheckAllDevicesOptimizedControlsHaveValidState () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:3881)
+UnityEngine.InputSystem.InputManager.OnUpdate (UnityEngine.InputSystem.LowLevel.InputUpdateType updateType, UnityEngine.InputSystem.LowLevel.InputEventBuffer& eventBuffer) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:3196)
+UnityEngine.InputSystem.LowLevel.NativeInputRuntime+<>c__DisplayClass7_0.<set_onUpdate>b__0 (UnityEngineInternal.Input.NativeInputUpdateType updateType, UnityEngineInternal.Input.NativeInputEventBuffer* eventBufferPtr) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/NativeInputRuntime.cs:65)
+UnityEngine.InputSystem.LowLevel.<>c__DisplayClass7_0:<set_onUpdate>b__0(NativeInputUpdateType, NativeInputEventBuffer*)
+UnityEngineInternal.Input.NativeInputSystem:NotifyUpdate(NativeInputUpdateType, IntPtr) (at /Users/bokken/build/output/unity/unity/Modules/Input/Private/Input.cs:120)
+
+TypeInitializationException during event processing of Dynamic update; resetting event buffer
+ArgumentNullException: Value cannot be null.
+Parameter name: value
+UnityEngine.InputSystem.InputManager.set_settings (UnityEngine.InputSystem.InputSettings value) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:126)
+UnityEngine.InputSystem.InputManager.RestoreStateWithoutDevices (UnityEngine.InputSystem.InputManager+SerializedState state) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:4304)
+UnityEngine.InputSystem.InputSystem.InitializeInEditor (UnityEngine.InputSystem.LowLevel.IInputRuntime runtime) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3546)
+UnityEngine.InputSystem.InputSystem..cctor () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3496)
+Rethrow as TypeInitializationException: The type initializer for 'UnityEngine.InputSystem.InputSystem' threw an exception.
+UnityEngine.InputSystem.InputManager.CheckAllDevicesOptimizedControlsHaveValidState () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:3881)
+UnityEngine.InputSystem.InputManager.OnUpdate (UnityEngine.InputSystem.LowLevel.InputUpdateType updateType, UnityEngine.InputSystem.LowLevel.InputEventBuffer& eventBuffer) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:3196)
+UnityEngine.InputSystem.LowLevel.NativeInputRuntime+<>c__DisplayClass7_0.<set_onUpdate>b__0 (UnityEngineInternal.Input.NativeInputUpdateType updateType, UnityEngineInternal.Input.NativeInputEventBuffer* eventBufferPtr) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/NativeInputRuntime.cs:65)
+UnityEngine.InputSystem.LowLevel.<>c__DisplayClass7_0:<set_onUpdate>b__0(NativeInputUpdateType, NativeInputEventBuffer*)
+UnityEngineInternal.Input.NativeInputSystem:NotifyUpdate(NativeInputUpdateType, IntPtr) (at /Users/bokken/build/output/unity/unity/Modules/Input/Private/Input.cs:120)
+
+TypeInitializationException during event processing of Editor update; resetting event buffer
+ArgumentNullException: Value cannot be null.
+Parameter name: value
+UnityEngine.InputSystem.InputManager.set_settings (UnityEngine.InputSystem.InputSettings value) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:126)
+UnityEngine.InputSystem.InputManager.RestoreStateWithoutDevices (UnityEngine.InputSystem.InputManager+SerializedState state) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:4304)
+UnityEngine.InputSystem.InputSystem.InitializeInEditor (UnityEngine.InputSystem.LowLevel.IInputRuntime runtime) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3546)
+UnityEngine.InputSystem.InputSystem..cctor () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputSystem.cs:3496)
+Rethrow as TypeInitializationException: The type initializer for 'UnityEngine.InputSystem.InputSystem' threw an exception.
+UnityEngine.InputSystem.InputManager.CheckAllDevicesOptimizedControlsHaveValidState () (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:3881)
+UnityEngine.InputSystem.InputManager.OnUpdate (UnityEngine.InputSystem.LowLevel.InputUpdateType updateType, UnityEngine.InputSystem.LowLevel.InputEventBuffer& eventBuffer) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/InputManager.cs:3196)
+UnityEngine.InputSystem.LowLevel.NativeInputRuntime+<>c__DisplayClass7_0.<set_onUpdate>b__0 (UnityEngineInternal.Input.NativeInputUpdateType updateType, UnityEngineInternal.Input.NativeInputEventBuffer* eventBufferPtr) (at ./Library/PackageCache/com.unity.inputsystem@02433b2481ab/InputSystem/NativeInputRuntime.cs:65)
+UnityEngine.InputSystem.LowLevel.<>c__DisplayClass7_0:<set_onUpdate>b__0(NativeInputUpdateType, NativeInputEventBuffer*)
+UnityEngineInternal.Input.NativeInputSystem:NotifyUpdate(NativeInputUpdateType, IntPtr) (at /Users/bokken/build/output/unity/unity/Modules/Input/Private/Input.cs:120)
+
+TypeInitializationException during event processing of Editor update; resetting event buffer
+Saving results to: /Users/jeongjinseong/Library/Application Support/DefaultCompany/CookAndRun_0_1/TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

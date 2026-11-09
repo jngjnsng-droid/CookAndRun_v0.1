@@ -1,0 +1,61 @@
+{
+  "uniqueTests": 11,
+  "passed": 11,
+  "tests": [
+    {
+      "name": "DeliveryUiRefinementTests.AssemblyGuideStaysAboveButtonsWithoutExtraDraftTabs",
+      "result": "Passed",
+      "source": "FinalFlowAndLayoutTests.xml"
+    },
+    {
+      "name": "InputAndReceiptRegressionTests.DeliveryNeverShowsKitchenGuideEvenWhenDrinkStepIsUnfinished",
+      "result": "Passed",
+      "source": "RegressionTests.xml"
+    },
+    {
+      "name": "InputAndReceiptRegressionTests.TutorialBurgerCanBeAssembledUndoneAndFinishedWithKeyboard",
+      "result": "Passed",
+      "source": "RegressionTests.xml"
+    },
+    {
+      "name": "TutorialGuidanceTests.ActualOrderDrivesNoOnionRecipeAndQuantityChanges",
+      "result": "Passed",
+      "source": "RegressionTests.xml"
+    },
+    {
+      "name": "TutorialGuidanceTests.MovementKeyHighlightsAndHoldsGuideForOneSecond",
+      "result": "Passed",
+      "source": "RegressionTests.xml"
+    },
+    {
+      "name": "TutorialGuidanceTests.ProvidedArtUsesGameFontAndMovementAtlas",
+      "result": "Passed",
+      "source": "RegressionTests.xml"
+    },
+    {
+      "name": "TutorialGuidanceTests.StationsPointToRealTargetsAndAssemblyHighlightsActualOrder",
+      "result": "Passed",
+      "source": "RegressionTests.xml"
+    },
+    {
+      "name": "TutorialLessonRevisionTests.RulesConfirmedBeforeControlsDoNotRepeatAfterRunning",
+      "result": "Passed",
+      "source": "FinalFlowAndLayoutTests.xml"
+    },
+    {
+      "name": "TutorialLessonRevisionTests.StoryRulesControlsAndInstantCookingLessonsKeepButtonsAndStationsVisible",
+      "result": "Passed",
+      "source": "FinalFlowAndLayoutTests.xml"
+    },
+    {
+      "name": "TutorialRefreshTests.BasicBurgerAndRequestsUseRealDeltasWithoutChangingTheMainRecipe",
+      "result": "Passed",
+      "source": "RegressionTests.xml"
+    },
+    {
+      "name": "TutorialRefreshTests.BriefingGatesClockAndDeliveryShowsAutomaticRequestsAndBagChanges",
+      "result": "Passed",
+      "source": "RegressionTests.xml"
+    }
+  ]
+}

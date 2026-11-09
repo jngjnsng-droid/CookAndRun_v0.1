@@ -78,7 +78,11 @@ namespace CookAndRun.Delivery
         public static List<Rect> HudObstacles(RectTransform root,RectTransform exclude=null,bool includeGuide=false)
         {
             var result=new List<Rect>();
-            foreach(var hud in Object.FindObjectsByType<Stage1HUD>(FindObjectsSortMode.None))Reserve(result,hud.TimerRect,root);
+            foreach(var hud in Object.FindObjectsByType<Stage1HUD>(FindObjectsSortMode.None)) {
+                Reserve(result,hud.TimerRect,root);
+                var orderPanel=hud.ordersPanel.transform as RectTransform;
+                if(Stage1Run.Instance!=null && Stage1Run.Instance.IsTutorial && orderPanel!=exclude)Reserve(result,orderPanel,root);
+            }
             foreach(var map in Object.FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))Reserve(result,map.panel,root);
             foreach(var view in Object.FindObjectsByType<TutorialDeliveryView>(FindObjectsSortMode.None)) {
                 foreach(var rect in new[]{view.receiptButton.transform as RectTransform,view.minimapHud,view.receiptPanel.transform as RectTransform,
@@ -95,6 +99,11 @@ namespace CookAndRun.Delivery
         {
             Vector2 half=size*.5f;area.min+=Vector2.one*16;area.max-=Vector2.one*16;
             float minX=area.xMin+half.x,maxX=Mathf.Max(minX,area.xMax-half.x),minY=area.yMin+half.y,maxY=Mathf.Max(minY,area.yMax-half.y);
+            // 선호 위치가 비어 있으면 거리/겹침 점수가 이미 0이다. 후보 조합 탐색을 생략한다.
+            var nearest=new Vector2(Mathf.Clamp(preferred.x,minX,maxX),Mathf.Clamp(preferred.y,minY,maxY));
+            var nearestBounds=new Rect(nearest-half,size);bool clear=true;
+            foreach(var obstacle in obstacles)if(nearestBounds.Overlaps(obstacle)){clear=false;break;}
+            if(clear)return nearest;
             var xs=new List<float>{Mathf.Clamp(preferred.x,minX,maxX),minX,maxX};
             var ys=new List<float>{Mathf.Clamp(preferred.y,minY,maxY),minY,maxY};
             foreach(var r in obstacles){xs.Add(Mathf.Clamp(r.xMin-half.x,minX,maxX));xs.Add(Mathf.Clamp(r.xMax+half.x,minX,maxX));ys.Add(Mathf.Clamp(r.yMin-half.y,minY,maxY));ys.Add(Mathf.Clamp(r.yMax+half.y,minY,maxY));}

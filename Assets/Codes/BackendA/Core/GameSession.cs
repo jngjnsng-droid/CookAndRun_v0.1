@@ -59,7 +59,9 @@ namespace CookAndRun.Progression
         /// <summary>이번 챕터의 읽기 전용 영수증 목록. OrderSettled 시 마지막 항목을 읽어 배달 결과를 표시한다.</summary>
         public IReadOnlyList<OrderSettlement> SettledOrders => readOnlyOrders;
 
-        public GameSession(long initialWallet = 0, bool allowNegativeWallet = true, ChapterRules[] rules = null)
+        /// <summary>A 저장 담당이 읽는 상품 ID별 현재 구매 단계의 읽기 전용 뷰. 변경은 GameFlowController.TryBuy를 사용한다.</summary>
+        public IReadOnlyDictionary<string,int> PurchaseLevels => new ReadOnlyDictionary<string,int>(purchases);
+        public GameSession(long initialWallet = 0, bool allowNegativeWallet = true, ChapterRules[] rules = null, IReadOnlyDictionary<string,int> ownedItems = null)
         {
             if (!allowNegativeWallet && initialWallet < 0) throw new ArgumentOutOfRangeException(nameof(initialWallet));
             var sourceRules = rules ?? ChapterRules.CreateDefaults();
@@ -74,6 +76,7 @@ namespace CookAndRun.Progression
             this.allowNegativeWallet = allowNegativeWallet;
             readOnlyOrders = settledOrders.AsReadOnly();
             ResetRun();
+            if(ownedItems!=null)foreach(var item in ownedItems)if(!string.IsNullOrWhiteSpace(item.Key)&&item.Value>0)purchases[item.Key]=item.Value;
         }
 
         /// <summary>A 내부 준비→영업 전환. 실제 시작 요청은 관리자 StartPreparedChapter를 사용한다.</summary>
@@ -238,11 +241,11 @@ namespace CookAndRun.Progression
             if(ChapterNumber == 0 || !CanAcceptActions || ChapterRevenue<CurrentRules.RevenueTarget) return false;
             FinishChapter();return true;
         }
-        /// <summary>실패한 현재 챕터만 재준비. 시도 중 수익을 취소하고 진입 당시 보유금을 복구한다.</summary>
-        public bool RetryChapter()
+        /// <summary>실패한 현재 챕터만 재준비. preserveWallet=true는 이미 정산한 재화를 유지한다. 기본 false는 종전 모델 검증용 진입 잔액 복구다.</summary>
+        public bool RetryChapter(bool preserveWallet=false)
         {
             if(State!=SessionState.Result || LastResult.Passed || LoadingDepth>0) return false;
-            RunId=Interlocked.Increment(ref nextRunId); Wallet=chapterStartWallet;
+            RunId=Interlocked.Increment(ref nextRunId); if(!preserveWallet)Wallet=chapterStartWallet;
             ClearChapter(); State=SessionState.Ready; return true;
         }
         private void FinishChapter()

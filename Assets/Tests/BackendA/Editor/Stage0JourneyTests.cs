@@ -15,6 +15,8 @@ using Flow = CookAndRun.Progression.GameFlowController;
 
 public sealed class Stage0JourneyTests
 {
+    [SetUp] public void PrepareSavedProfile()=>TutorialTestActions.BeginSavedProfile(nameof(Stage0JourneyTests),0);
+    [TearDown] public void RestoreSavedProfile()=>TutorialTestActions.EndSavedProfile(nameof(Stage0JourneyTests));
     static Component Find(string name) => Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).Single(c => c.GetType().Name == name);
     static object Get(object target, string field) => target.GetType().GetField(field, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).GetValue(target);
     static object Call(object target, string method, params object[] args) => target.GetType().GetMethod(method, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).Invoke(target, args);
@@ -35,7 +37,7 @@ public sealed class Stage0JourneyTests
     static IEnumerator Until(Func<bool> ready)
     {
         float end = Time.realtimeSinceStartup + 40;
-        while (!ready() && Time.realtimeSinceStartup < end) yield return null;
+        while (!ready() && Time.realtimeSinceStartup < end) {TutorialTestActions.ClickBriefingIfVisible();yield return null;}
         Assert.IsTrue(ready(), "씬/조리 준비 제한 시간");
     }
     static IEnumerator Load(string scene)
@@ -100,7 +102,7 @@ public sealed class Stage0JourneyTests
         yield return null;
         Assert.AreEqual("Kitchen", SceneManager.GetActiveScene().name);
         var assembly = Find("BurgerAssemblyController");
-        foreach (int ingredient in new[] { 9, 0, 3, 1, 2, 9 })
+        foreach (int ingredient in new[] { 9, 0, 3, 3, 1, 2, 5, 6, 7, 8, 9 })
         {
             // Cooking의 순환 선택은 실제 오른쪽 입력(+1)을 반복해 원하는 재료에 도달한다.
             // 메인의 이전 클램프 방식(-20으로 처음 이동)은 사용하지 않는다.
@@ -156,6 +158,7 @@ public sealed class Stage0JourneyTests
             double? openingElapsed=null;
             float deadline=Time.realtimeSinceStartup+40;
             while(SceneManager.GetActiveScene().name!="Kitchen" || !Flow.Instance.CanAcceptActions) {
+                TutorialTestActions.ClickBriefingIfVisible();
                 Assert.Less(Time.realtimeSinceStartup,deadline);
                 var loading=GameObject.Find("LoadingCanvas")?.GetComponent<CanvasGroup>();
                 var character=loading==null?null:loading.transform.Find("LoadingCharacter").GetComponent<UnityEngine.UI.Image>();
@@ -319,6 +322,7 @@ public sealed class Stage0JourneyTests
         yield return Until(() => SceneManager.GetActiveScene().name == "Stage_Select" && !flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
         yield return null;
         Assert.IsFalse(flow.HasRun); Assert.IsNull(Stage1Run.Instance);
+        yield return TutorialTestActions.AcceptStageIntroduction();
         Assert.IsTrue(flow.TrySelectStage(1)); yield return ReadyKitchen(); yield return null;
         run = Stage1Run.Instance; hud = run.hud;
         Assert.IsFalse(run.CompleteTutorial());
