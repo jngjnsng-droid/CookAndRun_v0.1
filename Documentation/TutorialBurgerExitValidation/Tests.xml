@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="6" result="Passed" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-09 11:43:13Z" end-time="2026-11-09 11:43:30Z" duration="17.2370119">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_StageIntroValidation" fullname="CookAndRun_StageIntroValidation" runstate="Runnable" testcasecount="257" result="Passed" start-time="2026-11-09 11:43:13Z" end-time="2026-11-09 11:43:30Z" duration="17.237012" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1325" name="CookAndRun.Transition.Tests.dll" fullname="/private/tmp/cook-tutorial-layout-validation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="91" result="Passed" start-time="2026-11-09 11:43:13Z" end-time="2026-11-09 11:43:30Z" duration="17.149904" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="12700" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1213" name="BurgerAssemblyOverlayTests" fullname="BurgerAssemblyOverlayTests" classname="BurgerAssemblyOverlayTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-09 11:42:17Z" end-time="2026-11-09 11:42:35Z" duration="18.237543" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1215" name="NumberKeysPreserveThreeBurgerLayoutsAndSaveOnlySelectedDraft" fullname="BurgerAssemblyOverlayTests.NumberKeysPreserveThreeBurgerLayoutsAndSaveOnlySelectedDraft" methodname="NumberKeysPreserveThreeBurgerLayoutsAndSaveOnlySelectedDraft" classname="BurgerAssemblyOverlayTests" runstate="Runnable" seed="1327632700" result="Passed" start-time="2026-11-09 11:41:53Z" end-time="2026-11-09 11:42:15Z" duration="21.889956" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1216" name="TopBunSaveFailuresKeepDraftUntilInventoryAndStockAllowCommit" fullname="BurgerAssemblyOverlayTests.TopBunSaveFailuresKeepDraftUntilInventoryAndStockAllowCommit" methodname="TopBunSaveFailuresKeepDraftUntilInventoryAndStockAllowCommit" classname="BurgerAssemblyOverlayTests" runstate="Runnable" seed="1653688396" result="Passed" start-time="2026-11-09 11:42:15Z" end-time="2026-11-09 11:42:35Z" duration="20.124100" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1228" name="DeliveryUiRefinementTests" fullname="DeliveryUiRefinementTests" classname="DeliveryUiRefinementTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-09 11:42:37Z" end-time="2026-11-09 11:42:53Z" duration="15.668925" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1235" name="AssemblyGuideStaysAboveButtonsWithoutExtraDraftTabs" fullname="DeliveryUiRefinementTests.AssemblyGuideStaysAboveButtonsWithoutExtraDraftTabs" methodname="AssemblyGuideStaysAboveButtonsWithoutExtraDraftTabs" classname="DeliveryUiRefinementTests" runstate="Runnable" seed="2114180621" result="Passed" start-time="2026-11-09 11:42:35Z" end-time="2026-11-09 11:42:53Z" duration="17.431012" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+]]></output>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1252" name="InputAndReceiptRegressionTests" fullname="InputAndReceiptRegressionTests" classname="InputAndReceiptRegressionTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-09 11:42:55Z" end-time="2026-11-09 11:43:11Z" duration="16.760799" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1253" name="TutorialBurgerCanBeAssembledUndoneAndFinishedWithKeyboard" fullname="InputAndReceiptRegressionTests.TutorialBurgerCanBeAssembledUndoneAndFinishedWithKeyboard" methodname="TutorialBurgerCanBeAssembledUndoneAndFinishedWithKeyboard" classname="InputAndReceiptRegressionTests" runstate="Runnable" seed="794523904" result="Passed" start-time="2026-11-09 11:42:53Z" end-time="2026-11-09 11:43:11Z" duration="18.577116" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1322" name="TutorialRefreshTests" fullname="TutorialRefreshTests" classname="TutorialRefreshTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-09 11:43:13Z" end-time="2026-11-09 11:43:30Z" duration="17.139611" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1323" name="BasicBurgerAndRequestsUseRealDeltasWithoutChangingTheMainRecipe" fullname="TutorialRefreshTests.BasicBurgerAndRequestsUseRealDeltasWithoutChangingTheMainRecipe" methodname="BasicBurgerAndRequestsUseRealDeltasWithoutChangingTheMainRecipe" classname="TutorialRefreshTests" runstate="Runnable" seed="1077657634" result="Passed" start-time="2026-11-09 11:43:11Z" end-time="2026-11-09 11:43:11Z" duration="0.003748" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1324" name="BriefingGatesClockAndDeliveryShowsAutomaticRequestsAndBagChanges" fullname="TutorialRefreshTests.BriefingGatesClockAndDeliveryShowsAutomaticRequestsAndBagChanges" methodname="BriefingGatesClockAndDeliveryShowsAutomaticRequestsAndBagChanges" classname="TutorialRefreshTests" runstate="Runnable" seed="485893858" result="Passed" start-time="2026-11-09 11:43:11Z" end-time="2026-11-09 11:43:30Z" duration="18.939692" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: /Users/jeongjinseong/Library/Application Support/DefaultCompany/CookAndRun_StageIntroValidation/TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

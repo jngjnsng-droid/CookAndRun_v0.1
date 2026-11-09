@@ -100,7 +100,9 @@ public sealed class TutorialRefreshTests
             Call(assembly,"SelectIngredient",next-selected);Assert.IsTrue((bool)Call(assembly,"TryPlaceSelectedIngredient"));
         }
         Assert.IsTrue((bool)Property(assembly,"TutorialRecipeReady"));
-        ((Button)Property(assembly,"TutorialFinishButton")).onClick.Invoke();
+        ((Button)Property(assembly,"TutorialFinishButton")).onClick.Invoke();yield return null;
+        Assert.IsTrue((bool)Property(assembly,"TutorialExitReady"));
+        ((Button)Property(assembly,"TutorialBackButton")).onClick.Invoke();
         Assert.IsNotNull(Call(inventory,"GetBurger",0));
         run.hud.CloseOrders();yield return null;
         Assert.IsTrue(run.TryReceiveCookedBag(new Bag{id="tutorial-correct",contents=order.expected},run.AttemptToken));

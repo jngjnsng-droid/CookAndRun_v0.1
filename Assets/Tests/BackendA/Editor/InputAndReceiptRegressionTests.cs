@@ -66,10 +66,28 @@ public sealed class InputAndReceiptRegressionTests
             Assert.IsTrue((bool)Read(assembly,"TutorialRecipeReady"));
             KeyPress(assembly,keyboard,Key.F);yield return null;
             Assert.IsNotNull(Find("CookAndRun.Cooking.BurgerAssemblyController"),"F 저장 후에도 조립 화면을 유지한다.");
-            Assert.AreEqual(0,Read(assembly,"LayerCount"));
+            Assert.AreEqual(11,Read(assembly,"LayerCount"));
+            Assert.IsTrue((bool)Read(assembly,"TutorialExitReady"));
+            Assert.IsFalse(((Button)Read(assembly,"TutorialFinishButton")).interactable);
+            Assert.IsTrue(((Button)Read(assembly,"TutorialBackButton")).interactable);
+            var guide=Find("CookAndRun.Presentation.GuidedKitchenTutorial");
+            var guideText=guide.GetComponentsInChildren<Text>().Select(t=>t.text).ToArray();
+            Assert.IsTrue(guideText.Any(t=>t.Contains("뒤로 가기")));Assert.IsFalse(guideText.Any(t=>t.Contains("밑번")));
+            KeyPress(assembly,keyboard,Key.F);yield return null;
+            Assert.IsFalse((bool)Call(assembly,"TryUndoLastIngredient"));Assert.IsFalse((bool)Call(assembly,"TryPlaceSelectedIngredient"));
+            Assert.IsNull(Call(inventory,"GetBurger",1),"재입력으로 두 번째 버거를 만들지 않는다");
+            var root=(RectTransform)guide.transform;
+            var picture=(Image)guide.GetType().GetField("card").GetValue(guide);
+            var caption=(Text)guide.GetType().GetField("instruction").GetValue(guide);
+            Assert.IsFalse(DeliveryUiLayout.ImageBounds(picture,root).Overlaps(DeliveryUiLayout.Bounds(caption.rectTransform,root)),"완성 버거 그림과 나가기 문구가 겹치지 않는다");
+            Capture("AssemblyExitGuide",960,540);
             var burger=(BurgerRecipe)Call(inventory,"GetBurger",0);
             Assert.AreEqual(11,burger.Layers.Count);Assert.AreEqual(0,burger.CountOf(BurgerIngredient.Onion));
             Assert.AreEqual(0,tray.GetType().GetProperty("Count").GetValue(tray));
+            var overlay=assembly.GetComponentInParent(Runtime("CookAndRun.Cooking.BurgerAssemblyOverlay"));
+            KeyPress(overlay,keyboard,Key.Escape);yield return null;
+            Assert.IsNull(Find("CookAndRun.Cooking.BurgerAssemblyController"),"ESC로 조립 종료");
+            Assert.IsNotNull(Call(inventory,"GetBurger",0),"나가도 완성한 버거 유지");
         } finally {InputSystem.RemoveDevice(keyboard);InputSystem.settings=original;Object.DestroyImmediate(settings);}
     }
     [UnityTest] public IEnumerator DeliveryNeverShowsKitchenGuideEvenWhenDrinkStepIsUnfinished()

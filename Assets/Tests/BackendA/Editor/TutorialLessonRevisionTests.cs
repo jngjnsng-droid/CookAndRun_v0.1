@@ -140,6 +140,8 @@ public sealed class TutorialLessonRevisionTests
             Call(assembly,"SelectIngredient",next-selected);Assert.IsTrue((bool)Call(assembly,"TryPlaceSelectedIngredient"));
         }
         ((Button)Property(assembly,"TutorialFinishButton")).onClick.Invoke();yield return null;
+        Assert.IsTrue((bool)Property(assembly,"TutorialExitReady"));
+        ((Button)Property(assembly,"TutorialBackButton")).onClick.Invoke();yield return null;
         if(flow.TutorialGuide.Step==TutorialGuideStep.AssembleBurger)Assert.IsTrue(flow.ObserveTutorialGuide(new TutorialGuideObservation {burgers=1}));
         var packing=Find("CookAndRun.Cooking.PackingController");var table=(Vector3)Field(packing,"table");player.transform.position=new Vector3(table.x,player.transform.position.y,0);yield return null;
         yield return null;

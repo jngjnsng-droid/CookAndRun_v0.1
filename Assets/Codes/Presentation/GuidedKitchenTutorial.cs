@@ -307,12 +307,18 @@ namespace CookAndRun.Presentation
                         title="기본 버거에서 빼고 더해요";
                     if(assemblyController!=null&&assemblyController.HasTutorialPlan)
                     {
-                        var next=assemblyController.NextTutorialIngredientIndex==9&&assemblyController.LayerCount==0?BurgerIngredient.BottomBun:(BurgerIngredient)assemblyController.NextTutorialIngredientIndex;
-                        image=assemblyController.TutorialRecipeReady?DeliveryArtAssetsInstanceBurger():assemblyController.IngredientArtwork(next);
-                        title=assemblyController.TutorialRecipeReady?"햄버거 완성!":TutorialBurgerPlan.IngredientObjectName(next)+" 올리기";
-                        body=assemblyController.TutorialRecipeReady?"F · 완성하기":"F · 올리기    Backspace · 되돌리기";
-                        if(assemblyController.TutorialRecipeReady)Target(assemblyController.TutorialFinishButton,"F 또는 완성 버튼을 눌러 주세요.");
-                        else Target(assemblyController.TutorialTargetPosition,TutorialBurgerPlan.IngredientObjectName(assemblyController.NextTutorialIngredientIndex==9&&assemblyController.LayerCount==0?BurgerIngredient.BottomBun:(BurgerIngredient)assemblyController.NextTutorialIngredientIndex)+" 올리세요.");
+                        if(assemblyController.TutorialExitReady) {
+                            image=DeliveryArtAssetsInstanceBurger();title="햄버거 준비 완료!";
+                            body="뒤로 가기 또는 ESC로 나가세요.";
+                            Target(assemblyController.TutorialBackButton,"뒤로 가기를 눌러 주방으로 돌아가세요.");
+                        } else {
+                            var next=assemblyController.NextTutorialIngredientIndex==9&&assemblyController.LayerCount==0?BurgerIngredient.BottomBun:(BurgerIngredient)assemblyController.NextTutorialIngredientIndex;
+                            image=assemblyController.TutorialRecipeReady?DeliveryArtAssetsInstanceBurger():assemblyController.IngredientArtwork(next);
+                            title=assemblyController.TutorialRecipeReady?"햄버거 완성!":TutorialBurgerPlan.IngredientObjectName(next)+" 올리기";
+                            body=assemblyController.TutorialRecipeReady?"F · 완성하기":"F · 올리기    Backspace · 되돌리기";
+                            if(assemblyController.TutorialRecipeReady)Target(assemblyController.TutorialFinishButton,"F 또는 완성 버튼을 눌러 주세요.");
+                            else Target(assemblyController.TutorialTargetPosition,TutorialBurgerPlan.IngredientObjectName(assemblyController.NextTutorialIngredientIndex==9&&assemblyController.LayerCount==0?BurgerIngredient.BottomBun:(BurgerIngredient)assemblyController.NextTutorialIngredientIndex)+" 올리세요.");
+                        }
                     }
                     else
                     {
@@ -351,7 +357,7 @@ namespace CookAndRun.Presentation
             if(assemblyController!=null && step==TutorialGuideStep.AssembleBurger) {
                 rect.sizeDelta=new Vector2(450,205);
                 progress.rectTransform.sizeDelta=new Vector2(426,progress.rectTransform.sizeDelta.y);
-                card.rectTransform.anchoredPosition=new Vector2(0,-102);card.rectTransform.sizeDelta=new Vector2(100,80);
+                card.rectTransform.anchoredPosition=new Vector2(0,assemblyController.TutorialRecipeReady?-72:-102);card.rectTransform.sizeDelta=new Vector2(100,80);
                 instruction.rectTransform.anchoredPosition=new Vector2(0,-163);instruction.rectTransform.sizeDelta=new Vector2(426,34);instruction.fontSize=20;
             }
         }

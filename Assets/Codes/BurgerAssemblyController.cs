@@ -48,12 +48,17 @@ namespace CookAndRun.Cooking
         }
         /// <summary>프론트가 읽는 실제 완성 버튼. 완료 강조/화살표 표시용이며 버튼 동작은 기존 완성 함수에 맡긴다.</summary>
         public Button TutorialFinishButton => finishButton;
+        /// <summary>튜토리얼 안내 담당 읽기: 버거가 실제 인벤토리에 저장된 뒤 true다. 다음 재료 대신 나가기 안내를 표시하며 추가 차감하지 않는다.</summary>
+        public bool TutorialExitReady => tutorialPlan != null && IsCompleted;
+        /// <summary>완성 후 안내 화살표가 가리킬 기존 뒤로 가기 버튼. 클릭/ESC로 조립 화면을 닫으며 저장된 버거는 유지한다.</summary>
+        public Button TutorialBackButton => backButton;
         /// <summary>튜토리얼 안내 담당이 매 프레임 읽는 현재 한 동작 설명. 잘못된 재료는 짧은 정정 안내를 우선한다.</summary>
         public string TutorialInstruction
         {
             get
             {
                 if(tutorialPlan==null)return "";
+                if(TutorialExitReady)return "햄버거를 보관했어요.\n뒤로 가기 또는 ESC로 조립 화면을 나가세요.";
                 if(Time.unscaledTime<feedbackUntil)return tutorialFeedback;
                 if(TutorialRecipeReady)return "주문에 맞게 다 올렸어요.\nF를 누르거나 완성 버튼을 눌러 주세요.";
                 var ingredient=tutorialPlan.Layers[recipeLayers.Count];
@@ -140,29 +145,15 @@ namespace CookAndRun.Cooking
         private void OnStockChanged(int count) { RefreshFinishButton(); }
         private void OnFinishClicked()
         {
-            var overlay = GetComponentInParent<BurgerAssemblyOverlay>();
-            if (tutorialPlan != null && overlay == null && !Application.CanStreamedLevelBeLoaded("Kitchen")) return;
             if (!TryCompleteBurger()) return;
-            // 튜토리얼은 완성 뒤 기존 포장 안내로 복귀하고, 본편은 연속 조리를 유지한다.
-            if (tutorialPlan != null)
-            {
-                if (overlay != null) {
-                    int next = -1;
-                    for (int i = 0; i < 3; i++) if (BurgerDraftWorkspace.Read(i).Count > 0) { next = i; break; }
-                    if (next >= 0) { BurgerDraftWorkspace.Select(next); LoadDraft(); }
-                    else overlay.Close();
-                }
-                else BurgerKitchenReturn.LoadKitchen();
-                return;
-            }
-            // 저장된 한 버거만 확정하고 현재 초안을 비워 연속 조리를 준비한다.
-            LoadDraft();
+            // 튜토리얼은 한 개를 저장한 상태로 나가기를 안내한다. 본편만 다음 버거의 빈 도마를 준비한다.
+            if (tutorialPlan == null) LoadDraft();
         }
         private void OnBackClicked()
         {
             var overlay = GetComponentInParent<BurgerAssemblyOverlay>();
             if (overlay == null && !Application.CanStreamedLevelBeLoaded("Kitchen")) return;
-            if (!CanUseInput()) return;
+            if (!CanUseInput(true)) return;
             GameAudio.Play(SoundCue.Cancel);
             // 화면 닫기는 저장된 조립을 보존한다. 취소 버튼은 마지막 레이어만 되돌린다.
             if (overlay != null) overlay.Close();
@@ -171,7 +162,7 @@ namespace CookAndRun.Cooking
         private void RefreshFinishButton()
         {
             if (finishButton != null) finishButton.interactable = CanCompleteBurger;
-            if (backButton != null) backButton.interactable = CanUseInput();
+            if (backButton != null) backButton.interactable = CanUseInput(true);
             if(undoButton!=null)undoButton.interactable=CanUndoIngredient;
             for(int i=0;i<draftButtons.Count;i++) {
                 var t=draftButtons[i].GetComponentInChildren<Text>();
@@ -302,9 +293,9 @@ namespace CookAndRun.Cooking
         /// <summary>튜토리얼 배치 담당이 읽는 기존 햄버거 탭의 실제 영역. 생성 전 null이며 조립 상태를 바꾸지 않는다.</summary>
         public RectTransform DraftControls => draftControls;
 
-        private bool CanUseInput()
+        private bool CanUseInput(bool allowTutorialExit = false)
         {
-            if (!isActiveAndEnabled || completion.IsLocked ||
+            if (!isActiveAndEnabled || (completion.IsLocked && !(allowTutorialExit && TutorialExitReady)) ||
                 Time.timeScale <= 0 || (Keyboard.current?.escapeKey.wasPressedThisFrame ?? false)) return false;
             var flow = GameFlowController.Instance;
             if (flow != null && (flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions))) return false;
@@ -342,7 +333,7 @@ namespace CookAndRun.Cooking
             // 윗번 저장과 재료 추가는 같은 F 입력에서 함께 실행하지 않는다.
             if (recipeLayers.Count > 0 && recipeLayers[recipeLayers.Count - 1] == BurgerIngredient.TopBun)
             {
-                if (TryCompleteBurger()) LoadDraft();
+                OnFinishClicked();
                 return;
             }
             if (NextTutorialIngredientIndex >= 0) selectedIngredientIndex = NextTutorialIngredientIndex;

@@ -164,8 +164,11 @@ public sealed class DeliveryUiRefinementTests
             Assert.IsFalse(guide.GetComponent<GraphicRaycaster>().enabled);
             Assert.IsFalse(DeliveryUiLayout.Bounds(((Image)Field(guide,"targetArrow")).rectTransform,root).Overlaps(DeliveryUiLayout.Bounds(tabs,root)));
         }
-        finish.onClick.Invoke();
-        yield return null;
+        finish.onClick.Invoke();yield return null;
+        Assert.IsTrue((bool)assembly.GetType().GetProperty("TutorialExitReady").GetValue(assembly));
+        var back=(Button)assembly.GetType().GetProperty("TutorialBackButton").GetValue(assembly);
+        Assert.IsTrue(back.interactable);MarkerPointsAt(guide,DeliveryUiLayout.ImageBounds(back.image,root));
+        back.onClick.Invoke();yield return null;
         Assert.IsFalse(Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).Any(c=>c.GetType().Name=="BurgerAssemblyOverlay"));
         Assert.IsNotNull(Call(inventory,"GetBurger",0));
     }
