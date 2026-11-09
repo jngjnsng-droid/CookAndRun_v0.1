@@ -39,6 +39,7 @@ namespace CookAndRun.Delivery
         bool AssemblyOpen => CookAndRun.Cooking.BurgerAssemblyHud.Active != null || SceneManager.GetActiveScene().name=="Making_Burger";
         Stage1Run run;
         Stage1OrderBoard orderBoard;
+        bool automaticDestinationView;
         Stage1DeliveryController delivery;
         RectTransform timerRoot;
         /// <summary>표시 배치 담당이 매 프레임 읽는 기존 타이머 영역(Canvas 단위). 초기화 전 null이며 시간 변경 요청이 아니다.</summary>
@@ -126,11 +127,13 @@ namespace CookAndRun.Delivery
             }
             var orderRect=(RectTransform)ordersPanel.transform;
             orderRect.anchorMin=orderRect.anchorMax=orderRect.pivot=new Vector2(compact?0:1,1);
-            float panelTop=compact?Mathf.Max(requestTop+requestHeight+8,width<900?88f:0f):requestTop+requestHeight+8;
+            float panelTop=requestTop+requestHeight+8;
+            if(compact && timerRoot!=null && timerRoot.gameObject.activeInHierarchy)
+                panelTop=Mathf.Max(panelTop,root.rect.yMax-InHudSpace(timerRoot,root).yMin+8);
             orderRect.anchoredPosition=new Vector2(compact?16:-16,-panelTop);
-            float compactHeight=run!=null && !run.IsTutorial?350:320;
-            orderRect.sizeDelta=compact?new Vector2(276,compactHeight):new Vector2(760,610);
-            if(compact)ordersPanel.transform.localScale=Vector3.one*Mathf.Min(1,(height+orderRect.anchoredPosition.y-12)/compactHeight);
+            orderRect.sizeDelta=compact?new Vector2(Stage1OrderBoard.PanelWidth,Stage1OrderBoard.PanelHeight):new Vector2(760,610);
+            if(compact)ordersPanel.transform.localScale=Vector3.one*Mathf.Max(.1f,Mathf.Min(1,
+                (width-32)/Stage1OrderBoard.PanelWidth,(height-panelTop-12)/Stage1OrderBoard.PanelHeight));
             else FitPanel(ordersPanel,760,610,width,height);
             FitPanel(resultPanel,610,620,width,height);FitPanel(pausePanel,440,220,width,height);
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
@@ -300,7 +303,7 @@ namespace CookAndRun.Delivery
             var f=Flow.Instance;var s=f.Session;
             bool playing=s.State==SessionState.Playing;
             if(!playing)CloseOrders();
-            if(playing && ordersPanel.activeSelf && !s.IsPaused && UnityEngine.InputSystem.Keyboard.current!=null &&
+            if(playing && !automaticDestinationView && ordersPanel.activeSelf && !s.IsPaused && UnityEngine.InputSystem.Keyboard.current!=null &&
                 UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame && !f.PauseShortcutConsumedThisFrame) {
                 f.ConsumePauseShortcut();CloseOrders();
             }
@@ -309,15 +312,18 @@ namespace CookAndRun.Delivery
             RefreshCounters();
             bool kitchen=SceneManager.GetActiveScene().name=="Kitchen";
             bool apartment=SceneManager.GetActiveScene().name.StartsWith("Stage1_Delivery") || (run.IsTutorial && SceneManager.GetActiveScene().name==run.DeliveryScene);
-            // 튜토리얼 배달은 영수증으로 조회한다. 같은 왼쪽 위 위치의 주방용 주문 탭만 숨긴다.
-            // 본편의 오른쪽 전체 주문 창은 별도 조회 기능이므로 유지한다.
-            bool tutorialDelivery=apartment && run.IsTutorial;
-            if(tutorialDelivery) {
-                var tutorialController=UnityEngine.Object.FindFirstObjectByType<TutorialDeliveryController>();
-                bool showDestination=playing && !s.IsPaused && tutorialController!=null && !tutorialController.ReceiptOpen &&
-                    (tutorialController.InteractionStage==1 || tutorialController.InteractionStage==2 || tutorialController.InteractionStage==4);
-                ordersPanel.SetActive(showDestination);
-            }
+            // 이동 중에는 전체 주문을 직접 조회하고, 현관 상호작용 중에는 그 집의 주문만 자동 표시한다.
+            bool wasAutomatic=automaticDestinationView;
+            if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
+            var tutorial=run.IsTutorial?UnityEngine.Object.FindFirstObjectByType<TutorialDeliveryController>():null;
+            string destinationId=delivery!=null?delivery.ActiveDestinationId:
+                tutorial!=null && (tutorial.InteractionStage==1 || tutorial.InteractionStage==2 || tutorial.InteractionStage==4)
+                    ?tutorial.data.order.destinationId:null;
+            automaticDestinationView=apartment && destinationId!=null;
+            bool hasDestination=orderBoard.SetDestinationMode(automaticDestinationView,destinationId);
+            ordersClose.gameObject.SetActive(!automaticDestinationView);
+            if(automaticDestinationView || wasAutomatic)
+                ordersPanel.SetActive(automaticDestinationView && playing && !s.IsPaused && hasDestination);
             int seconds=run.IsTutorial?(int)s.ElapsedSeconds:(int)Math.Ceiling(s.RemainingSeconds);
             SetTimer(seconds);
             travelLabel.text=apartment?"가게로 돌아가기":"배달 시작";
@@ -330,9 +336,8 @@ namespace CookAndRun.Delivery
             pausePanel.SetActive(playing && s.IsPaused && !f.IsSystemMenuOpen);
             resultPanel.SetActive(s.State==SessionState.Result);
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
-            var tutorial=run.IsTutorial?UnityEngine.Object.FindFirstObjectByType<TutorialDeliveryController>():null;
             bool tutorialModal=tutorial!=null && (tutorial.ReceiptOpen || tutorial.view.window.activeSelf || tutorial.LastResult!=null || (tutorial.firstPerson!=null && tutorial.firstPerson.IsOpen));
-            orders.gameObject.SetActive(playing && !tutorialDelivery && !s.IsPaused && (run.IsTutorial || !ordersPanel.activeSelf) && !tutorialModal &&
+            orders.gameObject.SetActive(playing && !automaticDestinationView && !s.IsPaused && (run.IsTutorial && !apartment || !ordersPanel.activeSelf) && !tutorialModal &&
                 (delivery==null || !delivery.IsModalOpen));
             if(navigation!=null)navigation.SetActive(playing && !s.IsPaused && (run.IsTutorial || !ordersPanel.activeSelf) && !tutorialModal && (delivery==null || !delivery.IsModalOpen));
             UpdateOrderArrival(playing && f.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive &&

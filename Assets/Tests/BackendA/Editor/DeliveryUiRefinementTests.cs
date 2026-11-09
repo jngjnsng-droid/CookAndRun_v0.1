@@ -238,42 +238,14 @@ public sealed class DeliveryUiRefinementTests
         camera.transform.position=originalCamera;for(int i=0;i<followers.Length;i++)followers[i].enabled=followerStates[i];
         c.playerBody.simulated=false;c.player.position=c.doorstep.position;yield return null;
         c.SendMessage("OpenOrder");yield return null;yield return null;
-        foreach(var size in new[]{new Vector2Int(960,540),new Vector2Int(1280,720)})using(new LayoutSize(size.x,size.y)) {
-            yield return null;yield return null;
-            var focus=DeliveryUiLayout.ImageBounds(c.view.receiptButton.image,canvas);
-            var badge=DeliveryUiLayout.Bounds(c.view.receiptOrderBadge.rectTransform,canvas);
-            focus=Rect.MinMaxRect(Mathf.Min(focus.xMin,badge.xMin),Mathf.Min(focus.yMin,badge.yMin),Mathf.Max(focus.xMax,badge.xMax),Mathf.Max(focus.yMax,badge.yMax));
-            MarkerPointsAt(guide,focus);
-            Assert.Less(arrow.rectTransform.anchoredPosition.y,focus.yMin);
-            Assert.That(Mathf.DeltaAngle(arrow.rectTransform.localEulerAngles.z,90),Is.EqualTo(0).Within(.01));
-            Assert.Less(focus.yMin-DeliveryUiLayout.Bounds(arrow.rectTransform,canvas).yMax,15,"버튼 바로 아래의 짧은 화살촉 간격");
-        }
+        Assert.IsTrue(Stage1Run.Instance.hud.ordersPanel.activeInHierarchy);
+        Assert.IsTrue(c.RequestsRead);Assert.IsFalse(c.NeedsReceiptCloseGuide);
+        Assert.IsFalse(c.view.receiptButton.gameObject.activeSelf);
+        StringAssert.DoesNotContain("영수증",((Text)Field(guide,"instruction")).text);
         c.Close();yield return null;
-        c.OpenTravelReceipt();yield return null;
-        Assert.IsFalse(c.RequestsRead,"목록만 열면 미확인");
-        foreach(var size in new[]{new Vector2Int(960,540),new Vector2Int(1280,720)})using(new LayoutSize(size.x,size.y)) {
-            yield return null;yield return null;Canvas.ForceUpdateCanvases();
-            var background=c.view.receiptPanel.GetComponent<Image>();
-            InArt(c.view.receiptCount.rectTransform,background,new Rect(145,300,770,70));
-            InArt(c.view.receiptList.transform as RectTransform,background,new Rect(145,415,770,855));
-            Assert.IsFalse(DeliveryUiLayout.Bounds(card.transform as RectTransform,canvas).Overlaps(DeliveryUiLayout.Bounds(background.rectTransform,canvas)));
-            Assert.IsFalse(DeliveryUiLayout.Bounds(c.view.receiptCount.rectTransform,canvas).Overlaps(DeliveryUiLayout.Bounds(c.view.receiptEntry.transform as RectTransform,canvas)));
-            c.view.receiptEntry.onClick.Invoke();yield return null;yield return null;
-            InArt(c.view.receipt.orderNumber.rectTransform,c.view.receiptImage,new Rect(355,268,550,48));
-            InArt(c.view.receipt.destination.rectTransform,c.view.receiptImage,new Rect(355,350,550,48));
-            InArt(c.view.receipt.requestScroll.transform as RectTransform,c.view.receiptImage,new Rect(105,1320,810,124));
-            c.OpenTravelReceipt();yield return null;
-        }
-        c.view.receiptEntry.onClick.Invoke();yield return null;yield return null;
-        Assert.IsTrue(c.RequestsRead);Assert.IsTrue(c.NeedsReceiptCloseGuide);
-        Assert.AreEqual("X를 눌러 영수증 창을 닫아 주세요.",((Text)Field(guide,"instruction")).text);
-        MarkerPointsAt(guide,DeliveryUiLayout.ImageBounds(c.view.receiptClose.image,canvas));
-        c.view.receiptBack.onClick.Invoke();yield return null;yield return null;
-        Assert.IsTrue(c.view.receiptList.activeInHierarchy);Assert.IsTrue(c.NeedsReceiptCloseGuide);
-        Assert.AreEqual("X를 눌러 영수증 창을 닫아 주세요.",((Text)Field(guide,"instruction")).text);
-        MarkerPointsAt(guide,DeliveryUiLayout.ImageBounds(c.view.receiptClose.image,canvas));
-        c.view.CloseReceipts();c.OpenTravelReceipt();yield return null;c.view.receiptEntry.onClick.Invoke();yield return null;
-        Assert.IsFalse(c.NeedsReceiptCloseGuide);Assert.IsFalse(arrow.gameObject.activeSelf,"읽은 영수증 재열기에서 재안내 없음");c.view.CloseReceipts();
+        c.OpenTravelReceipt();c.view.receiptEntry.onClick.Invoke();yield return null;
+        Assert.IsFalse(c.ReceiptOpen,"구버전 연결도 영수증 창을 열지 않는다");
+        Assert.IsFalse(Stage1Run.Instance.hud.ordersPanel.activeSelf);
         c.playerBody.simulated=false;c.player.position=c.doorstep.position;yield return null;yield return null;
         Assert.IsFalse(DeliveryUiLayout.Bounds(arrow.rectTransform,canvas).Overlaps(DeliveryUiLayout.Bounds(c.view.prompt.transform as RectTransform,canvas)),"현관 F 안내와 지붕 화살표 간격");
         c.SendMessage("OpenOrder");yield return null;
@@ -296,7 +268,8 @@ public sealed class DeliveryUiRefinementTests
                 var label=DeliveryUiLayout.Bounds(row.label.rectTransform,canvas);
                 Assert.IsFalse(label.Overlaps(DeliveryUiLayout.Bounds(row.quantity.rectTransform,canvas)));
                 Assert.IsFalse(label.Overlaps(DeliveryUiLayout.Bounds(row.icon.rectTransform,canvas)));
-                Assert.IsNotNull(row.icon.sprite);
+                if(row.icon.enabled)Assert.IsNotNull(row.icon.sprite);
+                Assert.IsNotEmpty(row.label.text,"변경 재료 요약 행은 텍스트로 표시한다");
             }
         }
         c.view.HideTooltip();

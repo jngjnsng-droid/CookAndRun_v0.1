@@ -1,0 +1,92 @@
+{
+  "unity": "6000.0.65f1",
+  "date": "2026-11-09",
+  "unique_tests": 21,
+  "passed": 21,
+  "tests": {
+    "Stage1DeliveryTests.BatchesHaveStableUniqueRoomsAndOnlySatisfiableRequests": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "Stage1DeliveryTests.DeliveryReactionIsClearedBeforeOtherDoorsAndRemainingBags": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "Stage1DeliveryTests.EachBatchHasOneStandardAndTwoRandomQuantityOrdersWithoutChangingBuns": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "Stage1DeliveryTests.EarlyClearAndRetryRestoreStageEntryWalletWithFreshToken": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "Stage1DeliveryTests.HudRemainsInsideWideShortAndPortraitGameViews": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "Stage1DeliveryTests.ModalClockSceneRoundTripDeadlineAndRetryAreIndependent": {
+      "result": "Passed",
+      "evidence": "FinalTests.xml"
+    },
+    "Stage1DeliveryTests.PenaltiesUseHighestRateAndWrongDeliveryStillCompletes": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "Stage1DeliveryTests.ProductionEntryStartsOneThreeMinuteClockBeforeKitchen": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "Stage1DeliveryTests.ReceiptClockIsIndependentOfMovementPauseAndBagModal": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "Stage1DeliveryTests.SettlementRefusalAndReentrantCallbackNeverConsumeOrDoublePay": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "Stage1DeliveryTests.ThreeCustomersShareBagsAndIncomeAndClearOnlyByButton": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "Stage1DeliveryTests.WrongRoomAndFoodCompleteOnceWithoutRecreatingConsumedBag": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "AudioUiReviewTests.Room105WithoutLettuceUsesItsDisplayedRecipeAndSettlesWithoutDiscount": {
+      "result": "Passed",
+      "evidence": "IconFinalTests.xml"
+    },
+    "OrderArrivalTests.TutorialThenStage1AnnouncesEachBatchOnceWithoutChangingGameplay": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "RequestedPresentationTests.FullHeightMapPansUnderFixedControlsAndPausePreservesClock": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "RequestedPresentationTests.GuideRequiresRealActionsAndRemembersFoodAlreadyMoved": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "Stage1FoodJudgementTests.ActualPackedRecipesSatisfyAllGeneratedOrdersWithoutDiscount": {
+      "result": "Passed",
+      "evidence": "IconFinalTests.xml"
+    },
+    "Stage1FoodJudgementTests.StandardOrderAcceptsEveryKitchenIngredientOnceAndRejectsTheOldPartialBurger": {
+      "result": "Passed",
+      "evidence": "IconFinalTests.xml"
+    },
+    "Stage1FoodJudgementTests.WrongRecipeDrinkOrAddressIsDistinguishedFromDeliveryActionMistakes": {
+      "result": "Passed",
+      "evidence": "IconFinalTests.xml"
+    },
+    "TutorialRefreshTests.BasicBurgerAndRequestsUseRealDeltasWithoutChangingTheMainRecipe": {
+      "result": "Passed",
+      "evidence": "FinalTests.xml"
+    },
+    "TutorialRefreshTests.BriefingGatesClockAndDeliveryShowsAutomaticRequestsAndBagChanges": {
+      "result": "Passed",
+      "evidence": "FinalTests.xml"
+    }
+  }
+}

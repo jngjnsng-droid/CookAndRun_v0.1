@@ -26,7 +26,7 @@ namespace CookAndRun.Delivery
             OrderIds = new[] { source.orderId }; return true;
         }
 
-        /// <summary>최초 또는 이전 세 주문 완료 후에만 새 묶음을 만든다. 첫 주문은 기본 조합, 나머지는 빵을 제외한 재료 1~2종을 ±1개 변경한다. 남은 봉투는 보존한다.</summary>
+        /// <summary>최초 또는 이전 세 주문 완료 후에만 새 묶음을 만든다. 첫 주문은 모든 기본 재료 1개씩(빵은 위·아래 2개), 나머지는 빵을 제외한 재료 1~2종을 ±1개 변경한다. 남은 봉투는 보존한다.</summary>
         public bool Next(Meal recipe, int reward)
         {
             if(OrderIds.Length!=0 && !AllCompleted || !DeliverySession.ValidMeal(recipe) || reward<0) return false;
@@ -48,10 +48,11 @@ namespace CookAndRun.Delivery
             return true;
         }
         // 생성 시에만 추첨한다. 영수증 조회/주방 왕복에는 저장된 expected를 읽어 동일 조합을 유지한다.
-        // 원본 튜토리얼 레시피를 복사한 후 변경하므로 튜토리얼 및 기본 주문에는 영향이 없다.
+        // 세트 음식/버거 수만 복사하고 본편 버거는 공용 기본 구성에서 생성한다. 튜토리얼 원본은 수정하지 않는다.
         Meal OrderMeal(Meal recipe,bool vary)
         {
             var meal=DeliverySession.Copy(recipe);
+            foreach(var item in meal.burgers)item.ingredients=TutorialBurgerConvention.BasicIngredients();
             if(!vary || meal.burgers.Count==0)return meal;
             var burger=meal.burgers[0];
             var candidates=burger.ingredients.Where(a=>a.id!="bun").ToArray();

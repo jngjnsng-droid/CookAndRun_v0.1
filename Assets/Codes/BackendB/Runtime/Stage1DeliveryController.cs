@@ -20,7 +20,7 @@ namespace CookAndRun.Delivery
         /// <summary>프론트 음성 연결: customers와 같은 순서. 기존 씬은 할머니/남성 회사원/여성 주민이다. 성별은 판정과 무관하다.</summary>
         public NpcVoice[] customerVoices = { NpcVoice.Female, NpcVoice.Male, NpcVoice.Female };
         /// <summary>실제 현관의 NPC 음성(읽기 전용). 주문 없는 집도 기존 주민 외형/음색을 재사용한다.
-        /// 선택 영수증과 무관하며 연결이 누락되면 None이다.</summary>
+        /// 현관 자동 주문 선택과 무관하며 연결이 누락되면 None이다.</summary>
         public NpcVoice CurrentCustomerVoice => run != null && run.Batch != null && CustomerIndex >= 0 && customerVoices != null && CustomerIndex < customerVoices.Length ? customerVoices[CustomerIndex] : NpcVoice.None;
         public TutorialDeliveryView view;
         /// <summary>프론트: 실제 현관의 NPC/문 표시. 호출과 결과 수락 후에만 재생하며 주문·정산을 변경하지 않는다.</summary>
@@ -43,7 +43,7 @@ namespace CookAndRun.Delivery
         Transform TargetDoor => doors[targetRoom-101];
         DeliveryOrder Order => run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[run.SelectedOrder]);
         int OrderCustomerIndex => System.Array.IndexOf(run.Batch.Rooms,targetRoom);
-        // 주문이 없는 두 집도 기존 주민 외형을 재사용한다. 주문/영수증의 대상은 변경하지 않는다.
+        // 주문이 없는 두 집도 기존 주민 외형을 재사용한다. 새로운 주문은 만들지 않는다.
         int CustomerIndex => OrderCustomerIndex>=0?OrderCustomerIndex:(targetRoom-101)%customers.Length;
         bool InRange {get {var point=run!=null && OrderCustomerIndex>=0 && (firstPerson==null || !firstPerson.IsOpen) && run.Batch.Outside[targetRoom-101]?Customer:TargetDoor;
             return Mathf.Abs(player.position.x-point.position.x)<=interactionRadius && Mathf.Abs(player.position.y-point.position.y)<1.5f;}}
@@ -54,7 +54,7 @@ namespace CookAndRun.Delivery
         /// 다른 창·일시정지·로딩·등장·결과 중은 false다. 반경은 Inspector의 doorInteractionRadius(월드 단위)다.</summary>
         public bool CanStartInteraction => stage==0 && CanAct && !view.IsReceiptOpen && !view.window.activeSelf && !emerging &&
             !run.hud.ordersPanel.activeSelf && Vector2.Distance(player.position,TargetDoor.position)<=doorInteractionRadius;
-        bool CanDeliver => CanAct && InRange && !emerging && (method==DeliveryAction.Door?
+        bool CanDeliver => CanAct && !run.Batch.Delivery.IsCompleted(Order.orderId) && InRange && !emerging && (method==DeliveryAction.Door?
             CustomerState==DeliveryCustomerState.Inside:method==DeliveryAction.Hand && CustomerState==DeliveryCustomerState.Available);
         public TutorialDeliveryData PresentationData => presentation;
         public Transform Player => player;
@@ -89,10 +89,7 @@ namespace CookAndRun.Delivery
             run=Stage1Run.Instance;run.EnsureStarted();
             presentation=Instantiate(run.recipeSource);presentation.usePracticeBags=false;
             UpdateSelected();view.Bind(this);view.Hide();
-            for(int i=0;i<3;i++) {
-                int index=i;receiptEntries[i].onClick.RemoveAllListeners();
-                receiptEntries[i].onClick.AddListener(()=>SelectReceipt(index));
-            }
+            foreach(var entry in receiptEntries) {entry.onClick.RemoveAllListeners();entry.gameObject.SetActive(false);}
             if(run.ReturnPositionX.HasValue)player.position=new Vector3(run.ReturnPositionX.Value,player.position.y,player.position.z);
             RefreshWorld();
         }
@@ -100,29 +97,14 @@ namespace CookAndRun.Delivery
         {
             presentation.order=Order;presentation.destinationDisplayName=Order.destinationId+"호";
             presentation.customerDisplayName=new[]{"할머니","회사원","주민"}[run.SelectedOrder];
-            if(selectedReceiptLabel!=null)selectedReceiptLabel.text=$"전달할 주문: {Order.destinationId}호 · 영수증에서 변경";
+
         }
-        /// <summary>영수증 목록에서 전달할 주문 선택. 실제로 서 있는 호수는 바꾸지 않으며 오배달도 판정한다.</summary>
-        public void SelectReceipt(int index)
-        {
-            if(!CanAct || !view.IsReceiptOpen || index<0 || index>=3 || stage==5 || emerging)return;
-            stage=0;selectedBag=null;method=DeliveryAction.None;view.Hide();
-            if(firstPerson!=null)firstPerson.Close();
-            run.SelectedOrder=index;UpdateSelected();OpenTravelReceipt();
-            view.ShowReceiptDetail(Order,Order.destinationId+"호 · 현재 선택 주문");
-        }
-        /// <summary>상단 영수증 버튼. 세 주문의 실제 상세와 완료 여부를 표시한다. 조회 중에도 영업 시간은 흐른다.</summary>
-        public void OpenTravelReceipt()
-        {
-            if(!CanAct || stage==5 || emerging)return;
-            view.OpenReceiptList(Order,run.Batch.Delivery.IsCompleted(Order.orderId));
-            for(int i=0;i<3;i++) {
-                var o=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[i]);
-                receiptEntries[i].gameObject.SetActive(true);
-                receiptLabels[i].text=$"{o.destinationId}호 · {(run.Batch.Delivery.IsCompleted(o.orderId)?"완료":"선택하여 확인")}";
-            }
-            view.receiptCount.text=$"주문 3 · 미완료 {run.Batch.OrderIds.Count(id=>!run.Batch.Delivery.IsCompleted(id))}";
-        }
+        /// <summary>구버전 연결 호환용. 영수증 선택은 폐지되었으며 현관 진입 시 해당 주문을 자동 선택한다.</summary>
+        public void SelectReceipt(int index) { }
+        /// <summary>구버전 버튼 연결 호환용. 영수증 창은 표시하지 않는다.</summary>
+        public void OpenTravelReceipt() { view.CloseReceipts(); }
+        /// <summary>HUD 읽기: 상호작용 중인 실제 배달지 ID. 이동/결과 중은 null이며 주문·정산 상태를 바꾸지 않는다.</summary>
+        public string ActiveDestinationId => stage==1 || stage==2 || stage==4 ? targetRoom.ToString() : null;
         void RefreshWorld()
         {
             if(lastBatch!=run.Batch.BatchNumber) {
@@ -156,21 +138,24 @@ namespace CookAndRun.Delivery
                 else if(k.digit3Key.wasPressedThisFrame||k.numpad3Key.wasPressedThisFrame)ActivateInteractionSlot(3);
             }
         }
-        /// <summary>현관 F/화면 버튼 진입. 현재 선택한 영수증과 실제 현관을 별도로 유지한다.</summary>
+        /// <summary>현관 F/화면 버튼 진입. 해당 배달지 주문이 있으면 자동 선택한다. 조회 탭과 무관하며 호출 이력은 보존한다.</summary>
         public void OpenInteraction()
         {
             if(stage==0)targetRoom=101+Enumerable.Range(0,5).OrderBy(i=>Mathf.Abs(player.position.x-doors[i].position.x)).First();
             if(!CanStartInteraction)return;
-            if(run.Batch.Delivery.IsCompleted(Order.orderId)) {
+            int matching=System.Array.FindIndex(run.Batch.OrderIds,id=>run.Batch.Delivery.ReadOrder(id).destinationId==targetRoom.ToString());
+            if(matching>=0)run.SelectedOrder=matching;
+            else if(run.Batch.Delivery.IsCompleted(Order.orderId)) {
                 int next=System.Array.FindIndex(run.Batch.OrderIds,id=>!run.Batch.Delivery.IsCompleted(id));
-                if(next<0)return;run.SelectedOrder=next;UpdateSelected();
+                if(next<0)return;run.SelectedOrder=next;
             }
+            UpdateSelected();
             // 현관에 새로 진입하면 항상 노크/벨/문 앞의 세 행동부터 시작한다. 실제 호출 이력은 보존한다.
             run.Batch.Outside[targetRoom-101]=false;
             stage=1;view.ShowInteractionMenu(DeliveryCustomerState.Inside);
             if(firstPerson!=null){firstPerson.SelectStage1Customer(CustomerIndex);firstPerson.Open(false);}
             GameAudio.Play(SoundCue.MenuOpen);
-            ShowOrderContext();
+
         }
         /// <summary>마우스/숫자키 공통. 고객 등장 후 2/3과 같은 프레임 중복 요청은 거부한다.</summary>
         public bool ActivateInteractionSlot(int slot)
@@ -207,7 +192,7 @@ namespace CookAndRun.Delivery
             if(run.Ended)yield break;
             run.Batch.Outside[targetRoom-101]=true;
             emerging=false;emergenceRoutine=null;stage=1;
-            view.ShowInteractionMenu(CustomerState);ShowOrderContext();
+            view.ShowInteractionMenu(CustomerState);
         }
         /// <summary>문 앞은 집 안 상태, 직접 전달은 나온 고객 상태에서만 선택. 거부 시 봉투/주문 변경 없음.</summary>
         public void ChooseDelivery(DeliveryAction value)
@@ -220,46 +205,14 @@ namespace CookAndRun.Delivery
         {
             if(!CanDeliver || view.IsReceiptOpen || (stage!=1&&stage!=2&&stage!=4))return;
             stage=2;view.ShowBags(run.Batch.Delivery,Order,run.Batch.Calls(run.SelectedOrder)|method);
-            ShowOrderContext();
+
         }
-        // 조회 탭으로 전달 대상을 몰래 바꾸지 않는다. 현재 영수증과 실제 현관의 차이를 행동 전에 표시한다.
-        void ShowOrderContext()
-        {
-            bool mismatch=Order.destinationId!=targetRoom.ToString();
-            string context=mismatch
-                ? $"현재 {targetRoom}호 / 선택 주문 {Order.destinationId}호\n호수가 다릅니다! 영수증에서 전달할 주문을 확인하세요."
-                : $"현재 {targetRoom}호 · 선택 주문 {Order.destinationId}호";
-            if(selectedReceiptLabel!=null)selectedReceiptLabel.text=context;
-        }
-        // 같은 프론트 View가 창을 배치하기 전에 호출한다. 현재 영역만 갱신하며 주문/시간을 변경하지 않는다.
+        // 기존 씬의 영수증 선택 안내와 배경은 표시하지 않는다. 요청사항은 HUD 한 곳에서 표시한다.
         internal void LayoutOrderContext()
         {
-            if(selectedReceiptLabel==null)return;
-            bool visible=(stage==1||stage==2||stage==4) && !view.IsReceiptOpen;
-            selectedReceiptLabel.gameObject.SetActive(visible);
-            var background=view.transform.Find("선택 주문 배경") as RectTransform;
-            if(background!=null)background.gameObject.SetActive(visible);
-            if(!visible)return;
-            var root=(RectTransform)view.transform;
-            float width=Mathf.Min(560,root.rect.width-32), top=106;
-            if(run.hud.HeaderRect!=null)top=Mathf.Max(top,root.rect.yMax-DeliveryUiLayout.Bounds(run.hud.HeaderRect,root).yMin+12);
-            foreach(var reserved in new[]{view.receiptButton.transform as RectTransform,run.hud.orders.transform as RectTransform,view.minimapHud}) {
-                if(!DeliveryUiLayout.Visible(reserved))continue;
-                Rect occupied=DeliveryUiLayout.Bounds(reserved,root);
-                if(occupied.xMax>-width*.5f && occupied.xMin<width*.5f)
-                    top=Mathf.Max(top,root.rect.yMax-occupied.yMin+12);
-            }
-            var rect=selectedReceiptLabel.rectTransform;
-            rect.anchorMin=rect.anchorMax=rect.pivot=new Vector2(.5f,1);
-            rect.sizeDelta=new Vector2(width,64);rect.anchoredPosition=new Vector2(0,-top);
-            selectedReceiptLabel.alignment=TextAnchor.MiddleCenter;selectedReceiptLabel.raycastTarget=false;
-            selectedReceiptLabel.resizeTextForBestFit=true;selectedReceiptLabel.resizeTextMinSize=14;selectedReceiptLabel.resizeTextMaxSize=20;
-            selectedReceiptLabel.color=Order.destinationId==targetRoom.ToString()?DeliveryReadableStyle.Ink:new Color(.65f,.12f,.05f);
-            if(background!=null) {
-                background.anchorMin=background.anchorMax=background.pivot=rect.pivot;
-                background.sizeDelta=rect.sizeDelta+new Vector2(12,4);background.anchoredPosition=rect.anchoredPosition;
-                var image=background.GetComponent<Image>();if(image!=null)image.raycastTarget=false;
-            }
+            if(selectedReceiptLabel!=null)selectedReceiptLabel.gameObject.SetActive(false);
+            var background=view.transform.Find("선택 주문 배경");
+            if(background!=null)background.gameObject.SetActive(false);
         }
         /// <summary>가방 선택 콜백. 버전을 보관해 오래된 확인 요청을 거부한다.</summary>
         public void SelectBag(string id)
@@ -334,9 +287,9 @@ namespace CookAndRun.Delivery
             LayoutOrderContext();
             bool modal=!run.Ended && (IsModalOpen || run.hud.ordersPanel.activeSelf);
             if(modal && run.hud.navigation!=null)run.hud.navigation.SetActive(false);
-            // 영수증/전체 주문과 NPC 전달·반응·결과 확인 중에는 영업 시간 진행.
+            // 자동 요청사항은 조회 표시다. NPC 전달·반응·결과 확인 중에는 영업 시간 진행.
             // stage 5의 이동 잠금은 유지하고, 가방 선택/전달 확인 창의 기존 정지만 보존한다.
-            bool holdClock=stage!=5 && !view.IsReceiptOpen && !run.hud.ordersPanel.activeSelf && view.window.activeSelf;
+            bool holdClock=stage!=5 && view.window.activeSelf;
             Flow.Instance.SetBusinessClockSuspended(this,holdClock);
             if(modal && !locked) {
                 locked=true;oldMovement=playerMovement.enabled;playerMovement.enabled=false;

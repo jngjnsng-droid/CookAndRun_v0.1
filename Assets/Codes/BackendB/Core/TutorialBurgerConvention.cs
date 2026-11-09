@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using System.Linq;
 namespace CookAndRun.Delivery
 {
-    /// <summary>튜토리얼의 기본 버거와 변경 요청 표시 규칙. 원본 주문/음식/판정을 수정하지 않는다.</summary>
+    /// <summary>튜토리얼·스테이지 1의 공용 기본 버거와 변경 요청 표시 규칙. 원본 주문/음식/판정을 수정하지 않는다.</summary>
     public static class TutorialBurgerConvention
     {
-        /// <summary>주문/봉투 표시 담당이 읽는 기본 재료 수량(개). 번 2개와 나머지 모든 재료 1개다. 새 목록을 반환한다.</summary>
+        /// <summary>본편 주문 생성/주문서/봉투 표시 담당이 읽는 기본 재료 수량(개). 번 2개와 나머지 모든 재료 1개다. 새 목록을 반환한다.</summary>
         public static List<Amount> BasicIngredients() => new List<Amount> {
             new Amount("bun","빵",2),new Amount("patty","패티",1),new Amount("cheese","치즈",1),
             new Amount("lettuce","양상추",1),new Amount("tomato","토마토",1),new Amount("onion","양파",1),

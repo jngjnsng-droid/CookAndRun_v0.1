@@ -324,8 +324,8 @@ public sealed class AudioUiReviewTests
             var candidate=new Stage1Batch(seed,"105-regression");candidate.Next(run.recipeSource.order.expected,8000);
             int i=Array.IndexOf(candidate.Rooms,105);if(i<=0)continue;
             var ingredients=candidate.Delivery.ReadOrder(candidate.OrderIds[i]).expected.burgers.Single().ingredients;
-            if(ingredients.Count==4 && ingredients.All(a=>a.count==(a.id=="bun"?2:1)) &&
-                new[]{"bun","patty","cheese","tomato"}.All(id=>ingredients.Any(a=>a.id==id))) {batch=candidate;index=i;break;}
+            if(ingredients.Count==9 && ingredients.All(a=>a.count==(a.id=="bun"?2:1)) &&
+                TutorialBurgerConvention.BasicIngredients().Where(a=>a.id!="lettuce").All(a=>ingredients.Any(actual=>actual.id==a.id))) {batch=candidate;index=i;break;}
         }
         Assert.IsNotNull(batch,"seed that generates the user's exact recipe");
         typeof(Stage1Run).GetProperty("Batch").SetValue(run,batch);
@@ -335,10 +335,14 @@ public sealed class AudioUiReviewTests
         var content=(RectTransform)Get(board,"content");
         Assert.IsNotNull(content.Find("Item_patty"));Assert.IsNotNull(content.Find("Item_cheese"));Assert.IsNotNull(content.Find("Item_tomato"));
         Assert.IsNull(content.Find("Item_lettuce"));Assert.AreEqual(0,run.SelectedOrder,"query tabs do not silently select a delivery");
+        Assert.IsNotNull(content.Find("CookingHeading"));Assert.IsNotNull(content.Find("DeliveryHeading"));
+        StringAssert.Contains("양상추 빼기",content.Find("Cooking0_lettuceCaption").GetComponent<Text>().text);
+        AtSize("Order105Summary",1280,720,()=>{});
+        AtSize("Order105SummarySmall",960,540,()=>{});
         AtSize("Order105",1280,720,()=>{
             ((ScrollRect)Get(board,"scroll")).verticalNormalizedPosition=0;Canvas.ForceUpdateCanvases();
             var viewport=content.parent as RectTransform;
-            foreach(var id in new[]{"bun","patty","cheese","tomato"}) {
+            foreach(var id in TutorialBurgerConvention.BasicIngredients().Where(a=>a.id!="lettuce").Select(a=>a.id)) {
                 Rect r=DeliveryUiLayout.Bounds((RectTransform)content.Find("Item_"+id),viewport);
                 Assert.GreaterOrEqual(r.yMin,viewport.rect.yMin);Assert.LessOrEqual(r.yMax,viewport.rect.yMax);
             }
@@ -348,7 +352,7 @@ public sealed class AudioUiReviewTests
         AtSize("OrderAllIngredients",960,540,()=>{
             ((ScrollRect)Get(board,"scroll")).verticalNormalizedPosition=0;Canvas.ForceUpdateCanvases();
             var viewport=content.parent as RectTransform;
-            foreach(var id in new[]{"bun","patty","cheese","lettuce","tomato"}) {
+            foreach(var id in TutorialBurgerConvention.BasicIngredients().Select(a=>a.id)) {
                 var item=content.Find("Item_"+id);Assert.IsNotNull(item);
                 Rect r=DeliveryUiLayout.Bounds((RectTransform)item,viewport);
                 Assert.GreaterOrEqual(r.yMin,viewport.rect.yMin,id+" is hidden below the viewport");
@@ -356,7 +360,7 @@ public sealed class AudioUiReviewTests
         });
         run.hud.CloseOrders();
         var kitchen=new KitchenInventoryState(8);
-        Assert.IsTrue(kitchen.TryAddBurger(new BurgerRecipe(new[]{BurgerIngredient.BottomBun,BurgerIngredient.Patty,BurgerIngredient.Cheese,BurgerIngredient.Tomato,BurgerIngredient.TopBun}),_=>true));
+        Assert.IsTrue(kitchen.TryAddBurger(new BurgerRecipe(TutorialBurgerPlan.FromOrder(batch.Delivery.ReadOrder(batch.OrderIds[index]).expected.burgers.Single()).Layers),_=>true));
         kitchen.TryAdd(FoodItem.ColaCan);kitchen.TryAdd(FoodItem.FrenchFries);
         var packing=new PackingState();packing.Deposit(kitchen);Assert.IsTrue(packing.TryPack(new[]{0,1,2},out var packed));
         var bag=PackedBagAdapter.Convert(packed);Assert.IsTrue(batch.Delivery.AddBag(bag));
@@ -367,20 +371,16 @@ public sealed class AudioUiReviewTests
         controller.player.position=controller.doors[4].position;yield return null;
         controller.OpenInteraction();yield return null;
         Assert.GreaterOrEqual(Played(SoundCue.MenuOpen),0);
-        Assert.IsTrue(controller.selectedReceiptLabel.gameObject.activeInHierarchy);
-        StringAssert.Contains("현재 105호",controller.selectedReceiptLabel.text);StringAssert.Contains("호수가 다릅니다",controller.selectedReceiptLabel.text);
-        AtSize("WrongReceiptWarning",1280,720,()=>{
-            var root=(RectTransform)controller.view.transform;
-            Assert.IsFalse(DeliveryUiLayout.Bounds((RectTransform)controller.view.receiptButton.transform,root)
-                .Overlaps(DeliveryUiLayout.Bounds(run.hud.TimerRect,root)),"receipt selection must remain reachable below the clock");
-        });
-        AtSize("WrongReceiptWarningNarrow",523,807,()=>{
-            var root=(RectTransform)controller.view.transform;
-            var warning=DeliveryUiLayout.Bounds(controller.selectedReceiptLabel.rectTransform,root);
-            Assert.IsFalse(warning.Overlaps(DeliveryUiLayout.Bounds((RectTransform)controller.view.receiptButton.transform,root)));
-            Assert.IsFalse(warning.Overlaps(DeliveryUiLayout.Bounds((RectTransform)run.hud.orders.transform,root)));
-        });
-        controller.Close();controller.OpenTravelReceipt();controller.SelectReceipt(index);controller.view.CloseReceipts();
+        Assert.IsFalse(controller.selectedReceiptLabel.gameObject.activeSelf);
+        Assert.IsFalse(controller.view.receiptButton.gameObject.activeSelf);
+        Assert.IsFalse(controller.view.IsReceiptOpen);
+        Assert.AreEqual(index,run.SelectedOrder,"105호 현관에서 해당 주문을 자동 선택한다");
+        Assert.IsTrue(run.hud.ordersPanel.activeInHierarchy);
+        var destination=run.hud.ordersPanel.GetComponentsInChildren<Text>().Single(t=>t.name=="Destination");
+        Assert.AreEqual("배달지: 105호",destination.text);
+        AtSize("DeliveryAutoRequests",1280,720,()=>{});
+        AtSize("DeliveryAutoRequestsSmall",960,540,()=>{});
+        controller.Close();yield return null;
         controller.player.position=controller.doors[4].position+Vector3.right*.4f;yield return null;
         controller.OpenInteraction();yield return null;
         // 현관은 항상 세 행동부터 시작한다. 이미 나온 상태를 주입하지 않고 실제 노크/벨로 응대한다.

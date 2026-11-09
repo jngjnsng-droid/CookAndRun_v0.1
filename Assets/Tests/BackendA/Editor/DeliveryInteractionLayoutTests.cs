@@ -101,8 +101,8 @@ public sealed class DeliveryInteractionLayoutTests
             foreach(Transform child in v.prompt.transform)Assert.IsFalse(child.gameObject.activeSelf,"중복 일반 안내 숨김");
             Capture(v,"TutorialNearDoor",1280,900);
             yield return PressF(keyboard,c);Assert.IsTrue(v.actionArea.activeSelf);Assert.IsFalse(v.prompt.activeSelf);c.Close();yield return null;
-            c.OpenTravelReceipt();yield return null;Assert.IsFalse(c.CanStartInteraction);Assert.IsFalse(v.prompt.activeSelf);
-            yield return PressF(keyboard,c);Assert.IsFalse(v.actionArea.activeSelf);v.CloseReceipts();yield return null;
+            c.OpenTravelReceipt();yield return null;Assert.IsTrue(c.CanStartInteraction);Assert.IsTrue(v.prompt.activeSelf);
+            Assert.IsFalse(v.IsReceiptOpen);Assert.IsFalse(v.receiptButton.gameObject.activeSelf);
             yield return PressF(keyboard,c);Assert.IsTrue(c.ExecuteCall(DeliveryAction.Knock));yield return null;
             Assert.IsFalse(c.CanStartInteraction);Assert.IsFalse(v.prompt.activeSelf);yield return PressF(keyboard,c);Assert.IsFalse(v.actionArea.activeSelf);
             yield return Until(()=>c.CustomerState==DeliveryCustomerState.Available);
@@ -116,7 +116,7 @@ public sealed class DeliveryInteractionLayoutTests
             yield return PressF(keyboard,c);Assert.IsTrue(v.actionArea.activeSelf);
             c.ChooseDelivery(DeliveryAction.Hand);c.SelectBag("봉투-03");yield return null;
             Capture(v,"BagContents",1920,1080);Capture(v,"BagContentsSmall",960,540);
-            Assert.AreEqual("봉투 3 · 구성품",v.contentsTitle.text);
+            Assert.AreEqual("봉투 3 · 음식 3개",v.contentsTitle.text);
             Assert.AreEqual("봉투 3",v.slots[2].label.text);
             c.OpenConfirmation();yield return null;
             Assert.IsFalse(v.prompt.activeSelf);StringAssert.Contains("제로 콜라 캔 ×1",v.confirmationBag.text);
@@ -142,18 +142,17 @@ public sealed class DeliveryInteractionLayoutTests
         var banner=v.transform.Find("선택 주문 배경");
         Assert.IsTrue(banner==null || !banner.gameObject.activeSelf);
         c.OpenTravelReceipt();c.SelectReceipt(1);
-        StringAssert.Contains(run.Batch.Rooms[1]+"호",c.receiptLabels[1].text);
+        Assert.IsFalse(v.IsReceiptOpen);Assert.IsFalse(v.receiptButton.gameObject.activeSelf);
         Assert.IsFalse(c.selectedReceiptLabel.gameObject.activeSelf,"영수증 선택으로 배너를 복원하지 않는다");
         v.CloseReceipts();c.OpenTravelReceipt();c.SelectReceipt(0);v.CloseReceipts();
         Assert.AreEqual(.75f,c.doorInteractionRadius,.001);TestContext.WriteLine("Apartment player bounds="+c.player.GetComponent<DeliveryCharacterPresentation>().display.bounds.size);
         c.player.position=c.doors[run.Batch.Rooms[0]-101].position+Vector3.right*(c.doorInteractionRadius+.05f);yield return null;
         Assert.IsFalse(c.CanStartInteraction);Assert.IsFalse(v.prompt.activeSelf);c.OpenInteraction();Assert.IsFalse(v.actionArea.activeSelf);
         c.player.position=c.doors[run.Batch.Rooms[0]-101].position;yield return null;Assert.IsTrue(c.CanStartInteraction);Assert.IsTrue(v.prompt.activeSelf);
-        run.hud.OpenOrders();yield return null;Assert.IsFalse(v.prompt.activeSelf);c.OpenInteraction();Assert.IsFalse(v.actionArea.activeSelf);run.hud.CloseOrders();
+        Assert.IsTrue(run.hud.orders.gameObject.activeSelf,"배달 이동 중 수동 요청 버튼을 유지한다");
         f.SetPaused(true);yield return null;Assert.IsFalse(v.prompt.activeSelf);Assert.IsFalse(c.CanStartInteraction);f.SetPaused(false);
         int loading=f.BeginLoading();yield return null;Assert.IsFalse(v.prompt.activeSelf);f.EndLoading(loading);
         for(int index=0;index<2;index++) {
-            c.OpenTravelReceipt();c.SelectReceipt(index);v.CloseReceipts();
             var order=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[index]);
             c.player.position=c.doors[run.Batch.Rooms[index]-101].position;yield return null;c.OpenInteraction();
             bool success=index==0;

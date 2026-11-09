@@ -101,7 +101,7 @@ public sealed class TutorialDeliveryRetryTests
         Assert.IsTrue(guideCanvas.rect.Contains(arrow.anchoredPosition),"화면 밖 목적지 화살표도 화면 안에 표시");
         c.playerBody.simulated=false;c.player.position=c.doorstep.position;yield return null;
         yield return null;StringAssert.Contains("F",((UnityEngine.UI.Text)Field(Guide(),"instruction")).text);
-        c.SendMessage("OpenOrder");c.OpenTravelReceipt();c.view.receiptEntry.onClick.Invoke();
+        c.SendMessage("OpenOrder");
         yield return new WaitForSeconds(1.6f);Assert.IsTrue(c.RequestsRead);c.view.CloseReceipts();yield return null;
         StringAssert.Contains("문 앞에 두기",((UnityEngine.UI.Text)Field(Guide(),"instruction")).text);
         Assert.IsTrue(c.ExecuteCall(DeliveryAction.Bell));

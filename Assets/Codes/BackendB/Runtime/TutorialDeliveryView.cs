@@ -92,16 +92,9 @@ namespace CookAndRun.Delivery
                 image.type=Image.Type.Simple;image.preserveAspect=true;
                 foreach(Transform child in prompt.transform)child.gameObject.SetActive(false);
             }
-            receiptButton.onClick.AddListener(controller.OpenTravelReceipt);
-            receiptEntry.onClick.AddListener(() => {
-                receiptList.SetActive(false); receiptImage.gameObject.SetActive(true);
-                receiptBack.gameObject.SetActive(true);
-                ShowReceiptDetail(order,controller.PresentationData.DestinationLabel);
-                receiptCount.gameObject.SetActive(false);
-                if(assetPack!=null) receiptPanel.GetComponent<Image>().color=Color.clear;
-            });
-            receiptBack.onClick.AddListener(controller.OpenTravelReceipt);
-            receiptClose.onClick.AddListener(() => { GameAudio.Play(SoundCue.Cancel); CloseReceipts(); });
+            // 기존 씬 참조는 보존하되 영수증 진입과 잔여 콜백을 모두 해제한다.
+            foreach(var button in new[]{receiptButton,receiptEntry,receiptBack,receiptClose})button.onClick.RemoveAllListeners();
+            SetReceiptButton(false);CloseReceipts();
             previousPage.onClick.AddListener(() => { page--; RefreshBags(); });
             nextPage.onClick.AddListener(() => { page++; RefreshBags(); });
             actionButtons[0].onClick.AddListener(() => controller.ActivateInteractionSlot(2));
@@ -209,7 +202,8 @@ namespace CookAndRun.Delivery
             resultDetails.gameObject.SetActive(false);
             handoffIcon.gameObject.SetActive(false); skip.gameObject.SetActive(false);
         }
-        public void SetReceiptButton(bool value) { receiptButton.gameObject.SetActive(value); }
+        /// <summary>이전 씬 연결 호환용. 영수증 기능 폐지로 항상 숨긴다.</summary>
+        public void SetReceiptButton(bool value) { receiptButton.gameObject.SetActive(false); }
         /// <summary>배달 Controller 표시 연결. true 요청이어도 현재 문 거리/창/등장 조건을 재검사한다.
         /// 실제 F 메뉴도 같은 CanStartInteraction을 사용하며 시간이나 입력 상태는 변경하지 않는다.</summary>
         public void SetPrompt(bool value) { prompt.SetActive(value && (controller==null || controller.CanStartInteraction)); }
@@ -220,28 +214,10 @@ namespace CookAndRun.Delivery
             if (resumeMenu) { actionArea.SetActive(true); resumeMenu = false; }
             if (resumeWindow) { window.SetActive(true); resumeWindow = false; if(bagArea.activeSelf)Highlight(selectedId); }
         }
-        public void OpenReceiptList(DeliveryOrder value, bool completed)
-        {
-            if(!receiptPanel.activeSelf)ReceiptVisit++;
-            if (!receiptPanel.activeSelf) GameAudio.Play(SoundCue.OrderPaper);
-            resumeMenu = resumeMenu || actionArea.activeSelf;
-            resumeWindow = resumeWindow || window.activeSelf;
-            actionArea.SetActive(false); window.SetActive(false); HideTooltip(); prompt.SetActive(false);
-            order = value; receiptPanel.SetActive(true);
-            receiptList.SetActive(true); receiptImage.gameObject.SetActive(false);
-            receipt.hint.gameObject.SetActive(false); receiptBack.gameObject.SetActive(false);
-            receiptEntryLabel.text = controller.PresentationData.DestinationLabel + (completed ? " · 완료" : " · 배달 중");
-            receiptCount.gameObject.SetActive(true);
-            receiptCount.text = "영수증 1 · 미완료 " + (completed ? "0" : "1");
-            if(assetPack!=null) receiptPanel.GetComponent<Image>().color=Color.white;
-        }
-        /// <summary>다중 주문 목록 담당이 선택한 실제 주문 상세를 표시한다. 조회만 하며 완료/가방 상태는 바꾸지 않는다.</summary>
-        public void ShowReceiptDetail(DeliveryOrder value,string destination)
-        {
-            receiptList.SetActive(false);receiptImage.gameObject.SetActive(true);receiptBack.gameObject.SetActive(true);
-            receipt.Show(value);if(receipt.destination!=null)receipt.destination.text=destination;
-            receiptCount.gameObject.SetActive(false);if(assetPack!=null)receiptPanel.GetComponent<Image>().color=Color.clear;
-        }
+        /// <summary>이전 씬/콜백 호환용. 영수증 대신 HUD가 현관의 주문 요청사항을 표시한다.</summary>
+        public void OpenReceiptList(DeliveryOrder value, bool completed) { CloseReceipts(); }
+        /// <summary>이전 상세 조회 콜백도 영수증 창을 다시 열지 않는다.</summary>
+        public void ShowReceiptDetail(DeliveryOrder value,string destination) { CloseReceipts(); }
         public void ShowTravelReceipt(DeliveryOrder value) { OpenReceiptList(value, false); }
         /// <summary>기존 버튼만 재배치한다. 집 안은 1/2/3, 고객 등장 후는 1 직접 전달만 표시한다.
         /// 키캡 Sprite는 저장된 노크/벨/문앞 버튼에서 재사용하며 새 UI나 에셋을 만들지 않는다.</summary>

@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="4" result="Passed" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-09 11:22:52Z" end-time="2026-11-09 11:22:53Z" duration="1.3230374">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_StageIntroValidation" fullname="CookAndRun_StageIntroValidation" runstate="Runnable" testcasecount="257" result="Passed" start-time="2026-11-09 11:22:52Z" end-time="2026-11-09 11:22:53Z" duration="1.323037" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1203" name="CookAndRun.Delivery.Tests.dll" fullname="/private/tmp/cook-tutorial-layout-validation/Library/ScriptAssemblies/CookAndRun.Delivery.Tests.dll" runstate="Runnable" testcasecount="83" result="Passed" start-time="2026-11-09 11:22:19Z" end-time="2026-11-09 11:22:21Z" duration="1.852858" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="11932" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1181" name="Stage1DeliveryTests" fullname="Stage1DeliveryTests" classname="Stage1DeliveryTests" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-11-09 11:22:19Z" end-time="2026-11-09 11:22:21Z" duration="1.849060" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1192" name="AutomaticRequestsKeepClockAndEscapeIndependentOfBagModal" fullname="Stage1DeliveryTests.AutomaticRequestsKeepClockAndEscapeIndependentOfBagModal" methodname="AutomaticRequestsKeepClockAndEscapeIndependentOfBagModal" classname="Stage1DeliveryTests" runstate="Runnable" seed="1396339773" result="Passed" start-time="2026-11-09 11:22:18Z" end-time="2026-11-09 11:22:21Z" duration="3.670367" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1325" name="CookAndRun.Transition.Tests.dll" fullname="/private/tmp/cook-tutorial-layout-validation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="91" result="Passed" start-time="2026-11-09 11:22:52Z" end-time="2026-11-09 11:22:53Z" duration="1.224568" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="11932" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1225" name="DeliveryInteractionLayoutTests" fullname="DeliveryInteractionLayoutTests" classname="DeliveryInteractionLayoutTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-09 11:22:23Z" end-time="2026-11-09 11:22:31Z" duration="7.743737" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1227" name="Stage1SuccessFailureSpeechAvoidsFixedHudAndClockKeepsRunning" fullname="DeliveryInteractionLayoutTests.Stage1SuccessFailureSpeechAvoidsFixedHudAndClockKeepsRunning" methodname="Stage1SuccessFailureSpeechAvoidsFixedHudAndClockKeepsRunning" classname="DeliveryInteractionLayoutTests" runstate="Runnable" seed="91662958" result="Passed" start-time="2026-11-09 11:22:21Z" end-time="2026-11-09 11:22:31Z" duration="9.570824" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[Apartment player bounds=(1.35, 1.35, 0.20)
+]]></output>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1252" name="InputAndReceiptRegressionTests" fullname="InputAndReceiptRegressionTests" classname="InputAndReceiptRegressionTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-09 11:22:33Z" end-time="2026-11-09 11:22:50Z" duration="17.416107" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1254" name="DeliveryNeverShowsKitchenGuideEvenWhenDrinkStepIsUnfinished" fullname="InputAndReceiptRegressionTests.DeliveryNeverShowsKitchenGuideEvenWhenDrinkStepIsUnfinished" methodname="DeliveryNeverShowsKitchenGuideEvenWhenDrinkStepIsUnfinished" classname="InputAndReceiptRegressionTests" runstate="Runnable" seed="1739581447" result="Passed" start-time="2026-11-09 11:22:31Z" end-time="2026-11-09 11:22:50Z" duration="19.189817" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1272" name="Stage1CustomerInteractionTests" fullname="Stage1CustomerInteractionTests" classname="Stage1CustomerInteractionTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-09 11:22:52Z" end-time="2026-11-09 11:22:53Z" duration="1.219425" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1273" name="DoorsAutomaticallyShowOnlyTheirOrdersAndNeverReceipts" fullname="Stage1CustomerInteractionTests.DoorsAutomaticallyShowOnlyTheirOrdersAndNeverReceipts" methodname="DoorsAutomaticallyShowOnlyTheirOrdersAndNeverReceipts" classname="Stage1CustomerInteractionTests" runstate="Runnable" seed="2066154183" result="Passed" start-time="2026-11-09 11:22:50Z" end-time="2026-11-09 11:22:53Z" duration="3.030795" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: /Users/jeongjinseong/Library/Application Support/DefaultCompany/CookAndRun_StageIntroValidation/TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

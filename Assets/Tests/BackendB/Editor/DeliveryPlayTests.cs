@@ -25,9 +25,8 @@ public sealed class DeliveryPlayTests
                 ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.F,UnityEngine.InputSystem.Key.Digit1);
                 Assert.IsTrue(v.actionArea.activeSelf);Assert.AreEqual(DeliveryAction.None,c.PerformedActions(c.data.order.orderId),"F와 숫자를 함께 눌러도 메뉴만 열기");
                 ApplyKeys(c,keyboard);yield return null;
-                c.OpenTravelReceipt();ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Digit2);
-                Assert.AreEqual(DeliveryCustomerState.Inside,c.CustomerState);Assert.IsFalse(c.ActivateInteractionSlot(1));
-                ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Escape);ApplyKeys(c,keyboard);yield return null;
+                c.OpenTravelReceipt();Assert.IsFalse(v.IsReceiptOpen);
+                Assert.IsTrue(v.actionArea.activeSelf,"폐지된 영수증 조회는 행동 메뉴를 가리지 않는다");
                 Time.timeScale=0;ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Digit1);
                 Assert.AreEqual(DeliveryAction.None,c.PerformedActions(c.data.order.orderId));
                 ApplyKeys(c,keyboard);Time.timeScale=1;yield return null;
@@ -52,9 +51,14 @@ public sealed class DeliveryPlayTests
                     Assert.IsNull(v.actionArea.transform.Find("TalkToCustomer"));
                     ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Digit3);Assert.IsFalse(v.bagArea.activeInHierarchy,"나온 뒤 3은 무효");
                     ApplyKeys(c,keyboard);yield return null;
-                    ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Digit2);Assert.IsFalse(v.bagArea.activeInHierarchy,"나온 뒤 2 문 앞 두기도 무효");
+                    ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Digit2);Assert.AreEqual(c.AllowsDoorAfterCall,v.bagArea.activeInHierarchy);
+                    if(c.AllowsDoorAfterCall) {
+                        Assert.That(c.SelectedPlan & DeliveryAction.Door,Is.EqualTo(DeliveryAction.Door));
+                        ApplyKeys(c,keyboard);c.Close();yield return null;
+                        ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.F);ApplyKeys(c,keyboard);yield return null;
+                    }
                     ApplyKeys(c,keyboard);yield return null;
-                    Assert.IsFalse(v.actionButtons[2].gameObject.activeSelf);
+                    Assert.AreEqual(c.AllowsDoorAfterCall,v.actionButtons[2].gameObject.activeSelf);
                     ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Digit1);Assert.IsTrue(v.bagArea.activeInHierarchy,"나온 뒤 1 직접 전달만 허용");
                     Assert.IsFalse(c.ActivateInteractionSlot(number==1?2:1),"같은 프레임 중복 전달 선택 거부");
                     Assert.That(c.SelectedPlan & DeliveryAction.Hand,Is.EqualTo(DeliveryAction.Hand));
@@ -88,11 +92,8 @@ public sealed class DeliveryPlayTests
             ClickSavedUi(v,(RectTransform)v.actionButtons[2].transform.Find("ActionIcon"));
             Assert.IsTrue(v.bagArea.activeInHierarchy,"아이콘 영역도 전달 버튼 전체로 연결");
             ClickSavedUi(v,(RectTransform)v.slots[2].transform); Assert.IsTrue(v.slots[2].selection.enabled);
-            ClickSavedUi(v,(RectTransform)v.receiptButton.transform);Assert.IsTrue(v.IsReceiptOpen);Assert.IsFalse(v.window.activeSelf);
-            ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Escape);
-            Assert.IsFalse(v.IsReceiptOpen);Assert.IsTrue(v.window.activeSelf,"첫 ESC는 영수증만 닫고 가방 복원");
-            ApplyKeys(c,keyboard);
-            yield return null; // 전역 ESC 중복 소비는 프레임 단위이므로 두 번째 입력은 다음 프레임에 보낸다.
+            Assert.IsFalse(v.receiptButton.gameObject.activeSelf);
+            v.receiptButton.onClick.Invoke();Assert.IsFalse(v.IsReceiptOpen);Assert.IsTrue(v.window.activeSelf);
             ApplyKeys(c,keyboard,UnityEngine.InputSystem.Key.Escape);
             Assert.IsFalse(v.window.activeSelf);Assert.IsNull(c.LastResult);Assert.AreEqual(5,c.RemainingBags);
         } finally { UnityEngine.InputSystem.InputSystem.RemoveDevice(keyboard); UnityEngine.InputSystem.InputSystem.settings=previousSettings;Object.Destroy(inputSettings); }

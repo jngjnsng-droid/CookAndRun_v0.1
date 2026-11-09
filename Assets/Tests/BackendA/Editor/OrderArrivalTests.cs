@@ -71,11 +71,12 @@ public sealed class OrderArrivalTests
         var tabs=(RectTransform)hud.ordersPanel.transform.Find("Orders");
         var viewport=(RectTransform)hud.ordersPanel.transform.Find("OrderViewport");
         Assert.Less(header.rect.width,((RectTransform)hud.ordersPanel.transform).rect.width*.6f);
-        Assert.AreEqual(258,viewport.rect.height,.1f,"튜토리얼 형식의 작은 주문서 안에서 세 주문의 재료를 스크롤한다.");
-        Assert.AreEqual(276,((RectTransform)hud.ordersPanel.transform).rect.width,.1f);
+        var panel=(RectTransform)hud.ordersPanel.transform;
+        Assert.Greater(panel.rect.width,panel.rect.height*3,"주문서는 오른쪽으로 길게 펼친다");
+        Assert.Less(viewport.rect.height,panel.rect.height);
         Assert.AreEqual(new Vector2(0,1),((RectTransform)hud.orders.transform).anchorMin);
         Assert.IsTrue(hud.TimerRect.name=="중앙 타이머" && hud.TimerRect.gameObject.activeSelf);
-        Assert.Less(-header.anchoredPosition.y+header.rect.height,-tabs.anchoredPosition.y);
+        Assert.Greater(header.anchoredPosition.x,tabs.anchoredPosition.x+tabs.rect.width,"닫기와 주문 탭은 같은 줄에서 겹치지 않는다");
         Assert.Less(-tabs.anchoredPosition.y+tabs.rect.height,-viewport.anchoredPosition.y);
         Capture("OrdersLandscape",1280,720);Capture("OrdersPortrait",523,807);
         hud.CloseOrders();run.NotifyChanged();yield return null;

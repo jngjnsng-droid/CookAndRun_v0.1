@@ -36,6 +36,54 @@ public sealed class Stage1CustomerInteractionTests
         var type=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CookAndRun.Delivery.Editor.DeliveryGraphicsAudit")).First(t=>t!=null);
         type.GetMethod("CaptureScene").Invoke(null,new object[]{"UserSettings/Stage1InteractionReview/RevisionCaptures/"+name+".png",width,height});
     }
+    [UnityTest] public IEnumerator DoorsAutomaticallyShowOnlyTheirOrdersAndNeverReceipts()
+    {
+        yield return new EnterPlayMode();yield return Load();
+        var c=Object.FindFirstObjectByType<Stage1DeliveryController>();var run=Stage1Run.Instance;
+        c.playerBody.simulated=false;
+        Assert.IsFalse(c.view.receiptButton.gameObject.activeSelf);
+        Assert.IsFalse(run.hud.ordersPanel.activeSelf);
+        Assert.IsTrue(run.hud.orders.gameObject.activeInHierarchy,"배달 이동 중 왼쪽 위 요청사항 버튼 유지");
+        int selection=run.SelectedOrder;double seconds=GameFlowController.Instance.Session.RemainingSeconds;
+        run.hud.orders.onClick.Invoke();yield return null;yield return null;
+        Assert.IsTrue(run.hud.ordersPanel.activeInHierarchy);Assert.IsTrue(run.hud.ordersClose.gameObject.activeSelf);
+        var tabs=run.hud.ordersPanel.transform.Find("Orders");Assert.IsTrue(tabs.gameObject.activeSelf);
+        var buttons=tabs.GetComponentsInChildren<UnityEngine.UI.Button>();Assert.AreEqual(3,buttons.Length);
+        buttons[2].onClick.Invoke();yield return null;
+        Assert.AreEqual(selection,run.SelectedOrder,"조회 탭은 실제 전달 주문을 바꾸지 않는다");
+        yield return new WaitForSecondsRealtime(.12f);
+        Assert.Less(GameFlowController.Instance.Session.RemainingSeconds,seconds,"수동 주문 조회 중 시간 진행");
+        Capture("ManualDeliveryRequests",960,540);
+        run.hud.ordersClose.onClick.Invoke();yield return null;yield return null;
+        Assert.IsFalse(run.hud.ordersPanel.activeSelf);Assert.IsTrue(run.hud.orders.gameObject.activeSelf);
+        // 수동 주문 선택 없이 다섯 집을 왕복하고 직전 집의 표시가 남지 않는지 확인한다.
+        foreach(int room in new[]{105,102,104,101,103,105}) {
+            c.player.position=c.doors[room-101].position;yield return null;yield return null;
+            c.OpenInteraction();yield return null;yield return null;
+            Assert.IsTrue(c.firstPerson.IsOpen);
+            int index=Array.IndexOf(run.Batch.Rooms,room);
+            Assert.AreEqual(index>=0,run.hud.ordersPanel.activeInHierarchy,"현관 "+room);
+            Assert.IsFalse(c.view.receiptButton.gameObject.activeSelf);Assert.IsFalse(c.view.IsReceiptOpen);
+            Assert.IsFalse(c.selectedReceiptLabel.gameObject.activeSelf);
+            c.OpenTravelReceipt();c.view.receiptEntry.onClick.Invoke();
+            Assert.IsFalse(c.view.IsReceiptOpen,"구버전 콜백도 창을 열지 않는다");
+            if(index>=0) {
+                Assert.AreEqual(index,run.SelectedOrder,"현관에 해당하는 주문 자동 선택");
+                var destination=run.hud.ordersPanel.GetComponentsInChildren<UnityEngine.UI.Text>().Single(t=>t.name=="Destination");
+                Assert.AreEqual("배달지: "+room+"호",destination.text);
+                Assert.IsFalse(run.hud.ordersPanel.transform.Find("Orders").gameObject.activeSelf);
+                Assert.IsFalse(run.hud.ordersClose.gameObject.activeSelf);
+                Capture("AutoRequests"+room,960,540);
+                FlowPause(true);yield return null;Assert.IsFalse(run.hud.ordersPanel.activeSelf);
+                FlowPause(false);yield return null;yield return null;Assert.IsTrue(run.hud.ordersPanel.activeSelf);
+            } else Capture("NoOrder"+room,960,540);
+            c.Close();yield return null;yield return null;Assert.IsFalse(run.hud.ordersPanel.activeSelf);
+            Assert.IsTrue(run.hud.orders.gameObject.activeSelf,"현관을 닫으면 수동 조회 버튼 복원");
+            Assert.AreEqual(0,GameFlowController.Instance.Session.CompletedOrders);
+        }
+        yield return new ExitPlayMode();
+    }
+    static void FlowPause(bool value)=>GameFlowController.Instance.SetPaused(value);
     [Test] public void EveryCustomerHasAllPosesAndBothScenesUseTheSavedArt()
     {
         var art=AssetDatabase.LoadAssetAtPath<Stage1DeliveryArt>(Root+"Stage1DeliveryArt.asset");Assert.NotNull(art);
@@ -110,7 +158,6 @@ public sealed class Stage1CustomerInteractionTests
         yield return Load();var c=Object.FindFirstObjectByType<Stage1DeliveryController>();var run=Stage1Run.Instance;var f=GameFlowController.Instance;
         c.playerBody.simulated=false;Time.captureDeltaTime=.05f;
         for(int i=0;i<3;i++) {
-            c.OpenTravelReceipt();c.SelectReceipt(i);c.view.CloseReceipts();
             var order=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[i]);int room=run.Batch.Rooms[i];
             c.player.position=c.doors[room-101].position;yield return null;c.OpenInteraction();yield return null;
             Assert.IsTrue(c.firstPerson.IsOpen);Assert.AreEqual(i,c.firstPerson.Stage1CustomerIndex);
@@ -158,7 +205,10 @@ public sealed class Stage1CustomerInteractionTests
             for(int b=0;b<3;b++)Assert.IsTrue(c.view.actionButtons[b].gameObject.activeSelf,"모든 호수의 최초 세 행동: "+room);
             Assert.IsFalse(c.view.actionButtons[3].gameObject.activeSelf);Assert.IsTrue(c.firstPerson.DoorIsClosed);
             Assert.IsTrue(c.ActivateInteractionSlot(room%2==0?2:1));yield return Until(()=>c.CustomerState==DeliveryCustomerState.Available);
-            Assert.IsTrue(c.firstPerson.npc.gameObject.activeSelf);Assert.AreEqual(orderIndex,run.SelectedOrder);
+            Assert.IsTrue(c.firstPerson.npc.gameObject.activeSelf);
+            int matching=Array.IndexOf(run.Batch.Rooms,room);
+            if(matching>=0)orderIndex=matching;
+            Assert.AreEqual(orderIndex,run.SelectedOrder);
             if(room==emptyRoom)Capture("UnorderedRoomResident");
             c.Close();yield return null;c.OpenInteraction();yield return null;
             for(int b=0;b<3;b++)Assert.IsTrue(c.view.actionButtons[b].gameObject.activeSelf,"재진입도 세 행동");
@@ -173,8 +223,10 @@ public sealed class Stage1CustomerInteractionTests
         c.AcknowledgeResult();yield return null;
         c.player.position=c.doors[run.Batch.Rooms[orderIndex]-101].position;yield return null;c.OpenInteraction();yield return null;
         for(int b=0;b<3;b++)Assert.IsTrue(c.view.actionButtons[b].gameObject.activeSelf,"완료된 주문의 집도 세 행동");
-        Assert.IsTrue(c.ActivateInteractionSlot(2));yield return Until(()=>c.CustomerState==DeliveryCustomerState.Available);
-        Assert.IsTrue(c.firstPerson.npc.gameObject.activeSelf);c.Close();
+        Assert.AreEqual(orderIndex,run.SelectedOrder);
+        Assert.IsFalse(c.ActivateInteractionSlot(2),"완료된 집에서 다른 주문을 호출하지 않는다");
+        c.ChooseDelivery(DeliveryAction.Door);Assert.IsFalse(c.view.bagArea.activeInHierarchy);
+        c.Close();
     }
     [UnityTest] public IEnumerator DoorstepBagIsLargerBesideTheDoorAndPersistsInCorridor()
     {yield return new EnterPlayMode();yield return DoorstepJourney();yield return new ExitPlayMode();}

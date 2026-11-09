@@ -7,6 +7,9 @@ namespace CookAndRun.Delivery
     /// 주문 전달 대상, 정산, 타이머는 변경하지 않는다. HUD가 활성화된 동안 Refresh를 호출한다.</summary>
     public sealed class Stage1OrderBoard : MonoBehaviour
     {
+        /// <summary>HUD 배치 담당이 사용하는 가로 주문창 기준 크기(UI 단위). 화면이 좁으면 비율을 유지해 축소한다.</summary>
+        public const float PanelWidth=820, PanelHeight=224;
+        const float ContentWidth=804, ViewHeight=172;
         Stage1Run run;
         DeliveryArtAssets art;
         RectTransform tabs,content;
@@ -15,7 +18,8 @@ namespace CookAndRun.Delivery
         bool compact;
         int selected,revision=-1;
         string batchKey;
-        bool dirty=true;
+        bool dirty=true, destinationMode;
+        string destinationId;
         /// <summary>HUD Start에서 한 번 연결. 기존 패널/닫기 버튼의 이벤트를 보존한다.</summary>
         public void Initialize(Stage1Run source,Text legacy,Button close)
         {
@@ -24,23 +28,18 @@ namespace CookAndRun.Delivery
             legacy.gameObject.SetActive(false);
             DeliveryReadableStyle.FramePanel(gameObject);
             if(compact) {
-                if(!run.IsTutorial)Label(transform,"Title","이번 주문",12,6,220,30,18);
+                Label(transform,"Title","주문 요청사항",12,6,174,30,18);
                 var closeRect=(RectTransform)close.transform;
-                closeRect.anchorMin=closeRect.anchorMax=closeRect.pivot=new Vector2(0,1);
-                closeRect.anchoredPosition=new Vector2(236,-5);closeRect.sizeDelta=new Vector2(34,34);
+                Place(closeRect,PanelWidth-42,5,34,34);
                 var arrow=close.GetComponent<Image>();arrow.sprite=OrderHudAtlas.RedClose();arrow.preserveAspect=true;
                 var closeLabel=close.GetComponentInChildren<Text>(true);if(closeLabel!=null)closeLabel.gameObject.SetActive(false);
-                if(run.IsTutorial) content=Rect(transform,"Summary",8,8,260,312);
-                else
-                {
-                    tabs=Rect(transform,"Orders",8,40,260,32);
-                    var compactViewport=Rect(transform,"OrderViewport",8,80,260,258);
-                    compactViewport.gameObject.AddComponent<RectMask2D>();
-                    var compactHit=compactViewport.gameObject.AddComponent<Image>();compactHit.color=Color.clear;
-                    scroll=compactViewport.gameObject.AddComponent<ScrollRect>();scroll.horizontal=false;
-                    scroll.movementType=ScrollRect.MovementType.Clamped;scroll.scrollSensitivity=28;
-                    content=Rect(compactViewport,"Details",0,0,260,258);scroll.viewport=compactViewport;scroll.content=content;
-                }
+                if(!run.IsTutorial)tabs=Rect(transform,"Orders",204,6,260,32);
+                var compactViewport=Rect(transform,"OrderViewport",8,44,ContentWidth,ViewHeight);
+                compactViewport.gameObject.AddComponent<RectMask2D>();
+                var compactHit=compactViewport.gameObject.AddComponent<Image>();compactHit.color=Color.clear;
+                scroll=compactViewport.gameObject.AddComponent<ScrollRect>();scroll.horizontal=false;
+                scroll.movementType=ScrollRect.MovementType.Clamped;scroll.scrollSensitivity=28;
+                content=Rect(compactViewport,"Details",0,0,ContentWidth,ViewHeight);scroll.viewport=compactViewport;scroll.content=content;
                 return;
             }
             var cr=(RectTransform)close.transform;cr.anchorMin=cr.anchorMax=cr.pivot=new Vector2(0,1);
@@ -56,6 +55,15 @@ namespace CookAndRun.Delivery
             footer=Label(transform,"Footer","",28,562,704,30,19);
             footer.alignment=TextAnchor.MiddleCenter;
         }
+        /// <summary>HUD가 배달 화면에서 호출한다. 자동 모드에서는 해당 배달지 주문만 표시하며 다른 주문 탭은 숨긴다.
+        /// id는 DeliveryOrder.destinationId다. 일치 주문이 없으면 false로 닫도록 안내하며 전달 대상/정산은 변경하지 않는다.</summary>
+        public bool SetDestinationMode(bool automatic,string id)
+        {
+            if(destinationMode!=automatic || destinationId!=id)dirty=true;
+            destinationMode=automatic;destinationId=id;
+            if(tabs!=null)tabs.gameObject.SetActive(!automatic);
+            return !automatic || (id!=null && run.Batch.OrderIds.Any(key=>run.Batch.Delivery.ReadOrder(key).destinationId==id));
+        }
         /// <summary>활성 주문서의 표시만 갱신한다. 봉투/주문 변경 또는 탭 변경 때만 UI를 다시 구성한다.</summary>
         public void Refresh()
         {
@@ -63,12 +71,14 @@ namespace CookAndRun.Delivery
             var session=run.Batch.Delivery;var key=string.Join("|",run.Batch.OrderIds);
             if(revision==session.Revision && batchKey==key && !dirty)return;
             if(batchKey!=key)selected=0;
+            if(destinationMode)selected=System.Array.FindIndex(run.Batch.OrderIds,id=>session.ReadOrder(id).destinationId==destinationId);
             revision=session.Revision;batchKey=key;dirty=false;
             if(compact) {
                 Clear(content);
                 var compactIds=run.Batch.OrderIds;
+                if(destinationMode && selected<0)return;
                 selected=Mathf.Clamp(selected,0,Mathf.Max(0,compactIds.Length-1));
-                if(tabs!=null)
+                if(tabs!=null && !destinationMode)
                 {
                     Clear(tabs);
                     for(int i=0;i<compactIds.Length;i++)
@@ -123,74 +133,69 @@ namespace CookAndRun.Delivery
         void CompactOrder(DeliveryOrder order)
         {
             if(order?.expected==null)return;
-            if(run.IsTutorial) {
-                Label(content,"Destination","배달지: "+run.TutorialSource.DestinationLabel,8,0,218,26,16);
-                Label(content,"ContentsHeading","구성 요소",8,36,244,24,16);
-                int foodIndex=0;
-                foreach(var food in order.expected.foods.Take(3)) {
-                    float x=foodIndex++*84;
-                    TutorialIcon("Food"+foodIndex,art!=null?art.Food(food.id):null,x+23,64,38);
-                    var name=Label(content,"FoodSummary"+foodIndex,Name(food)+" ×"+food.count,x,104,84,35,13);name.alignment=TextAnchor.UpperCenter;
-                }
-                Label(content,"CookingHeading","조리 · 기본 버거에서 변경",8,142,244,26,16);
-                int changeIndex=0;
-                foreach(var burger in order.expected.burgers)foreach(var ingredient in TutorialBurgerConvention.BasicIngredients()) {
-                    int count=burger.ingredients.Where(a=>a.id==ingredient.id).Sum(a=>a.count);
-                    if(count==ingredient.count)continue;
-                    TutorialChip("Cooking"+changeIndex,art!=null?art.Food(ingredient.id):null,
-                        ingredient.label+(count==0?" 빼기":" "+(count>ingredient.count?"+":"−")+System.Math.Abs(count-ingredient.count)),changeIndex++%2*126,172+(changeIndex-1)/2*40,count<ingredient.count);
-                }
-                float deliveryY=176+Mathf.Ceil(changeIndex/2f)*40;
-                Label(content,"DeliveryHeading","배달",8,deliveryY,244,26,16);deliveryY+=30;
-                int action=0;
-                if((order.forbidden&DeliveryAction.Bell)!=0)TutorialChip("NoBell",ActionIcon(0),"벨 금지",action++*126,deliveryY,true);
-                if((order.required&DeliveryAction.Door)!=0)TutorialChip("AtDoor",ActionIcon(2),"문 앞",action++*126,deliveryY,false);
-                return;
-            }
-            float offset=28;
-            if(!run.IsTutorial)Label(content,"Destination",order.destinationId+"호 · "+(run.Batch.Delivery.IsCompleted(order.orderId)?"완료":"배달 대기"),8,0,244,24,14);
+            string destination=run.IsTutorial?run.TutorialSource.DestinationLabel:order.destinationId+"호";
+            Label(content,"Destination","배달지: "+destination+
+                (run.Batch.Delivery.IsCompleted(order.orderId)?" · 완료":""),8,0,244,26,16);
+            Label(content,"ContentsHeading","구성 요소",8,30,244,24,16);
             var foods=order.expected.foods.GroupBy(a=>a.id)
-                .Select(g=>new Amount(g.Key,Name(g.First()),g.Sum(a=>a.count))).Take(3).ToArray();
+                .Select(g=>new Amount(g.Key,Name(g.First()),g.Sum(a=>a.count))).ToArray();
             for(int i=0;i<foods.Length;i++) {
-                var item=foods[i];float x=i*86;
-                var icon=Rect(content,"FoodIcon_"+i,x+23,offset,38,38).gameObject.AddComponent<Image>();
-                icon.sprite=art!=null?art.Food(item.id):null;icon.preserveAspect=true;icon.raycastTarget=false;
-                var name=Label(content,"FoodName_"+i,Name(item)+(item.count>1?" ×"+item.count:""),x,40+offset,84,38,13);
-                name.alignment=TextAnchor.UpperCenter;name.resizeTextForBestFit=true;
-                name.resizeTextMinSize=11;name.resizeTextMaxSize=13;
+                float x=i%3*84,foodY=58+i/3*76;
+                TutorialIcon("FoodIcon_"+i,art!=null?art.Food(foods[i].id):null,x+23,foodY,38);
+                var label=Label(content,"FoodName_"+i,Name(foods[i])+" ×"+foods[i].count,x,foodY+40,84,32,13);
+                label.alignment=TextAnchor.UpperCenter;
             }
-            var divider=Rect(content,"Divider",4,84+offset,252,2).gameObject.AddComponent<Image>();
-            divider.color=new Color(.61f,.36f,.12f);divider.raycastTarget=false;
-            int row=0;
-            bool withoutOnion=order.expected.burgers.Count>0 &&
-                !order.expected.burgers.SelectMany(b=>b.ingredients).Any(a=>a.id=="onion");
-            if(withoutOnion)CompactRequest("양파 빼기",art!=null?art.Food("onion"):null,true,row++);
-            if((order.forbidden&DeliveryAction.Bell)!=0)CompactRequest("벨 누르지 않기",ActionIcon(0),true,row++);
-            if((order.required&DeliveryAction.Door)!=0)CompactRequest("문 앞에 놓기",ActionIcon(2),false,row++);
-            if(!run.IsTutorial)
-            {
-                if((order.forbidden&DeliveryAction.Knock)!=0)CompactRequest("노크하지 않기",ActionIcon(1),true,row++);
-                if((order.required&DeliveryAction.Hand)!=0)CompactRequest("직접 전달하기",null,false,row++);
-                if((order.required&DeliveryAction.Bell)!=0)CompactRequest("벨 누르기",ActionIcon(0),false,row++);
-                if((order.required&DeliveryAction.Knock)!=0)CompactRequest("노크하기",ActionIcon(1),false,row++);
-                float y=100+offset+row*30;
-                for(int i=0;i<order.expected.burgers.Count;i++)
-                {
-                    Label(content,"BurgerTitle_"+i,"햄버거 "+(i+1)+" · 구성 재료",8,y,244,26,14);y+=28;
-                    foreach(var a in order.expected.burgers[i].ingredients.GroupBy(a=>a.id)
-                        .Select(g=>new Amount(g.Key,Name(g.First()),g.Sum(a=>a.count))))
-                    {
-                        var item=Rect(content,"Item_"+a.id,8,y,244,28);
-                        var icon=Rect(item,"Icon",0,0,24,24).gameObject.AddComponent<Image>();
-                        icon.sprite=art!=null?art.Food(a.id):null;icon.preserveAspect=true;icon.raycastTarget=false;
-                        Label(item,"Name",Name(a),32,1,158,24,13);
-                        Label(item,"Quantity","× "+a.count,192,1,48,24,13);y+=28;
-                    }
+            Label(content,"CookingHeading","조리",278,0,244,24,16);
+            Label(content,"BasicConvention","기본: 전 재료 1개 · 빵은 위아래",278,26,244,24,13);
+            float cookingBottom=52;
+            for(int b=0;b<order.expected.burgers.Count;b++) {
+                if(order.expected.burgers.Count>1){Label(content,"BurgerChanges_"+b,"햄버거 "+(b+1),278,cookingBottom,244,24,14);cookingBottom+=26;}
+                int changed=0;
+                foreach(var basic in TutorialBurgerConvention.BasicIngredients()) {
+                    int count=order.expected.burgers[b].ingredients.Where(a=>a.id==basic.id).Sum(a=>a.count);
+                    if(count==basic.count)continue;
+                    TutorialChip("Cooking"+b+"_"+basic.id,art!=null?art.Food(basic.id):null,
+                        basic.label+(count==0?" 빼기":" "+(count>basic.count?"+":"−")+System.Math.Abs(count-basic.count)),
+                        270+changed%2*126,cookingBottom+changed/2*40,count<basic.count);
+                    changed++;
                 }
-                content.sizeDelta=new Vector2(260,Mathf.Max(258,y+8));
-                scroll.StopMovement();scroll.verticalNormalizedPosition=1;
+                if(changed==0)Label(content,"NoCookingChanges","기본 그대로",278,cookingBottom,244,38,15);
+                cookingBottom+=Mathf.Max(1,Mathf.Ceil(changed/2f))*40;
             }
-            else if(row==0)Label(content,"Request",order.requestText,8,94,244,80,14);
+            Label(content,"DeliveryHeading","배달",548,0,244,24,16);
+            int action=0;
+            if((order.forbidden&DeliveryAction.Bell)!=0)ActionChip("NoBell",0,"벨 금지",true,ref action,30);
+            if((order.forbidden&DeliveryAction.Knock)!=0)ActionChip("NoKnock",1,"노크 금지",true,ref action,30);
+            if((order.required&DeliveryAction.Bell)!=0)ActionChip("Ring",0,"벨 누르기",false,ref action,30);
+            if((order.required&DeliveryAction.Knock)!=0)ActionChip("Knock",1,"노크하기",false,ref action,30);
+            if((order.required&DeliveryAction.Door)!=0)ActionChip("AtDoor",2,"문 앞",false,ref action,30);
+            if((order.required&DeliveryAction.Hand)!=0)ActionChip("HandOver",3,"직접 전달",false,ref action,30);
+            float summaryBottom=Mathf.Max(58+Mathf.Ceil(foods.Length/3f)*76,cookingBottom,30+Mathf.Ceil(action/2f)*40);
+            foreach(float x in new[]{260f,530f}) {
+                var line=Rect(content,"SectionDivider",x,2,1,summaryBottom-6).gameObject.AddComponent<Image>();
+                line.color=new Color(.61f,.36f,.12f,.35f);line.raycastTarget=false;
+            }
+            float y=summaryBottom+12;
+            // 핵심 요청은 세 칸으로 한눈에, 본편의 전체 재료는 아래 스크롤에서 확인한다.
+            if(!run.IsTutorial)for(int b=0;b<order.expected.burgers.Count;b++) {
+                Label(content,"BurgerTitle_"+b,"햄버거 "+(b+1)+" · 전체 재료",8,y,ContentWidth-16,26,14);y+=30;
+                var ingredients=order.expected.burgers[b].ingredients.GroupBy(a=>a.id)
+                    .Select(g=>new Amount(g.Key,Name(g.First()),g.Sum(a=>a.count))).Where(a=>a.count>0).ToArray();
+                for(int i=0;i<ingredients.Length;i++) {
+                    var item=ingredients[i];var tile=Rect(content,"Item_"+item.id,4+i%10*79,y+i/10*68,76,64);
+                    var icon=Rect(tile,"Icon",22,0,32,32).gameObject.AddComponent<Image>();
+                    icon.sprite=art!=null?art.Food(item.id):null;icon.preserveAspect=true;icon.raycastTarget=false;
+                    var name=Label(tile,"Name",Name(item),0,33,76,16,13);name.alignment=TextAnchor.MiddleCenter;
+                    var count=Label(tile,"Quantity","×"+item.count,0,49,76,15,13);count.alignment=TextAnchor.MiddleCenter;
+                }
+                y+=Mathf.Ceil(ingredients.Length/10f)*68+8;
+            }
+            content.sizeDelta=new Vector2(ContentWidth,Mathf.Max(ViewHeight,y+8));
+            scroll.StopMovement();scroll.verticalNormalizedPosition=1;
+        }
+        void ActionChip(string name,int icon,string caption,bool forbidden,ref int index,float y)
+        {
+            TutorialChip(name,ActionIcon(icon),caption,540+index%2*126,y+index/2*40,forbidden);index++;
         }
         void TutorialIcon(string name,Sprite sprite,float x,float y,float size) {
             var icon=Rect(content,name,x,y,size,size).gameObject.AddComponent<Image>();icon.sprite=sprite;icon.preserveAspect=true;icon.raycastTarget=false;

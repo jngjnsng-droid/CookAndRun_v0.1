@@ -1,0 +1,14 @@
+{
+  "unity": "6000.0.65f1",
+  "total": 7,
+  "passed": 7,
+  "tests": [
+    "Stage1DeliveryTests.AutomaticRequestsKeepClockAndEscapeIndependentOfBagModal",
+    "AudioUiReviewTests.Room105WithoutLettuceUsesItsDisplayedRecipeAndSettlesWithoutDiscount",
+    "InputAndReceiptRegressionTests.DeliveryNeverShowsKitchenGuideEvenWhenDrinkStepIsUnfinished",
+    "OrderArrivalTests.TutorialThenStage1AnnouncesEachBatchOnceWithoutChangingGameplay",
+    "Stage1CustomerInteractionTests.DoorsAutomaticallyShowOnlyTheirOrdersAndNeverReceipts",
+    "TutorialRefreshTests.BasicBurgerAndRequestsUseRealDeltasWithoutChangingTheMainRecipe",
+    "TutorialRefreshTests.BriefingGatesClockAndDeliveryShowsAutomaticRequestsAndBagChanges"
+  ]
+}

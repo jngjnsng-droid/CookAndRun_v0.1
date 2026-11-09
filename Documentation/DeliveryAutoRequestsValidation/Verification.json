@@ -1,0 +1,151 @@
+{
+  "unity": "6000.0.65f1",
+  "tests": {
+    "AudioUiReviewTests.Room105WithoutLettuceUsesItsDisplayedRecipeAndSettlesWithoutDiscount": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "DeliveryInteractionLayoutTests.Stage1SuccessFailureSpeechAvoidsFixedHudAndClockKeepsRunning": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "DeliveryInteractionLayoutTests.TutorialDoorPromptUsesNormalSpriteAndExactFConditions": {
+      "result": "Passed",
+      "evidence": "FollowupTests.xml"
+    },
+    "DeliveryUiRefinementTests.AssemblyGuideStaysAboveButtonsWithoutExtraDraftTabs": {
+      "result": "Passed",
+      "evidence": "FollowupTests.xml"
+    },
+    "DeliveryUiRefinementTests.DeliveryGuideReceiptMinimapAndResultsUseAvailableSpace": {
+      "result": "Passed",
+      "evidence": "CompatibilityTests.xml"
+    },
+    "DeliveryUiRefinementTests.MissingResultIsNotReportedAsSuccess": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "DeliveryUiRefinementTests.PackingIconsUseActualRecipesAndFollowEachSlot": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "DeliveryUiRefinementTests.ResultSectionsKeepFoodAndConditionsIndependent(True,True)": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "DeliveryUiRefinementTests.ResultSectionsKeepFoodAndConditionsIndependent(True,False)": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "DeliveryUiRefinementTests.ResultSectionsKeepFoodAndConditionsIndependent(False,True)": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "DeliveryUiRefinementTests.ResultSectionsKeepFoodAndConditionsIndependent(False,False)": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "Stage1CustomerInteractionTests.AllThreeNpcsReceiveReactAndCloseWithTheCorrectEmotion": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "Stage1CustomerInteractionTests.DoorsAutomaticallyShowOnlyTheirOrdersAndNeverReceipts": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "Stage1CustomerInteractionTests.DoorstepBagIsLargerBesideTheDoorAndPersistsInCorridor": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "Stage1CustomerInteractionTests.EveryCustomerHasAllPosesAndBothScenesUseTheSavedArt": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "Stage1CustomerInteractionTests.EveryDoorStartsWithThreeChoicesAndWrongRoomResidentAcceptsHandoff": {
+      "result": "Passed",
+      "evidence": "FollowupTests.xml"
+    },
+    "Stage1CustomerInteractionTests.PauseAndDisableStopTheCallWithoutLeavingInputLocked": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "Stage1CustomerInteractionTests.RealOrdersConsumeAndSettleOnceThenReturnToTheNextDelivery": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "TutorialDeliveryRetryTests.CheckpointRestoresActualIdAndLabelsOnceAndRejectsReentry": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "TutorialDeliveryRetryTests.DeliveryRequestMistakesWithExactFoodAreEligible(Bell, Hand,Knock,Knock, Hand)": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "TutorialDeliveryRetryTests.DeliveryRequestMistakesWithExactFoodAreEligible(Hand,None,Door)": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "TutorialDeliveryRetryTests.DeliveryRequestMistakesWithExactFoodAreEligible(Door,Bell,Bell, Door)": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "TutorialDeliveryRetryTests.ExactFoodWrongDeliveryRetriesAtMapThenCompletesWithoutCooking": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "TutorialDeliveryRetryTests.GuideUsesActualRequestAndSkipsAlreadyPerformedCall": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "TutorialDeliveryRetryTests.MainStageKeepsConsumptionSettlementAndHidesTutorialGuide": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "TutorialDeliveryRetryTests.WrongFoodReturnsToKitchenAndSceneReentryPreservesFailure": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "TutorialDeliveryRetryTests.WrongQuantityCannotRestoreAndOrdinaryReopenDoesNotSupplyFood": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "TutorialRefreshTests.BasicBurgerAndRequestsUseRealDeltasWithoutChangingTheMainRecipe": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "TutorialRefreshTests.BriefingGatesClockAndDeliveryShowsAutomaticRequestsAndBagChanges": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "DeliveryArtworkTests.RemovedReceiptsPreserveContentsAndInterruptedPresentation": {
+      "result": "Passed",
+      "evidence": "LegacyArtworkTests.xml"
+    },
+    "DeliveryArtworkTests.RequestsVisibleFromStartAndActualReactions": {
+      "result": "Passed",
+      "evidence": "FinalReactionTests.xml"
+    },
+    "DeliveryPlayTests.NumberShortcutsRespectStateHoldModalsAndMouseDeduplication": {
+      "result": "Passed",
+      "evidence": "CompatibilityTests.xml"
+    },
+    "Stage1DeliveryTests.AutomaticRequestsKeepClockAndEscapeIndependentOfBagModal": {
+      "result": "Passed",
+      "evidence": "FollowupTests.xml"
+    },
+    "Stage1DeliveryTests.ThreeCustomersShareBagsAndIncomeAndClearOnlyByButton": {
+      "result": "Passed",
+      "evidence": "FollowupTests.xml"
+    },
+    "InputAndReceiptRegressionTests.DeliveryNeverShowsKitchenGuideEvenWhenDrinkStepIsUnfinished": {
+      "result": "Passed",
+      "evidence": "FollowupTests.xml"
+    },
+    "DeliveryPlayTests.KeyboardAndPointerRoutingUseSavedUi": {
+      "result": "Passed",
+      "evidence": "CompatibilityTests.xml"
+    }
+  },
+  "unique_tests": 36,
+  "passed": 36
+}

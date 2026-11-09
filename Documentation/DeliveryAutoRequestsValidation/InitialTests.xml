@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="29" result="Failed(Child)" total="29" passed="25" failed="4" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-09 11:06:42Z" end-time="2026-11-09 11:06:59Z" duration="17.1260591">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_StageIntroValidation" fullname="CookAndRun_StageIntroValidation" runstate="Runnable" testcasecount="257" result="Failed" site="Child" start-time="2026-11-09 11:06:42Z" end-time="2026-11-09 11:06:59Z" duration="17.126059" total="29" passed="25" failed="4" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1325" name="CookAndRun.Transition.Tests.dll" fullname="/private/tmp/cook-tutorial-layout-validation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="91" result="Failed" site="Child" start-time="2026-11-09 11:06:42Z" end-time="2026-11-09 11:06:59Z" duration="17.035840" total="29" passed="25" failed="4" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="11310" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestFixture" id="1204" name="AudioUiReviewTests" fullname="AudioUiReviewTests" classname="AudioUiReviewTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-09 11:04:13Z" end-time="2026-11-09 11:04:19Z" duration="5.917507" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1212" name="Room105WithoutLettuceUsesItsDisplayedRecipeAndSettlesWithoutDiscount" fullname="AudioUiReviewTests.Room105WithoutLettuceUsesItsDisplayedRecipeAndSettlesWithoutDiscount" methodname="Room105WithoutLettuceUsesItsDisplayedRecipeAndSettlesWithoutDiscount" classname="AudioUiReviewTests" runstate="Runnable" seed="780918916" result="Passed" start-time="2026-11-09 11:04:11Z" end-time="2026-11-09 11:04:19Z" duration="7.686963" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1225" name="DeliveryInteractionLayoutTests" fullname="DeliveryInteractionLayoutTests" classname="DeliveryInteractionLayoutTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-11-09 11:04:30Z" end-time="2026-11-09 11:04:33Z" duration="3.114363" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1227" name="Stage1SuccessFailureSpeechAvoidsFixedHudAndClockKeepsRunning" fullname="DeliveryInteractionLayoutTests.Stage1SuccessFailureSpeechAvoidsFixedHudAndClockKeepsRunning" methodname="Stage1SuccessFailureSpeechAvoidsFixedHudAndClockKeepsRunning" classname="DeliveryInteractionLayoutTests" runstate="Runnable" seed="393117454" result="Passed" start-time="2026-11-09 11:04:19Z" end-time="2026-11-09 11:04:28Z" duration="9.483935" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[Apartment player bounds=(1.35, 1.35, 0.20)
+]]></output>
+        </test-case>
+        <test-case id="1226" name="TutorialDoorPromptUsesNormalSpriteAndExactFConditions" fullname="DeliveryInteractionLayoutTests.TutorialDoorPromptUsesNormalSpriteAndExactFConditions" methodname="TutorialDoorPromptUsesNormalSpriteAndExactFConditions" classname="DeliveryInteractionLayoutTests" runstate="Runnable" seed="56693304" result="Failed" start-time="2026-11-09 11:04:28Z" end-time="2026-11-09 11:04:33Z" duration="4.826121" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <failure>
+            <message><![CDATA[  Expected string length 10 but was 12. Strings differ at index 7.
+  Expected: "봉투 3 · 구성품"
+  But was:  "봉투 3 · 음식 3개"
+  ------------------^
+]]></message>
+            <stack-trace><![CDATA[at DeliveryInteractionLayoutTests+<Tutorial>d__7.MoveNext () [0x00935] in /private/tmp/cook-tutorial-layout-validation/Assets/Tests/BackendA/Editor/DeliveryInteractionLayoutTests.cs:119
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@24afccc4ed24/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+          <output><![CDATA[Tutorial player bounds=(1.42, 1.42, 0.20)
+]]></output>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1228" name="DeliveryUiRefinementTests" fullname="DeliveryUiRefinementTests" classname="DeliveryUiRefinementTests" runstate="Runnable" testcasecount="8" result="Failed" site="Child" start-time="2026-11-09 11:05:10Z" end-time="2026-11-09 11:05:26Z" duration="15.510491" total="8" passed="6" failed="2" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1235" name="AssemblyGuideStaysAboveButtonsWithoutExtraDraftTabs" fullname="DeliveryUiRefinementTests.AssemblyGuideStaysAboveButtonsWithoutExtraDraftTabs" methodname="AssemblyGuideStaysAboveButtonsWithoutExtraDraftTabs" classname="DeliveryUiRefinementTests" runstate="Runnable" seed="1389784331" result="Failed" start-time="2026-11-09 11:04:33Z" end-time="2026-11-09 11:04:50Z" duration="17.231674" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <failure>
+            <message><![CDATA[  Expected: greater than or equal to -225.5f
+  But was:  -241.957718f
+]]></message>
+            <stack-trace><![CDATA[at DeliveryUiRefinementTests.Inside (UnityEngine.Rect bounds, UnityEngine.Rect area) [0x00000] in /private/tmp/cook-tutorial-layout-validation/Assets/Tests/BackendA/Editor/DeliveryUiRefinementTests.cs:89
+at DeliveryUiRefinementTests+<AssemblyJourney>d__16.MoveNext () [0x00348] in /private/tmp/cook-tutorial-layout-validation/Assets/Tests/BackendA/Editor/DeliveryUiRefinementTests.cs:134
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@24afccc4ed24/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+          <output><![CDATA[In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+]]></output>
+        </test-case>
+        <test-case id="1237" name="DeliveryGuideReceiptMinimapAndResultsUseAvailableSpace" fullname="DeliveryUiRefinementTests.DeliveryGuideReceiptMinimapAndResultsUseAvailableSpace" methodname="DeliveryGuideReceiptMinimapAndResultsUseAvailableSpace" classname="DeliveryUiRefinementTests" runstate="Runnable" seed="1087902796" result="Failed" start-time="2026-11-09 11:04:50Z" end-time="2026-11-09 11:05:08Z" duration="17.900216" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <failure>
+            <message><![CDATA[  Expected: not null
+  But was:  null
+]]></message>
+            <stack-trace><![CDATA[at DeliveryUiRefinementTests+<DeliveryJourney>d__20.MoveNext () [0x00ec3] in /private/tmp/cook-tutorial-layout-validation/Assets/Tests/BackendA/Editor/DeliveryUiRefinementTests.cs:271
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@24afccc4ed24/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+          <output><![CDATA[In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+]]></output>
+        </test-case>
+        <test-case id="1234" name="MissingResultIsNotReportedAsSuccess" fullname="DeliveryUiRefinementTests.MissingResultIsNotReportedAsSuccess" methodname="MissingResultIsNotReportedAsSuccess" classname="DeliveryUiRefinementTests" runstate="Runnable" seed="1438007380" result="Passed" start-time="2026-11-09 11:05:08Z" end-time="2026-11-09 11:05:08Z" duration="0.001117" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1236" name="PackingIconsUseActualRecipesAndFollowEachSlot" fullname="DeliveryUiRefinementTests.PackingIconsUseActualRecipesAndFollowEachSlot" methodname="PackingIconsUseActualRecipesAndFollowEachSlot" classname="DeliveryUiRefinementTests" runstate="Runnable" seed="277604093" result="Passed" start-time="2026-11-09 11:05:08Z" end-time="2026-11-09 11:05:26Z" duration="17.317694" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+]]></output>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1233" name="ResultSectionsKeepFoodAndConditionsIndependent" fullname="DeliveryUiRefinementTests.ResultSectionsKeepFoodAndConditionsIndependent" classname="DeliveryUiRefinementTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-09 11:05:26Z" end-time="2026-11-09 11:05:26Z" duration="0.006157" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1229" name="ResultSectionsKeepFoodAndConditionsIndependent(True,True)" fullname="DeliveryUiRefinementTests.ResultSectionsKeepFoodAndConditionsIndependent(True,True)" methodname="ResultSectionsKeepFoodAndConditionsIndependent" classname="DeliveryUiRefinementTests" runstate="Runnable" seed="589953424" result="Passed" start-time="2026-11-09 11:05:26Z" end-time="2026-11-09 11:05:26Z" duration="0.003700" asserts="0">
+            <properties />
+          </test-case>
+          <test-case id="1230" name="ResultSectionsKeepFoodAndConditionsIndependent(True,False)" fullname="DeliveryUiRefinementTests.ResultSectionsKeepFoodAndConditionsIndependent(True,False)" methodname="ResultSectionsKeepFoodAndConditionsIndependent" classname="DeliveryUiRefinementTests" runstate="Runnable" seed="1078091563" result="Passed" start-time="2026-11-09 11:05:26Z" end-time="2026-11-09 11:05:26Z" duration="0.000174" asserts="0">
+            <properties />
+          </test-case>
+          <test-case id="1231" name="ResultSectionsKeepFoodAndConditionsIndependent(False,True)" fullname="DeliveryUiRefinementTests.ResultSectionsKeepFoodAndConditionsIndependent(False,True)" methodname="ResultSectionsKeepFoodAndConditionsIndependent" classname="DeliveryUiRefinementTests" runstate="Runnable" seed="98788483" result="Passed" start-time="2026-11-09 11:05:26Z" end-time="2026-11-09 11:05:26Z" duration="0.000344" asserts="0">
+            <properties />
+          </test-case>
+          <test-case id="1232" name="ResultSectionsKeepFoodAndConditionsIndependent(False,False)" fullname="DeliveryUiRefinementTests.ResultSectionsKeepFoodAndConditionsIndependent(False,False)" methodname="ResultSectionsKeepFoodAndConditionsIndependent" classname="DeliveryUiRefinementTests" runstate="Runnable" seed="1607829720" result="Passed" start-time="2026-11-09 11:05:26Z" end-time="2026-11-09 11:05:26Z" duration="0.000090" asserts="0">
+            <properties />
+          </test-case>
+        </test-suite>
+      </test-suite>
+      <test-suite type="TestFixture" id="1272" name="Stage1CustomerInteractionTests" fullname="Stage1CustomerInteractionTests" classname="Stage1CustomerInteractionTests" runstate="Runnable" testcasecount="7" result="Failed" site="Child" start-time="2026-11-09 11:05:43Z" end-time="2026-11-09 11:05:44Z" duration="0.897224" total="7" passed="6" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1275" name="AllThreeNpcsReceiveReactAndCloseWithTheCorrectEmotion" fullname="Stage1CustomerInteractionTests.AllThreeNpcsReceiveReactAndCloseWithTheCorrectEmotion" methodname="AllThreeNpcsReceiveReactAndCloseWithTheCorrectEmotion" classname="Stage1CustomerInteractionTests" runstate="Runnable" seed="1532518357" result="Passed" start-time="2026-11-09 11:05:26Z" end-time="2026-11-09 11:05:30Z" duration="4.437569" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1273" name="DoorsAutomaticallyShowOnlyTheirOrdersAndNeverReceipts" fullname="Stage1CustomerInteractionTests.DoorsAutomaticallyShowOnlyTheirOrdersAndNeverReceipts" methodname="DoorsAutomaticallyShowOnlyTheirOrdersAndNeverReceipts" classname="Stage1CustomerInteractionTests" runstate="Runnable" seed="2063042556" result="Passed" start-time="2026-11-09 11:05:30Z" end-time="2026-11-09 11:05:33Z" duration="2.749751" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1279" name="DoorstepBagIsLargerBesideTheDoorAndPersistsInCorridor" fullname="Stage1CustomerInteractionTests.DoorstepBagIsLargerBesideTheDoorAndPersistsInCorridor" methodname="DoorstepBagIsLargerBesideTheDoorAndPersistsInCorridor" classname="Stage1CustomerInteractionTests" runstate="Runnable" seed="503741827" result="Passed" start-time="2026-11-09 11:05:33Z" end-time="2026-11-09 11:05:35Z" duration="2.554368" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1274" name="EveryCustomerHasAllPosesAndBothScenesUseTheSavedArt" fullname="Stage1CustomerInteractionTests.EveryCustomerHasAllPosesAndBothScenesUseTheSavedArt" methodname="EveryCustomerHasAllPosesAndBothScenesUseTheSavedArt" classname="Stage1CustomerInteractionTests" runstate="Runnable" seed="1656230414" result="Passed" start-time="2026-11-09 11:05:35Z" end-time="2026-11-09 11:05:36Z" duration="0.380859" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1278" name="EveryDoorStartsWithThreeChoicesAndWrongRoomResidentAcceptsHandoff" fullname="Stage1CustomerInteractionTests.EveryDoorStartsWithThreeChoicesAndWrongRoomResidentAcceptsHandoff" methodname="EveryDoorStartsWithThreeChoicesAndWrongRoomResidentAcceptsHandoff" classname="Stage1CustomerInteractionTests" runstate="Runnable" seed="725006801" result="Failed" start-time="2026-11-09 11:05:36Z" end-time="2026-11-09 11:05:38Z" duration="2.620894" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <failure>
+            <message><![CDATA[  Expected: 0
+  But was:  1
+]]></message>
+            <stack-trace><![CDATA[at Stage1CustomerInteractionTests+<AllDoorsJourney>d__18.MoveNext () [0x00291] in /private/tmp/cook-tutorial-layout-validation/Assets/Tests/BackendA/Editor/Stage1CustomerInteractionTests.cs:194
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@24afccc4ed24/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+        </test-case>
+        <test-case id="1277" name="PauseAndDisableStopTheCallWithoutLeavingInputLocked" fullname="Stage1CustomerInteractionTests.PauseAndDisableStopTheCallWithoutLeavingInputLocked" methodname="PauseAndDisableStopTheCallWithoutLeavingInputLocked" classname="Stage1CustomerInteractionTests" runstate="Runnable" seed="1032570201" result="Passed" start-time="2026-11-09 11:05:38Z" end-time="2026-11-09 11:05:41Z" duration="2.662390" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1276" name="RealOrdersConsumeAndSettleOnceThenReturnToTheNextDelivery" fullname="Stage1CustomerInteractionTests.RealOrdersConsumeAndSettleOnceThenReturnToTheNextDelivery" methodname="RealOrdersConsumeAndSettleOnceThenReturnToTheNextDelivery" classname="Stage1CustomerInteractionTests" runstate="Runnable" seed="1932421366" result="Passed" start-time="2026-11-09 11:05:41Z" end-time="2026-11-09 11:05:44Z" duration="2.645712" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1302" name="TutorialDeliveryRetryTests" fullname="TutorialDeliveryRetryTests" classname="TutorialDeliveryRetryTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-11-09 11:06:17Z" end-time="2026-11-09 11:06:40Z" duration="23.225635" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1303" name="CheckpointRestoresActualIdAndLabelsOnceAndRejectsReentry" fullname="TutorialDeliveryRetryTests.CheckpointRestoresActualIdAndLabelsOnceAndRejectsReentry" methodname="CheckpointRestoresActualIdAndLabelsOnceAndRejectsReentry" classname="TutorialDeliveryRetryTests" runstate="Runnable" seed="595012867" result="Passed" start-time="2026-11-09 11:05:44Z" end-time="2026-11-09 11:05:44Z" duration="0.002337" asserts="0">
+          <properties />
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1309" name="DeliveryRequestMistakesWithExactFoodAreEligible" fullname="TutorialDeliveryRetryTests.DeliveryRequestMistakesWithExactFoodAreEligible" classname="TutorialDeliveryRetryTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-09 11:05:44Z" end-time="2026-11-09 11:05:44Z" duration="0.003167" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1306" name="DeliveryRequestMistakesWithExactFoodAreEligible(Bell, Hand,Knock,Knock, Hand)" fullname="TutorialDeliveryRetryTests.DeliveryRequestMistakesWithExactFoodAreEligible(Bell, Hand,Knock,Knock, Hand)" methodname="DeliveryRequestMistakesWithExactFoodAreEligible" classname="TutorialDeliveryRetryTests" runstate="Runnable" seed="1286795697" result="Passed" start-time="2026-11-09 11:05:44Z" end-time="2026-11-09 11:05:44Z" duration="0.000936" asserts="0">
+            <properties />
+          </test-case>
+          <test-case id="1307" name="DeliveryRequestMistakesWithExactFoodAreEligible(Hand,None,Door)" fullname="TutorialDeliveryRetryTests.DeliveryRequestMistakesWithExactFoodAreEligible(Hand,None,Door)" methodname="DeliveryRequestMistakesWithExactFoodAreEligible" classname="TutorialDeliveryRetryTests" runstate="Runnable" seed="1738071260" result="Passed" start-time="2026-11-09 11:05:44Z" end-time="2026-11-09 11:05:44Z" duration="0.000658" asserts="0">
+            <properties />
+          </test-case>
+          <test-case id="1308" name="DeliveryRequestMistakesWithExactFoodAreEligible(Door,Bell,Bell, Door)" fullname="TutorialDeliveryRetryTests.DeliveryRequestMistakesWithExactFoodAreEligible(Door,Bell,Bell, Door)" methodname="DeliveryRequestMistakesWithExactFoodAreEligible" classname="TutorialDeliveryRetryTests" runstate="Runnable" seed="1105784389" result="Passed" start-time="2026-11-09 11:05:44Z" end-time="2026-11-09 11:05:44Z" duration="0.000639" asserts="0">
+            <properties />
+          </test-case>
+        </test-suite>
+        <test-case id="1310" name="ExactFoodWrongDeliveryRetriesAtMapThenCompletesWithoutCooking" fullname="TutorialDeliveryRetryTests.ExactFoodWrongDeliveryRetriesAtMapThenCompletesWithoutCooking" methodname="ExactFoodWrongDeliveryRetriesAtMapThenCompletesWithoutCooking" classname="TutorialDeliveryRetryTests" runstate="Runnable" seed="2002358983" result="Passed" start-time="2026-11-09 11:05:44Z" end-time="2026-11-09 11:06:13Z" duration="29.003240" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1305" name="GuideUsesActualRequestAndSkipsAlreadyPerformedCall" fullname="TutorialDeliveryRetryTests.GuideUsesActualRequestAndSkipsAlreadyPerformedCall" methodname="GuideUsesActualRequestAndSkipsAlreadyPerformedCall" classname="TutorialDeliveryRetryTests" runstate="Runnable" seed="1941441240" result="Passed" start-time="2026-11-09 11:06:13Z" end-time="2026-11-09 11:06:13Z" duration="0.001415" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1312" name="MainStageKeepsConsumptionSettlementAndHidesTutorialGuide" fullname="TutorialDeliveryRetryTests.MainStageKeepsConsumptionSettlementAndHidesTutorialGuide" methodname="MainStageKeepsConsumptionSettlementAndHidesTutorialGuide" classname="TutorialDeliveryRetryTests" runstate="Runnable" seed="1137728608" result="Passed" start-time="2026-11-09 11:06:13Z" end-time="2026-11-09 11:06:15Z" duration="2.819733" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1311" name="WrongFoodReturnsToKitchenAndSceneReentryPreservesFailure" fullname="TutorialDeliveryRetryTests.WrongFoodReturnsToKitchenAndSceneReentryPreservesFailure" methodname="WrongFoodReturnsToKitchenAndSceneReentryPreservesFailure" classname="TutorialDeliveryRetryTests" runstate="Runnable" seed="1470555083" result="Passed" start-time="2026-11-09 11:06:15Z" end-time="2026-11-09 11:06:40Z" duration="24.991779" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1304" name="WrongQuantityCannotRestoreAndOrdinaryReopenDoesNotSupplyFood" fullname="TutorialDeliveryRetryTests.WrongQuantityCannotRestoreAndOrdinaryReopenDoesNotSupplyFood" methodname="WrongQuantityCannotRestoreAndOrdinaryReopenDoesNotSupplyFood" classname="TutorialDeliveryRetryTests" runstate="Runnable" seed="1496861566" result="Passed" start-time="2026-11-09 11:06:40Z" end-time="2026-11-09 11:06:40Z" duration="0.001554" asserts="0">
+          <properties />
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1322" name="TutorialRefreshTests" fullname="TutorialRefreshTests" classname="TutorialRefreshTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-09 11:06:42Z" end-time="2026-11-09 11:06:59Z" duration="17.021055" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1323" name="BasicBurgerAndRequestsUseRealDeltasWithoutChangingTheMainRecipe" fullname="TutorialRefreshTests.BasicBurgerAndRequestsUseRealDeltasWithoutChangingTheMainRecipe" methodname="BasicBurgerAndRequestsUseRealDeltasWithoutChangingTheMainRecipe" classname="TutorialRefreshTests" runstate="Runnable" seed="670465072" result="Passed" start-time="2026-11-09 11:06:40Z" end-time="2026-11-09 11:06:40Z" duration="0.002486" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1324" name="BriefingGatesClockAndDeliveryShowsAutomaticRequestsAndBagChanges" fullname="TutorialRefreshTests.BriefingGatesClockAndDeliveryShowsAutomaticRequestsAndBagChanges" methodname="BriefingGatesClockAndDeliveryShowsAutomaticRequestsAndBagChanges" classname="TutorialRefreshTests" runstate="Runnable" seed="1781454209" result="Passed" start-time="2026-11-09 11:06:40Z" end-time="2026-11-09 11:06:59Z" duration="18.832190" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: /Users/jeongjinseong/Library/Application Support/DefaultCompany/CookAndRun_StageIntroValidation/TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

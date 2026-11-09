@@ -20,6 +20,7 @@ namespace CookAndRun.Delivery
         /// <summary>표시/입력 담당 읽기: 같은 현재 대상 거리·창·등장·진행 조건을 통과했을 때만 true. F 안내와 실제 메뉴 진입이 함께 사용한다.</summary>
         bool CanStartInteraction {get;}
         void Close();
+        /// <summary>이전 씬 콜백 호환용. 영수증은 열지 않으며 배달지 요청사항은 HUD가 자동 표시한다.</summary>
         void OpenTravelReceipt();
         bool ActivateInteractionSlot(int slot);
         void OpenConfirmation();

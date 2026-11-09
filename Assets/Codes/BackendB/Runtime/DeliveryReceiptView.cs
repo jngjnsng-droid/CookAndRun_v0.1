@@ -22,10 +22,9 @@ namespace CookAndRun.Delivery
             unitPrices.text = linePrices.text = "";
             total.text = payment.text = order.displayPrice.ToString("N0") + "원";
             tax.text = taxable.text = "";
-            bool tutorial=Stage1Run.Instance!=null && Stage1Run.Instance.IsTutorial;
-            orderNumber.text = order.orderId; requestText.text = tutorial?TutorialBurgerConvention.Requests(order):order.requestText;
+            orderNumber.text = order.orderId; requestText.text = TutorialBurgerConvention.Requests(order);
             if(destination!=null) destination.text=order.destinationId;
-            if(options!=null) options.text=tutorial?"기본 버거 · "+string.Join(" / ",order.expected.burgers.Select(TutorialBurgerConvention.Changes)):string.Join("\n",order.expected.burgers.Select((burger,index)=>"햄버거 "+(index+1)+": "+string.Join(", ",burger.ingredients.Where(a=>a.count>0).Select(a=>a.label+" ×"+a.count))));
+            if(options!=null) options.text="기본 버거 · "+string.Join(" / ",order.expected.burgers.Select(TutorialBurgerConvention.Changes));
             requestText.rectTransform.sizeDelta = new Vector2(355, Mathf.Max(64, requestText.preferredHeight));
             requestScroll.verticalNormalizedPosition = 1;
             RequestsRevealed = true;

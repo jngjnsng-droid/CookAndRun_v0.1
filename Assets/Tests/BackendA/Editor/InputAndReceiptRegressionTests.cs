@@ -87,22 +87,27 @@ public sealed class InputAndReceiptRegressionTests
         var c=Object.FindFirstObjectByType<TutorialDeliveryController>();var hud=Stage1Run.Instance.hud;
         var guide=Find("CookAndRun.Presentation.GuidedKitchenTutorial");
         var panel=(GameObject)guide.GetType().GetField("panel").GetValue(guide);
-        Assert.IsFalse(hud.orders.gameObject.activeSelf);Assert.IsFalse(hud.ordersPanel.activeSelf);
-        Assert.IsTrue(c.view.receiptButton.gameObject.activeInHierarchy);Assert.IsTrue(panel.activeSelf);
+        Assert.IsTrue(hud.orders.gameObject.activeSelf);Assert.IsFalse(hud.ordersPanel.activeSelf);
+        Assert.IsFalse(c.view.receiptButton.gameObject.activeSelf);Assert.IsTrue(panel.activeSelf);
         Assert.AreEqual("배달 안내",((Text)guide.GetType().GetField("progress").GetValue(guide)).text);
         StringAssert.DoesNotContain("냉장고",((Text)guide.GetType().GetField("instruction").GetValue(guide)).text);
         Assert.AreEqual(TutorialGuideStep.TakeDrink,flow.TutorialGuide.Step,"표시 숨김이 진행 상태를 강제로 바꾸지 않음");
+        hud.orders.onClick.Invoke();yield return null;yield return null;
+        Assert.IsTrue(hud.ordersPanel.activeInHierarchy);Assert.IsTrue(hud.ordersClose.gameObject.activeSelf);
+        hud.ordersClose.onClick.Invoke();yield return null;
+        Assert.IsFalse(hud.ordersPanel.activeSelf);
         Capture("DeliveryClosed",1280,720);
-        c.view.receiptButton.onClick.Invoke();yield return null;yield return null;
-        Assert.IsTrue(c.ReceiptOpen);Assert.IsTrue(panel.activeSelf);
-        Assert.IsTrue(((Image)guide.GetType().GetField("targetArrow").GetValue(guide)).gameObject.activeSelf);
-        Capture("ReceiptPortrait",523,807);Capture("ReceiptLandscape",1280,720);
-        c.view.receiptEntry.onClick.Invoke();yield return null;Assert.IsTrue(panel.activeSelf);
-        c.view.CloseReceipts();yield return null;yield return null;Assert.IsTrue(panel.activeSelf);
+        c.view.receiptButton.onClick.Invoke();c.view.receiptEntry.onClick.Invoke();yield return null;yield return null;
+        Assert.IsFalse(c.ReceiptOpen);Assert.IsTrue(panel.activeSelf);Assert.IsFalse(hud.ordersPanel.activeSelf);
+        c.playerBody.simulated=false;c.player.position=c.doorstep.position;yield return null;
+        c.SendMessage("OpenOrder");yield return null;yield return null;
+        Assert.IsTrue(hud.ordersPanel.activeSelf);Assert.IsTrue(c.RequestsRead);
+        Capture("AutomaticRequestsPortrait",523,807);Capture("AutomaticRequestsLandscape",1280,720);
+        c.Close();yield return null;yield return null;Assert.IsFalse(hud.ordersPanel.activeSelf);
         for(int i=0;i<4;i++)flow.ObserveTutorialGuide(observed);
         Assert.AreEqual(TutorialGuideStep.Deliver,flow.TutorialGuide.Step);
         yield return null;Assert.IsTrue(panel.activeSelf,"배달 안내는 유지하고 주방 안내로 돌아가지 않음");
-        Assert.IsFalse(hud.orders.gameObject.activeSelf);
+        Assert.IsTrue(hud.orders.gameObject.activeSelf);
     }
     static void AssertOnlyDeliveryGuide(Component guide)
     {

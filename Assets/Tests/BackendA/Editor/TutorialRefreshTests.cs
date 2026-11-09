@@ -82,6 +82,18 @@ public sealed class TutorialRefreshTests
         var guidePanel=(GameObject)guide.GetType().GetField("panel").GetValue(guide);
         var hudRoot=(RectTransform)run.hud.transform;
         Assert.IsFalse(DeliveryUiLayout.Bounds(guidePanel.transform as RectTransform,hudRoot).Overlaps(DeliveryUiLayout.Bounds(run.hud.ordersPanel.transform as RectTransform,hudRoot)),"조립 안내와 주문서는 겹치지 않는다.");
+        var orderBounds=DeliveryUiLayout.Bounds(run.hud.ordersPanel.transform as RectTransform,hudRoot);
+        Assert.Greater(orderBounds.width,orderBounds.height*3,"조립 화면에서도 가로 주문서");
+        var mapPoint=assembly.GetType().GetMethod("MapPoint",BindingFlags.Instance|BindingFlags.NonPublic);
+        var overlay=assembly.GetComponentInParent(Runtime("CookAndRun.Cooking.BurgerAssemblyOverlay"));
+        var assemblyCamera=overlay.GetComponentInChildren<Camera>();
+        var hudCanvas=run.hud.GetComponent<Canvas>();
+        var uiCamera=hudCanvas.renderMode==RenderMode.ScreenSpaceOverlay?null:hudCanvas.worldCamera;
+        Vector2 pattyTop,pattyBottom;
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(hudRoot,assemblyCamera.WorldToScreenPoint((Vector3)mapPoint.Invoke(assembly,new object[]{new Vector2(25,425)})),uiCamera,out pattyTop);
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(hudRoot,assemblyCamera.WorldToScreenPoint((Vector3)mapPoint.Invoke(assembly,new object[]{new Vector2(276,548)})),uiCamera,out pattyBottom);
+        var pattyBounds=Rect.MinMaxRect(Mathf.Min(pattyTop.x,pattyBottom.x),Mathf.Min(pattyTop.y,pattyBottom.y),Mathf.Max(pattyTop.x,pattyBottom.x),Mathf.Max(pattyTop.y,pattyBottom.y));
+        Assert.IsFalse(orderBounds.Overlaps(pattyBounds),"주문서가 맨 왼쪽 패티 영역을 가리지 않는다");
         Capture("AssemblyRequests",1280,720);Capture("AssemblySmall",960,540);
         for(int i=0;i<20 && !(bool)Property(assembly,"TutorialRecipeReady");i++) {
             int next=(int)Property(assembly,"NextTutorialIngredientIndex"),selected=(int)Property(assembly,"SelectedIngredientIndex");
@@ -101,7 +113,7 @@ public sealed class TutorialRefreshTests
         delivery.playerBody.simulated=false;delivery.player.position=delivery.doorstep.position;yield return null;
         delivery.SendMessage("OpenOrder");yield return null;yield return null;
         Assert.AreEqual(1,delivery.InteractionStage);Assert.IsTrue(run.hud.ordersPanel.activeInHierarchy);
-        Assert.IsTrue(delivery.RequestsRead);Assert.IsFalse(delivery.ReceiptOpen,"영수증 전체 모달은 자동으로 열지 않는다.");
+        Assert.IsTrue(delivery.RequestsRead);Assert.IsFalse(delivery.ReceiptOpen);Assert.IsFalse(delivery.view.receiptButton.gameObject.activeSelf,"영수증 기능은 숨긴다.");
         var requests=run.hud.ordersPanel.GetComponentsInChildren<Text>();
         Assert.IsFalse(requests.Any(t=>t.text=="이번 주문"));
         Assert.IsTrue(requests.Any(t=>t.text=="배달지: 튜토리얼 주택"));

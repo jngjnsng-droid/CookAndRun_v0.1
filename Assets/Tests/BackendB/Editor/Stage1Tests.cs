@@ -41,6 +41,9 @@ public sealed class Stage1DeliveryTests
         source.burgers[0].ingredients.Add(new Amount("lettuce","양상추"));
         source.burgers[0].ingredients.Add(new Amount("tomato","토마토"));
         var original=source.burgers[0].ingredients.ToDictionary(a=>a.id,a=>a.count);
+        var standard=TutorialBurgerConvention.BasicIngredients().ToDictionary(a=>a.id,a=>a.count);
+        var plain=new Meal {foods=source.foods.Select(a=>new Amount(a.id,a.label,a.count)).ToList(),
+            burgers={new Burger {ingredients=TutorialBurgerConvention.BasicIngredients()}}};
         var seen=new System.Collections.Generic.HashSet<string>();bool sawRemoval=false,sawAddition=false;
         for(int seed=0;seed<100;seed++) {
             var batch=new Stage1Batch(seed,"variation");
@@ -53,7 +56,7 @@ public sealed class Stage1DeliveryTests
                     Assert.AreEqual(1,order.expected.burgers.Count);
                     CollectionAssert.AreEqual(source.foods.Select(a=>a.id+":"+a.count),order.expected.foods.Select(a=>a.id+":"+a.count));
                     int changed=0;
-                    foreach(var pair in original) {
+                    foreach(var pair in standard) {
                         int count=actual.TryGetValue(pair.Key,out var n)?n:0;
                         if(count==pair.Value)continue;
                         changed++;Assert.AreNotEqual("bun",pair.Key);Assert.AreEqual(1,Math.Abs(count-pair.Value));
@@ -62,7 +65,7 @@ public sealed class Stage1DeliveryTests
                     if(index==0)Assert.AreEqual(0,changed);else Assert.That(changed,Is.InRange(1,2));
                     string signature=DeliveryJudge.Describe(order.expected);seen.Add(signature);
                     Assert.AreEqual(signature,DeliveryJudge.Describe(batch.Delivery.ReadOrder(order.orderId).expected),"reading must not reroll ingredients");
-                    if(index>0)Assert.IsNotEmpty(DeliveryJudge.Compare(order,source,order.required),"plain burger must not satisfy a changed order");
+                    if(index>0)Assert.IsNotEmpty(DeliveryJudge.Compare(order,plain,order.required),"plain burger must not satisfy a changed order");
                     string bag="bag-"+order.orderId;
                     Assert.IsTrue(batch.Delivery.AddBag(new Bag {id=bag,contents=order.expected}));
                     Assert.IsTrue(batch.Delivery.TryDeliver(order.orderId,bag,order.required,batch.Delivery.Revision,true,out var result,out _));
@@ -118,11 +121,10 @@ public sealed class Stage1DeliveryTests
         Assert.AreEqual(3,run.Batch.Delivery.BagCount);Assert.AreEqual(3,run.Batch.Rooms.Distinct().Count());
         c.playerMovement.enabled=false;c.playerBody.simulated=false;
         Capture("ApartmentStart");
-        c.OpenTravelReceipt();Capture("ThreeReceipts");c.view.CloseReceipts();
+        c.OpenTravelReceipt();Assert.IsFalse(c.view.IsReceiptOpen);
         for(int i=0;i<3;i++) {
-            run.SelectedOrder=i;var o=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[i]);
-            // UI의 실제 영수증 선택 경로로 현재 주문을 변경한다.
-            c.OpenTravelReceipt();c.SelectReceipt(i);c.view.CloseReceipts();
+            var o=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[i]);
+            // 실제 현관 상호작용이 해당 주문을 선택한다.
             c.player.position=c.doors[run.Batch.Rooms[i]-101].position;yield return null;
             c.OpenInteraction();
             if((o.required&DeliveryAction.Door)==0) {
@@ -187,11 +189,11 @@ public sealed class Stage1DeliveryTests
         Assert.AreEqual(SessionState.Result,f.Session.State);Assert.IsTrue(run.Ended);Assert.AreEqual(0,run.Batch.Delivery.BagCount);
         Assert.IsFalse(c.view.IsReceiptOpen,"조회 중 시간이 끝나면 영수증을 닫고 정산으로 이동");
         Assert.IsTrue(run.hud.resultPanel.activeSelf);Capture("StageFailed");
-        run.Retry();
+        long savedWallet=f.Session.Wallet;run.Retry();
         until=Time.realtimeSinceStartup+8;while((f.IsSwitchingScene || f.Session.LoadingDepth>0 || SceneManager.GetActiveScene().name!="Kitchen")&&Time.realtimeSinceStartup<until)yield return null;
         yield return null;
         Assert.AreEqual("Kitchen",SceneManager.GetActiveScene().name,"본편 재도전은 요리부터 시작");
-        Assert.AreNotEqual(token,run.AttemptToken);Assert.AreEqual(0,f.Session.ChapterRevenue);Assert.AreEqual(0,f.Session.Wallet);
+        Assert.AreNotEqual(token,run.AttemptToken);Assert.AreEqual(0,f.Session.ChapterRevenue);Assert.AreEqual(savedWallet,f.Session.Wallet,"재도전은 이미 번 재화를 보존한다.");
         Assert.AreEqual(180,f.Session.CurrentRules.DurationSeconds);Assert.That(f.Session.RemainingSeconds,Is.InRange(170d,180d));
         Assert.IsFalse(run.TryReceiveCookedBag(new Bag {id="late",contents=o.expected},token));
         yield return new ExitPlayMode();
@@ -277,7 +279,7 @@ public sealed class Stage1DeliveryTests
         Capture("RemainingBagsAfterDelivery");c.Close();
         yield return new ExitPlayMode();
     }
-    [UnityTest] public IEnumerator ReceiptClockIsIndependentOfMovementPauseAndBagModal()
+    [UnityTest] public IEnumerator AutomaticRequestsKeepClockAndEscapeIndependentOfBagModal()
     {
         yield return new EnterPlayMode();
         yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Stage1_Delivery_Practice.unity",new LoadSceneParameters(LoadSceneMode.Single));yield return null;yield return null;
@@ -289,28 +291,26 @@ public sealed class Stage1DeliveryTests
         UnityEngine.InputSystem.InputSystem.settings=inputSettings;
         var keyboard=UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();keyboard.MakeCurrent();
         try {
-        c.OpenTravelReceipt();yield return null;
-        Assert.IsFalse(c.playerMovement.enabled,"영수증을 읽는 동안 이동만 잠금");Assert.IsFalse(f.IsClockSuspended);
+        c.playerBody.simulated=false;c.player.position=c.doors[run.Batch.Rooms[0]-101].position;yield return null;
+        c.OpenInteraction();yield return null;yield return null;
+        Assert.IsTrue(run.hud.ordersPanel.activeSelf);Assert.IsFalse(c.view.IsReceiptOpen);
+        Assert.IsFalse(c.playerMovement.enabled,"현관 상호작용 중 이동 잠금");Assert.IsFalse(f.IsClockSuspended);
+        double seconds=f.Session.RemainingSeconds;
+        yield return new WaitForSecondsRealtime(.12f);Assert.Less(f.Session.RemainingSeconds,seconds,"자동 요청 표시/행동 메뉴에서 시간 진행");
         UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard,new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.Escape));
         UnityEngine.InputSystem.InputSystem.Update();Assert.IsTrue(keyboard.escapeKey.wasPressedThisFrame);
         c.SendMessage("Update");run.hud.SendMessage("Update");f.SendMessage("Update");
-        Assert.IsFalse(c.view.IsReceiptOpen);Assert.IsFalse(f.Session.IsPaused,"영수증 ESC 닫기로 일시정지를 켜지 않음");
-        UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard,new UnityEngine.InputSystem.LowLevel.KeyboardState());UnityEngine.InputSystem.InputSystem.Update();yield return null;
-        run.hud.ordersPanel.SetActive(true);yield return null;double seconds=f.Session.RemainingSeconds;
-        yield return new WaitForSecondsRealtime(.12f);Assert.Less(f.Session.RemainingSeconds,seconds,"전체 주문 조회도 시간 진행");
-        UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard,new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.Escape));
-        UnityEngine.InputSystem.InputSystem.Update();Assert.IsTrue(keyboard.escapeKey.wasPressedThisFrame);
-        c.SendMessage("Update");run.hud.SendMessage("Update");f.SendMessage("Update");
-        Assert.IsFalse(run.hud.ordersPanel.activeSelf);Assert.IsFalse(f.Session.IsPaused,"전체 주문 ESC도 창만 닫음");
+        Assert.IsFalse(run.hud.ordersPanel.activeSelf);Assert.IsFalse(c.firstPerson.IsOpen);
+        Assert.IsFalse(f.Session.IsPaused,"요청사항과 상호작용을 ESC로 함께 닫고 일시정지는 켜지 않는다");
         UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard,new UnityEngine.InputSystem.LowLevel.KeyboardState());UnityEngine.InputSystem.InputSystem.Update();yield return null;
         c.playerMovement.enabled=false;c.playerBody.simulated=false;c.player.position=c.doors[run.Batch.Rooms[0]-101].position;yield return null;
         c.OpenInteraction();c.ChooseDelivery(DeliveryAction.Door);yield return null;seconds=f.Session.RemainingSeconds;
         yield return new WaitForSecondsRealtime(.12f);Assert.AreEqual(seconds,f.Session.RemainingSeconds,"가방 선택은 기존대로 시간 정지");
         c.OpenTravelReceipt();yield return null;seconds=f.Session.RemainingSeconds;
-        yield return new WaitForSecondsRealtime(.12f);Assert.Less(f.Session.RemainingSeconds,seconds,"가방에서 영수증을 열어도 시간 진행");
+        yield return new WaitForSecondsRealtime(.12f);Assert.AreEqual(seconds,f.Session.RemainingSeconds,"폐지된 영수증 콜백은 가방의 시간 정지를 바꾸지 않는다");
         c.view.CloseReceipts();yield return null;seconds=f.Session.RemainingSeconds;
-        yield return new WaitForSecondsRealtime(.12f);Assert.AreEqual(seconds,f.Session.RemainingSeconds,"영수증을 닫고 가방 복귀 시 다시 시간 정지");c.Close();
-        run.hud.ordersPanel.SetActive(true);yield return null;
+        yield return new WaitForSecondsRealtime(.12f);Assert.AreEqual(seconds,f.Session.RemainingSeconds,"가방 선택 중 시간 정지 유지");c.Close();
+        yield return null;c.OpenInteraction();yield return null;
         typeof(GameSession).GetField("<RemainingSeconds>k__BackingField",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).SetValue(f.Session,.01d);
         yield return new WaitForSecondsRealtime(.12f);yield return null;
         Assert.IsTrue(run.Ended);Assert.IsFalse(run.hud.ordersPanel.activeSelf);Assert.IsTrue(run.hud.resultPanel.activeSelf);

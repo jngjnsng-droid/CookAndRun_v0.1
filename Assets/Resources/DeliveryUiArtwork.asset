@@ -37,6 +37,12 @@ MonoBehaviour:
   - {fileID: 7267681879834141547, guid: fc27a3cafe6d55e488d14798807f9a01, type: 3}
   - {fileID: -8904337814017497617, guid: fc27a3cafe6d55e488d14798807f9a01, type: 3}
   - {fileID: -4538270821372407447, guid: fc27a3cafe6d55e488d14798807f9a01, type: 3}
+  extraIngredients:
+  - {fileID: 2695327060489678746, guid: 84552be394860464e941d4f945236109, type: 3}
+  - {fileID: 7014655625196121076, guid: 0c9e42a8abe55c548a036e535031cf19, type: 3}
+  - {fileID: -1989346244029894738, guid: 0c9e42a8abe55c548a036e535031cf19, type: 3}
+  - {fileID: 8761747564592080417, guid: 0c9e42a8abe55c548a036e535031cf19, type: 3}
+  condimentSource: {fileID: -3651590269769983516, guid: ced5555689ac4b943973f263059952b2, type: 3}
   actions:
   - {fileID: 4057536364796946410, guid: acc6ef2e21a8a224d93c5f92594dba92, type: 3}
   - {fileID: 4482565010689862413, guid: acc6ef2e21a8a224d93c5f92594dba92, type: 3}

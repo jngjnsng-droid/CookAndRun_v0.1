@@ -220,18 +220,6 @@ namespace CookAndRun.Presentation
                 keyName="success";text=delivery.TutorialResultMessage;
                 hint="스테이지 선택하기를 눌러 튜토리얼을 마무리하세요.";
                 uiTarget=delivery.firstPerson!=null?delivery.firstPerson.returnButton.transform as RectTransform:view.primary.transform as RectTransform;
-            } else if(view.receiptPanel.activeSelf && delivery.NeedsReceiptCloseGuide) {
-                keyName=view.receiptImage.gameObject.activeInHierarchy?"close-first-detail":"close-first-list";
-                text=hint="X를 눌러 영수증 창을 닫아 주세요.";
-                uiTarget=view.receiptClose.transform as RectTransform;
-            } else if(view.receiptPanel.activeSelf && !delivery.RequestsRead) {
-                bool detail=view.receiptImage.gameObject.activeInHierarchy;
-                keyName=detail?"requests-detail":"requests-list";
-                text="손님이 어떻게 받아 달라고 했는지 확인해요.";
-                hint=detail?"호출·전달 요청을 읽고 빨간 X로 닫아 주세요.":"영수증을 눌러 호출·전달 요청을 확인하세요.";
-                uiTarget=detail?view.receipt.requestScroll.transform as RectTransform:view.receiptEntry.transform as RectTransform;
-            } else if(view.receiptPanel.activeSelf) {
-                keyName="receipt-free";text=hint="영수증을 확인한 뒤 배달을 이어가세요.";
             } else if(delivery.InteractionStage==4) {
                 keyName="confirm";text="주문과 봉투 내용을 비교하고 전달을 확인하세요.";
                 hint="음식·재료·수량과 전달 방식을 확인한 뒤 전달 확정을 누르세요.";
@@ -250,7 +238,7 @@ namespace CookAndRun.Presentation
                 bool available=delivery.CustomerState==DeliveryCustomerState.Available;
                 if(!delivery.RequestsRead && !available && (run.hud==null || !run.hud.ordersPanel.activeInHierarchy)) {
                     keyName="read";text="손님이 어떻게 받아 달라고 했는지 확인해요.";
-                    hint="영수증의 호출·전달 요청을 읽어 보세요.";uiTarget=view.receiptButton.transform as RectTransform;focusArea=FocusArea.ReceiptButton;
+                    hint="왼쪽 위 주문 요청사항을 확인해 주세요.";uiTarget=run.hud!=null?run.hud.ordersPanel.transform as RectTransform:null;
                 } else {
                     var action=TutorialDeliveryGuidePlan.NextAction(delivery.data.order,delivery.PerformedActions(delivery.data.order.orderId),available);
                     keyName="action-"+action;
@@ -342,7 +330,7 @@ namespace CookAndRun.Presentation
                     var delivery=Object.FindFirstObjectByType<TutorialDeliveryController>();
                     if(delivery==null&&pack!=null&&pack.IsOpen){title="포장 창을 닫아요";body="포장을 마쳤어요. 먼저 포장 창의 X를 눌러 닫으세요. C 또는 ESC도 사용할 수 있어요.";Target(GameObject.Find("ClosePacking")?.GetComponent<Button>(),"포장 창을 닫아 주세요.");}
                     else if(delivery==null){body="포장 창을 닫았어요. 아래 배달 시작 버튼을 눌러 출발하세요.";Target(run.hud?.travel,"배달 시작을 눌러 주세요.");}
-                    else{body="영수증의 요청을 확인하고 F로 전달을 시작하세요.";if(order!=null)body+="\n"+order.requestText;if(delivery.doorstep!=null)Target(delivery.doorstep.position,"배달할 현관으로 이동하세요.");}break;
+                    else{body="현관에서 F를 누르면 주문 요청사항이 펼쳐져요.";if(order!=null)body+="\n"+order.requestText;if(delivery.doorstep!=null)Target(delivery.doorstep.position,"배달할 현관으로 이동하세요.");}break;
                 default:title="잘했어요!";body="고객 반응을 확인한 뒤 스테이지를 선택해 보세요.";break;
             }
             progress.text=title;instruction.text=body;
@@ -351,6 +339,7 @@ namespace CookAndRun.Presentation
             bool bakedKeys=step==TutorialGuideStep.Move||step==TutorialGuideStep.Run;
             progress.gameObject.SetActive(!bakedKeys);
             instruction.gameObject.SetActive(!duplicateCaption&&!bakedKeys);
+            progress.rectTransform.sizeDelta=new Vector2(484,progress.rectTransform.sizeDelta.y);
             card.rectTransform.sizeDelta=new Vector2(484,190);instruction.fontSize=22;
             card.rectTransform.anchoredPosition=new Vector2(0,bakedKeys?-14:-45);
             var rect=(RectTransform)panel.transform;rect.sizeDelta=new Vector2(520,image!=null?(bakedKeys?210:duplicateCaption?244:340):188);
@@ -361,6 +350,7 @@ namespace CookAndRun.Presentation
             }
             if(assemblyController!=null && step==TutorialGuideStep.AssembleBurger) {
                 rect.sizeDelta=new Vector2(450,205);
+                progress.rectTransform.sizeDelta=new Vector2(426,progress.rectTransform.sizeDelta.y);
                 card.rectTransform.anchoredPosition=new Vector2(0,-102);card.rectTransform.sizeDelta=new Vector2(100,80);
                 instruction.rectTransform.anchoredPosition=new Vector2(0,-163);instruction.rectTransform.sizeDelta=new Vector2(426,34);instruction.fontSize=20;
             }
