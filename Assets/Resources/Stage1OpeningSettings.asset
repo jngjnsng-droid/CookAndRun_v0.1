@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8653a9cfaa4e4dc5ad3d8622e5848b04, type: 3}
+  m_Name: Stage1OpeningSettings
+  m_EditorClassIdentifier: 
+  characterFrames:
+  - {fileID: -1117374725, guid: 191342f8ede6f4d1d9f735548bf589df, type: 3}
+  - {fileID: -1073036238, guid: 191342f8ede6f4d1d9f735548bf589df, type: 3}
+  - {fileID: -1577587353, guid: 191342f8ede6f4d1d9f735548bf589df, type: 3}
+  - {fileID: 849138274, guid: 191342f8ede6f4d1d9f735548bf589df, type: 3}
+  - {fileID: 1228250536, guid: 191342f8ede6f4d1d9f735548bf589df, type: 3}
+  - {fileID: -2033022668, guid: 191342f8ede6f4d1d9f735548bf589df, type: 3}
+  - {fileID: -1495057935, guid: 191342f8ede6f4d1d9f735548bf589df, type: 3}
+  - {fileID: 294804418, guid: 191342f8ede6f4d1d9f735548bf589df, type: 3}
+  - {fileID: 2134416840, guid: 191342f8ede6f4d1d9f735548bf589df, type: 3}
+  - {fileID: -678796371, guid: 191342f8ede6f4d1d9f735548bf589df, type: 3}
+  - {fileID: -1979640940, guid: 191342f8ede6f4d1d9f735548bf589df, type: 3}
+  - {fileID: 879748724, guid: 191342f8ede6f4d1d9f735548bf589df, type: 3}
+  referenceHeightPixels: 281
+  characterScale: 0.97
+  tutorialBubble: {fileID: 2800000, guid: 99faf0e41f3534b6e8226b234ec6ff3f, type: 3}
+  dialogueFont: {fileID: 12800000, guid: 82aba5757b88418480804bd15028a4ee, type: 3}
+  worryLine: "\uC6D4\uC138\uAC00 \uBC8C\uC368 \uBC00\uB838\uB124\u2026"
+  resolveLine: "\uC624\uB298 \uC7A5\uC0AC\uD574\uC11C \uAF2D \uB0B4\uC790!"
+  sparkle: {fileID: -27372442, guid: e6c08eb66c47b469da9f1ddbae09a1a9, type: 3}
+  stageBanner: {fileID: -827667295, guid: e6c08eb66c47b469da9f1ddbae09a1a9, type: 3}
+  sighFrames:
+  - {fileID: 2014247685, guid: e6c08eb66c47b469da9f1ddbae09a1a9, type: 3}
+  - {fileID: 853801200, guid: e6c08eb66c47b469da9f1ddbae09a1a9, type: 3}
+  - {fileID: -1288177486, guid: e6c08eb66c47b469da9f1ddbae09a1a9, type: 3}
+  invoice: {fileID: -197249084, guid: e6c08eb66c47b469da9f1ddbae09a1a9, type: 3}
+  overdueInvoice: {fileID: -126680643, guid: e6c08eb66c47b469da9f1ddbae09a1a9, type: 3}
+  stampTool: {fileID: 1077248158, guid: e6c08eb66c47b469da9f1ddbae09a1a9, type: 3}
+  stampImpact: {fileID: 1302970306, guid: e6c08eb66c47b469da9f1ddbae09a1a9, type: 3}
+  stampSeconds: 2.4
+  stampWaitSeconds: 0.88
+  stampDescentSeconds: 0.12
+  invoiceSize: {x: 480, y: 510}
+  openingHoldSeconds: 1.2
+  frameSeconds:
+  - 0.5
+  - 0.5
+  - 0.5
+  - 0.5
+  - 0.6
+  - 0.6
+  - 0.6
+  - 0.6
+  - 0.8
+  - 0.8
+  - 0.8
+  - 0.8
+  returnCameraSeconds: 1.2
+  bannerHoldSeconds: 3
+  bannerFadeSeconds: 1
+  characterCameraHeight: 0.9
+  overviewPadding: 1.03
+  bannerSize: {x: 760, y: 190}
+  bannerPosition: {x: 0, y: -56}
+  stampSound: {fileID: 8300000, guid: c82bd6c2217148f98fa8e05984992baa, type: 3}
+  resolveSound: {fileID: 8300000, guid: dcbda8d5c6df44c0876f55d4225f9892, type: 3}

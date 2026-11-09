@@ -13,9 +13,12 @@ namespace CookAndRun.Delivery
             while(flow.IsSwitchingScene || CookAndRun.Progression.GameplayLoadingBridge.IsTransitionActive) yield return null;
             // 공통 로딩이 이미 주방까지 이어 처리했으면 영속 Run에 붙은 Entry는 재이동하지 않는다.
             if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "Stage1_Start") yield break;
-            var run=Stage1Run.Instance;run.EnsureStarted();
+            var run=Stage1Run.Instance;
+            if(run==null)yield break;
+            run.EnsureStarted();
             while(flow.IsSwitchingScene || flow.Session.LoadingDepth>0) yield return null;
-            if(run!=null && flow.CanAcceptActions)run.Travel("Kitchen");
+            if(flow.IsStage1OpeningPending)flow.ContinueStage1OpeningToKitchen();
+            else if(flow.CanAcceptActions)run.Travel("Kitchen");
         }
     }
 }

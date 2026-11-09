@@ -64,7 +64,10 @@ public sealed class OrderArrivalTests
         var tabs=(RectTransform)hud.ordersPanel.transform.Find("Orders");
         var viewport=(RectTransform)hud.ordersPanel.transform.Find("OrderViewport");
         Assert.Less(header.rect.width,((RectTransform)hud.ordersPanel.transform).rect.width*.6f);
-        Assert.Greater(viewport.rect.height,340,"제목 축소로 확보한 공간을 주문 내용에 사용");
+        Assert.AreEqual(258,viewport.rect.height,.1f,"튜토리얼 형식의 작은 주문서 안에서 세 주문의 재료를 스크롤한다.");
+        Assert.AreEqual(276,((RectTransform)hud.ordersPanel.transform).rect.width,.1f);
+        Assert.AreEqual(new Vector2(0,1),((RectTransform)hud.orders.transform).anchorMin);
+        Assert.IsTrue(hud.TimerRect.name=="중앙 타이머" && hud.TimerRect.gameObject.activeSelf);
         Assert.Less(-header.anchoredPosition.y+header.rect.height,-tabs.anchoredPosition.y);
         Assert.Less(-tabs.anchoredPosition.y+tabs.rect.height,-viewport.anchoredPosition.y);
         Capture("OrdersLandscape",1280,720);Capture("OrdersPortrait",523,807);

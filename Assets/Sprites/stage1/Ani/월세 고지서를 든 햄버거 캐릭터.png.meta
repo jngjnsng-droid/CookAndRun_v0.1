@@ -1,0 +1,554 @@
+fileFormatVersion: 2
+guid: 191342f8ede6f4d1d9f735548bf589df
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7119215429514248190
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_0"
+  - first:
+      213: 578073684520009574
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_1"
+  - first:
+      213: 3373087997782375183
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_2"
+  - first:
+      213: 6425974775253892709
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_3"
+  - first:
+      213: -5943624773619670003
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_4"
+  - first:
+      213: -7144290659527639236
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_5"
+  - first:
+      213: -987466918400321793
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_6"
+  - first:
+      213: -8493261384703112686
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_7"
+  - first:
+      213: -7986673098404009693
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_8"
+  - first:
+      213: -8493096110418281299
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_9"
+  - first:
+      213: -3724410496197587013
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_10"
+  - first:
+      213: -5189077305243390264
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_11"
+  - first:
+      213: 2231353849583737413
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_12"
+  - first:
+      213: -3713591181112930936
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_13"
+  - first:
+      213: 2709267684889622750
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_14"
+  - first:
+      213: 7238133055051875780
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_15"
+  - first:
+      213: -9152926495603300535
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_16"
+  - first:
+      213: 7618721089229665083
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_17"
+  - first:
+      213: -633116391645229791
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_18"
+  - first:
+      213: -7344010003141742723
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_19"
+  - first:
+      213: 8663309331593257499
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_20"
+  - first:
+      213: -5490034210762843802
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_21"
+  - first:
+      213: 5582761025762380869
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_22"
+  - first:
+      213: 5232259404561221143
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_23"
+  - first:
+      213: 409540264144065722
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_24"
+  - first:
+      213: -3721201338742946158
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_25"
+  - first:
+      213: -1929001641081370924
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_26"
+  - first:
+      213: 5642628096626284656
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_27"
+  - first:
+      213: 2192951415099669506
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_28"
+  - first:
+      213: -6882827974673867713
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_29"
+  - first:
+      213: 279706026611243311
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_30"
+  - first:
+      213: -7265596458410474669
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_31"
+  - first:
+      213: 2829125843220796119
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_32"
+  - first:
+      213: -1895342582932199464
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_33"
+  - first:
+      213: -6267082192055052981
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_34"
+  - first:
+      213: -5664753947443720860
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_35"
+  - first:
+      213: 7108694357177321334
+    second: "\u110B\u116F\u11AF\u1109\u1166 \u1100\u1169\u110C\u1175\u1109\u1165\u1105\u1173\u11AF
+      \u1103\u1173\u11AB \u1112\u1162\u11B7\u1107\u1165\u1100\u1165 \u110F\u1162\u1105\u1175\u11A8\u1110\u1165_36"
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: RentChef_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 724
+        width: 362
+        height: 362
+      alignment: 9
+      pivot: {x: 0.589779, y: 0.07458564}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ce84467a05c4e78bf22ad3e3d699364
+      internalID: -1117374725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RentChef_01
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 724
+        width: 362
+        height: 362
+      alignment: 9
+      pivot: {x: 0.5331492, y: 0.07458564}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a9e4ae23e49b9471f0be4804b09777a
+      internalID: -1073036238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RentChef_02
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 724
+        width: 362
+        height: 362
+      alignment: 9
+      pivot: {x: 0.47513813, y: 0.07458564}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 36b594d71394f0fdde765b2d05ad304a
+      internalID: -1577587353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RentChef_03
+      rect:
+        serializedVersion: 2
+        x: 1086
+        y: 724
+        width: 362
+        height: 362
+      alignment: 9
+      pivot: {x: 0.4185083, y: 0.07458564}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d82e0e8fd6596ce540ee2d3d25c061c9
+      internalID: 849138274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RentChef_04
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 362
+        width: 362
+        height: 362
+      alignment: 9
+      pivot: {x: 0.5980663, y: 0.1519337}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef65fc99c2153f7c6d9910e6c266871d
+      internalID: 1228250536
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RentChef_05
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 362
+        width: 362
+        height: 362
+      alignment: 9
+      pivot: {x: 0.5345304, y: 0.1519337}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14900a772574f62451abb58daf45cff5
+      internalID: -2033022668
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RentChef_06
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 362
+        width: 362
+        height: 362
+      alignment: 9
+      pivot: {x: 0.45718232, y: 0.1519337}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6685cca5f908d20505a77fcf83eb4041
+      internalID: -1495057935
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RentChef_07
+      rect:
+        serializedVersion: 2
+        x: 1086
+        y: 362
+        width: 362
+        height: 362
+      alignment: 9
+      pivot: {x: 0.41022098, y: 0.1519337}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60ae7ddfc64941aeba17f972f932cb4f
+      internalID: 294804418
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RentChef_08
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 362
+        height: 362
+      alignment: 9
+      pivot: {x: 0.5994475, y: 0.17679559}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 387b7c7cef6c6ff03834788868dc7215
+      internalID: 2134416840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RentChef_09
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 0
+        width: 362
+        height: 362
+      alignment: 9
+      pivot: {x: 0.5345304, y: 0.17679559}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8657c3eab45b759a20e69fecc4fb9489
+      internalID: -678796371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RentChef_10
+      rect:
+        serializedVersion: 2
+        x: 724
+        y: 0
+        width: 362
+        height: 362
+      alignment: 9
+      pivot: {x: 0.47790056, y: 0.17679559}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5c9b127fa3b87f83c995871431314b2c
+      internalID: -1979640940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: RentChef_11
+      rect:
+        serializedVersion: 2
+        x: 1086
+        y: 0
+        width: 362
+        height: 362
+      alignment: 9
+      pivot: {x: 0.42127073, y: 0.17679559}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ba226ff2e3011e5a8ddaf30953c72136
+      internalID: 879748724
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: aa675d9d7c9074890a619aea98ff8a9c
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      RentChef_00: -1117374725
+      RentChef_01: -1073036238
+      RentChef_02: -1577587353
+      RentChef_03: 849138274
+      RentChef_04: 1228250536
+      RentChef_05: -2033022668
+      RentChef_06: -1495057935
+      RentChef_07: 294804418
+      RentChef_08: 2134416840
+      RentChef_09: -678796371
+      RentChef_10: -1979640940
+      RentChef_11: 879748724
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
