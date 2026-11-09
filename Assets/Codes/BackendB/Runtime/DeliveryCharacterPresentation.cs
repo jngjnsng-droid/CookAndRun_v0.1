@@ -14,6 +14,10 @@ namespace CookAndRun.Delivery
         public float uniformWorldScale = 1;
         [Tooltip("기존 발 접지점을 유지하는 월드 Y 오프셋(Unity 단위).")]
         public float footOffset;
+        // 표시 담당: 편집 시 원화의 알파 영역/PPU와 주방 카메라로 산출한 프레임별 균일 배율/발 보정.
+        // Animator는 source만 변경한다. 물리 루트, 이동 속도, 현관 판정 거리는 변경하지 않는다.
+        public Sprite[] calibratedFrames;
+        public float[] calibratedScales, calibratedFeet;
         bool originalForceRenderingOff;
         void OnEnable() { if(source!=null) originalForceRenderingOff=source.forceRenderingOff; RefreshPresentation(); }
         void LateUpdate() { RefreshPresentation(); }
@@ -21,9 +25,14 @@ namespace CookAndRun.Delivery
         public void RefreshPresentation()
         {
             if(source==null || display==null || display==source) return;
+            float scale=uniformWorldScale, feet=footOffset;
+            if(calibratedFrames!=null && calibratedScales!=null && calibratedFeet!=null)
+                for(int i=0;i<calibratedFrames.Length;i++)
+                    if(calibratedFrames[i]==source.sprite && i<calibratedScales.Length && i<calibratedFeet.Length)
+                    {scale=calibratedScales[i];feet=calibratedFeet[i];break;}
             var parent=display.transform.parent.lossyScale;
-            display.transform.localScale=new Vector3(uniformWorldScale/Mathf.Max(.0001f,Mathf.Abs(parent.x)),uniformWorldScale/Mathf.Max(.0001f,Mathf.Abs(parent.y)),1);
-            display.transform.localPosition=new Vector3(0,footOffset/Mathf.Max(.0001f,Mathf.Abs(parent.y)),0);
+            display.transform.localScale=new Vector3(scale/Mathf.Max(.0001f,Mathf.Abs(parent.x)),scale/Mathf.Max(.0001f,Mathf.Abs(parent.y)),1);
+            display.transform.localPosition=new Vector3(0,feet/Mathf.Max(.0001f,Mathf.Abs(parent.y)),0);
             display.sprite=source.sprite;display.flipX=source.flipX;display.flipY=source.flipY;
             display.color=source.color;display.enabled=source.enabled;
             display.sortingLayerID=source.sortingLayerID;display.sortingOrder=source.sortingOrder;

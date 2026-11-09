@@ -16,7 +16,7 @@ MonoBehaviour:
   manifestSha256: ca3542cc072bfbe1e528128658aec2483e568392bf06d3afb8125f624e578386
   manifest: {fileID: 4900000, guid: ed22a4fb47f6995489a39f06066e8313, type: 3}
   porch: {fileID: 27695834, guid: a114554118e8b7f4a916f198d6998d83, type: 3}
-  envelope: {fileID: 21300000, guid: 1ea1e919d56679e4887774896d164379, type: 2}
+  envelope: {fileID: 21300000, guid: 082154c67902c1146aec9b5ee78de6a3, type: 2}
   bellFallback: {fileID: -788220163, guid: 22c3f11084ca88447b6545212cf33e4f, type: 3}
   doors:
   - {fileID: -1254490185, guid: 91b1ed65428b6054d9dc29d4675c0a3b, type: 3}
@@ -116,10 +116,10 @@ MonoBehaviour:
   bellPixels: {x: 1407, y: 467}
   envelopeOpaquePixels:
     serializedVersion: 2
-    x: 273
-    y: 140
-    width: 818
-    height: 811
+    x: 0
+    y: 0
+    width: 66
+    height: 66
   npcBagPixels:
     serializedVersion: 2
     x: 140
