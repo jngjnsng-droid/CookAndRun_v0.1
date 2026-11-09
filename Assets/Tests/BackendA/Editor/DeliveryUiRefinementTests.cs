@@ -57,7 +57,7 @@ public sealed class DeliveryUiRefinementTests
     }
     static IEnumerator StartTutorial()
     {
-        GameplayLoadingBridge.SceneLoader=Load;Assert.IsTrue(GameFlowController.EnsureExists().StartTutorialGame());
+        GameplayLoadingBridge.SceneLoader=Load;Assert.IsTrue(GameFlowController.EnsureExists().StartTutorialGame());yield return TutorialTestActions.AcceptBriefing();
         yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && GameFlowController.Instance.CanAcceptActions);yield return null;
         Stage1Run.Instance.hud?.CloseOrders();
     }
@@ -109,7 +109,7 @@ public sealed class DeliveryUiRefinementTests
             Assert.That(frame.yMin,Is.EqualTo(focus.yMin-6).Within(.1));Assert.That(frame.yMax,Is.EqualTo(focus.yMax+6).Within(.1));
         }
     }
-    [UnityTest] public IEnumerator AssemblyGuideStaysLeftBelowExistingDraftTabs()
+    [UnityTest] public IEnumerator AssemblyGuideStaysAboveButtonsWithoutExtraDraftTabs()
     {
         yield return new EnterPlayMode();yield return AssemblyJourney();yield return new ExitPlayMode();
     }
@@ -123,8 +123,12 @@ public sealed class DeliveryUiRefinementTests
         var card=((GameObject)Field(guide,"panel")).transform as RectTransform;var root=guide.transform as RectTransform;
         foreach(var size in new[]{new Vector2Int(960,540),new Vector2Int(1280,720)})using(new LayoutSize(size.x,size.y)) {
             yield return null;yield return null;Canvas.ForceUpdateCanvases();
-            Rect cardBounds=DeliveryUiLayout.Bounds(card,root),tabBounds=DeliveryUiLayout.Bounds(tabs,root);
-            Assert.Less(cardBounds.center.x,0);Assert.GreaterOrEqual(tabBounds.yMin-cardBounds.yMax,15.5f);Assert.Less(tabBounds.yMin-cardBounds.yMax,65);
+            Rect cardBounds=DeliveryUiLayout.Bounds(card,root);
+            Assert.IsNull(tabs,"튜토리얼은 한 버거만 연습하므로 본편 초안 탭을 숨긴다.");
+            Assert.Greater(cardBounds.center.y,0);
+            foreach(var button in Object.FindObjectsByType<Button>(FindObjectsSortMode.None))
+                if(DeliveryUiLayout.Visible(button.transform as RectTransform))
+                    Assert.IsFalse(cardBounds.Overlaps(DeliveryUiLayout.Bounds(button.transform as RectTransform,root)),"조립 설명이 버튼을 가리지 않는다: "+button.name);
             Inside(cardBounds,root.rect);
             foreach(var text in new[]{(Text)Field(guide,"progress"),(Text)Field(guide,"instruction")}) {
                 Inside(DeliveryUiLayout.Bounds(text.rectTransform,root),cardBounds);

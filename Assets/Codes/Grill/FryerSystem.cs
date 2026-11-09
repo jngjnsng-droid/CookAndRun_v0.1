@@ -48,6 +48,8 @@ namespace CookAndRun.Cooking
         public int SelectedSlotIndex => selectedSlotIndex;
         /// <summary>조리 담당이 읽는 완성까지의 게임 시간(초). 패티 시간의 1.5배다.</summary>
         public double CookSeconds => slots != null ? slots[0].state.CookSeconds : 0;
+        /// <summary>튜토리얼 표시 담당이 완성 후 타기까지의 실제 시간(초)을 읽는다. 상태 변경은 하지 않는다.</summary>
+        public double BurnAfterSeconds => slots != null ? slots[0].state.BurnAfterSeconds : 0;
         /// <summary>표시/검증 담당이 0~1 칸의 현재 조리 상태를 읽는다. 범위 밖은 Empty.</summary>
         public PattyState GetSlotState(int index) => slots != null && index >= 0 && index < slots.Length ? slots[index].state.State : PattyState.Empty;
         /// <summary>공유 F 라우터가 접근 가능한 가장 가까운 튀김 칸까지의 거리 제곱을 읽는다. 불가하면 양의 무한대.</summary>
@@ -166,7 +168,7 @@ namespace CookAndRun.Cooking
             var selected = slots[selectedSlotIndex];
             prompt.sprite = selected.state.State == PattyState.Empty ? cookPrompt : selected.state.State == PattyState.Cooked ? collectPrompt : null;
             if (prompt.sprite == null) return;
-            float scale = config.fryerPromptWidth / prompt.sprite.bounds.size.x;
+            float scale = KitchenFoodSprites.InteractionPromptScale(prompt.sprite);
             prompt.transform.localScale = new Vector3(scale, scale, 1);
             prompt.transform.position = selected.basket.transform.position + config.fryerPromptOffset;
             prompt.enabled = true;

@@ -15,18 +15,8 @@ using Object = UnityEngine.Object;
 public sealed class StageSelectionAppearanceTests
 {
     const string Key = "CookAndRun.ClearedStages";
-    [SetUp] public void SaveProgress()
-    {
-        UnityEditor.SessionState.SetBool("SelectionTestHadProgress",PlayerPrefs.HasKey(Key));
-        UnityEditor.SessionState.SetInt("SelectionTestProgress",PlayerPrefs.GetInt(Key,0));
-        PlayerPrefs.SetInt(Key,0);
-    }
-    [TearDown] public void RestoreProgress()
-    {
-        if(UnityEditor.SessionState.GetBool("SelectionTestHadProgress",false))PlayerPrefs.SetInt(Key,UnityEditor.SessionState.GetInt("SelectionTestProgress",0));
-        else PlayerPrefs.DeleteKey(Key);
-        PlayerPrefs.Save();
-    }
+    [SetUp] public void SaveProgress()=>TutorialTestActions.BeginSavedProfile(nameof(StageSelectionAppearanceTests),1);
+    [TearDown] public void RestoreProgress()=>TutorialTestActions.EndSavedProfile(nameof(StageSelectionAppearanceTests));
     [Test] public void ButtonsHaveUniformVisibleSizeAndAlignedCaptionsWithoutChangingClicks()
     {
         var previous=EditorSceneManager.GetSceneManagerSetup();

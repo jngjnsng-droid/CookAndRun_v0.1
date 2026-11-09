@@ -89,6 +89,10 @@ namespace CookAndRun.Cooking
         public bool IsTutorialInRange => player!=null&&TutorialSlot?.interactionPoint!=null&&
             ((Vector2)(player.position-TutorialSlot.interactionPoint.position)).sqrMagnitude<=interactionDistance*interactionDistance;
 
+        /// <summary>튜토리얼 표시 담당이 실제 패티 조리/완성 후 탐 시간(초)을 읽는다. 설정·슬롯 상태를 변경하지 않는다.</summary>
+        public double CookSeconds => cookSeconds;
+        /// <summary>튜토리얼 표시 담당이 읽는 패티 완성 후 타기까지의 시간(초). 설정·슬롯 상태를 변경하지 않는다.</summary>
+        public double BurnAfterSeconds => burnAfterSeconds;
         /// <summary>프론트 표시용 임시 보관 개수(개). 실제 인벤토리가 연결되면 증가하지 않는다.</summary>
         public int TemporaryCookedPattyCount => temporaryCookedPattyCount;
         /// <summary>프론트 표시용 현재 슬롯 인덱스(왼쪽부터 0~3). 범위 밖/차단 시 -1.</summary>
@@ -207,7 +211,12 @@ namespace CookAndRun.Cooking
         private void Update()
         {
             // scaled deltaTime: 자리를 떠나도 진행, 일시정지 시 정지.
-            foreach (Slot slot in slots) slot.model.Tick(Time.deltaTime, cookSeconds, burnAfterSeconds);
+            foreach (Slot slot in slots)
+            {
+                if(Time.timeScale>0 && slot.model.State==PattyState.Cooking && GameplayLoadingBridge.ConsumeTutorialCookingSkip(false))
+                    slot.model.Tick(System.Math.Max(0,cookSeconds-slot.model.ElapsedSeconds),cookSeconds,burnAfterSeconds);
+                else slot.model.Tick(Time.deltaTime,cookSeconds,burnAfterSeconds);
+            }
             selectedSlotIndex = CanInteract() && GrillInteractionInput.IsNearest(this) ? FindNearestSlot() : -1;
             if (selectedSlotIndex >= 0 && GrillInteractionInput.TryConsumePress(this))
                 TryInteract();
@@ -299,7 +308,8 @@ namespace CookAndRun.Cooking
             if (prompt == null) return;
             promptRenderer.sprite = prompt;
             Transform t = promptRenderer.transform;
-            t.localScale = new Vector3(promptScale.x, promptScale.y, 1f);
+            float buttonScale=KitchenFoodSprites.InteractionPromptScale(prompt);
+            t.localScale = new Vector3(buttonScale, buttonScale, 1f);
             // 안내 원본 Pivot이 좌하단이어도 시각적 중앙을 선택 슬롯 위에 맞춘다.
             t.position = selected.pattyRenderer.transform.position + promptOffset - t.TransformVector(prompt.bounds.center);
             promptRenderer.enabled = true;

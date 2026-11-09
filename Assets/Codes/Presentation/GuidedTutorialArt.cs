@@ -5,6 +5,9 @@ namespace CookAndRun.Presentation
     public sealed class GuidedTutorialArt : ScriptableObject
     {
         public Sprite move, run, directionArrow;
+        /// <summary>프론트 연결: 최초 규칙 안내와 시작 버튼의 사용자 제공 원본. 상태/시간은 변경하지 않는다.</summary>
+        public Sprite rulesBoard;
+        public Texture2D beginButtonAtlas;
         public Texture2D cookingAtlas, movementAtlas;
     }
 }

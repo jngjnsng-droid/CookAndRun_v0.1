@@ -128,7 +128,7 @@ namespace CookAndRun.Delivery
             orderRect.anchorMin=orderRect.anchorMax=orderRect.pivot=new Vector2(compact?0:1,1);
             float panelTop=compact?Mathf.Max(requestTop+requestHeight+8,width<900?88f:0f):requestTop+requestHeight+8;
             orderRect.anchoredPosition=new Vector2(compact?16:-16,-panelTop);
-            float compactHeight=run!=null && !run.IsTutorial?350:234;
+            float compactHeight=run!=null && !run.IsTutorial?350:320;
             orderRect.sizeDelta=compact?new Vector2(276,compactHeight):new Vector2(760,610);
             if(compact)ordersPanel.transform.localScale=Vector3.one*Mathf.Min(1,(height+orderRect.anchoredPosition.y-12)/compactHeight);
             else FitPanel(ordersPanel,760,610,width,height);
@@ -295,7 +295,7 @@ namespace CookAndRun.Delivery
                 return;
             }
             RefreshVisibility();
-            if(timerRoot!=null)timerRoot.gameObject.SetActive(!UseCounterPanels);
+            if(timerRoot!=null)timerRoot.gameObject.SetActive(!UseCounterPanels && (run==null || !run.IsTutorial));
             if(run==null || run.Batch==null)return;
             var f=Flow.Instance;var s=f.Session;
             bool playing=s.State==SessionState.Playing;
@@ -312,7 +312,12 @@ namespace CookAndRun.Delivery
             // 튜토리얼 배달은 영수증으로 조회한다. 같은 왼쪽 위 위치의 주방용 주문 탭만 숨긴다.
             // 본편의 오른쪽 전체 주문 창은 별도 조회 기능이므로 유지한다.
             bool tutorialDelivery=apartment && run.IsTutorial;
-            if(tutorialDelivery)ordersPanel.SetActive(false);
+            if(tutorialDelivery) {
+                var tutorialController=UnityEngine.Object.FindFirstObjectByType<TutorialDeliveryController>();
+                bool showDestination=playing && !s.IsPaused && tutorialController!=null && !tutorialController.ReceiptOpen &&
+                    (tutorialController.InteractionStage==1 || tutorialController.InteractionStage==2 || tutorialController.InteractionStage==4);
+                ordersPanel.SetActive(showDestination);
+            }
             int seconds=run.IsTutorial?(int)s.ElapsedSeconds:(int)Math.Ceiling(s.RemainingSeconds);
             SetTimer(seconds);
             travelLabel.text=apartment?"가게로 돌아가기":"배달 시작";

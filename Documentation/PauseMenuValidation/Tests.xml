@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Passed" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-09 03:31:33Z" end-time="2026-11-09 03:31:52Z" duration="18.7406176">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="218" result="Passed" start-time="2026-11-09 03:31:33Z" end-time="2026-11-09 03:31:52Z" duration="18.740618" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1278" name="CookAndRun.Transition.Tests.dll" fullname="/private/tmp/cook-pause-validation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="57" result="Passed" start-time="2026-11-09 03:31:33Z" end-time="2026-11-09 03:31:52Z" duration="18.656368" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="2319" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1197" name="BurgerAssemblyOverlayTests" fullname="BurgerAssemblyOverlayTests" classname="BurgerAssemblyOverlayTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-09 03:31:11Z" end-time="2026-11-09 03:31:32Z" duration="20.948017" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1198" name="AssemblyKeepsKitchenCookingAndCancelDoesNotConsumePatties" fullname="BurgerAssemblyOverlayTests.AssemblyKeepsKitchenCookingAndCancelDoesNotConsumePatties" methodname="AssemblyKeepsKitchenCookingAndCancelDoesNotConsumePatties" classname="BurgerAssemblyOverlayTests" runstate="Runnable" seed="570225061" result="Passed" start-time="2026-11-09 03:31:09Z" end-time="2026-11-09 03:31:32Z" duration="22.701723" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1235" name="RequestedPresentationTests" fullname="RequestedPresentationTests" classname="RequestedPresentationTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-09 03:31:33Z" end-time="2026-11-09 03:31:52Z" duration="18.650867" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1237" name="FullHeightMapPansUnderFixedControlsAndPausePreservesClock" fullname="RequestedPresentationTests.FullHeightMapPansUnderFixedControlsAndPausePreservesClock" methodname="FullHeightMapPansUnderFixedControlsAndPausePreservesClock" classname="RequestedPresentationTests" runstate="Runnable" seed="671046984" result="Passed" start-time="2026-11-09 03:31:32Z" end-time="2026-11-09 03:31:52Z" duration="20.436027" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1236" name="GuideRequiresRealActionsAndRemembersFoodAlreadyMoved" fullname="RequestedPresentationTests.GuideRequiresRealActionsAndRemembersFoodAlreadyMoved" methodname="GuideRequiresRealActionsAndRemembersFoodAlreadyMoved" classname="RequestedPresentationTests" runstate="Runnable" seed="670866911" result="Passed" start-time="2026-11-09 03:31:52Z" end-time="2026-11-09 03:31:52Z" duration="0.001180" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: /Users/jeongjinseong/Library/Application Support/DefaultCompany/CookAndRun_0_1/TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

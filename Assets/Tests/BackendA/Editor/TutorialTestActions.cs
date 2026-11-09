@@ -1,0 +1,66 @@
+using System;
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.UI;
+using Object=UnityEngine.Object;
+
+// 기존 회귀 테스트도 실제 사용자의 새 설명 확인 버튼을 거친다. 프로덕션에 자동 넘김을 넣지 않는다.
+internal static class TutorialTestActions
+{
+    // 영구 저장 도입 후 테스트 간 재화/클리어가 누적되지 않도록 원래 프로필을 보존한다.
+    internal static void BeginSavedProfile(string scope,int clears=0)
+    {
+        foreach(var key in new[]{CookAndRun.Progression.PlayerProgressStore.DefaultKey,"CookAndRun.ClearedStages"}) {
+            UnityEditor.SessionState.SetBool(scope+".Had."+key,PlayerPrefs.HasKey(key));
+            UnityEditor.SessionState.SetString(scope+".Value."+key,key=="CookAndRun.ClearedStages"?PlayerPrefs.GetInt(key).ToString():PlayerPrefs.GetString(key));
+            PlayerPrefs.DeleteKey(key);
+        }
+        PlayerPrefs.SetInt("CookAndRun.ClearedStages",clears);
+        new CookAndRun.Progression.PlayerProgressStore().Save(0,clears,new System.Collections.Generic.Dictionary<string,int>());
+    }
+    internal static void EndSavedProfile(string scope)
+    {
+        foreach(var key in new[]{CookAndRun.Progression.PlayerProgressStore.DefaultKey,"CookAndRun.ClearedStages"}) {
+            if(!UnityEditor.SessionState.GetBool(scope+".Had."+key,false))PlayerPrefs.DeleteKey(key);
+            else if(key=="CookAndRun.ClearedStages")PlayerPrefs.SetInt(key,int.Parse(UnityEditor.SessionState.GetString(scope+".Value."+key,"0")));
+            else PlayerPrefs.SetString(key,UnityEditor.SessionState.GetString(scope+".Value."+key,""));
+        }
+        PlayerPrefs.Save();
+    }
+    internal static IEnumerator AcceptStageIntroduction()
+    {
+        float end=Time.realtimeSinceStartup+30;
+        while(CookAndRun.Progression.GameplayLoadingBridge.StageIntroductionPending && Time.realtimeSinceStartup<end) {
+            var next=GameObject.Find("IntroductionNext")?.GetComponent<Button>();
+            if(next!=null && next.gameObject.activeInHierarchy)next.onClick.Invoke();
+            yield return null;
+        }
+        Assert.IsFalse(CookAndRun.Progression.GameplayLoadingBridge.StageIntroductionPending,"지도 둘러보기와 마지막 계속하기까지 확인한다.");
+    }
+    internal static void ClickBriefingIfVisible()
+    {
+        var button=(GameObject.Find("ConfirmStageRules")??GameObject.Find("BeginPractice"))?.GetComponent<Button>();
+        if(button!=null && button.isActiveAndEnabled)button.onClick.Invoke();
+    }
+    internal static IEnumerator AcceptStageRules()
+    {
+        if(CookAndRun.Progression.GameFlowController.EnsureExists().TutorialGuide.RulesExplained)yield break;
+        float deadline=Time.realtimeSinceStartup+10;
+        while(GameObject.Find("ConfirmStageRules")==null && Time.realtimeSinceStartup<deadline)yield return null;
+        var button=GameObject.Find("ConfirmStageRules");Assert.IsNotNull(button);
+        button.GetComponent<Button>().onClick.Invoke();
+        while(CookAndRun.Progression.GameplayLoadingBridge.IsLoading && Time.realtimeSinceStartup<deadline)yield return null;
+    }
+    internal static IEnumerator AcceptBriefing()
+    {
+        var type=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CookAndRun.Presentation.TutorialBriefing")).First(t=>t!=null);
+        float deadline=Time.realtimeSinceStartup+60;
+        while(!CookAndRun.Progression.GameFlowController.EnsureExists().TutorialBriefingConfirmed && Time.realtimeSinceStartup<deadline) {
+            ClickBriefingIfVisible();yield return null;
+        }
+        Assert.IsTrue(CookAndRun.Progression.GameFlowController.EnsureExists().TutorialBriefingConfirmed,"규칙 → 조리/포장 예고 → 조작법 순서의 소개를 확인한다.");
+        yield return null;
+    }
+}

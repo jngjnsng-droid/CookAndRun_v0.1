@@ -29,7 +29,7 @@ public sealed class TutorialGuidanceTests
     static IEnumerator MovementKeyJourney()
     {
         GameplayLoadingBridge.SceneLoader=Load;
-        var flow=GameFlowController.EnsureExists();Assert.IsTrue(flow.StartTutorialGame());
+        var flow=GameFlowController.EnsureExists();Assert.IsTrue(flow.StartTutorialGame());yield return TutorialTestActions.AcceptBriefing();
         yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen"&&flow.CanAcceptActions);
         var opening=Find("CookAndRun.Opening.KitchenOpening");
         ((Button)Property(opening,"OrderReceiptButton")).onClick.Invoke();
@@ -42,8 +42,9 @@ public sealed class TutorialGuidanceTests
         Assert.IsNotNull(guide.transform.Find("TutorialGuideCard/CasualFrame"));
         var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
         guide.GetType().GetMethod("UpdatePressedKeys",flags).Invoke(guide,new object[]{TutorialGuideStep.Move,false,false,false,true,false});
-        var pressed=(Image[])guide.GetType().GetField("pressedKeys",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).GetValue(guide);
-        Assert.IsTrue(pressed[3].gameObject.activeSelf);
+        var tint=(Material)guide.GetType().GetField("keyTint",flags).GetValue(guide);
+        Assert.AreEqual(1,tint.GetVector("_Pressed").w);
+        Assert.AreSame(tint,((Image)Field(guide,"card")).material);
         guide.GetType().GetField("walked",flags).SetValue(guide,1d);
         guide.GetType().GetField("moveKeySeen",flags).SetValue(guide,true);
         guide.GetType().GetField("moveKeyHeldFor",flags).SetValue(guide,0f);
@@ -58,7 +59,7 @@ public sealed class TutorialGuidanceTests
     {
         var data=AssetDatabase.LoadAssetAtPath<TutorialDeliveryData>("Assets/Codes/BackendB/TutorialZeroCola.asset");
         var plan=TutorialBurgerPlan.FromOrder(data.order.expected.burgers[0]);Assert.IsNotNull(plan);
-        CollectionAssert.AreEqual(new[]{BurgerIngredient.BottomBun,BurgerIngredient.Patty,BurgerIngredient.Cheese,BurgerIngredient.Lettuce,BurgerIngredient.Tomato,BurgerIngredient.TopBun},plan.Layers);
+        CollectionAssert.AreEqual(new[]{BurgerIngredient.BottomBun,BurgerIngredient.Patty,BurgerIngredient.Cheese,BurgerIngredient.Cheese,BurgerIngredient.Lettuce,BurgerIngredient.Tomato,BurgerIngredient.Olives,BurgerIngredient.Ketchup,BurgerIngredient.Mustard,BurgerIngredient.Mayonnaise,BurgerIngredient.TopBun},plan.Layers);
         Assert.IsFalse(plan.Layers.Contains(BurgerIngredient.Onion));
         Assert.IsFalse(plan.IsComplete(new[]{BurgerIngredient.BottomBun,BurgerIngredient.Patty}));
         Assert.IsFalse(plan.MatchesPrefix(new[]{BurgerIngredient.BottomBun,BurgerIngredient.Onion}));
@@ -91,7 +92,7 @@ public sealed class TutorialGuidanceTests
     static IEnumerator Journey()
     {
         GameplayLoadingBridge.SceneLoader=Load;
-        var flow=GameFlowController.EnsureExists();Assert.IsTrue(flow.StartTutorialGame());
+        var flow=GameFlowController.EnsureExists();Assert.IsTrue(flow.StartTutorialGame());yield return TutorialTestActions.AcceptBriefing();
         yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen"&&flow.CanAcceptActions);
         var guide=Find("CookAndRun.Presentation.GuidedKitchenTutorial");Assert.IsNotNull(guide);yield return null;
         var opening=Find("CookAndRun.Opening.KitchenOpening");
@@ -100,6 +101,7 @@ public sealed class TutorialGuidanceTests
         yield return Until(()=>flow.TutorialGuide.Step==TutorialGuideStep.Move);yield return null;Capture("Movement");
         Assert.IsTrue(flow.ObserveTutorialGuide(new TutorialGuideObservation {walkedDistance=1}));
         Assert.IsTrue(flow.ObserveTutorialGuide(new TutorialGuideObservation {ranDistance=1}));
+        yield return TutorialTestActions.AcceptStageRules();
         var player=Find("PlayerMovement");player.GetComponent<Rigidbody2D>().simulated=false;
         var grill=Find("CookAndRun.Cooking.GrillSystem");var grillPoint=(Vector3)Property(grill,"TutorialTargetPosition");
         player.transform.position=new Vector3(grillPoint.x+4,player.transform.position.y,0);yield return null;
@@ -129,12 +131,14 @@ public sealed class TutorialGuidanceTests
         Assert.IsTrue((bool)Call(assembly,"TryPlaceSelectedIngredient"));Assert.AreEqual(3,Property(assembly,"NextTutorialIngredientIndex"));
         Call(assembly,"SelectIngredient",1);Assert.IsFalse((bool)Call(assembly,"TryPlaceSelectedIngredient"));Assert.AreEqual(2,Property(assembly,"LayerCount"));
         yield return null;Capture("AssemblyCheeseNoOnion");
-        for(int i=0;i<4;i++)Assert.IsTrue((bool)Call(assembly,"TryPlaceSelectedIngredient"));
+        for(int i=0;i<20 && !(bool)Property(assembly,"TutorialRecipeReady");i++)Assert.IsTrue((bool)Call(assembly,"TryPlaceSelectedIngredient"));
         Assert.IsTrue((bool)Property(assembly,"TutorialRecipeReady"));yield return null;
         Assert.IsTrue(((RectTransform)Field(guide,"finishOutline")).gameObject.activeSelf);
         var arrowRect=((Image)Field(guide,"targetArrow")).rectTransform;
-        Assert.That(arrowRect.localEulerAngles.z,Is.EqualTo(90).Within(.1f));
-        Assert.Less(arrowRect.anchoredPosition.y,((RectTransform)guide.transform).rect.yMax-40);
+        var finish=(Button)Property(assembly,"TutorialFinishButton");
+        var target=DeliveryUiLayout.ImageBounds(finish.image,(RectTransform)guide.transform).center;
+        Assert.Greater(Vector2.Dot(arrowRect.right,(target-arrowRect.anchoredPosition).normalized),.97f);
+        Assert.LessOrEqual(DeliveryUiLayout.Bounds(arrowRect,(RectTransform)guide.transform).yMax,((RectTransform)guide.transform).rect.yMax+.5f);
         Capture("AssemblyFinish");
         Assert.IsTrue((bool)Call(assembly,"TryCompleteBurger"));Assert.IsFalse((bool)Call(assembly,"TryCompleteBurger"));
         Assert.AreEqual(0,trayType.GetProperty("Count").GetValue(tray));

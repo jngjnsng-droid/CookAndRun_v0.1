@@ -182,6 +182,7 @@ public sealed class SceneTransitionTests
         Assert.AreEqual(0f, group.alpha);
         int kitchenHandle = SceneManager.GetActiveScene().handle;
         // Entry는 오프닝 잠금이 풀린 뒤 실행되므로 그 시점까지 확인한다.
+        yield return TutorialTestActions.AcceptBriefing();
         while (flow.Session.LoadingDepth > 0)
         {
             Assert.Less(Time.realtimeSinceStartup, deadline);

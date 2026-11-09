@@ -1,0 +1,116 @@
+{
+  "uniqueTests": 22,
+  "passed": 22,
+  "tests": [
+    {
+      "name": "DeliveryBagContentsTests.SharedKitchenDrinksAndPinnedActualIngredientsSurviveHoverAndBagChanges",
+      "result": "Passed",
+      "source": "RegressionRun.xml"
+    },
+    {
+      "name": "DeliveryUiRefinementTests.AssemblyGuideUsesBottomLeftWithoutExtraDraftTabs",
+      "result": "Passed",
+      "source": "LayoutTests.xml"
+    },
+    {
+      "name": "InputAndReceiptRegressionTests.DeliveryNeverShowsKitchenGuideEvenWhenDrinkStepIsUnfinished",
+      "result": "Passed",
+      "source": "ReceiptRetest.xml"
+    },
+    {
+      "name": "InputAndReceiptRegressionTests.TutorialBurgerCanBeAssembledUndoneAndFinishedWithKeyboard",
+      "result": "Passed",
+      "source": "RegressionRun.xml"
+    },
+    {
+      "name": "OrderArrivalTests.TutorialThenStage1AnnouncesEachBatchOnceWithoutChangingGameplay",
+      "result": "Passed",
+      "source": "RegressionRun.xml"
+    },
+    {
+      "name": "RequestedPresentationTests.FullHeightMapPansUnderFixedControlsAndPausePreservesClock",
+      "result": "Passed",
+      "source": "RegressionRun.xml"
+    },
+    {
+      "name": "RequestedPresentationTests.GuideRequiresRealActionsAndRemembersFoodAlreadyMoved",
+      "result": "Passed",
+      "source": "LayoutTests.xml"
+    },
+    {
+      "name": "TutorialDeliveryRetryTests.CheckpointRestoresActualIdAndLabelsOnceAndRejectsReentry",
+      "result": "Passed",
+      "source": "RegressionRun.xml"
+    },
+    {
+      "name": "TutorialDeliveryRetryTests.DeliveryRequestMistakesWithExactFoodAreEligible(Bell, Hand,Knock,Knock, Hand)",
+      "result": "Passed",
+      "source": "RegressionRun.xml"
+    },
+    {
+      "name": "TutorialDeliveryRetryTests.DeliveryRequestMistakesWithExactFoodAreEligible(Hand,None,Door)",
+      "result": "Passed",
+      "source": "RegressionRun.xml"
+    },
+    {
+      "name": "TutorialDeliveryRetryTests.DeliveryRequestMistakesWithExactFoodAreEligible(Door,Bell,Bell, Door)",
+      "result": "Passed",
+      "source": "RegressionRun.xml"
+    },
+    {
+      "name": "TutorialDeliveryRetryTests.ExactFoodWrongDeliveryRetriesAtMapThenCompletesWithoutCooking",
+      "result": "Passed",
+      "source": "RegressionRun.xml"
+    },
+    {
+      "name": "TutorialDeliveryRetryTests.GuideUsesActualRequestAndSkipsAlreadyPerformedCall",
+      "result": "Passed",
+      "source": "RegressionRun.xml"
+    },
+    {
+      "name": "TutorialDeliveryRetryTests.MainStageKeepsConsumptionSettlementAndHidesTutorialGuide",
+      "result": "Passed",
+      "source": "RegressionRun.xml"
+    },
+    {
+      "name": "TutorialDeliveryRetryTests.WrongFoodReturnsToKitchenAndSceneReentryPreservesFailure",
+      "result": "Passed",
+      "source": "RegressionRun.xml"
+    },
+    {
+      "name": "TutorialDeliveryRetryTests.WrongQuantityCannotRestoreAndOrdinaryReopenDoesNotSupplyFood",
+      "result": "Passed",
+      "source": "RegressionRun.xml"
+    },
+    {
+      "name": "TutorialGuidanceTests.ActualOrderDrivesNoOnionRecipeAndQuantityChanges",
+      "result": "Passed",
+      "source": "RegressionRun.xml"
+    },
+    {
+      "name": "TutorialGuidanceTests.MovementKeyHighlightsAndHoldsGuideForOneSecond",
+      "result": "Passed",
+      "source": "RegressionRun.xml"
+    },
+    {
+      "name": "TutorialGuidanceTests.ProvidedArtUsesGameFontAndMovementAtlas",
+      "result": "Passed",
+      "source": "RegressionRun.xml"
+    },
+    {
+      "name": "TutorialGuidanceTests.StationsPointToRealTargetsAndAssemblyHighlightsActualOrder",
+      "result": "Passed",
+      "source": "RegressionRun.xml"
+    },
+    {
+      "name": "TutorialRefreshTests.BasicBurgerAndRequestsUseRealDeltasWithoutChangingTheMainRecipe",
+      "result": "Passed",
+      "source": "LayoutTests.xml"
+    },
+    {
+      "name": "TutorialRefreshTests.BriefingGatesClockAndDeliveryShowsAutomaticRequestsAndBagChanges",
+      "result": "Passed",
+      "source": "LayoutTests.xml"
+    }
+  ]
+}

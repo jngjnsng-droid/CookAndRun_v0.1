@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="22" result="Failed(Child)" total="22" passed="21" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-09 05:16:40Z" end-time="2026-11-09 05:16:57Z" duration="17.2710857">
+  <test-suite type="TestSuite" id="1000" name="CookAndRunTutorialValidation" fullname="CookAndRunTutorialValidation" runstate="Runnable" testcasecount="220" result="Failed" site="Child" start-time="2026-11-09 05:16:40Z" end-time="2026-11-09 05:16:57Z" duration="17.271086" total="22" passed="21" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1281" name="CookAndRun.Transition.Tests.dll" fullname="/private/tmp/cook-pause-validation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="59" result="Failed" site="Child" start-time="2026-11-09 05:16:40Z" end-time="2026-11-09 05:16:57Z" duration="17.175448" total="22" passed="21" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="3910" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestFixture" id="1204" name="DeliveryBagContentsTests" fullname="DeliveryBagContentsTests" classname="DeliveryBagContentsTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-09 05:12:48Z" end-time="2026-11-09 05:13:05Z" duration="16.298004" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1205" name="SharedKitchenDrinksAndPinnedActualIngredientsSurviveHoverAndBagChanges" fullname="DeliveryBagContentsTests.SharedKitchenDrinksAndPinnedActualIngredientsSurviveHoverAndBagChanges" methodname="SharedKitchenDrinksAndPinnedActualIngredientsSurviveHoverAndBagChanges" classname="DeliveryBagContentsTests" runstate="Runnable" seed="1663041221" result="Passed" start-time="2026-11-09 05:12:47Z" end-time="2026-11-09 05:13:05Z" duration="18.226603" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1209" name="DeliveryUiRefinementTests" fullname="DeliveryUiRefinementTests" classname="DeliveryUiRefinementTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-09 05:13:07Z" end-time="2026-11-09 05:13:23Z" duration="15.733176" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1216" name="AssemblyGuideUsesBottomLeftWithoutExtraDraftTabs" fullname="DeliveryUiRefinementTests.AssemblyGuideUsesBottomLeftWithoutExtraDraftTabs" methodname="AssemblyGuideUsesBottomLeftWithoutExtraDraftTabs" classname="DeliveryUiRefinementTests" runstate="Runnable" seed="1808939132" result="Passed" start-time="2026-11-09 05:13:05Z" end-time="2026-11-09 05:13:23Z" duration="17.778952" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+In the render graph API, the output Render Texture must have a depth buffer. When you select a Render Texture in any camera's Output Texture property, the Depth Stencil Format property of the texture must be set to a value other than None.
+]]></output>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1226" name="InputAndReceiptRegressionTests" fullname="InputAndReceiptRegressionTests" classname="InputAndReceiptRegressionTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-11-09 05:13:44Z" end-time="2026-11-09 05:14:00Z" duration="16.596018" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1228" name="DeliveryNeverShowsKitchenGuideEvenWhenDrinkStepIsUnfinished" fullname="InputAndReceiptRegressionTests.DeliveryNeverShowsKitchenGuideEvenWhenDrinkStepIsUnfinished" methodname="DeliveryNeverShowsKitchenGuideEvenWhenDrinkStepIsUnfinished" classname="InputAndReceiptRegressionTests" runstate="Runnable" seed="777106064" result="Failed" start-time="2026-11-09 05:13:23Z" end-time="2026-11-09 05:13:42Z" duration="19.109707" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <failure>
+            <message><![CDATA[  Expected: False
+  But was:  True
+]]></message>
+            <stack-trace><![CDATA[at InputAndReceiptRegressionTests+<ReceiptJourney>d__11.MoveNext () [0x00207] in /private/tmp/cook-pause-validation/Assets/Tests/BackendA/Editor/InputAndReceiptRegressionTests.cs:90
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@24afccc4ed24/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+        </test-case>
+        <test-case id="1227" name="TutorialBurgerCanBeAssembledUndoneAndFinishedWithKeyboard" fullname="InputAndReceiptRegressionTests.TutorialBurgerCanBeAssembledUndoneAndFinishedWithKeyboard" methodname="TutorialBurgerCanBeAssembledUndoneAndFinishedWithKeyboard" classname="InputAndReceiptRegressionTests" runstate="Runnable" seed="467033804" result="Passed" start-time="2026-11-09 05:13:42Z" end-time="2026-11-09 05:14:00Z" duration="18.663200" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1231" name="OrderArrivalTests" fullname="OrderArrivalTests" classname="OrderArrivalTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-09 05:14:02Z" end-time="2026-11-09 05:14:42Z" duration="39.195390" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1232" name="TutorialThenStage1AnnouncesEachBatchOnceWithoutChangingGameplay" fullname="OrderArrivalTests.TutorialThenStage1AnnouncesEachBatchOnceWithoutChangingGameplay" methodname="TutorialThenStage1AnnouncesEachBatchOnceWithoutChangingGameplay" classname="OrderArrivalTests" runstate="Runnable" seed="1623676347" result="Passed" start-time="2026-11-09 05:14:00Z" end-time="2026-11-09 05:14:42Z" duration="41.269265" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+]]></output>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1235" name="RequestedPresentationTests" fullname="RequestedPresentationTests" classname="RequestedPresentationTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-09 05:14:44Z" end-time="2026-11-09 05:15:02Z" duration="18.757740" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1237" name="FullHeightMapPansUnderFixedControlsAndPausePreservesClock" fullname="RequestedPresentationTests.FullHeightMapPansUnderFixedControlsAndPausePreservesClock" methodname="FullHeightMapPansUnderFixedControlsAndPausePreservesClock" classname="RequestedPresentationTests" runstate="Runnable" seed="1223443172" result="Passed" start-time="2026-11-09 05:14:42Z" end-time="2026-11-09 05:15:02Z" duration="20.833644" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1236" name="GuideRequiresRealActionsAndRemembersFoodAlreadyMoved" fullname="RequestedPresentationTests.GuideRequiresRealActionsAndRemembersFoodAlreadyMoved" methodname="GuideRequiresRealActionsAndRemembersFoodAlreadyMoved" classname="RequestedPresentationTests" runstate="Runnable" seed="1746706384" result="Passed" start-time="2026-11-09 05:15:02Z" end-time="2026-11-09 05:15:02Z" duration="0.001228" asserts="0">
+          <properties />
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1262" name="TutorialDeliveryRetryTests" fullname="TutorialDeliveryRetryTests" classname="TutorialDeliveryRetryTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-11-09 05:15:36Z" end-time="2026-11-09 05:15:59Z" duration="23.211714" total="9" passed="9" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1263" name="CheckpointRestoresActualIdAndLabelsOnceAndRejectsReentry" fullname="TutorialDeliveryRetryTests.CheckpointRestoresActualIdAndLabelsOnceAndRejectsReentry" methodname="CheckpointRestoresActualIdAndLabelsOnceAndRejectsReentry" classname="TutorialDeliveryRetryTests" runstate="Runnable" seed="104633391" result="Passed" start-time="2026-11-09 05:15:02Z" end-time="2026-11-09 05:15:02Z" duration="0.003218" asserts="0">
+          <properties />
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1269" name="DeliveryRequestMistakesWithExactFoodAreEligible" fullname="TutorialDeliveryRetryTests.DeliveryRequestMistakesWithExactFoodAreEligible" classname="TutorialDeliveryRetryTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-09 05:15:02Z" end-time="2026-11-09 05:15:02Z" duration="0.001124" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1266" name="DeliveryRequestMistakesWithExactFoodAreEligible(Bell, Hand,Knock,Knock, Hand)" fullname="TutorialDeliveryRetryTests.DeliveryRequestMistakesWithExactFoodAreEligible(Bell, Hand,Knock,Knock, Hand)" methodname="DeliveryRequestMistakesWithExactFoodAreEligible" classname="TutorialDeliveryRetryTests" runstate="Runnable" seed="39351702" result="Passed" start-time="2026-11-09 05:15:02Z" end-time="2026-11-09 05:15:02Z" duration="0.000285" asserts="0">
+            <properties />
+          </test-case>
+          <test-case id="1267" name="DeliveryRequestMistakesWithExactFoodAreEligible(Hand,None,Door)" fullname="TutorialDeliveryRetryTests.DeliveryRequestMistakesWithExactFoodAreEligible(Hand,None,Door)" methodname="DeliveryRequestMistakesWithExactFoodAreEligible" classname="TutorialDeliveryRetryTests" runstate="Runnable" seed="1312358439" result="Passed" start-time="2026-11-09 05:15:02Z" end-time="2026-11-09 05:15:02Z" duration="0.000080" asserts="0">
+            <properties />
+          </test-case>
+          <test-case id="1268" name="DeliveryRequestMistakesWithExactFoodAreEligible(Door,Bell,Bell, Door)" fullname="TutorialDeliveryRetryTests.DeliveryRequestMistakesWithExactFoodAreEligible(Door,Bell,Bell, Door)" methodname="DeliveryRequestMistakesWithExactFoodAreEligible" classname="TutorialDeliveryRetryTests" runstate="Runnable" seed="1835432214" result="Passed" start-time="2026-11-09 05:15:02Z" end-time="2026-11-09 05:15:02Z" duration="0.000076" asserts="0">
+            <properties />
+          </test-case>
+        </test-suite>
+        <test-case id="1270" name="ExactFoodWrongDeliveryRetriesAtMapThenCompletesWithoutCooking" fullname="TutorialDeliveryRetryTests.ExactFoodWrongDeliveryRetriesAtMapThenCompletesWithoutCooking" methodname="ExactFoodWrongDeliveryRetriesAtMapThenCompletesWithoutCooking" classname="TutorialDeliveryRetryTests" runstate="Runnable" seed="541067822" result="Passed" start-time="2026-11-09 05:15:02Z" end-time="2026-11-09 05:15:32Z" duration="29.062361" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1265" name="GuideUsesActualRequestAndSkipsAlreadyPerformedCall" fullname="TutorialDeliveryRetryTests.GuideUsesActualRequestAndSkipsAlreadyPerformedCall" methodname="GuideUsesActualRequestAndSkipsAlreadyPerformedCall" classname="TutorialDeliveryRetryTests" runstate="Runnable" seed="550812041" result="Passed" start-time="2026-11-09 05:15:32Z" end-time="2026-11-09 05:15:32Z" duration="0.000718" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1272" name="MainStageKeepsConsumptionSettlementAndHidesTutorialGuide" fullname="TutorialDeliveryRetryTests.MainStageKeepsConsumptionSettlementAndHidesTutorialGuide" methodname="MainStageKeepsConsumptionSettlementAndHidesTutorialGuide" classname="TutorialDeliveryRetryTests" runstate="Runnable" seed="86628726" result="Passed" start-time="2026-11-09 05:15:32Z" end-time="2026-11-09 05:15:34Z" duration="2.727046" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1271" name="WrongFoodReturnsToKitchenAndSceneReentryPreservesFailure" fullname="TutorialDeliveryRetryTests.WrongFoodReturnsToKitchenAndSceneReentryPreservesFailure" methodname="WrongFoodReturnsToKitchenAndSceneReentryPreservesFailure" classname="TutorialDeliveryRetryTests" runstate="Runnable" seed="1198668853" result="Passed" start-time="2026-11-09 05:15:34Z" end-time="2026-11-09 05:15:59Z" duration="25.077487" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1264" name="WrongQuantityCannotRestoreAndOrdinaryReopenDoesNotSupplyFood" fullname="TutorialDeliveryRetryTests.WrongQuantityCannotRestoreAndOrdinaryReopenDoesNotSupplyFood" methodname="WrongQuantityCannotRestoreAndOrdinaryReopenDoesNotSupplyFood" classname="TutorialDeliveryRetryTests" runstate="Runnable" seed="83824066" result="Passed" start-time="2026-11-09 05:15:59Z" end-time="2026-11-09 05:15:59Z" duration="0.000884" asserts="0">
+          <properties />
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1273" name="TutorialGuidanceTests" fullname="TutorialGuidanceTests" classname="TutorialGuidanceTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-09 05:16:21Z" end-time="2026-11-09 05:16:38Z" duration="17.378909" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1275" name="ActualOrderDrivesNoOnionRecipeAndQuantityChanges" fullname="TutorialGuidanceTests.ActualOrderDrivesNoOnionRecipeAndQuantityChanges" methodname="ActualOrderDrivesNoOnionRecipeAndQuantityChanges" classname="TutorialGuidanceTests" runstate="Runnable" seed="1641621529" result="Passed" start-time="2026-11-09 05:15:59Z" end-time="2026-11-09 05:15:59Z" duration="0.003293" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1274" name="MovementKeyHighlightsAndHoldsGuideForOneSecond" fullname="TutorialGuidanceTests.MovementKeyHighlightsAndHoldsGuideForOneSecond" methodname="MovementKeyHighlightsAndHoldsGuideForOneSecond" classname="TutorialGuidanceTests" runstate="Runnable" seed="252679190" result="Passed" start-time="2026-11-09 05:15:59Z" end-time="2026-11-09 05:16:19Z" duration="19.530956" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1276" name="ProvidedArtUsesGameFontAndMovementAtlas" fullname="TutorialGuidanceTests.ProvidedArtUsesGameFontAndMovementAtlas" methodname="ProvidedArtUsesGameFontAndMovementAtlas" classname="TutorialGuidanceTests" runstate="Runnable" seed="385808538" result="Passed" start-time="2026-11-09 05:16:19Z" end-time="2026-11-09 05:16:19Z" duration="0.008393" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1277" name="StationsPointToRealTargetsAndAssemblyHighlightsActualOrder" fullname="TutorialGuidanceTests.StationsPointToRealTargetsAndAssemblyHighlightsActualOrder" methodname="StationsPointToRealTargetsAndAssemblyHighlightsActualOrder" classname="TutorialGuidanceTests" runstate="Runnable" seed="1005096234" result="Passed" start-time="2026-11-09 05:16:19Z" end-time="2026-11-09 05:16:38Z" duration="19.200878" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1278" name="TutorialRefreshTests" fullname="TutorialRefreshTests" classname="TutorialRefreshTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-09 05:16:40Z" end-time="2026-11-09 05:16:57Z" duration="17.165204" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1279" name="BasicBurgerAndRequestsUseRealDeltasWithoutChangingTheMainRecipe" fullname="TutorialRefreshTests.BasicBurgerAndRequestsUseRealDeltasWithoutChangingTheMainRecipe" methodname="BasicBurgerAndRequestsUseRealDeltasWithoutChangingTheMainRecipe" classname="TutorialRefreshTests" runstate="Runnable" seed="367789942" result="Passed" start-time="2026-11-09 05:16:38Z" end-time="2026-11-09 05:16:38Z" duration="0.001583" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1280" name="BriefingGatesClockAndDeliveryShowsAutomaticRequestsAndBagChanges" fullname="TutorialRefreshTests.BriefingGatesClockAndDeliveryShowsAutomaticRequestsAndBagChanges" methodname="BriefingGatesClockAndDeliveryShowsAutomaticRequestsAndBagChanges" classname="TutorialRefreshTests" runstate="Runnable" seed="1413902902" result="Passed" start-time="2026-11-09 05:16:38Z" end-time="2026-11-09 05:16:57Z" duration="18.989998" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: /Users/jeongjinseong/Library/Application Support/DefaultCompany/CookAndRunTutorialValidation/TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

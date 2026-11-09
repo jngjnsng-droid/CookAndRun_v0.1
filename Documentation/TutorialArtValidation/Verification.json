@@ -1,0 +1,52 @@
+{
+  "uniqueTests": 11,
+  "passed": 11,
+  "stablePackingLayoutAverageMs": 0.700222,
+  "layoutSamples": 200,
+  "tests": {
+    "InputAndReceiptRegressionTests.DeliveryNeverShowsKitchenGuideEvenWhenDrinkStepIsUnfinished": {
+      "result": "Passed",
+      "source": "RegressionRun.xml"
+    },
+    "InputAndReceiptRegressionTests.TutorialBurgerCanBeAssembledUndoneAndFinishedWithKeyboard": {
+      "result": "Passed",
+      "source": "RegressionRun.xml"
+    },
+    "PackingFryerRegressionTests.PackingShowsActualContentsAndFryingSurvivesBurgerScene": {
+      "result": "Passed",
+      "source": "RegressionRun.xml"
+    },
+    "TutorialGuidanceTests.ActualOrderDrivesNoOnionRecipeAndQuantityChanges": {
+      "result": "Passed",
+      "source": "RegressionRun.xml"
+    },
+    "TutorialGuidanceTests.MovementKeyHighlightsAndHoldsGuideForOneSecond": {
+      "result": "Passed",
+      "source": "RegressionRun.xml"
+    },
+    "TutorialGuidanceTests.ProvidedArtUsesGameFontAndMovementAtlas": {
+      "result": "Passed",
+      "source": "RegressionRun.xml"
+    },
+    "TutorialGuidanceTests.StationsPointToRealTargetsAndAssemblyHighlightsActualOrder": {
+      "result": "Passed",
+      "source": "RegressionRun.xml"
+    },
+    "TutorialLessonRevisionTests.RulesConfirmedBeforeControlsDoNotRepeatAfterRunning": {
+      "result": "Passed",
+      "source": "PresentationRetest.xml"
+    },
+    "TutorialLessonRevisionTests.StoryRulesControlsAndInstantCookingLessonsKeepButtonsAndStationsVisible": {
+      "result": "Passed",
+      "source": "PresentationRetest.xml"
+    },
+    "TutorialRefreshTests.BasicBurgerAndRequestsUseRealDeltasWithoutChangingTheMainRecipe": {
+      "result": "Passed",
+      "source": "PresentationRetest.xml"
+    },
+    "TutorialRefreshTests.BriefingGatesClockAndDeliveryShowsAutomaticRequestsAndBagChanges": {
+      "result": "Passed",
+      "source": "PresentationRetest.xml"
+    }
+  }
+}

@@ -279,7 +279,7 @@ namespace CookAndRun.Cooking
         }
         void BuildDraftControls()
         {
-            if(finishButton==null)return;
+            if(finishButton==null || tutorialPlan!=null)return; // 튜토리얼은 한 주문만 연습한다. 본편의 3슬롯 탭은 유지한다.
             var canvas=finishButton.GetComponentInParent<Canvas>();
             var bar=new GameObject("BurgerDraftControls",typeof(RectTransform));bar.transform.SetParent(canvas.transform,false);
             var rect=(RectTransform)bar.transform;rect.anchorMin=new Vector2(0,1);rect.anchorMax=Vector2.one;rect.pivot=new Vector2(.5f,1);
@@ -304,7 +304,7 @@ namespace CookAndRun.Cooking
                 Time.timeScale <= 0 || (Keyboard.current?.escapeKey.wasPressedThisFrame ?? false)) return false;
             var flow = GameFlowController.Instance;
             if (flow != null && (flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions))) return false;
-            // 주문창은 조립을 잠그지 않으며, 창 위의 클릭은 기존 UI 레이캐스트로 차단한다.
+            // 주문서는 참고용이다. 실제 상세 모달만 제작 입력을 막고 주문서 위 클릭은 UI 레이캐스트로 거른다.
             if (FindFirstObjectByType<BurgerDetailsPanel>() != null) return false;
             if (ruleWindows != null)
                 foreach (var window in ruleWindows) if (window != null && window.IsOpen) return false;

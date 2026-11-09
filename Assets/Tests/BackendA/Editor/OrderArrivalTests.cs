@@ -14,6 +14,8 @@ using Object = UnityEngine.Object;
 
 public sealed class OrderArrivalTests
 {
+    [SetUp] public void PrepareSavedProfile()=>TutorialTestActions.BeginSavedProfile(nameof(OrderArrivalTests),1);
+    [TearDown] public void RestoreSavedProfile()=>TutorialTestActions.EndSavedProfile(nameof(OrderArrivalTests));
     static Type Runtime(string name) => AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType(name)).First(t=>t!=null);
     static int ArrivalFrame => ((int[])typeof(GameAudio).GetField("playedFrames",BindingFlags.Instance|BindingFlags.NonPublic)
         .GetValue(Object.FindFirstObjectByType<GameAudio>()))[(int)SoundCue.OrderArrived];
@@ -33,7 +35,7 @@ public sealed class OrderArrivalTests
     static IEnumerator Journey()
     {
         Application.runInBackground=true;GameplayLoadingBridge.SceneLoader=Load;
-        var flow=GameFlowController.EnsureExists();Assert.IsTrue(flow.StartTutorialGame());
+        var flow=GameFlowController.EnsureExists();Assert.IsTrue(flow.StartTutorialGame());yield return TutorialTestActions.AcceptBriefing();
         yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && flow.CanAcceptActions && Stage1HUD.OpeningOrderReady);
         var opening=Object.FindFirstObjectByType(Runtime("CookAndRun.Opening.KitchenOpening"));
         int tutorialChime=ArrivalFrame;Assert.GreaterOrEqual(tutorialChime,0);

@@ -12,6 +12,8 @@ using Object=UnityEngine.Object;
 
 public sealed class TutorialCompletionAndKnockTests
 {
+    [SetUp] public void PrepareSavedProfile()=>TutorialTestActions.BeginSavedProfile(nameof(TutorialCompletionAndKnockTests),0);
+    [TearDown] public void RestoreSavedProfile()=>TutorialTestActions.EndSavedProfile(nameof(TutorialCompletionAndKnockTests));
     static IEnumerator Load(string scene){var op=SceneManager.LoadSceneAsync(scene);while(!op.isDone)yield return null;}
     static IEnumerator Until(Func<bool> condition)
     {
@@ -26,7 +28,7 @@ public sealed class TutorialCompletionAndKnockTests
     static IEnumerator ClearJourney()
     {
         GameplayLoadingBridge.SceneLoader=Load;var flow=GameFlowController.EnsureExists();
-        Assert.IsFalse(flow.TutorialCleared);Assert.IsTrue(flow.StartTutorialGame());
+        Assert.IsFalse(flow.TutorialCleared);Assert.IsTrue(flow.StartTutorialGame());yield return TutorialTestActions.AcceptBriefing();
         yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && flow.CanAcceptActions);
         int token=flow.Session.RunId;long wallet=flow.Session.Wallet;
         Assert.IsFalse(flow.CompleteTutorialStage(token,0));Assert.IsFalse(flow.TutorialCleared);
@@ -44,7 +46,8 @@ public sealed class TutorialCompletionAndKnockTests
         Assert.IsTrue(GameObject.Find("Stage0Button").GetComponent<Button>().interactable);
         Assert.AreEqual(wallet,flow.Session.Wallet);
         Capture("TutorialCleared");
-        Assert.IsTrue(flow.TrySelectStage(0));
+        yield return TutorialTestActions.AcceptStageIntroduction();
+        Assert.IsTrue(flow.TrySelectStage(0));yield return TutorialTestActions.AcceptBriefing();
         yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && flow.CanAcceptActions);
         Assert.IsTrue(flow.TutorialCleared,"튜토리얼 재플레이는 기존 클리어 기록을 지우지 않음");
         Assert.IsTrue(flow.ReturnToStageSelection());

@@ -17,3 +17,5 @@ MonoBehaviour:
   directionArrow: {fileID: 7654174020295094847, guid: fdc68a77e6c1340e1b4a48ce1cc8f53a, type: 3}
   cookingAtlas: {fileID: 2800000, guid: fdc68a77e6c1340e1b4a48ce1cc8f53a, type: 3}
   movementAtlas: {fileID: 2800000, guid: ee3f865d9d2c5451f885a20122ba185a, type: 3}
+  rulesBoard: {fileID: -4973082425606524803, guid: 0cacc33b7ed43435d8276a0ca449c03f, type: 3}
+  beginButtonAtlas: {fileID: 2800000, guid: d932760e98ba14519a4648e168722e32, type: 3}

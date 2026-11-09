@@ -1,0 +1,30 @@
+{
+  "uniqueTests": 6,
+  "passed": 6,
+  "tests": {
+    "PackingFryerRegressionTests.PackingShowsActualContentsAndFryingSurvivesBurgerScene": {
+      "result": "Passed",
+      "source": "RegressionRun.xml"
+    },
+    "TutorialLessonRevisionTests.PattyCooksNaturallyWithoutSpaceAndLessonCloses": {
+      "result": "Passed",
+      "source": "CookingRetest.xml"
+    },
+    "TutorialLessonRevisionTests.RulesConfirmedBeforeControlsDoNotRepeatAfterRunning": {
+      "result": "Passed",
+      "source": "CookingRetest.xml"
+    },
+    "TutorialLessonRevisionTests.StoryRulesControlsAndInstantCookingLessonsKeepButtonsAndStationsVisible": {
+      "result": "Passed",
+      "source": "CookingRetest.xml"
+    },
+    "TutorialRefreshTests.BasicBurgerAndRequestsUseRealDeltasWithoutChangingTheMainRecipe": {
+      "result": "Passed",
+      "source": "RegressionRun.xml"
+    },
+    "TutorialRefreshTests.BriefingGatesClockAndDeliveryShowsAutomaticRequestsAndBagChanges": {
+      "result": "Passed",
+      "source": "RegressionRun.xml"
+    }
+  }
+}

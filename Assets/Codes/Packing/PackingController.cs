@@ -97,12 +97,12 @@ namespace CookAndRun.Cooking
             promptSprite = view.DepositSprite;
             prompt = new GameObject("PackingDepositPrompt").AddComponent<SpriteRenderer>(); prompt.transform.SetParent(transform, false);
             prompt.sprite = promptSprite; prompt.sortingLayerID = background.sortingLayerID; prompt.sortingOrder = 30;
-            if (promptSprite != null) prompt.transform.localScale = Vector3.one * (2.8f / promptSprite.bounds.size.x);
+            if (promptSprite != null) prompt.transform.localScale = Vector3.one * (KitchenFoodSprites.InteractionPromptScale(promptSprite));
             prompt.transform.position = table + Vector3.up * 1.05f;
             openPrompt = new GameObject("PackingOpenPrompt").AddComponent<SpriteRenderer>();
             openPrompt.transform.SetParent(transform, false); openPrompt.sprite = view.OpenSprite;
             openPrompt.sortingLayerID = background.sortingLayerID; openPrompt.sortingOrder = 30;
-            if (openPrompt.sprite != null) openPrompt.transform.localScale = Vector3.one * (2.8f / openPrompt.sprite.bounds.size.x);
+            if (openPrompt.sprite != null) openPrompt.transform.localScale = Vector3.one * (KitchenFoodSprites.InteractionPromptScale(openPrompt.sprite));
             openPrompt.transform.position = table + Vector3.up * 1.75f;
             prompt.enabled = openPrompt.enabled = false;
         }

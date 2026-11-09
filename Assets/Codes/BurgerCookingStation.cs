@@ -67,7 +67,7 @@ namespace CookAndRun.Cooking
             prompt.sortingLayerID = background.sortingLayerID;
             prompt.sortingOrder = 30;
             if (prompt.sprite != null)
-                prompt.transform.localScale = Vector3.one * (config.promptWidth / prompt.sprite.bounds.size.x);
+                prompt.transform.localScale = Vector3.one * (KitchenFoodSprites.InteractionPromptScale(prompt.sprite));
             prompt.transform.position = position + config.promptOffset -
                 Vector3.Scale(prompt.sprite != null ? prompt.sprite.bounds.center : Vector3.zero, prompt.transform.localScale);
             Subscribe();

@@ -154,6 +154,9 @@ namespace CookAndRun.Delivery
                 if(!RequestsRead)firstReadReceiptVisit=view.ReceiptVisit;
                 requestsRead=true;run?.MarkTutorialRequestsRead();
             }
+            if(CanAct && run!=null && run.IsTutorial && stage>=1 && stage<=4 && run.hud!=null && run.hud.ordersPanel.activeInHierarchy) {
+                requestsRead=true;run.MarkTutorialRequestsRead();
+            }
             view.SetReceiptButton(stage!=5 && stage!=6);
             view.SetPrompt(CanStartInteraction);
             if(firstPerson!=null && firstPerson.IsOpen && !CanAct) {

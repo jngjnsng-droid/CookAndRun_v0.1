@@ -60,6 +60,9 @@ namespace CookAndRun.Opening
         {
             SceneManager.sceneLoaded -= SceneLoaded;
             SceneManager.sceneLoaded += SceneLoaded;
+            // 같은 실행에서 새 0번 회차를 다시 선택해도 스토리 뒤 규칙/예고를 다시 표시한다.
+            GameplayLoadingBridge.RunReset -= AllowReplay;
+            GameplayLoadingBridge.RunReset += AllowReplay;
         }
         private static void SceneLoaded(Scene scene, LoadSceneMode mode)
         {
@@ -199,6 +202,13 @@ namespace CookAndRun.Opening
             SetFrame(resolve[3]); yield return WaitForPresentation(1.85f);
             Say(null);
             yield return MoveCamera(widePosition, wideSize, cameraPosition, cameraSize, 0.8f);
+            if (GameplayLoadingBridge.IsTutorialMode)
+            {
+                canvas.sortingOrder = 260;
+                var briefing = gameObject.AddComponent<CookAndRun.Presentation.TutorialBriefing>();
+                yield return briefing.Present(canvas.transform);
+                canvas.sortingOrder = 20;
+            }
             Restore();
             hint.text = "";
             blocker.raycastTarget = false;

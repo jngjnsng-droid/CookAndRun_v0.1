@@ -1,0 +1,14 @@
+{
+  "unity": "6000.0.65f1",
+  "date": "2026-11-09",
+  "result": "Passed",
+  "total": "13",
+  "passed": "13",
+  "failed": "0",
+  "isolated_product": "CookAndRun_StageIntroValidation",
+  "capture_sizes": [
+    "1280x720",
+    "960x540"
+  ],
+  "standalone_player_build": false
+}

@@ -1,0 +1,54 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using UnityEngine;
+
+namespace CookAndRun.Progression
+{
+    /// <summary>A 전용 영구 재화/구매/클리어 저장소. 프론트는 직접 저장하지 않고 GameFlowController 요청을 사용한다.</summary>
+    public sealed class PlayerProgressStore
+    {
+        /// <summary>A 저장/검증 담당의 로컬 프로필 키. 프론트에서 직접 삭제하거나 수정하지 않는다.</summary>
+        public const string DefaultKey = "CookAndRun.PlayerProgress.v1";
+        readonly string key;
+        [Serializable] sealed class Data { public int version=1; public string wallet; public int clearedStages; public Purchase[] purchases; }
+        [Serializable] sealed class Purchase { public string id; public int level; }
+        /// <summary>A 초기화 담당이 Load 직후 사용하는 복원 값. 게임 중 상태 변경 요청은 GameFlowController를 사용한다.</summary>
+        public sealed class Snapshot
+        {
+            /// <summary>복원 잔액, 원 단위. 음수 허용 여부는 A가 게임 설정으로 확인한다.</summary>
+            public long Wallet;
+            /// <summary>0~5번 클리어 비트 마스크. 비트 n이 1이면 n번 클리어다.</summary>
+            public int ClearedStages;
+            /// <summary>상품 ID별 양의 보유 단계. 세션 생성 시 복사하며 UI가 이 사전으로 게임 구매를 변경하지 않는다.</summary>
+            public readonly Dictionary<string,int> Purchases=new Dictionary<string,int>(StringComparer.Ordinal);
+        }
+        /// <summary>A/검증 담당이 생성. key는 저장 슬롯 식별자이며 null이면 실제 프로필 키를 쓴다.</summary>
+        public PlayerProgressStore(string key=null) { this.key=key??DefaultKey; }
+        /// <summary>A 초기화 담당 호출. 저장 없음/형식 오류는 기본 잔액(원)과 기존 클리어 마스크로 복구한다.
+        /// 유효하지 않은 구매 항목은 제외하며 이 읽기 자체로 기존 저장을 덮어쓰지 않는다.</summary>
+        public Snapshot Load(long initialWallet,int legacyClears)
+        {
+            var result=new Snapshot {Wallet=initialWallet,ClearedStages=legacyClears&63};
+            if(!PlayerPrefs.HasKey(key))return result;
+            Data data;
+            try { data=JsonUtility.FromJson<Data>(PlayerPrefs.GetString(key)); }
+            catch(ArgumentException) { return result; }
+            if(data==null || data.version!=1 || !long.TryParse(data.wallet,NumberStyles.Integer,CultureInfo.InvariantCulture,out var wallet))return result;
+            result.Wallet=wallet;result.ClearedStages=(data.clearedStages|legacyClears)&63;
+            if(data.purchases!=null)foreach(var purchase in data.purchases)
+                if(purchase!=null && !string.IsNullOrWhiteSpace(purchase.id) && purchase.level>0)
+                    result.Purchases[purchase.id]=purchase.level;
+            return result;
+        }
+        /// <summary>A가 정산/구매/클리어 수락 후 호출. wallet은 원, levels는 상품 ID별 보유 단계다.
+        /// 상태를 한 JSON 값으로 기록하고 디스크에 저장한다. 금액·구매 효과를 추가 적용하지 않는다.</summary>
+        public void Save(long wallet,int clears,IReadOnlyDictionary<string,int> levels)
+        {
+            var purchases=new List<Purchase>();
+            foreach(var item in levels)if(!string.IsNullOrWhiteSpace(item.Key)&&item.Value>0)purchases.Add(new Purchase{id=item.Key,level=item.Value});
+            PlayerPrefs.SetString(key,JsonUtility.ToJson(new Data {wallet=wallet.ToString(CultureInfo.InvariantCulture),clearedStages=clears&63,purchases=purchases.ToArray()}));
+            PlayerPrefs.Save();
+        }
+    }
+}

@@ -13,6 +13,8 @@ using Object=UnityEngine.Object;
 
 public sealed class RequestedPresentationTests
 {
+    [SetUp] public void PrepareSavedProfile()=>TutorialTestActions.BeginSavedProfile(nameof(RequestedPresentationTests),1);
+    [TearDown] public void RestoreSavedProfile()=>TutorialTestActions.EndSavedProfile(nameof(RequestedPresentationTests));
     [Test] public void GuideRequiresRealActionsAndRemembersFoodAlreadyMoved()
     {
         var guide=new TutorialGuideState();
@@ -24,6 +26,9 @@ public sealed class RequestedPresentationTests
         Assert.AreEqual(TutorialGuideStep.Run,guide.Step);
         Assert.IsFalse(guide.Observe(new TutorialGuideObservation {walkedDistance=100}));
         Assert.IsTrue(guide.Observe(new TutorialGuideObservation {ranDistance=1}));
+        Assert.AreEqual(TutorialGuideStep.StageRules,guide.Step);
+        Assert.IsFalse(guide.Observe(new TutorialGuideObservation {cookedPatties=1}));
+        Assert.IsTrue(guide.Observe(new TutorialGuideObservation {rulesRead=true}));
         Assert.IsFalse(guide.Observe(new TutorialGuideObservation {cookedPatties=1,holdCurrentCard=true}));
         // 안내 읽는 사이 패티를 트레이로 옮겨도 이미 수행한 굽기/회수 기록은 보존한다.
         Assert.IsTrue(guide.Observe(new TutorialGuideObservation {trayPatties=1}));
@@ -103,6 +108,9 @@ public sealed class RequestedPresentationTests
         for(int i=0;i<5;i++)Call(scroller,"MoveLeft");yield return new WaitForSecondsRealtime(1);
         Assert.That(map.anchoredPosition.x,Is.EqualTo(0).Within(2));
         var menu=Find("GlobalPauseMenu");Assert.IsNotNull(menu);
+        Escape(menu);yield return null;
+        Assert.IsFalse(flow.IsSystemMenuOpen,"스테이지 선택 화면에서는 ESC 메뉴를 열지 않는다.");
+        Assert.IsTrue(flow.TrySelectStage(0));yield return TutorialTestActions.AcceptBriefing();yield return Ready("Kitchen");yield return Until(()=>flow.CanAcceptActions);
         Escape(menu);yield return Until(()=>((GameObject)Get(menu,"panel")).activeSelf);
         Assert.IsTrue(flow.IsSystemMenuOpen);Assert.AreEqual(0,Time.timeScale);
         var choices=(GameObject)Get(menu,"choices");
@@ -112,7 +120,6 @@ public sealed class RequestedPresentationTests
         Call(menu,"OpenSettings");Assert.IsTrue(((GameObject)Get(menu,"settingsPanel")).activeSelf);
         Capture("EnvironmentSettings");
         Call(menu,"CloseSettings");Call(menu,"ResumeGame");Assert.IsFalse(flow.IsSystemMenuOpen);Assert.AreEqual(1,Time.timeScale);
-        Assert.IsTrue(flow.TrySelectStage(0));yield return Ready("Kitchen");yield return Until(()=>flow.CanAcceptActions);
         Assert.IsTrue(flow.TutorialMode);Assert.AreEqual(TutorialGuideStep.ReadOrder,flow.TutorialGuide.Step);
         yield return Until(()=>((GameObject)Get(Find("GuidedKitchenTutorial"),"panel")).activeSelf);
         Capture("TutorialGuide");
