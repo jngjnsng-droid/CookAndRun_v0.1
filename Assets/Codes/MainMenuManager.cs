@@ -31,6 +31,7 @@ public class MainMenuManager : MonoBehaviour
         if (isStarting) return;
 
         isStarting = true;
+        CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.Click);
         StartCoroutine(FadeOutAndLoadScene());
     }
 

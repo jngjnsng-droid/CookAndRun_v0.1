@@ -272,6 +272,14 @@ public sealed class BurgerAssemblyOverlayTests
         };
     }
 
+    private static IEnumerator WaitForLanding(Component assembly)
+    {
+        float deadline=Time.realtimeSinceStartup+2;
+        while(assembly.GetComponentsInChildren(RuntimeType("IngredientLandingFeedback")).Length>0 && Time.realtimeSinceStartup<deadline)
+            yield return null;
+        Assert.AreEqual(0,assembly.GetComponentsInChildren(RuntimeType("IngredientLandingFeedback")).Length,"착지 후 최종 배치를 저장/복원해 비교한다.");
+    }
+
     private static void AssertImage(Component assembly, DraftImage expected)
     {
         var actual = Image(assembly);
@@ -317,6 +325,7 @@ public sealed class BurgerAssemblyOverlayTests
                 Press(assembly, keyboard, keys[slot]);
                 Assert.AreEqual(slot, Read(assembly, "SelectedDraft"));
                 foreach (int ingredient in ingredients[slot]) Place(assembly, ingredient);
+                yield return WaitForLanding(assembly);
                 images[slot] = Image(assembly);
                 recipes[slot] = BurgerDraftWorkspace.Read(slot).ToArray();
                 Assert.AreEqual(3, Read(tray, "Count"), "작업 중에는 패티를 차감하지 않는다.");
@@ -325,6 +334,7 @@ public sealed class BurgerAssemblyOverlayTests
             Call(assembly, "SelectIngredient", -(int)Read(assembly, "SelectedIngredientIndex"));
             Assert.IsFalse((bool)Call(assembly, "TryPlaceSelectedIngredient"), "세 작업의 패티 예약 합계가 재고를 넘지 않는다.");
             Place(assembly, 2);
+            yield return WaitForLanding(assembly);
             images[2] = Image(assembly);
             recipes[2] = BurgerDraftWorkspace.Read(2).ToArray();
             for (int repeat = 0; repeat < 3; repeat++)

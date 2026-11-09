@@ -213,9 +213,12 @@ namespace CookAndRun.Cooking
             // scaled deltaTime: 자리를 떠나도 진행, 일시정지 시 정지.
             foreach (Slot slot in slots)
             {
+                var before = slot.model.State;
                 if(Time.timeScale>0 && slot.model.State==PattyState.Cooking && GameplayLoadingBridge.ConsumeTutorialCookingSkip(false))
                     slot.model.Tick(System.Math.Max(0,cookSeconds-slot.model.ElapsedSeconds),cookSeconds,burnAfterSeconds);
                 else slot.model.Tick(Time.deltaTime,cookSeconds,burnAfterSeconds);
+                if (before == PattyState.Cooking && slot.model.State == PattyState.Cooked)
+                    GameAudio.PlayThrottled(SoundCue.CookingReady, .2f);
             }
             selectedSlotIndex = CanInteract() && GrillInteractionInput.IsNearest(this) ? FindNearestSlot() : -1;
             if (selectedSlotIndex >= 0 && GrillInteractionInput.TryConsumePress(this))
@@ -237,6 +240,7 @@ namespace CookAndRun.Cooking
             if (changed && wasEmpty && model.State == PattyState.Cooking) GameAudio.Play(SoundCue.GrillStart);
             if (changed && previousState == PattyState.Cooked) GameAudio.Play(SoundCue.FoodPickup);
             if (changed && previousState == PattyState.Burnt) GameAudio.Play(SoundCue.Discard);
+            if (!changed && previousState == PattyState.Cooked) { GameAudio.PlayThrottled(SoundCue.Rejected, .25f); KitchenInventoryView.HighlightFull(); }
             RefreshAll();
             return changed;
         }

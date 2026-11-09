@@ -1,6 +1,8 @@
 
 using UnityEngine;
+using UnityEngine.InputSystem;
 
+[DefaultExecutionOrder(-1100)] // 전역 ESC 메뉴(-1000)보다 먼저 열린 안내 창을 닫는다.
 public class GameRuleUI : MonoBehaviour
 {
     [SerializeField] private GameObject gamerule;
@@ -11,17 +13,19 @@ public class GameRuleUI : MonoBehaviour
     // 게임방법 창 열기
     public void OpenGameRule()
     {
-        if (gamerule == null) return;
+        if (gamerule == null || gamerule.activeSelf) return;
 
         gamerule.SetActive(true);
+        CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.OrderPaper);
     }
 
     // 게임방법 창 닫기
     public void CloseGameRule()
     {
-        if (gamerule == null) return;
+        if (gamerule == null || !gamerule.activeSelf) return;
 
         gamerule.SetActive(false);
+        CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.Cancel);
     }
 
     // ESC 키로 게임방법 창 닫기
@@ -30,8 +34,9 @@ public class GameRuleUI : MonoBehaviour
         if (gamerule == null) return;
 
         if (gamerule.activeSelf &&
-            Input.GetKeyDown(KeyCode.Escape) && !CookAndRun.Progression.GameplayLoadingBridge.PauseShortcutConsumedThisFrame)
+            Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && !CookAndRun.Progression.GameplayLoadingBridge.PauseShortcutConsumedThisFrame)
         {
+            CookAndRun.Progression.GameplayLoadingBridge.ConsumePauseShortcut();
             CloseGameRule();
         }
     }

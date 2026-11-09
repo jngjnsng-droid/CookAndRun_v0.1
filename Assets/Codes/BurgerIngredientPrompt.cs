@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace CookAndRun.Cooking
 {
-    /// <summary>선택 하이라이트 위에 재료 추가 안내만 표시한다. 선택·조립 상태와 마우스 입력은 변경하지 않는다.</summary>
+    /// <summary>선택 중에 재료 추가 안내를 표시한다. 공용 조립 HUD에서는 정렬된 도구 모음 아래에 두며 선택·조립 상태와 입력은 변경하지 않는다.</summary>
     [DisallowMultipleComponent, RequireComponent(typeof(Image))]
     public sealed class BurgerIngredientPrompt : MonoBehaviour
     {
@@ -12,6 +12,7 @@ namespace CookAndRun.Cooking
         private RectTransform promptRect, parentRect;
         private Canvas canvas;
         private LineRenderer highlight;
+        private BurgerAssemblyHud assemblyHud;
         private const float PreferredWidth = 320, Gap = 14, Margin = 12;
 
         private void Awake()
@@ -22,6 +23,7 @@ namespace CookAndRun.Cooking
             promptRect = (RectTransform)transform;
             parentRect = transform.parent as RectTransform;
             canvas = GetComponentInParent<Canvas>();
+            assemblyHud = GetComponentInParent<BurgerAssemblyHud>();
         }
 
         private void OnEnable() { Canvas.preWillRenderCanvases += RefreshPosition; }
@@ -40,6 +42,9 @@ namespace CookAndRun.Cooking
             Camera sceneCamera = Camera.main;
             if (highlight == null || !highlight.enabled || !highlight.gameObject.activeInHierarchy || sceneCamera == null)
             { prompt.enabled = false; return; }
+
+            // 조립 HUD가 있는 화면은 버튼과 안내를 함께 배치한다. 렌더 직전에 별도로 덮어쓰지 않는다.
+            if (assemblyHud != null) { prompt.enabled = true; return; }
 
             // 이미 갱신된 실제 하이라이트 외곽을 읽어 키보드·마우스 선택을 같은 방식으로 따라간다.
             Bounds bounds = highlight.bounds;

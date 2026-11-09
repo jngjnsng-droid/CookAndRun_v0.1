@@ -1,0 +1,18 @@
+{
+  "snapshot": "abc981b",
+  "identical_files": {
+    "Assets/Codes/Presentation/GuidedKitchenTutorial.cs": true,
+    "Assets/Codes/Presentation/GuidedTutorialArt.cs": true,
+    "Assets/Codes/Presentation/TutorialBriefing.cs": true,
+    "Assets/Codes/Presentation/TutorialCookingLesson.cs": true,
+    "Assets/Codes/Presentation/StageIntroductionContent.cs": true,
+    "Assets/Codes/Presentation/StageSelectionIntroduction.cs": true,
+    "Assets/Codes/Presentation/StageSelectionButtonStyle.cs": true,
+    "Assets/Codes/BackendA/Core/GameSession.cs": true,
+    "Assets/Codes/BackendA/Runtime/GameFlowController.cs": true,
+    "Assets/Codes/BackendA/Runtime/PlayerProgressStore.cs": true,
+    "Assets/Resources/GuidedTutorialArt.asset": true,
+    "Assets/Resources/StageIntroductionContent.asset": true,
+    "Assets/Codes/BackendB/Runtime/DeliveryReceiptView.cs": true
+  }
+}

@@ -30,3 +30,16 @@ Reuses this project's original KitchenOpening procedural two-note chime,
 880 Hz followed by 659.25 Hz, with the same envelopes and one-second duration.
 Generator: order_chime() in Documentation/AudioTools/generate_character_audio.py.
 No external recording or playback service was used.
+
+23-cooking-ready.wav through 34-menu-open.wav (2026-11-08):
+Original deterministic short foley and synthesis for gameplay feedback.
+Generator: Documentation/AudioTools/generate_feedback_audio.py.
+Includes cooking-ready, tray/table deposits, bag rustle, clock/tutorial cues,
+door opening, quiet kitchen/outdoor/NPC footsteps, engine departure and menu opening.
+No third-party recordings, voice generation service or BGM assets used.
+The generator only writes these twelve files and never plays audio.
+
+Footwear revision (2026-11-08), 30-step-kitchen / 31-step-outdoor / 32-npc-step:
+Original filtered seeded noise with heel/toe envelopes and a brief sole scuff.
+No pitched oscillators or third-party recordings. Each clip is 0.24 seconds.
+Reproduce only these three files with write_steps() in generate_feedback_audio.py.

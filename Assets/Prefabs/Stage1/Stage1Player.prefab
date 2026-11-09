@@ -216,8 +216,65 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   source: {fileID: 2254121050962419706}
   display: {fileID: 9145053874043218258}
-  uniformWorldScale: 0.6187
+  uniformWorldScale: 0.59063625
   footOffset: 0
+  calibratedFrames:
+  - {fileID: -1998929749532079658, guid: 79351514a11b0ef4e8e83dd810b5b911, type: 3}
+  - {fileID: 1961261888448545875, guid: 79351514a11b0ef4e8e83dd810b5b911, type: 3}
+  - {fileID: 7696556100475940419, guid: 79351514a11b0ef4e8e83dd810b5b911, type: 3}
+  - {fileID: -3153912411639991545, guid: 79351514a11b0ef4e8e83dd810b5b911, type: 3}
+  - {fileID: -3743734681194631011, guid: 79351514a11b0ef4e8e83dd810b5b911, type: 3}
+  - {fileID: -4649400827115149918, guid: 79351514a11b0ef4e8e83dd810b5b911, type: 3}
+  - {fileID: 9152335312322662849, guid: 79351514a11b0ef4e8e83dd810b5b911, type: 3}
+  - {fileID: 7638040634089209891, guid: 79351514a11b0ef4e8e83dd810b5b911, type: 3}
+  - {fileID: 4595118437636943210, guid: 79351514a11b0ef4e8e83dd810b5b911, type: 3}
+  - {fileID: 2676363812770340107, guid: 79351514a11b0ef4e8e83dd810b5b911, type: 3}
+  - {fileID: -5792314678114834082, guid: 79351514a11b0ef4e8e83dd810b5b911, type: 3}
+  - {fileID: -2245594947350029271, guid: 79351514a11b0ef4e8e83dd810b5b911, type: 3}
+  - {fileID: -8269770498661101174, guid: dc99314f1d751d34298c4613ec71a64e, type: 3}
+  - {fileID: 555257084377883010, guid: dc99314f1d751d34298c4613ec71a64e, type: 3}
+  - {fileID: 7409840732728335512, guid: dc99314f1d751d34298c4613ec71a64e, type: 3}
+  - {fileID: 7095685709254557698, guid: dc99314f1d751d34298c4613ec71a64e, type: 3}
+  - {fileID: 2909899765469187258, guid: dc99314f1d751d34298c4613ec71a64e, type: 3}
+  - {fileID: 5061566523110110959, guid: dc99314f1d751d34298c4613ec71a64e, type: 3}
+  calibratedScales:
+  - 0.59063625
+  - 0.59063625
+  - 0.59063625
+  - 0.59063625
+  - 0.59063625
+  - 0.59063625
+  - 0.57662904
+  - 0.57662904
+  - 0.57662904
+  - 0.57662904
+  - 0.57662904
+  - 0.57662904
+  - 0.5719822
+  - 0.56425273
+  - 0.5719822
+  - 0.57592696
+  - 0.56425273
+  - 0.5719822
+  calibratedFeet:
+  - -0.019013649
+  - -0.019013649
+  - -0.019013649
+  - -0.019013649
+  - -0.019013649
+  - -0.019013649
+  - -0.03165297
+  - -0.03165297
+  - -0.03165297
+  - -0.03165297
+  - -0.03165297
+  - -0.03165297
+  - -0.03584604
+  - -0.04282068
+  - -0.03584604
+  - -0.029687593
+  - -0.040274475
+  - -0.035846002
 --- !u!1 &2630811791426275902
 GameObject:
   m_ObjectHideFlags: 0
@@ -244,8 +301,8 @@ Transform:
   m_GameObject: {fileID: 2630811791426275902}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.1077888, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: -0.030731611, z: 0}
+  m_LocalScale: {x: 1.0575403, y: 0.95464075, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2136520585950869750}

@@ -46,9 +46,13 @@ namespace CookAndRun.Cooking
             }
             float delta = packing ? Time.unscaledDeltaTime : Time.deltaTime;
             foreach (var slot in slots) {
+                var before = slot.State;
                 if(slot.State==PattyState.Cooking && GameplayLoadingBridge.ConsumeTutorialCookingSkip(true))
                     slot.Tick(System.Math.Max(0,slot.CookSeconds-slot.ElapsedSeconds));
                 else slot.Tick(delta);
+                string scene = SceneManager.GetActiveScene().name;
+                if (before == PattyState.Cooking && slot.State == PattyState.Cooked && (scene == "Kitchen" || scene == "Making_Burger"))
+                    CookAndRun.Audio.GameAudio.PlayThrottled(CookAndRun.Audio.SoundCue.CookingReady, .2f);
             }
         }
     }

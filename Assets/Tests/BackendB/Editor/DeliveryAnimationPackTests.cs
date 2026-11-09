@@ -27,7 +27,8 @@ public sealed class DeliveryAnimationPackTests
             for(int i=0;i<saved.Length;i++){var r=e.frames[i].unity_rect_bottom_left;Assert.AreEqual(new Rect(r[0],r[1],r[2],r[3]),saved[i].rect,e.path+":"+i);}
         }
         Assert.AreEqual(1254,p.npc[3].texture.width);Assert.AreEqual(314,p.npc[3].rect.width);Assert.AreEqual(313,p.npc[1].rect.width);
-        Assert.AreEqual("Assets/Sprites/Common/Delivery/Process/delivery_envelope.png",AssetDatabase.GetAssetPath(p.envelope.texture));
+        Assert.AreEqual("Assets/Sprites/Tutorial/Delivery/AnimationPackV3/NpcEnvelope.asset",AssetDatabase.GetAssetPath(p.envelope));
+        Assert.AreEqual(p.npcBagPixels.size,p.envelope.rect.size);
         CollectionAssert.AreEqual(new[]{"front_idle","raise_hands","reach","ready_to_grip","hold_bag","happy_bag","annoyed_bag","blink_bag","turn_front_quarter","turn_profile","turn_rear_quarter","back_stand","back_walk_left_pass","back_walk_left_plant","back_walk_right_pass","back_walk_right_plant"},p.npcNames);
         EditorSceneManager.OpenScene("Assets/Scenes/Tutorial_delivery.unity");var c=Object.FindFirstObjectByType<TutorialDeliveryController>();
         Assert.AreSame(p,c.firstPerson.animationPack);Assert.IsFalse(c.firstPerson.composition.Find("DarkDoorway").gameObject.activeSelf);Assert.IsFalse(c.firstPerson.composition.Find("ForegroundFrame").gameObject.activeSelf);

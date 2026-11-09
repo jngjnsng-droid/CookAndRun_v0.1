@@ -20,6 +20,11 @@ public sealed class OrderArrivalTests
     static int ArrivalFrame => ((int[])typeof(GameAudio).GetField("playedFrames",BindingFlags.Instance|BindingFlags.NonPublic)
         .GetValue(Object.FindFirstObjectByType<GameAudio>()))[(int)SoundCue.OrderArrived];
     static IEnumerator Load(string name) {var op=SceneManager.LoadSceneAsync(name);while(!op.isDone)yield return null;}
+    static void AssertNoArrivalPanel(Stage1HUD hud)
+    {
+        Assert.IsNull(hud.transform.Find("OrderArrivalNotice"),"주문 버튼 아래 별도 안내 칸을 만들지 않는다.");
+        Assert.IsFalse(hud.modeLabel.gameObject.activeSelf,"이전 안내 Text도 표시하지 않는다.");
+    }
     static IEnumerator Until(Func<bool> condition)
     {
         float deadline=Time.realtimeSinceStartup+45;
@@ -42,7 +47,7 @@ public sealed class OrderArrivalTests
         var receipt=(Button)opening.GetType().GetProperty("OrderReceiptButton").GetValue(opening);
         receipt.onClick.Invoke();yield return null;
         var tutorialHud=Stage1Run.Instance.hud;
-        Assert.IsFalse(tutorialHud.transform.Find("OrderArrivalNotice").gameObject.activeSelf);
+        AssertNoArrivalPanel(tutorialHud);
         tutorialHud.CloseOrders();yield return null;Assert.AreEqual(tutorialChime,ArrivalFrame,"튜토리얼 알림 중복 금지");
 
         Assert.IsTrue(flow.ReturnToStageSelection());
@@ -50,9 +55,9 @@ public sealed class OrderArrivalTests
         Assert.IsTrue(flow.TrySelectStage(1));
         yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && flow.CanAcceptActions && Stage1Run.Instance!=null);
         var run=Stage1Run.Instance;var hud=run.hud;
-        yield return Until(()=>hud.transform.Find("OrderArrivalNotice")?.gameObject.activeSelf==true);
+        yield return Until(()=>ArrivalFrame>tutorialChime);
         int firstChime=ArrivalFrame;Assert.Greater(firstChime,tutorialChime);
-        Assert.AreEqual("새 주문 3건이 들어왔어요!\n위 주문서를 확인하세요.",hud.modeLabel.text);
+        AssertNoArrivalPanel(hud);
         Assert.IsFalse(Stage1HUD.OpeningOrderPending,"본편 진입에 오프닝을 다시 재생하지 않음");
         Assert.IsFalse(flow.IsClockSuspended);
         Capture("ArrivalLandscape",1280,720);Capture("ArrivalPortrait",523,807);
@@ -61,7 +66,7 @@ public sealed class OrderArrivalTests
         yield return new WaitForSecondsRealtime(.1f);
         Assert.Less(flow.Session.RemainingSeconds,seconds,"도착 안내 중에도 영업 시간 진행");
         hud.OpenOrders();yield return null;yield return null;
-        Assert.IsFalse(hud.transform.Find("OrderArrivalNotice").gameObject.activeSelf);
+        AssertNoArrivalPanel(hud);
         var header=(RectTransform)hud.ordersClose.transform;
         var tabs=(RectTransform)hud.ordersPanel.transform.Find("Orders");
         var viewport=(RectTransform)hud.ordersPanel.transform.Find("OrderViewport");
@@ -97,14 +102,14 @@ public sealed class OrderArrivalTests
         Assert.AreEqual(firstChime,ArrivalFrame,"로딩/일시정지 중 새 주문 알림 보류");
         flow.EndLoading(loading);yield return null;Assert.AreEqual(firstChime,ArrivalFrame);
         flow.SetPaused(false);
-        yield return Until(()=>hud.transform.Find("OrderArrivalNotice").gameObject.activeSelf);
+        yield return Until(()=>ArrivalFrame>firstChime);
         int secondChime=ArrivalFrame;Assert.Greater(secondChime,firstChime);
         Assert.AreEqual(2,run.Batch.BatchNumber);Assert.AreEqual(3,flow.Session.CompletedOrders);
         Assert.AreEqual(wallet+24000,flow.Session.Wallet);
         flow.SetPaused(true);yield return null;
-        Assert.IsFalse(hud.transform.Find("OrderArrivalNotice").gameObject.activeSelf);
+        AssertNoArrivalPanel(hud);
         flow.SetPaused(false);yield return null;yield return null;
-        Assert.IsTrue(hud.transform.Find("OrderArrivalNotice").gameObject.activeSelf);
+        AssertNoArrivalPanel(hud);
         Assert.AreEqual(secondChime,ArrivalFrame,"일시정지에서 복귀하면 안내만 복원");
         hud.OpenOrders();hud.CloseOrders();yield return null;Assert.AreEqual(secondChime,ArrivalFrame);
     }

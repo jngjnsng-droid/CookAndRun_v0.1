@@ -13771,8 +13771,65 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   source: {fileID: 931025430}
   display: {fileID: 1892906882}
-  uniformWorldScale: 0.6187
+  uniformWorldScale: 0.62016803
   footOffset: 0
+  calibratedFrames:
+  - {fileID: -1998929749532079658, guid: 79351514a11b0ef4e8e83dd810b5b911, type: 3}
+  - {fileID: 1961261888448545875, guid: 79351514a11b0ef4e8e83dd810b5b911, type: 3}
+  - {fileID: 7696556100475940419, guid: 79351514a11b0ef4e8e83dd810b5b911, type: 3}
+  - {fileID: -3153912411639991545, guid: 79351514a11b0ef4e8e83dd810b5b911, type: 3}
+  - {fileID: -3743734681194631011, guid: 79351514a11b0ef4e8e83dd810b5b911, type: 3}
+  - {fileID: -4649400827115149918, guid: 79351514a11b0ef4e8e83dd810b5b911, type: 3}
+  - {fileID: 9152335312322662849, guid: 79351514a11b0ef4e8e83dd810b5b911, type: 3}
+  - {fileID: 7638040634089209891, guid: 79351514a11b0ef4e8e83dd810b5b911, type: 3}
+  - {fileID: 4595118437636943210, guid: 79351514a11b0ef4e8e83dd810b5b911, type: 3}
+  - {fileID: 2676363812770340107, guid: 79351514a11b0ef4e8e83dd810b5b911, type: 3}
+  - {fileID: -5792314678114834082, guid: 79351514a11b0ef4e8e83dd810b5b911, type: 3}
+  - {fileID: -2245594947350029271, guid: 79351514a11b0ef4e8e83dd810b5b911, type: 3}
+  - {fileID: -8269770498661101174, guid: dc99314f1d751d34298c4613ec71a64e, type: 3}
+  - {fileID: 555257084377883010, guid: dc99314f1d751d34298c4613ec71a64e, type: 3}
+  - {fileID: 7409840732728335512, guid: dc99314f1d751d34298c4613ec71a64e, type: 3}
+  - {fileID: 7095685709254557698, guid: dc99314f1d751d34298c4613ec71a64e, type: 3}
+  - {fileID: 2909899765469187258, guid: dc99314f1d751d34298c4613ec71a64e, type: 3}
+  - {fileID: 5061566523110110959, guid: dc99314f1d751d34298c4613ec71a64e, type: 3}
+  calibratedScales:
+  - 0.62016803
+  - 0.62016803
+  - 0.62016803
+  - 0.62016803
+  - 0.62016803
+  - 0.62016803
+  - 0.6054605
+  - 0.6054605
+  - 0.6054605
+  - 0.6054605
+  - 0.6054605
+  - 0.6054605
+  - 0.60058135
+  - 0.59246534
+  - 0.60058135
+  - 0.6047233
+  - 0.59246534
+  - 0.60058135
+  calibratedFeet:
+  - 0.007634167
+  - 0.007634167
+  - 0.007634167
+  - 0.007634167
+  - 0.007634167
+  - 0.007634167
+  - -0.005637059
+  - -0.005637059
+  - -0.005637059
+  - -0.005637059
+  - -0.005637059
+  - -0.005637059
+  - -0.010039783
+  - -0.017363211
+  - -0.010039783
+  - -0.0035734714
+  - -0.014689697
+  - -0.010039742
 --- !u!1 &932235597
 GameObject:
   m_ObjectHideFlags: 0
@@ -17196,9 +17253,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 894945321173968318, guid: fc27a3cafe6d55e488d14798807f9a01, type: 3}
-  m_Type: 1
-  m_PreserveAspect: 0
+  m_Sprite: {fileID: 21300000, guid: 082154c67902c1146aec9b5ee78de6a3, type: 2}
+  m_Type: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -28212,8 +28269,8 @@ Transform:
   m_GameObject: {fileID: 1892906880}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.1077888, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: 0.012339044, z: 0}
+  m_LocalScale: {x: 1.1104172, y: 1.0023727, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 931025431}

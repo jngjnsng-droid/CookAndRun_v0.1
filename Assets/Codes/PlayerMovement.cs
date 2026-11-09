@@ -22,6 +22,7 @@ public class PlayerMovement : MonoBehaviour
         animator = GetComponent<Animator>();
 
         currentSpeed = walkSpeed;
+        if (!TryGetComponent<PlayerMotionFeedback>(out _)) gameObject.AddComponent<PlayerMotionFeedback>();
     }
 
     private void Update()

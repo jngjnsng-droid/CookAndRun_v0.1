@@ -85,6 +85,7 @@ namespace CookAndRun.Cooking
         {
             if (!CanInteract() || !GrillInteractionInput.IsNearest(this)) return 0;
             int moved = inventory.MoveAllCookedPattiesTo(stock);
+            if (moved > 0) CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.TrayPlace);
             RefreshPrompt();
             return moved;
         }

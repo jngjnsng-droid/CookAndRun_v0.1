@@ -1,0 +1,1019 @@
+fileFormatVersion: 2
+guid: 5db685e551fd9054c927ee127be1da1e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 322961008450108850
+    second: man_delivery_16_0
+  - first:
+      213: -5862927640933265790
+    second: man_delivery_16_1
+  - first:
+      213: -7664337497824969542
+    second: man_delivery_16_2
+  - first:
+      213: 5964062314703874752
+    second: man_delivery_16_3
+  - first:
+      213: 348186629505514276
+    second: man_delivery_16_4
+  - first:
+      213: -5706353855882957466
+    second: man_delivery_16_5
+  - first:
+      213: -1335179856512785169
+    second: man_delivery_16_6
+  - first:
+      213: -7145985286529630685
+    second: man_delivery_16_7
+  - first:
+      213: 6672701435752799503
+    second: man_delivery_16_8
+  - first:
+      213: 7863459970098915467
+    second: man_delivery_16_9
+  - first:
+      213: -3154186372593455039
+    second: man_delivery_16_10
+  - first:
+      213: 4720531722267590858
+    second: man_delivery_16_11
+  - first:
+      213: 2170212662698804680
+    second: man_delivery_16_12
+  - first:
+      213: -3858461549613081666
+    second: man_delivery_16_13
+  - first:
+      213: -942247942896146606
+    second: man_delivery_16_14
+  - first:
+      213: 4650658304175163288
+    second: man_delivery_16_15
+  - first:
+      213: 1194710140731550570
+    second: man_delivery_16_16
+  - first:
+      213: -5350494985475086007
+    second: man_delivery_16_17
+  - first:
+      213: 6351689703035643923
+    second: man_delivery_16_18
+  - first:
+      213: -6026689480814699775
+    second: man_delivery_16_19
+  - first:
+      213: -6293114683164395615
+    second: man_delivery_16_20
+  - first:
+      213: 3394078601732714656
+    second: man_delivery_16_21
+  - first:
+      213: -6417980624974388590
+    second: man_delivery_16_22
+  - first:
+      213: 7436823991539282921
+    second: man_delivery_16_23
+  - first:
+      213: 7605068468384455834
+    second: man_delivery_16_24
+  - first:
+      213: -365584951617928886
+    second: man_delivery_16_25
+  - first:
+      213: -6346885570152669832
+    second: man_delivery_16_26
+  - first:
+      213: -1499900270506646022
+    second: man_delivery_16_27
+  - first:
+      213: -1055064404993933079
+    second: man_delivery_16_28
+  - first:
+      213: 5751852274412479614
+    second: man_delivery_16_29
+  - first:
+      213: -4582655207884789798
+    second: man_delivery_16_30
+  - first:
+      213: 7098270493206527275
+    second: man_delivery_16_31
+  - first:
+      213: 8158563031236420647
+    second: man_delivery_16_32
+  - first:
+      213: 3514644871425270942
+    second: man_delivery_16_33
+  - first:
+      213: 8316967722547271145
+    second: man_delivery_16_34
+  - first:
+      213: 1019115229913088139
+    second: man_delivery_16_35
+  - first:
+      213: 5355562682020505470
+    second: man_delivery_16_36
+  - first:
+      213: 4935420645602781227
+    second: man_delivery_16_37
+  - first:
+      213: -3790838461988911977
+    second: man_delivery_16_38
+  - first:
+      213: 1359123411275203753
+    second: man_delivery_16_39
+  - first:
+      213: 5177903152742948918
+    second: man_delivery_16_40
+  - first:
+      213: 4036263871522090062
+    second: man_delivery_16_41
+  - first:
+      213: -7241172949717257327
+    second: man_delivery_16_42
+  - first:
+      213: 8153762783266786389
+    second: man_delivery_16_43
+  - first:
+      213: 5548266738763771826
+    second: man_delivery_16_44
+  - first:
+      213: 2427494829354267858
+    second: man_delivery_16_45
+  - first:
+      213: -7284899928098497117
+    second: man_delivery_16_46
+  - first:
+      213: 2363751823610038469
+    second: man_delivery_16_47
+  - first:
+      213: 8470331808985328565
+    second: man_delivery_16_48
+  - first:
+      213: 1336227082582951358
+    second: man_delivery_16_49
+  - first:
+      213: -8937640341012680758
+    second: man_delivery_16_50
+  - first:
+      213: -3549556494978158819
+    second: man_delivery_16_51
+  - first:
+      213: -2718320867827764165
+    second: man_delivery_16_52
+  - first:
+      213: 4761767432146091989
+    second: man_delivery_16_53
+  - first:
+      213: 5774117149135914125
+    second: man_delivery_16_54
+  - first:
+      213: -2063279034839686795
+    second: man_delivery_16_55
+  - first:
+      213: -508806847050979342
+    second: man_delivery_16_56
+  - first:
+      213: 1601792358932049638
+    second: man_delivery_16_57
+  - first:
+      213: 8270846832393896367
+    second: man_delivery_16_58
+  - first:
+      213: 3997171757757329038
+    second: man_delivery_16_59
+  - first:
+      213: -2698078519189566230
+    second: man_delivery_16_60
+  - first:
+      213: 1232272760532476575
+    second: man_delivery_16_61
+  - first:
+      213: -2767437100354604726
+    second: man_delivery_16_62
+  - first:
+      213: -7379125929220831853
+    second: man_delivery_16_63
+  - first:
+      213: 1918583536210142310
+    second: man_delivery_16_64
+  - first:
+      213: 7330537523401465547
+    second: man_delivery_16_65
+  - first:
+      213: 3968905828887039537
+    second: man_delivery_16_66
+  - first:
+      213: 2362500380290534799
+    second: man_delivery_16_67
+  - first:
+      213: -1603473945255593089
+    second: man_delivery_16_68
+  - first:
+      213: -9158898687246516772
+    second: man_delivery_16_69
+  - first:
+      213: -6577357406097014179
+    second: man_delivery_16_70
+  - first:
+      213: 8497425029800751208
+    second: man_delivery_16_71
+  - first:
+      213: -4620144908922251731
+    second: man_delivery_16_72
+  - first:
+      213: -8481849398371505758
+    second: man_delivery_16_73
+  - first:
+      213: 7772313601736246826
+    second: man_delivery_16_74
+  - first:
+      213: -9028356828714084674
+    second: man_delivery_16_75
+  - first:
+      213: 874177435124600785
+    second: man_delivery_16_76
+  - first:
+      213: 5400437784154117833
+    second: man_delivery_16_77
+  - first:
+      213: 2135997306270249190
+    second: man_delivery_16_78
+  - first:
+      213: -2228772362409522758
+    second: man_delivery_16_79
+  - first:
+      213: -6774832337778945433
+    second: man_delivery_16_80
+  - first:
+      213: -7734539380992257345
+    second: man_delivery_16_81
+  - first:
+      213: 2366713311313495332
+    second: man_delivery_16_82
+  - first:
+      213: -3216828866614979020
+    second: man_delivery_16_83
+  - first:
+      213: -4237125479018482684
+    second: man_delivery_16_84
+  - first:
+      213: 3067599101291376160
+    second: man_delivery_16_85
+  - first:
+      213: 2188681107233817913
+    second: man_delivery_16_86
+  - first:
+      213: -4219026850330980559
+    second: man_delivery_16_87
+  - first:
+      213: 7095644351116043721
+    second: man_delivery_16_88
+  - first:
+      213: -3781147672330265155
+    second: man_delivery_16_89
+  - first:
+      213: 829481243087135052
+    second: man_delivery_16_90
+  - first:
+      213: -5222358632967749324
+    second: man_delivery_16_91
+  - first:
+      213: -3320832654557016578
+    second: man_delivery_16_92
+  - first:
+      213: -386602276596325024
+    second: man_delivery_16_93
+  - first:
+      213: -6047716325190470773
+    second: man_delivery_16_94
+  - first:
+      213: -2563100837778329500
+    second: man_delivery_16_95
+  - first:
+      213: 6259726074246108541
+    second: man_delivery_16_96
+  - first:
+      213: 9210094132916099187
+    second: man_delivery_16_97
+  - first:
+      213: -4011369314092032924
+    second: man_delivery_16_98
+  - first:
+      213: 1857492317282119668
+    second: man_delivery_16_99
+  - first:
+      213: -6262471050261811725
+    second: man_delivery_16_100
+  - first:
+      213: -1351538984009452074
+    second: man_delivery_16_101
+  - first:
+      213: 81276645652851990
+    second: man_delivery_16_102
+  - first:
+      213: 2613314602369664696
+    second: man_delivery_16_103
+  - first:
+      213: -5755103408052697803
+    second: man_delivery_16_104
+  - first:
+      213: 5978731980291404084
+    second: man_delivery_16_105
+  - first:
+      213: -8051772856204906710
+    second: man_delivery_16_106
+  - first:
+      213: -7099784962012451211
+    second: man_delivery_16_107
+  - first:
+      213: -1424990154047385574
+    second: man_delivery_16_108
+  - first:
+      213: -454207101512644568
+    second: man_delivery_16_109
+  - first:
+      213: -4071192094825788181
+    second: man_delivery_16_110
+  - first:
+      213: 1754045786641125070
+    second: man_delivery_16_111
+  - first:
+      213: 2670308163418523053
+    second: man_delivery_16_112
+  - first:
+      213: 2516175528125781028
+    second: man_delivery_16_113
+  - first:
+      213: 127453124723355686
+    second: man_delivery_16_114
+  - first:
+      213: 7921659351915214076
+    second: man_delivery_16_115
+  - first:
+      213: 2667372754672108458
+    second: man_delivery_16_116
+  - first:
+      213: -8123337028399115391
+    second: man_delivery_16_117
+  - first:
+      213: 824777144011387300
+    second: man_delivery_16_118
+  - first:
+      213: -8331324708226810161
+    second: man_delivery_16_119
+  - first:
+      213: -3989972279211777984
+    second: man_delivery_16_120
+  - first:
+      213: -4197304731086499349
+    second: man_delivery_16_121
+  - first:
+      213: -6280797946970451255
+    second: man_delivery_16_122
+  - first:
+      213: -15199610362266953
+    second: man_delivery_16_123
+  - first:
+      213: 2735468336284587793
+    second: man_delivery_16_124
+  - first:
+      213: 8550223019592448385
+    second: man_delivery_16_125
+  - first:
+      213: 3967484211531043750
+    second: man_delivery_16_126
+  - first:
+      213: 8698853990464208487
+    second: man_delivery_16_127
+  - first:
+      213: -4545969212924051487
+    second: man_delivery_16_128
+  - first:
+      213: 2458607089494568746
+    second: man_delivery_16_129
+  - first:
+      213: -5141108776494372153
+    second: man_delivery_16_130
+  - first:
+      213: 378289020767111656
+    second: man_delivery_16_131
+  - first:
+      213: -5093803060127105242
+    second: man_delivery_16_132
+  - first:
+      213: 977624005259946358
+    second: man_delivery_16_133
+  - first:
+      213: 2809744638927112641
+    second: man_delivery_16_134
+  - first:
+      213: -1630040050815382439
+    second: man_delivery_16_135
+  - first:
+      213: 2596441593719847931
+    second: man_delivery_16_136
+  - first:
+      213: -4754451580349174729
+    second: man_delivery_16_137
+  - first:
+      213: 5454269230853445353
+    second: man_delivery_16_138
+  - first:
+      213: 7130991649033485238
+    second: man_delivery_16_139
+  - first:
+      213: 3775181999037721801
+    second: man_delivery_16_140
+  - first:
+      213: 5380066354585148992
+    second: man_delivery_16_141
+  - first:
+      213: 3129730250762948007
+    second: man_delivery_16_142
+  - first:
+      213: 7256106618176827155
+    second: man_delivery_16_143
+  - first:
+      213: 2574568802609970174
+    second: man_delivery_16_144
+  - first:
+      213: 5903060785993596811
+    second: man_delivery_16_145
+  - first:
+      213: -3311701557894994908
+    second: man_delivery_16_146
+  - first:
+      213: 5877089161288108597
+    second: man_delivery_16_147
+  - first:
+      213: -3993890484596093128
+    second: man_delivery_16_148
+  - first:
+      213: -2201691321940655298
+    second: man_delivery_16_149
+  - first:
+      213: -6748023069072568822
+    second: man_delivery_16_150
+  - first:
+      213: -5491671674425771468
+    second: man_delivery_16_151
+  - first:
+      213: -2856451188268984907
+    second: man_delivery_16_152
+  - first:
+      213: -9138376859069492344
+    second: man_delivery_16_153
+  - first:
+      213: -910968492744780938
+    second: man_delivery_16_154
+  - first:
+      213: 7756823058071283063
+    second: man_delivery_16_155
+  - first:
+      213: -6137613682507886551
+    second: man_delivery_16_156
+  - first:
+      213: 5720957732798368943
+    second: man_delivery_16_157
+  - first:
+      213: -3104310648897399048
+    second: man_delivery_16_158
+  - first:
+      213: -8033028342994396620
+    second: man_delivery_16_159
+  - first:
+      213: 3951580444365010170
+    second: man_delivery_16_160
+  - first:
+      213: 6654885955153577314
+    second: man_delivery_16_161
+  - first:
+      213: -1839596593917443777
+    second: man_delivery_16_162
+  - first:
+      213: -6271943444255305281
+    second: man_delivery_16_163
+  - first:
+      213: 565484754817743211
+    second: man_delivery_16_164
+  - first:
+      213: 2399081344214316493
+    second: man_delivery_16_165
+  - first:
+      213: -3185248884592724417
+    second: man_delivery_16_166
+  - first:
+      213: 4690913024100575094
+    second: man_delivery_16_167
+  - first:
+      213: -415288749473724428
+    second: man_delivery_16_168
+  - first:
+      213: 5302766701604623741
+    second: man_delivery_16_169
+  - first:
+      213: -1975005629252402653
+    second: man_delivery_16_170
+  - first:
+      213: -3459904237858644014
+    second: man_delivery_16_171
+  - first:
+      213: 6531149558905104078
+    second: man_delivery_16_172
+  - first:
+      213: -5722646774654172724
+    second: man_delivery_16_173
+  - first:
+      213: 3396534284935372529
+    second: man_delivery_16_174
+  - first:
+      213: -2039949635474127378
+    second: man_delivery_16_175
+  - first:
+      213: 2130446779851963625
+    second: man_delivery_16_176
+  - first:
+      213: -1382476859224598661
+    second: man_delivery_16_177
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 1
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: 00_wait
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 941
+        width: 313
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc03ee256b610d6418bdf7df1d67b09b
+      internalID: -520945066
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_blink
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 941
+        width: 314
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9cb544892df318b49b85bfcb514588c5
+      internalID: -456561905
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_reach_empty
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 941
+        width: 313
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c22f4deb5c8e8e9469743a27223d39f1
+      internalID: 1667429301
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_grasp_bag
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 941
+        width: 314
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59ddc19b446a46441825e8454231c9c3
+      internalID: 1783738420
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_hold_bag
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 627
+        width: 313
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57d0198ff3265db498e205d293f1ef7b
+      internalID: 1228405194
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 05_happy_bag
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 627
+        width: 314
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cce49af96d825a049aaa3820cec74c2d
+      internalID: -130621501
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 06_angry_bag
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 627
+        width: 313
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 69e315687d2d5464f81118c8cdb2644f
+      internalID: -9627730
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 07_cradle_bag
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 627
+        width: 314
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bcbded3e393c315478c7f0bcf7d5fc26
+      internalID: -1416399920
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 08_calm_reach
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 314
+        width: 313
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 60d308c66ca08ef4c85b302a9e0fc6a6
+      internalID: -1805660419
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 09_calm_grip
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 314
+        width: 314
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 967404c5f0fb76942b3bccc3aa92cf0f
+      internalID: 725082762
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 10_calm_pull
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 314
+        width: 313
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df1aa0d6dd9346b4bacb6bde19c8a6b5
+      internalID: -1615562622
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 11_calm_close
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 314
+        width: 314
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c19c1cc0ff3a4d04aba0394614bcb9d2
+      internalID: 1073937448
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 12_angry_reach
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 313
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cd33bbf79efb1344e88d79763cdf6cfb
+      internalID: 414251648
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 13_angry_grip
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 0
+        width: 314
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2e4f5f5817560eb41bb48eab30fce218
+      internalID: 1028951717
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 14_angry_pull
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 0
+        width: 313
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6a4ea7b6b94e6b41982e4602bc55f50
+      internalID: -2071242619
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 15_angry_close
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 0
+        width: 314
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e75c3f00e4bf65b4483016d5264d0de8
+      internalID: 198408062
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID: ee5fec84aa4340f469d124e87923fbd1
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      00_wait: -520945066
+      01_blink: -456561905
+      02_reach_empty: 1667429301
+      03_grasp_bag: 1783738420
+      04_hold_bag: 1228405194
+      05_happy_bag: -130621501
+      06_angry_bag: -9627730
+      07_cradle_bag: -1416399920
+      08_calm_reach: -1805660419
+      09_calm_grip: 725082762
+      10_calm_pull: -1615562622
+      11_calm_close: 1073937448
+      12_angry_reach: 414251648
+      13_angry_grip: 1028951717
+      14_angry_pull: -2071242619
+      15_angry_close: 198408062
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

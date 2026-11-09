@@ -116,7 +116,7 @@ namespace CookAndRun.Delivery
             for(int i=0;i<o.expected.burgers.Count;i++) {
                 Section("햄버거 "+(i+1)+" · 구성 재료",ref y);
                 var ingredients=o.expected.burgers[i].ingredients.GroupBy(a=>a.id).Select(g=>new Amount(g.Key,Name(g.First()),g.Sum(a=>a.count))).ToArray();
-                Grid(ingredients,ref y);
+                Grid(ingredients,ref y,5);
             }
             content.sizeDelta=new Vector2(712,Mathf.Max(scroll.viewport.rect.height,y+18));scroll.StopMovement();scroll.verticalNormalizedPosition=1;
         }
@@ -232,16 +232,17 @@ namespace CookAndRun.Delivery
             var band=Rect(content,caption,8,y,692,38);var bg=band.gameObject.AddComponent<Image>();bg.color=new Color(.96f,.81f,.45f);bg.raycastTarget=false;
             Label(band,"Caption",caption,12,0,664,38,22);y+=42;
         }
-        void Grid(Amount[] entries,ref float y)
+        void Grid(Amount[] entries,ref float y,int columns=3)
         {
+            float cellWidth=696f/columns;
             for(int i=0;i<entries.Length;i++) {
-                var a=entries[i];var card=Rect(content,"Item_"+a.id,8+(i%3)*232,y+(i/3)*72,224,64);
+                var a=entries[i];var card=Rect(content,"Item_"+a.id,8+(i%columns)*cellWidth,y+(i/columns)*72,cellWidth-8,64);
                 var bg=card.gameObject.AddComponent<Image>();bg.color=new Color(.99f,.93f,.77f);bg.raycastTarget=false;
                 var iconRect=Rect(card,"Icon",8,10,44,44);var icon=iconRect.gameObject.AddComponent<Image>();icon.sprite=art!=null?art.Food(a.id):null;icon.enabled=icon.sprite!=null;icon.preserveAspect=true;icon.raycastTarget=false;
-                var name=Label(card,"Name",Name(a),58,5,158,28,19);name.resizeTextForBestFit=true;name.resizeTextMinSize=15;name.resizeTextMaxSize=19;
-                Label(card,"Quantity","× "+a.count,58,33,158,26,20);
+                var name=Label(card,"Name",Name(a),54,5,cellWidth-66,28,19);name.resizeTextForBestFit=true;name.resizeTextMinSize=14;name.resizeTextMaxSize=19;
+                Label(card,"Quantity","× "+a.count,54,33,cellWidth-66,26,20);
             }
-            y+=Mathf.CeilToInt(entries.Length/3f)*72;
+            y+=Mathf.CeilToInt(entries.Length/(float)columns)*72;
         }
         static string Name(Amount a) {
             switch(a.id) {

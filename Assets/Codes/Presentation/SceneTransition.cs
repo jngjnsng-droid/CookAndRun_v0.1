@@ -62,13 +62,11 @@ namespace CookAndRun.Presentation
                     group.blocksRaycasts = true;
                     if (startingTutorial)
                     {
-                        // 시작 메뉴를 2초 동안 검게 덮은 뒤 오토바이를 표시한다.
+                        // 시작 메뉴를 2초 동안 검게 덮고 새 씬 준비가 끝나면 오토바이를 표시한다.
                         character.color = Color.clear;
                         yield return Fade(0, 1, 2f, true);
-                        character.color = Color.white;
-                        animationStart = Time.realtimeSinceStartup;
                     }
-                    else { group.alpha = 1; character.color = Color.white; }
+                    else { group.alpha = 1; character.color = Color.clear; }
                 }
                 var operation = SceneManager.LoadSceneAsync(sceneName);
                 if (operation == null) throw new InvalidOperationException("씬 로드 요청 실패: " + sceneName);
@@ -86,11 +84,16 @@ namespace CookAndRun.Presentation
                 yield return null;
                 if (!skip)
                 {
+                    // 씬 로드 직전의 짧은 출발음은 로딩 정체/리스너 교체 중 끝날 수 있다.
+                    // 새 씬이 준비된 프레임부터 오토바이 동작과 소리를 함께 시작하고 끝까지 보여 준다.
+                    character.color = Color.white;
+                    animationStart = Time.realtimeSinceStartup;
+                    float departureSeconds = CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.Departure);
                     float total = config == null ? 3f : Mathf.Max(fade * 2, config.totalSeconds);
                     while (Time.realtimeSinceStartup - started < total - revealFade) yield return null;
                     // 로딩이 빨라도 오토바이가 적어도 한 번은 움직이게 한다.
-                    if (startingTutorial)
-                        while (Time.realtimeSinceStartup - animationStart < 1f) yield return null;
+                    float visibleSeconds = startingTutorial ? Mathf.Max(1f, departureSeconds) : departureSeconds;
+                    while (Time.realtimeSinceStartup - animationStart < visibleSeconds) yield return null;
                     if (sceneName == "Kitchen")
                     {
                         // 오토바이만 먼저 지운다. 검정 배경은 완전히 불투명하게 유지한다.

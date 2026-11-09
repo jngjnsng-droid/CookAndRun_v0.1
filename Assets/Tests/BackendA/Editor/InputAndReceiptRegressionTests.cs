@@ -104,6 +104,15 @@ public sealed class InputAndReceiptRegressionTests
         yield return null;Assert.IsTrue(panel.activeSelf,"배달 안내는 유지하고 주방 안내로 돌아가지 않음");
         Assert.IsFalse(hud.orders.gameObject.activeSelf);
     }
+    static void AssertOnlyDeliveryGuide(Component guide)
+    {
+        var panel=(GameObject)guide.GetType().GetField("panel").GetValue(guide);
+        if(!panel.activeSelf)return;
+        Assert.AreEqual("배달 안내",((Text)guide.GetType().GetField("progress").GetValue(guide)).text);
+        Assert.IsFalse(((Image)guide.GetType().GetField("card").GetValue(guide)).gameObject.activeSelf,"냉장고/주방 카드는 숨긴다.");
+        string instruction=((Text)guide.GetType().GetField("instruction").GetValue(guide)).text;
+        StringAssert.DoesNotContain("냉장고",instruction);StringAssert.DoesNotContain("음료를 챙겨",instruction);
+    }
     static void Capture(string name,int width,int height)
     {
         Runtime("CookAndRun.Delivery.Editor.DeliveryGraphicsAudit").GetMethod("CaptureScene").Invoke(null,

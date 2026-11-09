@@ -142,6 +142,7 @@ namespace CookAndRun.Cooking
             if (changed && wasEmpty && slots[index].state.State == PattyState.Cooking) GameAudio.Play(SoundCue.FryerStart);
             if (changed && previousState == PattyState.Cooked) GameAudio.Play(SoundCue.FoodPickup);
             if (changed && previousState == PattyState.Burnt) GameAudio.Play(SoundCue.Discard);
+            if (!changed && previousState == PattyState.Cooked) { GameAudio.PlayThrottled(SoundCue.Rejected, .25f); KitchenInventoryView.HighlightFull(); }
             RefreshAll();
             return changed;
         }

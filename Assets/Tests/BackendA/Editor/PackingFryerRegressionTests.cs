@@ -118,6 +118,7 @@ public sealed class PackingFryerRegressionTests
         }
         ((Button)Get(assembly,"finishButton")).onClick.Invoke();
         // 본편은 완성 후 연속 조리를 유지하므로 기존 뒤로 가기 버튼으로 주방에 복귀한다.
+        Assert.AreEqual("Making_Burger",SceneManager.GetActiveScene().name,"본편 완성은 연속 조리를 유지한다.");
         ((Button)Get(assembly,"backButton")).onClick.Invoke();
         yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && Flow.Instance.CanAcceptActions);yield return null;
         fryer=Find("FryerSystem");var restored=(FryerSlotState)Get(Slot(fryer,0),"state");

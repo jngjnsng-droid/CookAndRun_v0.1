@@ -8,6 +8,9 @@ namespace CookAndRun.Cooking
         private KitchenCookingConfig config;
         private SpriteRenderer smoke, frame, fill;
         private float width, foodWidth, gaugeY, smokeY;
+        private PattyState previous;
+        private bool observed;
+        private float readyFlash;
         /// <summary>설치 담당이 이미지/정렬과 월드 너비·게이지/연기 Y 오프셋을 연결한다. displayWidth 음수는 패티 기본 너비. 상태는 변경하지 않는다.</summary>
         public void Initialize(KitchenCookingConfig settings, int sortingLayer, int order,
             float displayWidth = -1, float gaugeOffsetY = -0.28f, float smokeOffsetY = 0.35f)
@@ -35,6 +38,11 @@ namespace CookAndRun.Cooking
         public void Refresh(PattyState state, double elapsed, float cook, float burn)
         {
             if (config == null) return;
+            if (observed && state != previous) {
+                if (state == PattyState.Cooked) { readyFlash = Time.unscaledTime + .55f; CookAndRun.Feedback.GameFeedback.BurstWorld(transform.position, CookAndRun.Feedback.GameFeedback.Gold, false, this); }
+                if (state == PattyState.Burnt) CookAndRun.Feedback.GameFeedback.BurstWorld(transform.position + Vector3.up * smokeY, new Color(.2f,.18f,.15f), true, this);
+            }
+            previous = state; observed = true;
             bool occupied = state != PattyState.Empty;
             frame.enabled = fill.enabled = occupied;
             frame.sprite = config.gaugeFrame;
@@ -57,11 +65,15 @@ namespace CookAndRun.Cooking
                 ? new Rect(56, 44, 399, 81) : new Rect(23, 43, 437, 81);
             FitVisibleFill(visible, innerWidth * progress, innerHeight,
                 innerCenter + new Vector3(-innerWidth * (1 - progress) / 2, 0, 0));
-            smoke.enabled = state == PattyState.Cooking;
+            // 마지막 25%의 기존 태움 유예 구간만 표시한다. 조리 판정/시간은 바꾸지 않는다.
+            bool warning = state == PattyState.Cooked && progress >= .75f;
+            frame.color = warning ? Color.Lerp(Color.white, new Color(1,.35f,.12f), .5f+.5f*Mathf.Sin(Time.time*10)) :
+                Time.unscaledTime < readyFlash ? new Color(1,1,.35f) : Color.white;
+            smoke.enabled = state == PattyState.Cooking || state == PattyState.Burnt;
             smoke.sprite = ((int)(Time.time * 4) % 2 == 0) ? config.smokeA : config.smokeB;
             float wave = Mathf.Sin(Time.time * 3f);
             Fit(smoke, foodWidth * 0.25f, new Vector3(wave * 0.035f, smokeY + wave * 0.04f, 0));
-            smoke.color = new Color(1, 1, 1, 0.55f + wave * 0.15f);
+            smoke.color = state == PattyState.Burnt ? new Color(.2f,.18f,.15f,.5f+wave*.15f) : new Color(1, 1, 1, 0.55f + wave * 0.15f);
         }
         private void FitVisibleFill(Rect pixels, float targetWidth, float targetHeight, Vector3 center)
         {

@@ -83,6 +83,9 @@ namespace CookAndRun.Delivery
                 var orderPanel=hud.ordersPanel.transform as RectTransform;
                 if(Stage1Run.Instance!=null && Stage1Run.Instance.IsTutorial && orderPanel!=exclude)Reserve(result,orderPanel,root);
             }
+            foreach(var delivery in Object.FindObjectsByType<Stage1DeliveryController>(FindObjectsSortMode.None))
+                if(delivery.selectedReceiptLabel!=null && delivery.selectedReceiptLabel.rectTransform!=exclude)
+                    Reserve(result,delivery.selectedReceiptLabel.rectTransform,root);
             foreach(var map in Object.FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))Reserve(result,map.panel,root);
             foreach(var view in Object.FindObjectsByType<TutorialDeliveryView>(FindObjectsSortMode.None)) {
                 foreach(var rect in new[]{view.receiptButton.transform as RectTransform,view.minimapHud,view.receiptPanel.transform as RectTransform,

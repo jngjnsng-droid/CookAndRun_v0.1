@@ -271,8 +271,21 @@ namespace CookAndRun.Cooking
             if(x+half>root.rect.xMax-16)x=inventory.xMin-half-14;
             foodDetailsPanel.anchoredPosition=DeliveryUiLayout.Place(root.rect,foodDetailsPanel.rect.size,new Vector2(x,slot.center.y),obstacles);
         }
+        /// <summary>포장 컨트롤러: 실제 저장 전에 현재 선택된 음식의 표시 자료만 복사한다. 상태는 변경하지 않는다.</summary>
+        public CookAndRun.Feedback.PackingSnapshot CapturePacking()
+        {
+            var selectedIcons=new List<Image>();
+            for(int i=0;i<foodIcons.Length;i++)if(slotIndices[i]>=0&&owner.IsSelected(slotIndices[i]))selectedIcons.Add(foodIcons[i]);
+            return CookAndRun.Feedback.GameFeedback.CapturePacking(selectedIcons,PackButtonRect,paperBag,(RectTransform)panel.transform);
+        }
+        /// <summary>포장 컨트롤러: 저장 성공/화면 갱신 뒤 실제 새 봉투 칸에 효과를 연결한다. 잘못된 칸은 무시한다.</summary>
+        public void PlayPacking(CookAndRun.Feedback.PackingSnapshot snapshot, int bagIndex)
+        {
+            if(bagIndex>=0&&bagIndex<bagSlots.Count)CookAndRun.Feedback.GameFeedback.Pack(snapshot,(RectTransform)bagSlots[bagIndex].transform);
+        }
         private void ShowBag(int index)
         {
+            if(index>=0&&index<bagSlots.Count)CookAndRun.Feedback.GameFeedback.Pulse((RectTransform)bagSlots[index].transform);
             var delivery=CookAndRun.Delivery.Stage1Run.Instance?.Batch?.Delivery;
             int carried=delivery?.BagCount??0;
             if(index<carried) {

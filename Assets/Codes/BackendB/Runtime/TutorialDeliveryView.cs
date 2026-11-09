@@ -268,6 +268,7 @@ namespace CookAndRun.Delivery
         static Image Keycap(Button button) => button.transform.Find("NumberKeycap").GetComponent<Image>();
         public void ShowBags(DeliverySession value, DeliveryOrder current, DeliveryAction plan)
         {
+            GameAudio.Play(SoundCue.BagOpen);
             session = value; order = current; page = 0; selectedId = null;
             CloseReceipts(); Base("배달 가방", "봉투와 행동을 선택하세요.");
             bagArea.SetActive(true);
@@ -288,8 +289,9 @@ namespace CookAndRun.Delivery
         public void SelectBag(string id) { controller.SelectBag(id); }
         public void Highlight(string id)
         {
-            selectedId = id; foreach (var slot in slots) {
+            bool changed=selectedId!=id; selectedId = id; foreach (var slot in slots) {
                 bool selected=id!=null && slot.BagId==id; slot.selection.enabled=selected;
+                if(changed&&selected)CookAndRun.Feedback.GameFeedback.Pulse(slot.selection.rectTransform);
                 if(slot.selectedCheck!=null) slot.selectedCheck.enabled=selected;
             }
             selectedBagIcon.gameObject.SetActive(assetPack==null && id != null);
@@ -408,14 +410,16 @@ namespace CookAndRun.Delivery
         }
         public IEnumerator AnimateHandoff(Transform destination)
         {
+            GameAudio.Play(SoundCue.Handoff);
             handoffStart = controller.Player.position + Vector3.up;
             handoffDestination = destination;
             float t = 0;
             while (t < .45f && !skipHandoff) {
                 handoffProgress = Mathf.Clamp01(t / .45f); UpdateHandoffPosition();
-                t += Time.unscaledDeltaTime; yield return null;
+                t += CookAndRun.Feedback.GameFeedback.Delta; yield return null;
             }
             handoffProgress = 1; UpdateHandoffPosition();
+            CookAndRun.Feedback.GameFeedback.Contact(handoffIcon);
             if ((presentedResult.Actions & DeliveryAction.Door) != 0) yield return new WaitForSecondsRealtime(.2f);
             handoffIcon.gameObject.SetActive(false); skip.gameObject.SetActive(false);
         }
@@ -426,6 +430,7 @@ namespace CookAndRun.Delivery
                 + Vector2.up * Mathf.Sin(handoffProgress * Mathf.PI) * 45;
         }
         bool portraitReaction;
+        DeliveryResult feedbackResult;
         public void ShowReaction(DeliveryResult result, string response, bool portrait)
         {
             presentedResult = result; Base("배달 결과", ""); resultLayout = true;
@@ -437,6 +442,7 @@ namespace CookAndRun.Delivery
             title.color = result.Success ? new Color(.15f,.4f,.17f) : new Color(.65f,.14f,.1f);
             ShowResult(result,controller.RemainingBags);primary.interactable=false;
             ShowCustomerResponse(response);
+            if(!ReferenceEquals(feedbackResult,result)){feedbackResult=result;CookAndRun.Feedback.GameFeedback.Celebrate(speechText.rectTransform,result.Success,true);}
         }
         public void ShowResult(DeliveryResult result, int remaining)
         {
@@ -616,6 +622,7 @@ namespace CookAndRun.Delivery
             if (receiptOrderBadge != null) receiptOrderBadge.text = controller.PendingOrderCount.ToString();
             var area = ((RectTransform)transform).rect;
             LayoutFixedHud(area);
+            if(controller is Stage1DeliveryController stage1)stage1.LayoutOrderContext();
             if(controller is TutorialDeliveryController)DeliveryUiLayout.PositionDeliveryGuide();
             LayoutReceiptArtwork();
             ((RectTransform)skip.transform).anchoredPosition = new Vector2(0, area.yMin + 42);
@@ -683,6 +690,13 @@ namespace CookAndRun.Delivery
             var receiptRect=(RectTransform)receiptButton.transform;
             receiptRect.anchorMin=receiptRect.anchorMax=receiptRect.pivot=new Vector2(0,1);
             receiptRect.anchoredPosition=new Vector2(16,-top);
+            if(flowHud!=null && DeliveryUiLayout.Visible(flowHud.HeaderRect)) {
+                var root=(RectTransform)transform;
+                Rect header=DeliveryUiLayout.Bounds(flowHud.HeaderRect,root);
+                Rect receiptBounds=DeliveryUiLayout.Bounds(receiptRect,root);
+                if(header.Overlaps(receiptBounds))
+                    receiptRect.anchoredPosition=new Vector2(16,-Mathf.Max(top,area.yMax-header.yMin+12));
+            }
             if(minimapHud!=null) {
                 minimapHud.anchorMin=minimapHud.anchorMax=minimapHud.pivot=Vector2.one;
                 minimapHud.anchoredPosition=new Vector2(-16,-top);
@@ -705,6 +719,8 @@ namespace CookAndRun.Delivery
             float top=area.yMax-overlayGap;
             if(flowHud==null)flowHud=UnityEngine.Object.FindFirstObjectByType<Stage1HUD>();
             if(flowHud!=null)Reserve(flowHud.TimerRect,ref top);
+            if(controller is Stage1DeliveryController stage1 && stage1.selectedReceiptLabel!=null)
+                Reserve(stage1.selectedReceiptLabel.rectTransform,ref top);
             Reserve(receiptButton.transform as RectTransform,ref top);Reserve(minimapHud,ref top);
             return top;
         }

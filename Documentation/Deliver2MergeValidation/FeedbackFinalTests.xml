@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="6" result="Passed" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-09 10:26:39Z" end-time="2026-11-09 10:26:44Z" duration="5.0565435">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_StageIntroValidation" fullname="CookAndRun_StageIntroValidation" runstate="Runnable" testcasecount="255" result="Passed" start-time="2026-11-09 10:26:39Z" end-time="2026-11-09 10:26:44Z" duration="5.056544" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1323" name="CookAndRun.Transition.Tests.dll" fullname="/private/tmp/cook-tutorial-layout-validation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="89" result="Passed" start-time="2026-11-09 10:26:39Z" end-time="2026-11-09 10:26:44Z" duration="4.973510" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="10028" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1245" name="GameplayFeedbackTests" fullname="GameplayFeedbackTests" classname="GameplayFeedbackTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-11-09 10:26:39Z" end-time="2026-11-09 10:26:44Z" duration="4.971808" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1247" name="AssemblyLandingPausesAndDraftRestoreDoesNotReplay" fullname="GameplayFeedbackTests.AssemblyLandingPausesAndDraftRestoreDoesNotReplay" methodname="AssemblyLandingPausesAndDraftRestoreDoesNotReplay" classname="GameplayFeedbackTests" runstate="Runnable" seed="1913749024" result="Passed" start-time="2026-11-09 10:25:52Z" end-time="2026-11-09 10:26:00Z" duration="8.270665" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1251" name="CookingCompletionAndFullStorageGiveOneFeedbackWithoutChangingFood" fullname="GameplayFeedbackTests.CookingCompletionAndFullStorageGiveOneFeedbackWithoutChangingFood" methodname="CookingCompletionAndFullStorageGiveOneFeedbackWithoutChangingFood" classname="GameplayFeedbackTests" runstate="Runnable" seed="396130653" result="Passed" start-time="2026-11-09 10:26:00Z" end-time="2026-11-09 10:26:07Z" duration="6.732678" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1246" name="NewEffectsAreShortAudibleAndQuieterThanCookingStarts" fullname="GameplayFeedbackTests.NewEffectsAreShortAudibleAndQuieterThanCookingStarts" methodname="NewEffectsAreShortAudibleAndQuieterThanCookingStarts" classname="GameplayFeedbackTests" runstate="Runnable" seed="166463345" result="Passed" start-time="2026-11-09 10:26:07Z" end-time="2026-11-09 10:26:07Z" duration="0.011168" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1248" name="PackingAnimationConsumesOnceAndCancelsWhenClosed" fullname="GameplayFeedbackTests.PackingAnimationConsumesOnceAndCancelsWhenClosed" methodname="PackingAnimationConsumesOnceAndCancelsWhenClosed" classname="GameplayFeedbackTests" runstate="Runnable" seed="602632231" result="Passed" start-time="2026-11-09 10:26:07Z" end-time="2026-11-09 10:26:14Z" duration="7.112147" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1250" name="TutorialHasNoCountdownWarningAndMovementIsSilentWhenBlocked" fullname="GameplayFeedbackTests.TutorialHasNoCountdownWarningAndMovementIsSilentWhenBlocked" methodname="TutorialHasNoCountdownWarningAndMovementIsSilentWhenBlocked" classname="GameplayFeedbackTests" runstate="Runnable" seed="419356747" result="Passed" start-time="2026-11-09 10:26:14Z" end-time="2026-11-09 10:26:37Z" duration="22.965337" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1249" name="WarningsAreOncePerThresholdAndSettlementUsesActualRevenue" fullname="GameplayFeedbackTests.WarningsAreOncePerThresholdAndSettlementUsesActualRevenue" methodname="WarningsAreOncePerThresholdAndSettlementUsesActualRevenue" classname="GameplayFeedbackTests" runstate="Runnable" seed="2109156108" result="Passed" start-time="2026-11-09 10:26:37Z" end-time="2026-11-09 10:26:44Z" duration="6.738845" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: /Users/jeongjinseong/Library/Application Support/DefaultCompany/CookAndRun_StageIntroValidation/TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

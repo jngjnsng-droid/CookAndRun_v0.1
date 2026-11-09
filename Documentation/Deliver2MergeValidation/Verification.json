@@ -1,0 +1,179 @@
+{
+  "date": "2026-11-09",
+  "unity": "6000.0.65f1",
+  "branch": "Test",
+  "deliver2": "0f815b6",
+  "unique_tests": 42,
+  "passed": 42,
+  "failed": 0,
+  "tests": {
+    "AudioUiReviewTests.AllAssemblyControlsStaySeparateAtSixSizesAndEveryIngredient": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "AudioUiReviewTests.ClickSurvivesBackgroundCuesSelfClosingButtonsAndSubmit": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "AudioUiReviewTests.KeyboardAndWindowActionsPlayOnlyForAcceptedChanges": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "AudioUiReviewTests.MergedScenesUseExactlyOneMainBranchBgm": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "AudioUiReviewTests.Room105WithoutLettuceUsesItsDisplayedRecipeAndSettlesWithoutDiscount": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "AudioUiReviewTests.Stage1ClearMarksItsMapNumberAndSurvivesReplay": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "AudioUiReviewTests.StartupMenusPlayClickImmediatelyAndEngineAfterLoading": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "AudioUiReviewTests.TimeoutMarksPassingStageAndDoesNotMarkFailure": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "BurgerAssemblyOverlayTests.AssemblyKeepsKitchenCookingAndCancelDoesNotConsumePatties": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "BurgerAssemblyOverlayTests.NumberKeysPreserveThreeBurgerLayoutsAndSaveOnlySelectedDraft": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "BurgerAssemblyOverlayTests.OpenOrderRequestsAllowAssemblyAndKeepUIClicksBlocked": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "BurgerAssemblyOverlayTests.TopBunSaveFailuresKeepDraftUntilInventoryAndStockAllowCommit": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "GameplayFeedbackTests.AssemblyLandingPausesAndDraftRestoreDoesNotReplay": {
+      "result": "Passed",
+      "evidence": "FeedbackFinalTests.xml"
+    },
+    "GameplayFeedbackTests.CookingCompletionAndFullStorageGiveOneFeedbackWithoutChangingFood": {
+      "result": "Passed",
+      "evidence": "FeedbackFinalTests.xml"
+    },
+    "GameplayFeedbackTests.NewEffectsAreShortAudibleAndQuieterThanCookingStarts": {
+      "result": "Passed",
+      "evidence": "FeedbackFinalTests.xml"
+    },
+    "GameplayFeedbackTests.PackingAnimationConsumesOnceAndCancelsWhenClosed": {
+      "result": "Passed",
+      "evidence": "FeedbackFinalTests.xml"
+    },
+    "GameplayFeedbackTests.TutorialHasNoCountdownWarningAndMovementIsSilentWhenBlocked": {
+      "result": "Passed",
+      "evidence": "FeedbackFinalTests.xml"
+    },
+    "GameplayFeedbackTests.WarningsAreOncePerThresholdAndSettlementUsesActualRevenue": {
+      "result": "Passed",
+      "evidence": "FeedbackFinalTests.xml"
+    },
+    "InputAndReceiptRegressionTests.DeliveryNeverShowsKitchenGuideEvenWhenDrinkStepIsUnfinished": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "InputAndReceiptRegressionTests.TutorialBurgerCanBeAssembledUndoneAndFinishedWithKeyboard": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "OrderArrivalTests.TutorialThenStage1AnnouncesEachBatchOnceWithoutChangingGameplay": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "PackingFryerRegressionTests.PackingShowsActualContentsAndFryingSurvivesBurgerScene": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "Stage1CustomerInteractionTests.AllThreeNpcsReceiveReactAndCloseWithTheCorrectEmotion": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "Stage1CustomerInteractionTests.DoorstepBagIsLargerBesideTheDoorAndPersistsInCorridor": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "Stage1CustomerInteractionTests.EveryCustomerHasAllPosesAndBothScenesUseTheSavedArt": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "Stage1CustomerInteractionTests.EveryDoorStartsWithThreeChoicesAndWrongRoomResidentAcceptsHandoff": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "Stage1CustomerInteractionTests.PauseAndDisableStopTheCallWithoutLeavingInputLocked": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "Stage1CustomerInteractionTests.RealOrdersConsumeAndSettleOnceThenReturnToTheNextDelivery": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "StageIntroductionTests.EarnedMoneySurvivesFailureRetryWithoutReusingSettlements": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "StageIntroductionTests.ProfilePreservesLongAmountsPurchasesAndMigratesClears": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "StageIntroductionTests.SuccessfulTutorialToursMapAndUnlocksReplayWithPersistentEconomy": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "StageSelectionTests.BothMenusStartTutorialAndSelectionAllowsRepeatVisits": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "StageSelectionTests.SelectionClearsPreparationWithoutClearingInventoryWalletOrSettings": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "StageSelectionTests.SelectionHasFiveWiredStagesQuestionAndUnwiredShop": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "TutorialCompletionAndKnockTests.ClearBadgeRequiresAcceptedSuccessAndSurvivesRepeatVisit": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "TutorialCompletionAndKnockTests.FirstPersonKnockUsesOneTapAtEachOfTwoContacts": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "TutorialCompletionAndKnockTests.KnockActionContainsTwoSeparatedDryTaps": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "TutorialLessonRevisionTests.PattyCooksNaturallyWithoutSpaceAndLessonCloses": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "TutorialLessonRevisionTests.RulesConfirmedBeforeControlsDoNotRepeatAfterRunning": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "TutorialLessonRevisionTests.StoryRulesControlsAndInstantCookingLessonsKeepButtonsAndStationsVisible": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "TutorialRefreshTests.BasicBurgerAndRequestsUseRealDeltasWithoutChangingTheMainRecipe": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    },
+    "TutorialRefreshTests.BriefingGatesClockAndDeliveryShowsAutomaticRequestsAndBagChanges": {
+      "result": "Passed",
+      "evidence": "InitialTests.xml"
+    }
+  }
+}
