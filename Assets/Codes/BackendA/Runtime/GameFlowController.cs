@@ -95,7 +95,7 @@ namespace CookAndRun.Progression
         public event Action<string> ItemPurchased;
 
         private readonly System.Collections.Generic.HashSet<UnityEngine.Object> clockHolders = new System.Collections.Generic.HashSet<UnityEngine.Object>();
-        /// <summary>STAGE1 연결 모드. 기존 단건 튜토리얼/주방 흐름은 별도로 유지한다.</summary>
+        /// <summary>기존 이름을 유지한 본편 공유 주문 연결 모드(1·2번). 실제 단계는 Session.ChapterNumber로 읽는다. 0번은 별도다.</summary>
         public bool Stage1Mode {get;private set;}
         /// <summary>프론트/B 읽기: 실제 A 챕터 번호가 0인 조리·배달 튜토리얼. 화면 표시에만 0을 덧씌우지 않는다.</summary>
         public bool TutorialMode => HasRun && Session.ChapterNumber == 0;
@@ -427,7 +427,7 @@ namespace CookAndRun.Progression
         }
 
         /// <summary>프론트: Stage_Select의 0~5번 버튼이 번호(정수, 단위 없음)를 전달한다.
-        /// 이전 스테이지 클리어로 해금하며, 클리어한 단계는 다시 선택 가능하다. 0은 주방 튜토리얼 재시작(재화 보존), 1은 기존 Stage1_Start, 2~5는 내용 없는 준비 씬이다.
+        /// 이전 스테이지 클리어로 해금하며, 클리어한 단계는 다시 선택 가능하다. 0은 튜토리얼, 1은 아파트, 2는 학교 주방 시작, 3~5는 준비 씬이다.
         /// true면 로딩 시작, 잠금/소개 대기/범위 오류/다른 화면/전환 중/씬 누락이면 false이며 현재 상태를 유지한다.
         /// 스테이지 1의 시간/주문 시작은 기존 Stage1Entry가 처리하므로 버튼에서 중복 시작하지 않는다.</summary>
         public bool TrySelectStage(int stageNumber)
@@ -675,6 +675,29 @@ namespace CookAndRun.Progression
             Session=FreshSession(new[]{new ChapterRules(1,180,target),new ChapterRules(2,300,target),new ChapterRules(3,300,target)});
             Stage1Mode=true;publishedStage1Orders=0;HasRun=true;Phase=OrderPhase.AwaitingOrder;ActiveOrderId=null;clockHolders.Clear();
             Session.StartChapter();skipClockThroughFrame=Time.frameCount;Publish();return true;
+        }
+        /// <summary>학교 시작 담당이 최초 진입에 호출. 목표는 원 단위, 제한 시간은 180초다.
+        /// Stage1Mode는 기존 공통 조리/배달 연결의 호환 플래그이며 실제 단계는 Session.ChapterNumber=2다.
+        /// 중복/전환 중/음수 목표면 false. 씬 왕복에서는 재호출하지 않는다.</summary>
+        public bool StartStage2Session(long target)
+        {
+            if (IsSwitchingScene || Stage1Mode || target < 0) return false;
+            Session = FreshSession(new[] { new ChapterRules(1,180,target), new ChapterRules(2,180,target), new ChapterRules(3,300,target) });
+            Session.PrepareSelectedChapter(2);
+            Stage1Mode=true;publishedStage1Orders=0;HasRun=true;IsStage1OpeningPending=false;
+            Phase=OrderPhase.AwaitingOrder;ActiveOrderId=null;clockHolders.Clear();
+            Session.StartChapter();skipClockThroughFrame=Time.frameCount;Publish();return true;
+        }
+        /// <summary>학교 순찰 B 담당: 실제 경계 범위 진입 시 현재 RunId(단위 없음)로 요청한다.
+        /// 현재 2번 진행 중일 때만 즉시 전체 실패한다. 이전 회차/정지/중복/다른 단계는 false로 무변경.
+        /// 결과 UI는 ChapterEnded를 OnEnable에 구독, OnDisable에 해제하고 새 화면에서 Session.LastResult를 읽는다.
+        /// 이 함수가 종료를 확정하므로 프론트에서 돈·시간·봉투를 추가 차감하지 않는다.</summary>
+        public bool ReportSchoolDetection(int runId)
+        {
+            if (!Stage1Mode || Session.ChapterNumber != 2 || runId != Session.RunId || !CanAcceptActions ||
+                !Session.TryFailChapter("선생님에게 들켰어요!")) return false;
+            ActiveOrderId=null;Phase=OrderPhase.AwaitingOrder;clockHolders.Clear();
+            Publish();ChapterEnded?.Invoke(Session.LastResult);return true;
         }
         /// <summary>STAGE1 UI 소유자가 OnDisable에서 false로 반드시 해제. 중첩 창은 소유자별로 독립 유지한다.</summary>
         public void SetBusinessClockSuspended(UnityEngine.Object owner,bool held)

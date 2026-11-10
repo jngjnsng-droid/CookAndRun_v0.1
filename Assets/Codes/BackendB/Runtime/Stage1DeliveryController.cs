@@ -29,6 +29,10 @@ namespace CookAndRun.Delivery
         public Text[] receiptLabels;
         public Text selectedReceiptLabel;
         public Sprite plainButton;
+        /// <summary>학교 문 메뉴가 F 입력을 중재할 때 false. 기존 씬은 true이며 배달 행동/정산은 같은 경로를 사용한다.</summary>
+        public bool acceptDoorKey=true;
+        /// <summary>학교 숨기 담당의 이동/입력 잠금. 표시 상태만 차단하며 시간/주문을 변경하지 않는다.</summary>
+        public bool SchoolInputBlocked { get; set; }
         [Min(.1f)] public float interactionRadius=1.15f;
         [Tooltip("문 기준 F 안내/메뉴 진입 반경(월드 단위). NPC 직접 전달의 interactionRadius와 별도이며 안내와 F가 같은 값을 사용한다.")]
         [Min(.1f)] public float doorInteractionRadius=.75f;
@@ -49,7 +53,7 @@ namespace CookAndRun.Delivery
             return Mathf.Abs(player.position.x-point.position.x)<=interactionRadius && Mathf.Abs(player.position.y-point.position.y)<1.5f;}}
         /// <summary>HUD가 읽는 모달 표시 상태. 버튼 겹침을 막는 표시 정보이며 판정에는 사용하지 않는다.</summary>
         public bool IsModalOpen => view.IsReceiptOpen || view.window.activeSelf || stage==5 || emerging || (firstPerson!=null && firstPerson.IsOpen);
-        bool CanAct => isActiveAndEnabled && run!=null && !run.Ended && Flow.Instance.CanAcceptActions;
+        bool CanAct => !SchoolInputBlocked && isActiveAndEnabled && run!=null && !run.Ended && Flow.Instance.CanAcceptActions;
         /// <summary>프론트/B 읽기: 가까운 문에서 F 안내와 메뉴 진입이 공유하는 조건. NPC가 안에 있어도 동작하며
         /// 다른 창·일시정지·로딩·등장·결과 중은 false다. 반경은 Inspector의 doorInteractionRadius(월드 단위)다.</summary>
         public bool CanStartInteraction => stage==0 && CanAct && !view.IsReceiptOpen && !view.window.activeSelf && !emerging &&
@@ -96,7 +100,7 @@ namespace CookAndRun.Delivery
         void UpdateSelected()
         {
             presentation.order=Order;presentation.destinationDisplayName=Order.destinationId+"호";
-            presentation.customerDisplayName=new[]{"할머니","회사원","주민"}[run.SelectedOrder];
+            presentation.customerDisplayName=run.IsSchool?"학생":new[]{"할머니","회사원","주민"}[run.SelectedOrder];
 
         }
         /// <summary>구버전 연결 호환용. 영수증 선택은 폐지되었으며 현관 진입 시 해당 주문을 자동 선택한다.</summary>
@@ -130,7 +134,7 @@ namespace CookAndRun.Delivery
                 else if(stage!=0) {Flow.Instance.ConsumePauseShortcut();Close();}
                 return;
             }
-            if(stage==0 && !view.IsReceiptOpen && k.fKey.wasPressedThisFrame) {OpenInteraction();return;}
+            if(acceptDoorKey && stage==0 && !view.IsReceiptOpen && k.fKey.wasPressedThisFrame) {OpenInteraction();return;}
             if(stage==1 && !view.IsReceiptOpen && CanAct) {
                 view.SetMenuKeyboardState(k.digit1Key.isPressed||k.numpad1Key.isPressed?1:k.digit2Key.isPressed||k.numpad2Key.isPressed?2:k.digit3Key.isPressed||k.numpad3Key.isPressed?3:0);
                 if(k.digit1Key.wasPressedThisFrame||k.numpad1Key.wasPressedThisFrame)ActivateInteractionSlot(1);
@@ -285,7 +289,7 @@ namespace CookAndRun.Delivery
             if(run==null)return;
             if(run.Ended) {AbortForEnd();return;}
             LayoutOrderContext();
-            bool modal=!run.Ended && (IsModalOpen || run.hud.ordersPanel.activeSelf);
+            bool modal=!run.Ended && (SchoolInputBlocked || IsModalOpen || run.hud.ordersPanel.activeSelf);
             if(modal && run.hud.navigation!=null)run.hud.navigation.SetActive(false);
             // 자동 요청사항은 조회 표시다. NPC 전달·반응·결과 확인 중에는 영업 시간 진행.
             // stage 5의 이동 잠금은 유지하고, 가방 선택/전달 확인 창의 기존 정지만 보존한다.

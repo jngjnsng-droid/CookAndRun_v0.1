@@ -35,7 +35,7 @@ namespace CookAndRun.Delivery
         public RectTransform HeaderRect => UseCounterPanels ? statusGroup : timerRoot;
         public bool HasStagePanel => stagePanel != null;
         // 0번과 1번은 같은 중앙 픽셀 타이머/작은 주문서를 사용한다.
-        bool UseCounterPanels => HasCounterPanels && run != null && !run.IsTutorial && Flow.Instance != null && Flow.Instance.Session.ChapterNumber > 1;
+        bool UseCounterPanels => HasCounterPanels && run != null && !run.IsTutorial && !run.IsSchool && Flow.Instance != null && Flow.Instance.Session.ChapterNumber > 1;
         bool AssemblyOpen => CookAndRun.Cooking.BurgerAssemblyHud.Active != null || SceneManager.GetActiveScene().name=="Making_Burger";
         Stage1Run run;
         Stage1OrderBoard orderBoard;
@@ -61,7 +61,7 @@ namespace CookAndRun.Delivery
             string scene=SceneManager.GetActiveScene().name;
             // 초기화 전과 시작 중간 씬에서는 HUD를 숨긴다. 오프닝 중에는 기존 로딩 잠금을 따른다.
             if(canvas!=null)canvas.enabled=run!=null && run.Batch!=null && flow!=null &&
-                !flow.IsSwitchingScene && !flow.IsStage1OpeningPending && flow.Session.LoadingDepth==0 && scene!="MainPlay" && scene!="Stage1_Start";
+                !flow.IsSwitchingScene && !flow.IsStage1OpeningPending && flow.Session.LoadingDepth==0 && scene!="MainPlay" && scene!="Stage1_Start" && scene!="Stage2_Start";
         }
         void LateUpdate() {
             RefreshResponsiveLayout();
@@ -131,9 +131,10 @@ namespace CookAndRun.Delivery
             if(compact && timerRoot!=null && timerRoot.gameObject.activeInHierarchy)
                 panelTop=Mathf.Max(panelTop,root.rect.yMax-InHudSpace(timerRoot,root).yMin+8);
             orderRect.anchoredPosition=new Vector2(compact?16:-16,-panelTop);
-            orderRect.sizeDelta=compact?new Vector2(Stage1OrderBoard.PanelWidth,Stage1OrderBoard.PanelHeight):new Vector2(760,610);
+            var panelSize=orderBoard!=null?orderBoard.PanelSize:new Vector2(Stage1OrderBoard.PanelWidth,Stage1OrderBoard.HeightFor(run));
+            orderRect.sizeDelta=compact?panelSize:new Vector2(760,610);
             if(compact)ordersPanel.transform.localScale=Vector3.one*Mathf.Max(.1f,Mathf.Min(1,
-                (width-32)/Stage1OrderBoard.PanelWidth,(height-panelTop-12)/Stage1OrderBoard.PanelHeight));
+                (width-32)/panelSize.x,(height-panelTop-12)/panelSize.y));
             else FitPanel(ordersPanel,760,610,width,height);
             FitPanel(resultPanel,610,620,width,height);FitPanel(pausePanel,440,220,width,height);
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
@@ -311,7 +312,7 @@ namespace CookAndRun.Delivery
             if(displayFlow!=f)BindDisplayFlow();
             RefreshCounters();
             bool kitchen=SceneManager.GetActiveScene().name=="Kitchen";
-            bool apartment=SceneManager.GetActiveScene().name.StartsWith("Stage1_Delivery") || (run.IsTutorial && SceneManager.GetActiveScene().name==run.DeliveryScene);
+            bool apartment=SceneManager.GetActiveScene().name.StartsWith("Stage1_Delivery") || SceneManager.GetActiveScene().name==run.DeliveryScene;
             // 이동 중에는 전체 주문을 직접 조회하고, 현관 상호작용 중에는 그 집의 주문만 자동 표시한다.
             bool wasAutomatic=automaticDestinationView;
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
@@ -349,7 +350,8 @@ namespace CookAndRun.Delivery
                 revenueValue.rectTransform.anchoredPosition=new Vector2(130,r.Passed?-5:15);
                 completedValue.rectTransform.anchoredPosition=new Vector2(130,r.Passed?-76:-55);
                 resultText.rectTransform.anchoredPosition=new Vector2(0,r.Passed?-143:-137);
-                resultText.text=$"보유 {r.WalletAtFinish:N0}원\n"+(r.Passed?"STAGE 2가 해금되었습니다.":"STAGE 1에 다시 도전하세요.");
+                resultText.text=$"보유 {r.WalletAtFinish:N0}원\n"+(r.Passed?$"STAGE {r.ChapterNumber+1}가 해금되었습니다.":
+                    (string.IsNullOrEmpty(r.FailureReason)?"":r.FailureReason+" ")+$"STAGE {r.ChapterNumber} 재도전");
                 retry.gameObject.SetActive(!r.Passed);
                 menu.GetComponent<RectTransform>().anchoredPosition=new Vector2(r.Passed?0:125,-220);
             }

@@ -1,5 +1,15 @@
 # 백엔드 A 작동 코드 연결 안내
 
+## 2026-11-10 Stage2 학교 연결
+
+- [학교 확정 규칙·연결·에셋](Stage2-School.md). `StartStage2Session(target)`은 2번/180초를 준비한다. `Stage1Mode`는 기존 호출 호환을 유지한 본편 공유 연결 플래그이며, 실제 단계는 `Session.ChapterNumber`로 읽는다.
+- 프론트/B의 실제 경계 진입은 `ReportSchoolDetection(runId)`로 요청한다. 현재 2번 회차만 수락하며 정지/로딩/종료/다른 회차는 false다. A가 전체 실패와 `FailureReason`을 확정하므로 프론트에서 재화·시간·주문을 중복 변경하지 않는다.
+- 결과 화면은 OnEnable에서 `ChapterEnded`/`Changed`를 구독하고 OnDisable에서 해제한다. 새 화면은 `Session.LastResult`를 즉시 읽고, `FailureReason`이 있으면 표시한다. 수익 목표를 이미 채워도 발각은 실패다.
+- 기존 공통 실패 화면은 `GameplayLoadingBridge.StageFailureReason`으로 현재 확정 사유를 읽는다. 발각이면 “선생님에게 들켰어요!”를 표시하고 일반 실패에는 추가 문구를 표시하지 않는다. 처음부터/이어하기와 재도전·스테이지 선택 버튼은 기존 stage2 동작을 보존한다.
+- 재도전은 기존 `RetryStage1` 호환 경로로 현재 2번을 재준비한다. 보유금/구매를 보존하고 시도별 수익·주문·시간을 초기화한다. B는 새 토큰에서 주문·봉투·순찰을 새로 준비한다.
+- 숨기 화면은 영업 시계 정지를 요청하지 않는다. 선택 메뉴만 소유자별 `SetBusinessClockSuspended`로 잡고 닫기/은신 완료/OnDisable에 해제한다. 기존 배달 모달의 시간 정책은 유지한다.
+- 2번 성공만 2번 클리어를 기록한다. 튜토리얼/Stage1 완료와 구분하며 기존 실제 플레이 저장값은 초기화하지 않는다.
+
 ## 2026-11-09 튜토리얼 햄버거 완성 후 나가기 안내
 
 - 튜토리얼 F/완성 버튼은 같은 저장 경로를 사용한다. 버거 한 개를 저장한 뒤 도마를 초기화하지 않고 `TutorialExitReady`를 유지한다. 본편은 기존처럼 다음 버거를 계속 조립한다.

@@ -9,6 +9,7 @@ namespace CookAndRun.Delivery
     {
         /// <summary>HUD 배치 담당이 사용하는 가로 주문창 기준 크기(UI 단위). 화면이 좁으면 비율을 유지해 축소한다.</summary>
         public const float PanelWidth=820, PanelHeight=224;
+        public static float HeightFor(Stage1Run run) => run!=null && run.IsSchool?324:PanelHeight;
         const float ContentWidth=804, ViewHeight=172;
         Stage1Run run;
         DeliveryArtAssets art;
@@ -20,6 +21,9 @@ namespace CookAndRun.Delivery
         string batchKey;
         bool dirty=true, destinationMode;
         string destinationId;
+        bool SchoolSideView => run!=null && run.IsSchool && destinationMode;
+        /// <summary>HUD 표시 전용: 학교 손님 응대 중에는 얼굴을 가리지 않는 왼쪽 세로 주문창을 사용한다.</summary>
+        public Vector2 PanelSize => SchoolSideView?new Vector2(390,530):new Vector2(PanelWidth,HeightFor(run));
         /// <summary>HUD Start에서 한 번 연결. 기존 패널/닫기 버튼의 이벤트를 보존한다.</summary>
         public void Initialize(Stage1Run source,Text legacy,Button close)
         {
@@ -34,7 +38,7 @@ namespace CookAndRun.Delivery
                 var arrow=close.GetComponent<Image>();arrow.sprite=OrderHudAtlas.RedClose();arrow.preserveAspect=true;
                 var closeLabel=close.GetComponentInChildren<Text>(true);if(closeLabel!=null)closeLabel.gameObject.SetActive(false);
                 if(!run.IsTutorial)tabs=Rect(transform,"Orders",204,6,260,32);
-                var compactViewport=Rect(transform,"OrderViewport",8,44,ContentWidth,ViewHeight);
+                var compactViewport=Rect(transform,"OrderViewport",8,44,ContentWidth,HeightFor(run)-52);
                 compactViewport.gameObject.AddComponent<RectMask2D>();
                 var compactHit=compactViewport.gameObject.AddComponent<Image>();compactHit.color=Color.clear;
                 scroll=compactViewport.gameObject.AddComponent<ScrollRect>();scroll.horizontal=false;
@@ -62,6 +66,7 @@ namespace CookAndRun.Delivery
             if(destinationMode!=automatic || destinationId!=id)dirty=true;
             destinationMode=automatic;destinationId=id;
             if(tabs!=null)tabs.gameObject.SetActive(!automatic);
+            if(compact && scroll!=null)scroll.viewport.sizeDelta=PanelSize-new Vector2(16,52);
             return !automatic || (id!=null && run.Batch.OrderIds.Any(key=>run.Batch.Delivery.ReadOrder(key).destinationId==id));
         }
         /// <summary>활성 주문서의 표시만 갱신한다. 봉투/주문 변경 또는 탭 변경 때만 UI를 다시 구성한다.</summary>
@@ -133,6 +138,7 @@ namespace CookAndRun.Delivery
         void CompactOrder(DeliveryOrder order)
         {
             if(order?.expected==null)return;
+            if(SchoolSideView){SchoolDestinationOrder(order);return;}
             string destination=run.IsTutorial?run.TutorialSource.DestinationLabel:order.destinationId+"호";
             Label(content,"Destination","배달지: "+destination+
                 (run.Batch.Delivery.IsCompleted(order.orderId)?" · 완료":""),8,0,244,26,16);
@@ -190,8 +196,54 @@ namespace CookAndRun.Delivery
                 }
                 y+=Mathf.Ceil(ingredients.Length/10f)*68+8;
             }
-            content.sizeDelta=new Vector2(ContentWidth,Mathf.Max(ViewHeight,y+8));
+            if(run.IsSchool) {
+                // 원문을 먼저 읽고, 바로 아래의 정확한 수량/재료 아이콘으로 확인한다.
+                foreach(RectTransform child in content)child.anchoredPosition+=Vector2.down*100;
+                var original=Label(content,"SchoolOriginalRequest","손님이 적은 주문\n"+order.requestText,8,0,ContentWidth-16,94,15);
+                original.color=new Color(.36f,.19f,.10f);y+=100;
+            }
+            content.sizeDelta=new Vector2(ContentWidth,Mathf.Max(HeightFor(run)-52,y+8));
             scroll.StopMovement();scroll.verticalNormalizedPosition=1;
+        }
+        void SchoolDestinationOrder(DeliveryOrder order)
+        {
+            const float width=374;
+            Label(content,"Destination","배달지: "+order.destinationId+"호",8,0,width-16,26,18);
+            var original=Label(content,"SchoolOriginalRequest","손님이 적은 주문\n"+order.requestText,8,32,width-16,130,16);
+            original.rectTransform.sizeDelta=new Vector2(width-16,Mathf.Max(70,original.preferredHeight+8));
+            float y=32+original.rectTransform.sizeDelta.y+8;
+            Label(content,"ContentsHeading","구성 요소",8,y,width-16,26,18);y+=30;
+            var foods=order.expected.foods.GroupBy(a=>a.id).Select(g=>new Amount(g.Key,Name(g.First()),g.Sum(a=>a.count))).ToArray();
+            SchoolItems(foods,ref y);
+            Label(content,"DeliveryHeading","배달 방법",8,y,width-16,26,18);y+=30;
+            var actions=new[]{DeliveryAction.Bell,DeliveryAction.Knock,DeliveryAction.Door,DeliveryAction.Hand};
+            var captions=new[]{"벨 누르기","노크하기","문 앞에 놓기","직접 전달"};
+            int count=0;
+            for(int i=0;i<actions.Length;i++) {
+                bool forbidden=(order.forbidden&actions[i])!=0;
+                if(!forbidden && (order.required&actions[i])==0)continue;
+                float x=8+count%2*182,top=y+count/2*40;
+                TutorialIcon("Action"+i,ActionIcon(i),x,top+3,32);
+                var caption=Label(content,"ActionCaption"+i,forbidden?(i==0?"벨 금지":"노크 금지"):captions[i],x+38,top,138,38,16);
+                caption.color=forbidden?new Color(.65f,.18f,.08f):new Color(.15f,.36f,.20f);count++;
+            }
+            y+=Mathf.Ceil(count/2f)*40+12;
+            for(int b=0;b<order.expected.burgers.Count;b++) {
+                Label(content,"BurgerTitle_"+b,"햄버거 "+(b+1)+" · 전체 재료",8,y,width-16,26,18);y+=30;
+                SchoolItems(order.expected.burgers[b].ingredients.Where(a=>a.count>0).ToArray(),ref y);
+            }
+            content.sizeDelta=new Vector2(width,Mathf.Max(PanelSize.y-52,y+8));
+            scroll.StopMovement();scroll.verticalNormalizedPosition=1;
+        }
+        void SchoolItems(Amount[] items,ref float y)
+        {
+            for(int i=0;i<items.Length;i++) {
+                float x=8+i%3*120,top=y+i/3*82;
+                TutorialIcon("Item_"+items[i].id,art!=null?art.Food(items[i].id):null,x+38,top,40);
+                var label=Label(content,"ItemName_"+items[i].id,Name(items[i])+" ×"+items[i].count,x,top+42,116,36,15);
+                label.alignment=TextAnchor.UpperCenter;
+            }
+            y+=Mathf.Ceil(items.Length/3f)*82+8;
         }
         void ActionChip(string name,int icon,string caption,bool forbidden,ref int index,float y)
         {

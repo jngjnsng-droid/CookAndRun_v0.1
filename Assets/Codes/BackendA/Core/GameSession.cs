@@ -89,6 +89,23 @@ namespace CookAndRun.Progression
             return true;
         }
 
+        /// <summary>A 내부 선택 단계 준비. Ready 상태에서 등록된 챕터만 선택하며 재화/구매는 보존한다.
+        /// 프론트는 GameFlowController의 스테이지 시작 요청을 사용한다.</summary>
+        public bool PrepareSelectedChapter(int chapterNumber)
+        {
+            if (State != SessionState.Ready || LoadingDepth != 0 || chapterNumber < rules[0].ChapterNumber ||
+                chapterNumber > rules[rules.Length - 1].ChapterNumber) return false;
+            ChapterNumber = chapterNumber; ClearChapter(); return true;
+        }
+
+        /// <summary>A 내부 강제 실패. 발각 등 종료 사유를 확정하며 이미 정산한 재화는 보존한다.
+        /// 프론트/B는 회차를 검증하는 GameFlowController.ReportSchoolDetection을 사용한다.</summary>
+        public bool TryFailChapter(string reason)
+        {
+            if (!CanAcceptActions || string.IsNullOrWhiteSpace(reason)) return false;
+            FinishChapter(reason); return true;
+        }
+
         /// <summary>
         /// A 관리자/자동화 테스트 전용 시간 진행. 실제 게임에서는 LateUpdate에서 프레임당 한 번 호출한다.
         /// 프론트는 RemainingSeconds만 읽는다. UI에서 추가 호출하면 시간이 이중 차감된다.
@@ -248,12 +265,12 @@ namespace CookAndRun.Progression
             RunId=Interlocked.Increment(ref nextRunId); if(!preserveWallet)Wallet=chapterStartWallet;
             ClearChapter(); State=SessionState.Ready; return true;
         }
-        private void FinishChapter()
+        private void FinishChapter(string failureReason = null)
         {
             RemainingSeconds = 0;
             IsPaused = false;
             LastResult = new ChapterResult(RunId, CurrentRules, baseRewardTotal, discountTotal,
-                changeLossTotal, ChapterRevenue, Wallet, AccurateOrders, settledOrders);
+                changeLossTotal, ChapterRevenue, Wallet, AccurateOrders, settledOrders, failureReason);
             State = SessionState.Result;
         }
     }

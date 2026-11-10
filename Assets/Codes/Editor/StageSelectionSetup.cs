@@ -51,6 +51,8 @@ public static class StageSelectionSetup
     }
     static void BuildMap(Sprite sprite)
     {
+        var schoolMap=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Stage2/SchoolV1/stage_selection_school2.png");
+        if(schoolMap!=null)sprite=schoolMap;
         var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         var camera=new GameObject("Main Camera",typeof(Camera),typeof(AudioListener));camera.tag="MainCamera";camera.transform.position=new Vector3(0,0,-10);
         var root=CanvasRoot("StageSelectionCanvas",0);
@@ -58,7 +60,7 @@ public static class StageSelectionSetup
         var viewport=Rect(root,"MapViewport",0,0,0,0);Stretch(viewport);viewport.gameObject.AddComponent<RectMask2D>();
         var map=Rect(viewport,"MapContent",0,0,3240,1080);map.anchorMin=map.anchorMax=map.pivot=Vector2.zero;
         var background=Picture(map,"StageMap",sprite,0,0,0,0);Stretch(background.rectTransform);background.preserveAspect=false;
-        float[] xs={.078f,.25115f,.419f,.585f,.757f,.9215f};int[] parts={0,1,2,3,5,6};int[] labels={12,13,14,15,16,18};
+        float[] xs={.078f,.25115f,.419f,.585f,.757f,.9215f};int[] parts={0,1,2,3,5,6};int[] labels={12,13,15,14,16,18};
         for(int i=0;i<=5;i++)
         {
             var badge=Picture(map,"Stage"+i+"Button",Part(parts[i]),0,0,154,154);Anchor(badge.rectTransform,new Vector2(xs[i],.41f));

@@ -9,6 +9,9 @@ namespace CookAndRun.Progression
     /// 공통 전환 표현은 프론트가 등록하며 백엔드는 UI 없이도 로드한다.</summary>
     public static class GameplayLoadingBridge
     {
+        /// <summary>공통 실패 화면 담당 읽기: 확정된 강제 실패 사유. 일반 실패/진행 중이면 빈 문자열이다.
+        /// 새 화면에서도 현재 값을 읽으며 정산/저장을 변경하지 않는다.</summary>
+        public static string StageFailureReason => GameFlowController.Instance?.Session.LastResult?.FailureReason ?? "";
         /// <summary>실패 화면 담당이 매 프레임/새 화면 진입 때 읽는 본편 실패 여부. 인자·단위 없음.
         /// 관리자/회차가 없거나 성공/튜토리얼이면 false. 구독·해제가 필요 없으며 시간·재화를 변경하지 않는다.</summary>
         public static bool IsStageFailure => GameFlowController.Instance != null && GameFlowController.Instance.HasRun &&
