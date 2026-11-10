@@ -284,6 +284,7 @@ public sealed class AudioUiReviewTests
             ExecuteEvents.Execute(button.gameObject,data,ExecuteEvents.pointerUpHandler);
             ExecuteEvents.Execute(button.gameObject,data,ExecuteEvents.pointerClickHandler);
             Assert.AreEqual(Time.frameCount,Played(SoundCue.Click),menu+" first available click must sound synchronously");
+            TutorialTestActions.ChooseStart();
             Assert.Greater(((AudioSource)Get(audio,"ui")).volume,0);
             float end=Time.realtimeSinceStartup+45,engineStarted=-1,actorEnded=-1;bool heard=false;
             while(Time.realtimeSinceStartup<end) {

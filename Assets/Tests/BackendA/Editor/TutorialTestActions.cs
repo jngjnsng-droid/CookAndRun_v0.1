@@ -29,6 +29,18 @@ internal static class TutorialTestActions
         }
         PlayerPrefs.Save();
     }
+    // 시작 선택 화면에서도 실제 버튼을 통해 새 게임/현재 회차 재개를 확정한다.
+    internal static void ChooseStart()
+    {
+        if (CookAndRun.Progression.GameplayLoadingBridge.HasBusinessRun)
+        {
+            GameObject.Find("StartGameChoices/Choices/Continue").GetComponent<Button>().onClick.Invoke();
+            return;
+        }
+        var fresh = GameObject.Find("StartGameChoices/Choices/Fresh").GetComponent<Button>();
+        fresh.onClick.Invoke();
+        if (fresh.GetComponentInChildren<Text>().text == "초기화하고 시작") fresh.onClick.Invoke();
+    }
     internal static IEnumerator AcceptStageIntroduction()
     {
         float end=Time.realtimeSinceStartup+30;

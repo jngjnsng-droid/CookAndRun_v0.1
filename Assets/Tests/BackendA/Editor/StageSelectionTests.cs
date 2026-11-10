@@ -66,6 +66,7 @@ public sealed class StageSelectionTests
             var menu = Object.FindFirstObjectByType(type);
             Assert.IsNotNull(menu, "메뉴 컴포넌트: " + name);
             type.GetMethod("GameStart").Invoke(menu, null);
+            TutorialTestActions.ChooseStart();
             yield return Ready("Kitchen");
             yield return TutorialTestActions.AcceptBriefing();
             yield return Until(() => flow.CanAcceptActions);

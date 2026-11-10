@@ -52,6 +52,7 @@ public sealed class Stage0JourneyTests
         var menu = Find("MainPlayMenuManager");
         menu.GetType().GetField("fadeDuration").SetValue(menu, 0f);
         Call(menu, "GameStart");
+            TutorialTestActions.ChooseStart();
     }
     static IEnumerator Travel(string destination)
     {

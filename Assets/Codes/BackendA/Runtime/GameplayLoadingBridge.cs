@@ -9,6 +9,21 @@ namespace CookAndRun.Progression
     /// 공통 전환 표현은 프론트가 등록하며 백엔드는 UI 없이도 로드한다.</summary>
     public static class GameplayLoadingBridge
     {
+        /// <summary>실패 화면 담당이 매 프레임/새 화면 진입 때 읽는 본편 실패 여부. 인자·단위 없음.
+        /// 관리자/회차가 없거나 성공/튜토리얼이면 false. 구독·해제가 필요 없으며 시간·재화를 변경하지 않는다.</summary>
+        public static bool IsStageFailure => GameFlowController.Instance != null && GameFlowController.Instance.HasRun &&
+            GameFlowController.Instance.Stage1Mode && GameFlowController.Instance.Session.State == SessionState.Result &&
+            GameFlowController.Instance.Session.LastResult != null && !GameFlowController.Instance.Session.LastResult.Passed;
+
+        /// <summary>시작 선택 프론트가 열릴 때 읽는 이어하기 가능 여부. 저장/진행 없음은 false, 조회만 하며 이벤트 구독 불필요.</summary>
+        public static bool CanContinueGame => GameFlowController.EnsureExists().CanContinueGame;
+        /// <summary>처음부터 확인 버튼 담당 호출. 인자 없음. true면 저장 진행을 초기화하고 튜토리얼 시작,
+        /// false면 전환 중/씬 누락으로 무변경. true일 때만 이전 B/조리 데이터를 정리한다.</summary>
+        public static bool StartFreshTutorial() => GameFlowController.EnsureExists().StartFreshTutorial();
+        /// <summary>이어하기 버튼 담당 호출. 인자 없음. true면 현재 회차 재개 또는 저장 해금 선택 화면/미완료 튜토리얼 로드.
+        /// false면 저장 없음/전환 중/씬 누락이므로 메뉴 유지. 화면에서 재화·시간을 추가 변경하지 않는다.</summary>
+        public static bool ContinueSavedGame() => GameFlowController.EnsureExists().ContinueSavedGame();
+
         /// <summary>선택 화면 프론트가 번호(0~5, 단위 없음)로 클리어 여부만 읽는다. 범위 오류는 false.
         /// 재선택/주문/재화/시간을 변경하지 않으며 표시용으로 사용한다.</summary>
         public static bool IsStageCleared(int stageNumber) => GameFlowController.EnsureExists().IsStageCleared(stageNumber);

@@ -360,6 +360,36 @@ namespace CookAndRun.Progression
             StartCoroutine(LoadSceneRoutine("Kitchen", true));
         }
 
+        /// <summary>시작 메뉴 표시 담당이 열릴 때 읽는 이어하기 가능 여부. 인자·단위 없음.
+        /// 실행 중 회차 또는 저장 프로필/기존 클리어 기록이 있으면 true. 조회는 저장을 변경하지 않는다.</summary>
+        public bool CanContinueGame => HasRun || PlayerPrefs.HasKey(PlayerProgressStore.DefaultKey) ||
+            PlayerPrefs.GetInt(ClearedStagesKey, 0) != 0;
+
+        /// <summary>시작 메뉴의 처음부터 확정 버튼에서 호출. 인자 없음. 재화·구매·해금 기록을 초기화하고
+        /// 튜토리얼부터 시작한다. 전환 중/시작 씬 누락은 false로 무변경. true일 때만 프론트/B가 이전 음식·Run을 정리한다.</summary>
+        public bool StartFreshTutorial()
+        {
+            if (IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive || !CanLoad("Stage1_Start")) return false;
+            HasRun = false;
+            StageIntroductionPending = false;
+            clearedStageMask = 0;
+            PlayerPrefs.DeleteKey(ClearedStagesKey);
+            Session = new GameSession(Settings.initialWallet, Settings.allowNegativeWallet, Settings.BuildRules());
+            SaveProgress();
+            StageClearsChanged?.Invoke();
+            return StartTutorialGame();
+        }
+
+        /// <summary>시작 메뉴 이어하기 버튼에서 호출. 인자 없음. 실행 중 회차는 주방에서 재개한다.
+        /// 재실행 후에는 저장 재화·구매·해금으로 선택 화면을 연다. 튜토리얼 미완료면 튜토리얼부터 재시작한다.
+        /// 위치/조리 중 상태는 영구 저장하지 않는다. 저장 없음/전환 중/씬 누락은 false로 현재 메뉴 유지.</summary>
+        public bool ContinueSavedGame()
+        {
+            if (!CanContinueGame || IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive) return false;
+            if (HasRun) return ResumeMainPlay();
+            return TutorialCleared ? ReturnToStageSelection() : StartTutorialGame(true);
+        }
+
         /// <summary>MainPlay 새 게임 담당이 호출. 실제 0번·제한 미설정 세션으로 시작 씬을 로드한다.
         /// preserveWallet는 종전 연결 호환 인자다. 이제 새 튜토리얼/재선택 모두 저장 재화(원)와 구매를 보존한다.
         /// 진행 중이면 false로 보존하며 재개는 ResumeMainPlay를 사용한다. 본편 수익/완료 기록은 시작하지 않는다.</summary>

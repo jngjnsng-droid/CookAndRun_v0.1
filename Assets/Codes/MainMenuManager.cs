@@ -25,26 +25,15 @@ public class MainMenuManager : MonoBehaviour
         }
     }
 
-    // 게임 시작 버튼
+    // 프론트 담당: 게임 시작 클릭 때 처음부터/이어하기 선택 화면을 연다. 인자/반환값 없음.
+    // 중복 생성 없이 표시하며, 이 호출 자체로 진행·재화를 변경하지 않는다.
     public void GameStart()
     {
         if (isStarting) return;
-
-        isStarting = true;
         CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.Click);
-        StartCoroutine(FadeOutAndLoadScene());
-    }
-
-    private IEnumerator FadeOutAndLoadScene()
-    {
-        if (!GameplayLoadingBridge.HasBusinessRun)
-        {
-            // 새 회차 시작/씬 로드는 아래 A 요청 한 번으로 처리한다.
-            CookAndRun.Opening.KitchenOpening.AllowReplay();
-            CookAndRun.Cooking.KitchenStage1Link.ResetFoods();
-        }
-        if (!GameplayLoadingBridge.StartOrResumeMainPlay()) isStarting = false;
-        yield break;
+        var choice = GetComponent<CookAndRun.Presentation.StartGameChoice>();
+        if (choice == null) choice = gameObject.AddComponent<CookAndRun.Presentation.StartGameChoice>();
+        choice.Open();
     }
 
     // 게임 종료
