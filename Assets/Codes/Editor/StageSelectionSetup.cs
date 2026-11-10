@@ -35,7 +35,7 @@ public static class StageSelectionSetup
             var paths=AssetDatabase.FindAssets("t:Texture2D",new[]{"Assets/Sprites/Stage_Select"}).Select(AssetDatabase.GUIDToAssetPath).ToArray();
             string atlasPath=paths.Single(p=>AssetDatabase.LoadAllAssetsAtPath(p).OfType<Sprite>().Count()>1);
             atlas=AssetDatabase.LoadAllAssetsAtPath(atlasPath).OfType<Sprite>().ToArray();
-            var map=AssetDatabase.LoadAllAssetsAtPath(paths.Single(p=>p!=atlasPath)).OfType<Sprite>().Single();
+            var map=AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GUIDToAssetPath("4232df3f09acd487497352de2af0876f")).OfType<Sprite>().Single();
             var tutorials=AssetDatabase.FindAssets("t:Texture2D",new[]{"Assets/Sprites/Tutorial"}).Select(AssetDatabase.GUIDToAssetPath).ToArray();
             string movePath=tutorials.Single(p=>p.Normalize().Contains("이동"));
             string cookPath=tutorials.Single(p=>p.Normalize().Contains("아틀라스"));
@@ -58,7 +58,7 @@ public static class StageSelectionSetup
         var viewport=Rect(root,"MapViewport",0,0,0,0);Stretch(viewport);viewport.gameObject.AddComponent<RectMask2D>();
         var map=Rect(viewport,"MapContent",0,0,3240,1080);map.anchorMin=map.anchorMax=map.pivot=Vector2.zero;
         var background=Picture(map,"StageMap",sprite,0,0,0,0);Stretch(background.rectTransform);background.preserveAspect=false;
-        float[] xs={.078f,.25115f,.419f,.585f,.757f,.9215f};int[] parts={0,1,2,3,5,6};int[] labels={12,13,14,15,16,18};
+        float[] xs={.078f,.25115f,.419f,.585f,.757f,.9215f};int[] parts={0,1,2,3,5,6};int[] labels={12,13,15,14,16,18};
         for(int i=0;i<=5;i++)
         {
             var badge=Picture(map,"Stage"+i+"Button",Part(parts[i]),0,0,154,154);Anchor(badge.rectTransform,new Vector2(xs[i],.41f));

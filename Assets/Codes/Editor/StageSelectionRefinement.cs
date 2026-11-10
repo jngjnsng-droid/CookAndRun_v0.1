@@ -21,8 +21,8 @@ public static class StageSelectionRefinement
             // 원본의 보이는 외곽을 측정한 영역. 공유 Sprite 분할/PPU는 변경하지 않는다.
             var numberBounds = new[] {new Rect(43,7,236,243),new Rect(19,5,236,243),new Rect(9,6,237,243),
                 new Rect(35,6,237,243),new Rect(4,22,237,243),new Rect(36,6,236,243)};
-            var labelBounds = new[] {new Rect(5,6,270,114),new Rect(4,6,256,114),new Rect(6,7,256,114),
-                new Rect(8,6,256,114),new Rect(6,6,257,114),new Rect(8,6,257,114)};
+            var labelBounds = new[] {new Rect(5,6,270,114),new Rect(4,6,256,114),new Rect(8,6,256,114),
+                new Rect(6,7,256,114),new Rect(6,6,257,114),new Rect(8,6,257,114)};
             for (int i = 0; i < 6; i++)
             {
                 var button = map.Find("Stage"+i+"Button").GetComponent<Button>();
