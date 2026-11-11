@@ -672,3 +672,11 @@ NPC가 문을 닫을 때 `handleGrip`의 복제 손을 표시하지 않는다. `
 - 자동 완성은 `PattyTrayStock.TryAddCookedPatty()`로 실제 트레이에 1개 입고하고 기존 Changed 알림으로 패티 이미지를 갱신한다. 성공 때만 자동 조리 칸을 비운다. 트레이 정수 상한이면 완성 패티를 유지하며 재시도한다. 긴 프레임도 패티 하나만 회수하고 완료 순간을 건너뛰어 타지 않는다.
 - 자동 조리는 Kitchen/Making_Burger에서만 진행한다. 기존 배경 조리 허용 판정·포장 소유 잠금·게임 delta를 사용하고 실제 로딩·일시정지·시스템 메뉴·스테이지 종료에서는 정지한다. 일반 조립 왕복에는 작업을 유지하고 RunReset/Stage_Select에서는 지급 없이 진행 중 작업을 비운다. 구매 효과 자체는 유지한다.
 - 상점 화면은 `StoreScreen`, 편집 재생성은 `CookAndRun/Store/Build Store And Connections`다. UI와 에셋 제작은 프론트 코드에 있으며 A 모델은 Canvas/이미지를 만들지 않는다. 제작된 래스터는 `Assets/Sprites/Store`의 `StoreFrame.png`, `FryerBooster.png`, `AutomaticPattyMachine.png`; 정확한 생성 프롬프트는 `StoreAssets-generation.json`에 기록했다.
+
+
+### 상점 뒤집개 5단계 / 패티 자동 조리 연결
+- 영구 상품 ID는 `ProgressionSettings.SpatulaId` (`kitchen.spatula.v1`)다. 프론트는 기존 `GameplayLoadingBridge.TryBuy(id)`를 클릭마다 한 번 요청한다. 0원, 최대 5단계이며 기계 상품은 기존 0원·1회 한도를 유지한다.
+- 현재 단계는 새 화면에서 `ShopSession.GetPurchaseLevel(id)`로 읽는다. `ShopChanged`는 OnEnable 구독/OnDisable 해제 후 같은 조회로 갱신한다. UI에서 잔액이나 구매 단계를 별도로 바꾸지 않는다.
+- 수동 철판과 자동 기계는 `KitchenCookingConfig.PattyCookSeconds(level)`로 초 단위 시간을 계산한다: 기본 8초 − 단계 × 1초, 최소 1초. 설정의 `minimumPattyCookSeconds`로 하한만 조정한다. 감자튀김 시간과 완성 후 탐 유예(5초)는 바꾸지 않는다.
+- 수동 철판은 주방 연결 시, 자동 기계는 각 패티 시작 시 시간을 확정한다. 자동 기계는 기존 전용 조리 칸/`PattyTrayStock.TryAddCookedPatty` 경로로 한 개씩 이송한다. 정지/영업 종료 중에는 진행하지 않으며 Stage_Select/RunReset은 진행 중 작업만 비운다.
+- 구매 단계 저장은 기존 PlayerProgressStore를 그대로 사용한다. Stage_Select의 조리 초기화와 일반 씬 왕복은 구매 단계·재화·스테이지 해금 기록을 지우지 않는다.

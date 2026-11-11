@@ -33,6 +33,7 @@ MonoBehaviour:
   interactionDistance: 0.9
   cookSeconds: 8
   burnAfterSeconds: 5
+  minimumPattyCookSeconds: 1
   purchasedFryerTimeMultiplier: 0.5
   pattyWidth: 0.68
   promptWidth: 2.3

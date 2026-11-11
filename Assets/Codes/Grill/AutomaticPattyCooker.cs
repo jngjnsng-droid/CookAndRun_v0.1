@@ -11,6 +11,8 @@ namespace CookAndRun.Cooking
         KitchenCookingConfig config;
         public PattyState State => slot.State;
         public double ElapsedSeconds => slot.ElapsedSeconds;
+        /// <summary>조리 표시/검증 담당이 현재 자동 패티의 확정 완성 시간(초)을 읽는다. 상태를 변경하지 않는다.</summary>
+        public double CookSeconds => slot.CookSeconds;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatic() { instance = null; }
         /// <summary>Kitchen 설치 담당이 설정을 연결한다. 미구매는 생성하지 않고, 재진입 시 기존 작업을 유지한다.</summary>
@@ -36,7 +38,8 @@ namespace CookAndRun.Cooking
                 GameplayLoadingBridge.ShopSession.GetPurchaseLevel(ProgressionSettings.AutoPattyMachineId) == 0) return;
             bool packing = PackingController.AllowsBackgroundCooking;
             if (!GameplayLoadingBridge.CanAdvanceBackgroundCooking(packing)) return;
-            slot.Tick(packing ? Time.unscaledDeltaTime : Time.deltaTime, config.cookSeconds, config.burnAfterSeconds,
+            slot.Tick(packing ? Time.unscaledDeltaTime : Time.deltaTime,
+                config.PattyCookSeconds(GameplayLoadingBridge.ShopSession.GetPurchaseLevel(ProgressionSettings.SpatulaId)), config.burnAfterSeconds,
                 PattyTrayStock.Instance.TryAddCookedPatty);
         }
         void OnDestroy()

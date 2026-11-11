@@ -30,3 +30,9 @@ MonoBehaviour:
       \uC644\uC131 \uC989\uC2DC \uD2B8\uB808\uC774\uB85C \uC62E\uAE41\uB2C8\uB2E4."
     price: 0
     maxLevel: 1
+  - id: kitchen.spatula.v1
+    displayName: "\uB4A4\uC9D1\uAC1C \uAC15\uD654"
+    effectDescription: "\uB808\uBCA8\uB9C8\uB2E4 \uD328\uD2F0 \uC870\uB9AC \uC2DC\uAC04\uC774
+      1\uCD08 \uC904\uC5B4\uB4ED\uB2C8\uB2E4. \uCD5C\uB300 5\uB808\uBCA8."
+    price: 0
+    maxLevel: 5

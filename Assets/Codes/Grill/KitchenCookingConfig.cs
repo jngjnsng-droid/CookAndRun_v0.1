@@ -23,6 +23,11 @@ namespace CookAndRun.Cooking
         [Min(0.01f)] public float interactionDistance = 0.9f;
         [Min(0.01f)] public float cookSeconds = 8f;
         [Min(0)] public float burnAfterSeconds = 5f;
+        [Header("뒤집개 강화: 레벨당 패티 조리 1초 단축, 최대 5레벨")]
+        [Min(0.01f)] public float minimumPattyCookSeconds = 1f;
+        /// <summary>조리/상점 담당이 현재 구매 단계(0~5)로 완성 시간(초)을 읽는다. 기본값을 변경하거나 차감 효과를 누적하지 않는다.</summary>
+        public float PattyCookSeconds(int level) =>
+            Mathf.Max(Mathf.Max(.01f, minimumPattyCookSeconds), cookSeconds - Mathf.Clamp(level, 0, 5));
         [Header("월드 표시 크기")]
         public float pattyWidth = 0.68f;
         public float promptWidth = 2.3f;

@@ -27,7 +27,7 @@ public static class StoreSetup
         var previous = EditorSceneManager.GetSceneManagerSetup();
         try
         {
-            foreach (string name in new[] { "StoreFrame", "FryerBooster", "AutomaticPattyMachine" }) ImportArt(name);
+            foreach (string name in new[] { "StoreFrame", "FryerBooster", "AutomaticPattyMachine", "SpatulaUpgrade", "MerchantSpeechBubble" }) ImportArt(name);
             ImportArt("StoreInterior_Spacious");
             ImportArt("StoreInterior_MerchantNear");
             PrepareData(); BuildStore(); ConnectSelection();
@@ -50,11 +50,11 @@ public static class StoreSetup
         importer.textureType = TextureImporterType.Sprite; importer.spriteImportMode = SpriteImportMode.Single;
         importer.spritePixelsPerUnit = 100; importer.alphaIsTransparency = true; importer.mipmapEnabled = false;
         importer.filterMode = FilterMode.Point; importer.textureCompression = TextureImporterCompression.Uncompressed;
-        importer.maxTextureSize = name.StartsWith("StoreInterior", StringComparison.Ordinal) ? 4096 : 2048;
+        importer.maxTextureSize = (name.StartsWith("StoreInterior", StringComparison.Ordinal) || name == "MerchantSpeechBubble") ? 4096 : 2048;
         if (name == "StoreFrame") importer.spriteBorder = new Vector4(130, 130, 130, 200);
         importer.SaveAndReimport();
     }
-    static void PrepareData()
+    static void PrepareOffers()
     {
         const string path = "Assets/Resources/ProgressionSettings.asset";
         var settings = AssetDatabase.LoadAssetAtPath<ProgressionSettings>(path);
@@ -64,9 +64,13 @@ public static class StoreSetup
         foreach (var item in defaults.shopItems)
         {
             var existing = offers.FirstOrDefault(x => x != null && x.id == item.id);
-            if (existing == null) offers.Add(item); else { existing.price = 0; existing.maxLevel = 1; }
+            if (existing == null) offers.Add(item); else { existing.price = 0; existing.maxLevel = item.maxLevel; }
         }
         settings.shopItems = offers.ToArray(); EditorUtility.SetDirty(settings); Object.DestroyImmediate(defaults);
+    }
+    static void PrepareData()
+    {
+        PrepareOffers();
         var cooking = AssetDatabase.LoadAssetAtPath<KitchenCookingConfig>("Assets/Resources/KitchenCookingConfig.asset");
         cooking.purchasedFryerTimeMultiplier = .5f; EditorUtility.SetDirty(cooking);
     }
@@ -101,7 +105,8 @@ public static class StoreSetup
         Center((RectTransform)store.back.transform); UnityEventTools.AddPersistentListener(store.back.onClick, store.BackToSelection);
         store.products = new[] {
             Product(window, ProgressionSettings.FryerSpeedMachineId, "FryerBooster"),
-            Product(window, ProgressionSettings.AutoPattyMachineId, "AutomaticPattyMachine")
+            Product(window, ProgressionSettings.AutoPattyMachineId, "AutomaticPattyMachine"),
+            Product(window, ProgressionSettings.SpatulaId, "SpatulaUpgrade")
         };
         var settings = Resources.Load<ProgressionSettings>("ProgressionSettings");
         foreach (var product in store.products)
@@ -111,6 +116,7 @@ public static class StoreSetup
         }
         UnityEventTools.AddPersistentListener(store.products[0].buy.onClick, store.BuyFryer);
         UnityEventTools.AddPersistentListener(store.products[1].buy.onClick, store.BuyPattyMachine);
+        UnityEventTools.AddPersistentListener(store.products[2].buy.onClick, store.BuySpatula);
         new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule)).GetComponent<InputSystemUIInputModule>().AssignDefaultActions();
         var music = new GameObject("BGMPlayer").AddComponent<AudioSource>();
         music.clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Sprites/Audio/BGM/MainBGM.mp3");
@@ -144,8 +150,52 @@ public static class StoreSetup
         }
         Debug.Log("Only Store background and counter catalog presentation saved.");
     }
+    [MenuItem("CookAndRun/Store/Apply Merchant Dialogue And Spatula")]
+    public static void ApplyMerchantUpgrades()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode || Enumerable.Range(0, SceneManager.sceneCount).Any(i => SceneManager.GetSceneAt(i).isDirty))
+            throw new InvalidOperationException("Play 종료 후 열린 씬의 미저장 변경을 먼저 저장하세요.");
+        var previous = EditorSceneManager.GetSceneManagerSetup();
+        try
+        {
+            ImportArt("SpatulaUpgrade"); ImportArt("MerchantSpeechBubble"); PrepareOffers();
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var store = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<StoreScreen>(true)).Single();
+            if (!store.products.Any(x => x.id == ProgressionSettings.SpatulaId))
+            {
+                var product = Product(store.window, ProgressionSettings.SpatulaId, "SpatulaUpgrade");
+                UnityEventTools.AddPersistentListener(product.buy.onClick, store.BuySpatula);
+                store.products = store.products.Concat(new[] { product }).ToArray();
+            }
+            var spatula = store.products.Single(x => x.id == ProgressionSettings.SpatulaId);
+            spatula.title.text = "뒤집개 강화  Lv.0/5";
+            spatula.description.text = $"현재 {store.cooking.PattyCookSeconds(0):0.#}초 · 다음 Lv.1: {store.cooking.PattyCookSeconds(1):0.#}초\n레벨당 1초 단축 · 최대 5레벨";
+            ConfigureMerchantDialogue(store);
+            Canvas.ForceUpdateCanvases(); store.SendMessage("Layout"); Canvas.ForceUpdateCanvases();
+            EditorUtility.SetDirty(store); EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
+        }
+        finally
+        {
+            if (previous.Any(x => x.isActive && x.isLoaded)) EditorSceneManager.RestoreSceneManagerSetup(previous);
+            else EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        }
+        Debug.Log("Store merchant dialogue and five-level spatula applied without rebuilding existing buttons.");
+    }
+    static void ConfigureMerchantDialogue(StoreScreen store)
+    {
+        var bubble = store.transform.Find("MerchantDialogue")?.GetComponent<Image>();
+        if (bubble == null) bubble = Rect("MerchantDialogue", store.transform, new Vector2(600, 200)).gameObject.AddComponent<Image>();
+        bubble.sprite = Art("MerchantSpeechBubble"); bubble.preserveAspect = true; bubble.raycastTarget = false;
+        var text = bubble.transform.Find("DialogueText")?.GetComponent<Text>() ?? Label("DialogueText", bubble.transform, "어서 오세요! 필요한 조리도구가 있나요?", 28);
+        text.rectTransform.anchorMin = new Vector2(.10f, .27f); text.rectTransform.anchorMax = new Vector2(.90f, .84f);
+        text.rectTransform.offsetMin = text.rectTransform.offsetMax = Vector2.zero;
+        text.raycastTarget = false; text.lineSpacing = 1.1f;
+        store.dialogueBubble = bubble; store.dialogueText = text;
+    }
     static void ConfigureCounterPresentation(StoreScreen store)
     {
+        ConfigureMerchantDialogue(store);
         var root = store.transform;
         var backdrop = root.Find("StoreBackground")?.GetComponent<Image>();
         if (backdrop == null) backdrop = Rect("StoreBackground", root, Vector2.zero).gameObject.AddComponent<Image>();

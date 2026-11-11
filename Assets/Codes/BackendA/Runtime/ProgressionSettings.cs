@@ -24,10 +24,13 @@ namespace CookAndRun.Progression
         /// <summary>B 조리/상점 프론트가 GetPurchaseLevel로 조회하는 영구 상품 ID. 저장 호환성을 위해 변경하지 않는다.</summary>
         public const string FryerSpeedMachineId = "kitchen.fryer-speed.v1";
         public const string AutoPattyMachineId = "kitchen.auto-patty.v1";
+        /// <summary>상점/조리 담당이 구매 단계 0~5를 조회하는 영구 뒤집개 ID. 변경 요청은 TryBuy로 보낸다.</summary>
+        public const string SpatulaId = "kitchen.spatula.v1";
         /// <summary>상점 가격(원)과 1회 구매 한도. 이후 가격 변경은 Resources/ProgressionSettings에서 한다.</summary>
         public ShopItemDefinition[] shopItems = {
             new ShopItemDefinition { id = FryerSpeedMachineId, displayName = "감자튀김 조리 가속기", effectDescription = "감자튀김 조리 시간을 줄여 줍니다.", price = 0, maxLevel = 1 },
-            new ShopItemDefinition { id = AutoPattyMachineId, displayName = "패티 자동 조리·이송 기계", effectDescription = "패티를 자동으로 굽고 완성 즉시 트레이로 옮깁니다.", price = 0, maxLevel = 1 }
+            new ShopItemDefinition { id = AutoPattyMachineId, displayName = "패티 자동 조리·이송 기계", effectDescription = "패티를 자동으로 굽고 완성 즉시 트레이로 옮깁니다.", price = 0, maxLevel = 1 },
+            new ShopItemDefinition { id = SpatulaId, displayName = "뒤집개 강화", effectDescription = "레벨마다 패티 조리 시간이 1초 줄어듭니다. 최대 5레벨.", price = 0, maxLevel = 5 }
         };
 
         public ChapterRules[] BuildRules()

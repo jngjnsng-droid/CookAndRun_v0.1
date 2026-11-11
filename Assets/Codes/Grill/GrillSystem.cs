@@ -131,6 +131,8 @@ namespace CookAndRun.Cooking
         {
             pattyReceiver = inventory;
             usesReceiver = inventory != null;
+            cookSeconds = config.PattyCookSeconds(GameplayLoadingBridge.ShopSession.GetPurchaseLevel(ProgressionSettings.SpatulaId));
+            burnAfterSeconds = config.burnAfterSeconds;
             if (slots == null) return;
             foreach (Slot slot in slots)
             {
