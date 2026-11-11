@@ -266,7 +266,11 @@ public sealed class Stage1DeliveryTests
             c.OpenInteraction();Assert.IsTrue(view.actionArea.activeSelf,"Deliver의 기존 현관 메뉴 진입을 유지");
             Assert.IsFalse(view.speech.gameObject.activeSelf);c.Close();
         }
-        c.player.position=c.doors[run.Batch.Rooms[run.SelectedOrder]-101].position;yield return null;
+        // 마지막으로 둘러본 105호가 이미 완료한 주문일 수 있다. 남은 봉투 검증은 실제 미완료 배달지에서 진행한다.
+        int pending=0;
+        while(pending<run.Batch.OrderIds.Length && run.Batch.Delivery.IsCompleted(run.Batch.OrderIds[pending]))pending++;
+        Assert.Less(pending,run.Batch.OrderIds.Length);
+        c.player.position=c.doors[run.Batch.Rooms[pending]-101].position;yield return null;
         c.OpenInteraction();c.ChooseDelivery(DeliveryAction.Door);yield return null;
         Assert.IsTrue(view.bagArea.activeInHierarchy);Assert.AreEqual("남은 봉투 2",view.count.text);
         Assert.IsFalse(view.customerPortrait.gameObject.activeSelf,"가방에 이전 고객 초상화를 겹치지 않음");

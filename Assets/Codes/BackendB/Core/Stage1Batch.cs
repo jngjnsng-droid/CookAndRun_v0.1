@@ -15,6 +15,7 @@ namespace CookAndRun.Delivery
         readonly DeliveryAction[] calls = new DeliveryAction[3];
         readonly Random random;
         readonly string attempt;
+        bool schoolBatch;
         public bool AllCompleted => OrderIds.Length == 3 && OrderIds.All(Delivery.IsCompleted);
         public Stage1Batch(int seed, string attemptId) { random=new Random(seed); attempt=attemptId; }
 
@@ -26,13 +27,19 @@ namespace CookAndRun.Delivery
             OrderIds = new[] { source.orderId }; return true;
         }
 
-        /// <summary>최초 또는 이전 세 주문 완료 후에만 새 묶음을 만든다. 첫 주문은 모든 기본 재료 1개씩(빵은 위·아래 2개), 나머지는 빵을 제외한 재료 1~2종을 ±1개 변경한다. 남은 봉투는 보존한다.</summary>
+        /// <summary>최초/이전 세 주문 완료 후 새 묶음 생성. Stage1은 기본 1건/변경 2건, 학교는 기본/추가/제외 및 음료·호출 유형을 섞는다.
+        /// recipe는 복사하고 reward는 원 단위다. school은 Stage2 생성 때만 true. 거절 시 무변경이며 남은 봉투는 보존한다.</summary>
         public bool Next(Meal recipe, int reward, bool school = false)
         {
             if(OrderIds.Length!=0 && !AllCompleted || !DeliverySession.ValidMeal(recipe) || reward<0) return false;
             int[] shuffled={101,102,103,104,105};
             for(int i=4;i>0;i--) {int j=random.Next(i+1);int n=shuffled[i];shuffled[i]=shuffled[j];shuffled[j]=n;}
             Rooms=shuffled.Take(3).ToArray();BatchNumber++;
+            schoolBatch=school;
+            int awkward=school?random.Next(3):-1;
+            int[] profiles={0,1,2},drinks={0,1,2};
+            int quiet=school?random.Next(3):-1,knock=school?(quiet+random.Next(1,3))%3:-1;
+            if(school) { Shuffle(profiles);Shuffle(drinks); }
             OrderIds=new string[3];Array.Clear(calls,0,3);Array.Clear(Outside,0,5);Array.Clear(LeftBags,0,5);
             for(int i=0;i<3;i++) {
                 int request=random.Next(3);
@@ -44,12 +51,32 @@ namespace CookAndRun.Delivery
                     requestText=request==0?"벨·노크 없이 문 앞에 놓아주세요.":request==1?"벨을 누르고 직접 전달해주세요.":"벨 대신 노크한 뒤 직접 전달해주세요."};
                 foreach(var food in o.expected.foods)if(food.id=="cola")food.label="일반 콜라(캔)";
                 if(school) {
-                    SchoolFoods(o.expected,i);
-                    o.requestText=SchoolOrderWording.Describe(o);
+                    o.expected=OrderMeal(recipe,false);
+                    SchoolBurger(o.expected,profiles[i]);
+                    SchoolFoods(o.expected,drinks[i]);
+                    bool wantsKnock=i==knock || (i!=quiet && random.Next(2)==0);
+                    o.required=DeliveryAction.Door|(wantsKnock?DeliveryAction.Knock:DeliveryAction.None);
+                    o.forbidden=wantsKnock?DeliveryAction.None:DeliveryAction.Knock;
+                    o.requestText=SchoolOrderWording.Describe(o,i==awkward);
                 }
                 if(!Delivery.AddOrder(o)) throw new InvalidOperationException("STAGE1 주문 생성 실패");
             }
             return true;
+        }
+        void Shuffle(int[] values) {
+            for(int i=values.Length-1;i>0;i--) {int j=random.Next(i+1),v=values[i];values[i]=values[j];values[j]=v;}
+        }
+        // 한 묶음에 기본/추가/제외를 하나씩 배치한다. 빵과 최소 패티는 보존한다.
+        void SchoolBurger(Meal meal,int profile) {
+            if(profile==0 || meal.burgers.Count==0)return;
+            var burger=meal.burgers[0];
+            var options=burger.ingredients.Where(a=>a.id!="bun" && (profile==1 || a.id!="patty")).ToArray();
+            var indices=Enumerable.Range(0,options.Length).ToArray();Shuffle(indices);
+            int count=random.Next(1,Math.Min(2,options.Length)+1);
+            foreach(int i in indices.Take(count)) {
+                if(profile==1)options[i].count++;
+                else burger.ingredients.Remove(options[i]);
+            }
         }
         // 학교에서도 기존 네 음료 종류만 사용한다. 한 주문의 음료 총량은 1~2개, 감자는 1~2개.
         // 세 주문 중 한 건은 서로 다른 음료 두 개로 구성해 새 수량/종류 규칙을 실제로 접하게 한다.
@@ -58,11 +85,11 @@ namespace CookAndRun.Delivery
             string[] ids={"cola","cola-bottle","zero-cola","zero-cola-bottle"};
             string[] labels={"일반 콜라 캔","일반 콜라 병","제로 콜라 캔","제로 콜라 병"};
             meal.foods.RemoveAll(a=>ids.Contains(a.id)||a.id=="fries");
-            int first=random.Next(4),count=index==1?2:random.Next(1,3);
-            int second=index==1?(first+random.Next(1,4))%4:first;
+            int first=random.Next(4),count=index==0?1:2;
+            int second=index==2?(first+random.Next(1,4))%4:first;
             meal.foods.Add(new Amount(ids[first],labels[first],second==first?count:1));
             if(second!=first)meal.foods.Add(new Amount(ids[second],labels[second],1));
-            meal.foods.Add(new Amount("fries","감자튀김",index==2?2:random.Next(1,3)));
+            meal.foods.Add(new Amount("fries","감자튀김",index==0?1:index==1?2:random.Next(1,3)));
         }
         // 생성 시에만 추첨한다. 영수증 조회/주방 왕복에는 저장된 expected를 읽어 동일 조합을 유지한다.
         // 세트 음식/버거 수만 복사하고 본편 버거는 공용 기본 구성에서 생성한다. 튜토리얼 원본은 수정하지 않는다.
@@ -93,7 +120,7 @@ namespace CookAndRun.Delivery
         /// <summary>배달 Controller가 실제 호출을 수락한 시점에만 호출. 완료 주문/없는 호수/이미 나온 고객은 거부한다.</summary>
         public bool Call(int index,int room,DeliveryAction action)
         {
-            if(index<0 || index>=3 || room<101 || room>105 || Outside[room-101] ||
+            if(index<0 || index>=OrderIds.Length || room<101 || room>105 || Outside[room-101] || (schoolBatch && action==DeliveryAction.Bell) ||
                 Delivery.IsCompleted(OrderIds[index]) || (action!=DeliveryAction.Bell && action!=DeliveryAction.Knock))return false;
             calls[index]|=action;return true;
         }

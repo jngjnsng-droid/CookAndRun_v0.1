@@ -6,23 +6,26 @@ namespace CookAndRun.Delivery
     /// <summary>학교 주문 원문. 실제 확정 음식/행동을 읽어 어순이 서툰 한국어로 표현하며 판정은 원문을 파싱하지 않는다.</summary>
     public static class SchoolOrderWording
     {
-        public static string Describe(DeliveryOrder order)
+        /// <summary>표시 담당: 내부 배달지 ID(101~105)를 학년/반으로 표시한다. 판정 ID는 바꾸지 않는다.</summary>
+        public static string Destination(string id) => int.TryParse(id,out int number)?$"{number/100}학년 {number%100}반":id;
+        /// <summary>B 생성 담당: 확정된 주문을 한국어로 표시한다. awkward는 묶음당 한 건만 true로 지정한다.</summary>
+        public static string Describe(DeliveryOrder order,bool awkward=true)
         {
-            var text=new StringBuilder("안녕요. 주문 나 부탁해요. ");
+            var text=new StringBuilder(awkward?"안녕요. 주문 나 부탁해요. ":"안녕하세요! ");
             foreach(var item in order.expected.foods)
-                text.Append("원해요 ").Append(item.label).Append(' ').Append(item.count==2?"두 개":item.count==1?"한 개":item.count+"개").Append(". ");
+                text.Append(awkward?"원해요 ":"").Append(item.label).Append(' ').Append(item.count==2?"두 개":item.count==1?"한 개":item.count+"개").Append(awkward?". ":" 주세요. ");
             foreach(var basic in TutorialBurgerConvention.BasicIngredients()) {
                 int count=order.expected.burgers[0].ingredients.Where(a=>a.id==basic.id).Sum(a=>a.count);
                 if(count==basic.count)continue;
-                text.Append(count==0?"나 안 먹어 ":"넣어요 ").Append(basic.label);
+                text.Append(awkward?(count==0?"나 안 먹어 ":"넣어요 "):"").Append(basic.label);
                 if(count>0)text.Append(' ').Append(count).Append("개");
-                text.Append(". ");
+                text.Append(awkward?". ":count==0?" 빼 주세요. ":" 넣어 주세요. ");
             }
             if((order.forbidden&DeliveryAction.Bell)!=0)text.Append("나 안 해요 벨. ");
-            if((order.forbidden&DeliveryAction.Knock)!=0)text.Append("나 안 해 노크. ");
+            if((order.forbidden&DeliveryAction.Knock)!=0)text.Append(awkward?"나 안 해 노크. ":"노크하지 말아 주세요. ");
             if((order.required&DeliveryAction.Bell)!=0)text.Append("눌러요 벨 먼저. ");
-            if((order.required&DeliveryAction.Knock)!=0)text.Append("먼저 해요 노크. ");
-            text.Append((order.required&DeliveryAction.Hand)!=0?"나한테 손으로 줘요. 고마워요!":"놓아요 문 앞. 고마워요!");
+            if((order.required&DeliveryAction.Knock)!=0)text.Append(awkward?"먼저 해요 노크. ":"먼저 노크해 주세요. ");
+            text.Append(awkward?"놓아요 문 앞. 고마워요!":"문 앞에 놓아 주세요. 감사합니다!");
             return text.ToString();
         }
     }

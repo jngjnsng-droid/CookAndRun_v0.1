@@ -16,20 +16,22 @@ namespace CookAndRun.Delivery
         public Stage1DeliveryController delivery;
         public SpriteRenderer teacher,rangeGraphic,playerSprite;
         public Sprite[] walkFrames;
-        public GameObject choicePanel,hidePanel;
+        public GameObject choicePanel,hidePanel,briefingPanel;
         public Button deliverButton,hideButton,cancelButton,exitButton;
-        public Text choiceTitle,hint,hiddenStatus;
-        public Camera peekCamera;
-        public RawImage windowView;
+        public Text choiceTitle,hint,hiddenStatus,warning,hiddenMarker;
+        public Button briefingButton;
+        public LineRenderer rangeBorder;
         [Header("학교 조정값 · 월드 단위/초")]
         public float patrolLeft=-11f,patrolRight=11f,patrolStart=8f,speed=1.4f,detectionRange=2.5f;
         public SchoolPatrol Patrol {get;private set;}
         /// <summary>HUD/입력 담당 읽기: 교실 안 은신 여부. 타이머는 멈추지 않고 선생님의 감지만 제외한다.</summary>
         public bool IsHidden {get;private set;}
         public bool Choosing => choicePanel!=null && choicePanel.activeSelf;
-        public bool BlocksNavigation => IsHidden || Choosing;
+        public bool BriefingOpen => briefingPanel!=null && briefingPanel.activeSelf;
+        public bool BlocksNavigation => IsHidden || Choosing || BriefingOpen;
         Stage1Run run;
-        RenderTexture viewTexture;
+        bool briefingHeld;
+        int briefingToken;
         float previousPlayerX,walkTime;
         bool transitioning;
         int doorIndex;
@@ -43,10 +45,14 @@ namespace CookAndRun.Delivery
             previousPlayerX=delivery.player.position.x;
             deliverButton.onClick.AddListener(BeginDelivery);hideButton.onClick.AddListener(HideInClassroom);
             cancelButton.onClick.AddListener(CloseChoice);exitButton.onClick.AddListener(ExitClassroom);
-            choicePanel.SetActive(false);hidePanel.SetActive(false);peekCamera.enabled=false;
-            viewTexture=new RenderTexture(1000,400,16){name="SchoolDoorWindow",filterMode=FilterMode.Point};
-            viewTexture.Create();peekCamera.targetTexture=viewTexture;windowView.texture=viewTexture;
+            briefingButton.onClick.AddListener(ConfirmBriefing);
+            choicePanel.SetActive(false);hidePanel.SetActive(false);briefingPanel.SetActive(false);
             UpdateTeacher();
+            while(!CanAct && !run.Ended)yield return null;
+            if(!run.Ended && !run.SchoolBriefingSeen) {
+                briefingPanel.SetActive(true);delivery.SchoolInputBlocked=true;
+                briefingToken=GameplayLoadingBridge.Begin();briefingHeld=true;
+            }
         }
         bool CanAct => run!=null && !run.Ended && Flow.Instance!=null && Flow.Instance.CanAcceptActions;
         void Update()
@@ -54,7 +60,7 @@ namespace CookAndRun.Delivery
             if(Patrol==null)return;
             if(run.Ended){Cleanup();hint.gameObject.SetActive(false);return;}
             float playerX=delivery.player.position.x;
-            bool stopped=!CanAct || Choosing || transitioning || delivery.IsModalOpen;
+            bool stopped=!CanAct || transitioning || delivery.IsModalOpen;
             // 숨기 버튼을 누르기 전에 이미 시야에 들어왔다면 발각이다. F로 경계 진입을 취소할 수 없다.
             if(CanAct && !IsHidden && !stopped && Patrol.Sees(playerX)) {Caught();return;}
             if(Patrol.Tick(Time.deltaTime,previousPlayerX,playerX,IsHidden,stopped)){Caught();return;}
@@ -63,8 +69,8 @@ namespace CookAndRun.Delivery
             UpdateTeacher();
             hint.gameObject.SetActive(CanAct && !IsHidden && !Choosing && !delivery.IsModalOpen);
             if(hint.gameObject.activeSelf)hint.text=$"학교 · 수익 {Flow.Instance.Session.ChapterRevenue:N0} / 30,000원\n"+
-                (delivery.CanStartInteraction?"F  교실 문 · 배달 / 숨기":"선생님 앞 경계에 들어가면 실패!  ·  A/D 이동 · Shift 달리기");
-            if(IsHidden)hiddenStatus.text=$"{101+doorIndex}호 교실 안 · 창문으로 복도를 살펴보세요\n선생님이 지나가면 F로 나가기 · 시간은 계속 흐릅니다";
+                (delivery.CanStartInteraction?"F  교실 문 · 배달 / 숨기":"A/D 걷기 · 빨간 경계에 닿기 전에 교실에 숨으세요");
+            if(IsHidden)hiddenStatus.text=SchoolOrderWording.Destination((101+doorIndex).ToString())+" 문 뒤에 숨었어요\n선생님이 지나가면 F로 나가기 · 시간은 계속 흐릅니다";
             if(!CanAct || transitioning)return;
             var k=Keyboard.current;if(k==null)return;
             if(IsHidden) {
@@ -82,28 +88,46 @@ namespace CookAndRun.Delivery
             var position=teacher.transform.position;position.x=Patrol.X;teacher.transform.position=position;
             teacher.flipX=Patrol.Direction<0;
             if(walkFrames!=null && walkFrames.Length>0)teacher.sprite=walkFrames[(int)(walkTime*6)%walkFrames.Length];
-            rangeGraphic.transform.position=new Vector3(Patrol.X+Patrol.Direction*Patrol.Range*.5f,teacher.transform.position.y+.5f,0);
-            rangeGraphic.size=new Vector2(Patrol.Range,1.35f);
-            rangeGraphic.color=new Color(1,.35f,.08f,.18f);
+            float edge=Patrol.X+Patrol.Direction*Patrol.Range;
+            rangeGraphic.transform.position=new Vector3((Patrol.X+edge)*.5f,-1.5f,0);
+            rangeGraphic.size=new Vector2(Patrol.Range,1.3f);
+            bool near=!IsHidden && !BriefingOpen && Mathf.Abs(delivery.player.position.x-Patrol.X)<Patrol.Range+2;
+            rangeGraphic.color=new Color(1,.18f,.06f,near?.32f:.22f);
+            rangeBorder.SetPositions(new[]{new Vector3(Patrol.X,-2.15f,0),new Vector3(edge,-2.15f,0),new Vector3(edge,-.85f,0),new Vector3(Patrol.X,-.85f,0)});
+            rangeBorder.startColor=rangeBorder.endColor=near?new Color(1,.22f,.05f):new Color(1,.48f,.08f);
+            warning.gameObject.SetActive(near && CanAct && !delivery.IsModalOpen);
+            hiddenMarker.gameObject.SetActive(IsHidden);
+            if(IsHidden) {
+                var root=(RectTransform)hiddenMarker.canvas.transform;
+                var point=Camera.main.WorldToViewportPoint(delivery.doors[doorIndex].position+Vector3.up*1.4f);
+                hiddenMarker.rectTransform.anchoredPosition=new Vector2(root.rect.xMin+point.x*root.rect.width,root.rect.yMin+point.y*root.rect.height);
+            }
         }
         void Caught()
         {
             if(Flow.Instance.ReportSchoolDetection(run.AttemptToken))Cleanup();
         }
-        /// <summary>프론트 F/버튼 공통: 가까운 교실에서만 행동 선택. 메뉴 중 순찰 정지, 종료/다른 창/범위 밖은 무변경.</summary>
+        /// <summary>프론트 도착 안내 확인: 이번 회차에만 기억하고 소유한 로딩 토큰을 해제한다.</summary>
+        public void ConfirmBriefing() {
+            if(!BriefingOpen)return;
+            run.SchoolBriefingSeen=true;briefingPanel.SetActive(false);ReleaseBriefing();delivery.SchoolInputBlocked=false;
+        }
+        void ReleaseBriefing(){if(briefingHeld)GameplayLoadingBridge.End(briefingToken);briefingHeld=false;}
+        /// <summary>프론트 F/버튼 공통: 가까운 교실에서 행동 선택. 선택 중에도 시간/순찰/발각 판정은 계속된다.</summary>
         public void OpenChoice()
         {
             if(!CanAct || IsHidden || Choosing || !delivery.CanStartInteraction)return;
             if(Patrol.Sees(delivery.player.position.x)){Caught();return;}
             doorIndex=Enumerable.Range(0,delivery.doors.Length).OrderBy(i=>Mathf.Abs(delivery.player.position.x-delivery.doors[i].position.x)).First();
-            delivery.SchoolInputBlocked=true;choiceTitle.text=$"{101+doorIndex}호 교실";
-            choicePanel.SetActive(true);Flow.Instance.SetBusinessClockSuspended(this,true);
+            delivery.SchoolInputBlocked=true;choiceTitle.text=SchoolOrderWording.Destination((101+doorIndex).ToString());
+            choicePanel.SetActive(true);
             GameAudio.Play(SoundCue.MenuOpen);
         }
-        /// <summary>프론트 1/배달 버튼: 기존 실제 현관 주문 자동 선택·세 행동·봉투 판정으로 진입한다.</summary>
+        /// <summary>프론트 1/배달 버튼: 실제 교실 주문을 자동 선택하고 놓기 방법/봉투 판정으로 진입한다. 이때부터 순찰이 멈춘다.</summary>
         public void BeginDelivery()
         {
             if(!CanAct || !Choosing)return;
+            if(Patrol.Sees(delivery.player.position.x)){Caught();return;}
             choicePanel.SetActive(false);delivery.SchoolInputBlocked=false;Flow.Instance.SetBusinessClockSuspended(this,false);
             delivery.OpenInteraction();
         }
@@ -114,11 +138,12 @@ namespace CookAndRun.Delivery
             if(Flow.Instance!=null)Flow.Instance.SetBusinessClockSuspended(this,false);
             GameAudio.Play(SoundCue.Cancel);
         }
-        /// <summary>프론트 2/숨기 버튼: 경계 밖에서 열린 교실 선택만 수락한다. 새 Canvas는 만들지 않으며 저장된 창문을 켠다.
+        /// <summary>프론트 2/숨기 버튼: 경계 밖에서 열린 교실 선택만 수락한다. 복도 화면을 유지하며 문 뒤 은신 상태를 표시한다.
         /// 은신 완료 뒤 순찰과 영업 시계는 계속된다. 주문·음식·재화는 변경하지 않는다.</summary>
         public void HideInClassroom()
         {
             if(!CanAct || !Choosing || transitioning)return;
+            if(Patrol.Sees(delivery.player.position.x)){Caught();return;}
             StartCoroutine(EnterRoutine());
         }
         IEnumerator EnterRoutine()
@@ -127,12 +152,6 @@ namespace CookAndRun.Delivery
             yield return new WaitForSeconds(.18f);
             if(!CanAct){transitioning=false;yield break;}
             IsHidden=true;playerSprite.enabled=false;hidePanel.SetActive(true);
-            // 끝 교실에서도 창문 전체가 복도를 보여 주도록 지도 경계 안에 카메라를 둔다.
-            var map=Camera.main.GetComponent<Stage1CameraFollow>().map.bounds;
-            float half=peekCamera.orthographicSize*viewTexture.width/viewTexture.height;
-            float peekX=Mathf.Clamp(delivery.doors[doorIndex].position.x,map.min.x+half,map.max.x-half);
-            peekCamera.transform.position=new Vector3(peekX,0,-10);
-            peekCamera.enabled=true;
             Flow.Instance.SetBusinessClockSuspended(this,false);transitioning=false;
             GameAudio.Play(SoundCue.DoorClose);
         }
@@ -141,7 +160,7 @@ namespace CookAndRun.Delivery
         public void ExitClassroom()
         {
             if(!CanAct || !IsHidden || transitioning)return;
-            IsHidden=false;hidePanel.SetActive(false);peekCamera.enabled=false;playerSprite.enabled=true;
+            IsHidden=false;hidePanel.SetActive(false);playerSprite.enabled=true;
             delivery.SchoolInputBlocked=false;previousPlayerX=delivery.player.position.x;
             GameAudio.Play(SoundCue.DoorOpen);
             if(Patrol.Sees(previousPlayerX))Caught();
@@ -160,16 +179,14 @@ namespace CookAndRun.Delivery
             StopAllCoroutines();IsHidden=false;transitioning=false;
             if(choicePanel!=null)choicePanel.SetActive(false);
             if(hidePanel!=null)hidePanel.SetActive(false);
-            if(peekCamera!=null)peekCamera.enabled=false;
+            if(briefingPanel!=null)briefingPanel.SetActive(false);
+            if(warning!=null)warning.gameObject.SetActive(false);
+            if(hiddenMarker!=null)hiddenMarker.gameObject.SetActive(false);
+            ReleaseBriefing();
             if(playerSprite!=null)playerSprite.enabled=true;
             if(delivery!=null)delivery.SchoolInputBlocked=false;
             if(Flow.Instance!=null)Flow.Instance.SetBusinessClockSuspended(this,false);
         }
         void OnDisable(){Cleanup();}
-        void OnDestroy()
-        {
-            if(peekCamera!=null)peekCamera.targetTexture=null;
-            if(viewTexture!=null){viewTexture.Release();Destroy(viewTexture);}
-        }
     }
 }

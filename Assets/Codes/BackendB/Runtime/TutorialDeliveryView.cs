@@ -99,7 +99,7 @@ namespace CookAndRun.Delivery
             nextPage.onClick.AddListener(() => { page++; RefreshBags(); });
             actionButtons[0].onClick.AddListener(() => controller.ActivateInteractionSlot(2));
             actionButtons[1].onClick.AddListener(() => controller.ActivateInteractionSlot(1));
-            actionButtons[2].onClick.AddListener(() => controller.ActivateInteractionSlot(controller.CustomerState == DeliveryCustomerState.Inside ? 3 : 2));
+            actionButtons[2].onClick.AddListener(() => controller.ActivateInteractionSlot(SchoolDelivery?2:controller.CustomerState == DeliveryCustomerState.Inside ? 3 : 2));
             actionButtons[3].onClick.AddListener(() => controller.ActivateInteractionSlot(1));
             menuClose.onClick.AddListener(controller.Close);
             handMenuPosition = ((RectTransform)actionButtons[3].transform).anchoredPosition;
@@ -240,7 +240,13 @@ namespace CookAndRun.Delivery
                 (inside?assetPack.doorstepInside:assetPack.doorstepOutside).Apply(actionButtons[2]);
                 assetPack.hand.Apply(actionButtons[3]);
             }
+            if(SchoolDelivery) {
+                actionButtons[0].gameObject.SetActive(false);actionButtons[3].gameObject.SetActive(false);
+                ((RectTransform)actionButtons[2].transform).anchoredPosition=handMenuPosition;
+                Keycap(actionButtons[2]).sprite=keyTwo;menuStatus.text="교실 문 앞";
+            }
         }
+        bool SchoolDelivery => controller is Stage1DeliveryController c && c.IsSchoolDelivery;
         static Image Keycap(Button button) => button.transform.Find("NumberKeycap").GetComponent<Image>();
         public void ShowBags(DeliverySession value, DeliveryOrder current, DeliveryAction plan)
         {
@@ -547,6 +553,7 @@ namespace CookAndRun.Delivery
             if(assetPack==null || !actionArea.activeInHierarchy) return;
             bool inside=controller.CustomerState==DeliveryCustomerState.Inside;
             Button target=slot==1?(inside?actionButtons[1]:actionButtons[3]):slot==2 && inside?actionButtons[0]:slot==3 && inside?actionButtons[2]:null;
+            if(SchoolDelivery)target=slot==1?actionButtons[1]:slot==2?actionButtons[2]:null;
             if(target==keyboardPressedButton) return;
             var events=EventSystem.current;
             if(events==null) return;
@@ -606,6 +613,12 @@ namespace CookAndRun.Delivery
             float scale = Mathf.Min(1, (area.width - 32) / r.rect.width, (area.height - 124) / r.rect.height);
             r.localScale = Vector3.one * Mathf.Max(.1f,scale);
             PlacePanel(r,new Vector2(area.xMin+16+r.rect.width*scale*.5f,area.yMin+16+r.rect.height*scale*.5f));
+            if(SchoolDelivery && !resultLayout) {
+                // 주문은 왼쪽, 실제 봉투 선택/확인은 오른쪽 고정. 장애물 탐색이 왼쪽으로 되돌리지 않게 한다.
+                scale=Mathf.Min(scale,(area.width*.46f-24)/r.rect.width);
+                r.localScale=Vector3.one*Mathf.Max(.1f,scale);
+                SetCenter(r,new Vector2(area.xMax-16-r.rect.width*scale*.5f,area.yMin+16+r.rect.height*scale*.5f));
+            }
             if (actionArea.activeSelf) {
                 var menu=(RectTransform)actionArea.transform;
                 if(firstPerson!=null && firstPerson.IsOpen) {
@@ -630,6 +643,10 @@ namespace CookAndRun.Delivery
                 contents.LayoutArtwork(tooltip.GetComponent<Image>());
             }
             PlacePanel(tr,new Vector2(area.xMax-16-tr.rect.width*tr.localScale.x*.5f,area.yMin+16+tr.rect.height*tr.localScale.x*.5f));
+            if(SchoolDelivery && tooltip.activeSelf) {
+                float ts=Mathf.Min(1,(area.width*.28f-12)/tr.rect.width,(area.height-110)/tr.rect.height);
+                tr.localScale=Vector3.one*Mathf.Max(.1f,ts);SetCenter(tr,new Vector2(0,area.yMin+16+tr.rect.height*ts*.5f));
+            }
             var rr = receiptPanel.GetComponent<RectTransform>();
             float rs = Mathf.Min(1, (area.height - 100) / 740f, (area.width - 32) / 470f);
             rr.localScale = Vector3.one * rs;

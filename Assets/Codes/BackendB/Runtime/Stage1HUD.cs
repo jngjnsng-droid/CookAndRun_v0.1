@@ -126,15 +126,19 @@ namespace CookAndRun.Delivery
                 }
             }
             var orderRect=(RectTransform)ordersPanel.transform;
+            if(orderBoard!=null)orderBoard.SetAssemblyMode(assembly);
             orderRect.anchorMin=orderRect.anchorMax=orderRect.pivot=new Vector2(compact?0:1,1);
             float panelTop=requestTop+requestHeight+8;
             if(compact && timerRoot!=null && timerRoot.gameObject.activeInHierarchy)
                 panelTop=Mathf.Max(panelTop,root.rect.yMax-InHudSpace(timerRoot,root).yMin+8);
+            bool schoolAssembly=assembly && run!=null && run.IsSchool;
+            if(schoolAssembly && CookAndRun.Cooking.BurgerAssemblyHud.Active!=null)
+                panelTop=Mathf.Max(panelTop,root.rect.yMax-InHudSpace(CookAndRun.Cooking.BurgerAssemblyHud.Active.ToolbarBottom,root).yMin+8);
             orderRect.anchoredPosition=new Vector2(compact?16:-16,-panelTop);
             var panelSize=orderBoard!=null?orderBoard.PanelSize:new Vector2(Stage1OrderBoard.PanelWidth,Stage1OrderBoard.HeightFor(run));
             orderRect.sizeDelta=compact?panelSize:new Vector2(760,610);
             if(compact)ordersPanel.transform.localScale=Vector3.one*Mathf.Max(.1f,Mathf.Min(1,
-                (width-32)/panelSize.x,(height-panelTop-12)/panelSize.y));
+                (width-32)/panelSize.x,((schoolAssembly?height*.43f:height)-panelTop-12)/panelSize.y));
             else FitPanel(ordersPanel,760,610,width,height);
             FitPanel(resultPanel,610,620,width,height);FitPanel(pausePanel,440,220,width,height);
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();

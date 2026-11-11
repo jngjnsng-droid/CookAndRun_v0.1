@@ -26,6 +26,8 @@ namespace CookAndRun.Delivery
         public bool IsSchool => !IsTutorial && stageNumber==2;
         /// <summary>학교 B 담당: 같은 시도의 주방 왕복 동안 순찰 위치/방향을 보존한다. 새 시도에서만 null로 초기화한다.</summary>
         public SchoolPatrol SchoolPatrol {get;set;}
+        /// <summary>학교 프론트가 읽고 확인 버튼에서 기록하는 회차별 도착 안내. 주방 왕복에는 유지, 재도전에는 초기화한다.</summary>
+        public bool SchoolBriefingSeen {get;set;}
         public Stage1HUD hud;
         [Header("스테이지별 기존 배달 씬")]
         public string tutorialDeliveryScene = "Tutorial_delivery", stage1DeliveryScene = "Stage1_Delivery";
@@ -88,7 +90,7 @@ namespace CookAndRun.Delivery
         }
         void FreshAttempt()
         {
-            Ended=false;SelectedOrder=0;ReturnPositionX=null;receivedBagIds.Clear();SchoolPatrol=null;
+            Ended=false;SelectedOrder=0;ReturnPositionX=null;receivedBagIds.Clear();SchoolPatrol=null;SchoolBriefingSeen=false;
             Batch=new Stage1Batch(unchecked(Environment.TickCount+AttemptToken),AttemptToken.ToString());
             TutorialCalls=DeliveryAction.None;
             TutorialResultAcknowledged=false;

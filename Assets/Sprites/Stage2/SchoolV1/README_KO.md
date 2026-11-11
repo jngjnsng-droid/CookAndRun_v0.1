@@ -5,9 +5,10 @@
 - `school_corridor_wide.png`: 교실 5개. 초기 시안보다 문 사이의 벽 구간을 넓힌 버전.
 - `teacher_fierce_walk_4.png`: 사용자가 확정한 선생님. 배가 나온 대머리 중년 남성, 작은 안경, 회초리, 살짝 드러난 배, 험악한 표정. 손이 겹치지 않도록 회초리를 든 한 손만 보이고 다른 팔은 등 뒤에 둔다. 4×1 보행 시트.
 - `student_boy_16.png`, `student_girl_16.png`, `student_sly_16.png`: 4×4 동작 시트. 마지막 안경 학생은 사용자 요청의 곁눈질·비대칭 미소를 적용했다.
-- `school_open_entry.png`: 열린 교실의 1인칭 배경.
+- `school_open_entry.png`: 초기 열린 교실의 1인칭 배경. 보존 원본.
+- `school_open_entry_no_bell.png`: 원본의 벨만 제거한 사본. [프롬프트](no-bell-prompt.json). 학교 아트 참조에 연결하며 최신 학교 플레이는 3인칭 문 앞 배달을 사용한다.
 - `school_door_8.png`: 4×2 문 열림/닫힘 시트.
-- `classroom_hide_view.png`: 교실 안 문 창문. 정적인 유리 영역 위에 실제 복도 카메라를 표시한다.
+- `classroom_hide_view.png`: 초기 1인칭 은신 시안 보존본. 최신 은신은 복도 카메라를 유지하며 별도 창문 화면을 사용하지 않는다.
 - `stage_selection_school2.png`: 사용자 승인으로 기존 지도의 학교/주택가를 맞바꾼 사본. 2번 학교, 3번 주택가이며 나머지 목적지와 버튼 좌표를 유지한다. 원본 지도는 보존한다.
 - `SchoolDeliveryArt.asset`: 프레임·불투명 영역·봉투 수령 접점·문 경첩·기존 플레이어 손 에셋 연결.
 

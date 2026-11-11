@@ -57,7 +57,7 @@ namespace CookAndRun.Delivery.Editor
             AssetDatabase.Refresh();
             var map=Import("school_corridor_wide.png")[0];var teacher=Import("teacher_fierce_walk_4.png",4);
             var students=new[]{Import("student_boy_16.png",4,4),Import("student_girl_16.png",4,4),Import("student_sly_16.png",4,4)};
-            var background=Import("school_open_entry.png")[0];var doors=Import("school_door_8.png",4,2);var hide=Import("classroom_hide_view.png")[0];
+            var background=Import("school_open_entry_no_bell.png")[0];var doors=Import("school_door_8.png",4,2);
             string artPath=Root+"SchoolDeliveryArt.asset";
             var art=AssetDatabase.LoadAssetAtPath<Stage1DeliveryArt>(artPath);
             if(art==null) {
@@ -82,6 +82,8 @@ namespace CookAndRun.Delivery.Editor
             follow.GetComponent<Camera>().orthographicSize=3.35f;
             const float floor=-2.15f;
             c.player.localScale*=1.7f;c.player.position=new Vector3(-13f,floor+.55f*1.7f,0);
+            var movement=new SerializedObject(c.playerMovement);movement.FindProperty("allowRunning").boolValue=false;movement.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(c.playerMovement);PrefabUtility.RecordPrefabInstancePropertyModifications(c.playerMovement);
             // 기존 배달 표시기는 부모 배율을 상쇄한다. 학교 물리 크기에 맞춰 보이는 키와 발 보정도 함께 확대한다.
             var playerArt=c.player.GetComponent<DeliveryCharacterPresentation>();
             playerArt.uniformWorldScale*=1.7f;playerArt.footOffset*=1.7f;
@@ -94,7 +96,15 @@ namespace CookAndRun.Delivery.Editor
             for(int i=0;i<c.doors.Length;i++) {
                 float x=(centers[i]-.5f)*28;float oldX=c.doors[i].position.x;
                 c.doors[i].name=$"{101+i}호 교실";c.doors[i].position=new Vector3(x,c.player.position.y,0);
-                var sign=GameObject.Find((101+i)+"호 표시");if(sign!=null){sign.transform.position=new Vector3(x,2.18f,0);sign.transform.localScale*=1.5f;}
+                var sign=GameObject.Find((101+i)+"호 표시");if(sign!=null){sign.transform.position=new Vector3(x,2.18f,0);sign.transform.localScale*=1.5f;
+                    sign.GetComponent<SpriteRenderer>().enabled=false;}
+                var classroomSign=new GameObject("ClassroomSign"+(101+i),typeof(RectTransform),typeof(Canvas));
+                var signCanvas=classroomSign.GetComponent<Canvas>();signCanvas.renderMode=RenderMode.WorldSpace;signCanvas.sortingOrder=4;
+                classroomSign.transform.position=new Vector3(x,2.18f,0);classroomSign.transform.localScale=Vector3.one*.01f;
+                var signRect=(RectTransform)classroomSign.transform;signRect.sizeDelta=new Vector2(188,42);
+                var signBackground=Box(classroomSign.transform,"Plaque",Vector2.zero,new Vector2(188,42),new Color(1,.95f,.77f));
+                signBackground.AddComponent<Outline>().effectColor=new Color(.22f,.12f,.07f);
+                Label(classroomSign.transform,"ClassName",SchoolOrderWording.Destination((101+i).ToString()),Vector2.zero,new Vector2(180,38),22);
                 foreach(var bell in Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).Where(r=>r.name=="초인종"&&Mathf.Abs(r.transform.position.x-(oldX+.78f))<.04f))bell.enabled=false;
                 var bag=c.doorBags[i];bag.transform.position=new Vector3(x+.9f,bag.transform.position.y+floor+1.2f,0);
             }
@@ -112,9 +122,14 @@ namespace CookAndRun.Delivery.Editor
             school.rangeGraphic=new GameObject("Teacher Detection Range",typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
             school.rangeGraphic.sprite=AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");school.rangeGraphic.drawMode=SpriteDrawMode.Sliced;school.rangeGraphic.sortingOrder=3;
             school.rangeGraphic.size=new Vector2(2.5f,1.35f);school.rangeGraphic.color=new Color(1,.35f,.08f,.18f);
-            var peek=new GameObject("Classroom Window Camera",typeof(Camera));school.peekCamera=peek.GetComponent<Camera>();school.peekCamera.CopyFrom(follow.GetComponent<Camera>());
-            school.peekCamera.orthographicSize=2.25f;school.peekCamera.depth=-5;school.peekCamera.enabled=false;
-            BuildUI(school,hide);
+            school.rangeBorder=new GameObject("Visible Detection Boundary",typeof(LineRenderer)).GetComponent<LineRenderer>();
+            school.rangeBorder.positionCount=4;school.rangeBorder.loop=true;school.rangeBorder.useWorldSpace=true;
+            school.rangeBorder.widthMultiplier=.055f;school.rangeBorder.sortingOrder=4;
+            const string rangeMaterial=Root+"SchoolWarning.mat";
+            var material=AssetDatabase.LoadAssetAtPath<Material>(rangeMaterial);
+            if(material==null){material=new Material(Shader.Find("Sprites/Default"));AssetDatabase.CreateAsset(material,rangeMaterial);}
+            school.rangeBorder.sharedMaterial=material;
+            BuildUI(school);
             EditorSceneManager.SaveScene(scene,"Assets/Scenes/Stage2_Delivery.unity");
             var starts=EditorSceneManager.OpenScene("Assets/Scenes/Stage1_Start.unity");Configure(Object.FindFirstObjectByType<Stage1Run>());
             EditorSceneManager.SaveScene(starts,"Assets/Scenes/Stage2_Start.unity");
@@ -141,29 +156,35 @@ namespace CookAndRun.Delivery.Editor
             EditorSceneManager.SaveScene(scene);
         }
         static void Configure(Stage1Run run){run.name="Stage2Session";run.stageNumber=2;run.revenueTarget=30000;run.orderReward=10000;run.practiceMode=false;}
-        static void BuildUI(SchoolDeliveryController school,Sprite hide)
+        static void BuildUI(SchoolDeliveryController school)
         {
             var root=new GameObject("School UI",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
             root.GetComponent<Canvas>().renderMode=RenderMode.ScreenSpaceOverlay;root.GetComponent<Canvas>().sortingOrder=55;
             var scaler=root.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1280,720);scaler.matchWidthOrHeight=.5f;
             school.hint=Label(root.transform,"SchoolHint","",new Vector2(0,-255),new Vector2(1040,48),20);
             var hintBg=school.hint.gameObject.AddComponent<Outline>();hintBg.effectColor=new Color(1,.97f,.85f);hintBg.effectDistance=new Vector2(2,-2);
+            school.warning=Label(root.transform,"TeacherWarning","! 선생님이 가까워요 · 교실로 숨으세요",new Vector2(0,273),new Vector2(760,30),19);
+            school.warning.color=new Color(.8f,.08f,.03f);school.warning.gameObject.AddComponent<Outline>().effectColor=new Color(1,1,.8f);
+            school.hiddenMarker=Label(root.transform,"HiddenAtDoor","문 뒤에 숨는 중",Vector2.zero,new Vector2(210,40),22);
+            school.hiddenMarker.color=new Color(.05f,.4f,.35f);school.hiddenMarker.gameObject.AddComponent<Outline>().effectColor=Color.white;
+            school.hiddenMarker.gameObject.SetActive(false);school.warning.gameObject.SetActive(false);
+            school.briefingPanel=Box(root.transform,"SchoolArrivalBriefing",Vector2.zero,new Vector2(680,370),new Color(1,.96f,.84f));
+            DeliveryReadableStyle.FramePanel(school.briefingPanel);
+            Label(school.briefingPanel.transform,"Title","학교에서는 선생님을 피하세요!",new Vector2(0,125),new Vector2(630,44),28);
+            Label(school.briefingPanel.transform,"Instructions","복도에서는 A/D로 걷기만 할 수 있어요.\n빨간 경계에 닿기 전에 F → 교실에 숨기를 선택하세요.\n숨은 뒤에도 복도와 선생님을 그대로 볼 수 있어요.\n행동 선택 중에는 시간과 순찰이 계속됩니다.\n배달을 선택하면 순찰이 멈춰요.\n요청대로 노크하거나 조용히 문 앞에 놓아주세요.",new Vector2(0,2),new Vector2(630,210),22);
+            school.briefingButton=Button(school.briefingPanel.transform,"Understood","알겠어요 · 배달 시작",new Vector2(0,-130),new Vector2(330,50));
+            school.briefingPanel.SetActive(false);
             school.choicePanel=Box(root.transform,"ClassroomChoice",Vector2.zero,new Vector2(450,270),new Color(1,.96f,.84f));
             DeliveryReadableStyle.FramePanel(school.choicePanel);
             school.choiceTitle=Label(school.choicePanel.transform,"Title","교실",new Vector2(0,83),new Vector2(410,38),26);
-            school.deliverButton=Button(school.choicePanel.transform,"Deliver","1  배달하기",new Vector2(0,28),new Vector2(340,48));
+            school.deliverButton=Button(school.choicePanel.transform,"Deliver","1  문 앞에 배달하기",new Vector2(0,28),new Vector2(340,48));
             school.hideButton=Button(school.choicePanel.transform,"Hide","2  문 열고 교실에 숨기",new Vector2(0,-29),new Vector2(340,48));
             school.cancelButton=Button(school.choicePanel.transform,"Cancel","ESC  닫기",new Vector2(0,-88),new Vector2(200,40));
             school.choicePanel.SetActive(false);
-            school.hidePanel=Box(root.transform,"ClassroomHidingView",Vector2.zero,Vector2.zero,Color.white);
-            var hr=(RectTransform)school.hidePanel.transform;hr.anchorMin=Vector2.zero;hr.anchorMax=Vector2.one;hr.sizeDelta=Vector2.zero;
-            school.hidePanel.GetComponent<Image>().sprite=hide;
-            var window=new GameObject("LiveDoorWindow",typeof(RectTransform),typeof(RawImage));window.transform.SetParent(school.hidePanel.transform,false);
-            var rect=(RectTransform)window.transform;rect.anchorMin=new Vector2(.245f,.414f);rect.anchorMax=new Vector2(.755f,.777f);rect.offsetMin=rect.offsetMax=Vector2.zero;
-            school.windowView=window.GetComponent<RawImage>();school.windowView.raycastTarget=false;
-            var caption=Box(school.hidePanel.transform,"HidingCaption",new Vector2(0,-190),new Vector2(840,72),new Color(1,.96f,.84f,.96f));
-            school.hiddenStatus=Label(caption.transform,"Status","",Vector2.zero,new Vector2(810,64),20);
-            school.exitButton=Button(school.hidePanel.transform,"Exit","F  복도로 나가기",new Vector2(0,-275),new Vector2(320,54));
+            school.hidePanel=Box(root.transform,"ClassroomHidingView",new Vector2(0,-238),new Vector2(720,138),new Color(1,.96f,.84f,.96f));
+            DeliveryReadableStyle.FramePanel(school.hidePanel);
+            school.hiddenStatus=Label(school.hidePanel.transform,"Status","",new Vector2(0,27),new Vector2(690,64),20);
+            school.exitButton=Button(school.hidePanel.transform,"Exit","F  복도로 나가기",new Vector2(0,-38),new Vector2(300,44));
             school.hidePanel.SetActive(false);
         }
         static GameObject Box(Transform parent,string name,Vector2 position,Vector2 size,Color color)

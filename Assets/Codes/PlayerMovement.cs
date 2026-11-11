@@ -5,6 +5,8 @@ public class PlayerMovement : MonoBehaviour
 {
     public float walkSpeed = 5f;
     public float runSpeed = 10f;
+    [Tooltip("학교 복도 씬은 걷기만 허용한다. 주방/다른 배달 씬은 기존 달리기를 유지한다.")]
+    public bool allowRunning = true;
 
     private float currentSpeed;
 
@@ -39,7 +41,7 @@ public class PlayerMovement : MonoBehaviour
         moveX = Input.GetAxisRaw("Horizontal");
 
         bool isMoving = Mathf.Abs(moveX) > 0.01f;
-        bool isRunning = isMoving &&
+        bool isRunning = allowRunning && isMoving &&
                          Input.GetKey(KeyCode.LeftShift);
 
         currentSpeed = isRunning ? runSpeed : walkSpeed;
