@@ -61,7 +61,7 @@ namespace CookAndRun.Delivery
             string scene=SceneManager.GetActiveScene().name;
             // 초기화 전과 시작 중간 씬에서는 HUD를 숨긴다. 오프닝 중에는 기존 로딩 잠금을 따른다.
             if(canvas!=null)canvas.enabled=run!=null && run.Batch!=null && flow!=null &&
-                !flow.IsSwitchingScene && !flow.IsStage1OpeningPending && !flow.IsStage1EndingPending && flow.Session.LoadingDepth==0 && scene!="MainPlay" && scene!="Stage1_Start";
+                !flow.IsSwitchingScene && !flow.IsStage1OpeningPending && !flow.IsStage2OpeningPending && !flow.IsEndingPending && flow.Session.LoadingDepth==0 && scene!="MainPlay" && scene!="Stage1_Start";
         }
         void LateUpdate() {
             RefreshResponsiveLayout();
@@ -334,7 +334,7 @@ namespace CookAndRun.Delivery
             clear.interactable=false;
             orders.interactable=playing && f.CanAcceptActions;
             pausePanel.SetActive(playing && s.IsPaused && !f.IsSystemMenuOpen);
-            resultPanel.SetActive(s.State==SessionState.Result);
+            resultPanel.SetActive(s.State==SessionState.Result && !f.IsEndingPending);
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
             bool tutorialModal=tutorial!=null && (tutorial.ReceiptOpen || tutorial.view.window.activeSelf || tutorial.LastResult!=null || (tutorial.firstPerson!=null && tutorial.firstPerson.IsOpen));
             orders.gameObject.SetActive(playing && !automaticDestinationView && !s.IsPaused && (run.IsTutorial && !apartment || !ordersPanel.activeSelf) && !tutorialModal &&
@@ -377,7 +377,7 @@ namespace CookAndRun.Delivery
             // 포장/선택/왕복은 주문 묶음을 바꾸지 않는다. 로딩·일시정지·모달 중 도착은 표시 가능한 때까지 보류한다.
             if(visible && (announcedBatch!=run.Batch || announcedBatchNumber!=run.Batch.BatchNumber)) {
                 announcedBatch=run.Batch;announcedBatchNumber=run.Batch.BatchNumber;unreadOrders=true;arrivalAge=0;
-                GameAudio.Play(SoundCue.OrderArrived);
+                if(!(Flow.Instance.Session.ChapterNumber==2 && run.Batch.BatchNumber==1))GameAudio.Play(SoundCue.OrderArrived);
             }
             orderArrivalVisible=visible && unreadOrders && !ordersPanel.activeSelf;
             if(orderArrivalVisible)arrivalAge+=Time.unscaledDeltaTime;

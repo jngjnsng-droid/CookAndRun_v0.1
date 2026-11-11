@@ -76,8 +76,8 @@ namespace CookAndRun.Delivery
             if(started)return;
             var f=Flow.EnsureExists();
             if(f.IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive)return;
-            if(!f.TutorialMode && !f.StartStage1Session(revenueTarget))return;
-            started=true;f.ChapterEnded+=OnEnded;f.Stage1OpeningCompleting+=PrepareOpeningOrders;
+            if(!f.TutorialMode && !f.IsStage2OpeningPending && !f.StartStage1Session(revenueTarget))return;
+            started=true;f.ChapterEnded+=OnEnded;f.Stage1OpeningCompleting+=PrepareOpeningOrders;f.Stage2OpeningCompleting+=PrepareOpeningOrders;
             FreshAttempt();
         }
         void FreshAttempt()
@@ -88,7 +88,7 @@ namespace CookAndRun.Delivery
             TutorialResultAcknowledged=false;
             TutorialDeliveryGeneration++;TutorialRequestsRead=false;tutorialCheckpoint=null;retryingTutorial=false;
             if(IsTutorial)Batch.InitializeTutorial(TutorialSource.order);
-            else if(!Flow.EnsureExists().IsStage1OpeningPending)NextBatch();
+            else if(!Flow.EnsureExists().IsStage1OpeningPending && !Flow.Instance.IsStage2OpeningPending)NextBatch();
         }
         // A가 현재 회차의 연출 완료 요청을 수락한 뒤에만 첫 주문을 준비한다.
         // 프론트는 Run의 주문 데이터를 직접 변경하지 않고 A에 완료를 요청한다.
@@ -99,7 +99,7 @@ namespace CookAndRun.Delivery
         /// <summary>모든 주문 결과 확인 후 호출한다. 남은 음식 봉투·금액·시간을 유지하고 새 주문 ID를 발급한다.</summary>
         public bool NextBatch()
         {
-            if(IsTutorial || Ended || Flow.Instance.IsStage1EndingPending || recipeSource==null || !Batch.Next(recipeSource.order.expected,orderReward))return false;
+            if(IsTutorial || Ended || Flow.Instance.IsEndingPending || recipeSource==null || !Batch.Next(recipeSource.order.expected,orderReward))return false;
             SelectedOrder=0;
             if(practiceMode)SupplyPracticeBags();
             NotifyChanged();return true;
@@ -125,7 +125,7 @@ namespace CookAndRun.Delivery
             if(order==null || bag==null)return false;
             int penalty=Stage1Batch.Penalty(order,bag,result.Actions,room);
             var violations=penalty==0?null:new[]{new OrderViolation("DELIVERY_REQUEST",penalty)};
-            var outcome=new OrderOutcome(token,1,order.orderId,order.displayPrice,violations);
+            var outcome=new OrderOutcome(token,Flow.Instance.Session.ChapterNumber,order.orderId,order.displayPrice,violations);
             return Flow.Instance.TrySettleStage1Order(outcome);
         }
         void OnEnded(ChapterResult result)
@@ -216,7 +216,7 @@ namespace CookAndRun.Delivery
         void OnDestroy()
         {
             if(Instance!=this)return;
-            if(Flow.Instance!=null) {Flow.Instance.ChapterEnded-=OnEnded;Flow.Instance.Stage1OpeningCompleting-=PrepareOpeningOrders;}
+            if(Flow.Instance!=null) {Flow.Instance.ChapterEnded-=OnEnded;Flow.Instance.Stage1OpeningCompleting-=PrepareOpeningOrders;Flow.Instance.Stage2OpeningCompleting-=PrepareOpeningOrders;}
             SceneManager.sceneLoaded-=OnLoaded;Instance=null;
         }
     }

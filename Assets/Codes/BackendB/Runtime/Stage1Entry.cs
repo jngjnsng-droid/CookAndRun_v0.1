@@ -17,7 +17,7 @@ namespace CookAndRun.Delivery
             if(run==null)yield break;
             run.EnsureStarted();
             while(flow.IsSwitchingScene || flow.Session.LoadingDepth>0) yield return null;
-            if(flow.IsStage1OpeningPending)flow.ContinueStage1OpeningToKitchen();
+            if(flow.IsStage1OpeningPending || flow.IsStage2OpeningPending)flow.ContinueStage1OpeningToKitchen();
             else if(flow.CanAcceptActions)run.Travel("Kitchen");
         }
     }

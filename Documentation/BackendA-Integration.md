@@ -684,3 +684,23 @@ NPC가 문을 닫을 때 `handleGrip`의 복제 손을 표시하지 않는다. `
 - 엔딩 완료/Space 스킵은 같은 `CompleteStage1Ending`으로 합류한다. 이전 회차/중복은 false이며 클리어 기록과 `ChapterEnded`는 한 번만 적용한다. 주문 보상은 이미 정산됐으므로 다시 지급하지 않는다. 일반 성공 결과창의 다음 화면 버튼 흐름은 유지한다.
 - 표시/에셋 담당은 `Assets/Resources/Stage1EndingSettings.asset`에서 12개 캐릭터 Sprite, 휴대폰 두 상태, 알림음, 초 단위 시간, 카메라 여백, 균일 배율, 위치 오프셋, Space 스킵을 조정한다. 씬에 추가 연결할 항목은 없다. 제공 PNG 원본은 수정하지 않고 `.meta`만 분할한다.
 - 상세 에셋 좌표·검증 범위: [Stage1-Ending.md](Stage1-Ending.md). 자동화 검증은 `Assets/Tests/BackendA/Editor/Stage1EndingTests.cs`를 사용하며 테스트 화면은 추가하지 않는다.
+
+## 2스테이지 기상 오프닝 (2026-11-11)
+
+선택 버튼은 기존 `TrySelectStage(2)`만 호출한다. 직접 `Stage2_Start` 진입은 프론트가 `GameplayLoadingBridge.StartStage2Opening()`으로 A에 요청한다. A는 기존 설정의 챕터 2를 새 회차로 준비하고 기존 Run/HUD 준비 씬을 통해 주방으로 연결한다. 2번 고유 주문/규칙은 아직 미정이며 기존 일반 주문만 재사용한다.
+
+프론트는 `IsStage2OpeningPending / Stage2OpeningToken`을 읽고 종료·스킵 시 `CompleteStage2Opening(token)`을 한 번 요청한다. 오래된 토큰/중복/로딩 중 완료는 false다. 입력·시계·재화는 직접 변경하지 않는다. `Session`은 표시/판정 읽기 용도다. 새 화면은 현재 예약 여부를 즉시 읽으며 정적 조회는 구독이 필요 없다.
+
+B는 Run 준비 시 `Stage2OpeningCompleting`에 구독하고 OnDestroy에서 해제한다. 이벤트 수락 때 아직 빈 묶음인 경우에만 첫 일반 주문 묶음을 준비한다. 화면 재진입은 현재 Batch를 읽으며 주문 생성 이벤트를 다시 실행하지 않는다. 기상 효과음은 연출에서 한 번, 첫 묶음의 HUD 알림음은 생략한다.
+
+기존 `Stage1Mode` 이름은 호환을 위해 유지하며 이제 1·2번의 공유 Run/HUD 경로를 뜻한다. 실제 번호는 `Session.ChapterNumber`로 읽는다. 1번 자동 엔딩 판정은 여전히 챕터 1에만 적용된다. 자세한 연출/Inspector 연결은 [Stage2-Opening.md](Stage2-Opening.md)를 참조한다.
+
+## 2스테이지 엔딩 (2026-11-11)
+
+B 정산 확정 후 기존 `PublishStage1Settlement()`를 호출하면 챕터 2의 기존 목표 금액·정확도를 확인해 `TryClearStage2()`가 엔딩을 예약한다. 1번의 세 주문 조건을 2번에 새로 적용하지 않는다. 시간 종료 성공도 결과 알림/해금을 보류하고 같은 경로를 거친다.
+
+프론트는 `IsStage2EndingPending / Stage2EndingToken`을 즉시 읽어 한 번 재생한다. 암전 뒤 `ReturnToStage2EndingKitchen(token)`, 로딩과 연출 종료/스킵 뒤 `CompleteStage2Ending(token)`을 요청한다. 이전 회차/중복 완료/로딩 중 완료는 false다. 시간·보상·클리어·해금은 프론트에서 추가 변경하지 않는다.
+
+`IsEndingPending`은 1·2번 공통 입력/조리/배달/HUD 잠금이다. 이벤트가 필요하면 A의 `Changed`를 OnEnable 구독/OnDisable 해제하고 구독 직후 현재 값을 읽는다. B 결과 정리는 기존 `ChapterEnded`에 구독/해제하며, 2번은 엔딩 완료 뒤 한 번 발생한다. Session은 표시용 읽기만 사용하고, 시간 종료 때 이미 LastResult가 있어도 엔딩 예약 중에는 결과창을 표시하지 않는다.
+
+세부 연결과 Inspector 항목: [Stage2-Ending.md](Stage2-Ending.md).

@@ -115,9 +115,42 @@ public sealed class Stage1EndingTests
             Assert.AreEqual(0,Time.timeScale);Assert.AreEqual(remaining,flow.Session.RemainingSeconds,.01);
             var art=Resources.Load<ScriptableObject>("Stage1EndingSettings");
             var frames=Field<Sprite[]>(art,"characterFrames");
-            yield return Until(()=>actor.sprite==frames[3]);Capture("Joy");
+            yield return Until(()=>GameObject.Find("EndingSpeech")!=null);
+            var speech=GameObject.Find("EndingSpeech");
+            var line=speech.GetComponentInChildren<Text>();
+            Assert.AreEqual("아싸, 다행히 이번 달은 버틸 수 있겠다!! 점점 어떻게 해야 할지 감이 잡히는걸!?",line.text);
+            Assert.AreSame(frames[3],actor.sprite);
+            float dialogueStart=Time.realtimeSinceStartup;
+            Capture("Joy");
+            // 캡처의 동기 렌더 비용과 관계없이 표시 중 자세 유지/최소 표시 시간을 확인한다.
+            while(speech.activeSelf)
+            {
+                Assert.AreSame(frames[3],actor.sprite);
+                Assert.Less(Time.realtimeSinceStartup-dialogueStart,10f);
+                yield return null;
+            }
+            Assert.GreaterOrEqual(Time.realtimeSinceStartup-dialogueStart,2.9f);
+            Assert.AreEqual(3f,Field<float>(art,"dialogueSeconds"));
+            yield return Until(()=>speech.activeSelf);
+            Assert.AreEqual("오늘 너무 무리했나... 잠이 오네...",line.text);
+            Assert.AreSame(frames[6],actor.sprite);
+            float sleepyStart=Time.realtimeSinceStartup;
+            Capture("SleepyDialogue");
+            while(speech.activeSelf)
+            {
+                Assert.AreSame(frames[6],actor.sprite);
+                Assert.Less(Time.realtimeSinceStartup-sleepyStart,10f);
+                yield return null;
+            }
+            Assert.GreaterOrEqual(Time.realtimeSinceStartup-sleepyStart,1.9f);
+            Assert.AreEqual(2f,Field<float>(art,"sleepyDialogueSeconds"));
             yield return Until(()=>actor.sprite==frames[10]);Capture("Sleep");
+            var fade=GameObject.Find("EndingFade").GetComponent<Image>();
+            yield return Until(()=>fade.color.a>.1f);
+            Assert.Less(fade.color.a,1f);Assert.IsNull(GameObject.Find("ReviewPhone"));
             yield return Until(()=>GameObject.Find("ReviewPhone")!=null);
+            Assert.Greater(fade.color.a,.9f);
+            yield return Until(()=>fade.color.a==0);
             var phone=GameObject.Find("ReviewPhone").GetComponent<Image>();
             Assert.IsTrue(phone.preserveAspect);
             var settings=Resources.Load<ScriptableObject>("Stage1EndingSettings");

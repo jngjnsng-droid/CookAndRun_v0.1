@@ -46,7 +46,7 @@ namespace CookAndRun.Presentation
         {
             busy = true;
             // 엔딩은 자체 암전 아래 주방을 준비하므로 오토바이 로딩 연출을 겹치지 않는다.
-            bool skip = (GameplayLoadingBridge.IsStage1EndingPending && sceneName == "Kitchen") ||
+            bool skip = (GameplayLoadingBridge.IsEndingPending && sceneName == "Kitchen") ||
                 sceneName == "Making_Burger" || SceneManager.GetActiveScene().name == "Making_Burger";
             bool startingTutorial = sceneName == "Stage1_Start";
             GameplayLoadingBridge.RunReset += RenewLoading;

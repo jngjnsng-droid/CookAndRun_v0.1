@@ -7,11 +7,21 @@ namespace CookAndRun.Opening
     [CreateAssetMenu(menuName = "CookAndRun/Stage 1 Ending")]
     public sealed class Stage1EndingSettings : ScriptableObject
     {
+        /// <summary>연출 담당: Inspector에서 기본 연출 시간에 곱하는 배율. 대사 표시 시간(초)은 배율 제외.</summary>
+        [Min(.01f)] public float durationMultiplier = 1.25f;
+        /// <summary>연출 담당: 팔을 펼친 자세에서 표시할 대사와 실제 표시 시간(초). 게임 상태 변경 없음.</summary>
+        [TextArea] public string joyDialogue = "아싸, 다행히 이번 달은 버틸 수 있겠다!! 점점 어떻게 해야 할지 감이 잡히는걸!?";
+        [Min(0)] public float dialogueSeconds = 3f;
+        /// <summary>연출 담당: 하품 동작 후 표시할 대사와 실제 표시 시간(초). 시간 배율 제외, 게임 상태 변경 없음.</summary>
+        [TextArea] public string sleepyDialogue = "오늘 너무 무리했나... 잠이 오네...";
+        [Min(0)] public float sleepyDialogueSeconds = 2f;
+        /// <summary>연출 담당: 수면 후 암전 기본 시간(초). durationMultiplier가 적용된다.</summary>
+        [Min(.01f)] public float sleepFadeSeconds = 1.2f;
         public Sprite[] characterFrames;
         public Sprite phoneBefore, phoneAfter;
         public AudioClip notificationSound;
         [Min(.01f)] public float fadeSeconds = .45f, zoomSeconds = 1f, finalFadeSeconds = 1.2f;
-        [Min(0)] public float joyHoldSeconds = .7f, sleepSeconds = 1.8f, phoneQuietSeconds = .7f, reviewSeconds = 3.5f;
+        [Min(0)] public float sleepSeconds = 1.8f, phoneQuietSeconds = .7f, reviewSeconds = 3.5f;
         [Min(.01f)] public float sleepFrameSeconds = .4f;
         public float[] frameSeconds = { .25f, .3f, .3f, .4f, .3f, .35f, .5f, .35f, .3f, .35f };
         [Tooltip("서 있는 원본 몸체 키(픽셀). 프레임마다 배율을 바꾸지 않는다.")]

@@ -31,7 +31,12 @@ MonoBehaviour:
   fadeSeconds: 0.45
   zoomSeconds: 1
   finalFadeSeconds: 1.2
-  joyHoldSeconds: 0.7
+  durationMultiplier: 1.25
+  dialogueSeconds: 3
+  sleepyDialogueSeconds: 2
+  sleepyDialogue: "오늘 너무 무리했나... 잠이 오네..."
+  sleepFadeSeconds: 1.2
+  joyDialogue: "아싸, 다행히 이번 달은 버틸 수 있겠다!! 점점 어떻게 해야 할지 감이 잡히는걸!?"
   sleepSeconds: 1.8
   phoneQuietSeconds: 0.7
   reviewSeconds: 3.5

@@ -79,6 +79,15 @@ namespace CookAndRun.Progression
             if(ownedItems!=null)foreach(var item in ownedItems)if(!string.IsNullOrWhiteSpace(item.Key)&&item.Value>0)purchases[item.Key]=item.Value;
         }
 
+        /// <summary>A 관리자 전용: 새 Ready 회차에서 기존 규칙의 챕터 번호로 시작한다.
+        /// 범위/상태/로딩 오류는 false, 보상이나 이전 챕터 클리어를 만들지 않는다. 화면은 GameFlowController를 사용한다.</summary>
+        public bool StartSelectedChapter(int chapterNumber)
+        {
+            int index=chapterNumber-rules[0].ChapterNumber;
+            if(State!=SessionState.Ready || LoadingDepth>0 || index<0 || index>=rules.Length)return false;
+            ChapterNumber=chapterNumber;ClearChapter();return StartChapter();
+        }
+
         /// <summary>A 내부 준비→영업 전환. 실제 시작 요청은 관리자 StartPreparedChapter를 사용한다.</summary>
         public bool StartChapter()
         {

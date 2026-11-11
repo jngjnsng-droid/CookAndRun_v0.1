@@ -19,7 +19,8 @@ namespace CookAndRun.Opening
         int token;
         bool running, skip, captured;
         GameObject canvasRoot, actorRoot;
-        Image fade, phone, backdrop;
+        Image fade, phone, backdrop, speech;
+        Sprite speechSprite;
         Camera view;
         CinemachineBrain brain;
         PlayerMovement movement;
@@ -78,7 +79,9 @@ namespace CookAndRun.Opening
                 float scale = actor.transform.localScale.x;
                 Vector3 target = actor.transform.position + bounds.center * scale;
                 target.z = cameraPosition.z;
-                float size = Mathf.Max(bounds.extents.y, bounds.extents.x / Mathf.Max(.1f,view.aspect)) * scale * Mathf.Max(1,settings.cameraPadding);
+                float size = Mathf.Max(bounds.extents.y, bounds.extents.x / Mathf.Max(.1f,view.aspect)) * scale * Mathf.Max(1,settings.cameraPadding) / .68f;
+                // 상단 말풍선 영역을 비우고 캐릭터 전체를 아래쪽에 담는다.
+                target.y += size * .24f;
                 yield return Animate(settings.zoomSeconds, t => {
                     float ease = Mathf.SmoothStep(0,1,t);
                     view.transform.position = Vector3.Lerp(cameraPosition,target,ease);
@@ -89,14 +92,24 @@ namespace CookAndRun.Opening
                     actor.sprite = settings.characterFrames[i];
                     float seconds = settings.frameSeconds != null && i<settings.frameSeconds.Length ? settings.frameSeconds[i] : .3f;
                     yield return Animate(seconds,null);
-                    if(i==3)yield return Animate(settings.joyHoldSeconds,null);
+                    if((i==3 || i==6) && !skip && Current)
+                    {
+                        // 팔 펼치기/하품 동작을 마친 뒤 해당 자세로 대사를 표시한다.
+                        speech.GetComponentInChildren<Text>(true).text=i==3 ? settings.joyDialogue : settings.sleepyDialogue;
+                        speech.gameObject.SetActive(true);
+                        yield return Animate(i==3 ? settings.dialogueSeconds : settings.sleepyDialogueSeconds,null,false);
+                        speech.gameObject.SetActive(false);
+                    }
                 }
                 yield return Animate(settings.sleepSeconds,t => actor.sprite = settings.characterFrames[10 +
                     (Mathf.FloorToInt(t*settings.sleepSeconds/Mathf.Max(.01f,settings.sleepFrameSeconds))%2)]);
                 if(!skip && Current)
                 {
+                    yield return Animate(settings.sleepFadeSeconds,t => SetFade(Mathf.SmoothStep(0,1,t)));
+                    if(skip || !Current)yield break;
                     backdrop.gameObject.SetActive(true); phone.gameObject.SetActive(true);
                     phone.sprite = settings.phoneBefore;
+                    yield return Animate(settings.fadeSeconds,t => SetFade(1-Mathf.SmoothStep(0,1,t)));
                     yield return Animate(settings.phoneQuietSeconds,null);
                     phone.sprite = settings.phoneAfter;
                     if(!skip && settings.notificationSound != null)sound.PlayOneShot(settings.notificationSound);
@@ -107,8 +120,9 @@ namespace CookAndRun.Opening
             }
             finally { Finish(); }
         }
-        IEnumerator Animate(float seconds,Action<float> update)
+        IEnumerator Animate(float seconds,Action<float> update,bool scaleDuration=true)
         {
+            if(scaleDuration)seconds *= Mathf.Max(.01f,settings.durationMultiplier);
             float elapsed=0;
             update?.Invoke(0);
             while(Current && !skip && elapsed<Mathf.Max(0,seconds))
@@ -154,6 +168,9 @@ namespace CookAndRun.Opening
         {
             canvasRoot=new GameObject("Stage1EndingCanvas",typeof(RectTransform),typeof(Canvas),typeof(GraphicRaycaster));
             canvasRoot.transform.SetParent(transform,false);
+            var scaler=canvasRoot.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution=new Vector2(1280,720); scaler.matchWidthOrHeight=.5f;
             var canvas=canvasRoot.GetComponent<Canvas>(); canvas.renderMode=RenderMode.ScreenSpaceOverlay; canvas.sortingOrder=32760;
             backdrop=Image("PhoneBackdrop",canvasRoot.transform); backdrop.color=new Color(.06f,.035f,.025f,1);
             backdrop.gameObject.SetActive(false);
@@ -161,6 +178,24 @@ namespace CookAndRun.Opening
             float margin=(1-Mathf.Clamp(settings.phoneScreenFraction,.3f,.95f))*.5f;
             phone.rectTransform.anchorMin=Vector2.one*margin; phone.rectTransform.anchorMax=Vector2.one*(1-margin);
             phone.gameObject.SetActive(false);
+            speech=Image("EndingSpeech",canvasRoot.transform);
+            var texture=Resources.Load<Texture2D>("Opening/SpeechBubble");
+            speechSprite=Sprite.Create(texture,new Rect(35,110,texture.width-70,texture.height-250),Vector2.one*.5f,100);
+            speech.sprite=speechSprite; speech.raycastTarget=false;
+            speech.rectTransform.anchorMin=new Vector2(.06f,.73f);
+            speech.rectTransform.anchorMax=new Vector2(.94f,.97f);
+            var textRoot=new GameObject("EndingDialogue",typeof(RectTransform),typeof(Text));
+            textRoot.transform.SetParent(speech.transform,false);
+            var dialogue=textRoot.GetComponent<Text>();
+            dialogue.rectTransform.anchorMin=new Vector2(.07f,.24f);
+            dialogue.rectTransform.anchorMax=new Vector2(.93f,.88f);
+            dialogue.rectTransform.offsetMin=dialogue.rectTransform.offsetMax=Vector2.zero;
+            dialogue.font=CookAndRun.Delivery.DeliveryReadableStyle.GameFont;
+            dialogue.text=settings.joyDialogue; dialogue.color=new Color(.22f,.1f,.04f);
+            dialogue.alignment=TextAnchor.MiddleCenter; dialogue.raycastTarget=false;
+            dialogue.resizeTextForBestFit=true; dialogue.resizeTextMinSize=14; dialogue.resizeTextMaxSize=30;
+            dialogue.horizontalOverflow=HorizontalWrapMode.Wrap;
+            speech.gameObject.SetActive(false);
             fade=Image("EndingFade",canvasRoot.transform); SetFade(0);
             sound=canvasRoot.AddComponent<AudioSource>(); sound.playOnAwake=false; sound.spatialBlend=0;
         }
@@ -189,6 +224,7 @@ namespace CookAndRun.Opening
             hiddenCanvases.Clear();
             if(actorRoot!=null)Destroy(actorRoot);
             if(canvasRoot!=null)Destroy(canvasRoot);
+            if(speechSprite!=null)Destroy(speechSprite);
             if(Current)GameplayLoadingBridge.CompleteStage1Ending(token);
             running=false;
         }
