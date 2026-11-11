@@ -61,7 +61,7 @@ namespace CookAndRun.Delivery
             string scene=SceneManager.GetActiveScene().name;
             // 초기화 전과 시작 중간 씬에서는 HUD를 숨긴다. 오프닝 중에는 기존 로딩 잠금을 따른다.
             if(canvas!=null)canvas.enabled=run!=null && run.Batch!=null && flow!=null &&
-                !flow.IsSwitchingScene && !flow.IsStage1OpeningPending && flow.Session.LoadingDepth==0 && scene!="MainPlay" && scene!="Stage1_Start";
+                !flow.IsSwitchingScene && !flow.IsStage1OpeningPending && !flow.IsStage1EndingPending && flow.Session.LoadingDepth==0 && scene!="MainPlay" && scene!="Stage1_Start";
         }
         void LateUpdate() {
             RefreshResponsiveLayout();
@@ -116,7 +116,7 @@ namespace CookAndRun.Delivery
                     if(kitchenInventory!=null)bottom=Mathf.Max(bottom,InHudSpace(kitchenInventory,root).yMax+height*.5f+12);
                 }
                 nav.anchoredPosition=new Vector2(0,bottom);nav.sizeDelta=new Vector2(0,56);
-                var buttons=assembly?Array.Empty<Button>():run!=null && run.IsTutorial?new[]{travel}:new[]{travel,clear};
+                var buttons=assembly?Array.Empty<Button>():run!=null && run.IsTutorial?new[]{travel}:new[]{travel};
                 float buttonWidth=Mathf.Min(260,(width-56)/3);
                 for(int i=0;i<buttons.Length;i++) {
                     var rect=(RectTransform)buttons[i].transform;
@@ -266,7 +266,7 @@ namespace CookAndRun.Delivery
             orderBoard=ordersPanel.AddComponent<Stage1OrderBoard>();orderBoard.Initialize(run,ordersText,ordersClose);
             BindDisplayFlow();
             travel.onClick.AddListener(()=>run.Travel(SceneManager.GetActiveScene().name=="Kitchen"?run.DeliveryScene:"Kitchen"));
-            clear.onClick.AddListener(()=>run.Clear());orders.onClick.AddListener(()=> { if(ordersPanel.activeSelf) CloseOrders(); else OpenOrders(); });
+            clear.gameObject.SetActive(false);orders.onClick.AddListener(()=> { if(ordersPanel.activeSelf) CloseOrders(); else OpenOrders(); });
             retry.onClick.AddListener(run.Retry);resume.onClick.AddListener(()=>Flow.Instance.SetPaused(false));
             menu.onClick.AddListener(()=> { if(run.IsTutorial) Flow.Instance.ReturnToMenu(); else Flow.Instance.ReturnToStageSelection(); });
             menu.GetComponentInChildren<Text>(true).text=run.IsTutorial?"메인 메뉴":"스테이지 선택";ordersClose.onClick.AddListener(CloseOrders);
@@ -329,9 +329,9 @@ namespace CookAndRun.Delivery
             travelLabel.text=apartment?"가게로 돌아가기":"배달 시작";
             bool assembly=AssemblyOpen;
             travel.gameObject.SetActive(!assembly);
-            clear.gameObject.SetActive(!assembly && !run.IsTutorial);
+            clear.gameObject.SetActive(false);
             travel.interactable=playing && f.CanAcceptActions && (apartment || kitchen);
-            clear.interactable=!run.IsTutorial && playing && f.CanAcceptActions && s.ChapterRevenue>=s.CurrentRules.RevenueTarget;
+            clear.interactable=false;
             orders.interactable=playing && f.CanAcceptActions;
             pausePanel.SetActive(playing && s.IsPaused && !f.IsSystemMenuOpen);
             resultPanel.SetActive(s.State==SessionState.Result);

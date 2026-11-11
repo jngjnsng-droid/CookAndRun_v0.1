@@ -117,7 +117,7 @@ namespace CookAndRun.Delivery
         void Update()
         {
             if(run==null)return;
-            if(run.Ended) {AbortForEnd();return;}
+            if(run.Ended || Flow.Instance.IsStage1EndingPending) {AbortForEnd();return;}
             RefreshWorld();
             if(stage==0) {
                 targetRoom=101+Enumerable.Range(0,5).OrderBy(i=>Mathf.Abs(player.position.x-doors[i].position.x)).First();
@@ -283,7 +283,7 @@ namespace CookAndRun.Delivery
         void LateUpdate()
         {
             if(run==null)return;
-            if(run.Ended) {AbortForEnd();return;}
+            if(run.Ended || Flow.Instance.IsStage1EndingPending) {AbortForEnd();return;}
             LayoutOrderContext();
             bool modal=!run.Ended && (IsModalOpen || run.hud.ordersPanel.activeSelf);
             if(modal && run.hud.navigation!=null)run.hud.navigation.SetActive(false);

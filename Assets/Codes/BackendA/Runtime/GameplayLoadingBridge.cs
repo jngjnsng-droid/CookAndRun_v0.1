@@ -9,6 +9,16 @@ namespace CookAndRun.Progression
     /// 공통 전환 표현은 프론트가 등록하며 백엔드는 UI 없이도 로드한다.</summary>
     public static class GameplayLoadingBridge
     {
+        /// <summary>엔딩 프론트 매 프레임 조회. A의 예약 여부이며 UI/재화 변경 없음, 구독/해제 불필요.</summary>
+        public static bool IsStage1EndingPending => GameFlowController.Instance != null && GameFlowController.Instance.IsStage1EndingPending;
+        /// <summary>엔딩 시작 때 보관하는 회차 ID(단위 없음). 예약 없음은 -1.</summary>
+        public static int Stage1EndingToken => IsStage1EndingPending ? GameFlowController.Instance.Session.RunId : -1;
+        /// <summary>엔딩 암전 뒤 현재 회차 ID로 요청. true면 주방 복귀 수락, 이전 회차/로딩/누락은 false.</summary>
+        public static bool ReturnToStage1EndingKitchen(int runId) => GameFlowController.Instance != null && GameFlowController.Instance.ReturnToStage1EndingKitchen(runId);
+        /// <summary>엔딩 종료/스킵 담당이 회차 ID로 요청. true면 한 번 정산 결과 연결, 중복/이전 회차는 false.
+        /// 재화는 추가 지급하지 않는다.</summary>
+        public static bool CompleteStage1Ending(int runId) => GameFlowController.Instance != null && GameFlowController.Instance.CompleteStage1Ending(runId);
+
         /// <summary>실패 화면 담당이 매 프레임/새 화면 진입 때 읽는 본편 실패 여부. 인자·단위 없음.
         /// 관리자/회차가 없거나 성공/튜토리얼이면 false. 구독·해제가 필요 없으며 시간·재화를 변경하지 않는다.</summary>
         public static bool IsStageFailure => GameFlowController.Instance != null && GameFlowController.Instance.HasRun &&
@@ -137,7 +147,7 @@ namespace CookAndRun.Progression
         /// 실제 씬 전환·중첩 로딩·일시정지·정산 중에는 false다. 토큰 소유 확인은 호출자가 담당한다.</summary>
         public static bool CanUseOwnedOverlay(int runToken) => GameFlowController.Instance!=null &&
             GameFlowController.Instance.Session.RunId==runToken &&
-            !GameFlowController.Instance.IsStage1OpeningPending &&
+            !GameFlowController.Instance.IsStage1OpeningPending && !IsStage1EndingPending &&
             !GameFlowController.Instance.IsSwitchingScene && !GameFlowController.Instance.Session.IsPaused &&
             GameFlowController.Instance.Session.LoadingDepth==1 &&
             (!GameFlowController.Instance.HasRun || GameFlowController.Instance.Session.State==SessionState.Playing);
@@ -147,15 +157,15 @@ namespace CookAndRun.Progression
         {
             var flow = GameFlowController.Instance;
             return flow == null || (!flow.IsSwitchingScene && !flow.Session.IsPaused &&
-                !flow.IsStage1OpeningPending &&
+                !flow.IsStage1OpeningPending && !flow.IsStage1EndingPending &&
                 (!flow.HasRun || flow.Session.State == SessionState.Playing) &&
                 (flow.Session.LoadingDepth == 0 || (ownedPackingOverlay && flow.Session.LoadingDepth == 1)));
         }
         /// <summary>포장 창을 ESC로 닫을 때 호출. 같은 입력으로 일시정지까지 열리는 것을 막는다.</summary>
         public static void ConsumePauseShortcut() {GameFlowController.Instance?.ConsumePauseShortcut();}
-        /// <summary>조리 입력 담당이 읽는 전체 씬 로딩/포장/1번 시작 연출 잠금 상태. 화면에서 직접 수정하지 않는다.</summary>
+        /// <summary>조리 입력 담당이 읽는 전체 씬 로딩/포장/1번 시작·엔딩 연출 잠금 상태. 화면에서 직접 수정하지 않는다.</summary>
         public static bool IsLoading => GameFlowController.Instance!=null &&
             (GameFlowController.Instance.IsSwitchingScene || GameFlowController.Instance.Session.LoadingDepth>0 ||
-             GameFlowController.Instance.IsStage1OpeningPending);
+             GameFlowController.Instance.IsStage1OpeningPending || IsStage1EndingPending);
     }
 }

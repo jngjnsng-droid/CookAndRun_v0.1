@@ -99,7 +99,7 @@ namespace CookAndRun.Delivery
         /// <summary>모든 주문 결과 확인 후 호출한다. 남은 음식 봉투·금액·시간을 유지하고 새 주문 ID를 발급한다.</summary>
         public bool NextBatch()
         {
-            if(IsTutorial || Ended || recipeSource==null || !Batch.Next(recipeSource.order.expected,orderReward))return false;
+            if(IsTutorial || Ended || Flow.Instance.IsStage1EndingPending || recipeSource==null || !Batch.Next(recipeSource.order.expected,orderReward))return false;
             SelectedOrder=0;
             if(practiceMode)SupplyPracticeBags();
             NotifyChanged();return true;
@@ -136,7 +136,7 @@ namespace CookAndRun.Delivery
             if(result.Passed)UnlockedStage=Math.Max(UnlockedStage,2);
             NotifyChanged();
         }
-        /// <summary>목표 달성 후 클리어 버튼. 미완료 주문의 추가 감액 없이 마감하고 확정 수익을 보존한다.</summary>
+        /// <summary>호환용 자동 클리어 요청. 세 건 정산/목표 달성을 A에서 검증하고 엔딩을 예약한다. 버튼에서는 호출하지 않는다.</summary>
         public bool Clear() => !Ended && Flow.Instance.TryClearStage1();
         /// <summary>현재는 같은 STAGE1을 재도전한다. A가 실패 시도 수익을 취소하고 이전 비동기 콜백은 토큰으로 거부한다.</summary>
         public void Retry()

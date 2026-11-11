@@ -106,7 +106,7 @@ public sealed class StageIntroductionTests
         Assert.IsTrue(flow.TrySelectStage(1));yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen"&&flow.CanAcceptActions&&flow.Stage1Mode);
         int attempt=flow.Session.RunId;var outcome=new OrderOutcome(attempt,1,"stage-intro-first",24000);
         Assert.IsTrue(flow.TrySettleStage1Order(outcome));Assert.IsFalse(flow.TrySettleStage1Order(outcome));Assert.AreEqual(before+24000,flow.Session.Wallet);
-        Assert.IsTrue(flow.TryClearStage1());Assert.IsTrue(flow.IsStageUnlocked(2));Assert.IsFalse(flow.IsStageUnlocked(3));
+        TutorialTestActions.FinishStage1Ending();Assert.IsTrue(flow.IsStageUnlocked(2));Assert.IsFalse(flow.IsStageUnlocked(3));
         Assert.IsTrue(flow.ContinueFromResult());
         flow.Settings.shopItems=new[]{new ShopItemDefinition{id="intro-test-upgrade",price=1000,maxLevel=1}};
         Assert.IsTrue(flow.TryBuy("intro-test-upgrade"));Assert.IsFalse(flow.TryBuy("intro-test-upgrade"));

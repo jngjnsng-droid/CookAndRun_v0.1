@@ -33,7 +33,7 @@ namespace CookAndRun.Progression
         /// <summary>씬 전환 중 여부. 프론트는 전환 중 중복 클릭을 막고 원하는 로딩 연출을 표시한다.</summary>
         public bool IsSwitchingScene { get; private set; }
         /// <summary>조리/배달 입력 허용 여부. 상점/결과 버튼은 이 값 대신 Session.State를 확인한다.</summary>
-        public bool CanAcceptActions => HasRun && Session.CanAcceptActions && !IsSwitchingScene && !IsStage1OpeningPending;
+        public bool CanAcceptActions => HasRun && Session.CanAcceptActions && !IsSwitchingScene && !IsStage1OpeningPending && !IsStage1EndingPending;
 
         /// <summary>프론트/B 읽기: 선택 화면 1번에서 예약한 시작 연출이 끝나기 전에는 true다.
         /// 입력/영업 시계만 차단하며 로딩 깊이나 Time.timeScale은 변경하지 않는다.
@@ -84,7 +84,7 @@ namespace CookAndRun.Progression
         public event Action RunReset;
         /// <summary>로딩 완료 후 챕터 타이머 시작 알림. B는 첫 주문을 준비하고 프론트는 영업 화면을 표시한다.</summary>
         public event Action ChapterStarted;
-        /// <summary>시간 종료 시 한 번 전달되는 확정 결과. B는 미완료 작업을 중단하고 프론트는 정산 화면을 표시한다.</summary>
+        /// <summary>시간 종료 또는 엔딩 완료 시 한 번 전달되는 확정 결과. B는 미완료 작업을 중단하고 프론트는 정산 화면을 표시한다.</summary>
         public event Action<ChapterResult> ChapterEnded;
         /// <summary>
         /// 주문 정산 성공 알림. 마지막 영수증은 Session.SettledOrders의 마지막 항목에서 읽는다.
@@ -138,9 +138,9 @@ namespace CookAndRun.Progression
         }
         private bool tutorialSucceeded, tutorialDeliveryReported;
         private int publishedStage1Orders;
-        /// <summary>표시 전용: 모달 UI 또는 1번 시작 연출이 영업 시계를 보류했는지 여부.
+        /// <summary>표시 전용: 모달 UI 또는 1번 시작/엔딩 연출이 영업 시계를 보류했는지 여부.
         /// 모달 조회는 입력을 유지하고 시작 연출은 CanAcceptActions로 차단한다. 이 값 자체는 timeScale을 변경하지 않는다.</summary>
-        public bool IsClockSuspended => clockHolders.Count>0 || IsStage1OpeningPending || (TutorialMode && !TutorialBriefingConfirmed);
+        public bool IsClockSuspended => clockHolders.Count>0 || IsStage1EndingPending || IsStage1OpeningPending || (TutorialMode && !TutorialBriefingConfirmed);
         private int skipClockThroughFrame = -1;
         private int consumedPauseShortcutFrame = -1;
         private bool ownsSettings;
@@ -166,7 +166,7 @@ namespace CookAndRun.Progression
         public bool SetSystemMenuOpen(bool open)
         {
             if (open == IsSystemMenuOpen) return true;
-            if (open && (IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive)) return false;
+            if (open && (IsStage1EndingPending || IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive)) return false;
             if (open) pausedBeforeSystemMenu = Session.IsPaused;
             IsSystemMenuOpen = open;
             if (HasRun && Session.State == SessionState.Playing) Session.SetPaused(open || pausedBeforeSystemMenu);
@@ -287,7 +287,7 @@ namespace CookAndRun.Progression
                 // 진행 중 MainPlay를 다시 열면 현재 단계/시계를 보존하고 메뉴 동안 일시정지한다.
                 if (HasRun) { SetPaused(true); return; }
                 HasRun = false;
-                Stage1Mode=false;clockHolders.Clear();
+                IsStage1EndingPending=false;Stage1Mode=false;clockHolders.Clear();
                 Session=FreshSession(Settings.BuildRules());
                 Phase = OrderPhase.AwaitingOrder;
                 ActiveOrderId = null;
@@ -329,7 +329,7 @@ namespace CookAndRun.Progression
         private void ApplyTimeScale()
         {
             // 조리에서 Time.deltaTime/WaitForSeconds를 사용하면 일시정지와 함께 멈춘다.
-            Time.timeScale = !IsSystemMenuOpen && (!HasRun || (Session.State == SessionState.Playing &&
+            Time.timeScale = !IsStage1EndingPending && !IsSystemMenuOpen && (!HasRun || (Session.State == SessionState.Playing &&
                 !Session.IsPaused && Session.LoadingDepth == 0 && !IsSwitchingScene)) ? 1f : 0f;
         }
 
@@ -339,7 +339,7 @@ namespace CookAndRun.Progression
         {
             IsStage1OpeningPending = false;
             Session=FreshSession(Settings.BuildRules());
-            Stage1Mode=false;clockHolders.Clear();
+            IsStage1EndingPending=false;Stage1Mode=false;clockHolders.Clear();
             HasRun = true;
             ActiveOrderId = null;
             Phase = OrderPhase.AwaitingOrder;
@@ -399,7 +399,7 @@ namespace CookAndRun.Progression
             IsStage1OpeningPending = false;
             Session = FreshSession(new[] { new ChapterRules(0, 0, 0) });
             TutorialGuide.Reset(); TutorialBriefingConfirmed=false; TutorialPattyLessonRead=TutorialFriesLessonRead=false; pendingPattySkip=pendingFriesSkip=false;
-            Stage1Mode = false; tutorialSucceeded = false; tutorialDeliveryReported = false; clockHolders.Clear();
+            IsStage1EndingPending = false; Stage1Mode = false; tutorialSucceeded = false; tutorialDeliveryReported = false; clockHolders.Clear();
             HasRun = true; Phase = OrderPhase.AwaitingOrder; ActiveOrderId = null;
             RunReset?.Invoke(); Session.StartChapter(); skipClockThroughFrame = Time.frameCount;
             StartCoroutine(LoadSceneRoutine("Stage1_Start", false));
@@ -415,7 +415,7 @@ namespace CookAndRun.Progression
             if (IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive || !CanLoad("Stage_Select")) return false;
             IsStage1OpeningPending = false;
             HasRun = false;
-            Stage1Mode = false;
+            IsStage1EndingPending = false; Stage1Mode = false;
             clockHolders.Clear();
             ActiveOrderId = null;
             Phase = OrderPhase.AwaitingOrder;
@@ -516,7 +516,7 @@ namespace CookAndRun.Progression
         /// </summary>
         public void SetPaused(bool paused)
         {
-            if (!HasRun || Session.State != SessionState.Playing) return;
+            if (!HasRun || IsStage1EndingPending || Session.State != SessionState.Playing) return;
             Session.SetPaused(paused);
             skipClockThroughFrame = Time.frameCount;
             Publish();
@@ -659,7 +659,7 @@ namespace CookAndRun.Progression
             if (IsSwitchingScene || !CanLoad(MenuSceneName)) return;
             IsStage1OpeningPending = false;
             Session=FreshSession(Settings.BuildRules());
-            Stage1Mode=false;clockHolders.Clear();
+            IsStage1EndingPending=false;Stage1Mode=false;clockHolders.Clear();
             HasRun = false;
             ActiveOrderId = null;
             Phase = OrderPhase.AwaitingOrder;
@@ -673,7 +673,7 @@ namespace CookAndRun.Progression
         {
             if(IsSwitchingScene || Stage1Mode || target<0)return false;
             Session=FreshSession(new[]{new ChapterRules(1,180,target),new ChapterRules(2,300,target),new ChapterRules(3,300,target)});
-            Stage1Mode=true;publishedStage1Orders=0;HasRun=true;Phase=OrderPhase.AwaitingOrder;ActiveOrderId=null;clockHolders.Clear();
+            IsStage1EndingPending=false;Stage1Mode=true;publishedStage1Orders=0;HasRun=true;Phase=OrderPhase.AwaitingOrder;ActiveOrderId=null;clockHolders.Clear();
             Session.StartChapter();skipClockThroughFrame=Time.frameCount;Publish();return true;
         }
         /// <summary>STAGE1 UI 소유자가 OnDisable에서 false로 반드시 해제. 중첩 창은 소유자별로 독립 유지한다.</summary>
@@ -693,12 +693,36 @@ namespace CookAndRun.Progression
         public void PublishStage1Settlement()
         {
             if(!Stage1Mode || Session.CompletedOrders<=publishedStage1Orders)return;
-            publishedStage1Orders=Session.CompletedOrders;OrderSettled?.Invoke();Publish();
+            publishedStage1Orders=Session.CompletedOrders;
+            // 세 번째 실제 정산이 완료된 프레임에 잠근다. UI/다음 묶음 생성보다 먼저 판정한다.
+            TryClearStage1();
+            OrderSettled?.Invoke();Publish();
         }
-        /// <summary>STAGE1 클리어 버튼 전용. 목표 미달이면 false, 통과하면 기존 ChapterEnded를 한 번 통지한다.</summary>
+        /// <summary>엔딩 프론트/B 읽기: 세 주문 이상 정산 및 목표 달성 후 연출 대기 여부.
+        /// Changed를 OnEnable 구독/OnDisable 해제하고 새 화면은 즉시 이 값을 읽는다. 시간/돈을 직접 바꾸지 않는다.</summary>
+        public bool IsStage1EndingPending { get; private set; }
+        /// <summary>B 정산 확정 뒤 자동 호출. 세 주문 이상과 목표 금액을 만족하면 입력/시계를 잠근다.
+        /// 인자 없음. 부족/중복/종료는 false. 보상은 이미 주문 정산에서 지급됐으므로 추가하지 않는다.</summary>
         public bool TryClearStage1()
         {
-            if(!Stage1Mode || !CanAcceptActions || !Session.TryFinishEarly())return false;
+            if(!Stage1Mode || Session.ChapterNumber != 1 || !CanAcceptActions || Session.CompletedOrders < 3 ||
+                Session.ChapterRevenue < Session.CurrentRules.RevenueTarget)return false;
+            IsStage1EndingPending=true;Publish();return true;
+        }
+        /// <summary>엔딩 담당이 암전 뒤 현재 RunId(단위 없음)로 주방 복귀 요청. true는 로딩 시작.
+        /// 이전 회차/중복 로딩/주방 누락은 false. 일반 입력은 계속 차단한다.</summary>
+        public bool ReturnToStage1EndingKitchen(int runId)
+        {
+            if(!IsStage1EndingPending || Session.RunId!=runId || IsSwitchingScene || !CanLoad("Kitchen"))return false;
+            if(SceneManager.GetActiveScene().name!="Kitchen")StartCoroutine(LoadSceneRoutine("Kitchen",false));
+            return true;
+        }
+        /// <summary>엔딩 담당이 종료/스킵/참조 누락 정리에서 현재 RunId로 한 번 호출한다.
+        /// true이면 기존 결과/클리어 저장/ChapterEnded로 연결. 이전 회차/중복은 false, 추가 보상은 없다.</summary>
+        public bool CompleteStage1Ending(int runId)
+        {
+            if(!IsStage1EndingPending || Session.RunId!=runId || !Session.TryFinishEarly())return false;
+            IsStage1EndingPending=false;
             if(Session.LastResult.Passed)RecordStageClear(Session.LastResult.ChapterNumber);
             ActiveOrderId=null;Phase=OrderPhase.AwaitingOrder;Publish();ChapterEnded?.Invoke(Session.LastResult);return true;
         }
