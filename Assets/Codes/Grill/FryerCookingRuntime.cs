@@ -10,19 +10,19 @@ namespace CookAndRun.Cooking
     {
         private static FryerCookingRuntime instance;
         private FryerSlotState[] slots;
+        private KitchenCookingConfig config;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatic() { instance = null; }
         /// <summary>튀김기 설치 담당이 두 칸을 연결할 때 호출. 기존 조리 중 상태는 재생성하지 않는다.</summary>
         public static FryerSlotState ConnectSlot(int index, KitchenCookingConfig config)
         {
             if (instance == null) instance = new GameObject("FryerCookingRuntime").AddComponent<FryerCookingRuntime>();
-            float multiplier = GameplayLoadingBridge.ShopSession.GetPurchaseLevel(ProgressionSettings.FryerSpeedMachineId) > 0
-                ? Mathf.Clamp(config.purchasedFryerTimeMultiplier, .1f, 1f) : 1f;
+            instance.config = config;
+            float seconds = config.FryerCookSeconds(GameplayLoadingBridge.ShopSession.GetAppliedLevel(ProgressionSettings.FryerSpeedMachineId));
             if (instance.slots == null) instance.slots = new[] {
-                new FryerSlotState(config.cookSeconds * multiplier, config.burnAfterSeconds),
-                new FryerSlotState(config.cookSeconds * multiplier, config.burnAfterSeconds) };
-            else foreach (var slot in instance.slots)
-                slot.ConfigureTimes(config.cookSeconds * multiplier, config.burnAfterSeconds);
+                new FryerSlotState(seconds / 1.5f, config.burnAfterSeconds),
+                new FryerSlotState(seconds / 1.5f, config.burnAfterSeconds) };
+            instance.ConfigureEmptySlots();
             return instance.slots[index];
         }
         /// <summary>새 게임/스테이지 재도전에서만 호출. 연결된 화면의 참조를 유지하며 두 칸을 비운다.</summary>
@@ -37,9 +37,16 @@ namespace CookAndRun.Cooking
             instance = this;
             if (Application.isPlaying) DontDestroyOnLoad(gameObject);
         }
+        private void ConfigureEmptySlots()
+        {
+            if (slots == null || config == null) return;
+            float seconds = config.FryerCookSeconds(GameplayLoadingBridge.ShopSession.GetAppliedLevel(ProgressionSettings.FryerSpeedMachineId));
+            foreach (var slot in slots) slot.ConfigureTimes(seconds / 1.5f, config.burnAfterSeconds);
+        }
         private void Update()
         {
             if (slots == null) return;
+            ConfigureEmptySlots();
             // 포장 UI만 가진 잠금은 조리 정지가 아니다. 중첩 로딩/일시정지/정산은 반드시 정지한다.
             bool packing = PackingController.AllowsBackgroundCooking;
             if (!GameplayLoadingBridge.CanAdvanceBackgroundCooking(packing)) return;

@@ -21,6 +21,8 @@ namespace CookAndRun.Progression
         }
         /// <summary>상품 버튼 담당이 영구 ID로 구매를 요청한다. 성공 때만 true, 저장·잔액 처리를 화면에서 중복하지 않는다.</summary>
         public static bool TryBuy(string id) => GameFlowController.EnsureExists().TryBuy(id);
+        /// <summary>상점 도구 선택 UI 요청. ID/1~보유 단계를 전달하며 성공 때만 true. 별도 비용 차감 없이 저장·ShopChanged로 갱신한다.</summary>
+        public static bool TrySetAppliedLevel(string id, int level) => GameFlowController.EnsureExists().TrySetAppliedLevel(id, level);
 
         /// <summary>선택 화면 프론트가 번호(0~5, 단위 없음)로 클리어 여부만 읽는다. 범위 오류는 false.
         /// 재선택/주문/재화/시간을 변경하지 않으며 표시용으로 사용한다.</summary>

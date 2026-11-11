@@ -25,7 +25,7 @@ namespace CookAndRun.Cooking
         [Min(0)] public float burnAfterSeconds = 5f;
         [Header("뒤집개 강화: 레벨당 패티 조리 1초 단축, 최대 5레벨")]
         [Min(0.01f)] public float minimumPattyCookSeconds = 1f;
-        /// <summary>조리/상점 담당이 현재 구매 단계(0~5)로 완성 시간(초)을 읽는다. 기본값을 변경하거나 차감 효과를 누적하지 않는다.</summary>
+        /// <summary>조리/상점 담당이 현재 적용 단계(0~5)로 완성 시간(초)을 읽는다. 기본값을 변경하거나 차감 효과를 누적하지 않는다.</summary>
         public float PattyCookSeconds(int level) =>
             Mathf.Max(Mathf.Max(.01f, minimumPattyCookSeconds), cookSeconds - Mathf.Clamp(level, 0, 5));
         [Header("월드 표시 크기")]
@@ -35,6 +35,19 @@ namespace CookAndRun.Cooking
         [Header("감자튀김: 두 바구니, 패티 시간의 1.5배")]
         [Tooltip("조리 가속기 구매 후 감자튀김의 완성 시간에만 곱합니다. 0.5는 12초 → 6초, 완성 후 탐 대기는 그대로입니다.")]
         [Range(0.1f, 1f)] public float purchasedFryerTimeMultiplier = 0.5f;
+        [Header("감자튀김 2~5레벨: 기본 12초에 곱하는 배율")]
+        [Tooltip("1레벨은 기존 purchasedFryerTimeMultiplier를 사용합니다. 배열 순서는 2,3,4,5레벨입니다.")]
+        public float[] additionalFryerLevelMultipliers = { .45f, .40f, .35f, .30f };
+        [Min(.01f)] public float minimumFryerCookSeconds = 1f;
+        /// <summary>조리/상점 담당이 적용 단계(0~5)로 완성 시간(초)을 읽는다. 기본 시간에 배율을 한 번만 곱하고 최소 시간을 보장한다.</summary>
+        public float FryerCookSeconds(int level)
+        {
+            level = Mathf.Clamp(level, 0, 5);
+            float ratio = level == 0 ? 1 : purchasedFryerTimeMultiplier;
+            if (level > 1 && additionalFryerLevelMultipliers != null && additionalFryerLevelMultipliers.Length > 0)
+                ratio = additionalFryerLevelMultipliers[Mathf.Min(level - 2, additionalFryerLevelMultipliers.Length - 1)];
+            return Mathf.Max(Mathf.Max(.01f, minimumFryerCookSeconds), cookSeconds * 1.5f * Mathf.Clamp(ratio, .01f, 1));
+        }
         public Texture2D fryTexture, fryPromptTexture;
         [Tooltip("verification 맵에서 추출한 왼쪽/오른쪽 9프레임 시트. 각 칸은 96×112 픽셀입니다.")]
         public Texture2D[] fryerBasketTextures = new Texture2D[2];

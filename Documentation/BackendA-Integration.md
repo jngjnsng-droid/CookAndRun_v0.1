@@ -680,3 +680,12 @@ NPC가 문을 닫을 때 `handleGrip`의 복제 손을 표시하지 않는다. `
 - 수동 철판과 자동 기계는 `KitchenCookingConfig.PattyCookSeconds(level)`로 초 단위 시간을 계산한다: 기본 8초 − 단계 × 1초, 최소 1초. 설정의 `minimumPattyCookSeconds`로 하한만 조정한다. 감자튀김 시간과 완성 후 탐 유예(5초)는 바꾸지 않는다.
 - 수동 철판은 주방 연결 시, 자동 기계는 각 패티 시작 시 시간을 확정한다. 자동 기계는 기존 전용 조리 칸/`PattyTrayStock.TryAddCookedPatty` 경로로 한 개씩 이송한다. 정지/영업 종료 중에는 진행하지 않으며 Stage_Select/RunReset은 진행 중 작업만 비운다.
 - 구매 단계 저장은 기존 PlayerProgressStore를 그대로 사용한다. Stage_Select의 조리 초기화와 일반 씬 왕복은 구매 단계·재화·스테이지 해금 기록을 지우지 않는다.
+
+
+### 보유 단계와 적용 단계 분리
+- GameSession.PurchaseLevels는 보유 최대 단계, AppliedLevels/GetAppliedLevel(id)는 선택한 적용 단계다. 선택 변경은 GameFlowController.TrySetAppliedLevel(id, level) 또는 GameplayLoadingBridge의 같은 요청으로 보낸다.
+- 요청은 Store의 Shop 상태에서 두 조리 도구의 1~보유 최대 단계(최대 5)만 허용한다. 동일 값/범위 밖은 false이며 비용 차감과 ItemPurchased 이벤트는 없다. 성공하면 기존 저장 후 Changed/ShopChanged로 표시를 갱신한다.
+- 기존 저장 키/버전은 유지하고 선택 사전만 선택적으로 추가한다. 구형 저장은 보유 단계로 복원한다. 이후 강화 구매는 보유 단계만 올리고 기존 선택은 유지한다. 최초 구매의 적용값은 1이다.
+- FreshSession이 보유/선택을 함께 복사하므로 스테이지 선택/진입/복귀의 조리 초기화는 도구 설정을 지우지 않는다.
+- 감자튀김 1레벨은 기존 0.5 배율, 2~5레벨은 추가 배열 0.45/0.40/0.35/0.30이다. 기본 12초에서 6/5.4/4.8/4.2/3.6초, 최소 1초. Inspector의 additionalFryerLevelMultipliers와 minimumFryerCookSeconds로 조정한다.
+- 패티는 기존 기본 8초에서 적용 단계당 1초 감소, 최소 1초다. 수동/자동 패티는 각 패티 시작 시, 튀김은 기존 빈 바구니 ConfigureTimes에서 시간을 확정해 진행 중인 음식의 완료·탐 시점을 바꾸지 않는다.

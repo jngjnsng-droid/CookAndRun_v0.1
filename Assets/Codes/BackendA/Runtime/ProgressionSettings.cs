@@ -28,7 +28,7 @@ namespace CookAndRun.Progression
         public const string SpatulaId = "kitchen.spatula.v1";
         /// <summary>상점 가격(원)과 1회 구매 한도. 이후 가격 변경은 Resources/ProgressionSettings에서 한다.</summary>
         public ShopItemDefinition[] shopItems = {
-            new ShopItemDefinition { id = FryerSpeedMachineId, displayName = "감자튀김 조리 가속기", effectDescription = "감자튀김 조리 시간을 줄여 줍니다.", price = 0, maxLevel = 1 },
+            new ShopItemDefinition { id = FryerSpeedMachineId, displayName = "감자튀김 조리 가속기", effectDescription = "감자튀김 조리 시간을 줄여 줍니다.", price = 0, maxLevel = 5 },
             new ShopItemDefinition { id = AutoPattyMachineId, displayName = "패티 자동 조리·이송 기계", effectDescription = "패티를 자동으로 굽고 완성 즉시 트레이로 옮깁니다.", price = 0, maxLevel = 1 },
             new ShopItemDefinition { id = SpatulaId, displayName = "뒤집개 강화", effectDescription = "레벨마다 패티 조리 시간이 1초 줄어듭니다. 최대 5레벨.", price = 0, maxLevel = 5 }
         };

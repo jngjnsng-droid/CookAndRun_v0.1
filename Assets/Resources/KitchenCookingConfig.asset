@@ -35,6 +35,12 @@ MonoBehaviour:
   burnAfterSeconds: 5
   minimumPattyCookSeconds: 1
   purchasedFryerTimeMultiplier: 0.5
+  additionalFryerLevelMultipliers:
+  - 0.45
+  - 0.4
+  - 0.35
+  - 0.3
+  minimumFryerCookSeconds: 1
   pattyWidth: 0.68
   promptWidth: 2.3
   promptOffset: {x: 0, y: 1.05, z: 0}

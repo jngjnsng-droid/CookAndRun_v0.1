@@ -1,0 +1,28 @@
+{
+  "tool": "built-in image_gen.imagegen",
+  "mode": "edit",
+  "inputs": [
+    "Assets/Sprites/Store/StoreInterior_Spacious.png",
+    "Assets/Sprites/Store/StoreInterior_MerchantNear.png"
+  ],
+  "output": "Assets/Sprites/Store/StoreInterior_LeftMerchant.png",
+  "prompt": "Use case: precise-object-edit / identity-preserve. Edit a Unity 2D pixel-art cooking-equipment shop BACKGROUND. Image 1 is the complete spacious 16:9 room edit target. Image 2 is the identity/style reference for the same closer friendly merchant. Recompose the room to put EXACTLY ONE merchant on the LEFT third, with the exact face, smile, brown hair with gray streaks, cream shirt, green vest, red apron and brass buttons from image 2. Merchant face and upper torso large, clearly visible around x=17-20% of canvas; hair around y=33%, hands on a compact counter around y=67%, counter base around y=83%. Entire merchant including head and both hands stays fully in frame. Move/resize his wood-red-brass counter to the LEFT third only, believable tabletop/body occlusion, natural contact shadows. REMOVE the old CENTRAL merchant and original central counter completely and seamlessly reconstruct the former location with matching cream plaster wall, timber beams, small shelf and wood floor; absolutely no ghost face, duplicate hands, character remnants, double counter or pasted rectangle seams. Keep the warm red/cream/gold/brown palette, detailed crisp pixel clusters, dark stepped outlines, hanging lamps, timber ceiling and shop atmosphere. On the left around the merchant retain a few recognizable pans/tools and a small fryer display, arranged without crowding. The RIGHT 62% of the canvas will hold a separate Unity product board: restore it as a calm uncluttered shop wall/interior and floor with subtle wood supports, no characters or large high-contrast merchandise there. Leave the upper-left above the merchant clear for a separate speech balloon and the upper-right clear for wallet/back UI; do not draw any UI yourself. Full painted image edge to edge, same 16:9 aspect ratio as image 1, 2048x1152 composition, no black bars, no stretching, no cropping the merchant. Not a screenshot: no UI, cards, text, labels, prices, arrows, watermarks or transparency. Deliver ONE complete opaque PNG background with the merchant only on the left and naturally restored shop space across the center/right.",
+  "transparent_background": false,
+  "application": "Store only: one left merchant, old central character/counter removed and room naturally restored. The old foreground composition is disabled to prevent duplicate characters.",
+  "validation": {
+    "editor": "6000.0.65f1",
+    "method": "Isolated Unity Editor batch EditMode tests with native EnterPlayMode and real mouse events",
+    "result": "15 passed, 0 failed",
+    "checks": [
+      "6 products visible; obsolete pagination removed",
+      "0-won upgrades to Lv5, selection does not purchase or spend money",
+      "owned/applied levels retained across scenes and Play restart; legacy saves retain owned effect",
+      "manual grill, automatic patty and fryer snapshot active duration; next food uses selected level",
+      "pause/result freeze, Stage_Select reset keeps purchases/selections",
+      "1920x1080, 1280x720, 960x540, 900x900, 720x1280: bounds, non-overlapping controls and screenshots inspected"
+    ],
+    "not_run": [
+      "Standalone Windows/macOS build execution"
+    ]
+  }
+}

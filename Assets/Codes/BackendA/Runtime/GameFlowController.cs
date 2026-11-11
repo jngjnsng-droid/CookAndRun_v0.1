@@ -105,8 +105,8 @@ namespace CookAndRun.Progression
         private int clearedStageMask;
         private const string ClearedStagesKey = "CookAndRun.ClearedStages";
         readonly PlayerProgressStore progressStore=new PlayerProgressStore();
-        void SaveProgress() { if(Session!=null)progressStore.Save(Session.Wallet,clearedStageMask,Session.PurchaseLevels); }
-        GameSession FreshSession(ChapterRules[] rules) => new GameSession(Session.Wallet,Settings.allowNegativeWallet,rules,Session.PurchaseLevels);
+        void SaveProgress() { if(Session!=null)progressStore.Save(Session.Wallet,clearedStageMask,Session.PurchaseLevels,Session.AppliedLevels); }
+        GameSession FreshSession(ChapterRules[] rules) => new GameSession(Session.Wallet,Settings.allowNegativeWallet,rules,Session.PurchaseLevels,Session.AppliedLevels);
         /// <summary>선택 프론트가 0~5번 단계의 해금 여부를 읽는다. 0번/클리어한 단계/바로 이전 단계 클리어면 true.
         /// 범위 오류는 false. StageClearsChanged를 활성화 때 구독하고 비활성화 때 해제한 뒤 새 화면에서는 즉시 읽는다.</summary>
         public bool IsStageUnlocked(int stageNumber) => stageNumber>=0 && stageNumber<=5 &&
@@ -252,7 +252,7 @@ namespace CookAndRun.Progression
             }
             var saved=progressStore.Load(Settings.initialWallet,PlayerPrefs.GetInt(ClearedStagesKey,0));
             clearedStageMask=saved.ClearedStages;
-            Session=new GameSession(Settings.allowNegativeWallet?saved.Wallet:Math.Max(0,saved.Wallet),Settings.allowNegativeWallet,Settings.BuildRules(),saved.Purchases);
+            Session=new GameSession(Settings.allowNegativeWallet?saved.Wallet:Math.Max(0,saved.Wallet),Settings.allowNegativeWallet,Settings.BuildRules(),saved.Purchases,saved.AppliedLevels);
             SceneManager.sceneLoaded += OnSceneLoaded;
         }
 
@@ -607,6 +607,16 @@ namespace CookAndRun.Progression
             Phase = OrderPhase.AwaitingOrder;
             StartCoroutine(LoadSceneRoutine("Kitchen", true));
             return true;
+        }
+
+        /// <summary>상점 레벨 선택 UI가 영구 상품 ID와 적용할 단계(1~보유 최대)를 전달한다.
+        /// 두 조리 도구만 허용하며 변경 성공 시 저장/Changed를 발행한다. 실패/동일 값은 false, 재화·구매 이벤트는 변경하지 않는다.</summary>
+        public bool TrySetAppliedLevel(string itemId, int level)
+        {
+            if (IsSwitchingScene || IsSystemMenuOpen || Session.IsPaused || Session.LoadingDepth > 0 || Session.State != SessionState.Shop ||
+                (itemId != ProgressionSettings.SpatulaId && itemId != ProgressionSettings.FryerSpeedMachineId) || level > 5) return false;
+            if (!Session.TrySetAppliedLevel(itemId, level)) return false;
+            SaveProgress(); Publish(); return true;
         }
 
         /// <summary>
