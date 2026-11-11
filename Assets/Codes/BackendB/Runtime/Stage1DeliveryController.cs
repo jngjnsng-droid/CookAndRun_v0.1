@@ -304,8 +304,9 @@ namespace CookAndRun.Delivery
             bool modal=!run.Ended && (SchoolInputBlocked || IsModalOpen || run.hud.ordersPanel.activeSelf);
             if(modal && run.hud.navigation!=null)run.hud.navigation.SetActive(false);
             // 자동 요청사항은 조회 표시다. NPC 전달·반응·결과 확인 중에는 영업 시간 진행.
-            // stage 5의 이동 잠금은 유지하고, 가방 선택/전달 확인 창의 기존 정지만 보존한다.
-            bool holdClock=stage!=5 && view.window.activeSelf;
+            // 학교는 방법/봉투 선택·전달 확인 중에도 시계가 흐른다. 이동 및 선생님 순찰 잠금과 분리한다.
+            // 기존 Stage1의 봉투 선택/전달 확인 시계 정지는 유지한다.
+            bool holdClock=!IsSchoolDelivery && stage!=5 && view.window.activeSelf;
             Flow.Instance.SetBusinessClockSuspended(this,holdClock);
             if(modal && !locked) {
                 locked=true;oldMovement=playerMovement.enabled;playerMovement.enabled=false;

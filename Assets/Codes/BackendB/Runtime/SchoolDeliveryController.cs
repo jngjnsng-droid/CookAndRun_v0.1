@@ -23,6 +23,8 @@ namespace CookAndRun.Delivery
         public LineRenderer rangeBorder;
         [Header("학교 조정값 · 월드 단위/초")]
         public float patrolLeft=-11f,patrolRight=11f,patrolStart=8f,speed=1.4f,detectionRange=2.5f;
+        [Tooltip("초 단위 초기 조정값. 순찰 중 이 간격마다 좌/우를 추첨하며 같은 방향이면 계속 걷는다.")]
+        public float directionMinSeconds=4f,directionMaxSeconds=7f;
         public SchoolPatrol Patrol {get;private set;}
         /// <summary>HUD/입력 담당 읽기: 교실 안 은신 여부. 타이머는 멈추지 않고 선생님의 감지만 제외한다.</summary>
         public bool IsHidden {get;private set;}
@@ -41,7 +43,7 @@ namespace CookAndRun.Delivery
             run=Stage1Run.Instance;
             if(!run.IsSchool){enabled=false;yield break;}
             delivery.acceptDoorKey=false;
-            Patrol=run.SchoolPatrol??(run.SchoolPatrol=new SchoolPatrol(patrolLeft,patrolRight,patrolStart,-1,speed,detectionRange));
+            Patrol=run.SchoolPatrol??(run.SchoolPatrol=new SchoolPatrol(patrolLeft,patrolRight,patrolStart,-1,speed,detectionRange,directionMinSeconds,directionMaxSeconds));
             previousPlayerX=delivery.player.position.x;
             deliverButton.onClick.AddListener(BeginDelivery);hideButton.onClick.AddListener(HideInClassroom);
             cancelButton.onClick.AddListener(CloseChoice);exitButton.onClick.AddListener(ExitClassroom);

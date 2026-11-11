@@ -152,10 +152,7 @@ namespace CookAndRun.Delivery
             var foods=order.expected.foods.GroupBy(a=>a.id)
                 .Select(g=>new Amount(g.Key,Name(g.First()),g.Sum(a=>a.count))).ToArray();
             for(int i=0;i<foods.Length;i++) {
-                float x=i%3*84,foodY=58+i/3*76;
-                TutorialIcon("FoodIcon_"+i,art!=null?art.Food(foods[i].id):null,x+23,foodY,38);
-                var label=Label(content,"FoodName_"+i,Name(foods[i])+" ×"+foods[i].count,x,foodY+40,84,32,13);
-                label.alignment=TextAnchor.UpperCenter;
+                ItemCard("Food_"+i,foods[i],4+i%3*84,58+i/3*90,78,82,32,13,14);
             }
             Label(content,"CookingHeading","조리",278,0,244,24,16);
             Label(content,"BasicConvention","기본: 전 재료 1개 · 빵은 위아래",278,26,244,24,13);
@@ -182,7 +179,7 @@ namespace CookAndRun.Delivery
             if((order.required&DeliveryAction.Knock)!=0)ActionChip("Knock",1,"노크하기",false,ref action,30);
             if((order.required&DeliveryAction.Door)!=0)ActionChip("AtDoor",2,"문 앞",false,ref action,30);
             if((order.required&DeliveryAction.Hand)!=0)ActionChip("HandOver",3,"직접 전달",false,ref action,30);
-            float summaryBottom=Mathf.Max(58+Mathf.Ceil(foods.Length/3f)*76,cookingBottom,30+Mathf.Ceil(action/2f)*40);
+            float summaryBottom=Mathf.Max(58+Mathf.Ceil(foods.Length/3f)*90,cookingBottom,30+Mathf.Ceil(action/2f)*40);
             foreach(float x in new[]{260f,530f}) {
                 var line=Rect(content,"SectionDivider",x,2,1,summaryBottom-6).gameObject.AddComponent<Image>();
                 line.color=new Color(.61f,.36f,.12f,.35f);line.raycastTarget=false;
@@ -194,13 +191,9 @@ namespace CookAndRun.Delivery
                 var ingredients=order.expected.burgers[b].ingredients.GroupBy(a=>a.id)
                     .Select(g=>new Amount(g.Key,Name(g.First()),g.Sum(a=>a.count))).Where(a=>a.count>0).ToArray();
                 for(int i=0;i<ingredients.Length;i++) {
-                    var item=ingredients[i];var tile=Rect(content,"Item_"+item.id,4+i%10*79,y+i/10*68,76,64);
-                    var icon=Rect(tile,"Icon",22,0,32,32).gameObject.AddComponent<Image>();
-                    icon.sprite=art!=null?art.Food(item.id):null;icon.preserveAspect=true;icon.raycastTarget=false;
-                    var name=Label(tile,"Name",Name(item),0,33,76,16,13);name.alignment=TextAnchor.MiddleCenter;
-                    var count=Label(tile,"Quantity","×"+item.count,0,49,76,15,13);count.alignment=TextAnchor.MiddleCenter;
+                    ItemCard("Item_"+ingredients[i].id,ingredients[i],4+i%10*80,y+i/10*78,74,68,30,13,14);
                 }
-                y+=Mathf.Ceil(ingredients.Length/10f)*68+8;
+                y+=Mathf.Ceil(ingredients.Length/10f)*78+8;
             }
             if(run.IsSchool) {
                 // 원문을 먼저 읽고, 바로 아래의 정확한 수량/재료 아이콘으로 확인한다.
@@ -246,13 +239,9 @@ namespace CookAndRun.Delivery
         void SchoolItems(Amount[] items,ref float y)
         {
             for(int i=0;i<items.Length;i++) {
-                float x=4+i%3*102,top=y+i/3*104;
-                TutorialIcon("Item_"+items[i].id,art!=null?art.Food(items[i].id):null,x+29,top,40);
-                var label=Label(content,"ItemName_"+items[i].id,Name(items[i]),x,top+42,98,36,14);
-                label.alignment=TextAnchor.UpperCenter;
-                Label(content,"Quantity_"+items[i].id,"× "+items[i].count,x,top+77,98,26,16).alignment=TextAnchor.MiddleCenter;
+                ItemCard("Item_"+items[i].id,items[i],4+i%3*104,y+i/3*100,96,88,40,14,16);
             }
-            y+=Mathf.Ceil(items.Length/3f)*104+8;
+            y+=Mathf.Ceil(items.Length/3f)*100+8;
         }
         void SchoolSummary(DeliveryOrder order)
         {
@@ -260,10 +249,7 @@ namespace CookAndRun.Delivery
             Label(content,"Destination",SchoolOrderWording.Destination(order.destinationId)+" · 구성",4,start,314,24,16);
             var foods=order.expected.foods.GroupBy(a=>a.id).Select(g=>new Amount(g.Key,Name(g.First()),g.Sum(a=>a.count))).ToArray();
             for(int i=0;i<foods.Length;i++) {
-                float x=i*78;
-                TutorialIcon("FoodIcon_"+i,art.Food(foods[i].id),x+23,start+26,32);
-                var name=Label(content,"FoodName_"+i,Name(foods[i]),x,start+60,76,34,12);name.alignment=TextAnchor.UpperCenter;
-                Label(content,"FoodQuantity_"+i,"× "+foods[i].count,x,start+94,76,22,16).alignment=TextAnchor.MiddleCenter;
+                ItemCard("Food_"+i,foods[i],4+i*79,start+26,74,84,30,12,14);
             }
             Label(content,"CookingHeading","햄버거 요청",332,start,240,24,16);
             Label(content,"BasicConvention","기본: 전 재료 1개 · 빵 2개",332,start+25,240,22,13);
@@ -285,18 +271,34 @@ namespace CookAndRun.Delivery
                 Label(content,"FullRecipe","햄버거 · 전체 재료 (아래로 스크롤)",8,y,788,25,15);y+=28;
                 var ingredients=burger.ingredients.Where(a=>a.count>0).ToArray();
                 for(int i=0;i<ingredients.Length;i++) {
-                    float x=i%10*79,top=y+i/10*70;
-                    TutorialIcon("Recipe_"+i,art.Food(ingredients[i].id),x+23,top,30);
-                    Label(content,"RecipeName_"+i,Name(ingredients[i]),x,top+30,77,19,12).alignment=TextAnchor.MiddleCenter;
-                    Label(content,"RecipeCount_"+i,"× "+ingredients[i].count,x,top+49,77,20,14).alignment=TextAnchor.MiddleCenter;
+                    ItemCard("Recipe_"+i,ingredients[i],4+i%10*80,y+i/10*78,74,68,30,13,14);
                 }
-                y+=Mathf.Ceil(ingredients.Length/10f)*70;
+                y+=Mathf.Ceil(ingredients.Length/10f)*78;
             }
             content.sizeDelta=new Vector2(ContentWidth,y+8);scroll.StopMovement();scroll.verticalNormalizedPosition=1;
         }
         void ActionChip(string name,int icon,string caption,bool forbidden,ref int index,float y)
         {
             TutorialChip(name,ActionIcon(icon),caption,540+index%2*126,y+index/2*40,forbidden);index++;
+        }
+        // 수량은 다음 줄 재료 위에 떠 있지 않도록 같은 카드의 아이콘 바로 옆에 둔다.
+        // 튜토리얼/본편 요약과 학교 세로 목록 모두 확정 주문의 이름·수량을 그대로 표시한다.
+        void ItemCard(string objectName,Amount item,float x,float y,float width,float height,float iconSize,int nameSize,int quantitySize)
+        {
+            var card=Rect(content,objectName,x,y,width,height);
+            var background=card.gameObject.AddComponent<Image>();
+            background.color=new Color(.98f,.90f,.70f,.65f);background.raycastTarget=false;
+            var icon=Rect(card,"Icon",5,6,iconSize,iconSize).gameObject.AddComponent<Image>();
+            icon.sprite=art!=null?art.Food(item.id):null;icon.preserveAspect=true;icon.raycastTarget=false;
+            var quantity=Label(card,"Quantity","× "+item.count,width-35,6+(iconSize-26)/2,32,26,quantitySize);
+            quantity.alignment=TextAnchor.MiddleCenter;
+            quantity.horizontalOverflow=HorizontalWrapMode.Overflow;
+            var badge=Rect(card,"QuantityBackground",width-35,6+(iconSize-26)/2,32,26).gameObject.AddComponent<Image>();
+            badge.color=new Color(.94f,.75f,.38f,.65f);badge.raycastTarget=false;
+            badge.transform.SetSiblingIndex(quantity.transform.GetSiblingIndex());
+            float nameTop=iconSize+12;
+            var label=Label(card,"Name",Name(item),3,nameTop,width-6,height-nameTop-4,nameSize);
+            label.alignment=TextAnchor.UpperCenter;
         }
         void TutorialIcon(string name,Sprite sprite,float x,float y,float size) {
             var icon=Rect(content,name,x,y,size,size).gameObject.AddComponent<Image>();icon.sprite=sprite;icon.preserveAspect=true;icon.raycastTarget=false;

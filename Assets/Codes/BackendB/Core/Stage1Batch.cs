@@ -78,7 +78,7 @@ namespace CookAndRun.Delivery
                 else burger.ingredients.Remove(options[i]);
             }
         }
-        // 학교에서도 기존 네 음료 종류만 사용한다. 한 주문의 음료 총량은 1~2개, 감자는 1~2개.
+        // 학교에서도 기존 네 음료 종류만 사용한다. 한 주문의 음료 총량은 1~2개, 감자는 항상 1개.
         // 세 주문 중 한 건은 서로 다른 음료 두 개로 구성해 새 수량/종류 규칙을 실제로 접하게 한다.
         void SchoolFoods(Meal meal,int index)
         {
@@ -89,7 +89,7 @@ namespace CookAndRun.Delivery
             int second=index==2?(first+random.Next(1,4))%4:first;
             meal.foods.Add(new Amount(ids[first],labels[first],second==first?count:1));
             if(second!=first)meal.foods.Add(new Amount(ids[second],labels[second],1));
-            meal.foods.Add(new Amount("fries","감자튀김",index==0?1:index==1?2:random.Next(1,3)));
+            meal.foods.Add(new Amount("fries","감자튀김",1));
         }
         // 생성 시에만 추첨한다. 영수증 조회/주방 왕복에는 저장된 expected를 읽어 동일 조합을 유지한다.
         // 세트 음식/버거 수만 복사하고 본편 버거는 공용 기본 구성에서 생성한다. 튜토리얼 원본은 수정하지 않는다.

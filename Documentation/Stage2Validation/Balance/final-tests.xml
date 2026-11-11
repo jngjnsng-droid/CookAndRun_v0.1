@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="15" result="Failed(Child)" total="15" passed="14" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-11 12:47:22Z" end-time="2026-11-11 12:47:57Z" duration="35.6971052">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_Stage2Validation_20261110" fullname="CookAndRun_Stage2Validation_20261110" runstate="Runnable" testcasecount="287" result="Failed" site="Child" start-time="2026-11-11 12:47:22Z" end-time="2026-11-11 12:47:57Z" duration="35.697105" total="15" passed="14" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1203" name="CookAndRun.Delivery.Tests.dll" fullname="C:/Users/user/OneDrive/바탕 화면/sw-project/CookAndRun_v0.1/UserSettings/AudioValidation2/Library/ScriptAssemblies/CookAndRun.Delivery.Tests.dll" runstate="Runnable" testcasecount="83" result="Passed" start-time="2026-11-11 12:46:05Z" end-time="2026-11-11 12:46:19Z" duration="13.541354" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="73252" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1181" name="Stage1DeliveryTests" fullname="Stage1DeliveryTests" classname="Stage1DeliveryTests" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-11-11 12:46:05Z" end-time="2026-11-11 12:46:19Z" duration="13.534252" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1192" name="AutomaticRequestsKeepClockAndEscapeIndependentOfBagModal" fullname="Stage1DeliveryTests.AutomaticRequestsKeepClockAndEscapeIndependentOfBagModal" methodname="AutomaticRequestsKeepClockAndEscapeIndependentOfBagModal" classname="Stage1DeliveryTests" runstate="Runnable" seed="1927725859" result="Passed" start-time="2026-11-11 12:45:56Z" end-time="2026-11-11 12:46:02Z" duration="6.132804" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1188" name="ModalClockSceneRoundTripDeadlineAndRetryAreIndependent" fullname="Stage1DeliveryTests.ModalClockSceneRoundTripDeadlineAndRetryAreIndependent" methodname="ModalClockSceneRoundTripDeadlineAndRetryAreIndependent" classname="Stage1DeliveryTests" runstate="Runnable" seed="716631180" result="Passed" start-time="2026-11-11 12:46:02Z" end-time="2026-11-11 12:46:19Z" duration="16.873905" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1361" name="CookAndRun.Transition.Tests.dll" fullname="C:/Users/user/OneDrive/바탕 화면/sw-project/CookAndRun_v0.1/UserSettings/AudioValidation2/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="121" result="Failed" site="Child" start-time="2026-11-11 12:47:22Z" end-time="2026-11-11 12:47:57Z" duration="35.579353" total="13" passed="12" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="73252" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestFixture" id="1293" name="Stage2EndingTests" fullname="Stage2EndingTests" classname="Stage2EndingTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-11 12:46:22Z" end-time="2026-11-11 12:46:31Z" duration="8.638728" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1296" name="SkipDuringReturnStillLoadsKitchenAndCommitsOnce" fullname="Stage2EndingTests.SkipDuringReturnStillLoadsKitchenAndCommitsOnce" methodname="SkipDuringReturnStillLoadsKitchenAndCommitsOnce" classname="Stage2EndingTests" runstate="Runnable" seed="33550111" result="Passed" start-time="2026-11-11 12:46:19Z" end-time="2026-11-11 12:46:31Z" duration="11.964633" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1306" name="Stage2SchoolTests" fullname="Stage2SchoolTests" classname="Stage2SchoolTests" runstate="Runnable" testcasecount="12" result="Failed" site="Child" start-time="2026-11-11 12:47:22Z" end-time="2026-11-11 12:47:57Z" duration="35.569401" total="12" passed="11" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1318" name="ChoiceCanBeCaughtAndSchoolAssemblyLeavesControlsClickable" fullname="Stage2SchoolTests.ChoiceCanBeCaughtAndSchoolAssemblyLeavesControlsClickable" methodname="ChoiceCanBeCaughtAndSchoolAssemblyLeavesControlsClickable" classname="Stage2SchoolTests" runstate="Runnable" seed="758646031" result="Passed" start-time="2026-11-11 12:46:31Z" end-time="2026-11-11 12:46:41Z" duration="10.217163" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1313" name="CorridorEndsHaveWalkableFloorAndStopAtOuterWalls" fullname="Stage2SchoolTests.CorridorEndsHaveWalkableFloorAndStopAtOuterWalls" methodname="CorridorEndsHaveWalkableFloorAndStopAtOuterWalls" classname="Stage2SchoolTests" runstate="Runnable" seed="244336214" result="Passed" start-time="2026-11-11 12:46:41Z" end-time="2026-11-11 12:46:52Z" duration="11.371058" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1316" name="DeliveryDeadlineClosesConfirmationWithoutLateSettlement" fullname="Stage2SchoolTests.DeliveryDeadlineClosesConfirmationWithoutLateSettlement" methodname="DeliveryDeadlineClosesConfirmationWithoutLateSettlement" classname="Stage2SchoolTests" runstate="Runnable" seed="771836969" result="Passed" start-time="2026-11-11 12:46:52Z" end-time="2026-11-11 12:46:58Z" duration="6.277782" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1309" name="ForcedFailureOverridesTargetAndRetryPreservesWalletAtStage2" fullname="Stage2SchoolTests.ForcedFailureOverridesTargetAndRetryPreservesWalletAtStage2" methodname="ForcedFailureOverridesTargetAndRetryPreservesWalletAtStage2" classname="Stage2SchoolTests" runstate="Runnable" seed="1478218867" result="Passed" start-time="2026-11-11 12:46:58Z" end-time="2026-11-11 12:46:58Z" duration="0.018779" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1314" name="HiddenWindowRunsPatrolAndClockThenCaughtFailureAndRetry" fullname="Stage2SchoolTests.HiddenWindowRunsPatrolAndClockThenCaughtFailureAndRetry" methodname="HiddenWindowRunsPatrolAndClockThenCaughtFailureAndRetry" classname="Stage2SchoolTests" runstate="Runnable" seed="1405995353" result="Passed" start-time="2026-11-11 12:46:58Z" end-time="2026-11-11 12:47:10Z" duration="11.644956" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1308" name="PatrolDetectsFrontAndFastCrossingButHiddenAndInteractionAreSafe" fullname="Stage2SchoolTests.PatrolDetectsFrontAndFastCrossingButHiddenAndInteractionAreSafe" methodname="PatrolDetectsFrontAndFastCrossingButHiddenAndInteractionAreSafe" classname="Stage2SchoolTests" runstate="Runnable" seed="472793650" result="Passed" start-time="2026-11-11 12:47:10Z" end-time="2026-11-11 12:47:10Z" duration="0.013224" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1311" name="PatrolPausePreservesDecisionsAndFramePartitionDoesNotChangeRoute" fullname="Stage2SchoolTests.PatrolPausePreservesDecisionsAndFramePartitionDoesNotChangeRoute" methodname="PatrolPausePreservesDecisionsAndFramePartitionDoesNotChangeRoute" classname="Stage2SchoolTests" runstate="Runnable" seed="1921656748" result="Passed" start-time="2026-11-11 12:47:10Z" end-time="2026-11-11 12:47:10Z" duration="0.011872" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1310" name="RandomPatrolTurnsInsideCorridorAndVariesAcrossAttempts" fullname="Stage2SchoolTests.RandomPatrolTurnsInsideCorridorAndVariesAcrossAttempts" methodname="RandomPatrolTurnsInsideCorridorAndVariesAcrossAttempts" classname="Stage2SchoolTests" runstate="Runnable" seed="1872681168" result="Passed" start-time="2026-11-11 12:47:10Z" end-time="2026-11-11 12:47:10Z" duration="0.031212" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1315" name="SchoolDeliveryUsesStudentPosesAndSingleSettlement" fullname="Stage2SchoolTests.SchoolDeliveryUsesStudentPosesAndSingleSettlement" methodname="SchoolDeliveryUsesStudentPosesAndSingleSettlement" classname="Stage2SchoolTests" runstate="Runnable" seed="18874530" result="Passed" start-time="2026-11-11 12:47:10Z" end-time="2026-11-11 12:47:18Z" duration="7.512010" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1312" name="SchoolLayoutHasWideEndSpacesAndAlignedDoorArtwork" fullname="Stage2SchoolTests.SchoolLayoutHasWideEndSpacesAndAlignedDoorArtwork" methodname="SchoolLayoutHasWideEndSpacesAndAlignedDoorArtwork" classname="Stage2SchoolTests" runstate="Runnable" seed="472660054" result="Failed" start-time="2026-11-11 12:47:18Z" end-time="2026-11-11 12:47:18Z" duration="0.381073" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[  Expected: -15.0d +/- 0.001d
+  But was:  -11.788000106811523d
+]]></message>
+            <stack-trace><![CDATA[at Stage2SchoolTests.SchoolLayoutHasWideEndSpacesAndAlignedDoorArtwork () [0x000ec] in C:\Users\user\OneDrive\바탕 화면\sw-project\CookAndRun_v0.1\UserSettings\AudioValidation2\Assets\Tests\BackendA\Editor\Stage2SchoolTests.cs:111
+]]></stack-trace>
+          </failure>
+        </test-case>
+        <test-case id="1307" name="SchoolOrdersRespectQuantitiesAndExactContentsWithoutChangingStage1" fullname="Stage2SchoolTests.SchoolOrdersRespectQuantitiesAndExactContentsWithoutChangingStage1" methodname="SchoolOrdersRespectQuantitiesAndExactContentsWithoutChangingStage1" classname="Stage2SchoolTests" runstate="Runnable" seed="943270913" result="Passed" start-time="2026-11-11 12:47:18Z" end-time="2026-11-11 12:47:18Z" duration="0.048518" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1317" name="SelectionKitchenSchoolClearAndSavedUnlockKeepExistingProgress" fullname="Stage2SchoolTests.SelectionKitchenSchoolClearAndSavedUnlockKeepExistingProgress" methodname="SelectionKitchenSchoolClearAndSavedUnlockKeepExistingProgress" classname="Stage2SchoolTests" runstate="Runnable" seed="1179837287" result="Passed" start-time="2026-11-11 12:47:18Z" end-time="2026-11-11 12:47:57Z" duration="39.146352" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:/Users/user/AppData/LocalLow/DefaultCompany/CookAndRun_Stage2Validation_20261110\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

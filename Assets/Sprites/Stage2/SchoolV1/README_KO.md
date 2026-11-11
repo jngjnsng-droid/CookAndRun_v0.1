@@ -3,6 +3,7 @@
 사용자 요청에 따라 built-in `image_gen`으로 제작했다. 기존 Stage1/튜토리얼 원화는 교체하지 않았다.
 
 - `school_corridor_wide.png`: 교실 5개. 초기 시안보다 문 사이의 벽 구간을 넓힌 버전.
+- `SchoolCorridorExpanded.asset / .mat`: 기존 복도 PNG를 그대로 참조하는 표시 메시/머티리얼. 2026-11-11 요청으로 문·게시판 폭을 보존한 채 빈 벽과 양끝 구간을 늘렸다. 원본의 픽셀/슬라이스는 수정하지 않는다. 생성/배치는 `SchoolCorridorLayout`에서 관리하며 맵·바닥·경계·문·명패·봉투를 함께 이동한다.
 - `teacher_fierce_walk_4.png`: 사용자가 확정한 선생님. 배가 나온 대머리 중년 남성, 작은 안경, 회초리, 살짝 드러난 배, 험악한 표정. 손이 겹치지 않도록 회초리를 든 한 손만 보이고 다른 팔은 등 뒤에 둔다. 4×1 보행 시트.
 - `student_boy_16.png`, `student_girl_16.png`, `student_sly_16.png`: 4×4 동작 시트. 마지막 안경 학생은 사용자 요청의 곁눈질·비대칭 미소를 적용했다.
 - `school_open_entry.png`: 초기 열린 교실의 1인칭 배경. 보존 원본.

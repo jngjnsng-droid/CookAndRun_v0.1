@@ -130,6 +130,7 @@ namespace CookAndRun.Delivery.Editor
             if(material==null){material=new Material(Shader.Find("Sprites/Default"));AssetDatabase.CreateAsset(material,rangeMaterial);}
             school.rangeBorder.sharedMaterial=material;
             BuildUI(school);
+            SchoolCorridorLayout.Apply(follow.map,c,school);
             EditorSceneManager.SaveScene(scene,"Assets/Scenes/Stage2_Delivery.unity");
             var starts=EditorSceneManager.OpenScene("Assets/Scenes/Stage1_Start.unity");Configure(Object.FindFirstObjectByType<Stage1Run>());
             EditorSceneManager.SaveScene(starts,"Assets/Scenes/Stage2_Start.unity");
