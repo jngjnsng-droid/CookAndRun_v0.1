@@ -1,0 +1,58 @@
+{
+  "assets": [
+    {
+      "tool": "built-in image_gen.imagegen",
+      "mode": "generate",
+      "output": "Assets/Sprites/Store/PattySpeedMachine.png",
+      "prompt": "Use case: stylized-concept. Production sprite for a cozy Unity 2D pixel-art burger-kitchen shop. ONE standalone machine, square 1024x1024 transparent PNG. Cohesive art direction across the shop set: warm red enamel cabinet, brushed silver steel, golden brass knobs and rivets, thick stepped dark-brown outline, warm amber highlights, handcrafted detailed pixel clusters, three-quarter front view with top visible. Center the entire machine within an 8% clear margin; similar visual weight to other products. Real transparency outside the silhouette, no background, no ground plane, no external shadow. No text, lettering, prices, labels, watermarks, logos or numbers. Function must be legible from food and mechanical parts. Patty cooking speed booster: compact red-and-steel DOUBLE CONTACT GRIDDLE PRESS with a thick raw-to-grilled burger patty visible between a raised upper heated plate and the lower griddle. Bright warm heating-coil accents and a small brass lightning-shaped emblem communicate faster cooking. Short sturdy countertop body, two red handles, steam. No conveyor belt, robot arm or output tray; this is the speed booster, not the automatic cooker.",
+      "transparent_background": true
+    },
+    {
+      "tool": "built-in image_gen.imagegen",
+      "mode": "generate",
+      "output": "Assets/Sprites/Store/FrySpeedMachine.png",
+      "prompt": "Use case: stylized-concept. Production sprite for a cozy Unity 2D pixel-art burger-kitchen shop. ONE standalone machine, square 1024x1024 transparent PNG. Cohesive art direction across the shop set: warm red enamel cabinet, brushed silver steel, golden brass knobs and rivets, thick stepped dark-brown outline, warm amber highlights, handcrafted detailed pixel clusters, three-quarter front view with top visible. Center the entire machine within an 8% clear margin; similar visual weight to other products. Real transparency outside the silhouette, no background, no ground plane, no external shadow. No text, lettering, prices, labels, watermarks, logos or numbers. Function must be legible from food and mechanical parts. French-fry cooking speed booster: compact deep fryer with ONE rectangular wire basket full of golden straight fries in bubbling amber oil, a red basket handle, clearly visible powerful side heating coil and a small brass timer dial WITHOUT numerals. Squat wide red body. Gentle steam; appetizing fries. No conveyor, no robot, no packaging table; focus on accelerated frying.",
+      "transparent_background": true
+    },
+    {
+      "tool": "built-in image_gen.imagegen",
+      "mode": "generate",
+      "output": "Assets/Sprites/Store/AutoPattyTrayMachine.png",
+      "prompt": "Use case: stylized-concept. Production sprite for a cozy Unity 2D pixel-art burger-kitchen shop. ONE standalone machine, square 1024x1024 transparent PNG. Cohesive art direction across the shop set: warm red enamel cabinet, brushed silver steel, golden brass knobs and rivets, thick stepped dark-brown outline, warm amber highlights, handcrafted detailed pixel clusters, three-quarter front view with top visible. Center the entire machine within an 8% clear margin; similar visual weight to other products. Real transparency outside the silhouette, no background, no ground plane, no external shadow. No text, lettering, prices, labels, watermarks, logos or numbers. Function must be legible from food and mechanical parts. Automatic patty cooking and tray-transfer machine: raw patty hopper above a red griddle, one golden-brown patty on hot grill, small articulated steel robot spatula moving another cooked patty toward a short RIGHT-HAND conveyor and clearly separate shallow silver storage TRAY containing a finished patty. Integrate all parts as ONE complete self-contained red kitchen appliance, fully in frame. The cook-to-output-tray route must be visually clear. No extra icons or floating arrows.",
+      "transparent_background": true
+    },
+    {
+      "tool": "built-in image_gen.imagegen",
+      "mode": "generate",
+      "output": "Assets/Sprites/Store/PattyBurnGuard.png",
+      "prompt": "Use case: stylized-concept. Production sprite for a cozy Unity 2D pixel-art burger-kitchen shop. ONE standalone machine, square 1024x1024 transparent PNG. Cohesive art direction across the shop set: warm red enamel cabinet, brushed silver steel, golden brass knobs and rivets, thick stepped dark-brown outline, warm amber highlights, handcrafted detailed pixel clusters, three-quarter front view with top visible. Center the entire machine within an 8% clear margin; similar visual weight to other products. Real transparency outside the silhouette, no background, no ground plane, no external shadow. No text, lettering, prices, labels, watermarks, logos or numbers. Function must be legible from food and mechanical parts. Patty anti-burning grace-time extension device: a compact insulated WARMING PLATFORM holding a clearly visible cooked round grilled beef patty, topped by a raised silver thermal-protection canopy and a red thermostat module. Small brass clock-like gauge WITHOUT numerals and a pale-blue cooling vent communicate longer safe holding time after cooking. Low rounded compact silhouette, no griddle press, no raw meat, no fryer, no conveyor. Keep the patty visible and appetizing, no burnt food or fire.",
+      "transparent_background": true
+    },
+    {
+      "tool": "built-in image_gen.imagegen",
+      "mode": "generate",
+      "output": "Assets/Sprites/Store/AutoFryPackingMachine.png",
+      "prompt": "Use case: stylized-concept. Production sprite for a cozy Unity 2D pixel-art burger-kitchen shop. ONE standalone machine, square 1024x1024 transparent PNG. Cohesive art direction across the shop set: warm red enamel cabinet, brushed silver steel, golden brass knobs and rivets, thick stepped dark-brown outline, warm amber highlights, handcrafted detailed pixel clusters, three-quarter front view with top visible. Center the entire machine within an 8% clear margin; similar visual weight to other products. Real transparency outside the silhouette, no background, no ground plane, no external shadow. No text, lettering, prices, labels, watermarks, logos or numbers. Function must be legible from food and mechanical parts. Automatic french-fry cooking and packaging-counter transfer machine: a wire fryer basket on a small mechanical lifting/tilting arm at left, golden fries travel down a short stainless chute toward a small RIGHT-HAND WOODEN PACKING COUNTER built into the same red appliance. A plain cream paper fry carton with golden fries stands on the output counter beside a shallow packing tray. Clearly recognizable automatic fryer-to-packing-station route. One machine assembly, fully visible, no patties, no drinks, no lettering on carton.",
+      "transparent_background": true
+    },
+    {
+      "tool": "built-in image_gen.imagegen",
+      "mode": "generate",
+      "output": "Assets/Sprites/Store/FryBurnGuard.png",
+      "prompt": "Use case: stylized-concept. Production sprite for a cozy Unity 2D pixel-art burger-kitchen shop. ONE standalone machine, square 1024x1024 transparent PNG. Cohesive art direction across the shop set: warm red enamel cabinet, brushed silver steel, golden brass knobs and rivets, thick stepped dark-brown outline, warm amber highlights, handcrafted detailed pixel clusters, three-quarter front view with top visible. Center the entire machine within an 8% clear margin; similar visual weight to other products. Real transparency outside the silhouette, no background, no ground plane, no external shadow. No text, lettering, prices, labels, watermarks, logos or numbers. Function must be legible from food and mechanical parts. French-fry anti-burning grace-time extension device: compact red-and-silver HOLDING RACK with a rectangular wire basket of finished golden fries lifted clearly ABOVE the oil/heat, a curved silver heat shield, small visible cooling fan and brass hourglass-shaped gauge WITHOUT text or numerals. Different from the patty warmer: tall basket/rack silhouette with unmistakable yellow fries, red handle. No bubbling oil, no conveyor, no robotic arm, no raw food or burnt fries. One self-contained protective device.",
+      "transparent_background": true
+    }
+  ],
+  "validation": {
+    "editor": "6000.0.65f1",
+    "regression_tests_passed": 12,
+    "final_layout_test_passed": 1,
+    "viewports_checked": 5,
+    "pages_checked": 3,
+    "genuine_transparency_confirmed": true,
+    "stage_select_arrow_source": "Assets/Sprites/Tutorial/픽셀 요리게임 이동·달리기 안내 UI.png",
+    "existing_purchase_and_cooking_data_unchanged": true,
+    "new_catalog_previews_have_no_purchase_effect": true,
+    "standalone_executable_not_run": true
+  }
+}

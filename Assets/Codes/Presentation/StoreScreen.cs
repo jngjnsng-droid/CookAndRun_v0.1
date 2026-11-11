@@ -4,6 +4,7 @@ using CookAndRun.Cooking;
 using CookAndRun.Progression;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 namespace CookAndRun.Presentation
 {
     /// <summary>상점의 표시·구매 요청만 담당한다. 잔액/구매 저장은 기존 A 관리자가 소유한다.</summary>
@@ -16,6 +17,9 @@ namespace CookAndRun.Presentation
             public Image artwork;
             public Text title, description, price;
             public Button buy;
+            public string catalogTitle;
+            [TextArea] public string catalogDescription;
+            public bool previewOnly;
         }
         public RectTransform window;
         public Text heading, wallet, message;
@@ -27,6 +31,15 @@ namespace CookAndRun.Presentation
         public Image originalComposition;
         public GameObject catalogLayer;
         public Button openShop, closeCatalog;
+        [Header("상품 페이지: 기존 구매 데이터와 별개인 표시 상태")]
+        public Button previousPage, nextPage;
+        public Text pageIndicator;
+        const int ProductsPerPage = 2;
+        int pageIndex;
+        /// <summary>표시/검증 담당이 읽는 0부터 시작하는 현재 상품 페이지.</summary>
+        public int CurrentPage => pageIndex;
+        /// <summary>표시/검증 담당이 읽는 전체 페이지 수. 상품은 두 개씩 표시한다.</summary>
+        public int PageCount => Mathf.Max(1, ((products?.Length ?? 0) + ProductsPerPage - 1) / ProductsPerPage);
         public RectTransform walletBadge;
         public Vector2 counterAnchor = new Vector2(.5f, .325f);
         [Range(0, 1)] public float catalogTopAnchor = .43f;
@@ -55,7 +68,7 @@ namespace CookAndRun.Presentation
         void OnEnable()
         {
             GameplayLoadingBridge.ShopChanged += Refresh;
-            SetCatalog(false);
+            SetCatalog(true);
             Refresh(); Layout();
         }
         void OnDisable() { GameplayLoadingBridge.ShopChanged -= Refresh; }
@@ -68,17 +81,35 @@ namespace CookAndRun.Presentation
             back.interactable = ready;
             if (openShop != null) openShop.interactable = ready && !IsCatalogOpen;
             if (closeCatalog != null) closeCatalog.interactable = ready && IsCatalogOpen;
-            foreach (var product in products)
+            pageIndex = Mathf.Clamp(pageIndex, 0, PageCount - 1);
+            if (pageIndicator != null) pageIndicator.text = $"{pageIndex + 1} / {PageCount}";
+            if (previousPage != null)
             {
+                previousPage.gameObject.SetActive(pageIndex > 0);
+                previousPage.interactable = ready && IsCatalogOpen && pageIndex > 0;
+            }
+            if (nextPage != null)
+            {
+                nextPage.gameObject.SetActive(pageIndex < PageCount - 1);
+                nextPage.interactable = ready && IsCatalogOpen && pageIndex < PageCount - 1;
+            }
+            for (int i = 0; i < products.Length; i++)
+            {
+                var product = products[i];
+                bool visible = i / ProductsPerPage == pageIndex;
+                product.card.gameObject.SetActive(visible);
                 var offer = GameplayLoadingBridge.ShopOffers?.FirstOrDefault(x => x != null && x.id == product.id);
                 int level = GameplayLoadingBridge.ShopSession.GetPurchaseLevel(product.id);
                 bool upgrade = product.id == ProgressionSettings.SpatulaId;
                 bool maximum = offer != null && level >= offer.maxLevel;
-                product.title.text = (offer?.displayName ?? "상품 설정 없음") + (upgrade ? $"  Lv.{Mathf.Clamp(level, 0, 5)}/5" : "");
-                product.price.text = offer == null ? "-" : offer.price.ToString("N0") + "원";
-                product.description.text = Description(product.id, offer?.effectDescription);
-                product.buy.GetComponentInChildren<Text>().text = maximum ? (upgrade ? "최대 레벨" : "구매 완료") : upgrade ? "강화하기" : "구매하기";
-                product.buy.interactable = ready && IsCatalogOpen && offer != null && !maximum && GameplayLoadingBridge.ShopSession.Wallet >= offer.price;
+                string title = string.IsNullOrEmpty(product.catalogTitle) ? offer?.displayName ?? "상품" : product.catalogTitle;
+                product.title.text = title + (upgrade ? $"\n뒤집개 Lv.{Mathf.Clamp(level, 0, 5)}/5" : "");
+                product.price.text = offer == null ? "가격 미정" : offer.price.ToString("N0") + "원";
+                product.description.text = product.previewOnly ? product.catalogDescription : Description(product.id, offer?.effectDescription);
+                product.buy.GetComponentInChildren<Text>().text = product.previewOnly || offer == null ? "준비 중" :
+                    maximum ? (upgrade ? "최대 레벨" : "구매 완료") : upgrade ? "강화하기" : "구매하기";
+                product.buy.interactable = ready && IsCatalogOpen && visible && !product.previewOnly && offer != null &&
+                    !maximum && GameplayLoadingBridge.ShopSession.Wallet >= offer.price;
             }
         }
         string Description(string id, string fallback)
@@ -104,7 +135,9 @@ namespace CookAndRun.Presentation
         public void BuySpatula() => Buy(ProgressionSettings.SpatulaId);
         void Buy(string id)
         {
-            if (leaving || !IsCatalogOpen) return;
+            var product = products.FirstOrDefault(x => x.id == id);
+            if (leaving || !IsCatalogOpen || product == null || product.previewOnly ||
+                !product.card.gameObject.activeInHierarchy || !product.buy.interactable) return;
             bool success = GameplayLoadingBridge.TryBuy(id);
             message.text = success ? "구매 완료! 다음 조리부터 적용됩니다." : "지금은 구매할 수 없습니다.";
             if (success) CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.Packed);
@@ -124,6 +157,25 @@ namespace CookAndRun.Presentation
         }
         /// <summary>목록 닫기 버튼. 구매 내역을 유지한 채 상점 배경과 탁자 안내로 돌아간다.</summary>
         public void CloseCatalog() { SetCatalog(false); Refresh(); }
+        /// <summary>이전 화살표 OnClick. 같은 씬 안에서 표시만 전환하며 구매 상태와 대사를 변경하지 않는다.</summary>
+        public void PreviousPage()
+        {
+            if (IsCatalogOpen && previousPage != null && previousPage.interactable) ShowPage(pageIndex - 1);
+        }
+        /// <summary>다음 화살표 OnClick. 마지막 페이지에서는 무시하며 재화/효과를 적용하지 않는다.</summary>
+        public void NextPage()
+        {
+            if (IsCatalogOpen && nextPage != null && nextPage.interactable) ShowPage(pageIndex + 1);
+        }
+        void ShowPage(int index)
+        {
+            // 숨겨지는 상품의 키보드 선택도 해제하여 이전 버튼으로 제출되지 않게 한다.
+            var selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+            if (selected != null && products.Any(x => selected.transform.IsChildOf(x.card)))
+                EventSystem.current.SetSelectedGameObject(null);
+            pageIndex = Mathf.Clamp(index, 0, PageCount - 1);
+            Refresh(); Layout();
+        }
         void SetCatalog(bool visible)
         {
             if (catalogLayer != null) catalogLayer.SetActive(visible);
@@ -150,12 +202,17 @@ namespace CookAndRun.Presentation
             walletBadge.pivot = Vector2.one;
             Place(walletBadge, new Vector2(-24, -24), new Vector2(Mathf.Min(500, area.x - 48), 74));
             var backRect = (RectTransform)back.transform;
-            backRect.anchorMin = backRect.anchorMax = Vector2.zero; backRect.pivot = Vector2.zero;
-            float backWidth = area.x < area.y ? 320 : 340;
-            Place(backRect, new Vector2(24, 24), new Vector2(backWidth, 64));
+            backRect.anchorMin = backRect.anchorMax = Vector2.one; backRect.pivot = Vector2.one;
+            var backLabel = back.GetComponentInChildren<Text>(true);
+            backLabel.rectTransform.offsetMin = new Vector2(16, 8);
+            backLabel.rectTransform.offsetMax = new Vector2(-16, -8);
+            var backSize = new Vector2(Mathf.Min(walletBadge.rect.width, backLabel.preferredWidth + 32),
+                Mathf.Max(44, backLabel.preferredHeight + 16));
+            Place(backRect, new Vector2(-24, -114), backSize);
+            float messageLeft = (area.x < area.y ? 320 : 340) + 48;
             message.rectTransform.anchorMin = message.rectTransform.anchorMax = Vector2.zero;
             message.rectTransform.pivot = new Vector2(0, .5f);
-            Place(message.rectTransform, new Vector2(backWidth + 48, 56), new Vector2(Mathf.Max(120, area.x - backWidth - 72), 64));
+            Place(message.rectTransform, new Vector2(messageLeft, 56), new Vector2(Mathf.Max(120, area.x - messageLeft - 24), 64));
             LayoutDialogue(area, interactionArea);
             LayoutCatalog(area, interactionArea);
         }
@@ -178,18 +235,26 @@ namespace CookAndRun.Presentation
             float scale = Mathf.Max(.05f, Mathf.Min(1, (area.x - 48) / size.x, (area.y - 184) / size.y, belowCounter / size.y));
             window.localScale = Vector3.one * scale;
             window.anchoredPosition = new Vector2(0, top - size.y * scale * .5f);
-            Place(heading.rectTransform, new Vector2(-90, portrait ? 400 : 200), new Vector2(portrait ? 500 : 760, 60));
+            heading.fontSize = heading.resizeTextMaxSize = 64;
+            heading.resizeTextMinSize = 56;
+            Place(heading.rectTransform, new Vector2(-90, portrait ? 400 : 200), new Vector2(portrait ? 540 : 1020, 96));
             Place((RectTransform)closeCatalog.transform, new Vector2(portrait ? 300 : 680, portrait ? 400 : 200), new Vector2(180, 50));
+            if (previousPage != null)
+                Place((RectTransform)previousPage.transform, new Vector2(portrait ? -390 : -790, -20), new Vector2(portrait ? 72 : 96, portrait ? 92 : 104));
+            if (nextPage != null)
+                Place((RectTransform)nextPage.transform, new Vector2(portrait ? 390 : 790, -20), new Vector2(portrait ? 72 : 96, portrait ? 92 : 104));
+            if (pageIndicator != null)
+                Place(pageIndicator.rectTransform, new Vector2(0, portrait ? -410 : -216), new Vector2(240, 44));
             for (int i = 0; i < products.Length; i++)
             {
-                var p = products[i];
-                Place(p.card, portrait ? new Vector2(0, 250 - i * 250) : new Vector2((i - 1) * 560, -40),
-                    portrait ? new Vector2(760, 230) : new Vector2(530, 340));
-                Place(p.artwork.rectTransform, portrait ? new Vector2(-250, 0) : new Vector2(-175, 0), portrait ? new Vector2(170, 185) : new Vector2(140, 190));
-                Place(p.title.rectTransform, new Vector2(portrait ? 105 : 70, portrait ? 80 : 108), new Vector2(portrait ? 490 : 340, portrait ? 42 : 60));
-                Place(p.description.rectTransform, new Vector2(portrait ? 105 : 70, portrait ? 20 : 15), new Vector2(portrait ? 490 : 340, portrait ? 70 : 110));
-                Place(p.price.rectTransform, new Vector2(portrait ? 105 : 70, portrait ? -38 : -65), new Vector2(portrait ? 490 : 340, 44));
-                Place((RectTransform)p.buy.transform, new Vector2(portrait ? 105 : 70, portrait ? -82 : -122), new Vector2(portrait ? 450 : 320, portrait ? 44 : 48));
+                var p = products[i]; int slot = i % ProductsPerPage;
+                Place(p.card, portrait ? new Vector2(0, 175 - slot * 350) : new Vector2(-340 + slot * 680, -30),
+                    portrait ? new Vector2(660, 300) : new Vector2(620, 340));
+                Place(p.artwork.rectTransform, new Vector2(portrait ? -235 : -200, 0), new Vector2(portrait ? 160 : 180, 210));
+                Place(p.title.rectTransform, new Vector2(portrait ? 80 : 95, portrait ? 94 : 108), new Vector2(portrait ? 440 : 370, portrait ? 76 : 80));
+                Place(p.description.rectTransform, new Vector2(portrait ? 80 : 95, portrait ? 4 : 10), new Vector2(portrait ? 440 : 370, portrait ? 92 : 104));
+                Place(p.price.rectTransform, new Vector2(portrait ? 80 : 95, -70), new Vector2(portrait ? 440 : 370, 44));
+                Place((RectTransform)p.buy.transform, new Vector2(portrait ? 80 : 95, portrait ? -118 : -125), new Vector2(portrait ? 420 : 360, portrait ? 44 : 50));
             }
         }
         static void Place(RectTransform rect, Vector2 position, Vector2 size) { rect.anchoredPosition = position; rect.sizeDelta = size; }

@@ -19,6 +19,10 @@ using Object = UnityEngine.Object;
 public static class StoreSetup
 {
     const string ScenePath = "Assets/Scenes/Store.unity", ArtPath = "Assets/Sprites/Store/";
+    static readonly string[] MachineArtwork = {
+        "PattySpeedMachine", "FrySpeedMachine", "AutoPattyTrayMachine",
+        "PattyBurnGuard", "AutoFryPackingMachine", "FryBurnGuard"
+    };
     [MenuItem("CookAndRun/Store/Build Store And Connections")]
     public static void Build()
     {
@@ -28,6 +32,7 @@ public static class StoreSetup
         try
         {
             foreach (string name in new[] { "StoreFrame", "FryerBooster", "AutomaticPattyMachine", "SpatulaUpgrade", "MerchantSpeechBubble" }) ImportArt(name);
+            foreach (string name in MachineArtwork) ImportArt(name);
             ImportArt("StoreInterior_Spacious");
             ImportArt("StoreInterior_MerchantNear");
             PrepareData(); BuildStore(); ConnectSelection();
@@ -98,7 +103,7 @@ public static class StoreSetup
         var frame = window.gameObject.AddComponent<Image>(); frame.sprite = Art("StoreFrame"); frame.type = Image.Type.Sliced; frame.raycastTarget = false;
         var store = canvas.AddComponent<StoreScreen>(); store.window = window;
         store.cooking = Resources.Load<KitchenCookingConfig>("KitchenCookingConfig");
-        store.heading = Label("StoreTitle", window, "주방 기계 상점", 48);
+        store.heading = Label("StoreTitle", window, "주방 기계 상점", 64);
         store.wallet = Label("Wallet", window, "보유 금액  0원", 32);
         store.message = Label("StoreMessage", window, "기계는 한 번 구매하면 계속 사용할 수 있어요.", 24);
         store.back = DeliveryReadableStyle.CreateButton(window, "BackToStageSelection", "스테이지 선택으로");
@@ -170,7 +175,7 @@ public static class StoreSetup
             var spatula = store.products.Single(x => x.id == ProgressionSettings.SpatulaId);
             spatula.title.text = "뒤집개 강화  Lv.0/5";
             spatula.description.text = $"현재 {store.cooking.PattyCookSeconds(0):0.#}초 · 다음 Lv.1: {store.cooking.PattyCookSeconds(1):0.#}초\n레벨당 1초 단축 · 최대 5레벨";
-            ConfigureMerchantDialogue(store);
+            ConfigureMerchantDialogue(store); ConfigureCatalogPages(store);
             Canvas.ForceUpdateCanvases(); store.SendMessage("Layout"); Canvas.ForceUpdateCanvases();
             EditorUtility.SetDirty(store); EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
@@ -227,11 +232,114 @@ public static class StoreSetup
         store.back.transform.SetParent(root, false); store.back.transform.SetAsLastSibling();
         store.message.transform.SetParent(root, false); store.message.transform.SetAsLastSibling();
         store.message.color = new Color(1, .95f, .79f);
+        ConfigureCatalogPages(store);
         foreach (var button in new[] { store.openShop, store.closeCatalog, store.back }.Concat(store.products.Select(x => x.buy)))
         {
             var label = button.GetComponentInChildren<Text>(true); label.resizeTextMinSize = 20; label.resizeTextMaxSize = label.fontSize = 28;
         }
-        store.catalogLayer.SetActive(false); store.openShop.gameObject.SetActive(true); EditorUtility.SetDirty(store);
+        store.catalogLayer.SetActive(true); store.openShop.gameObject.SetActive(false); EditorUtility.SetDirty(store);
+    }
+    [MenuItem("CookAndRun/Store/Apply Initial UI Display")]
+    public static void ApplyInitialUI()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode || Enumerable.Range(0, SceneManager.sceneCount).Any(i => SceneManager.GetSceneAt(i).isDirty))
+            throw new InvalidOperationException("Play 종료 후 열린 씬의 미저장 변경을 먼저 저장하세요.");
+        var previous = EditorSceneManager.GetSceneManagerSetup();
+        try
+        {
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var store = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<StoreScreen>(true)).Single();
+            store.catalogLayer.SetActive(true); store.openShop.gameObject.SetActive(false);
+            Canvas.ForceUpdateCanvases(); store.SendMessage("Layout"); Canvas.ForceUpdateCanvases();
+            EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
+        }
+        finally
+        {
+            if (previous.Any(x => x.isActive && x.isLoaded)) EditorSceneManager.RestoreSceneManagerSetup(previous);
+            else EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        }
+        Debug.Log("Only Store initial visibility, compact return button and larger title saved.");
+    }
+    [MenuItem("CookAndRun/Store/Apply Six Product Pages")]
+    public static void ApplyCatalogPages()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode || Enumerable.Range(0, SceneManager.sceneCount).Any(i => SceneManager.GetSceneAt(i).isDirty))
+            throw new InvalidOperationException("Play 종료 후 열린 씬의 미저장 변경을 먼저 저장하세요.");
+        var previous = EditorSceneManager.GetSceneManagerSetup();
+        try
+        {
+            foreach (string name in MachineArtwork) ImportArt(name);
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var store = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<StoreScreen>(true)).Single();
+            ConfigureCatalogPages(store);
+            Canvas.ForceUpdateCanvases(); store.SendMessage("Layout"); Canvas.ForceUpdateCanvases();
+            EditorUtility.SetDirty(store); EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
+        }
+        finally
+        {
+            if (previous.Any(x => x.isActive && x.isLoaded)) EditorSceneManager.RestoreSceneManagerSetup(previous);
+            else EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        }
+        Debug.Log("Only Store six-product pages, artwork and wallet-aligned back button saved.");
+    }
+    static void ConfigureCatalogPages(StoreScreen store)
+    {
+        string[] ids = { ProgressionSettings.SpatulaId, ProgressionSettings.FryerSpeedMachineId, ProgressionSettings.AutoPattyMachineId,
+            "catalog.patty-burn-guard", "catalog.auto-fry-packing", "catalog.fry-burn-guard" };
+        string[] titles = { "패티 조리 시간 단축 기계", "감자튀김 조리 시간 단축 기계", "패티 자동 조리·트레이 이송 기계",
+            "패티 탐 방지 시간 연장 장치", "감자튀김 자동 조리·포장대 이송 기계", "감자튀김 탐 방지 시간 연장 장치" };
+        string[] descriptions = { "", "", "",
+            "익은 패티가 타기까지의\n여유 시간을 늘려주는 장치",
+            "감자튀김을 자동으로 조리하고\n완성 후 포장대로 옮기는 기계",
+            "익은 감자튀김이 타기까지의\n여유 시간을 늘려주는 장치" };
+        var existing = store.products.ToDictionary(x => x.id);
+        var catalog = new StoreScreen.Product[ids.Length];
+        for (int i = 0; i < ids.Length; i++)
+        {
+            if (!existing.TryGetValue(ids[i], out var product))
+                product = Product(store.window, ids[i], MachineArtwork[i]);
+            product.catalogTitle = titles[i]; product.catalogDescription = descriptions[i]; product.previewOnly = i >= 3;
+            product.artwork.sprite = Art(MachineArtwork[i]); product.artwork.preserveAspect = true; product.artwork.raycastTarget = false;
+            product.title.text = titles[i] + (i == 0 ? "\n뒤집개 Lv.0/5" : "");
+            if (product.previewOnly)
+            {
+                // 아직 등록된 구매 효과가 없는 상품은 표시만 하며 임의 가격/효과를 만들지 않는다.
+                product.buy.onClick = new Button.ButtonClickedEvent(); product.buy.interactable = false;
+                product.buy.GetComponentInChildren<Text>().text = "준비 중";
+                product.price.text = "가격 미정"; product.description.text = descriptions[i];
+            }
+            product.card.gameObject.SetActive(i < 2);
+            catalog[i] = product;
+        }
+        store.products = catalog;
+        // 선택 씬은 읽기만 한다. 화살표 Sprite와 Button 색상만 복사하고 씬 저장은 하지 않는다.
+        var reference = EditorSceneManager.OpenScene("Assets/Scenes/Stage_Select.unity", OpenSceneMode.Additive);
+        try
+        {
+            var navigator = reference.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<StageMapScroller>(true)).Single();
+            store.previousPage = PageArrow(store.window, "PreviousStorePage", navigator.left, store.PreviousPage);
+            store.nextPage = PageArrow(store.window, "NextStorePage", navigator.right, store.NextPage);
+            Debug.Log("Store arrows reuse Stage_Select asset: " + AssetDatabase.GetAssetPath(navigator.left.GetComponent<Image>().sprite));
+        }
+        finally { EditorSceneManager.CloseScene(reference, true); }
+        store.pageIndicator = store.window.Find("StorePageIndicator")?.GetComponent<Text>() ?? Label("StorePageIndicator", store.window, "1 / 3", 28);
+        store.pageIndicator.raycastTarget = false; store.pageIndicator.text = "1 / 3";
+        store.previousPage.gameObject.SetActive(false); store.nextPage.gameObject.SetActive(true);
+    }
+    static Button PageArrow(Transform parent, string name, Button source, UnityEngine.Events.UnityAction action)
+    {
+        var button = parent.Find(name)?.GetComponent<Button>();
+        if (button == null)
+        {
+            var rect = Rect(name, parent, new Vector2(96, 104));
+            rect.gameObject.AddComponent<Image>(); button = rect.gameObject.AddComponent<Button>();
+        }
+        var image = button.GetComponent<Image>(); image.sprite = source.GetComponent<Image>().sprite;
+        image.preserveAspect = true; image.raycastTarget = true;
+        Center((RectTransform)button.transform); button.targetGraphic = image; button.colors = source.colors; button.transition = source.transition;
+        button.onClick = new Button.ButtonClickedEvent(); UnityEventTools.AddPersistentListener(button.onClick, action);
+        return button;
     }
     static Button ExistingButton(Transform parent, string name, string caption)
     {
