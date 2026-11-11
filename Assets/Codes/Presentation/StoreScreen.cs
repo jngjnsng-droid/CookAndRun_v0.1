@@ -22,10 +22,20 @@ namespace CookAndRun.Presentation
         public Button back;
         public Product[] products;
         public KitchenCookingConfig cooking;
+        [Header("상점 배경과 탁자 안내")]
+        public Image shopBackdrop;
+        public Image originalComposition;
+        public GameObject catalogLayer;
+        public Button openShop, closeCatalog;
+        public RectTransform walletBadge;
+        public Vector2 counterAnchor = new Vector2(.5f, .325f);
+        [Range(0, 1)] public float catalogTopAnchor = .43f;
+        public bool IsCatalogOpen => catalogLayer != null && catalogLayer.activeSelf;
         bool leaving;
         void OnEnable()
         {
             GameplayLoadingBridge.ShopChanged += Refresh;
+            SetCatalog(false);
             Refresh(); Layout();
         }
         void OnDisable() { GameplayLoadingBridge.ShopChanged -= Refresh; }
@@ -36,6 +46,8 @@ namespace CookAndRun.Presentation
             bool ready = !leaving && !GameplayLoadingBridge.IsSceneSwitching && !GameplayLoadingBridge.IsTransitionActive &&
                 GameplayLoadingBridge.ShopSession.LoadingDepth == 0 && !GameplayLoadingBridge.IsSystemMenuOpen && GameplayLoadingBridge.ShopSession.State == SessionState.Shop;
             back.interactable = ready;
+            if (openShop != null) openShop.interactable = ready && !IsCatalogOpen;
+            if (closeCatalog != null) closeCatalog.interactable = ready && IsCatalogOpen;
             foreach (var product in products)
             {
                 var offer = GameplayLoadingBridge.ShopOffers?.FirstOrDefault(x => x != null && x.id == product.id);
@@ -44,7 +56,7 @@ namespace CookAndRun.Presentation
                 product.price.text = offer == null ? "-" : offer.price.ToString("N0") + "원";
                 product.description.text = Description(product.id, offer?.effectDescription);
                 product.buy.GetComponentInChildren<Text>().text = owned ? "구매 완료" : "구매하기";
-                product.buy.interactable = ready && offer != null && !owned && GameplayLoadingBridge.ShopSession.Wallet >= offer.price;
+                product.buy.interactable = ready && IsCatalogOpen && offer != null && !owned && GameplayLoadingBridge.ShopSession.Wallet >= offer.price;
             }
         }
         string Description(string id, string fallback)
@@ -63,7 +75,7 @@ namespace CookAndRun.Presentation
         public void BuyPattyMachine() => Buy(ProgressionSettings.AutoPattyMachineId);
         void Buy(string id)
         {
-            if (leaving) return;
+            if (leaving || !IsCatalogOpen) return;
             bool success = GameplayLoadingBridge.TryBuy(id);
             message.text = success ? "구매 완료! 다음 조리부터 적용됩니다." : GameplayLoadingBridge.ShopSession.GetPurchaseLevel(id) > 0 ? "이미 구매한 기계입니다." : "지금은 구매할 수 없습니다.";
             if (success) CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.Packed);
@@ -75,26 +87,69 @@ namespace CookAndRun.Presentation
             if (leaving || !back.interactable) return;
             leaving = GameplayLoadingBridge.ReturnToStageSelection(); Refresh();
         }
+        /// <summary>탁자의 상점 열기 버튼. 기존 상품 오브젝트를 보여 주며 구매나 별도 상품 생성을 수행하지 않는다.</summary>
+        public void OpenCatalog()
+        {
+            if (leaving || IsCatalogOpen || openShop == null || !openShop.interactable) return;
+            SetCatalog(true); Refresh(); Layout();
+        }
+        /// <summary>목록 닫기 버튼. 구매 내역을 유지한 채 상점 배경과 탁자 안내로 돌아간다.</summary>
+        public void CloseCatalog() { SetCatalog(false); Refresh(); }
+        void SetCatalog(bool visible)
+        {
+            if (catalogLayer != null) catalogLayer.SetActive(visible);
+            if (openShop != null) openShop.gameObject.SetActive(!visible);
+        }
         void Layout()
         {
-            if (window == null || !(window.parent is RectTransform parent)) return;
-            bool portrait = parent.rect.width < parent.rect.height;
-            Vector2 size = portrait ? new Vector2(920, 1500) : new Vector2(1440, 1100);
+            if (window == null || shopBackdrop == null || shopBackdrop.sprite == null || openShop == null || walletBadge == null) return;
+            var canvas = (RectTransform)transform;
+            var area = canvas.rect.size;
+            var art = shopBackdrop.sprite.rect.size;
+            float fit = Mathf.Min(area.x / art.x, area.y / art.y);
+            var displayed = art * fit;
+            shopBackdrop.rectTransform.sizeDelta = displayed;
+            // 상하 확장 배경과 별개로 원본 3:1 구도를 기준 삼아 UI의 화면 위치·크기를 유지한다.
+            float referenceWidth = Mathf.Min(area.x, area.y * 3f);
+            var interactionArea = new Vector2(referenceWidth, referenceWidth / 3f);
+            if (originalComposition != null) originalComposition.rectTransform.sizeDelta = interactionArea;
+            var openRect = (RectTransform)openShop.transform;
+            openRect.anchorMin = openRect.anchorMax = Vector2.one * .5f;
+            Place(openRect, Vector2.Scale(interactionArea, counterAnchor - Vector2.one * .5f),
+                new Vector2(420, 74) * Mathf.Clamp(interactionArea.x / 1920f, .6f, 1.1f));
+            walletBadge.anchorMin = walletBadge.anchorMax = Vector2.one;
+            walletBadge.pivot = Vector2.one;
+            Place(walletBadge, new Vector2(-24, -24), new Vector2(Mathf.Min(500, area.x - 48), 74));
+            var backRect = (RectTransform)back.transform;
+            backRect.anchorMin = backRect.anchorMax = Vector2.zero; backRect.pivot = Vector2.zero;
+            float backWidth = area.x < area.y ? 320 : 340;
+            Place(backRect, new Vector2(24, 24), new Vector2(backWidth, 64));
+            message.rectTransform.anchorMin = message.rectTransform.anchorMax = Vector2.zero;
+            message.rectTransform.pivot = new Vector2(0, .5f);
+            Place(message.rectTransform, new Vector2(backWidth + 48, 56), new Vector2(Mathf.Max(120, area.x - backWidth - 72), 64));
+            LayoutCatalog(area, interactionArea);
+        }
+        void LayoutCatalog(Vector2 area, Vector2 displayed)
+        {
+            bool portrait = area.x < area.y;
+            Vector2 size = portrait ? new Vector2(880, 1000) : new Vector2(1440, 490);
             window.sizeDelta = size;
-            window.localScale = Vector3.one * Mathf.Max(.05f, Mathf.Min(1, (parent.rect.width - 32) / size.x, (parent.rect.height - 32) / size.y));
-            Place(heading.rectTransform, new Vector2(0, portrait ? 500 : 300), new Vector2(portrait ? 760 : 1200, 70));
-            Place(wallet.rectTransform, new Vector2(0, portrait ? 425 : 230), new Vector2(portrait ? 760 : 1200, 52));
-            Place(message.rectTransform, new Vector2(portrait ? 0 : 210, portrait ? -540 : -420), new Vector2(portrait ? 760 : 680, 60));
-            Place((RectTransform)back.transform, new Vector2(portrait ? 0 : -420, portrait ? -625 : -420), new Vector2(portrait ? 500 : 340, 64));
+            float top = displayed.y * (catalogTopAnchor - .5f);
+            float belowCounter = Mathf.Max(1, top + area.y * .5f - 104);
+            float scale = Mathf.Max(.05f, Mathf.Min(1, (area.x - 48) / size.x, (area.y - 184) / size.y, belowCounter / size.y));
+            window.localScale = Vector3.one * scale;
+            window.anchoredPosition = new Vector2(0, top - size.y * scale * .5f);
+            Place(heading.rectTransform, new Vector2(-90, portrait ? 390 : 140), new Vector2(portrait ? 500 : 760, 60));
+            Place((RectTransform)closeCatalog.transform, new Vector2(portrait ? 300 : 520, portrait ? 390 : 140), new Vector2(180, 50));
             for (int i = 0; i < products.Length; i++)
             {
                 var p = products[i];
-                Place(p.card, portrait ? new Vector2(0, 170 - i * 440) : new Vector2(-330 + i * 660, -91), portrait ? new Vector2(760, 400) : new Vector2(600, 550));
-                Place(p.artwork.rectTransform, portrait ? new Vector2(-220, 0) : new Vector2(0, 112), new Vector2(portrait ? 270 : 280, portrait ? 300 : 250));
-                Place(p.title.rectTransform, portrait ? new Vector2(135, 130) : new Vector2(0, -53), portrait ? new Vector2(420, 74) : new Vector2(550, 64));
-                Place(p.description.rectTransform, portrait ? new Vector2(135, 33) : new Vector2(0, -125), portrait ? new Vector2(420, 108) : new Vector2(550, 70));
-                Place(p.price.rectTransform, portrait ? new Vector2(135, -65) : new Vector2(0, -185), new Vector2(400, 40));
-                Place((RectTransform)p.buy.transform, portrait ? new Vector2(135, -137) : new Vector2(0, -238), new Vector2(portrait ? 370 : 420, 56));
+                Place(p.card, portrait ? new Vector2(0, 170 - i * 380) : new Vector2(-330 + i * 660, -40), portrait ? new Vector2(760, 340) : new Vector2(620, 270));
+                Place(p.artwork.rectTransform, portrait ? new Vector2(-220, 0) : new Vector2(-210, 0), portrait ? new Vector2(250, 250) : new Vector2(170, 190));
+                Place(p.title.rectTransform, portrait ? new Vector2(140, 100) : new Vector2(100, 82), new Vector2(portrait ? 410 : 360, 60));
+                Place(p.description.rectTransform, portrait ? new Vector2(140, 20) : new Vector2(100, 7), new Vector2(portrait ? 410 : 360, portrait ? 88 : 74));
+                Place(p.price.rectTransform, portrait ? new Vector2(140, -65) : new Vector2(100, -52), new Vector2(portrait ? 410 : 360, 38));
+                Place((RectTransform)p.buy.transform, portrait ? new Vector2(140, -125) : new Vector2(100, -98), new Vector2(portrait ? 370 : 360, 48));
             }
         }
         static void Place(RectTransform rect, Vector2 position, Vector2 size) { rect.anchoredPosition = position; rect.sizeDelta = size; }

@@ -101,6 +101,14 @@ public sealed class StoreMachineTests
         InputSystem.settings = input; var previousMouse = Mouse.current; var mouse = InputSystem.AddDevice<Mouse>(); InputSystem.EnableDevice(mouse); mouse.MakeCurrent();
         try
         {
+            var screen = Find("CookAndRun.Presentation.StoreScreen");
+            Assert.IsFalse((bool)Read(screen, "IsCatalogOpen"));
+            var cards = Products.Select(x => ((RectTransform)Read(x, "card")).GetInstanceID()).ToArray();
+            yield return Click(mouse, Button("OpenStoreCatalog")); Assert.IsTrue((bool)Read(screen, "IsCatalogOpen"));
+            yield return Click(mouse, Button("CloseCatalog")); Assert.IsFalse((bool)Read(screen, "IsCatalogOpen"));
+            Assert.AreEqual(0, purchases); Assert.AreEqual(0, flow.Session.Wallet);
+            yield return Click(mouse, Button("OpenStoreCatalog"));
+            CollectionAssert.AreEqual(cards, Products.Select(x => ((RectTransform)Read(x, "card")).GetInstanceID()).ToArray());
             foreach (var product in Products)
             {
                 var buy = (Button)Read(product, "buy"); Assert.IsTrue(buy.interactable);
@@ -112,12 +120,14 @@ public sealed class StoreMachineTests
         }
         finally { InputSystem.RemoveDevice(mouse); if (previousMouse != null && previousMouse.added) previousMouse.MakeCurrent(); InputSystem.settings = inputBefore; Object.DestroyImmediate(input); }
         foreach (var id in new[] { ProgressionSettings.AutoPattyMachineId, ProgressionSettings.FryerSpeedMachineId }) Assert.AreEqual(1, flow.Session.GetPurchaseLevel(id));
-        Button("ShopButton").onClick.Invoke(); yield return Ready("Store"); CheckOwned();
+        Button("ShopButton").onClick.Invoke(); yield return Ready("Store");
+        Assert.IsFalse((bool)Read(Find("CookAndRun.Presentation.StoreScreen"), "IsCatalogOpen"));
+        Button("OpenStoreCatalog").onClick.Invoke(); CheckOwned();
     }
     static IEnumerator RestoredJourney()
     {
         Assert.IsTrue(Application.isPlaying); GameplayLoadingBridge.SceneLoader = Direct;
-        yield return Load("Store"); CheckOwned(); Assert.AreEqual(0, GameFlowController.Instance.Session.Wallet);
+        yield return Load("Store"); Button("OpenStoreCatalog").onClick.Invoke(); CheckOwned(); Assert.AreEqual(0, GameFlowController.Instance.Session.Wallet);
         Assert.AreEqual(1, Object.FindObjectsByType<GameFlowController>(FindObjectsSortMode.None).Length);
     }
     static IEnumerator Click(Mouse mouse, Button button)
@@ -138,7 +148,7 @@ public sealed class StoreMachineTests
         var originalBasket = (FryerSlotState)connect.Invoke(null, new object[] { 0, config }); Assert.AreEqual(12, originalBasket.CookSeconds);
         Assert.IsNull(Object.FindFirstObjectByType(Runtime("CookAndRun.Cooking.AutomaticPattyCooker")));
         var flow = GameFlowController.Instance; Assert.IsTrue(flow.ReturnToStageSelection()); yield return Ready("Stage_Select");
-        Button("ShopButton").onClick.Invoke(); yield return Ready("Store"); foreach (var p in Products) ((Button)Read(p, "buy")).onClick.Invoke();
+        Button("ShopButton").onClick.Invoke(); yield return Ready("Store"); Button("OpenStoreCatalog").onClick.Invoke(); foreach (var p in Products) ((Button)Read(p, "buy")).onClick.Invoke();
         Button("BackToStageSelection").onClick.Invoke(); yield return Ready("Stage_Select");
         Assert.IsTrue(flow.TrySelectStage(1)); yield return Ready("Kitchen"); yield return Until(() => flow.CanAcceptActions);
         var basket = (FryerSlotState)connect.Invoke(null, new object[] { 0, config }); Assert.AreSame(originalBasket, basket); Assert.AreEqual(6, basket.CookSeconds); Assert.AreEqual(5, basket.BurnAfterSeconds);
@@ -171,7 +181,8 @@ public sealed class StoreMachineTests
     {
         Assert.IsTrue(Application.isPlaying); GameplayLoadingBridge.SceneLoader = Direct; yield return Load("Store");
         var camera = Camera.main; var canvas = GameObject.Find("StoreCanvas").GetComponent<Canvas>(); var scaler = canvas.GetComponent<CanvasScaler>();
-        Assert.IsNotNull(GameObject.Find("StoreWindow").GetComponent<Image>().sprite);
+        var screen = Find("CookAndRun.Presentation.StoreScreen");
+        Assert.IsNotNull(((RectTransform)Read(screen, "window")).GetComponent<Image>().sprite);
         foreach (var p in Products) { var image = (Image)Read(p, "artwork"); Assert.IsTrue(image.preserveAspect); Assert.IsNotNull(image.sprite); }
         foreach (var size in new[] { new Vector2Int(1920,1080), new Vector2Int(1280,720), new Vector2Int(960,540), new Vector2Int(900,900), new Vector2Int(720,1280) })
         {
@@ -179,18 +190,65 @@ public sealed class StoreMachineTests
             var mode = canvas.renderMode; var scale = canvas.scaleFactor; scaler.enabled = false; canvas.renderMode = RenderMode.ScreenSpaceCamera; canvas.worldCamera = camera; canvas.planeDistance = 1; canvas.scaleFactor = Mathf.Sqrt(size.x/1920f * size.y/1080f);
             try
             {
-                Canvas.ForceUpdateCanvases(); Find("CookAndRun.Presentation.StoreScreen").SendMessage("LateUpdate"); Canvas.ForceUpdateCanvases(); yield return null;
-                var controls = canvas.GetComponentsInChildren<Button>(); var rectangles = new List<Rect>();
-                foreach (var button in controls)
+                Call(screen, "CloseCatalog");
+                foreach (bool opened in new[] { false, true })
                 {
-                    var corners = new Vector3[4]; ((RectTransform)button.transform).GetWorldCorners(corners);
-                    var min = RectTransformUtility.WorldToScreenPoint(camera,corners[0]); var max = RectTransformUtility.WorldToScreenPoint(camera,corners[2]);
-                    var rect = Rect.MinMaxRect(min.x,min.y,max.x,max.y); Assert.GreaterOrEqual(rect.xMin,0); Assert.GreaterOrEqual(rect.yMin,0); Assert.LessOrEqual(rect.xMax,size.x); Assert.LessOrEqual(rect.yMax,size.y);
-                    Assert.IsFalse(rectangles.Any(other => other.Overlaps(rect))); rectangles.Add(rect);
+                    if (opened) Call(screen, "OpenCatalog");
+                    Canvas.ForceUpdateCanvases(); screen.SendMessage("LateUpdate"); Canvas.ForceUpdateCanvases(); yield return null;
+                    var background = (Image)Read(screen, "shopBackdrop");
+                    Assert.AreEqual(16f / 9f, background.sprite.rect.width / background.sprite.rect.height, .002f);
+                    Assert.AreEqual(background.sprite.rect.width / background.sprite.rect.height,
+                        background.rectTransform.rect.width / background.rectTransform.rect.height, .001f);
+                    if (size.x * 9 == size.y * 16)
+                    {
+                        var filled = Bounds(background.rectTransform, camera);
+                        Assert.AreEqual(0, filled.xMin, 1); Assert.AreEqual(0, filled.yMin, 1);
+                        Assert.AreEqual(size.x, filled.width, 2); Assert.AreEqual(size.y, filled.height, 1);
+                    }
+                    var original = (Image)Read(screen, "originalComposition");
+                    Assert.IsFalse(background.raycastTarget); Assert.IsFalse(original.raycastTarget);
+                    Assert.AreEqual(3f, original.sprite.rect.width / original.sprite.rect.height, .001f);
+                    Assert.AreEqual(Mathf.Min(size.x / 3f, size.y), Bounds(original.rectTransform, camera).height, 1);
+                    Assert.AreEqual(opened, (bool)Read(screen, "IsCatalogOpen"));
+                    var controls = canvas.GetComponentsInChildren<Button>(); var rectangles = new List<Rect>();
+                    foreach (var button in controls)
+                    {
+                        var rect = Bounds((RectTransform)button.transform, camera);
+                        Inside(rect, size); Assert.IsFalse(rectangles.Any(other => other.Overlaps(rect)), button.name); rectangles.Add(rect);
+                    }
+                    if (opened)
+                    {
+                        var bounds = Bounds((RectTransform)Read(screen, "window"), camera); Inside(bounds, size);
+                        var imageBounds = Bounds(background.rectTransform, camera);
+                        float sourceHeight = Mathf.Min(size.x / 3f, size.y);
+                        Assert.AreEqual(size.y * .5f + sourceHeight * (.43f - .5f), bounds.yMax, 1, "목록의 기존 화면 위치를 유지한다.");
+                    }
+                    else
+                    {
+                        var imageBounds = Bounds(background.rectTransform, camera);
+                        var open = Bounds((RectTransform)((Button)Read(screen, "openShop")).transform, camera);
+                        float sourceHeight = Mathf.Min(size.x / 3f, size.y);
+                        Assert.AreEqual(size.x * .5f, open.center.x, 1);
+                        Assert.AreEqual(size.y * .5f + sourceHeight * (.325f - .5f), open.center.y, 1, "탁자 버튼의 기존 화면 위치를 유지한다.");
+                        Assert.IsFalse(((GameObject)Read(screen, "catalogLayer")).activeSelf);
+                    }
+                    Runtime("CookAndRun.Delivery.Editor.DeliveryGraphicsAudit").GetMethod("CaptureScene").Invoke(null,
+                        new object[]{"UserSettings/StoreBackgroundValidation/" + (opened ? "Catalog_" : "Counter_") + size.x + "x" + size.y + ".png",size.x,size.y});
                 }
-                Runtime("CookAndRun.Delivery.Editor.DeliveryGraphicsAudit").GetMethod("CaptureScene").Invoke(null,new object[]{"UserSettings/StoreValidation/Store_"+size.x+"x"+size.y+".png",size.x,size.y});
             }
             finally { canvas.renderMode = mode; canvas.scaleFactor = scale; scaler.enabled = true; camera.targetTexture = old; Object.Destroy(target); }
         }
     }
+    static Rect Bounds(RectTransform rect, Camera camera)
+    {
+        var corners = new Vector3[4]; rect.GetWorldCorners(corners);
+        var min = RectTransformUtility.WorldToScreenPoint(camera, corners[0]); var max = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
+        return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+    }
+    static void Inside(Rect rect, Vector2Int size)
+    {
+        Assert.GreaterOrEqual(rect.xMin, -.5f); Assert.GreaterOrEqual(rect.yMin, -.5f);
+        Assert.LessOrEqual(rect.xMax, size.x + .5f); Assert.LessOrEqual(rect.yMax, size.y + .5f);
+    }
+
 }

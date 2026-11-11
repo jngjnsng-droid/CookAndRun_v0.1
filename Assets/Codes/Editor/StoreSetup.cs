@@ -28,6 +28,8 @@ public static class StoreSetup
         try
         {
             foreach (string name in new[] { "StoreFrame", "FryerBooster", "AutomaticPattyMachine" }) ImportArt(name);
+            ImportArt("StoreInterior_Spacious");
+            ImportArt("StoreInterior_MerchantNear");
             PrepareData(); BuildStore(); ConnectSelection();
             var scenes = EditorBuildSettings.scenes.ToList();
             int index = scenes.FindIndex(x => x.path == ScenePath);
@@ -48,7 +50,7 @@ public static class StoreSetup
         importer.textureType = TextureImporterType.Sprite; importer.spriteImportMode = SpriteImportMode.Single;
         importer.spritePixelsPerUnit = 100; importer.alphaIsTransparency = true; importer.mipmapEnabled = false;
         importer.filterMode = FilterMode.Point; importer.textureCompression = TextureImporterCompression.Uncompressed;
-        importer.maxTextureSize = 2048;
+        importer.maxTextureSize = name.StartsWith("StoreInterior", StringComparison.Ordinal) ? 4096 : 2048;
         if (name == "StoreFrame") importer.spriteBorder = new Vector4(130, 130, 130, 200);
         importer.SaveAndReimport();
     }
@@ -83,7 +85,7 @@ public static class StoreSetup
         foreach (var root in scene.GetRootGameObjects())
             if (root.name == "StoreCanvas" || root.name == "EventSystem" || root.name == "BGMPlayer") Object.DestroyImmediate(root);
         var camera = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Camera>(true)).Single();
-        camera.clearFlags = CameraClearFlags.SolidColor; camera.backgroundColor = new Color(.11f, .065f, .035f);
+        camera.clearFlags = CameraClearFlags.SolidColor; camera.backgroundColor = Color.black;
         var canvas = new GameObject("StoreCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
         var scaler = canvas.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -114,7 +116,77 @@ public static class StoreSetup
         music.clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Sprites/Audio/BGM/MainBGM.mp3");
         music.loop = music.playOnAwake = true; music.volume = .2f;
         // 편집 화면에도 완성된 배치를 저장한다. 런타임은 같은 함수로 화면 비율에 맞춰 갱신한다.
+        ConfigureCounterPresentation(store);
         Canvas.ForceUpdateCanvases(); store.SendMessage("Layout"); Canvas.ForceUpdateCanvases(); EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
+    }
+    [MenuItem("CookAndRun/Store/Apply Counter Background And Catalog")]
+    public static void ApplyCounterBackground()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode || Enumerable.Range(0, SceneManager.sceneCount).Any(i => SceneManager.GetSceneAt(i).isDirty))
+            throw new InvalidOperationException("Play 종료 후 열린 씬의 미저장 변경을 먼저 저장하세요.");
+        var previous = EditorSceneManager.GetSceneManagerSetup();
+        try
+        {
+            ImportArt("StoreInterior_Spacious");
+            ImportArt("StoreInterior_MerchantNear");
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var store = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<StoreScreen>(true)).Single();
+            ConfigureCounterPresentation(store);
+            var camera = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Camera>(true)).Single();
+            camera.clearFlags = CameraClearFlags.SolidColor; camera.backgroundColor = Color.black;
+            Canvas.ForceUpdateCanvases(); store.SendMessage("Layout"); Canvas.ForceUpdateCanvases();
+            EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
+        }
+        finally
+        {
+            if (previous.Any(x => x.isActive && x.isLoaded)) EditorSceneManager.RestoreSceneManagerSetup(previous);
+            else EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        }
+        Debug.Log("Only Store background and counter catalog presentation saved.");
+    }
+    static void ConfigureCounterPresentation(StoreScreen store)
+    {
+        var root = store.transform;
+        var backdrop = root.Find("StoreBackground")?.GetComponent<Image>();
+        if (backdrop == null) backdrop = Rect("StoreBackground", root, Vector2.zero).gameObject.AddComponent<Image>();
+        backdrop.sprite = Art("StoreInterior_Spacious"); backdrop.preserveAspect = true; backdrop.raycastTarget = false; backdrop.transform.SetAsFirstSibling();
+        if (backdrop.sprite == null) throw new InvalidOperationException("StoreInterior 배경 Sprite가 없습니다.");
+        store.shopBackdrop = backdrop;
+        var original = backdrop.transform.Find("OriginalShopComposition")?.GetComponent<Image>();
+        if (original == null) original = Rect("OriginalShopComposition", backdrop.transform, Vector2.zero).gameObject.AddComponent<Image>();
+        original.sprite = Art("StoreInterior_MerchantNear"); original.preserveAspect = true; original.raycastTarget = false;
+        original.transform.SetAsFirstSibling(); store.originalComposition = original;
+        var layer = root.Find("ProductCatalog") as RectTransform;
+        if (layer == null) layer = Rect("ProductCatalog", root, Vector2.zero);
+        layer.anchorMin = Vector2.zero; layer.anchorMax = Vector2.one; layer.offsetMin = layer.offsetMax = Vector2.zero;
+        var shade = layer.GetComponent<Image>(); if (shade == null) shade = layer.gameObject.AddComponent<Image>();
+        shade.color = new Color(0, 0, 0, .18f); shade.raycastTarget = true;
+        store.catalogLayer = layer.gameObject;
+        store.window.SetParent(layer, false); Center(store.window);
+        store.window.GetComponent<Image>().pixelsPerUnitMultiplier = 3;
+        store.closeCatalog = ExistingButton(store.window, "CloseCatalog", "목록 닫기");
+        store.closeCatalog.onClick = new Button.ButtonClickedEvent(); UnityEventTools.AddPersistentListener(store.closeCatalog.onClick, store.CloseCatalog);
+        store.openShop = ExistingButton(backdrop.transform, "OpenStoreCatalog", "상점 열기");
+        store.openShop.onClick = new Button.ButtonClickedEvent(); UnityEventTools.AddPersistentListener(store.openShop.onClick, store.OpenCatalog);
+        var badge = root.Find("StoreWallet") as RectTransform;
+        if (badge == null) badge = Rect("StoreWallet", root, new Vector2(500, 74));
+        DeliveryReadableStyle.FramePanel(badge.gameObject); store.walletBadge = badge;
+        store.wallet.rectTransform.SetParent(badge, false);
+        store.wallet.rectTransform.anchorMin = Vector2.zero; store.wallet.rectTransform.anchorMax = Vector2.one;
+        store.wallet.rectTransform.offsetMin = new Vector2(18, 8); store.wallet.rectTransform.offsetMax = new Vector2(-18, -8);
+        store.back.transform.SetParent(root, false); store.back.transform.SetAsLastSibling();
+        store.message.transform.SetParent(root, false); store.message.transform.SetAsLastSibling();
+        store.message.color = new Color(1, .95f, .79f);
+        foreach (var button in new[] { store.openShop, store.closeCatalog, store.back }.Concat(store.products.Select(x => x.buy)))
+        {
+            var label = button.GetComponentInChildren<Text>(true); label.resizeTextMinSize = 20; label.resizeTextMaxSize = label.fontSize = 28;
+        }
+        store.catalogLayer.SetActive(false); store.openShop.gameObject.SetActive(true); EditorUtility.SetDirty(store);
+    }
+    static Button ExistingButton(Transform parent, string name, string caption)
+    {
+        var button = parent.Find(name)?.GetComponent<Button>() ?? DeliveryReadableStyle.CreateButton(parent, name, caption);
+        Center((RectTransform)button.transform); button.GetComponentInChildren<Text>(true).text = caption; return button;
     }
     static StoreScreen.Product Product(Transform parent, string id, string artwork)
     {

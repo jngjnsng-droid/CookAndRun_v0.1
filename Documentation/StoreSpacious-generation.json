@@ -1,0 +1,19 @@
+{
+  "tool": "built-in image_gen.imagegen",
+  "mode": "outpainting / edit",
+  "input": "Assets/Sprites/Store/StoreInterior.png",
+  "output": "Assets/Sprites/Store/StoreInterior_Spacious.png",
+  "prompt": "Use case: precise-object-edit / outpainting above and below. Edit target: the provided StoreInterior.png, a 3:1 panoramic pixel-art shop background. Produce a fully painted 16:9 landscape background (2304x1296 or equivalent 16:9). Add NEW CANVAS AND NEW ART ABOVE AND BELOW; do not crop, zoom, squeeze or stretch the existing shop. CRITICAL COMPOSITION LOCK: keep the ENTIRE original 3:1 room centered vertically and horizontally, at the same relative WIDTH. Thus the original image occupies the MIDDLE 59.26% of the final height, from y=20.37% to y=79.63%; top 20.37% and bottom 20.37% are newly drawn extensions. Keep the shopkeeper's exact design, face, red apron, green vest, pose and size; keep the central counter, fryer, patty machine, shelves, pots, wall colors, red banners and lamps at their original positions inside that central band. Extend UPWARD naturally with spacious cream upper wall, a higher wooden ceiling and simple wooden beams/ceiling planks, consistent warm amber light, and natural continuation of the existing architecture. Extend DOWNWARD naturally with the existing brown wooden floor continuing seamlessly with perspective and subtle texture, enough visual breathing room. The upper and lower edges must be real scene artwork, not blurred fill, duplicated strips, flat padding or black bands. Match the original crisp hand-painted pixel clusters, warm cream/red/brown palette, dark stepped outlines and 2D front-facing view exactly. Do not crowd the new space with merchandise: no new characters, machines, crates, rugs, tables or rows of products. No UI, lettering, signs, text, buttons or watermark. All main displays and the shopkeeper fully visible; preserve the original room rather than redesigning it. Entire canvas opaque. It must feel like the SAME shop with more vertical breathing space.",
+  "transparent_background": false,
+  "composition": "Original 3:1 artwork is retained as a non-interactive centered image in Store. New expanded artwork supplies the ceiling/wall and lower floor. Existing interaction/UI reference geometry is unchanged.",
+  "validation": {
+    "editor": "6000.0.65f1",
+    "tests_passed": 7,
+    "ui_positions": {
+      "viewports": 5,
+      "states_per_viewport": 2,
+      "ui_rectangles_compared": 200,
+      "max_coordinate_delta_pixels": 0
+    }
+  }
+}

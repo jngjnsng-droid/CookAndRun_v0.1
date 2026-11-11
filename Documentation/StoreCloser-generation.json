@@ -1,0 +1,15 @@
+{
+  "tool": "built-in image_gen.imagegen",
+  "mode": "edit",
+  "input": "Assets/Sprites/Store/StoreInterior.png",
+  "output": "Assets/Sprites/Store/StoreInterior_Close.png",
+  "prompt": "Use case: precise-object-edit for a 2D pixel-art game shop. Edit the provided 3:1 StoreInterior.png. Make the SHOPKEEPER and the MERCHANDISE visibly larger and feel closer to the player, while preserving the current shop style, warm palette and exact character/appliance designs. Keep the SAME full-width 3:1 canvas, original room layout, counter size and countertop height, wall/wood/floor textures and outer frame; do not zoom or crop the entire image. Enlarge the central friendly shopkeeper by about 20-25%, growing upward from his hands resting on the existing countertop, with a slightly broader closer silhouette and larger readable face. Keep his hair and hands fully inside the canvas with clear margin; no clipped head, no changed face, outfit or pose. Enlarge the left deep-fryer equipment and the right red automatic patty griddle by about 20%, keeping their bases on the same shelves. Make the adjacent sale tools, pots and gears a little more readable/larger where there is room; adjust small local shelf spacing only as needed to avoid crowding or cut-off. All main machines fully visible inside the image, not cut by edges. Preserve the original counter face so a runtime button can remain at x=50%, y=67.5% from the top. Keep the original pixel-cluster density and crisp dark stepped outlines, red apron/green vest/ivory shirt, metal materials, cream wall and red trim. The result must look noticeably closer than the reference, not an unchanged copy. No new items, no new characters, no UI, no text, no numbers, no watermark, no black padding. Keep the far top and bottom background edges matching the reference so this center scene still joins the existing ceiling and floor extensions.",
+  "transparent_background": false,
+  "application": "Store scene uses the enlarged shopkeeper and merchandise artwork in the existing 3:1 foreground. Spacious upper/lower background, UI transforms, controls, prices and cooking logic are retained.",
+  "validation": {
+    "editor": "6000.0.65f1",
+    "tests_passed": 7,
+    "viewports_checked": 5,
+    "runtime_logic_and_ui_layout_unchanged": true
+  }
+}
