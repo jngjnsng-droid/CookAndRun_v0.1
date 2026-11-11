@@ -9,6 +9,19 @@ namespace CookAndRun.Progression
     /// 공통 전환 표현은 프론트가 등록하며 백엔드는 UI 없이도 로드한다.</summary>
     public static class GameplayLoadingBridge
     {
+        /// <summary>상점/조리 프론트의 읽기 전용 조회 창구. 현재 잔액·구매 단계만 읽으며 변경은 TryBuy로 요청한다.</summary>
+        public static GameSession ShopSession => GameFlowController.EnsureExists().Session;
+        /// <summary>상점 표시용 등록 상품 목록. 가격(원)·ID를 읽으며 플레이 중 수정하지 않는다.</summary>
+        public static System.Collections.Generic.IReadOnlyList<ShopItemDefinition> ShopOffers => GameFlowController.EnsureExists().Settings.shopItems;
+        /// <summary>상점 표시 담당이 OnEnable에서 구독하고 OnDisable에서 해제. 구독 직후 ShopSession을 읽는다.</summary>
+        public static event Action ShopChanged
+        {
+            add { GameFlowController.EnsureExists().Changed += value; }
+            remove { if (GameFlowController.Instance != null) GameFlowController.Instance.Changed -= value; }
+        }
+        /// <summary>상품 버튼 담당이 영구 ID로 구매를 요청한다. 성공 때만 true, 저장·잔액 처리를 화면에서 중복하지 않는다.</summary>
+        public static bool TryBuy(string id) => GameFlowController.EnsureExists().TryBuy(id);
+
         /// <summary>선택 화면 프론트가 번호(0~5, 단위 없음)로 클리어 여부만 읽는다. 범위 오류는 false.
         /// 재선택/주문/재화/시간을 변경하지 않으며 표시용으로 사용한다.</summary>
         public static bool IsStageCleared(int stageNumber) => GameFlowController.EnsureExists().IsStageCleared(stageNumber);

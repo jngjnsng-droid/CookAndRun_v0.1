@@ -189,6 +189,14 @@ namespace CookAndRun.Progression
             return true;
         }
 
+        /// <summary>A 상점 진입 담당 호출. 준비 상태·로딩 완료에서만 상점으로 전환하며 재화·구매 내역은 유지한다.</summary>
+        public bool TryOpenShop()
+        {
+            if (State != SessionState.Ready || LoadingDepth > 0 || IsPaused) return false;
+            State = SessionState.Shop;
+            return true;
+        }
+
         /// <summary>A 내부 구매 계산. 프론트는 등록 상품 검증과 알림을 수행하는 관리자 TryBuy(id)를 호출한다.</summary>
         public bool TryPurchase(ShopOffer offer)
         {

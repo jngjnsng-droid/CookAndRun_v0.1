@@ -270,6 +270,8 @@ namespace CookAndRun.Progression
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            if (scene.name == "Store" && !HasRun && Session.State == SessionState.Ready)
+                StartCoroutine(PrepareDirectStore());
             // Kitchen을 에디터에서 직접 실행해도 동일한 CH 1 초기화 경로를 사용한다.
             if (scene.name == "Kitchen" && !IsSwitchingScene && !HasRun)
             {
@@ -394,6 +396,25 @@ namespace CookAndRun.Progression
             Publish();
             StartCoroutine(LoadSceneRoutine("Stage_Select", false));
             return true;
+        }
+
+        /// <summary>프론트 상점 버튼 요청. Stage_Select에서만 Store로 이동한다. 소개/영업/정지/전환 중은 false다.
+        /// 보유금과 구매는 보존하고 상점 상태만 준비한다. UI가 별도로 Session이나 저장값을 수정하지 않는다.</summary>
+        public bool OpenStore()
+        {
+            if (HasRun || IsSystemMenuOpen || StageIntroductionPending || IsSwitchingScene || Session.LoadingDepth > 0 ||
+                GameplayLoadingBridge.IsTransitionActive || SceneManager.GetActiveScene().name != "Stage_Select" || !CanLoad("Store")) return false;
+            Session = FreshSession(Settings.BuildRules());
+            if (!Session.TryOpenShop()) return false;
+            Publish();
+            StartCoroutine(LoadSceneRoutine("Store", false));
+            return true;
+        }
+        IEnumerator PrepareDirectStore()
+        {
+            // Store를 에디터에서 직접 열어도 기존 로딩 토큰을 버리지 않고 완료를 기다린다.
+            while (SceneManager.GetActiveScene().name == "Store" && (IsSwitchingScene || Session.LoadingDepth > 0)) yield return null;
+            if (SceneManager.GetActiveScene().name == "Store" && !HasRun && Session.TryOpenShop()) Publish();
         }
 
         /// <summary>프론트: Stage_Select의 0~5번 버튼이 번호(정수, 단위 없음)를 전달한다.
@@ -596,7 +617,7 @@ namespace CookAndRun.Progression
         /// </summary>
         public bool TryBuy(string itemId)
         {
-            if (IsSwitchingScene || Session.State != SessionState.Shop) return false;
+            if (IsSwitchingScene || IsSystemMenuOpen || Session.IsPaused || Session.State != SessionState.Shop) return false;
             var items = Settings.shopItems;
             if (items == null) return false;
             foreach (var item in items)

@@ -28,6 +28,8 @@ namespace CookAndRun.Cooking
         public float promptWidth = 2.3f;
         public Vector3 promptOffset = new Vector3(0, 1.05f, 0);
         [Header("감자튀김: 두 바구니, 패티 시간의 1.5배")]
+        [Tooltip("조리 가속기 구매 후 감자튀김의 완성 시간에만 곱합니다. 0.5는 12초 → 6초, 완성 후 탐 대기는 그대로입니다.")]
+        [Range(0.1f, 1f)] public float purchasedFryerTimeMultiplier = 0.5f;
         public Texture2D fryTexture, fryPromptTexture;
         [Tooltip("verification 맵에서 추출한 왼쪽/오른쪽 9프레임 시트. 각 칸은 96×112 픽셀입니다.")]
         public Texture2D[] fryerBasketTextures = new Texture2D[2];

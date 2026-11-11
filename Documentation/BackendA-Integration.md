@@ -659,3 +659,16 @@ NPC가 문을 닫을 때 `handleGrip`의 복제 손을 표시하지 않는다. `
 - 프론트 일시정지 프리팹은 제목을 35 UI 단위 내리고 첫 버튼도 35 내렸다. 버튼 중심 간격은 86→78로 줄이고 다섯 버튼에 같은 원본 Sprite를 사용해 환경설정의 짧은 오른쪽 끝을 맞췄다. 글자 크기와 A의 정지·재개 요청은 유지한다.
 - B의 `Stage1Batch`는 전 재료 1개(위/아래 빵 합계 2개)를 기본으로 주문을 생성한다. 기존 변형 주문 두 개는 이 기본에서 1~2종을 추가/제외한다. 튜토리얼 원본 에셋을 수정하지 않는다.
 - 주방 주문서와 배달 영수증은 같은 실제 `expected`를 읽고 조리 변경과 배달 조건을 구분해 표시한다. 프론트 조회 탭에서 전달 대상/금액/수량을 변경하지 않는다. 실제 포장 → 전달 → A 정산 연결은 유지한다. 상세는 [Stage1 안내](Stage1/README_KO.md)를 따른다.
+
+
+### 2026-11-11: Store 상점과 주방 기계 구매
+
+- 실제 씬 이름은 `Stage_Select` / `Store`다. 기존 `ShopButton`은 `StageSelectionScreen.OpenStore()` → A의 `OpenStore()`를 호출한다. 소개 대기/영업/일시정지/로딩/중복 전환 중 진입은 거절한다. 상점 뒤로는 기존 `ReturnToStageSelection()`을 사용한다.
+- 등록 데이터는 `Resources/ProgressionSettings.asset`의 `shopItems`다. `kitchen.fryer-speed.v1` / `kitchen.auto-patty.v1`의 초기 가격은 모두 **0원**, `maxLevel=1`이다. 이후 가격은 이 에셋에서 변경한다. 상품 ID는 영구 저장 키이므로 변경하지 않는다.
+- 상점 프론트는 `GameplayLoadingBridge.ShopSession`에서 잔액·구매 단계, `ShopOffers`에서 상품 표시 정보를 읽는다. `ShopChanged`는 OnEnable에서 구독하고 OnDisable에서 해제한다. 구독 직후 현재 값을 즉시 표시한다. `TryBuy(id)` 성공 때만 완료를 표시하며 화면에서 차감하거나 PlayerPrefs를 따로 수정하지 않는다.
+- 구매 검증/잔액 반영/저장은 기존 `GameFlowController.TryBuy` → `GameSession.TryPurchase` → `PlayerProgressStore` 경로다. 같은 버튼을 여러 번 호출해도 저장 단계는 1이며 기존 지갑·해금과 같은 프로필 JSON에 보존한다. 스테이지 선택과 조리 작업 초기화는 구매 사전을 지우지 않는다.
+- 튀김 가속: `Resources/KitchenCookingConfig.asset`의 `purchasedFryerTimeMultiplier` 기본 **0.5**. 원래 패티 시간 8초 × 1.5 = 12초인 튀김을 구매 후 **6초**로 조리한다. 완성 후 탐까지의 **5초**는 유지한다. 빈 바구니를 연결할 때만 실제 완성 시간을 구성하며 진행 중인 음식의 시간과 바구니 참조는 바꾸지 않는다. 씬 왕복으로 배수가 중첩되지 않는다.
+- 자동 패티: 구매한 경우 Kitchen 설치 때 `AutomaticPattyCooker` 하나만 연결한다. 별도 1칸의 `AutomaticPattyState`가 수동 조리와 같은 `GrillSlotState` 시작/완성/회수 판정과 기본 **8초**를 사용한다. 기존 수동 패티 공급이 무제한인 것과 동일하게 원재료 재고를 새로 만들지 않는다. 수동 철판 칸이나 수동 인벤토리는 소비하지 않는다.
+- 자동 완성은 `PattyTrayStock.TryAddCookedPatty()`로 실제 트레이에 1개 입고하고 기존 Changed 알림으로 패티 이미지를 갱신한다. 성공 때만 자동 조리 칸을 비운다. 트레이 정수 상한이면 완성 패티를 유지하며 재시도한다. 긴 프레임도 패티 하나만 회수하고 완료 순간을 건너뛰어 타지 않는다.
+- 자동 조리는 Kitchen/Making_Burger에서만 진행한다. 기존 배경 조리 허용 판정·포장 소유 잠금·게임 delta를 사용하고 실제 로딩·일시정지·시스템 메뉴·스테이지 종료에서는 정지한다. 일반 조립 왕복에는 작업을 유지하고 RunReset/Stage_Select에서는 지급 없이 진행 중 작업을 비운다. 구매 효과 자체는 유지한다.
+- 상점 화면은 `StoreScreen`, 편집 재생성은 `CookAndRun/Store/Build Store And Connections`다. UI와 에셋 제작은 프론트 코드에 있으며 A 모델은 Canvas/이미지를 만들지 않는다. 제작된 래스터는 `Assets/Sprites/Store`의 `StoreFrame.png`, `FryerBooster.png`, `AutomaticPattyMachine.png`; 정확한 생성 프롬프트는 `StoreAssets-generation.json`에 기록했다.

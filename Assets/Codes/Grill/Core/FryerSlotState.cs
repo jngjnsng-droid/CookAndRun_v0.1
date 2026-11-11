@@ -9,11 +9,17 @@ namespace CookAndRun.Cooking
         /// <summary>조리/표시 담당이 읽는 상태와 누적 게임 시간(초). 직접 수정하지 않는다.</summary>
         public PattyState State => cooking.State;
         public double ElapsedSeconds => cooking.ElapsedSeconds;
-        public double CookSeconds { get; }
-        public double BurnAfterSeconds { get; }
+        public double CookSeconds { get; private set; }
+        public double BurnAfterSeconds { get; private set; }
         /// <summary>설치 담당이 패티 기준 조리 시간과 완성 후 타기까지의 시간(초)을 전달한다.</summary>
         public FryerSlotState(double pattyCookSeconds, double burnAfterSeconds)
         {
+            ConfigureTimes(pattyCookSeconds, burnAfterSeconds);
+        }
+        /// <summary>재설치 담당이 빈 바구니의 기준 시간(초)을 갱신한다. 진행 중인 음식은 시간/상태를 유지한다.</summary>
+        public void ConfigureTimes(double pattyCookSeconds, double burnAfterSeconds)
+        {
+            if (State != PattyState.Empty) return;
             CookSeconds = Math.Max(0.01, pattyCookSeconds) * 1.5;
             BurnAfterSeconds = Math.Max(0, burnAfterSeconds);
         }

@@ -70,7 +70,8 @@ public static class StageSelectionSetup
         var question=Picture(map,"FinalStageQuestion",Part(29),0,0,100,126);Anchor(question.rectTransform,new Vector2(.918f,.65f));
         var title=Picture(root,"StageSelectionTitle",Part(22),0,-24,390,144);Anchor(title.rectTransform,new Vector2(.5f,1));title.rectTransform.pivot=new Vector2(.5f,1);
         var shop=Picture(root,"ShopButton",Part(19),30,28,276,142);Anchor(shop.rectTransform,Vector2.zero);shop.rectTransform.pivot=Vector2.zero;
-        var shopButton=shop.gameObject.AddComponent<Button>();shopButton.targetGraphic=shop;shopButton.interactable=false;
+        var shopButton=shop.gameObject.AddComponent<Button>();shopButton.targetGraphic=shop;shop.raycastTarget=true;
+        UnityEventTools.AddPersistentListener(shopButton.onClick,selection.OpenStore);
         var colors=shopButton.colors;colors.disabledColor=Color.white;shopButton.colors=colors;
         var left=Picture(root,"PanLeft",MovePart(5),28,0,90,90);Anchor(left.rectTransform,new Vector2(0,.5f));left.rectTransform.pivot=new Vector2(0,.5f);
         var right=Picture(root,"PanRight",MovePart(6),-28,0,90,90);Anchor(right.rectTransform,new Vector2(1,.5f));right.rectTransform.pivot=new Vector2(1,.5f);

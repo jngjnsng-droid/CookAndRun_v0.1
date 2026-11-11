@@ -17,6 +17,13 @@ namespace CookAndRun.Cooking
             Count += amount;
             return amount;
         }
+        /// <summary>자동 조리 담당의 완성 패티 1개 입고. 정수 상한이면 false이며 개수를 유지한다.</summary>
+        public bool TryAddCookedPatty()
+        {
+            if (Count == int.MaxValue) return false;
+            Count++;
+            return true;
+        }
         /// <summary>조립 확정 시 amount개 사용. 0 이하/부족은 false이며 일부 차감하지 않는다.</summary>
         public bool TryConsume(int amount)
         {

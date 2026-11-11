@@ -16,9 +16,13 @@ namespace CookAndRun.Cooking
         public static FryerSlotState ConnectSlot(int index, KitchenCookingConfig config)
         {
             if (instance == null) instance = new GameObject("FryerCookingRuntime").AddComponent<FryerCookingRuntime>();
+            float multiplier = GameplayLoadingBridge.ShopSession.GetPurchaseLevel(ProgressionSettings.FryerSpeedMachineId) > 0
+                ? Mathf.Clamp(config.purchasedFryerTimeMultiplier, .1f, 1f) : 1f;
             if (instance.slots == null) instance.slots = new[] {
-                new FryerSlotState(config.cookSeconds, config.burnAfterSeconds),
-                new FryerSlotState(config.cookSeconds, config.burnAfterSeconds) };
+                new FryerSlotState(config.cookSeconds * multiplier, config.burnAfterSeconds),
+                new FryerSlotState(config.cookSeconds * multiplier, config.burnAfterSeconds) };
+            else foreach (var slot in instance.slots)
+                slot.ConfigureTimes(config.cookSeconds * multiplier, config.burnAfterSeconds);
             return instance.slots[index];
         }
         /// <summary>새 게임/스테이지 재도전에서만 호출. 연결된 화면의 참조를 유지하며 두 칸을 비운다.</summary>

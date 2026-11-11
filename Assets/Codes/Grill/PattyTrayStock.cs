@@ -53,6 +53,13 @@ namespace CookAndRun.Cooking
             NotifyChanged();
             return true;
         }
+        /// <summary>자동 기계가 기존 조리 판정에서 회수를 확정할 때만 호출. 1개 입고 후 Changed 한 번, 상한은 false다.
+        /// 화면이나 조리 호출자가 성공 후 개수를 다시 더하지 않는다.</summary>
+        public bool TryAddCookedPatty()
+        {
+            if (!State.TryAddCookedPatty()) return false;
+            NotifyChanged(); return true;
+        }
         private void OnDestroy() { if (instance == this) instance = null; }
     }
 }
