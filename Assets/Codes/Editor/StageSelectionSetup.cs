@@ -35,7 +35,7 @@ public static class StageSelectionSetup
             var paths=AssetDatabase.FindAssets("t:Texture2D",new[]{"Assets/Sprites/Stage_Select"}).Select(AssetDatabase.GUIDToAssetPath).ToArray();
             string atlasPath=paths.Single(p=>AssetDatabase.LoadAllAssetsAtPath(p).OfType<Sprite>().Count()>1);
             atlas=AssetDatabase.LoadAllAssetsAtPath(atlasPath).OfType<Sprite>().ToArray();
-            var map=AssetDatabase.LoadAllAssetsAtPath(paths.Single(p=>p!=atlasPath)).OfType<Sprite>().Single();
+            var map=AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GUIDToAssetPath("4232df3f09acd487497352de2af0876f")).OfType<Sprite>().Single();
             var tutorials=AssetDatabase.FindAssets("t:Texture2D",new[]{"Assets/Sprites/Tutorial"}).Select(AssetDatabase.GUIDToAssetPath).ToArray();
             string movePath=tutorials.Single(p=>p.Normalize().Contains("이동"));
             string cookPath=tutorials.Single(p=>p.Normalize().Contains("아틀라스"));
@@ -51,8 +51,6 @@ public static class StageSelectionSetup
     }
     static void BuildMap(Sprite sprite)
     {
-        var schoolMap=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Stage2/SchoolV1/stage_selection_school2.png");
-        if(schoolMap!=null)sprite=schoolMap;
         var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         var camera=new GameObject("Main Camera",typeof(Camera),typeof(AudioListener));camera.tag="MainCamera";camera.transform.position=new Vector3(0,0,-10);
         var root=CanvasRoot("StageSelectionCanvas",0);

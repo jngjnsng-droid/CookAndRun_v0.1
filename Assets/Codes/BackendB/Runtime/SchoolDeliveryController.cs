@@ -58,7 +58,7 @@ namespace CookAndRun.Delivery
         void Update()
         {
             if(Patrol==null)return;
-            if(run.Ended){Cleanup();hint.gameObject.SetActive(false);return;}
+            if(run.Ended || Flow.Instance.IsEndingPending){Cleanup();hint.gameObject.SetActive(false);return;}
             float playerX=delivery.player.position.x;
             bool stopped=!CanAct || transitioning || delivery.IsModalOpen;
             // 숨기 버튼을 누르기 전에 이미 시야에 들어왔다면 발각이다. F로 경계 진입을 취소할 수 없다.
@@ -167,7 +167,7 @@ namespace CookAndRun.Delivery
         }
         void LateUpdate()
         {
-            if(run==null || run.Ended)return;
+            if(run==null || run.Ended || Flow.Instance.IsEndingPending)return;
             if(BlocksNavigation || transitioning) {
                 delivery.SchoolInputBlocked=true;delivery.view.SetPrompt(false);
                 if(run.hud.navigation!=null)run.hud.navigation.SetActive(false);

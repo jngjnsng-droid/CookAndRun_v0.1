@@ -1,0 +1,298 @@
+{
+  "sourceBranch": "origin/stage_op_ed",
+  "sourceCommit": "99824f4",
+  "targetBranch": "stage2",
+  "preservedSchoolCommit": "567441e",
+  "unity": "6000.0.65f1",
+  "audio": "muted",
+  "isolatedPlayerPrefs": true,
+  "latestUniqueTotal": 53,
+  "latestUniquePassed": 53,
+  "runs": [
+    {
+      "file": "merge-tests.xml",
+      "total": 25,
+      "passed": 19,
+      "failed": 6
+    },
+    {
+      "file": "regression-tests.xml",
+      "total": 35,
+      "passed": 34,
+      "failed": 1
+    },
+    {
+      "file": "customer-final.xml",
+      "total": 1,
+      "passed": 1,
+      "failed": 0
+    }
+  ],
+  "tests": [
+    {
+      "name": "SceneTransitionTests.GameStartKeepsMotorcycleOnBlackThroughBootstrapScene",
+      "result": "Passed",
+      "run": "merge-tests.xml"
+    },
+    {
+      "name": "SceneTransitionTests.TransitionUsesSheetAndReleasesLoadingThenSkipsBurger",
+      "result": "Passed",
+      "run": "merge-tests.xml"
+    },
+    {
+      "name": "Stage1CustomerInteractionTests.AllThreeNpcsReceiveReactAndCloseWithTheCorrectEmotion",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "Stage1CustomerInteractionTests.DoorsAutomaticallyShowOnlyTheirOrdersAndNeverReceipts",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "Stage1CustomerInteractionTests.DoorstepBagIsLargerBesideTheDoorAndPersistsInCorridor",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "Stage1CustomerInteractionTests.EveryCustomerHasAllPosesAndBothScenesUseTheSavedArt",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "Stage1CustomerInteractionTests.EveryDoorStartsWithThreeChoicesAndWrongRoomResidentAcceptsHandoff",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "Stage1CustomerInteractionTests.PauseAndDisableStopTheCallWithoutLeavingInputLocked",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "Stage1CustomerInteractionTests.RealOrdersConsumeAndSettleOnceThenReturnToTheNextDelivery",
+      "result": "Passed",
+      "run": "customer-final.xml"
+    },
+    {
+      "name": "Stage1DeliveryTests.AutomaticRequestsKeepClockAndEscapeIndependentOfBagModal",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "Stage1DeliveryTests.BatchesHaveStableUniqueRoomsAndOnlySatisfiableRequests",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "Stage1DeliveryTests.DeliveryReactionIsClearedBeforeOtherDoorsAndRemainingBags",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "Stage1DeliveryTests.EachBatchHasOneStandardAndTwoRandomQuantityOrdersWithoutChangingBuns",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "Stage1DeliveryTests.EarlyClearAndRetryRestoreStageEntryWalletWithFreshToken",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "Stage1DeliveryTests.HudRemainsInsideWideShortAndPortraitGameViews",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "Stage1DeliveryTests.ModalClockSceneRoundTripDeadlineAndRetryAreIndependent",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "Stage1DeliveryTests.PenaltiesUseHighestRateAndWrongDeliveryStillCompletes",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "Stage1DeliveryTests.ProductionEntryStartsOneThreeMinuteClockBeforeKitchen",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "Stage1DeliveryTests.SettlementRefusalAndReentrantCallbackNeverConsumeOrDoublePay",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "Stage1DeliveryTests.ThreeCustomersShareBagsAndIncomeAndStartEndingAutomatically",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "Stage1DeliveryTests.WrongRoomAndFoodCompleteOnceWithoutRecreatingConsumedBag",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "Stage1EndingTests.AssetsHaveStableScaleFootPivotsAndMatchingPhoneBounds",
+      "result": "Passed",
+      "run": "merge-tests.xml"
+    },
+    {
+      "name": "Stage1EndingTests.BelowTargetKeepsPlayingAfterThreeOrders",
+      "result": "Passed",
+      "run": "merge-tests.xml"
+    },
+    {
+      "name": "Stage1EndingTests.FullEndingReturnsToKitchenAndShowsReviewWhileClockIsStopped",
+      "result": "Passed",
+      "run": "merge-tests.xml"
+    },
+    {
+      "name": "Stage1EndingTests.SkipStillReturnsToKitchenAndCompletesOnce",
+      "result": "Passed",
+      "run": "merge-tests.xml"
+    },
+    {
+      "name": "Stage1EndingTests.ThreeSettlementsGateEndingAndCompletionIsExactlyOnce",
+      "result": "Passed",
+      "run": "merge-tests.xml"
+    },
+    {
+      "name": "Stage1FoodJudgementTests.ActualPackedRecipesSatisfyAllGeneratedOrdersWithoutDiscount",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "Stage1FoodJudgementTests.StandardOrderAcceptsEveryKitchenIngredientOnceAndRejectsTheOldPartialBurger",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "Stage1FoodJudgementTests.WrongRecipeDrinkOrAddressIsDistinguishedFromDeliveryActionMistakes",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "Stage2EndingTests.BelowTargetTimeExpiryUsesFailureWithoutEnding",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "Stage2EndingTests.FullEndingShowsThreeReviewsThenCommitsSuccessOnce",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "Stage2EndingTests.MissingOptionalPhoneAndSoundsStillCompletes",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "Stage2EndingTests.OriginalSpritesHaveStablePixelsAndSeparateCards",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "Stage2EndingTests.SkipDuringReturnStillLoadsKitchenAndCommitsOnce",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "Stage2EndingTests.SkipDuringReviewsRestoresCameraAndUi",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "Stage2EndingTests.SuccessfulTimeExpiryDefersResultAndUnlockUntilEnding",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "Stage2OpeningTests.DirectEntrySkipAndReentryRestoreState",
+      "result": "Passed",
+      "run": "merge-tests.xml"
+    },
+    {
+      "name": "Stage2OpeningTests.ImportedSheetAndBannerUseOriginalPixelsAndUniformScale",
+      "result": "Passed",
+      "run": "merge-tests.xml"
+    },
+    {
+      "name": "Stage2OpeningTests.SelectingChapterDoesNotInventClearRewards",
+      "result": "Passed",
+      "run": "merge-tests.xml"
+    },
+    {
+      "name": "Stage2OpeningTests.SelectionPlaysAllPosesAndStartsOneOrderBatch",
+      "result": "Passed",
+      "run": "merge-tests.xml"
+    },
+    {
+      "name": "Stage2SchoolTests.ChoiceCanBeCaughtAndSchoolAssemblyLeavesControlsClickable",
+      "result": "Passed",
+      "run": "merge-tests.xml"
+    },
+    {
+      "name": "Stage2SchoolTests.ForcedFailureOverridesTargetAndRetryPreservesWalletAtStage2",
+      "result": "Passed",
+      "run": "merge-tests.xml"
+    },
+    {
+      "name": "Stage2SchoolTests.HiddenWindowRunsPatrolAndClockThenCaughtFailureAndRetry",
+      "result": "Passed",
+      "run": "merge-tests.xml"
+    },
+    {
+      "name": "Stage2SchoolTests.PatrolDetectsFrontAndFastCrossingButHiddenAndInteractionAreSafe",
+      "result": "Passed",
+      "run": "merge-tests.xml"
+    },
+    {
+      "name": "Stage2SchoolTests.SchoolDeliveryUsesStudentPosesAndSingleSettlement",
+      "result": "Passed",
+      "run": "merge-tests.xml"
+    },
+    {
+      "name": "Stage2SchoolTests.SchoolOrdersRespectQuantitiesAndExactContentsWithoutChangingStage1",
+      "result": "Passed",
+      "run": "merge-tests.xml"
+    },
+    {
+      "name": "Stage2SchoolTests.SelectionKitchenSchoolClearAndSavedUnlockKeepExistingProgress",
+      "result": "Passed",
+      "run": "merge-tests.xml"
+    },
+    {
+      "name": "StageFailureScreenTests.FailureViewUsesSixFixedCellsBlackBackdropAndTwoActions",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "StageSelectionAppearanceTests.ButtonsHaveUniformVisibleSizeAndAlignedCaptionsWithoutChangingClicks",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "StageSelectionAppearanceTests.ClearDimsButAllowsReplayAndHoverDarkensBothStates",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "StageSelectionTests.BothMenusStartTutorialAndSelectionAllowsRepeatVisits",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "StageSelectionTests.SelectionClearsPreparationWithoutClearingInventoryWalletOrSettings",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    },
+    {
+      "name": "StageSelectionTests.SelectionHasFiveWiredStagesQuestionAndUnwiredShop",
+      "result": "Passed",
+      "run": "regression-tests.xml"
+    }
+  ]
+}

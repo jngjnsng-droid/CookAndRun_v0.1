@@ -16,9 +16,12 @@ namespace CookAndRun.Delivery
             if (scene != "Stage1_Start" && scene != "Stage2_Start") yield break;
             var run=Stage1Run.Instance;
             if(run==null)yield break;
+            // Stage2_Start 직접 Play도 선택 화면과 같은 학교 오프닝으로 준비한다.
+            if(scene=="Stage2_Start" && !flow.IsStage2OpeningPending)
+            { flow.StartStage2Opening();yield break; }
             run.EnsureStarted();
             while(flow.IsSwitchingScene || flow.Session.LoadingDepth>0) yield return null;
-            if(flow.IsStage1OpeningPending)flow.ContinueStage1OpeningToKitchen();
+            if(flow.IsStage1OpeningPending || flow.IsStage2OpeningPending)flow.ContinueStage1OpeningToKitchen();
             else if(flow.CanAcceptActions)run.Travel("Kitchen");
         }
     }

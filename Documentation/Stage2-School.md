@@ -1,5 +1,7 @@
 # Stage2 학교 배달
 
+2026-11-11 병합: 사용자 선택으로 `stage_op_ed`의 학교 오프닝·자동 엔딩·새 선택 지도를 연결했다. 학교 규칙은 그대로 유지하며 수동 클리어 버튼 대신 목표 수익 달성 후 엔딩 완료에서 성공을 기록한다. 연결·검증은 [StageOpEd-Merge.md](StageOpEd-Merge.md), [BackendA-Integration.md](BackendA-Integration.md) 상단을 따른다.
+
 ## 사용자 확정 사항 · 2026-11-10
 
 - Deliver2 기반 작업 뒤 사용자 요청에 따라 기존 원격 `stage2` 두 커밋을 보존해 합쳤다. 완료·검증 후 `stage2` 푸시 요청을 받았다.

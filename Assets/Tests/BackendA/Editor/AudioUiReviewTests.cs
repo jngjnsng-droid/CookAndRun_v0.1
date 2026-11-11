@@ -170,7 +170,7 @@ public sealed class AudioUiReviewTests
         yield return Kitchen();var flow=Flow.Instance;
         Assert.IsFalse(flow.IsStageCleared(1));Assert.IsFalse(flow.TryClearStage1());Assert.IsFalse(flow.IsStageCleared(1));
         EarnTarget();
-        Assert.IsTrue(flow.TryClearStage1());Assert.IsTrue(flow.Session.LastResult.Passed);Assert.IsTrue(flow.IsStageCleared(1));
+        TutorialTestActions.FinishStage1Ending();Assert.IsTrue(flow.Session.LastResult.Passed);Assert.IsTrue(flow.IsStageCleared(1));
         Assert.IsFalse(flow.TryClearStage1());Assert.IsFalse(flow.TutorialCleared);
         Assert.IsTrue(flow.ReturnToStageSelection());
         yield return Until(()=>SceneManager.GetActiveScene().name=="Stage_Select" && !flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);

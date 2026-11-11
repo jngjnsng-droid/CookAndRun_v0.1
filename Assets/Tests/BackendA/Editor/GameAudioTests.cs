@@ -115,7 +115,7 @@ public sealed class GameAudioTests
         var flow=Flow.Instance;
         Assert.IsTrue(flow.TrySettleStage1Order(new CookAndRun.Progression.OrderOutcome(
             flow.Session.RunId,flow.Session.ChapterNumber,"audio-stage-clear",run.revenueTarget)));
-        Assert.IsTrue(flow.TryClearStage1());
+        TutorialTestActions.FinishStage1Ending();
         int endedFrame=Time.frameCount;
         Assert.AreEqual(endedFrame,((int[])Field(Audio,"playedFrames"))[(int)SoundCue.StageSuccess]);
         yield return null;yield return null;

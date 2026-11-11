@@ -179,12 +179,13 @@ public sealed class Stage2SchoolTests
     static IEnumerator ClearJourney()
     {
         var flow=GameFlowController.EnsureExists();
-        Assert.IsTrue(flow.StartStage1Session(0));Assert.IsTrue(flow.TryClearStage1());
+        Assert.IsTrue(flow.StartStage1Session(0));TutorialTestActions.FinishStage1Ending();
         Assert.IsTrue(flow.IsStageCleared(1));Assert.IsFalse(flow.IsStageCleared(0));
         Assert.IsTrue(flow.ReturnToStageSelection());
         yield return Until(()=>SceneManager.GetActiveScene().name=="Stage_Select" && !flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
         StringAssert.EndsWith("_15",GameObject.Find("Stage2Label").GetComponent<UnityEngine.UI.Image>().sprite.name);
         StringAssert.EndsWith("_14",GameObject.Find("Stage3Label").GetComponent<UnityEngine.UI.Image>().sprite.name);
+        Assert.AreEqual("4232df3f09acd487497352de2af0876f",AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(GameObject.Find("StageMap").GetComponent<UnityEngine.UI.Image>().sprite)));
         Assert.IsTrue(flow.TrySelectStage(2));
         yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && !flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive && flow.CanAcceptActions && Stage1Run.Instance?.Batch?.OrderIds.Length==3,60);
         var run=Stage1Run.Instance;Assert.IsTrue(run.IsSchool);Assert.AreEqual(2,flow.Session.ChapterNumber);
@@ -205,7 +206,12 @@ public sealed class Stage2SchoolTests
             flow.PublishStage1Settlement();
         }
         Assert.AreEqual(30000,flow.Session.ChapterRevenue);Assert.AreEqual(wallet+30000,flow.Session.Wallet);
-        Assert.IsTrue(run.Clear());Assert.IsTrue(flow.Session.LastResult.Passed);Assert.AreEqual(2,flow.Session.LastResult.ChapterNumber);
+        Assert.IsTrue(flow.IsStage2EndingPending);Assert.IsFalse(flow.IsStageCleared(2));
+        yield return Until(()=>GameObject.Find("Stage2EndingCanvas")!=null);
+        var endingType=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CookAndRun.Opening.Stage2Ending")).First(t=>t!=null);
+        endingType.GetMethod("Skip").Invoke(Object.FindFirstObjectByType(endingType),null);
+        yield return Until(()=>!flow.IsStage2EndingPending && !flow.IsSwitchingScene);
+        Assert.IsTrue(flow.Session.LastResult.Passed);Assert.AreEqual(2,flow.Session.LastResult.ChapterNumber);
         Assert.IsTrue(flow.IsStageCleared(1));Assert.IsTrue(flow.IsStageCleared(2));Assert.IsFalse(flow.IsStageCleared(0));Assert.IsTrue(flow.IsStageUnlocked(3));
         Assert.IsTrue(flow.ReturnToStageSelection());
         yield return Until(()=>SceneManager.GetActiveScene().name=="Stage_Select" && !flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);

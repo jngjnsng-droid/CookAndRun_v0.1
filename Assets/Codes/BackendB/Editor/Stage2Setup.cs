@@ -139,7 +139,7 @@ namespace CookAndRun.Delivery.Editor
         [MenuItem("CookAndRun/Stage2/Apply School And Housing Map Order")]
         public static void ApplySchoolSelection()
         {
-            var mapArt=Import("stage_selection_school2.png")[0];
+            var mapArt=AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GUIDToAssetPath("4232df3f09acd487497352de2af0876f")).OfType<Sprite>().Single();
             var scene=EditorSceneManager.OpenScene("Assets/Scenes/Stage_Select.unity");
             var map=GameObject.Find("MapContent").transform;
             map.Find("StageMap").GetComponent<Image>().sprite=mapArt;
