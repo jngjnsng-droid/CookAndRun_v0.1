@@ -11,7 +11,7 @@ namespace CookAndRun.Cooking
     public sealed class PackingController : MonoBehaviour, ICookingInteraction
     {
         private static PackingState shared;
-        private static PackingController openPacking;
+        private static PackingController openPacking, activeStation;
         /// <summary>튀김 시간 담당이 읽는다. 포장 창만 열린 경우 true이며 실제 로딩/일시정지는 false다.
         /// 플레이어 입력과 영업 타이머 잠금은 그대로 유지한다.</summary>
         public static bool AllowsBackgroundCooking => openPacking != null && openPacking.IsOpen &&
@@ -55,7 +55,7 @@ namespace CookAndRun.Cooking
             }
         }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetState() { shared = null; openPacking = null; }
+        private static void ResetState() { shared = null; openPacking = null; activeStation = null; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register()
         {
@@ -70,6 +70,15 @@ namespace CookAndRun.Cooking
         }
         /// <summary>새 게임/본편 재도전에서만 호출. 일반 주방·배달 왕복에서는 호출하지 않아 미포장 음식과 봉투를 보존한다.</summary>
         public static void ResetForNewAttempt() { shared=null; }
+        /// <summary>자동 튀김 시간 담당만 완성 순간 호출한다. 구매/진행/포장대 준비 상태가 유효할 때 한 개 입고하고 UI를 알린다.
+        /// 실패는 false이며 원본 바구니는 유지해야 한다. 수량·시간을 UI에서 재차 변경하지 않는다.</summary>
+        public static bool TryReceiveAutomaticFries()
+        {
+            if (shared == null || GameplayLoadingBridge.IsSystemMenuOpen || !GameplayLoadingBridge.CanAdvanceBackgroundCooking(AllowsBackgroundCooking) ||
+                GameplayLoadingBridge.ShopSession.GetPurchaseLevel(ProgressionSettings.AutoFryMachineId) == 0 || !shared.TryAddAutomaticFries()) return false;
+            if (activeStation != null) activeStation.NotifyChanged();
+            return true;
+        }
         /// <summary>아파트 출발 직전 호출. A가 허용한 현재 시도에 봉투를 인계하고 수락된 원본만 소비한다.
         /// 반환값은 이동 개수(개). 종료/로딩/중복 인계는 0이며 기존 저장 봉투는 유지한다.</summary>
         public int TransferToDelivery(CookAndRun.Delivery.Stage1Run run)
@@ -115,7 +124,7 @@ namespace CookAndRun.Cooking
             if (windows != null) foreach (var window in windows) if (window != null && window.IsOpen) return false;
             return true;
         }
-        private void OnEnable() { GrillInteractionInput.Register(this); }
+        private void OnEnable() { activeStation = this; GrillInteractionInput.Register(this); }
         private void Update()
         {
             if (view == null) return;
@@ -178,6 +187,7 @@ namespace CookAndRun.Cooking
         private void ReleaseLoading() { if (openPacking == this) openPacking = null; if (holdsLoading && flow != null) flow.EndLoading(loadingId); holdsLoading = false; }
         private void OnDisable()
         {
+            if (activeStation == this) activeStation = null;
             GrillInteractionInput.Unregister(this); ReleaseLoading(); IsOpen = false;
             if (prompt != null) prompt.enabled = false;
             if (openPrompt != null) openPrompt.enabled = false;

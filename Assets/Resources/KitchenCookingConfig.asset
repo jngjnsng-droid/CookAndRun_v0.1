@@ -33,6 +33,8 @@ MonoBehaviour:
   interactionDistance: 0.9
   cookSeconds: 8
   burnAfterSeconds: 5
+  pattyBurnGraceBonus: 5
+  fryerBurnGraceBonus: 5
   minimumPattyCookSeconds: 1
   purchasedFryerTimeMultiplier: 0.5
   additionalFryerLevelMultipliers:

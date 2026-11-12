@@ -689,3 +689,10 @@ NPC가 문을 닫을 때 `handleGrip`의 복제 손을 표시하지 않는다. `
 - FreshSession이 보유/선택을 함께 복사하므로 스테이지 선택/진입/복귀의 조리 초기화는 도구 설정을 지우지 않는다.
 - 감자튀김 1레벨은 기존 0.5 배율, 2~5레벨은 추가 배열 0.45/0.40/0.35/0.30이다. 기본 12초에서 6/5.4/4.8/4.2/3.6초, 최소 1초. Inspector의 additionalFryerLevelMultipliers와 minimumFryerCookSeconds로 조정한다.
 - 패티는 기존 기본 8초에서 적용 단계당 1초 감소, 최소 1초다. 수동/자동 패티는 각 패티 시작 시, 튀김은 기존 빈 바구니 ConfigureTimes에서 시간을 확정해 진행 중인 음식의 완료·탐 시점을 바꾸지 않는다.
+
+### Store 6종 무료 구매와 추가 기계
+- `ProgressionSettings.shopItems`와 Resources 에셋의 6종 가격은 모두 0원이다. 프론트의 `TryBuy(id)` 요청과 저장은 기존 관리자 경로를 그대로 사용한다. 두 강화 도구는 최대 5단계, 나머지 기계는 1회 구매다.
+- 기존 카드 ID `catalog.patty-burn-guard`, `catalog.auto-fry-packing`, `catalog.fry-burn-guard`를 영구 구매 ID로 등록했다. Stage_Select 작업 초기화는 구매·적용 단계를 지우지 않는다.
+- 조리 설정의 `pattyBurnGraceBonus`와 `fryerBurnGraceBonus`는 각각 기본 5초를 한 번 더한다. 기본 탐 유예 5초가 구매 후 10초가 되며 조리 완료 시간에는 영향을 주지 않는다.
+- 자동 감자튀김은 수동 바구니와 독립된 `FryerSlotState` 하나를 사용한다. 선택된 조리 가속 레벨은 새 조리 시작 때 적용한다. 완성 콜백은 `PackingController.TryReceiveAutomaticFries`로 한 개만 포장대에 입고하고 UI 변경을 알린다. 실패는 완성 상태를 유지한다.
+- 일시정지·메뉴·로딩·정산에서는 자동 입고하지 않는다. Stage_Select/새 시도에서 수동·자동 튀김 상태를 같이 비우므로 이전 작업이 나중에 입고되지 않는다. 일반 Kitchen/Making_Burger 왕복에서는 포장대와 작업을 유지한다. 메인 화면 복귀의 RunReset에서도 자동 작업은 폐기한다.

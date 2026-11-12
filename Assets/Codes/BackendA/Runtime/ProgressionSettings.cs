@@ -26,11 +26,18 @@ namespace CookAndRun.Progression
         public const string AutoPattyMachineId = "kitchen.auto-patty.v1";
         /// <summary>상점/조리 담당이 구매 단계 0~5를 조회하는 영구 뒤집개 ID. 변경 요청은 TryBuy로 보낸다.</summary>
         public const string SpatulaId = "kitchen.spatula.v1";
-        /// <summary>상점 가격(원)과 1회 구매 한도. 이후 가격 변경은 Resources/ProgressionSettings에서 한다.</summary>
+        /// <summary>상점/조리 담당의 일회성 기계 ID. 기존 상품 카드 ID를 그대로 사용하며 구매 요청은 TryBuy로 보낸다.</summary>
+        public const string PattyBurnGuardId = "catalog.patty-burn-guard";
+        public const string AutoFryMachineId = "catalog.auto-fry-packing";
+        public const string FryBurnGuardId = "catalog.fry-burn-guard";
+        /// <summary>상점 가격(원)과 상품별 구매·강화 한도. 이후 가격 변경은 Resources/ProgressionSettings에서 한다.</summary>
         public ShopItemDefinition[] shopItems = {
             new ShopItemDefinition { id = FryerSpeedMachineId, displayName = "감자튀김 조리 가속기", effectDescription = "감자튀김 조리 시간을 줄여 줍니다.", price = 0, maxLevel = 5 },
             new ShopItemDefinition { id = AutoPattyMachineId, displayName = "패티 자동 조리·이송 기계", effectDescription = "패티를 자동으로 굽고 완성 즉시 트레이로 옮깁니다.", price = 0, maxLevel = 1 },
-            new ShopItemDefinition { id = SpatulaId, displayName = "뒤집개 강화", effectDescription = "레벨마다 패티 조리 시간이 1초 줄어듭니다. 최대 5레벨.", price = 0, maxLevel = 5 }
+            new ShopItemDefinition { id = SpatulaId, displayName = "뒤집개 강화", effectDescription = "레벨마다 패티 조리 시간이 1초 줄어듭니다. 최대 5레벨.", price = 0, maxLevel = 5 },
+            new ShopItemDefinition { id = PattyBurnGuardId, displayName = "패티 탐 방지 시간 연장 장치", effectDescription = "완성한 패티가 타기까지의 여유 시간을 늘립니다.", price = 0, maxLevel = 1 },
+            new ShopItemDefinition { id = AutoFryMachineId, displayName = "감자튀김 자동 조리·포장대 이송 기계", effectDescription = "감자튀김을 자동 조리해 완성 즉시 포장대로 옮깁니다.", price = 0, maxLevel = 1 },
+            new ShopItemDefinition { id = FryBurnGuardId, displayName = "감자튀김 탐 방지 시간 연장 장치", effectDescription = "완성한 감자튀김이 타기까지의 여유 시간을 늘립니다.", price = 0, maxLevel = 1 }
         };
 
         public ChapterRules[] BuildRules()

@@ -169,6 +169,108 @@ public sealed class StoreMachineTests
         }
         finally { Object.DestroyImmediate(config); }
     }
+    [Test] public void RoundedStoreSetupIsRepeatableAndKeepsOnePurchaseCallback()
+    {
+        var previous=UnityEditor.SceneManagement.EditorSceneManager.GetSceneManagerSetup();
+        try
+        {
+            var setup=Runtime("StoreSetup").GetMethod("ApplyCatalogPages");setup.Invoke(null,null);setup.Invoke(null,null);
+            var scene=UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/Store.unity",UnityEditor.SceneManagement.OpenSceneMode.Single);
+            var screen=scene.GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<MonoBehaviour>(true)).Single(c=>c.GetType().FullName=="CookAndRun.Presentation.StoreScreen");
+            foreach(var product in ((Array)Read(screen,"products")).Cast<object>())
+            {
+                var buy=(Button)Read(product,"buy");Assert.AreEqual(1,buy.onClick.GetPersistentEventCount());Assert.AreEqual("BuyProduct",buy.onClick.GetPersistentMethodName(0));Assert.AreSame(screen,buy.onClick.GetPersistentTarget(0));
+                if(!IsTool((string)Read(product,"id")))continue;
+                var label=(Text)Read(product,"appliedLevelLabel");var background=(Component)Read(product,"levelBackground");
+                Assert.Less(background.transform.GetSiblingIndex(),label.transform.GetSiblingIndex(),"배경이 적용 단계 글자를 가리지 않는다.");
+            }
+            var window=(RectTransform)Read(screen,"window");Assert.AreEqual(1,window.Cast<Transform>().Count(t=>t.name=="RoundedWindowBackground"));
+        }
+        finally
+        {
+            if(previous.Any(x=>x.isActive&&x.isLoaded))UnityEditor.SceneManagement.EditorSceneManager.RestoreSceneManagerSetup(previous);
+            else UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene,UnityEditor.SceneManagement.NewSceneMode.Single);
+        }
+    }
+    [Test] public void SixOffersAreFreeAndRespectIndividualPurchaseLimits()
+    {
+        var defaults=ScriptableObject.CreateInstance<ProgressionSettings>();
+        try
+        {
+            foreach(var settings in new[]{defaults,Resources.Load<ProgressionSettings>("ProgressionSettings")})
+            {
+                Assert.IsNotNull(settings); Assert.AreEqual(6,settings.shopItems.Length); Assert.AreEqual(6,settings.shopItems.Select(x=>x.id).Distinct().Count());
+                var session=new GameSession(0,false); Assert.IsTrue(session.TryOpenShop());
+                foreach(var item in settings.shopItems)
+                {
+                    Assert.AreEqual(0,item.price); Assert.AreEqual(IsTool(item.id)?5:1,item.maxLevel);
+                    for(int i=0;i<item.maxLevel;i++) { Assert.IsTrue(session.TryPurchase(new ShopOffer(item.id,item.price,item.maxLevel))); Assert.AreEqual(0,session.Wallet); }
+                    Assert.IsFalse(session.TryPurchase(new ShopOffer(item.id,item.price,item.maxLevel)));
+                }
+            }
+        }
+        finally {Object.DestroyImmediate(defaults);}
+    }
+    [Test] public void BurnGuardsAddGraceOnceWithoutChangingCookingTimes()
+    {
+        var config=ScriptableObject.CreateInstance(Runtime("CookAndRun.Cooking.KitchenCookingConfig"));
+        try
+        {
+            foreach(var method in new[]{"PattyBurnAfterSeconds","FryerBurnAfterSeconds"})
+            { Assert.AreEqual(5f,Call(config,method,false)); Assert.AreEqual(10f,Call(config,method,true)); Assert.AreEqual(10f,Call(config,method,true)); }
+            Assert.AreEqual(5f,Read(config,"burnAfterSeconds")); Assert.AreEqual(3f,Call(config,"PattyCookSeconds",5)); Assert.AreEqual(3.6f,(float)Call(config,"FryerCookSeconds",5),.001);
+            config.GetType().GetField("pattyBurnGraceBonus").SetValue(config,-2f);Assert.AreEqual(5f,Call(config,"PattyBurnAfterSeconds",true));
+        }
+        finally {Object.DestroyImmediate(config);}
+    }
+    [Test] public void AutomaticFryUsesIndependentSlotAndExactlyOncePackingOutput()
+    {
+        var manual=new FryerSlotState(8,5);manual.TryInteract(null);manual.Tick(4);
+        var automatic=new FryerSlotState(8,0);var packing=new PackingState();int received=0;
+        Func<bool> output=()=>{if(!packing.TryAddAutomaticFries())return false;received++;return true;};
+        automatic.TickAutomatic(0,output);Assert.AreEqual(PattyState.Empty,automatic.State);
+        automatic.TickAutomatic(4,output);Assert.AreEqual(4,automatic.ElapsedSeconds);automatic.ConfigureTimes(1,99);Assert.AreEqual(12,automatic.CookSeconds);
+        automatic.TickAutomatic(100,output);Assert.AreEqual(1,received);Assert.AreEqual(1,packing.Count);Assert.AreEqual(FoodItem.FrenchFries,packing.GetItem(0));
+        Assert.AreEqual(4,manual.ElapsedSeconds);Assert.AreEqual(PattyState.Cooking,manual.State);
+        automatic.TickAutomatic(100,()=>false);Assert.AreEqual(PattyState.Cooked,automatic.State);double at=automatic.ElapsedSeconds;
+        automatic.TickAutomatic(100,()=>false);Assert.AreEqual(at,automatic.ElapsedSeconds);Assert.AreEqual(1,received);
+        automatic.TickAutomatic(1,output);Assert.AreEqual(2,received);Assert.AreEqual(PattyState.Empty,automatic.State);
+        automatic.TickAutomatic(2,output);automatic.Reset();automatic.TickAutomatic(.5,output);Assert.AreEqual(2,received);Assert.AreEqual(.5,automatic.ElapsedSeconds);
+        Assert.IsTrue(packing.TryPack(new[]{0},out var bag));packing.TransferAccepted(_=>{Assert.IsFalse(packing.TryAddAutomaticFries());return false;});Assert.AreEqual(1,packing.Count);
+    }
+    [UnityTest] public IEnumerator AddedDevicesApplyAndAutoFrySurvivesScenesPausesAndResets()
+    {yield return new EnterPlayMode();yield return AddedDeviceJourney();yield return new ExitPlayMode();}
+    static IEnumerator AddedDeviceJourney()
+    {
+        GameplayLoadingBridge.SceneLoader=Direct;yield return Load("MainPlay");yield return Load("Store");var flow=GameFlowController.Instance;
+        var ids=new[]{ProgressionSettings.PattyBurnGuardId,ProgressionSettings.AutoFryMachineId,ProgressionSettings.FryBurnGuardId};
+        foreach(var id in ids){Assert.IsTrue(flow.TryBuy(id));Assert.IsFalse(flow.TryBuy(id));}
+        for(int i=0;i<5;i++)Assert.IsTrue(flow.TryBuy(ProgressionSettings.FryerSpeedMachineId));Assert.IsTrue(flow.TrySetAppliedLevel(ProgressionSettings.FryerSpeedMachineId,5));
+        Assert.AreEqual(0,flow.Session.Wallet);Button("BackToStageSelection").onClick.Invoke();yield return Ready("Stage_Select");Assert.IsTrue(flow.TrySelectStage(1));yield return Ready("Kitchen");yield return Until(()=>flow.CanAcceptActions);
+        var runtime=Find("CookAndRun.Cooking.FryerCookingRuntime");yield return Until(()=>Read(runtime,"automaticSlot") is FryerSlotState state&&state.ElapsedSeconds>.05);
+        var automatic=(FryerSlotState)Read(runtime,"automaticSlot");var manual=(FryerSlotState[])Read(runtime,"slots");
+        Assert.AreEqual(3.6,automatic.CookSeconds,.001);Assert.AreEqual(10,automatic.BurnAfterSeconds);Assert.IsTrue(manual.All(x=>x.State==PattyState.Empty));
+        Assert.AreEqual(10d,Read(Find("CookAndRun.Cooking.GrillSystem"),"BurnAfterSeconds"));
+        var packing=Find("CookAndRun.Cooking.PackingController");var stock=(PackingState)Read(packing,"State");var inventory=Find("CookAndRun.Cooking.KitchenPattyInventory");
+        flow.SetPaused(true);int count=stock.Count;double elapsed=automatic.ElapsedSeconds;yield return new WaitForSecondsRealtime(.25f);Assert.AreEqual(count,stock.Count);Assert.AreEqual(elapsed,automatic.ElapsedSeconds);flow.SetPaused(false);
+        yield return Until(()=>stock.Count==count+1,10);Assert.AreEqual(FoodItem.FrenchFries,stock.GetItem(stock.Count-1));
+        flow.SetPaused(true);Assert.IsTrue(manual[0].TryInteract(null));manual[0].Tick(manual[0].CookSeconds);int manualReceived=0;
+        Func<bool> receive=()=>{manualReceived++;return (bool)Call(inventory,"TryAddItem",FoodItem.FrenchFries);};
+        Assert.IsTrue(manual[0].TryInteract(receive));Assert.IsTrue(manual[0].TryInteract(receive));Assert.AreEqual(1,manualReceived);
+        Assert.AreEqual(count+1,stock.Count);flow.SetPaused(false);
+        var table=(Vector3)Read(packing,"table");var player=Find("PlayerMovement");player.transform.position=new Vector3(table.x,player.transform.position.y,0);yield return null;
+        Assert.IsTrue((bool)Call(packing,"SetOpen",true));count=stock.Count;
+        yield return Until(()=>stock.Count>count,10);Assert.AreEqual(1,(int)Call(inventory,"CountOf",FoodItem.FrenchFries));
+        Assert.IsTrue(flow.SetSystemMenuOpen(true));count=stock.Count;elapsed=automatic.ElapsedSeconds;yield return new WaitForSecondsRealtime(.25f);Assert.AreEqual(count,stock.Count);Assert.AreEqual(elapsed,automatic.ElapsedSeconds);Assert.IsTrue(flow.SetSystemMenuOpen(false));
+        Assert.IsTrue((bool)Call(packing,"SetOpen",false));yield return Load("Making_Burger");count=stock.Count;yield return Until(()=>stock.Count>count,10);
+        yield return Load("Kitchen");packing=Find("CookAndRun.Cooking.PackingController");Assert.AreSame(stock,Read(packing,"State"));
+        flow.Session.AdvanceTime(1000);yield return null;count=stock.Count;elapsed=automatic.ElapsedSeconds;yield return new WaitForSecondsRealtime(.25f);Assert.AreEqual(count,stock.Count);Assert.AreEqual(elapsed,automatic.ElapsedSeconds);
+        Assert.IsTrue(flow.ReturnToStageSelection());yield return Ready("Stage_Select");Assert.AreEqual(PattyState.Empty,automatic.State);Assert.AreEqual(0,automatic.ElapsedSeconds);
+        foreach(var id in ids)Assert.AreEqual(1,flow.Session.GetPurchaseLevel(id));yield return new WaitForSecondsRealtime(.2f);Assert.AreEqual(PattyState.Empty,automatic.State);
+        Assert.IsTrue(flow.TrySelectStage(1));yield return Ready("Kitchen");yield return Until(()=>flow.CanAcceptActions);packing=Find("CookAndRun.Cooking.PackingController");Assert.AreNotSame(stock,Read(packing,"State"));Assert.AreEqual(0,((PackingState)Read(packing,"State")).Count);
+        yield return Until(()=>automatic.ElapsedSeconds>.05);string menu=flow.MenuSceneName;flow.ReturnToMenu();yield return Ready(menu);
+        Assert.AreEqual(PattyState.Empty,automatic.State);Assert.AreEqual(0,automatic.ElapsedSeconds);
+    }
     [UnityTest] public IEnumerator MerchantDialogueAdvancesOnlyOnSceneEntryAndWraps()
     {
         yield return new EnterPlayMode(); GameplayLoadingBridge.SceneLoader = Direct;
@@ -206,7 +308,7 @@ public sealed class StoreMachineTests
         {
             var screen = Find("CookAndRun.Presentation.StoreScreen"); Assert.IsTrue((bool)Read(screen, "IsCatalogOpen"));
             Assert.IsFalse(((Button)Read(screen, "openShop")).gameObject.activeSelf);
-            Assert.AreEqual(6, Products.Length); Assert.IsFalse(flow.TrySetAppliedLevel(ProgressionSettings.SpatulaId, 1));
+            Assert.AreEqual(6, Products.Length); Assert.AreEqual(6, PurchasableProducts.Length); Assert.IsFalse(flow.TrySetAppliedLevel(ProgressionSettings.SpatulaId, 1));
             foreach (var product in PurchasableProducts)
             {
                 var buy = (Button)Read(product, "buy"); Assert.IsTrue(buy.interactable); Assert.AreEqual("0원", ((Text)Read(product, "price")).text);
@@ -229,7 +331,7 @@ public sealed class StoreMachineTests
                 Assert.AreEqual(2, flow.Session.GetAppliedLevel(id)); Assert.AreEqual(5, flow.Session.GetPurchaseLevel(id));
                 Assert.AreEqual("적용 Lv.2", ((Text)Read(product, "appliedLevelLabel")).text);
             }
-            Assert.AreEqual(11, purchases, "선택 변경은 구매 이벤트를 발생시키지 않는다."); CheckOwned(); Assert.AreEqual(0, flow.Session.Wallet);
+            Assert.AreEqual(14, purchases, "선택 변경은 구매 이벤트를 발생시키지 않는다."); CheckOwned(); Assert.AreEqual(0, flow.Session.Wallet);
             foreach (var p in Products.Where(p => (bool)Read(p, "previewOnly"))) Assert.IsFalse(((Button)Read(p, "buy")).interactable);
             yield return Click(mouse, Button("BackToStageSelection")); yield return Ready("Stage_Select");
         }
@@ -239,7 +341,7 @@ public sealed class StoreMachineTests
     }
     static IEnumerator Click(Mouse mouse, Button button)
     {
-        Canvas.ForceUpdateCanvases(); yield return null; Canvas.ForceUpdateCanvases(); var at = RectTransformUtility.WorldToScreenPoint(null, button.transform.position);
+        Canvas.ForceUpdateCanvases(); yield return null; Canvas.ForceUpdateCanvases(); var at = RectTransformUtility.WorldToScreenPoint(null, button.transform.TransformPoint(((RectTransform)button.transform).rect.center));
         var hits = new List<RaycastResult>(); EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = at }, hits);
         Assert.IsNotEmpty(hits, button.name); Assert.AreSame(button, hits[0].gameObject.GetComponentInParent<Button>(), button.name);
         foreach (ushort buttons in new ushort[] {0,1,0}) { InputSystem.QueueStateEvent(mouse, new MouseState {position=at,buttons=buttons}); InputSystem.Update(); EventSystem.current.currentInputModule.Process(); yield return null; }
@@ -253,7 +355,7 @@ public sealed class StoreMachineTests
         var originalBasket = (FryerSlotState)connect.Invoke(null, new object[] {0,config}); Assert.AreEqual(12, originalBasket.CookSeconds);
         var flow = GameFlowController.Instance; Assert.IsTrue(flow.ReturnToStageSelection()); yield return Ready("Stage_Select");
         Button("ShopButton").onClick.Invoke(); yield return Ready("Store");
-        foreach (var p in PurchasableProducts)
+        foreach (var p in PurchasableProducts.Where(p => IsTool((string)Read(p, "id")) || (string)Read(p, "id") == ProgressionSettings.AutoPattyMachineId))
         {
             string id = (string)Read(p, "id"); for (int i = 0; i < (IsTool(id) ? 5 : 1); i++) Assert.IsTrue(flow.TryBuy(id));
             if (IsTool(id)) Assert.IsTrue(flow.TrySetAppliedLevel(id, 5));
@@ -320,7 +422,25 @@ public sealed class StoreMachineTests
                     Assert.AreSame(font,text.font,text.name);
                     foreach(char character in text.text.Where(c=>c>='가'&&c<='힣').Distinct()) Assert.IsTrue(font.HasCharacter(character),text.name+": "+character);
                 }
-                Runtime("CookAndRun.Delivery.Editor.DeliveryGraphicsAudit").GetMethod("CaptureScene").Invoke(null,new object[]{"UserSettings/StoreTextValidation/Store_"+size.x+"x"+size.y+".png",size.x,size.y});
+                Assert.IsEmpty(canvas.GetComponentsInChildren<MonoBehaviour>(true).Where(c=>c.GetType().FullName=="CookAndRun.Delivery.DeliveryPixelButton"));
+                var roundedType=Runtime("CookAndRun.Presentation.StoreRoundedGraphic");
+                foreach(var product in Products)
+                {
+                    Assert.AreEqual("0원",((Text)Read(product,"price")).text);
+                    Assert.IsNotNull(((RectTransform)Read(product,"card")).Find("CasualFrame").GetComponent(roundedType));
+                    if(IsTool((string)Read(product,"id"))) Assert.IsNotNull(Read(product,"levelBackground"));
+                }
+                foreach(var button in canvas.GetComponentsInChildren<Button>())
+                {
+                    Assert.AreEqual(roundedType,button.targetGraphic.GetType());
+                    var graphic=button.targetGraphic; var rect=graphic.rectTransform.rect;
+                    var center=RectTransformUtility.WorldToScreenPoint(camera,graphic.transform.TransformPoint(rect.center));
+                    var corner=RectTransformUtility.WorldToScreenPoint(camera,graphic.transform.TransformPoint(rect.min+Vector2.one*.1f));
+                    Assert.IsTrue(graphic.Raycast(center,camera),button.name); Assert.IsFalse(graphic.Raycast(corner,camera),button.name);
+                }
+                var clip=window.Find("RoundedWindowBackground"); Assert.IsNotNull(clip); Assert.IsFalse(clip.GetComponent<Mask>().showMaskGraphic);
+                Assert.AreEqual(Image.Type.Sliced,clip.Find("OriginalFrame").GetComponent<Image>().type);
+                Runtime("CookAndRun.Delivery.Editor.DeliveryGraphicsAudit").GetMethod("CaptureScene").Invoke(null,new object[]{"UserSettings/StoreFreeRoundedValidation/Store_"+size.x+"x"+size.y+".png",size.x,size.y});
             }
             finally { canvas.renderMode=mode; canvas.scaleFactor=scale; scaler.enabled=true; camera.targetTexture=old; Object.Destroy(target); }
         }

@@ -36,3 +36,23 @@ MonoBehaviour:
       1\uCD08 \uC904\uC5B4\uB4ED\uB2C8\uB2E4. \uCD5C\uB300 5\uB808\uBCA8."
     price: 0
     maxLevel: 5
+  - id: catalog.patty-burn-guard
+    displayName: "\uD328\uD2F0 \uD0D0 \uBC29\uC9C0 \uC2DC\uAC04 \uC5F0\uC7A5 \uC7A5\uCE58"
+    effectDescription: "\uC644\uC131\uD55C \uD328\uD2F0\uAC00 \uD0C0\uAE30\uAE4C\uC9C0\uC758
+      \uC5EC\uC720 \uC2DC\uAC04\uC744 \uB298\uB9BD\uB2C8\uB2E4."
+    price: 0
+    maxLevel: 1
+  - id: catalog.auto-fry-packing
+    displayName: "\uAC10\uC790\uD280\uAE40 \uC790\uB3D9 \uC870\uB9AC\xB7\uD3EC\uC7A5\uB300
+      \uC774\uC1A1 \uAE30\uACC4"
+    effectDescription: "\uAC10\uC790\uD280\uAE40\uC744 \uC790\uB3D9 \uC870\uB9AC\uD574
+      \uC644\uC131 \uC989\uC2DC \uD3EC\uC7A5\uB300\uB85C \uC62E\uAE41\uB2C8\uB2E4."
+    price: 0
+    maxLevel: 1
+  - id: catalog.fry-burn-guard
+    displayName: "\uAC10\uC790\uD280\uAE40 \uD0D0 \uBC29\uC9C0 \uC2DC\uAC04 \uC5F0\uC7A5
+      \uC7A5\uCE58"
+    effectDescription: "\uC644\uC131\uD55C \uAC10\uC790\uD280\uAE40\uC774 \uD0C0\uAE30\uAE4C\uC9C0\uC758
+      \uC5EC\uC720 \uC2DC\uAC04\uC744 \uB298\uB9BD\uB2C8\uB2E4."
+    price: 0
+    maxLevel: 1

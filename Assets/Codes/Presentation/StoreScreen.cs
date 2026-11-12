@@ -21,6 +21,7 @@ namespace CookAndRun.Presentation
             public bool previewOnly;
             public Button lowerLevel, higherLevel;
             public Text appliedLevelLabel;
+            public StoreRoundedGraphic levelBackground;
             [NonSerialized] internal Text buyLabel, lowerLevelLabel, higherLevelLabel;
             [NonSerialized] internal RectTransform buyRect, lowerLevelRect, higherLevelRect;
             internal void CacheUiReferences()
@@ -134,10 +135,17 @@ namespace CookAndRun.Presentation
                     $"다음 Lv.{owned + 1}: {(id == ProgressionSettings.SpatulaId ? cooking.PattyCookSeconds(owned + 1) : cooking.FryerCookSeconds(owned + 1)):0.#}초";
                 return $"보유 Lv.{owned} · 적용 Lv.{applied}\n조리 {current:0.#}초\n{next}";
             }
+            if (id == ProgressionSettings.PattyBurnGuardId)
+                return $"패티 탐 유예 {cooking.PattyBurnAfterSeconds(false):0.#}초 → {cooking.PattyBurnAfterSeconds(true):0.#}초\n완성 후 여유 시간 연장";
+            if (id == ProgressionSettings.FryBurnGuardId)
+                return $"감자튀김 탐 유예 {cooking.FryerBurnAfterSeconds(false):0.#}초 → {cooking.FryerBurnAfterSeconds(true):0.#}초\n완성 후 여유 시간 연장";
+            if (id == ProgressionSettings.AutoFryMachineId)
+                return "감자튀김 자동 조리\n완성 즉시 포장대로 이송";
             float pattySeconds = cooking.PattyCookSeconds(GameplayLoadingBridge.ShopSession.GetAppliedLevel(ProgressionSettings.SpatulaId));
             return $"패티를 {pattySeconds:0.#}초 동안 자동 조리\n완성 즉시 트레이로 이송";
         }
         /// <summary>기존 구매 버튼 연결. 저장/가격/구매 한도 처리는 관리자에게 한 번만 요청한다.</summary>
+        public void BuyProduct(string id) => Buy(id);
         public void BuyFryer() => Buy(ProgressionSettings.FryerSpeedMachineId);
         public void BuyPattyMachine() => Buy(ProgressionSettings.AutoPattyMachineId);
         public void BuySpatula() => Buy(ProgressionSettings.SpatulaId);
@@ -178,6 +186,8 @@ namespace CookAndRun.Presentation
             if (catalogLayer != null) catalogLayer.SetActive(visible);
             if (openShop != null) openShop.gameObject.SetActive(!visible);
         }
+        /// <summary>상점 설치/편집 담당이 배치를 명시적으로 갱신할 때 호출한다. 화면만 갱신하며 구매·재고·저장은 변경하지 않는다.</summary>
+        public void RefreshLayout() => Layout();
         void Layout()
         {
             if (window == null || shopBackdrop == null || shopBackdrop.sprite == null || walletBadge == null) return;
@@ -241,6 +251,7 @@ namespace CookAndRun.Presentation
                 float y = portrait ? -154 : -78;
                 Place(p.lowerLevelRect, new Vector2(portrait ? -150 : -125, y), new Vector2(portrait ? 90 : 34, portrait ? 76 : 40));
                 Place(p.appliedLevelLabel.rectTransform, new Vector2(portrait ? 0 : -40, y), new Vector2(portrait ? 200 : 128, portrait ? 76 : 40));
+                if (p.levelBackground != null) Place(p.levelBackground.rectTransform, p.appliedLevelLabel.rectTransform.anchoredPosition, p.appliedLevelLabel.rectTransform.sizeDelta);
                 Place(p.higherLevelRect, new Vector2(portrait ? 150 : 46, y), new Vector2(portrait ? 90 : 34, portrait ? 76 : 40));
                 SetTextSize(p.appliedLevelLabel, portrait ? 36 : 20, portrait ? 28 : 18);
                 SetTextSize(p.lowerLevelLabel, portrait ? 40 : 26, portrait ? 32 : 20);

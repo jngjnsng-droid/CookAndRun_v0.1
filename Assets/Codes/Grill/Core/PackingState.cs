@@ -36,6 +36,8 @@ namespace CookAndRun.Cooking
         }
         /// <summary>포장대가 원본 보관함을 넘겨 완성 음식만 일괄 이동. 실패는 0, 성공은 개수. 패티와 버거 기록은 보존한다.</summary>
         public int Deposit(KitchenInventoryState source) => source == null || transferring ? 0 : source.MoveFinishedFoodsTo(loose);
+        /// <summary>자동 튀김 수신 담당이 완성품 한 개를 입고한다. 인계 중/공간 부족은 false, 성공 때만 true다.</summary>
+        public bool TryAddAutomaticFries() => !transferring && loose.TryAdd(FoodItem.FrenchFries);
         /// <summary>표시 담당이 0 기반 대기 슬롯을 조회. 범위 밖이면 None/null이다.</summary>
         public FoodItem GetItem(int index) => loose.GetItem(index);
         public BurgerRecipe GetBurger(int index) => loose.GetBurger(index);

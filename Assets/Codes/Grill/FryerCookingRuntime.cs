@@ -10,6 +10,7 @@ namespace CookAndRun.Cooking
     {
         private static FryerCookingRuntime instance;
         private FryerSlotState[] slots;
+        private FryerSlotState automaticSlot;
         private KitchenCookingConfig config;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatic() { instance = null; }
@@ -20,28 +21,45 @@ namespace CookAndRun.Cooking
             instance.config = config;
             float seconds = config.FryerCookSeconds(GameplayLoadingBridge.ShopSession.GetAppliedLevel(ProgressionSettings.FryerSpeedMachineId));
             if (instance.slots == null) instance.slots = new[] {
-                new FryerSlotState(seconds / 1.5f, config.burnAfterSeconds),
-                new FryerSlotState(seconds / 1.5f, config.burnAfterSeconds) };
+                new FryerSlotState(seconds / 1.5f, config.FryerBurnAfterSeconds(GameplayLoadingBridge.ShopSession.GetPurchaseLevel(ProgressionSettings.FryBurnGuardId) > 0)),
+                new FryerSlotState(seconds / 1.5f, config.FryerBurnAfterSeconds(GameplayLoadingBridge.ShopSession.GetPurchaseLevel(ProgressionSettings.FryBurnGuardId) > 0)) };
             instance.ConfigureEmptySlots();
             return instance.slots[index];
         }
         /// <summary>새 게임/스테이지 재도전에서만 호출. 연결된 화면의 참조를 유지하며 두 칸을 비운다.</summary>
         public static void ResetForNewAttempt()
         {
-            if (instance != null && instance.slots != null)
-                foreach (var slot in instance.slots) slot.Reset();
+            if (instance == null) return;
+            if (instance.slots != null) foreach (var slot in instance.slots) slot.Reset();
+            instance.automaticSlot?.Reset();
         }
         private void Awake()
         {
             if (instance != null && instance != this) { Destroy(gameObject); return; }
             instance = this;
-            if (Application.isPlaying) DontDestroyOnLoad(gameObject);
+            if (Application.isPlaying)
+            {
+                DontDestroyOnLoad(gameObject);
+                GameplayLoadingBridge.RunReset += ResetAutomaticWork;
+            }
+        }
+        private void ResetAutomaticWork() => automaticSlot?.Reset();
+        private void OnDestroy()
+        {
+            GameplayLoadingBridge.RunReset -= ResetAutomaticWork;
+            if (instance == this) instance = null;
         }
         private void ConfigureEmptySlots()
         {
             if (slots == null || config == null) return;
             float seconds = config.FryerCookSeconds(GameplayLoadingBridge.ShopSession.GetAppliedLevel(ProgressionSettings.FryerSpeedMachineId));
-            foreach (var slot in slots) slot.ConfigureTimes(seconds / 1.5f, config.burnAfterSeconds);
+            float grace = config.FryerBurnAfterSeconds(GameplayLoadingBridge.ShopSession.GetPurchaseLevel(ProgressionSettings.FryBurnGuardId) > 0);
+            foreach (var slot in slots) slot.ConfigureTimes(seconds / 1.5f, grace);
+            if (GameplayLoadingBridge.ShopSession.GetPurchaseLevel(ProgressionSettings.AutoFryMachineId) > 0)
+            {
+                if (automaticSlot == null) automaticSlot = new FryerSlotState(seconds / 1.5f, grace);
+                automaticSlot.ConfigureTimes(seconds / 1.5f, grace);
+            }
         }
         private void Update()
         {
@@ -65,6 +83,8 @@ namespace CookAndRun.Cooking
                 if (before == PattyState.Cooking && slot.State == PattyState.Cooked && (scene == "Kitchen" || scene == "Making_Burger"))
                     CookAndRun.Audio.GameAudio.PlayThrottled(CookAndRun.Audio.SoundCue.CookingReady, .2f);
             }
+            if (automaticSlot != null && !GameplayLoadingBridge.IsSystemMenuOpen && GameplayLoadingBridge.ShopSession.GetPurchaseLevel(ProgressionSettings.AutoFryMachineId) > 0)
+                automaticSlot.TickAutomatic(delta, PackingController.TryReceiveAutomaticFries);
         }
     }
 }

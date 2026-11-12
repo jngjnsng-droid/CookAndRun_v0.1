@@ -23,6 +23,13 @@ namespace CookAndRun.Cooking
         [Min(0.01f)] public float interactionDistance = 0.9f;
         [Min(0.01f)] public float cookSeconds = 8f;
         [Min(0)] public float burnAfterSeconds = 5f;
+        [Header("탐 방지 장치: 완성 후 추가 유예 시간(초), 1회 구매")]
+        [Min(0)] public float pattyBurnGraceBonus = 5f;
+        [Min(0)] public float fryerBurnGraceBonus = 5f;
+        /// <summary>조리/상점 담당이 구매 유무로 패티의 완성 후 탐 유예 시간(초)을 읽는다. 기본값에 한 번만 더한다.</summary>
+        public float PattyBurnAfterSeconds(bool purchased) => Mathf.Max(0, burnAfterSeconds) + (purchased ? Mathf.Max(0, pattyBurnGraceBonus) : 0);
+        /// <summary>조리/상점 담당이 구매 유무로 감자튀김의 완성 후 탐 유예 시간(초)을 읽는다. 기본값에 한 번만 더한다.</summary>
+        public float FryerBurnAfterSeconds(bool purchased) => Mathf.Max(0, burnAfterSeconds) + (purchased ? Mathf.Max(0, fryerBurnGraceBonus) : 0);
         [Header("뒤집개 강화: 레벨당 패티 조리 1초 단축, 최대 5레벨")]
         [Min(0.01f)] public float minimumPattyCookSeconds = 1f;
         /// <summary>조리/상점 담당이 현재 적용 단계(0~5)로 완성 시간(초)을 읽는다. 기본값을 변경하거나 차감 효과를 누적하지 않는다.</summary>

@@ -63,7 +63,7 @@ public static class StoreSetup
     }
     static void SaveStore(StoreScreen store, bool saveAssets = false)
     {
-        Canvas.ForceUpdateCanvases(); store.SendMessage("Layout"); Canvas.ForceUpdateCanvases();
+        Canvas.ForceUpdateCanvases(); store.RefreshLayout(); Canvas.ForceUpdateCanvases();
         EditorUtility.SetDirty(store);
         var scene = store.gameObject.scene;
         EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
@@ -235,7 +235,7 @@ public static class StoreSetup
     {
         EditStore(store =>
         {
-            ConfigureStoreText(store);
+            ConfigureStoreText(store); ConfigureRoundedUi(store);
             store.catalogLayer.SetActive(true); store.openShop.gameObject.SetActive(false);
         });
         Debug.Log("Store shared font, centered title, compact back button and removed close control saved.");
@@ -253,7 +253,7 @@ public static class StoreSetup
     static void ConfigureCatalogGrid(StoreScreen store)
     {
         string[] ids = { ProgressionSettings.SpatulaId, ProgressionSettings.FryerSpeedMachineId, ProgressionSettings.AutoPattyMachineId,
-            "catalog.patty-burn-guard", "catalog.auto-fry-packing", "catalog.fry-burn-guard" };
+            ProgressionSettings.PattyBurnGuardId, ProgressionSettings.AutoFryMachineId, ProgressionSettings.FryBurnGuardId };
         string[] titles = { "패티 조리 시간 단축 기계", "감자튀김 조리 시간 단축 기계", "패티 자동 조리·트레이 이송 기계",
             "패티 탐 방지 시간 연장 장치", "감자튀김 자동 조리·포장대 이송 기계", "감자튀김 탐 방지 시간 연장 장치" };
         string[] descriptions = { "", "", "",
@@ -266,16 +266,14 @@ public static class StoreSetup
         {
             if (!existing.TryGetValue(ids[i], out var product))
                 product = Product(store.window, ids[i], MachineArtwork[i]);
-            product.catalogTitle = titles[i]; product.catalogDescription = descriptions[i]; product.previewOnly = i >= 3;
+            product.catalogTitle = titles[i]; product.catalogDescription = descriptions[i]; product.previewOnly = false;
             product.artwork.sprite = Art(MachineArtwork[i]); product.artwork.preserveAspect = true; product.artwork.raycastTarget = false;
             product.title.text = titles[i] + (i == 0 ? "\n뒤집개 Lv.0/5" : "");
-            if (product.previewOnly)
-            {
-                // 아직 등록된 구매 효과가 없는 상품은 표시만 하며 임의 가격/효과를 만들지 않는다.
-                product.buy.onClick = new Button.ButtonClickedEvent(); product.buy.interactable = false;
-                product.buy.GetComponentInChildren<Text>().text = "준비 중";
-                product.price.text = "가격 미정"; product.description.text = descriptions[i];
-            }
+            product.buy.onClick = new Button.ButtonClickedEvent(); product.buy.interactable = true;
+            UnityEventTools.AddStringPersistentListener(product.buy.onClick, store.BuyProduct, product.id);
+            product.buy.GetComponentInChildren<Text>().text = i < 2 ? "강화하기" : "구매하기";
+            product.price.text = "0원";
+            if (i >= 3) product.description.text = descriptions[i];
             product.card.gameObject.SetActive(true);
             catalog[i] = product;
         }
@@ -313,6 +311,54 @@ public static class StoreSetup
             product.lowerLevel.interactable = product.higherLevel.interactable = false;
         }
         ConfigureStoreText(store);
+        ConfigureRoundedUi(store);
+    }
+    static void ConfigureRoundedUi(StoreScreen store)
+    {
+        // 창 장식은 원래 9-slice 이미지를 유지하고 배경만 둥근 마스크 안에 그린다.
+        var source = store.window.GetComponent<Image>();
+        var clip = store.window.Find("RoundedWindowBackground") as RectTransform;
+        if (clip == null) clip = Rect("RoundedWindowBackground", store.window, Vector2.zero);
+        Stretch(clip); clip.SetAsFirstSibling();
+        var maskGraphic = clip.GetComponent<StoreRoundedGraphic>() ?? clip.gameObject.AddComponent<StoreRoundedGraphic>();
+        maskGraphic.drawFrame = false; maskGraphic.cornerRadius = 32; maskGraphic.raycastTarget = false;
+        var mask = clip.GetComponent<Mask>() ?? clip.gameObject.AddComponent<Mask>(); mask.showMaskGraphic = false;
+        var artwork = clip.Find("OriginalFrame") as RectTransform;
+        if (artwork == null) artwork = Rect("OriginalFrame", clip, Vector2.zero);
+        Stretch(artwork);
+        var image = artwork.GetComponent<Image>() ?? artwork.gameObject.AddComponent<Image>();
+        image.sprite = source.sprite; image.type = source.type; image.color = source.color;
+        image.preserveAspect = source.preserveAspect; image.fillCenter = source.fillCenter;
+        image.pixelsPerUnitMultiplier = source.pixelsPerUnitMultiplier; image.raycastTarget = false;
+        source.enabled = false;
+        foreach (var frame in store.GetComponentsInChildren<DeliveryPixelButton>(true))
+        {
+            var go = frame.gameObject; var shade = frame.color; bool raycast = frame.raycastTarget;
+            var button = go.GetComponentInParent<Button>(true);
+            bool target = button != null && button.targetGraphic == frame;
+            Object.DestroyImmediate(frame);
+            var rounded = go.GetComponent<StoreRoundedGraphic>() ?? go.AddComponent<StoreRoundedGraphic>();
+            rounded.color = shade; rounded.raycastTarget = raycast;
+            if (target) button.targetGraphic = rounded;
+        }
+        foreach (var product in store.products)
+        {
+            if (product.appliedLevelLabel == null) continue;
+            var label = product.appliedLevelLabel.rectTransform;
+            var bg = product.card.Find("AppliedLevelBackground") as RectTransform;
+            if (bg == null) bg = Rect("AppliedLevelBackground", product.card, label.sizeDelta);
+            int labelIndex = label.GetSiblingIndex();
+            if (bg.GetSiblingIndex() < labelIndex) labelIndex--;
+            bg.SetSiblingIndex(labelIndex);
+            product.levelBackground = bg.GetComponent<StoreRoundedGraphic>() ?? bg.gameObject.AddComponent<StoreRoundedGraphic>();
+            product.levelBackground.color = new Color(1, .96f, .84f); product.levelBackground.borderWidth = 3;
+            product.levelBackground.cornerRadius = 12; product.levelBackground.raycastTarget = false;
+        }
+    }
+    static void Stretch(RectTransform rect)
+    {
+        rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
     }
     static void ConfigureStoreText(StoreScreen store)
     {
