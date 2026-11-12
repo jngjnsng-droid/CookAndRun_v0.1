@@ -1,0 +1,236 @@
+{
+  "generator": "built-in image_gen",
+  "mode": "separate PNG generation; precise edit for existing background",
+  "assets": [
+    {
+      "id": "PattySpeedMachine",
+      "target": "PattySpeedMachine.png",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated Unity 2D cooking-game inventory product sprite. Match the provided GAME PLAYER/NPC sprite references: chunky simplified pixel-art forms, bold dark brown stepped outlines, flat readable shapes with only 2-3 warm cel-shaded tones per material. Warm brick red painted metal, cream enamel, dull steel, mustard/brass highlights, tiny muted teal indicator. Front three-quarter view with a small visible top, consistent direction and scale. SIMPLE compact 16-bit game equipment, not a photorealistic appliance, not a complex steampunk contraption. Clearly readable at 90px. One complete object, centered, fills 85% of a square 1024x1024 canvas, transparent background, no floor or scenery or cast shadow outside silhouette. Preserve clear alpha edges. No words, letters, prices, digits, logos, labels, frame or UI. One sprite only.\nPrimary request: A compact faster-patty cooking grill: squat red clamshell griddle with a stout spatula integrated on its side, a single round browned hamburger patty visible on the lower grill, a simple raised heating lid, two bold short warm speed/heat accents. Recognizable as a fast hamburger patty cooker. No conveyor, no clock, no shield.",
+      "transparent_background": true,
+      "references": [
+        {
+          "asset": "Assets/Sprites/Player/Player_Sprite_0.png",
+          "sha256": "477192097e0789c60efecac4bbf85f678d72c2542027c0878391916ca71a6eab",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        },
+        {
+          "asset": "Assets/Sprites/Tutorial/StyleAligned/tutorial_npc_kitchen_style.png",
+          "sha256": "2cccf2cc8c00b3bde91643ba58859acd076345baef0afd5acb2313dc08679908",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        },
+        {
+          "asset": "Assets/Sprites/stage1/NPCs/customer_man_idle_v2.png",
+          "sha256": "c9bcb841f341895f16660a9b7362d0db186b9512bab2e27d0bc0b09a735c71ce",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        },
+        {
+          "asset": "Assets/Sprites/Store/StoreInterior_LeftMerchant.png",
+          "sha256": "9f9cb5206de1fe0d9084a4f21fda373143963509227c65466b2c256a6c52d131",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        }
+      ],
+      "source": "$CODEX_HOME/generated_images/01a18626-1e22-7e70-bcd9-4b4c7b77fba8/exec-914107fb-9f0e-4fca-818b-8a10ef98bba6.png",
+      "sha256": "efd47d62c47b3c49abb560c01331435a1b7ec40044cb6b67f0bc759f01475819"
+    },
+    {
+      "id": "FrySpeedMachine",
+      "target": "FrySpeedMachine.png",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated Unity 2D cooking-game inventory product sprite. Match the provided GAME PLAYER/NPC sprite references: chunky simplified pixel-art forms, bold dark brown stepped outlines, flat readable shapes with only 2-3 warm cel-shaded tones per material. Warm brick red painted metal, cream enamel, dull steel, mustard/brass highlights, tiny muted teal indicator. Front three-quarter view with a small visible top, consistent direction and scale. SIMPLE compact 16-bit game equipment, not a photorealistic appliance, not a complex steampunk contraption. Clearly readable at 90px. One complete object, centered, fills 85% of a square 1024x1024 canvas, transparent background, no floor or scenery or cast shadow outside silhouette. Preserve clear alpha edges. No words, letters, prices, digits, logos, labels, frame or UI. One sprite only.\nPrimary request: A compact fast french-fry fryer: red and cream rectangular deep fryer with one basket of chunky golden fries, a simple oversized heat-control dial and two warm speed/heat accents. Recognizable as a faster fryer, distinct from a hamburger grill. No conveyor, no clock, no shield.",
+      "transparent_background": true,
+      "references": [
+        {
+          "asset": "Assets/Sprites/Player/Player_Sprite_0.png",
+          "sha256": "477192097e0789c60efecac4bbf85f678d72c2542027c0878391916ca71a6eab",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        },
+        {
+          "asset": "Assets/Sprites/Tutorial/StyleAligned/tutorial_npc_kitchen_style.png",
+          "sha256": "2cccf2cc8c00b3bde91643ba58859acd076345baef0afd5acb2313dc08679908",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        },
+        {
+          "asset": "Assets/Sprites/stage1/NPCs/customer_man_idle_v2.png",
+          "sha256": "c9bcb841f341895f16660a9b7362d0db186b9512bab2e27d0bc0b09a735c71ce",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        },
+        {
+          "asset": "Assets/Sprites/Store/StoreInterior_LeftMerchant.png",
+          "sha256": "9f9cb5206de1fe0d9084a4f21fda373143963509227c65466b2c256a6c52d131",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        }
+      ],
+      "source": "$CODEX_HOME/generated_images/01a18626-1e22-7e70-bcd9-4b4c7b77fba8/exec-5226b498-2c7b-4bfe-bf2d-33542a74ac85.png",
+      "sha256": "aa28aca2c9c5f44892a48b337467a76b95f2d3df9af9e5aa588ea9f6f5656b80"
+    },
+    {
+      "id": "AutoPattyTrayMachine",
+      "target": "AutoPattyTrayMachine.png",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated Unity 2D cooking-game inventory product sprite. Match the provided GAME PLAYER/NPC sprite references: chunky simplified pixel-art forms, bold dark brown stepped outlines, flat readable shapes with only 2-3 warm cel-shaded tones per material. Warm brick red painted metal, cream enamel, dull steel, mustard/brass highlights, tiny muted teal indicator. Front three-quarter view with a small visible top, consistent direction and scale. SIMPLE compact 16-bit game equipment, not a photorealistic appliance, not a complex steampunk contraption. Clearly readable at 90px. One complete object, centered, fills 85% of a square 1024x1024 canvas, transparent background, no floor or scenery or cast shadow outside silhouette. Preserve clear alpha edges. No words, letters, prices, digits, logos, labels, frame or UI. One sprite only.\nPrimary request: A compact automatic patty grilling and transfer appliance: squat red grill holding one patty, one SIMPLE articulated spatula/paddle pushing a cooked patty along a short side conveyor into a shallow steel receiving tray holding one patty. Clear automatic transfer silhouette. Minimal visible gears and parts, no extra products or detached objects.",
+      "transparent_background": true,
+      "references": [
+        {
+          "asset": "Assets/Sprites/Player/Player_Sprite_0.png",
+          "sha256": "477192097e0789c60efecac4bbf85f678d72c2542027c0878391916ca71a6eab",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        },
+        {
+          "asset": "Assets/Sprites/Tutorial/StyleAligned/tutorial_npc_kitchen_style.png",
+          "sha256": "2cccf2cc8c00b3bde91643ba58859acd076345baef0afd5acb2313dc08679908",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        },
+        {
+          "asset": "Assets/Sprites/stage1/NPCs/customer_man_idle_v2.png",
+          "sha256": "c9bcb841f341895f16660a9b7362d0db186b9512bab2e27d0bc0b09a735c71ce",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        },
+        {
+          "asset": "Assets/Sprites/Store/StoreInterior_LeftMerchant.png",
+          "sha256": "9f9cb5206de1fe0d9084a4f21fda373143963509227c65466b2c256a6c52d131",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        }
+      ],
+      "source": "$CODEX_HOME/generated_images/01a18626-1e22-7e70-bcd9-4b4c7b77fba8/exec-0fe02c5a-5d94-4770-8e4f-a5d9f08df981.png",
+      "sha256": "4ee431c7f37c3c89100ba417cc379d5db901aac4a91645cff3b978690897cd44"
+    },
+    {
+      "id": "PattyBurnGuard",
+      "target": "PattyBurnGuard.png",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated Unity 2D cooking-game inventory product sprite. Match the provided GAME PLAYER/NPC sprite references: chunky simplified pixel-art forms, bold dark brown stepped outlines, flat readable shapes with only 2-3 warm cel-shaded tones per material. Warm brick red painted metal, cream enamel, dull steel, mustard/brass highlights, tiny muted teal indicator. Front three-quarter view with a small visible top, consistent direction and scale. SIMPLE compact 16-bit game equipment, not a photorealistic appliance, not a complex steampunk contraption. Clearly readable at 90px. One complete object, centered, fills 85% of a square 1024x1024 canvas, transparent background, no floor or scenery or cast shadow outside silhouette. Preserve clear alpha edges. No words, letters, prices, digits, logos, labels, frame or UI. One sprite only.\nPrimary request: A compact patty overcooking protection attachment: small cream-and-red temperature control box beside an integrated low patty warming cradle, a round patty visible under a simple muted-teal protective canopy. A small unnumbered clock dial with a single hand and shield emblem conveys more time before burning. Clear grill/patty identity, no fries, no conveyor.",
+      "transparent_background": true,
+      "references": [
+        {
+          "asset": "Assets/Sprites/Player/Player_Sprite_0.png",
+          "sha256": "477192097e0789c60efecac4bbf85f678d72c2542027c0878391916ca71a6eab",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        },
+        {
+          "asset": "Assets/Sprites/Tutorial/StyleAligned/tutorial_npc_kitchen_style.png",
+          "sha256": "2cccf2cc8c00b3bde91643ba58859acd076345baef0afd5acb2313dc08679908",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        },
+        {
+          "asset": "Assets/Sprites/stage1/NPCs/customer_man_idle_v2.png",
+          "sha256": "c9bcb841f341895f16660a9b7362d0db186b9512bab2e27d0bc0b09a735c71ce",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        },
+        {
+          "asset": "Assets/Sprites/Store/StoreInterior_LeftMerchant.png",
+          "sha256": "9f9cb5206de1fe0d9084a4f21fda373143963509227c65466b2c256a6c52d131",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        }
+      ],
+      "source": "$CODEX_HOME/generated_images/01a18626-1e22-7e70-bcd9-4b4c7b77fba8/exec-765e4924-8d67-4e63-aa4a-9031e68dc187.png",
+      "sha256": "b4249d0428acd6ebdd67f807a6e4ee209f6b2867b853766ddb76d2c16ca71f95"
+    },
+    {
+      "id": "AutoFryPackingMachine",
+      "target": "AutoFryPackingMachine.png",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated Unity 2D cooking-game inventory product sprite. Match the provided GAME PLAYER/NPC sprite references: chunky simplified pixel-art forms, bold dark brown stepped outlines, flat readable shapes with only 2-3 warm cel-shaded tones per material. Warm brick red painted metal, cream enamel, dull steel, mustard/brass highlights, tiny muted teal indicator. Front three-quarter view with a small visible top, consistent direction and scale. SIMPLE compact 16-bit game equipment, not a photorealistic appliance, not a complex steampunk contraption. Clearly readable at 90px. One complete object, centered, fills 85% of a square 1024x1024 canvas, transparent background, no floor or scenery or cast shadow outside silhouette. Preserve clear alpha edges. No words, letters, prices, digits, logos, labels, frame or UI. One sprite only.\nPrimary request: A compact automatic french-fry cooker and packing-counter transfer appliance: squat red fryer with one basket of golden fries, a simple tilted chute/short belt carrying fries toward one plain cream fry carton in a small receiving tray. Connected as one simple appliance, clearly different from the patty machine. No words, no brand.",
+      "transparent_background": true,
+      "references": [
+        {
+          "asset": "Assets/Sprites/Player/Player_Sprite_0.png",
+          "sha256": "477192097e0789c60efecac4bbf85f678d72c2542027c0878391916ca71a6eab",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        },
+        {
+          "asset": "Assets/Sprites/Tutorial/StyleAligned/tutorial_npc_kitchen_style.png",
+          "sha256": "2cccf2cc8c00b3bde91643ba58859acd076345baef0afd5acb2313dc08679908",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        },
+        {
+          "asset": "Assets/Sprites/stage1/NPCs/customer_man_idle_v2.png",
+          "sha256": "c9bcb841f341895f16660a9b7362d0db186b9512bab2e27d0bc0b09a735c71ce",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        },
+        {
+          "asset": "Assets/Sprites/Store/StoreInterior_LeftMerchant.png",
+          "sha256": "9f9cb5206de1fe0d9084a4f21fda373143963509227c65466b2c256a6c52d131",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        }
+      ],
+      "source": "$CODEX_HOME/generated_images/01a18626-1e22-7e70-bcd9-4b4c7b77fba8/exec-64bfaa29-741b-4302-a819-30f4e708b2b4.png",
+      "sha256": "c99f43b0c109850338be0f4a6a2d01f4aa1d664ab111b8951b47272965502f0e"
+    },
+    {
+      "id": "FryBurnGuard",
+      "target": "FryBurnGuard.png",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated Unity 2D cooking-game inventory product sprite. Match the provided GAME PLAYER/NPC sprite references: chunky simplified pixel-art forms, bold dark brown stepped outlines, flat readable shapes with only 2-3 warm cel-shaded tones per material. Warm brick red painted metal, cream enamel, dull steel, mustard/brass highlights, tiny muted teal indicator. Front three-quarter view with a small visible top, consistent direction and scale. SIMPLE compact 16-bit game equipment, not a photorealistic appliance, not a complex steampunk contraption. Clearly readable at 90px. One complete object, centered, fills 85% of a square 1024x1024 canvas, transparent background, no floor or scenery or cast shadow outside silhouette. Preserve clear alpha edges. No words, letters, prices, digits, logos, labels, frame or UI. One sprite only.\nPrimary request: A compact french-fry overcooking protection attachment: small cream-and-red temperature control box attached to a little fry basket of golden fries under a muted-teal protective hood. A small unnumbered clock dial with a single hand and shield emblem conveys more time before burning. Clear fryer/fries identity, no patties, no conveyor.",
+      "transparent_background": true,
+      "references": [
+        {
+          "asset": "Assets/Sprites/Player/Player_Sprite_0.png",
+          "sha256": "477192097e0789c60efecac4bbf85f678d72c2542027c0878391916ca71a6eab",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        },
+        {
+          "asset": "Assets/Sprites/Tutorial/StyleAligned/tutorial_npc_kitchen_style.png",
+          "sha256": "2cccf2cc8c00b3bde91643ba58859acd076345baef0afd5acb2313dc08679908",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        },
+        {
+          "asset": "Assets/Sprites/stage1/NPCs/customer_man_idle_v2.png",
+          "sha256": "c9bcb841f341895f16660a9b7362d0db186b9512bab2e27d0bc0b09a735c71ce",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        },
+        {
+          "asset": "Assets/Sprites/Store/StoreInterior_LeftMerchant.png",
+          "sha256": "9f9cb5206de1fe0d9084a4f21fda373143963509227c65466b2c256a6c52d131",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        }
+      ],
+      "source": "$CODEX_HOME/generated_images/01a18626-1e22-7e70-bcd9-4b4c7b77fba8/exec-d7f4a5f2-bc60-470d-ad2b-d08e834b5563.png",
+      "sha256": "af2e8ba0e216c7223d4acafe19b69af009f23f2406f80a0bebb6de130aeaf711"
+    },
+    {
+      "id": "StoreInterior_NoMerchant",
+      "target": "StoreInterior_LeftMerchant.png",
+      "prompt": "Use case: precise-object-edit. Edit target is the FIRST image, the current warm wooden game shop. Remove ONLY the old smiling male shopkeeper in the LEFT counter position, including his head, hair, arms, hands, clothing, and any contact shadows belonging to his body. Seamlessly reconstruct the small obscured wall/shelf surfaces behind him and the stone COUNTER TOP where his hands rested. Keep the counter front, counter size and position, lamps, wooden beams, shelves, fryer and cookware, empty central/right walls, floor, camera, composition and warm palette unchanged. The existing left counter must remain EMPTY and unobstructed, ready for a separately layered character. Do not add a replacement person, silhouettes, posters, products or text. No people anywhere. Same established game background painting with crisp dark outlines and pixel-textured shading. Preserve the entire 16:9 canvas and exact field of view, output 1920x1080 16:9, no crop, no zoom, no new borders. The other images are style references only, do not insert any of their characters.",
+      "transparent_background": false,
+      "references": [
+        {
+          "asset": "Assets/Sprites/Store/StoreInterior_LeftMerchant.png",
+          "sha256": "9f9cb5206de1fe0d9084a4f21fda373143963509227c65466b2c256a6c52d131",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        },
+        {
+          "asset": "Assets/Sprites/Player/Player_Sprite_0.png",
+          "sha256": "477192097e0789c60efecac4bbf85f678d72c2542027c0878391916ca71a6eab",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        },
+        {
+          "asset": "Assets/Sprites/Tutorial/StyleAligned/tutorial_npc_kitchen_style.png",
+          "sha256": "2cccf2cc8c00b3bde91643ba58859acd076345baef0afd5acb2313dc08679908",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        }
+      ],
+      "source": "$CODEX_HOME/generated_images/01a18626-1e22-7e70-bcd9-4b4c7b77fba8/exec-cf1c1533-4b2b-43b2-b712-1297410e1af1.png",
+      "sha256": "be68e18ab45f068cdbc69a4e5863885da2c345d7d2d8b0e408493fe17bf9af4a"
+    },
+    {
+      "id": "StoreMechanic",
+      "target": "StoreMechanic.png",
+      "prompt": "Use case: stylized-concept. Make ONE game NPC sprite. Use ONLY these transparent PLAYER/NPC sprites as style reference. A slightly menacing, gruff middle-aged repairman: very thick downward dark eyebrows, plain small black oval eyes, stern closed mouth, a little dark stubble, tousled dark hair with grey side streaks, worn olive-green mechanic overalls over rolled cream sleeves, wrench and red screwdriver in chest pocket, simple tool belt, brown work boots. Large head, short stocky 2.5-head-tall body, front view, both elbows bent and hands held forward at counter-resting height. Full body, single character, centered inside portrait canvas with all limbs visible. STRICT CLEAN SPRITE REQUIREMENTS: solid opaque flat-color pixel shapes with two or three shadow colors, thick crisp dark-brown stepped outlines, NO airbrush, NO gradients outside the character, NO halo, NO outer glow, NO vignette, NO backdrop, NO surrounding shadow, NO floor. Every area outside the exact character silhouette including the gap between boots is fully TRANSPARENT. Do not add any warm brown haze behind him. Transparent PNG, 1024x1536. No text, no counter, no other objects, no duplicate poses.",
+      "transparent_background": true,
+      "references": [
+        {
+          "asset": "Assets/Sprites/Player/Player_Sprite_0.png",
+          "sha256": "477192097e0789c60efecac4bbf85f678d72c2542027c0878391916ca71a6eab",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        },
+        {
+          "asset": "Assets/Sprites/Tutorial/StyleAligned/tutorial_npc_kitchen_style.png",
+          "sha256": "2cccf2cc8c00b3bde91643ba58859acd076345baef0afd5acb2313dc08679908",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        },
+        {
+          "asset": "Assets/Sprites/stage1/NPCs/customer_man_idle_v2.png",
+          "sha256": "c9bcb841f341895f16660a9b7362d0db186b9512bab2e27d0bc0b09a735c71ce",
+          "revision": "bfe35140a8b1a12469265b2727b9aee078d1e107"
+        }
+      ],
+      "source": "$CODEX_HOME/generated_images/01a18626-1e22-7e70-bcd9-4b4c7b77fba8/exec-db740ed9-99aa-4a4d-9148-e242e0da22bc.png",
+      "sha256": "40259da0cd0d5e277c87fbec09291bf6f0a204908d3feee8238c8974cc927f22"
+    }
+  ]
+}

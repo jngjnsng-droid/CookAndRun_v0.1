@@ -9,6 +9,10 @@ namespace CookAndRun.Presentation
     /// <summary>상점 표시와 구매/적용 단계 요청. 재화·저장은 기존 관리자가 소유한다.</summary>
     public sealed class StoreScreen : MonoBehaviour
     {
+        /// <summary>상점/편집 미리보기에서 공통으로 사용하는 자동 패티 기계 설명 문구.</summary>
+        public const string AutoPattyDescription = "패티를 자동으로 조리하고 트레이로 옮기는 기계";
+        /// <summary>상점/편집 미리보기에서 공통으로 사용하는 자동 감자튀김 기계 설명 문구.</summary>
+        public const string AutoFryDescription = "감자튀김을 자동으로 조리하고 포장대로 옮기는 기계";
         [Serializable] public sealed class Product
         {
             public string id;
@@ -42,6 +46,8 @@ namespace CookAndRun.Presentation
         public Button openShop, closeCatalog;
         public RectTransform walletBadge;
         public bool IsCatalogOpen => catalogLayer != null && catalogLayer.activeSelf;
+        public Image merchant;
+        public RectTransform merchantOcclusion;
         public Image dialogueBubble;
         public Text dialogueText;
         public string[] merchantLines = {
@@ -113,7 +119,7 @@ namespace CookAndRun.Presentation
                 bool tool = IsUpgrade(product.id), maximum = offer != null && owned >= offer.maxLevel;
                 product.title.text = string.IsNullOrEmpty(product.catalogTitle) ? offer?.displayName ?? "상품" : product.catalogTitle;
                 product.price.text = offer == null ? "가격 미정" : offer.price.ToString("N0") + "원";
-                product.description.text = product.previewOnly ? product.catalogDescription : Description(product.id, owned, applied);
+                product.description.text = product.previewOnly ? product.catalogDescription : Description(product.id, owned, applied, offer?.maxLevel ?? ProgressionSettings.MaxUpgradeLevel);
                 product.buyLabel.text = product.previewOnly || offer == null ? "준비 중" :
                     maximum ? (tool ? "최대 레벨" : "구매 완료") : tool ? "강화하기" : "구매하기";
                 product.buy.interactable = ready && IsCatalogOpen && !product.previewOnly && offer != null && !maximum && session.Wallet >= offer.price;
@@ -125,19 +131,20 @@ namespace CookAndRun.Presentation
                 }
             }
         }
-        string Description(string id, int owned, int applied)
+        string Description(string id, int owned, int applied, int maximum)
         {
             if (cooking == null) return "";
-            if (IsUpgrade(id))
-            {
-                bool guard = id == ProgressionSettings.PattyBurnGuardId || id == ProgressionSettings.FryBurnGuardId;
-                string next = owned >= ProgressionSettings.MaxUpgradeLevel ? "최대 3레벨" : $"다음 Lv.{owned + 1}: {EffectSeconds(id, owned + 1):0.#}초";
-                return $"보유 Lv.{owned} · 적용 Lv.{applied}\n{(guard ? "탐 유예" : "조리")} {EffectSeconds(id, applied):0.#}초\n{next}";
-            }
+            if (IsUpgrade(id)) return GetUpgradeDescription(id, owned, applied, maximum);
             if (id == ProgressionSettings.AutoFryMachineId)
-                return "감자튀김 자동 조리\n완성 즉시 포장대로 이송";
-            float pattySeconds = cooking.PattyCookSeconds(GameplayLoadingBridge.ShopSession.GetAppliedLevel(ProgressionSettings.SpatulaId));
-            return $"패티를 {pattySeconds:0.#}초 동안 자동 조리\n완성 즉시 트레이로 이송";
+                return AutoFryDescription;
+            return AutoPattyDescription;
+        }
+        /// <summary>상점/편집 미리보기의 시간 표시 전용 조회. 현재 선택 단계와 그 다음 단계의 시간을 조리 설정에서 읽는다. owned는 기존 호출 호환용이며 표시에는 사용하지 않는다.</summary>
+        public string GetUpgradeDescription(string id, int owned, int applied, int maximum)
+        {
+            if (cooking == null || !IsUpgrade(id)) return "";
+            string current = $"현재: {EffectSeconds(id, applied):0.#}초";
+            return applied >= maximum ? current : $"{current}\n다음 레벨: {EffectSeconds(id, applied + 1):0.#}초";
         }
         float EffectSeconds(string id, int level)
         {
@@ -200,6 +207,7 @@ namespace CookAndRun.Presentation
             var art = shopBackdrop.sprite.rect.size;
             var displayed = art * Mathf.Min(area.x / art.x, area.y / art.y);
             shopBackdrop.rectTransform.sizeDelta = displayed;
+            LayoutMerchant(displayed);
             if (originalComposition != null) originalComposition.gameObject.SetActive(false);
             if (openShop != null)
                 Place((RectTransform)openShop.transform, new Vector2(-displayed.x * .30f, -displayed.y * .28f), new Vector2(360, 64));
@@ -223,12 +231,30 @@ namespace CookAndRun.Presentation
             if (dialogueBubble != null && dialogueBubble.sprite != null)
             {
                 float width = Mathf.Min(480, area.x * .32f);
-                Place(dialogueBubble.rectTransform, new Vector2(-displayed.x * .31f, displayed.y * .30f),
-                    new Vector2(width, width * dialogueBubble.sprite.rect.height / dialogueBubble.sprite.rect.width));
+                float height = width * dialogueBubble.sprite.rect.height / dialogueBubble.sprite.rect.width;
+                var position = new Vector2(-displayed.x * .31f, displayed.y * .30f);
+                if (merchant != null)
+                {
+                    var top = merchant.rectTransform.TransformPoint(new Vector3(0, merchant.rectTransform.rect.height * .5f));
+                    position = (Vector2)rootRect.InverseTransformPoint(top) + new Vector2(0, height * .5f + 24);
+                }
+                position.x = Mathf.Clamp(position.x, -area.x * .5f + width * .5f + 16, area.x * .5f - width * .5f - 16);
+                position.y = Mathf.Min(position.y, area.y * .5f - height * .5f - 16);
+                Place(dialogueBubble.rectTransform, position, new Vector2(width, height));
                 SetTextSize(dialogueText, 28, 20);
             }
             LayoutCatalog(area);
             lastLayoutSize = area; layoutDirty = false;
+        }
+        void LayoutMerchant(Vector2 displayed)
+        {
+            if (merchant == null || merchantOcclusion == null) return;
+            // 카운터 윗선 아래의 하체를 가려 배경과 분리된 캐릭터가 뒤에 서 있도록 한다.
+            merchantOcclusion.anchorMin = new Vector2(0, .35f);
+            merchantOcclusion.anchorMax = new Vector2(.36f, 1);
+            merchantOcclusion.offsetMin = merchantOcclusion.offsetMax = Vector2.zero;
+            Place(merchant.rectTransform, new Vector2(displayed.x * .01f, -displayed.y * .26f),
+                new Vector2(displayed.x * .31f, displayed.y * .58f));
         }
         void LayoutCatalog(Vector2 area)
         {
@@ -243,9 +269,9 @@ namespace CookAndRun.Presentation
             {
                 var p = products[i]; int row = i / 2, column = i % 2;
                 Place(p.card, new Vector2(-300 + column * 600, (portrait ? 710 : 240) - row * (portrait ? 710 : 265)), new Vector2(560, portrait ? 700 : 240));
-                Place(p.artwork.rectTransform, portrait ? new Vector2(0, 120) : new Vector2(-225, 10), portrait ? new Vector2(230, 160) : new Vector2(90, 105));
-                Place(p.title.rectTransform, portrait ? new Vector2(0, 268) : new Vector2(45, 73), new Vector2(portrait ? 500 : 430, portrait ? 124 : 84));
-                Place(p.description.rectTransform, portrait ? new Vector2(0, -40) : new Vector2(45, -17), new Vector2(portrait ? 500 : 430, portrait ? 150 : 94));
+                Place(p.artwork.rectTransform, portrait ? new Vector2(-200, 250) : new Vector2(-225, 10), portrait ? new Vector2(130, 160) : new Vector2(90, 105));
+                Place(p.title.rectTransform, portrait ? new Vector2(60, 245) : new Vector2(45, 73), new Vector2(portrait ? 380 : 430, portrait ? 180 : 84));
+                Place(p.description.rectTransform, portrait ? new Vector2(0, 20) : new Vector2(45, -17), new Vector2(portrait ? 500 : 430, portrait ? 260 : 94));
                 Place(p.price.rectTransform, portrait ? new Vector2(0, -220) : new Vector2(-220, -88), new Vector2(portrait ? 220 : 100, portrait ? 56 : 40));
                 Place(p.buyRect, portrait ? new Vector2(0, -285) : new Vector2(180, -88), new Vector2(portrait ? 460 : 170, portrait ? 64 : 44));
                 SetTextSize(p.title, portrait ? 48 : 36, portrait ? 44 : 32);

@@ -380,7 +380,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -515.4583, y: 280.74142}
+  m_AnchoredPosition: {x: -515.4583, y: 295.83997}
   m_SizeDelta: {x: 480, y: 160}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &64585849
@@ -778,8 +778,8 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 0.9
-  m_Text: "\uD328\uD2F0\uB97C \uC790\uB3D9\uC73C\uB85C \uAD7D\uACE0 \uC644\uC131
-    \uC989\uC2DC \uD2B8\uB808\uC774\uB85C \uC62E\uAE41\uB2C8\uB2E4."
+  m_Text: "\uD328\uD2F0\uB97C \uC790\uB3D9\uC73C\uB85C \uC870\uB9AC\uD558\uACE0 \uD2B8\uB808\uC774\uB85C
+    \uC62E\uAE30\uB294 \uAE30\uACC4"
 --- !u!222 &131667259
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1234,8 +1234,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 0.9
-  m_Text: "\uAC10\uC790\uD280\uAE40 \uC870\uB9AC \uC2DC\uAC04\uC744 \uC904\uC5EC
-    \uC90D\uB2C8\uB2E4."
+  m_Text: "\uD604\uC7AC: 12\uCD08\n\uB2E4\uC74C \uB808\uBCA8: 10\uCD08"
 --- !u!222 &288669160
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1822,6 +1821,7 @@ RectTransform:
   m_Children:
   - {fileID: 704303765}
   - {fileID: 1898776181}
+  - {fileID: 683692249}
   m_Father: {fileID: 1557108915}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -2065,8 +2065,8 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 0.9
-  m_Text: "\uAC10\uC790\uD280\uAE40\uC744 \uC790\uB3D9\uC73C\uB85C \uC870\uB9AC\uD558\uACE0\n\uC644\uC131
-    \uD6C4 \uD3EC\uC7A5\uB300\uB85C \uC62E\uAE30\uB294 \uAE30\uACC4"
+  m_Text: "\uAC10\uC790\uD280\uAE40\uC744 \uC790\uB3D9\uC73C\uB85C \uC870\uB9AC\uD558\uACE0
+    \uD3EC\uC7A5\uB300\uB85C \uC62E\uAE30\uB294 \uAE30\uACC4"
 --- !u!222 &547103983
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -3384,8 +3384,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 0.9
-  m_Text: "\uC775\uC740 \uAC10\uC790\uD280\uAE40\uC774 \uD0C0\uAE30\uAE4C\uC9C0\uC758\n\uC5EC\uC720
-    \uC2DC\uAC04\uC744 \uB298\uB824\uC8FC\uB294 \uC7A5\uCE58"
+  m_Text: "\uD604\uC7AC: 5\uCD08\n\uB2E4\uC74C \uB808\uBCA8: 6\uCD08"
 --- !u!222 &645911300
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -3667,6 +3666,57 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 658555434}
   m_CullTransparentMesh: 1
+--- !u!1 &683692248
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 683692249}
+  - component: {fileID: 683692250}
+  m_Layer: 0
+  m_Name: MerchantBehindCounter
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &683692249
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 683692248}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 818432875}
+  m_Father: {fileID: 477258151}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0.35}
+  m_AnchorMax: {x: 0.36, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &683692250
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 683692248}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3312d7739989d2b4e91e6319e9a96d76, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_Padding: {x: 0, y: 0, z: 0, w: 0}
+  m_Softness: {x: 0, y: 0}
 --- !u!114 &693087990
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3993,6 +4043,81 @@ RectTransform:
   m_AnchoredPosition: {x: -225, y: 10}
   m_SizeDelta: {x: 90, y: 105}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &818432874
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 818432875}
+  - component: {fileID: 818432876}
+  - component: {fileID: 818432877}
+  m_Layer: 0
+  m_Name: StoreMechanic
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &818432875
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 818432874}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 683692249}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 16.627687, y: -243.3092}
+  m_SizeDelta: {x: 515.4583, y: 542.7667}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &818432876
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 818432874}
+  m_CullTransparentMesh: 1
+--- !u!114 &818432877
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 818432874}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 6d95389b2f3d8ae41ab752ac3b67ca91, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &850064125
 GameObject:
   m_ObjectHideFlags: 0
@@ -5411,8 +5536,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 0.9
-  m_Text: "\uD604\uC7AC 8\uCD08 \xB7 \uB2E4\uC74C Lv.1: 7\uCD08\n\uB808\uBCA8\uB2F9
-    1\uCD08 \uB2E8\uCD95 \xB7 \uCD5C\uB300 5\uB808\uBCA8"
+  m_Text: "\uD604\uC7AC: 8\uCD08\n\uB2E4\uC74C \uB808\uBCA8: 7\uCD08"
 --- !u!222 &1198696923
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -5884,8 +6008,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 0.9
-  m_Text: "\uC775\uC740 \uD328\uD2F0\uAC00 \uD0C0\uAE30\uAE4C\uC9C0\uC758\n\uC5EC\uC720
-    \uC2DC\uAC04\uC744 \uB298\uB824\uC8FC\uB294 \uC7A5\uCE58"
+  m_Text: "\uD604\uC7AC: 5\uCD08\n\uB2E4\uC74C \uB808\uBCA8: 6\uCD08"
 --- !u!222 &1278611763
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -7320,7 +7443,8 @@ MonoBehaviour:
     buy: {fileID: 1561476427}
     catalogTitle: "\uD328\uD2F0 \uC790\uB3D9 \uC870\uB9AC\xB7\n\uD2B8\uB808\uC774
       \uC774\uC1A1 \uAE30\uACC4"
-    catalogDescription:
+    catalogDescription: "\uD328\uD2F0\uB97C \uC790\uB3D9\uC73C\uB85C \uC870\uB9AC\uD558\uACE0
+      \uD2B8\uB808\uC774\uB85C \uC62E\uAE30\uB294 \uAE30\uACC4"
     previewOnly: 0
     lowerLevel: {fileID: 0}
     higherLevel: {fileID: 0}
@@ -7351,8 +7475,7 @@ MonoBehaviour:
     catalogTitle: "\uAC10\uC790\uD280\uAE40 \uC790\uB3D9 \uC870\uB9AC\xB7\n\uD3EC\uC7A5\uB300
       \uC774\uC1A1 \uAE30\uACC4"
     catalogDescription: "\uAC10\uC790\uD280\uAE40\uC744 \uC790\uB3D9\uC73C\uB85C
-      \uC870\uB9AC\uD558\uACE0\n\uC644\uC131 \uD6C4 \uD3EC\uC7A5\uB300\uB85C \uC62E\uAE30\uB294
-      \uAE30\uACC4"
+      \uC870\uB9AC\uD558\uACE0 \uD3EC\uC7A5\uB300\uB85C \uC62E\uAE30\uB294 \uAE30\uACC4"
     previewOnly: 0
     lowerLevel: {fileID: 0}
     higherLevel: {fileID: 0}
@@ -7381,6 +7504,8 @@ MonoBehaviour:
   openShop: {fileID: 1898776180}
   closeCatalog: {fileID: 0}
   walletBadge: {fileID: 1009917123}
+  merchant: {fileID: 818432877}
+  merchantOcclusion: {fileID: 683692249}
   dialogueBubble: {fileID: 64585850}
   dialogueText: {fileID: 1710548335}
   merchantLines:

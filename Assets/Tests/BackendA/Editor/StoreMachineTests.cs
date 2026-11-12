@@ -367,16 +367,23 @@ public sealed class StoreMachineTests
                     yield return Click(mouse, buy); Assert.AreEqual(level, flow.Session.GetPurchaseLevel(id));
                     if (IsTool(id))
                     {
-                        StringAssert.Contains($"보유 Lv.{level}", ((Text)Read(product, "description")).text);
-                        if (level < 3) StringAssert.Contains($"다음 Lv.{level + 1}", ((Text)Read(product, "description")).text);
+                        var text=((Text)Read(product,"description")).text;
+                        StringAssert.StartsWith("현재: ",text);StringAssert.Contains("다음 레벨: ",text);
+                        StringAssert.DoesNotContain("보유",text);StringAssert.DoesNotContain("적용",text);StringAssert.DoesNotContain("레벨당",text);
                     }
                 }
                 buy.onClick.Invoke(); buy.onClick.Invoke();
-                if (!IsTool(id)) continue;
+                if (!IsTool(id))
+                {
+                    Assert.AreEqual(id==ProgressionSettings.AutoPattyMachineId?"패티를 자동으로 조리하고 트레이로 옮기는 기계":"감자튀김을 자동으로 조리하고 포장대로 옮기는 기계",((Text)Read(product,"description")).text);
+                    continue;
+                }
                 Assert.AreEqual(1, flow.Session.GetAppliedLevel(id));
                 yield return Click(mouse, (Button)Read(product, "higherLevel"));
                 yield return Click(mouse, (Button)Read(product, "higherLevel"));
+                StringAssert.DoesNotContain("다음 레벨",((Text)Read(product,"description")).text);
                 yield return Click(mouse, (Button)Read(product, "lowerLevel"));
+                StringAssert.Contains("다음 레벨",((Text)Read(product,"description")).text);
                 Assert.AreEqual(2, flow.Session.GetAppliedLevel(id)); Assert.AreEqual(3, flow.Session.GetPurchaseLevel(id));
                 Assert.AreEqual("적용 Lv.2", ((Text)Read(product, "appliedLevelLabel")).text);
             }
@@ -435,6 +442,42 @@ public sealed class StoreMachineTests
         Assert.AreEqual(6d,Read(Find("CookAndRun.Cooking.GrillSystem"),"CookSeconds")); Assert.AreEqual(0,GameObject.Find("PattyTrayStack").transform.childCount);
     }
     static object RuntimeStock => Runtime("CookAndRun.Cooking.PattyTrayStock").GetProperty("Instance").GetValue(null);
+    [Test] public void StoreProductAndMechanicSpritesKeepTransparentPngImports()
+    {
+        foreach(string name in new[]{"PattySpeedMachine","FrySpeedMachine","AutoPattyTrayMachine","PattyBurnGuard","AutoFryPackingMachine","FryBurnGuard","StoreMechanic"})
+        {
+            string path="Assets/Sprites/Store/"+name+".png";var importer=(UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath(path);
+            Assert.IsTrue(importer.DoesSourceTextureHaveAlpha(),name);Assert.IsTrue(importer.alphaIsTransparency,name);
+            Assert.AreEqual(UnityEditor.SpriteImportMode.Single,importer.spriteImportMode,name);Assert.AreEqual(FilterMode.Point,importer.filterMode,name);
+        }
+    }
+    [Test] public void UpgradeDescriptionsUseSelectedLevelAndHideNextAtMaximum()
+    {
+        var config=Object.Instantiate(Resources.Load<ScriptableObject>("KitchenCookingConfig"));
+        var go=new GameObject("StoreDescriptionProbe",typeof(RectTransform));go.SetActive(false);
+        try
+        {
+            var screen=go.AddComponent(Runtime("CookAndRun.Presentation.StoreScreen"));screen.GetType().GetField("cooking").SetValue(screen,config);
+            foreach(string id in UpgradeIds)
+            {
+                string method=id==ProgressionSettings.SpatulaId?"PattyCookSeconds":id==ProgressionSettings.FryerSpeedMachineId?"FryerCookSeconds":id==ProgressionSettings.PattyBurnGuardId?"PattyBurnAfterSeconds":"FryerBurnAfterSeconds";
+                for(int owned=0;owned<=3;owned++)for(int applied=owned==0?0:1;applied<=owned;applied++)
+                {
+                    string text=(string)Call(screen,"GetUpgradeDescription",id,owned,applied,3);
+                    string expected=$"현재: {Call(config,method,applied):0.#}초";
+                    if(applied<3)expected+=$"\n다음 레벨: {Call(config,method,applied+1):0.#}초";
+                    Assert.AreEqual(expected,text,$"{id} owned={owned}, selected={applied}");
+                }
+            }
+            config.GetType().GetField("cookSeconds").SetValue(config,10f);config.GetType().GetField("burnAfterSeconds").SetValue(config,9f);
+            Assert.AreEqual("현재: 9초\n다음 레벨: 8초",Call(screen,"GetUpgradeDescription",ProgressionSettings.SpatulaId,3,1,3));
+            Assert.AreEqual("현재: 13초\n다음 레벨: 11초",Call(screen,"GetUpgradeDescription",ProgressionSettings.FryerSpeedMachineId,3,1,3));
+            foreach(var id in new[]{ProgressionSettings.PattyBurnGuardId,ProgressionSettings.FryBurnGuardId})
+            {Assert.AreEqual("현재: 10초\n다음 레벨: 11초",Call(screen,"GetUpgradeDescription",id,3,1,3));Assert.AreEqual("현재: 12초",Call(screen,"GetUpgradeDescription",id,3,3,3));}
+            Assert.AreEqual(10f,Read(config,"cookSeconds"));Assert.AreEqual(9f,Read(config,"burnAfterSeconds"));
+        }
+        finally{Object.DestroyImmediate(go);Object.DestroyImmediate(config);}
+    }
     [UnityTest] public IEnumerator StoreLayoutFitsWideSquareAndPortraitAndUsesGeneratedSprites()
     {
         yield return new EnterPlayMode(); GameplayLoadingBridge.SceneLoader=Direct; yield return Load("Store");
@@ -454,6 +497,13 @@ public sealed class StoreMachineTests
                 Assert.AreEqual(bg.sprite.rect.width/bg.sprite.rect.height,bg.rectTransform.rect.width/bg.rectTransform.rect.height,.001);
                 var windowBounds=Bounds(window,camera); Inside(windowBounds,size); Assert.Greater(windowBounds.xMin,size.x*.30f);
                 var bubble=(Image)Read(screen,"dialogueBubble"); Assert.IsFalse(bubble.raycastTarget); Inside(Bounds(bubble.rectTransform,camera),size); Assert.IsFalse(Bounds(bubble.rectTransform,camera).Overlaps(windowBounds));
+                var merchant=(Image)Read(screen,"merchant");var merchantClip=(RectTransform)Read(screen,"merchantOcclusion");Assert.IsNotNull(merchant);Assert.IsNotNull(merchantClip.GetComponent<RectMask2D>());
+                Assert.IsFalse(merchant.raycastTarget);Assert.IsTrue(merchant.preserveAspect);StringAssert.Contains("StoreMechanic",merchant.sprite.name);
+                Assert.AreSame(bg.transform,merchantClip.parent);Assert.AreSame(merchantClip,merchant.transform.parent);
+                Assert.AreEqual(1,canvas.GetComponentsInChildren<Image>().Count(x=>x.name=="StoreMechanic"));
+                var actorBounds=Bounds(merchant.rectTransform,camera);Inside(actorBounds,size);Assert.IsFalse(actorBounds.Overlaps(windowBounds));
+                Assert.Less(actorBounds.yMin,Bounds(merchantClip,camera).yMin,"하체는 카운터 마스크 아래에 있어야 한다.");
+                var dialogueBounds=Bounds(bubble.rectTransform,camera);Assert.Greater(dialogueBounds.yMin,actorBounds.yMax);Assert.AreEqual(actorBounds.center.x,dialogueBounds.center.x,1);
                 var cards=new List<Rect>(); foreach(var p in Products) { var card=(RectTransform)Read(p,"card"); Assert.IsTrue(card.gameObject.activeInHierarchy); var rect=Bounds(card,camera); Inside(rect,size); Assert.IsFalse(cards.Any(other=>other.Overlaps(rect))); cards.Add(rect); }
                 var rectangles=new List<Rect>(); foreach(var button in canvas.GetComponentsInChildren<Button>()) { var rect=Bounds((RectTransform)button.transform,camera); Inside(rect,size); Assert.IsFalse(rectangles.Any(other=>other.Overlaps(rect)),button.name); rectangles.Add(rect); }
                 var balance=Bounds((RectTransform)Read(screen,"walletBadge"),camera); var back=Bounds((RectTransform)((Button)Read(screen,"back")).transform,camera);
@@ -472,7 +522,7 @@ public sealed class StoreMachineTests
                     foreach(char character in text.text.Where(c=>c>='가'&&c<='힣').Distinct()) Assert.IsTrue(font.HasCharacter(character),text.name+": "+character);
                 }
                 Assert.IsEmpty(canvas.GetComponentsInChildren<MonoBehaviour>(true).Where(c=>c.GetType().FullName=="CookAndRun.Delivery.DeliveryPixelButton"));
-                Runtime("CookAndRun.Delivery.Editor.DeliveryGraphicsAudit").GetMethod("CaptureScene").Invoke(null,new object[]{"UserSettings/StoreLevel3Validation/Store_"+size.x+"x"+size.y+".png",size.x,size.y});
+                Runtime("CookAndRun.Delivery.Editor.DeliveryGraphicsAudit").GetMethod("CaptureScene").Invoke(null,new object[]{"UserSettings/StoreVisualValidation/Store_"+size.x+"x"+size.y+".png",size.x,size.y});
                 var roundedType=Runtime("CookAndRun.Presentation.StoreRoundedGraphic");
                 foreach(var product in Products)
                 {

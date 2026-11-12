@@ -248,15 +248,73 @@ public static class StoreSetup
         }, true);
         Debug.Log("Store all-product grid and owned/applied level controls saved.");
     }
+    [MenuItem("CookAndRun/Store/Apply Product Art And Separate Merchant")]
+    public static void ApplyVisualRefresh()
+    {
+        EditStore(store =>
+        {
+            string[] ids = { ProgressionSettings.SpatulaId, ProgressionSettings.FryerSpeedMachineId, ProgressionSettings.AutoPattyMachineId,
+                ProgressionSettings.PattyBurnGuardId, ProgressionSettings.AutoFryMachineId, ProgressionSettings.FryBurnGuardId };
+            for (int i = 0; i < ids.Length; i++)
+            {
+                var product = store.products.Single(p => p.id == ids[i]);
+                product.artwork.sprite = Art(MachineArtwork[i]); product.artwork.preserveAspect = true;
+            }
+            ConfigureDescriptionPreviews(store);
+            ConfigureSeparatedMerchant(store);
+        }, () =>
+        {
+            foreach (string name in MachineArtwork) ImportArt(name);
+            ImportArt("StoreInterior_LeftMerchant"); ImportArt("StoreMechanic");
+        }, true);
+        Debug.Log("Store visual assets, separated mechanic and calculated product descriptions saved.");
+    }
+    [MenuItem("CookAndRun/Store/Apply Description Text Only")]
+    public static void ApplyDescriptionText()
+    {
+        WithSceneSetup(() =>
+        {
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var store = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<StoreScreen>(true)).Single();
+            ConfigureDescriptionPreviews(store);
+            EditorUtility.SetDirty(store);
+            foreach (var product in store.products) EditorUtility.SetDirty(product.description);
+            // 문구 전용 변경은 기존 배치를 다시 계산하지 않고 저장한다.
+            EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
+        });
+    }
+    static void ConfigureDescriptionPreviews(StoreScreen store)
+    {
+        var settings = AssetDatabase.LoadAssetAtPath<ProgressionSettings>("Assets/Resources/ProgressionSettings.asset");
+        foreach (var product in store.products)
+            if (ProgressionSettings.IsUpgradeable(product.id))
+                product.description.text = store.GetUpgradeDescription(product.id, 0, 0, settings.shopItems.Single(o => o.id == product.id).maxLevel);
+            else if (product.id == ProgressionSettings.AutoPattyMachineId)
+                product.description.text = product.catalogDescription = StoreScreen.AutoPattyDescription;
+            else if (product.id == ProgressionSettings.AutoFryMachineId)
+                product.description.text = product.catalogDescription = StoreScreen.AutoFryDescription;
+    }
+    static void ConfigureSeparatedMerchant(StoreScreen store)
+    {
+        ImportArt("StoreMechanic");
+        var clip = store.shopBackdrop.transform.Find("MerchantBehindCounter") as RectTransform;
+        if (clip == null) clip = Rect("MerchantBehindCounter", store.shopBackdrop.transform, Vector2.zero);
+        if (clip.GetComponent<RectMask2D>() == null) clip.gameObject.AddComponent<RectMask2D>();
+        var character = clip.Find("StoreMechanic")?.GetComponent<Image>();
+        if (character == null) character = Rect("StoreMechanic", clip, Vector2.zero).gameObject.AddComponent<Image>();
+        character.sprite = Art("StoreMechanic"); character.preserveAspect = true; character.raycastTarget = false;
+        store.merchant = character; store.merchantOcclusion = clip;
+        ConfigureMerchantDialogue(store);
+    }
     static void ConfigureCatalogGrid(StoreScreen store)
     {
         string[] ids = { ProgressionSettings.SpatulaId, ProgressionSettings.FryerSpeedMachineId, ProgressionSettings.AutoPattyMachineId,
             ProgressionSettings.PattyBurnGuardId, ProgressionSettings.AutoFryMachineId, ProgressionSettings.FryBurnGuardId };
         string[] titles = { "패티 조리 시간\n단축 기계", "감자튀김 조리\n시간 단축 기계", "패티 자동 조리·\n트레이 이송 기계",
             "패티 탐 방지\n시간 연장 장치", "감자튀김 자동 조리·\n포장대 이송 기계", "감자튀김 탐 방지\n시간 연장 장치" };
-        string[] descriptions = { "", "", "",
+        string[] descriptions = { "", "", StoreScreen.AutoPattyDescription,
             "익은 패티가 타기까지의\n여유 시간을 늘려주는 장치",
-            "감자튀김을 자동으로 조리하고\n완성 후 포장대로 옮기는 기계",
+            StoreScreen.AutoFryDescription,
             "익은 감자튀김이 타기까지의\n여유 시간을 늘려주는 장치" };
         var existing = store.products.ToDictionary(x => x.id);
         var catalog = new StoreScreen.Product[ids.Length];
@@ -300,6 +358,8 @@ public static class StoreSetup
             UnityEventTools.AddStringPersistentListener(product.higherLevel.onClick, store.IncreaseAppliedLevel, product.id);
             product.lowerLevel.interactable = product.higherLevel.interactable = false;
         }
+        ConfigureDescriptionPreviews(store);
+        ConfigureSeparatedMerchant(store);
         ConfigureStoreText(store);
         ConfigureRoundedUi(store);
     }
