@@ -105,7 +105,16 @@ namespace CookAndRun.Progression
         private int clearedStageMask;
         private const string ClearedStagesKey = "CookAndRun.ClearedStages";
         readonly PlayerProgressStore progressStore=new PlayerProgressStore();
-        void SaveProgress() { if(Session!=null)progressStore.Save(Session.Wallet,clearedStageMask,Session.PurchaseLevels); }
+        void SaveProgress() { if(Session!=null && !IsDeliveryPractice)progressStore.Save(Session.Wallet,clearedStageMask,Session.PurchaseLevels); }
+        /// <summary>프론트 읽기: 전용 배달 연습 회차 여부. 연습 정산/클리어는 영구 저장하지 않는다. 종료는 ReturnToStageSelection을 요청한다.</summary>
+        public bool IsDeliveryPractice {get;private set;}
+        GameSession beforePractice;
+        void RestoreDeliveryPractice()
+        {
+            if(!IsDeliveryPractice)return;
+            Session=beforePractice;beforePractice=null;IsDeliveryPractice=false;
+            HasRun=false;Stage1Mode=false;clockHolders.Clear();
+        }
         GameSession FreshSession(ChapterRules[] rules) => new GameSession(Session.Wallet,Settings.allowNegativeWallet,rules,Session.PurchaseLevels);
         /// <summary>선택 프론트가 0~5번 단계의 해금 여부를 읽는다. 0번/클리어한 단계/바로 이전 단계 클리어면 true.
         /// 범위 오류는 false. StageClearsChanged를 활성화 때 구독하고 비활성화 때 해제한 뒤 새 화면에서는 즉시 읽는다.</summary>
@@ -119,6 +128,7 @@ namespace CookAndRun.Progression
         public bool IsStageCleared(int stageNumber) => stageNumber >= 0 && stageNumber <= 5 && (clearedStageMask & (1 << stageNumber)) != 0;
         private void RecordStageClear(int stageNumber)
         {
+            if(IsDeliveryPractice)return;
             if (stageNumber < 0 || stageNumber > 5 || IsStageCleared(stageNumber)) return;
             clearedStageMask |= 1 << stageNumber;
             PlayerPrefs.SetInt(ClearedStagesKey, clearedStageMask);
@@ -270,6 +280,7 @@ namespace CookAndRun.Progression
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
+            if(IsDeliveryPractice && scene.name!="Stage3_Delivery_Practice")RestoreDeliveryPractice();
             // Kitchen을 에디터에서 직접 실행해도 동일한 CH 1 초기화 경로를 사용한다.
             if (scene.name == "Kitchen" && !IsSwitchingScene && !HasRun)
             {
@@ -413,6 +424,7 @@ namespace CookAndRun.Progression
         public bool ReturnToStageSelection()
         {
             if (IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive || !CanLoad("Stage_Select")) return false;
+            RestoreDeliveryPractice();
             IsStage1OpeningPending = false;
             HasRun = false;
             Stage1Mode = false;
@@ -427,7 +439,7 @@ namespace CookAndRun.Progression
         }
 
         /// <summary>프론트: Stage_Select의 0~5번 버튼이 번호(정수, 단위 없음)를 전달한다.
-        /// 이전 스테이지 클리어로 해금하며, 클리어한 단계는 다시 선택 가능하다. 0은 주방 튜토리얼 재시작(재화 보존), 1은 기존 Stage1_Start, 2~5는 내용 없는 준비 씬이다.
+        /// 이전 스테이지 클리어로 해금하며, 클리어한 단계는 다시 선택 가능하다. 0은 주방 튜토리얼 재시작(재화 보존), 1과 3은 준비 씬에서 공통 주방/각 배달 맵으로 연결하고 2/4/5는 준비 씬이다.
         /// true면 로딩 시작, 잠금/소개 대기/범위 오류/다른 화면/전환 중/씬 누락이면 false이며 현재 상태를 유지한다.
         /// 스테이지 1의 시간/주문 시작은 기존 Stage1Entry가 처리하므로 버튼에서 중복 시작하지 않는다.</summary>
         public bool TrySelectStage(int stageNumber)
@@ -657,6 +669,7 @@ namespace CookAndRun.Progression
         public void ReturnToMenu()
         {
             if (IsSwitchingScene || !CanLoad(MenuSceneName)) return;
+            RestoreDeliveryPractice();
             IsStage1OpeningPending = false;
             Session=FreshSession(Settings.BuildRules());
             Stage1Mode=false;clockHolders.Clear();
@@ -670,9 +683,17 @@ namespace CookAndRun.Progression
         /// <summary>STAGE1 세션 담당이 최초 진입 시 한 번 호출. STAGE1은 180초로 시작하며 기존 타이머를 재사용한다.
         /// 재도전도 같은 규칙을 사용하고, 요리·배달 씬 왕복은 시간을 초기화하지 않는다.</summary>
         public bool StartStage1Session(long target)
+            => StartDeliveryStageSession(1,target);
+        /// <summary>B 공통 Run의 새 회차 시작: stageNumber는 1 또는 3, target은 원 단위의 기본 검증 목표다.
+        /// practice는 3번 전용 연습 씬 시작에만 true(기본 false). 연습은 저장/해금을 차단하고 선택 복귀 때 이전 Session으로 복원한다.
+        /// 로딩/진행 중/잘못된 값은 false로 유지한다. 시간·구매·재화 준비는 여기서만 하며 화면에서 중복 변경하지 않는다.</summary>
+        public bool StartDeliveryStageSession(int stageNumber,long target,bool practice=false)
         {
-            if(IsSwitchingScene || Stage1Mode || target<0)return false;
+            if(IsSwitchingScene || Stage1Mode || target<0 || (stageNumber!=1 && stageNumber!=3))return false;
+            if(practice && stageNumber!=3)return false;
+            if(practice){beforePractice=Session;IsDeliveryPractice=true;}
             Session=FreshSession(new[]{new ChapterRules(1,180,target),new ChapterRules(2,300,target),new ChapterRules(3,300,target)});
+            Session.PrepareSelectedChapter(stageNumber);
             Stage1Mode=true;publishedStage1Orders=0;HasRun=true;Phase=OrderPhase.AwaitingOrder;ActiveOrderId=null;clockHolders.Clear();
             Session.StartChapter();skipClockThroughFrame=Time.frameCount;Publish();return true;
         }

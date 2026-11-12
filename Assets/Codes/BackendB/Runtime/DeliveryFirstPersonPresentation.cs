@@ -44,6 +44,7 @@ namespace CookAndRun.Delivery
             // 파생 V3/V4 경로도 같은 프레임에 전체 미니맵 표시를 전환한다.
             overlay.SetActive(true);
             foreach(var map in FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))map.RefreshVisibility();
+            if(stage3Art!=null){OpenStage3(available);return;}
             if(stage1Art!=null){OpenStage1(available);return;}
             if(motionPack!=null){OpenV4(available);return;}
             if(animationPack!=null){OpenV3(available);return;}
@@ -59,10 +60,12 @@ namespace CookAndRun.Delivery
         /// <summary>Controller가 취소/중단/복귀 시 호출. 표시만 닫는다. 이동 복원은 Controller 담당이며 확정 주문을 되돌리지 않는다.</summary>
         public void Close()
         {
+            if(stage3Art!=null)RestoreStage3BellHand();
             CookAndRun.Audio.GameAudio.StopVoice(this);
             if(motionPack!=null)ResetV4();
             if(animationPack!=null)ResetV3();
             overlay.SetActive(false);hands.gameObject.SetActive(false);envelope.gameObject.SetActive(false);noticeBubble.gameObject.SetActive(false);
+            DeliveryUiLayout.SyncResidentialHud();
             foreach(var map in FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))map.RefreshVisibility();
             gripping=false;if(rightHand!=null)rightHand.gameObject.SetActive(false);
             if(speechTail!=null)speechTail.gameObject.SetActive(false);Phase=DeliveryPresentationPhase.Closed;if(audioSource!=null)audioSource.Stop();
@@ -129,6 +132,7 @@ namespace CookAndRun.Delivery
         /// <summary>Controller가 호출 기록을 승인한 후 호출. scaled 초를 사용하므로 명시적 일시정지 중 멈춘다. 반환 후 직접 전달을 허용한다.</summary>
         public IEnumerator Call(DeliveryAction action)
         {
+            if(stage3Art!=null){yield return CallStage3(action);yield break;}
             if(stage1Art!=null){yield return CallStage1(action);yield break;}
             if(motionPack!=null){yield return CallV4(action);yield break;}
             if(animationPack!=null){yield return CallV3(action);yield break;}
@@ -168,6 +172,7 @@ namespace CookAndRun.Delivery
         void NpcFootstep() { CookAndRun.Audio.GameAudio.PlayThrottled(CookAndRun.Audio.SoundCue.NpcStep,.22f); }
         IEnumerator DeliverSequence(DeliveryResult result,string response)
         {
+            if(stage3Art!=null){yield return DeliverStage3(result,response);yield break;}
             if(stage1Art!=null){yield return DeliverStage1(result,response);yield break;}
             if(motionPack!=null){yield return DeliverV4(result,response);yield break;}
             if(animationPack!=null){yield return DeliverV3(result,response);yield break;}
@@ -218,6 +223,7 @@ namespace CookAndRun.Delivery
         void LayoutSpeech()
         {
             if(!noticeBubble.gameObject.activeSelf)return;notice.gameObject.SetActive(true);
+            if(stage3Art!=null){LayoutStage3Speech();return;}
             Vector2 head=npc.gameObject.activeSelf?InComposition(npcHead.position):new Vector2(-85,-205);
             float maxWidth=animationPack!=null?Mathf.Clamp(625-head.x-24,280,455):455;
             float width=Mathf.Clamp(notice.preferredWidth+44,280,maxWidth);notice.rectTransform.sizeDelta=new Vector2(width-38,110);
@@ -251,7 +257,7 @@ namespace CookAndRun.Delivery
             armViewport.anchorMin=armViewport.anchorMax=Vector2.one*.5f;armViewport.anchoredPosition=full?Vector2.zero:composition.anchoredPosition;armViewport.sizeDelta=full?area.size:new Vector2(1280,720)*scale;
             if(motionPack!=null)LayoutViewV4();LayoutArms();LayoutSpeech();
         }
-        void LateUpdate() {if(!IsOpen)return;if(stage1Art!=null){TickStage1();return;}if(motionPack!=null)TickIdleV4();Layout();if(animationPack==null && Phase==DeliveryPresentationPhase.Choosing && npc.gameObject.activeSelf && Time.time>=idleAt){SetNpc(idleFrame++%2);idleAt=Time.time+.7f;}}
+        void LateUpdate() {if(!IsOpen)return;if(stage3Art!=null){TickStage3();return;}if(stage1Art!=null){TickStage1();return;}if(motionPack!=null)TickIdleV4();Layout();if(animationPack==null && Phase==DeliveryPresentationPhase.Choosing && npc.gameObject.activeSelf && Time.time>=idleAt){SetNpc(idleFrame++%2);idleAt=Time.time+.7f;}}
         void OnDisable(){if(overlay!=null)Close();}
     }
 }

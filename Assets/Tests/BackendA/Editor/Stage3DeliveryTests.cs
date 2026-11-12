@@ -1,0 +1,98 @@
+using System;
+using System.Collections;
+using System.Linq;
+using CookAndRun.Delivery;
+using CookAndRun.Progression;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using Object=UnityEngine.Object;
+public sealed class Stage3DeliveryTests
+{
+    [SetUp] public void SaveProfile()=>TutorialTestActions.BeginSavedProfile(nameof(Stage3DeliveryTests),63);
+    [TearDown] public void RestoreProfile()=>TutorialTestActions.EndSavedProfile(nameof(Stage3DeliveryTests));
+    [UnityTearDown] public IEnumerator Exit(){if(Application.isPlaying)yield return new ExitPlayMode();}
+    [Test] public void Stage3DataUsesFiveResidentsExactRectsAndThreeIndependentOrders()
+    {
+        var art=AssetDatabase.LoadAssetAtPath<Stage3DeliveryArt>("Assets/Sprites/Stage3/Delivery/Stage3DeliveryArt.asset");
+        var data=AssetDatabase.LoadAssetAtPath<DeliveryStageData>("Assets/Sprites/Stage3/Delivery/Stage3BasicOrders.asset");
+        Assert.AreEqual(5,art.houses.Length);Assert.AreEqual(3,data.orders.Length);
+        CollectionAssert.AreEqual(new[]{"10","12","12-2","14","16"},art.houses.Select(h=>h.address));
+        foreach(var h in art.houses) {
+            Assert.AreEqual(20,h.npc.Length);Assert.AreEqual(8,h.doors.Length);
+            Assert.AreEqual(1122,h.npc[0].texture.width);Assert.AreEqual(1402,h.npc[0].texture.height);
+            Assert.AreEqual(280,h.npc[0].rect.width);Assert.AreEqual(281,h.npc[1].rect.width);
+            Assert.Greater(h.npc[19].rect.xMax,h.npc[0].rect.xMax);
+            Assert.IsTrue(h.closeWithNpcLeft);Assert.Greater(h.opening.height,0);
+        }
+        StringAssert.Contains("gate",AssetDatabase.GetAssetPath(art.houses[4].background));
+        StringAssert.Contains("gate_16",AssetDatabase.GetAssetPath(art.houses[4].doors[0]));
+        var batch=new Stage1Batch(4,"test");Assert.IsTrue(batch.InitializeStage(data.orders,data.addresses));
+        Assert.AreEqual(0,batch.Delivery.BagCount);
+        var smaller=new Stage1Batch(5,"smaller");Assert.IsTrue(smaller.InitializeStage(data.orders.Take(2).ToArray(),data.addresses));
+        Assert.AreEqual(2,smaller.OrderIds.Length,"기본 주문 수는 데이터에서 정한다.");Assert.IsFalse(smaller.AllCompleted);
+        for(int i=0;i<3;i++) {
+            var o=batch.Delivery.ReadOrder(batch.OrderIds[i]);Assert.IsTrue(new DeliverySession().AddOrder(o));
+            Assert.IsTrue(batch.Call(i,batch.Rooms[i],DeliveryAction.Knock));Assert.AreEqual(DeliveryAction.Knock,batch.Calls(i));
+            o.expected.foods.Clear();Assert.IsNotEmpty(data.orders[i].expected.foods,"원본 주문은 복사본 조회로 바뀌지 않는다.");
+        }
+        var session=new GameSession();Assert.IsTrue(session.PrepareSelectedChapter(3));Assert.IsTrue(session.StartChapter());
+        Assert.IsFalse(session.PrepareSelectedChapter(1));Assert.AreEqual(3,session.ChapterNumber);
+    }
+    [UnityTest] public IEnumerator StageSelectionKitchenRealBagCallsHandoffCloseAndReturn()
+    {
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        yield return new EnterPlayMode();yield return Journey();yield return new ExitPlayMode();
+    }
+    static IEnumerator Journey()
+    {
+        Application.runInBackground=true;
+        GameplayLoadingBridge.SceneLoader=Load;
+        var flow=GameFlowController.EnsureExists();
+        yield return Load("Stage_Select");yield return null;flow=GameFlowController.EnsureExists();
+        Assert.IsNotNull(flow,"선택 화면의 실제 A 관리자");yield return TutorialTestActions.AcceptStageIntroduction();
+        Assert.IsTrue(flow.TrySelectStage(3));yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && flow.CanAcceptActions);
+        var run=Stage1Run.Instance;Assert.IsNotNull(run,"3번 시작 씬의 공유 Run");Assert.AreEqual(3,run.StageNumber);Assert.AreEqual(3,flow.Session.ChapterNumber);
+        Assert.AreEqual("Stage3_Delivery",run.DeliveryScene);Assert.AreEqual(0,run.Batch.Delivery.BagCount);
+        // 조리팀과 같은 실제 포장 인계 API를 검증한다. 런타임에서는 테스트 봉투를 지급하지 않는다.
+        var first=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[0]);
+        Assert.IsTrue(run.TryReceiveCookedBag(new Bag{id="stage3-test-packed",contents=JsonUtility.FromJson<Meal>(JsonUtility.ToJson(first.expected))},run.AttemptToken));
+        Assert.IsTrue(flow.LoadGameplayScene(run.DeliveryScene));yield return Until(()=>SceneManager.GetActiveScene().name==run.DeliveryScene && flow.CanAcceptActions);yield return null;
+        var c=Object.FindFirstObjectByType<Stage1DeliveryController>();
+        c.player.position=c.doors[0].position;c.playerBody.linearVelocity=Vector2.zero;yield return null;
+        c.OpenInteraction();Assert.IsTrue(c.firstPerson.IsOpen);Assert.IsTrue(Object.FindFirstObjectByType<DeliveryMinimap>().HiddenForFirstPerson);
+        Assert.IsTrue(c.ActivateInteractionSlot(1));yield return Until(()=>c.CustomerState==DeliveryCustomerState.Available);
+        Assert.AreEqual(DeliveryAction.Knock,run.Batch.Calls(0));c.Close();yield return Until(()=>c.CanStartInteraction);c.OpenInteraction();yield return null;
+        Assert.AreEqual(DeliveryAction.Knock,run.Batch.Calls(0));Assert.IsTrue(c.ActivateInteractionSlot(1));yield return Until(()=>c.CustomerState==DeliveryCustomerState.Available);
+        yield return null;Assert.IsTrue(c.ActivateInteractionSlot(1));c.SelectBag("stage3-test-packed");c.OpenConfirmation();c.Confirm();
+        Assert.AreEqual(0,run.Batch.Delivery.BagCount);Assert.AreEqual(1,flow.Session.CompletedOrders);
+        yield return Until(()=>c.ReactionFinished);Assert.IsTrue(c.LastResult.Success);
+        Assert.IsTrue(c.firstPerson.DoorIsClosed);Assert.IsFalse(c.firstPerson.IsOpen);
+        Assert.IsTrue(c.firstPerson.DoorHandleContacted);Assert.IsTrue(c.firstPerson.ExitFullyOccluded);
+        Assert.IsFalse(Object.FindFirstObjectByType<DeliveryMinimap>().HiddenForFirstPerson);c.AcknowledgeResult();
+        Assert.AreEqual(8000,flow.Session.ChapterRevenue);
+        // 오른쪽 대문/할아버지 실패 반응도 실제 공통 전달 판정과 닫기 시퀀스를 지난다.
+        var wrong=JsonUtility.FromJson<Meal>(JsonUtility.ToJson(first.expected));wrong.burgers[0].ingredients[0].count++;
+        Assert.IsTrue(run.TryReceiveCookedBag(new Bag{id="stage3-test-wrong",contents=wrong},run.AttemptToken));
+        c.player.position=c.doors[4].position;c.playerBody.linearVelocity=Vector2.zero;yield return null;
+        c.OpenInteraction();yield return null;Assert.IsTrue(c.ActivateInteractionSlot(2));yield return Until(()=>c.CustomerState==DeliveryCustomerState.Available);
+        yield return null;Assert.IsTrue(c.ActivateInteractionSlot(1));c.SelectBag("stage3-test-wrong");c.OpenConfirmation();c.Confirm();
+        yield return Until(()=>c.ReactionFinished);Assert.IsFalse(c.LastResult.Success);Assert.IsTrue(c.firstPerson.DoorIsClosed);
+        Assert.AreEqual(15,c.firstPerson.DoubleGatePose,"실패 후 마지막까지 같은 왼손·화난 양문 닫기 포즈 유지");
+        Assert.AreEqual(2,flow.Session.CompletedOrders);Assert.AreEqual(0,run.Batch.Delivery.BagCount);c.AcknowledgeResult();
+        var groundOrder=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[1]);
+        Assert.IsTrue(run.TryReceiveCookedBag(new Bag{id="stage3-test-ground",contents=JsonUtility.FromJson<Meal>(JsonUtility.ToJson(groundOrder.expected))},run.AttemptToken));
+        c.player.position=c.doors[1].position;c.playerBody.linearVelocity=Vector2.zero;yield return null;
+        c.OpenInteraction();yield return null;Assert.IsTrue(c.ActivateInteractionSlot(3));c.SelectBag("stage3-test-ground");c.OpenConfirmation();c.Confirm();
+        yield return Until(()=>c.ReactionFinished);Assert.IsTrue(c.LastResult.Success);Assert.IsTrue(c.firstPerson.BagGrounded);
+        Assert.AreEqual(3,flow.Session.CompletedOrders);Assert.IsTrue(run.Batch.AllCompleted);c.AcknowledgeResult();
+        c.ReturnToShop();yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && flow.CanAcceptActions);
+        Assert.AreSame(run,Stage1Run.Instance);Assert.AreEqual(3,flow.Session.CompletedOrders);
+        Assert.IsTrue(flow.ReturnToStageSelection());yield return Until(()=>SceneManager.GetActiveScene().name=="Stage_Select" && !flow.IsSwitchingScene);
+    }
+    static IEnumerator Load(string scene){var op=SceneManager.LoadSceneAsync(scene);while(!op.isDone)yield return null;}
+    static IEnumerator Until(Func<bool> ready){float end=Time.realtimeSinceStartup+40;while(!ready() && Time.realtimeSinceStartup<end)yield return null;Assert.IsTrue(ready(),"3스테이지 연결 대기 시간 초과");}
+}

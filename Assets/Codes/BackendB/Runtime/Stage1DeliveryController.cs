@@ -44,7 +44,8 @@ namespace CookAndRun.Delivery
         DeliveryOrder Order => run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[run.SelectedOrder]);
         int OrderCustomerIndex => System.Array.IndexOf(run.Batch.Rooms,targetRoom);
         // 주문이 없는 두 집도 기존 주민 외형을 재사용한다. 새로운 주문은 만들지 않는다.
-        int CustomerIndex => OrderCustomerIndex>=0?OrderCustomerIndex:(targetRoom-101)%customers.Length;
+        int CustomerIndex => run.stageData!=null?targetRoom-101:OrderCustomerIndex>=0?OrderCustomerIndex:(targetRoom-101)%customers.Length;
+        string TargetAddress => run.Address(targetRoom-101);
         bool InRange {get {var point=run!=null && OrderCustomerIndex>=0 && (firstPerson==null || !firstPerson.IsOpen) && run.Batch.Outside[targetRoom-101]?Customer:TargetDoor;
             return Mathf.Abs(player.position.x-point.position.x)<=interactionRadius && Mathf.Abs(player.position.y-point.position.y)<1.5f;}}
         /// <summary>HUD가 읽는 모달 표시 상태. 버튼 겹침을 막는 표시 정보이며 판정에는 사용하지 않는다.</summary>
@@ -70,7 +71,7 @@ namespace CookAndRun.Delivery
                 return $"기본 보상 {settlement.Outcome.BaseReward:N0}원\n감액 {settlement.AppliedPenaltyPercent}% (-{settlement.DiscountAmount:N0}원){loss}\n정산 금액 {settlement.NetReward:+#,0;-#,0;0}원";
             }
         }
-        public Transform Customer => OrderCustomerIndex>=0?customers[OrderCustomerIndex].transform:TargetDoor;
+        public Transform Customer => run.stageData!=null?customers[CustomerIndex].transform:OrderCustomerIndex>=0?customers[OrderCustomerIndex].transform:TargetDoor;
         public DeliveryCustomerState CustomerState => emerging?DeliveryCustomerState.Emerging:
             run.Batch.Outside[targetRoom-101]?DeliveryCustomerState.Available:DeliveryCustomerState.Inside;
         public DeliveryResult LastResult => lastResult;
@@ -95,8 +96,8 @@ namespace CookAndRun.Delivery
         }
         void UpdateSelected()
         {
-            presentation.order=Order;presentation.destinationDisplayName=Order.destinationId+"호";
-            presentation.customerDisplayName=new[]{"할머니","회사원","주민"}[run.SelectedOrder];
+            presentation.order=Order;presentation.destinationDisplayName=run.DestinationLabel(Order.destinationId);
+            presentation.customerDisplayName=run.stageData!=null?run.stageData.residents[CustomerIndex]:new[]{"할머니","회사원","주민"}[run.SelectedOrder];
 
         }
         /// <summary>구버전 연결 호환용. 영수증 선택은 폐지되었으며 현관 진입 시 해당 주문을 자동 선택한다.</summary>
@@ -104,9 +105,14 @@ namespace CookAndRun.Delivery
         /// <summary>구버전 버튼 연결 호환용. 영수증 창은 표시하지 않는다.</summary>
         public void OpenTravelReceipt() { view.CloseReceipts(); }
         /// <summary>HUD 읽기: 상호작용 중인 실제 배달지 ID. 이동/결과 중은 null이며 주문·정산 상태를 바꾸지 않는다.</summary>
-        public string ActiveDestinationId => stage==1 || stage==2 || stage==4 ? targetRoom.ToString() : null;
+        public string ActiveDestinationId => stage==1 || stage==2 || stage==4 || (firstPerson!=null && firstPerson.stage3Art!=null && firstPerson.IsOpen) ? TargetAddress : null;
         void RefreshWorld()
         {
+            if(run.stageData!=null) {
+                foreach(var resident in customers)resident.enabled=false;
+                for(int i=0;i<5;i++)doorBags[i].enabled=run.Batch.LeftBags[i];
+                return;
+            }
             if(lastBatch!=run.Batch.BatchNumber) {
                 lastBatch=run.Batch.BatchNumber;
                 for(int i=0;i<3;i++)customers[i].transform.position=new Vector3(doors[run.Batch.Rooms[i]-101].position.x+.9f,customers[i].transform.position.y,0);
@@ -143,7 +149,7 @@ namespace CookAndRun.Delivery
         {
             if(stage==0)targetRoom=101+Enumerable.Range(0,5).OrderBy(i=>Mathf.Abs(player.position.x-doors[i].position.x)).First();
             if(!CanStartInteraction)return;
-            int matching=System.Array.FindIndex(run.Batch.OrderIds,id=>run.Batch.Delivery.ReadOrder(id).destinationId==targetRoom.ToString());
+            int matching=System.Array.FindIndex(run.Batch.OrderIds,id=>run.Batch.Delivery.ReadOrder(id).destinationId==TargetAddress);
             if(matching>=0)run.SelectedOrder=matching;
             else if(run.Batch.Delivery.IsCompleted(Order.orderId)) {
                 int next=System.Array.FindIndex(run.Batch.OrderIds,id=>!run.Batch.Delivery.IsCompleted(id));
@@ -153,7 +159,7 @@ namespace CookAndRun.Delivery
             // 현관에 새로 진입하면 항상 노크/벨/문 앞의 세 행동부터 시작한다. 실제 호출 이력은 보존한다.
             run.Batch.Outside[targetRoom-101]=false;
             stage=1;view.ShowInteractionMenu(DeliveryCustomerState.Inside);
-            if(firstPerson!=null){firstPerson.SelectStage1Customer(CustomerIndex);firstPerson.Open(false);}
+            if(firstPerson!=null){firstPerson.SelectStage1Customer(CustomerIndex);firstPerson.SelectStage3House(targetRoom-101);firstPerson.Open(false);}
             GameAudio.Play(SoundCue.MenuOpen);
 
         }
@@ -225,15 +231,15 @@ namespace CookAndRun.Delivery
             if(stage!=2 || !CanDeliver || view.IsReceiptOpen || selectedBag==null)return;
             var bag=run.Batch.Delivery.ReadBag(selectedBag);if(bag==null)return;
             stage=4;view.ShowConfirmation(bag,run.Batch.Calls(run.SelectedOrder)|method);
-            view.confirmationDestination.text=$"주문 {Order.destinationId}호 / 현재 {targetRoom}호";
-            if(Order.destinationId!=targetRoom.ToString())view.confirmationDestination.text+="\n호수 불일치 · 100% 감액";
+            view.confirmationDestination.text=$"주문 {run.DestinationLabel(Order.destinationId)} / 현재 {run.DestinationLabel(TargetAddress)}";
+            if(Order.destinationId!=TargetAddress)view.confirmationDestination.text+="\n주소 불일치 · 100% 감액";
         }
         /// <summary>최종 전달 확정. 오배달도 감액 후 완료하고 봉투 하나만 소비. 종료/재선택/중복/이전 시도는 무소비.</summary>
         public void Confirm()
         {
             if(stage!=4 || !CanDeliver || view.IsReceiptOpen)return;
             int token=run.AttemptToken;
-            string extra=Order.destinationId!=targetRoom.ToString()?$"{Order.destinationId}호 주문을 {targetRoom}호에 전달했습니다. 100% 감액됩니다.":null;
+            string extra=Order.destinationId!=TargetAddress?$"{run.DestinationLabel(Order.destinationId)} 주문을 {run.DestinationLabel(TargetAddress)}에 전달했습니다. 100% 감액됩니다.":null;
             if(!run.Batch.Delivery.TryDeliverAccepted(Order.orderId,selectedBag,run.Batch.Calls(run.SelectedOrder)|method,
                 selectedRevision,true,r=>run.Settle(r,targetRoom,token),extra,out var result,out var rejection)) {view.SetMessage(rejection);return;}
             lastResult=result;stage=5;finishedReaction=false;
@@ -243,7 +249,7 @@ namespace CookAndRun.Delivery
         }
         IEnumerator Present(DeliveryResult result)
         {
-            string response=GameAudio.ReactionLine(result.Success);
+            string response=firstPerson!=null && firstPerson.stage3Art!=null?"":GameAudio.ReactionLine(result.Success);
             if(firstPerson!=null) {
                 yield return firstPerson.Deliver(result,response,CurrentCustomerVoice);
                 if(run.Ended)yield break;
@@ -269,7 +275,7 @@ namespace CookAndRun.Delivery
         {
             if(!CanAct || stage!=5 || !finishedReaction)return;
             stage=0;lastResult=null;selectedBag=null;method=DeliveryAction.None;view.Hide();
-            for(int i=0;i<3;i++)if(run.Batch.Delivery.IsCompleted(run.Batch.OrderIds[i]))run.Batch.Outside[run.Batch.Rooms[i]-101]=false;
+            for(int i=0;i<run.Batch.OrderIds.Length;i++)if(run.Batch.Delivery.IsCompleted(run.Batch.OrderIds[i]))run.Batch.Outside[run.Batch.Rooms[i]-101]=false;
             if(run.Batch.AllCompleted) {
                 run.NextBatch();lastBatch=-1;
                 foreach(var bag in doorBags)bag.enabled=false;

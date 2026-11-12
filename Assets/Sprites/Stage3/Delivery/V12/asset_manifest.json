@@ -1,0 +1,2874 @@
+{
+  "version": "1.2",
+  "coordinate_system": "Cell rects use integer top-left x/y, width/height. Unity y=atlasHeight-y-height. Visible bounds are cell-local top-left.",
+  "inspection_alpha_threshold": 128,
+  "status": "Image assets prepared; Unity integration and contact/occlusion playback not verified.",
+  "registration": "Equal cells are slicing guides, not common hinge/foot/handle pivots. Register each pose to fixed physical landmarks before playback. Never tight-fit and recenter every frame.",
+  "assets": [
+    {
+      "file": "Environment/house_10_fp_base.png",
+      "type": "background",
+      "width": 1672,
+      "height": 941,
+      "mode": "RGB",
+      "columns": 1,
+      "rows": 1,
+      "sha256": "e363f710cccbfa26219603c2b4167e7af2a76520a8730442b18abc019d884040",
+      "alpha_zero_pixels": 0,
+      "alpha_1_to_127_pixels": 0,
+      "alpha_255_pixels": 1573352,
+      "cells": [
+        {
+          "index": 0,
+          "rect": [
+            0,
+            0,
+            1672,
+            941
+          ],
+          "visible_bounds_alpha128": [
+            0,
+            0,
+            1672,
+            941
+          ]
+        }
+      ]
+    },
+    {
+      "file": "Environment/house_12-2_fp_base.png",
+      "type": "background",
+      "width": 1672,
+      "height": 941,
+      "mode": "RGB",
+      "columns": 1,
+      "rows": 1,
+      "sha256": "a5188dd8a65bc7831d3708533566308611aadbf62dfef583b370a514ddc7f487",
+      "alpha_zero_pixels": 0,
+      "alpha_1_to_127_pixels": 0,
+      "alpha_255_pixels": 1573352,
+      "cells": [
+        {
+          "index": 0,
+          "rect": [
+            0,
+            0,
+            1672,
+            941
+          ],
+          "visible_bounds_alpha128": [
+            0,
+            0,
+            1672,
+            941
+          ]
+        }
+      ]
+    },
+    {
+      "file": "Environment/house_12_fp_base.png",
+      "type": "background",
+      "width": 1672,
+      "height": 941,
+      "mode": "RGB",
+      "columns": 1,
+      "rows": 1,
+      "sha256": "0d38c7ebe9d95105033bae3ece97b9112b45d01fcbb9439c6633219c61241121",
+      "alpha_zero_pixels": 0,
+      "alpha_1_to_127_pixels": 0,
+      "alpha_255_pixels": 1573352,
+      "cells": [
+        {
+          "index": 0,
+          "rect": [
+            0,
+            0,
+            1672,
+            941
+          ],
+          "visible_bounds_alpha128": [
+            0,
+            0,
+            1672,
+            941
+          ]
+        }
+      ]
+    },
+    {
+      "file": "Environment/house_14_fp_base.png",
+      "type": "background",
+      "width": 1672,
+      "height": 941,
+      "mode": "RGB",
+      "columns": 1,
+      "rows": 1,
+      "sha256": "ee3c6728c92f2c8d460e67edbf245a5f6a1ef6fe8a8c01c257de60c2c677dd56",
+      "alpha_zero_pixels": 0,
+      "alpha_1_to_127_pixels": 0,
+      "alpha_255_pixels": 1573352,
+      "cells": [
+        {
+          "index": 0,
+          "rect": [
+            0,
+            0,
+            1672,
+            941
+          ],
+          "visible_bounds_alpha128": [
+            0,
+            0,
+            1672,
+            941
+          ]
+        }
+      ]
+    },
+    {
+      "file": "NPC/npc_10_delivery_20.png",
+      "type": "npc",
+      "width": 1122,
+      "height": 1402,
+      "mode": "RGBA",
+      "columns": 4,
+      "rows": 5,
+      "sha256": "41673109686b118b6b7165a925e9f156d1654bb15a5768d955784c329b7ed280",
+      "alpha_zero_pixels": 943909,
+      "alpha_1_to_127_pixels": 67539,
+      "alpha_255_pixels": 772,
+      "cells": [
+        {
+          "index": 0,
+          "rect": [
+            0,
+            0,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            83,
+            14,
+            239,
+            270
+          ]
+        },
+        {
+          "index": 1,
+          "rect": [
+            280,
+            0,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            64,
+            13,
+            218,
+            270
+          ]
+        },
+        {
+          "index": 2,
+          "rect": [
+            561,
+            0,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            43,
+            13,
+            200,
+            270
+          ]
+        },
+        {
+          "index": 3,
+          "rect": [
+            842,
+            0,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            29,
+            13,
+            184,
+            270
+          ]
+        },
+        {
+          "index": 4,
+          "rect": [
+            0,
+            280,
+            280,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            83,
+            11,
+            239,
+            268
+          ]
+        },
+        {
+          "index": 5,
+          "rect": [
+            280,
+            280,
+            281,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            64,
+            11,
+            221,
+            268
+          ]
+        },
+        {
+          "index": 6,
+          "rect": [
+            561,
+            280,
+            281,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            46,
+            11,
+            210,
+            268
+          ]
+        },
+        {
+          "index": 7,
+          "rect": [
+            842,
+            280,
+            280,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            31,
+            11,
+            186,
+            268
+          ]
+        },
+        {
+          "index": 8,
+          "rect": [
+            0,
+            561,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            83,
+            10,
+            252,
+            268
+          ]
+        },
+        {
+          "index": 9,
+          "rect": [
+            280,
+            561,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            65,
+            9,
+            221,
+            268
+          ]
+        },
+        {
+          "index": 10,
+          "rect": [
+            561,
+            561,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            47,
+            10,
+            212,
+            268
+          ]
+        },
+        {
+          "index": 11,
+          "rect": [
+            842,
+            561,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            30,
+            10,
+            201,
+            268
+          ]
+        },
+        {
+          "index": 12,
+          "rect": [
+            0,
+            841,
+            280,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            82,
+            10,
+            250,
+            267
+          ]
+        },
+        {
+          "index": 13,
+          "rect": [
+            280,
+            841,
+            281,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            64,
+            10,
+            224,
+            267
+          ]
+        },
+        {
+          "index": 14,
+          "rect": [
+            561,
+            841,
+            281,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            39,
+            10,
+            204,
+            267
+          ]
+        },
+        {
+          "index": 15,
+          "rect": [
+            842,
+            841,
+            280,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            30,
+            10,
+            190,
+            267
+          ]
+        },
+        {
+          "index": 16,
+          "rect": [
+            0,
+            1122,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            82,
+            8,
+            248,
+            267
+          ]
+        },
+        {
+          "index": 17,
+          "rect": [
+            280,
+            1122,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            52,
+            9,
+            230,
+            267
+          ]
+        },
+        {
+          "index": 18,
+          "rect": [
+            561,
+            1122,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            47,
+            9,
+            212,
+            266
+          ]
+        },
+        {
+          "index": 19,
+          "rect": [
+            842,
+            1122,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            30,
+            7,
+            190,
+            267
+          ]
+        }
+      ]
+    },
+    {
+      "file": "NPC/npc_12-2_delivery_20.png",
+      "type": "npc",
+      "width": 1122,
+      "height": 1402,
+      "mode": "RGBA",
+      "columns": 4,
+      "rows": 5,
+      "sha256": "ea16c051787ab720fc2911a77e856a56d5ec9478387847f7b235fe5e2e50bd1f",
+      "alpha_zero_pixels": 508204,
+      "alpha_1_to_127_pixels": 570037,
+      "alpha_255_pixels": 1200,
+      "cells": [
+        {
+          "index": 0,
+          "rect": [
+            0,
+            0,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            77,
+            12,
+            231,
+            265
+          ]
+        },
+        {
+          "index": 1,
+          "rect": [
+            280,
+            0,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            63,
+            12,
+            217,
+            265
+          ]
+        },
+        {
+          "index": 2,
+          "rect": [
+            561,
+            0,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            48,
+            12,
+            202,
+            265
+          ]
+        },
+        {
+          "index": 3,
+          "rect": [
+            842,
+            0,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            33,
+            12,
+            187,
+            265
+          ]
+        },
+        {
+          "index": 4,
+          "rect": [
+            0,
+            280,
+            280,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            77,
+            11,
+            232,
+            264
+          ]
+        },
+        {
+          "index": 5,
+          "rect": [
+            280,
+            280,
+            281,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            63,
+            11,
+            217,
+            264
+          ]
+        },
+        {
+          "index": 6,
+          "rect": [
+            561,
+            280,
+            281,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            48,
+            11,
+            215,
+            264
+          ]
+        },
+        {
+          "index": 7,
+          "rect": [
+            842,
+            280,
+            280,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            32,
+            11,
+            187,
+            264
+          ]
+        },
+        {
+          "index": 8,
+          "rect": [
+            0,
+            561,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            77,
+            10,
+            236,
+            263
+          ]
+        },
+        {
+          "index": 9,
+          "rect": [
+            280,
+            561,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            63,
+            10,
+            217,
+            263
+          ]
+        },
+        {
+          "index": 10,
+          "rect": [
+            561,
+            561,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            48,
+            10,
+            215,
+            263
+          ]
+        },
+        {
+          "index": 11,
+          "rect": [
+            842,
+            561,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            33,
+            10,
+            201,
+            263
+          ]
+        },
+        {
+          "index": 12,
+          "rect": [
+            0,
+            841,
+            280,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            77,
+            10,
+            245,
+            263
+          ]
+        },
+        {
+          "index": 13,
+          "rect": [
+            280,
+            841,
+            281,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            63,
+            10,
+            217,
+            263
+          ]
+        },
+        {
+          "index": 14,
+          "rect": [
+            561,
+            841,
+            281,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            48,
+            10,
+            202,
+            263
+          ]
+        },
+        {
+          "index": 15,
+          "rect": [
+            842,
+            841,
+            280,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            33,
+            10,
+            187,
+            263
+          ]
+        },
+        {
+          "index": 16,
+          "rect": [
+            0,
+            1122,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            77,
+            9,
+            245,
+            262
+          ]
+        },
+        {
+          "index": 17,
+          "rect": [
+            280,
+            1122,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            63,
+            9,
+            231,
+            262
+          ]
+        },
+        {
+          "index": 18,
+          "rect": [
+            561,
+            1122,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            48,
+            9,
+            215,
+            262
+          ]
+        },
+        {
+          "index": 19,
+          "rect": [
+            842,
+            1122,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            32,
+            9,
+            187,
+            262
+          ]
+        }
+      ]
+    },
+    {
+      "file": "NPC/npc_12_delivery_20.png",
+      "type": "npc",
+      "width": 1122,
+      "height": 1402,
+      "mode": "RGBA",
+      "columns": 4,
+      "rows": 5,
+      "sha256": "cc4f927f4d7c5ae7fb3714d9cde1d143f8963cb6bb37f49486e01ce933de1176",
+      "alpha_zero_pixels": 980988,
+      "alpha_1_to_127_pixels": 105530,
+      "alpha_255_pixels": 762,
+      "cells": [
+        {
+          "index": 0,
+          "rect": [
+            0,
+            0,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            91,
+            10,
+            231,
+            267
+          ]
+        },
+        {
+          "index": 1,
+          "rect": [
+            280,
+            0,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            76,
+            10,
+            216,
+            267
+          ]
+        },
+        {
+          "index": 2,
+          "rect": [
+            561,
+            0,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            60,
+            10,
+            201,
+            267
+          ]
+        },
+        {
+          "index": 3,
+          "rect": [
+            842,
+            0,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            45,
+            10,
+            186,
+            267
+          ]
+        },
+        {
+          "index": 4,
+          "rect": [
+            0,
+            280,
+            280,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            91,
+            8,
+            230,
+            265
+          ]
+        },
+        {
+          "index": 5,
+          "rect": [
+            280,
+            280,
+            281,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            76,
+            8,
+            216,
+            265
+          ]
+        },
+        {
+          "index": 6,
+          "rect": [
+            561,
+            280,
+            281,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            61,
+            9,
+            213,
+            265
+          ]
+        },
+        {
+          "index": 7,
+          "rect": [
+            842,
+            280,
+            280,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            45,
+            8,
+            186,
+            265
+          ]
+        },
+        {
+          "index": 8,
+          "rect": [
+            0,
+            561,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            91,
+            5,
+            243,
+            261
+          ]
+        },
+        {
+          "index": 9,
+          "rect": [
+            280,
+            561,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            76,
+            6,
+            216,
+            261
+          ]
+        },
+        {
+          "index": 10,
+          "rect": [
+            561,
+            561,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            61,
+            6,
+            213,
+            261
+          ]
+        },
+        {
+          "index": 11,
+          "rect": [
+            842,
+            561,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            46,
+            5,
+            199,
+            261
+          ]
+        },
+        {
+          "index": 12,
+          "rect": [
+            0,
+            841,
+            280,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            91,
+            2,
+            241,
+            281
+          ]
+        },
+        {
+          "index": 13,
+          "rect": [
+            280,
+            841,
+            281,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            76,
+            2,
+            216,
+            281
+          ]
+        },
+        {
+          "index": 14,
+          "rect": [
+            561,
+            841,
+            281,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            54,
+            2,
+            201,
+            281
+          ]
+        },
+        {
+          "index": 15,
+          "rect": [
+            842,
+            841,
+            280,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            46,
+            2,
+            186,
+            281
+          ]
+        },
+        {
+          "index": 16,
+          "rect": [
+            0,
+            1122,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            90,
+            0,
+            241,
+            256
+          ]
+        },
+        {
+          "index": 17,
+          "rect": [
+            280,
+            1122,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            70,
+            0,
+            228,
+            256
+          ]
+        },
+        {
+          "index": 18,
+          "rect": [
+            561,
+            1122,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            61,
+            0,
+            213,
+            256
+          ]
+        },
+        {
+          "index": 19,
+          "rect": [
+            842,
+            1122,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            46,
+            0,
+            186,
+            256
+          ]
+        }
+      ]
+    },
+    {
+      "file": "NPC/npc_14_delivery_20.png",
+      "type": "npc",
+      "width": 1122,
+      "height": 1402,
+      "mode": "RGBA",
+      "columns": 4,
+      "rows": 5,
+      "sha256": "384d3ff6e53dcf84cdf3089033f00ee44ce69c17347748f170b6939481df8720",
+      "alpha_zero_pixels": 841133,
+      "alpha_1_to_127_pixels": 97921,
+      "alpha_255_pixels": 2795,
+      "cells": [
+        {
+          "index": 0,
+          "rect": [
+            0,
+            0,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            64,
+            10,
+            225,
+            270
+          ]
+        },
+        {
+          "index": 1,
+          "rect": [
+            280,
+            0,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            50,
+            10,
+            211,
+            269
+          ]
+        },
+        {
+          "index": 2,
+          "rect": [
+            561,
+            0,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            35,
+            10,
+            196,
+            269
+          ]
+        },
+        {
+          "index": 3,
+          "rect": [
+            842,
+            0,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            19,
+            10,
+            208,
+            269
+          ]
+        },
+        {
+          "index": 4,
+          "rect": [
+            0,
+            280,
+            280,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            64,
+            9,
+            231,
+            268
+          ]
+        },
+        {
+          "index": 5,
+          "rect": [
+            280,
+            280,
+            281,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            50,
+            9,
+            217,
+            268
+          ]
+        },
+        {
+          "index": 6,
+          "rect": [
+            561,
+            280,
+            281,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            35,
+            9,
+            212,
+            268
+          ]
+        },
+        {
+          "index": 7,
+          "rect": [
+            842,
+            280,
+            280,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            16,
+            9,
+            197,
+            268
+          ]
+        },
+        {
+          "index": 8,
+          "rect": [
+            0,
+            561,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            61,
+            6,
+            252,
+            265
+          ]
+        },
+        {
+          "index": 9,
+          "rect": [
+            280,
+            561,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            47,
+            6,
+            210,
+            265
+          ]
+        },
+        {
+          "index": 10,
+          "rect": [
+            561,
+            561,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            31,
+            6,
+            213,
+            265
+          ]
+        },
+        {
+          "index": 11,
+          "rect": [
+            842,
+            561,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            16,
+            6,
+            218,
+            265
+          ]
+        },
+        {
+          "index": 12,
+          "rect": [
+            0,
+            841,
+            280,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            61,
+            4,
+            242,
+            264
+          ]
+        },
+        {
+          "index": 13,
+          "rect": [
+            280,
+            841,
+            281,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            50,
+            4,
+            226,
+            264
+          ]
+        },
+        {
+          "index": 14,
+          "rect": [
+            561,
+            841,
+            281,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            16,
+            4,
+            211,
+            264
+          ]
+        },
+        {
+          "index": 15,
+          "rect": [
+            842,
+            841,
+            280,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            20,
+            4,
+            196,
+            264
+          ]
+        },
+        {
+          "index": 16,
+          "rect": [
+            0,
+            1122,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            64,
+            3,
+            242,
+            263
+          ]
+        },
+        {
+          "index": 17,
+          "rect": [
+            280,
+            1122,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            31,
+            3,
+            228,
+            263
+          ]
+        },
+        {
+          "index": 18,
+          "rect": [
+            561,
+            1122,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            35,
+            3,
+            213,
+            263
+          ]
+        },
+        {
+          "index": 19,
+          "rect": [
+            842,
+            1122,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            20,
+            3,
+            187,
+            263
+          ]
+        }
+      ]
+    },
+    {
+      "file": "NPC/npc_16_delivery_20.png",
+      "type": "npc",
+      "width": 1122,
+      "height": 1402,
+      "mode": "RGBA",
+      "columns": 4,
+      "rows": 5,
+      "sha256": "9bd7964b3edd676a9f9acabbd1f12bebc4e0b2f10e51f61e133939c9743a0250",
+      "alpha_zero_pixels": 943405,
+      "alpha_1_to_127_pixels": 103484,
+      "alpha_255_pixels": 1744,
+      "cells": [
+        {
+          "index": 0,
+          "rect": [
+            0,
+            0,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            78,
+            13,
+            230,
+            260
+          ]
+        },
+        {
+          "index": 1,
+          "rect": [
+            280,
+            0,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            63,
+            13,
+            216,
+            260
+          ]
+        },
+        {
+          "index": 2,
+          "rect": [
+            561,
+            0,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            48,
+            13,
+            201,
+            260
+          ]
+        },
+        {
+          "index": 3,
+          "rect": [
+            842,
+            0,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            32,
+            13,
+            186,
+            260
+          ]
+        },
+        {
+          "index": 4,
+          "rect": [
+            0,
+            280,
+            280,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            78,
+            14,
+            230,
+            261
+          ]
+        },
+        {
+          "index": 5,
+          "rect": [
+            280,
+            280,
+            281,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            63,
+            13,
+            216,
+            261
+          ]
+        },
+        {
+          "index": 6,
+          "rect": [
+            561,
+            280,
+            281,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            48,
+            14,
+            214,
+            261
+          ]
+        },
+        {
+          "index": 7,
+          "rect": [
+            842,
+            280,
+            280,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            33,
+            14,
+            185,
+            261
+          ]
+        },
+        {
+          "index": 8,
+          "rect": [
+            0,
+            561,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            78,
+            16,
+            239,
+            261
+          ]
+        },
+        {
+          "index": 9,
+          "rect": [
+            280,
+            561,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            64,
+            16,
+            216,
+            261
+          ]
+        },
+        {
+          "index": 10,
+          "rect": [
+            561,
+            561,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            48,
+            16,
+            214,
+            261
+          ]
+        },
+        {
+          "index": 11,
+          "rect": [
+            842,
+            561,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            33,
+            16,
+            203,
+            261
+          ]
+        },
+        {
+          "index": 12,
+          "rect": [
+            0,
+            841,
+            280,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            78,
+            16,
+            244,
+            263
+          ]
+        },
+        {
+          "index": 13,
+          "rect": [
+            280,
+            841,
+            281,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            63,
+            16,
+            216,
+            263
+          ]
+        },
+        {
+          "index": 14,
+          "rect": [
+            561,
+            841,
+            281,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            34,
+            16,
+            201,
+            263
+          ]
+        },
+        {
+          "index": 15,
+          "rect": [
+            842,
+            841,
+            280,
+            281
+          ],
+          "visible_bounds_alpha128": [
+            33,
+            16,
+            185,
+            263
+          ]
+        },
+        {
+          "index": 16,
+          "rect": [
+            0,
+            1122,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            78,
+            17,
+            244,
+            263
+          ]
+        },
+        {
+          "index": 17,
+          "rect": [
+            280,
+            1122,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            48,
+            17,
+            230,
+            263
+          ]
+        },
+        {
+          "index": 18,
+          "rect": [
+            561,
+            1122,
+            281,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            48,
+            17,
+            214,
+            263
+          ]
+        },
+        {
+          "index": 19,
+          "rect": [
+            842,
+            1122,
+            280,
+            280
+          ],
+          "visible_bounds_alpha128": [
+            32,
+            16,
+            185,
+            263
+          ]
+        }
+      ]
+    },
+    {
+      "file": "Shared/brass_bell_button_2.png",
+      "type": "shared_reference",
+      "width": 1774,
+      "height": 887,
+      "mode": "RGBA",
+      "columns": 2,
+      "rows": 1,
+      "sha256": "2bc9c7c285dc653ea080d4f3c03647e5ea2f05492176fe6dfbde300b231b088a",
+      "alpha_zero_pixels": 1214904,
+      "alpha_1_to_127_pixels": 11653,
+      "alpha_255_pixels": 1453,
+      "cells": [
+        {
+          "index": 0,
+          "rect": [
+            0,
+            0,
+            887,
+            887
+          ],
+          "visible_bounds_alpha128": [
+            265,
+            135,
+            624,
+            736
+          ]
+        },
+        {
+          "index": 1,
+          "rect": [
+            887,
+            0,
+            887,
+            887
+          ],
+          "visible_bounds_alpha128": [
+            265,
+            135,
+            624,
+            736
+          ]
+        }
+      ]
+    },
+    {
+      "file": "Shared/delivery_envelope_reference.png",
+      "type": "shared_reference",
+      "width": 1322,
+      "height": 1190,
+      "mode": "RGBA",
+      "columns": 1,
+      "rows": 1,
+      "sha256": "a36df2773ee426247af2191bc53441aa4d918e8d3d50e20edf55865c96d02c62",
+      "alpha_zero_pixels": 1044523,
+      "alpha_1_to_127_pixels": 9711,
+      "alpha_255_pixels": 1444,
+      "cells": [
+        {
+          "index": 0,
+          "rect": [
+            0,
+            0,
+            1322,
+            1190
+          ],
+          "visible_bounds_alpha128": [
+            273,
+            238,
+            1092,
+            1050
+          ]
+        }
+      ]
+    },
+    {
+      "file": "Environment/door_10_outward_right_8.png",
+      "type": "door",
+      "width": 1774,
+      "height": 887,
+      "mode": "RGBA",
+      "columns": 4,
+      "rows": 2,
+      "sha256": "f81bfdc96b79150e92686a52932595eca6f799fc976a1f5f0654409eb7827791",
+      "alpha_zero_pixels": 965406,
+      "alpha_1_to_127_pixels": 30437,
+      "alpha_255_pixels": 2732,
+      "cells": [
+        {
+          "index": 0,
+          "rect": [
+            0,
+            0,
+            444,
+            444
+          ],
+          "visible_bounds_alpha128": [
+            101,
+            36,
+            384,
+            409
+          ]
+        },
+        {
+          "index": 1,
+          "rect": [
+            444,
+            0,
+            443,
+            444
+          ],
+          "visible_bounds_alpha128": [
+            102,
+            32,
+            380,
+            418
+          ]
+        },
+        {
+          "index": 2,
+          "rect": [
+            887,
+            0,
+            443,
+            444
+          ],
+          "visible_bounds_alpha128": [
+            105,
+            28,
+            370,
+            423
+          ]
+        },
+        {
+          "index": 3,
+          "rect": [
+            1330,
+            0,
+            444,
+            444
+          ],
+          "visible_bounds_alpha128": [
+            113,
+            23,
+            348,
+            432
+          ]
+        },
+        {
+          "index": 4,
+          "rect": [
+            0,
+            444,
+            444,
+            443
+          ],
+          "visible_bounds_alpha128": [
+            140,
+            20,
+            340,
+            435
+          ]
+        },
+        {
+          "index": 5,
+          "rect": [
+            444,
+            444,
+            443,
+            443
+          ],
+          "visible_bounds_alpha128": [
+            164,
+            20,
+            317,
+            435
+          ]
+        },
+        {
+          "index": 6,
+          "rect": [
+            887,
+            444,
+            443,
+            443
+          ],
+          "visible_bounds_alpha128": [
+            188,
+            20,
+            279,
+            435
+          ]
+        },
+        {
+          "index": 7,
+          "rect": [
+            1330,
+            444,
+            444,
+            443
+          ],
+          "visible_bounds_alpha128": [
+            206,
+            20,
+            268,
+            435
+          ]
+        }
+      ]
+    },
+    {
+      "file": "Environment/door_12_outward_right_8.png",
+      "type": "door",
+      "width": 1774,
+      "height": 887,
+      "mode": "RGBA",
+      "columns": 4,
+      "rows": 2,
+      "sha256": "c6e42e554d5bcc68cb2ad8ec5931938b1ae9c93fa717ed55698c50b98745560d",
+      "alpha_zero_pixels": 956954,
+      "alpha_1_to_127_pixels": 37441,
+      "alpha_255_pixels": 1643,
+      "cells": [
+        {
+          "index": 0,
+          "rect": [
+            0,
+            0,
+            444,
+            444
+          ],
+          "visible_bounds_alpha128": [
+            102,
+            35,
+            389,
+            410
+          ]
+        },
+        {
+          "index": 1,
+          "rect": [
+            444,
+            0,
+            443,
+            444
+          ],
+          "visible_bounds_alpha128": [
+            101,
+            31,
+            381,
+            419
+          ]
+        },
+        {
+          "index": 2,
+          "rect": [
+            887,
+            0,
+            443,
+            444
+          ],
+          "visible_bounds_alpha128": [
+            106,
+            29,
+            371,
+            421
+          ]
+        },
+        {
+          "index": 3,
+          "rect": [
+            1330,
+            0,
+            444,
+            444
+          ],
+          "visible_bounds_alpha128": [
+            113,
+            22,
+            351,
+            428
+          ]
+        },
+        {
+          "index": 4,
+          "rect": [
+            0,
+            444,
+            444,
+            443
+          ],
+          "visible_bounds_alpha128": [
+            137,
+            22,
+            341,
+            431
+          ]
+        },
+        {
+          "index": 5,
+          "rect": [
+            444,
+            444,
+            443,
+            443
+          ],
+          "visible_bounds_alpha128": [
+            169,
+            21,
+            319,
+            431
+          ]
+        },
+        {
+          "index": 6,
+          "rect": [
+            887,
+            444,
+            443,
+            443
+          ],
+          "visible_bounds_alpha128": [
+            192,
+            21,
+            285,
+            431
+          ]
+        },
+        {
+          "index": 7,
+          "rect": [
+            1330,
+            444,
+            444,
+            443
+          ],
+          "visible_bounds_alpha128": [
+            204,
+            22,
+            268,
+            431
+          ]
+        }
+      ]
+    },
+    {
+      "file": "Environment/door_12-2_outward_right_8.png",
+      "type": "door",
+      "width": 1774,
+      "height": 887,
+      "mode": "RGBA",
+      "columns": 4,
+      "rows": 2,
+      "sha256": "386698d81120d2df1c11fefec6fbf085ac1b38bb251551a60794215935bcf48f",
+      "alpha_zero_pixels": 956239,
+      "alpha_1_to_127_pixels": 40227,
+      "alpha_255_pixels": 1503,
+      "cells": [
+        {
+          "index": 0,
+          "rect": [
+            0,
+            0,
+            444,
+            444
+          ],
+          "visible_bounds_alpha128": [
+            104,
+            37,
+            386,
+            408
+          ]
+        },
+        {
+          "index": 1,
+          "rect": [
+            444,
+            0,
+            443,
+            444
+          ],
+          "visible_bounds_alpha128": [
+            105,
+            33,
+            381,
+            417
+          ]
+        },
+        {
+          "index": 2,
+          "rect": [
+            887,
+            0,
+            443,
+            444
+          ],
+          "visible_bounds_alpha128": [
+            108,
+            29,
+            373,
+            419
+          ]
+        },
+        {
+          "index": 3,
+          "rect": [
+            1330,
+            0,
+            444,
+            444
+          ],
+          "visible_bounds_alpha128": [
+            115,
+            22,
+            348,
+            428
+          ]
+        },
+        {
+          "index": 4,
+          "rect": [
+            0,
+            444,
+            444,
+            443
+          ],
+          "visible_bounds_alpha128": [
+            142,
+            21,
+            343,
+            431
+          ]
+        },
+        {
+          "index": 5,
+          "rect": [
+            444,
+            444,
+            443,
+            443
+          ],
+          "visible_bounds_alpha128": [
+            162,
+            20,
+            315,
+            433
+          ]
+        },
+        {
+          "index": 6,
+          "rect": [
+            887,
+            444,
+            443,
+            443
+          ],
+          "visible_bounds_alpha128": [
+            190,
+            20,
+            281,
+            432
+          ]
+        },
+        {
+          "index": 7,
+          "rect": [
+            1330,
+            444,
+            444,
+            443
+          ],
+          "visible_bounds_alpha128": [
+            192,
+            22,
+            273,
+            432
+          ]
+        }
+      ]
+    },
+    {
+      "file": "Environment/door_14_outward_right_8.png",
+      "type": "door",
+      "width": 1774,
+      "height": 887,
+      "mode": "RGBA",
+      "columns": 4,
+      "rows": 2,
+      "sha256": "81d3205492e43b733cfc54ac56969d356e6627ccffb732e451cdabe8d6ce4e06",
+      "alpha_zero_pixels": 974162,
+      "alpha_1_to_127_pixels": 26577,
+      "alpha_255_pixels": 2734,
+      "cells": [
+        {
+          "index": 0,
+          "rect": [
+            0,
+            0,
+            444,
+            444
+          ],
+          "visible_bounds_alpha128": [
+            103,
+            35,
+            385,
+            409
+          ]
+        },
+        {
+          "index": 1,
+          "rect": [
+            444,
+            0,
+            443,
+            444
+          ],
+          "visible_bounds_alpha128": [
+            105,
+            32,
+            382,
+            416
+          ]
+        },
+        {
+          "index": 2,
+          "rect": [
+            887,
+            0,
+            443,
+            444
+          ],
+          "visible_bounds_alpha128": [
+            107,
+            28,
+            368,
+            423
+          ]
+        },
+        {
+          "index": 3,
+          "rect": [
+            1330,
+            0,
+            444,
+            444
+          ],
+          "visible_bounds_alpha128": [
+            113,
+            21,
+            348,
+            431
+          ]
+        },
+        {
+          "index": 4,
+          "rect": [
+            0,
+            444,
+            444,
+            443
+          ],
+          "visible_bounds_alpha128": [
+            144,
+            18,
+            343,
+            433
+          ]
+        },
+        {
+          "index": 5,
+          "rect": [
+            444,
+            444,
+            443,
+            443
+          ],
+          "visible_bounds_alpha128": [
+            167,
+            18,
+            319,
+            433
+          ]
+        },
+        {
+          "index": 6,
+          "rect": [
+            887,
+            444,
+            443,
+            443
+          ],
+          "visible_bounds_alpha128": [
+            191,
+            18,
+            281,
+            433
+          ]
+        },
+        {
+          "index": 7,
+          "rect": [
+            1330,
+            444,
+            444,
+            443
+          ],
+          "visible_bounds_alpha128": [
+            208,
+            22,
+            270,
+            432
+          ]
+        }
+      ]
+    },
+    {
+      "file": "Environment/gate_16_outward_right_8.png",
+      "type": "door",
+      "width": 1774,
+      "height": 887,
+      "mode": "RGBA",
+      "columns": 4,
+      "rows": 2,
+      "sha256": "590c7877f8e319932220a01c6a3220f45e40544074bacee2c526c6335ffe3ad6",
+      "alpha_zero_pixels": 900929,
+      "alpha_1_to_127_pixels": 42136,
+      "alpha_255_pixels": 1307,
+      "cells": [
+        {
+          "index": 0,
+          "rect": [
+            0,
+            0,
+            444,
+            444
+          ],
+          "visible_bounds_alpha128": [
+            99,
+            24,
+            396,
+            399
+          ]
+        },
+        {
+          "index": 1,
+          "rect": [
+            444,
+            0,
+            443,
+            444
+          ],
+          "visible_bounds_alpha128": [
+            87,
+            23,
+            387,
+            407
+          ]
+        },
+        {
+          "index": 2,
+          "rect": [
+            887,
+            0,
+            443,
+            444
+          ],
+          "visible_bounds_alpha128": [
+            85,
+            22,
+            378,
+            415
+          ]
+        },
+        {
+          "index": 3,
+          "rect": [
+            1330,
+            0,
+            444,
+            444
+          ],
+          "visible_bounds_alpha128": [
+            92,
+            18,
+            357,
+            419
+          ]
+        },
+        {
+          "index": 4,
+          "rect": [
+            0,
+            444,
+            444,
+            443
+          ],
+          "visible_bounds_alpha128": [
+            134,
+            18,
+            355,
+            430
+          ]
+        },
+        {
+          "index": 5,
+          "rect": [
+            444,
+            444,
+            443,
+            443
+          ],
+          "visible_bounds_alpha128": [
+            154,
+            16,
+            311,
+            433
+          ]
+        },
+        {
+          "index": 6,
+          "rect": [
+            887,
+            444,
+            443,
+            443
+          ],
+          "visible_bounds_alpha128": [
+            172,
+            14,
+            284,
+            434
+          ]
+        },
+        {
+          "index": 7,
+          "rect": [
+            1330,
+            444,
+            444,
+            443
+          ],
+          "visible_bounds_alpha128": [
+            186,
+            16,
+            276,
+            434
+          ]
+        }
+      ]
+    },
+    {
+      "file": "Environment/house_16_fp_gate_both_open_base.png",
+      "type": "background",
+      "width": 1672,
+      "height": 941,
+      "mode": "RGB",
+      "columns": 1,
+      "rows": 1,
+      "sha256": "88326e7b30a927908ae4a22e42c7097accb0b620a459ee825b3c41dbf25ba4d4",
+      "alpha_zero_pixels": 0,
+      "alpha_1_to_127_pixels": 0,
+      "alpha_255_pixels": 1573352,
+      "cells": [
+        {
+          "index": 0,
+          "rect": [
+            0,
+            0,
+            1672,
+            941
+          ],
+          "visible_bounds_alpha128": [
+            0,
+            0,
+            1672,
+            941
+          ]
+        }
+      ]
+    },
+    {
+      "file": "Environment/gate_16_outward_left_8.png",
+      "type": "door",
+      "width": 1774,
+      "height": 887,
+      "mode": "RGBA",
+      "columns": 4,
+      "rows": 2,
+      "sha256": "4fa9ec4a69c54a6f031552d5eb41db9a5727935ecb2d281408a983c8074595f1",
+      "alpha_zero_pixels": 919691,
+      "alpha_1_to_127_pixels": 42952,
+      "alpha_255_pixels": 603,
+      "cells": [
+        {
+          "index": 0,
+          "rect": [
+            0,
+            0,
+            444,
+            444
+          ],
+          "visible_bounds_alpha128": [
+            97,
+            23,
+            383,
+            398
+          ]
+        },
+        {
+          "index": 1,
+          "rect": [
+            444,
+            0,
+            443,
+            444
+          ],
+          "visible_bounds_alpha128": [
+            92,
+            23,
+            383,
+            406
+          ]
+        },
+        {
+          "index": 2,
+          "rect": [
+            887,
+            0,
+            443,
+            444
+          ],
+          "visible_bounds_alpha128": [
+            89,
+            21,
+            374,
+            413
+          ]
+        },
+        {
+          "index": 3,
+          "rect": [
+            1330,
+            0,
+            444,
+            444
+          ],
+          "visible_bounds_alpha128": [
+            84,
+            17,
+            354,
+            416
+          ]
+        },
+        {
+          "index": 4,
+          "rect": [
+            0,
+            444,
+            444,
+            443
+          ],
+          "visible_bounds_alpha128": [
+            132,
+            17,
+            353,
+            431
+          ]
+        },
+        {
+          "index": 5,
+          "rect": [
+            444,
+            444,
+            443,
+            443
+          ],
+          "visible_bounds_alpha128": [
+            167,
+            16,
+            309,
+            434
+          ]
+        },
+        {
+          "index": 6,
+          "rect": [
+            887,
+            444,
+            443,
+            443
+          ],
+          "visible_bounds_alpha128": [
+            173,
+            14,
+            284,
+            434
+          ]
+        },
+        {
+          "index": 7,
+          "rect": [
+            1330,
+            444,
+            444,
+            443
+          ],
+          "visible_bounds_alpha128": [
+            161,
+            15,
+            250,
+            435
+          ]
+        }
+      ]
+    },
+    {
+      "file": "NPC/npc_16_double_gate_close_16.png",
+      "type": "npc_double_close",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "columns": 4,
+      "rows": 4,
+      "sha256": "c7ac92d02946e1ec709c2a4e6f5881356ff4a50a1f92735bf493607f9eb2821a",
+      "alpha_zero_pixels": 936444,
+      "alpha_1_to_127_pixels": 119666,
+      "alpha_255_pixels": 712,
+      "cells": [
+        {
+          "index": 0,
+          "rect": [
+            0,
+            0,
+            314,
+            314
+          ],
+          "visible_bounds_alpha128": [
+            88,
+            20,
+            258,
+            293
+          ]
+        },
+        {
+          "index": 1,
+          "rect": [
+            314,
+            0,
+            313,
+            314
+          ],
+          "visible_bounds_alpha128": [
+            84,
+            20,
+            254,
+            292
+          ]
+        },
+        {
+          "index": 2,
+          "rect": [
+            627,
+            0,
+            313,
+            314
+          ],
+          "visible_bounds_alpha128": [
+            84,
+            20,
+            268,
+            293
+          ]
+        },
+        {
+          "index": 3,
+          "rect": [
+            940,
+            0,
+            314,
+            314
+          ],
+          "visible_bounds_alpha128": [
+            85,
+            19,
+            256,
+            292
+          ]
+        },
+        {
+          "index": 4,
+          "rect": [
+            0,
+            314,
+            314,
+            313
+          ],
+          "visible_bounds_alpha128": [
+            79,
+            21,
+            247,
+            296
+          ]
+        },
+        {
+          "index": 5,
+          "rect": [
+            314,
+            314,
+            313,
+            313
+          ],
+          "visible_bounds_alpha128": [
+            87,
+            19,
+            242,
+            296
+          ]
+        },
+        {
+          "index": 6,
+          "rect": [
+            627,
+            314,
+            313,
+            313
+          ],
+          "visible_bounds_alpha128": [
+            45,
+            19,
+            242,
+            296
+          ]
+        },
+        {
+          "index": 7,
+          "rect": [
+            940,
+            314,
+            314,
+            313
+          ],
+          "visible_bounds_alpha128": [
+            85,
+            19,
+            243,
+            296
+          ]
+        },
+        {
+          "index": 8,
+          "rect": [
+            0,
+            627,
+            314,
+            313
+          ],
+          "visible_bounds_alpha128": [
+            88,
+            16,
+            271,
+            294
+          ]
+        },
+        {
+          "index": 9,
+          "rect": [
+            314,
+            627,
+            313,
+            313
+          ],
+          "visible_bounds_alpha128": [
+            84,
+            16,
+            268,
+            293
+          ]
+        },
+        {
+          "index": 10,
+          "rect": [
+            627,
+            627,
+            313,
+            313
+          ],
+          "visible_bounds_alpha128": [
+            84,
+            16,
+            269,
+            293
+          ]
+        },
+        {
+          "index": 11,
+          "rect": [
+            940,
+            627,
+            314,
+            313
+          ],
+          "visible_bounds_alpha128": [
+            85,
+            17,
+            270,
+            293
+          ]
+        },
+        {
+          "index": 12,
+          "rect": [
+            0,
+            940,
+            314,
+            314
+          ],
+          "visible_bounds_alpha128": [
+            79,
+            16,
+            269,
+            297
+          ]
+        },
+        {
+          "index": 13,
+          "rect": [
+            314,
+            940,
+            313,
+            314
+          ],
+          "visible_bounds_alpha128": [
+            87,
+            16,
+            266,
+            297
+          ]
+        },
+        {
+          "index": 14,
+          "rect": [
+            627,
+            940,
+            313,
+            314
+          ],
+          "visible_bounds_alpha128": [
+            45,
+            16,
+            266,
+            297
+          ]
+        },
+        {
+          "index": 15,
+          "rect": [
+            940,
+            940,
+            314,
+            314
+          ],
+          "visible_bounds_alpha128": [
+            85,
+            16,
+            268,
+            297
+          ]
+        }
+      ]
+    }
+  ]
+}

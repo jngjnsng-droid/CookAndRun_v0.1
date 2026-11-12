@@ -64,10 +64,27 @@ namespace CookAndRun.Delivery
                 !flow.IsSwitchingScene && !flow.IsStage1OpeningPending && flow.Session.LoadingDepth==0 && scene!="MainPlay" && scene!="Stage1_Start";
         }
         void LateUpdate() {
+            SyncDestinationOrders();
             RefreshResponsiveLayout();
             // 작은 타이머 UI(0/1번)에는 재화 칸이 없다. 숨긴 칸을 따라가는 정산 금액 효과도 생략한다.
             CookAndRun.Feedback.SessionFeedback.Bind(TimerRect, UseCounterPanels?moneyPanel.rectTransform:null,
                 resultImage!=null?resultImage.rectTransform:null);
+        }
+        void SyncDestinationOrders()
+        {
+            if(run==null || run.Batch==null || orderBoard==null || Flow.Instance==null)return;
+            bool apartment=SceneManager.GetActiveScene().name==run.DeliveryScene || SceneManager.GetActiveScene().name.StartsWith("Stage1_Delivery");
+            if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
+            var tutorial=run.IsTutorial?UnityEngine.Object.FindFirstObjectByType<TutorialDeliveryController>():null;
+            string id=delivery!=null?delivery.ActiveDestinationId:
+                tutorial!=null && (tutorial.InteractionStage==1 || tutorial.InteractionStage==2 || tutorial.InteractionStage==4)?tutorial.data.order.destinationId:null;
+            bool previous=automaticDestinationView;automaticDestinationView=apartment && id!=null;
+            bool exists=orderBoard.SetDestinationMode(automaticDestinationView,id);
+            ordersClose.gameObject.SetActive(!automaticDestinationView);
+            var residential=DeliveryUiLayout.ResidentialFirstPerson;
+            bool residentSpeaking=residential!=null && residential.Phase==DeliveryPresentationPhase.Reacting;
+            if(automaticDestinationView || previous)ordersPanel.SetActive(automaticDestinationView && exists && !residentSpeaking && Flow.Instance.Session.State==SessionState.Playing && !Flow.Instance.Session.IsPaused);
+            if(ordersPanel.activeSelf)orderBoard.Refresh();
         }
         /// <summary>화면 표시 담당: 해상도/Free Aspect 변경 시 상단·하단 여백과 모달 배율만 갱신한다.
         /// Canvas 루트나 주인공/맵 Scale은 변경하지 않는다. 시간·돈·주문 상태에는 영향이 없다.</summary>
@@ -128,12 +145,14 @@ namespace CookAndRun.Delivery
             var orderRect=(RectTransform)ordersPanel.transform;
             orderRect.anchorMin=orderRect.anchorMax=orderRect.pivot=new Vector2(compact?0:1,1);
             float panelTop=requestTop+requestHeight+8;
-            if(compact && timerRoot!=null && timerRoot.gameObject.activeInHierarchy)
+            if(DeliveryUiLayout.ResidentialFirstPerson!=null)panelTop=16;
+            if(compact && DeliveryUiLayout.Visible(timerRoot))
                 panelTop=Mathf.Max(panelTop,root.rect.yMax-InHudSpace(timerRoot,root).yMin+8);
             orderRect.anchoredPosition=new Vector2(compact?16:-16,-panelTop);
-            orderRect.sizeDelta=compact?new Vector2(Stage1OrderBoard.PanelWidth,Stage1OrderBoard.PanelHeight):new Vector2(760,610);
+            float panelWidth=DeliveryUiLayout.ResidentialFirstPerson!=null?Stage1OrderBoard.ResidentialPanelWidth:Stage1OrderBoard.PanelWidth;
+            orderRect.sizeDelta=compact?new Vector2(panelWidth,Stage1OrderBoard.PanelHeight):new Vector2(760,610);
             if(compact)ordersPanel.transform.localScale=Vector3.one*Mathf.Max(.1f,Mathf.Min(1,
-                (width-32)/Stage1OrderBoard.PanelWidth,(height-panelTop-12)/Stage1OrderBoard.PanelHeight));
+                (width-32)/panelWidth,(height-panelTop-12)/Stage1OrderBoard.PanelHeight));
             else FitPanel(ordersPanel,760,610,width,height);
             FitPanel(resultPanel,610,620,width,height);FitPanel(pausePanel,440,220,width,height);
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
@@ -224,7 +243,7 @@ namespace CookAndRun.Delivery
             int seconds=tutorial?(int)session.ElapsedSeconds:(int)Math.Ceiling(session.RemainingSeconds);
             status.text=$"{seconds/60:00}:{seconds%60:00}";
             walletValue.text=$"{session.Wallet:N0}원";
-            stageSummary.text=tutorial?$"STAGE {session.ChapterNumber} · 튜토리얼":$"STAGE {session.ChapterNumber}   수익 {session.ChapterRevenue:N0} / {session.CurrentRules.RevenueTarget:N0}원";
+            stageSummary.text=tutorial?$"STAGE {session.ChapterNumber} · 튜토리얼":$"STAGE {session.ChapterNumber}{(Flow.Instance!=null && Flow.Instance.IsDeliveryPractice?" · 연습":"")}   수익 {session.ChapterRevenue:N0} / {session.CurrentRules.RevenueTarget:N0}원";
             FitCounterValue(status);FitCounterValue(walletValue);
         }
         Rect InHudSpace(RectTransform target,RectTransform root)
@@ -311,22 +330,13 @@ namespace CookAndRun.Delivery
             if(displayFlow!=f)BindDisplayFlow();
             RefreshCounters();
             bool kitchen=SceneManager.GetActiveScene().name=="Kitchen";
-            bool apartment=SceneManager.GetActiveScene().name.StartsWith("Stage1_Delivery") || (run.IsTutorial && SceneManager.GetActiveScene().name==run.DeliveryScene);
+            bool apartment=SceneManager.GetActiveScene().name==run.DeliveryScene || SceneManager.GetActiveScene().name.StartsWith("Stage1_Delivery");
             // 이동 중에는 전체 주문을 직접 조회하고, 현관 상호작용 중에는 그 집의 주문만 자동 표시한다.
-            bool wasAutomatic=automaticDestinationView;
-            if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
             var tutorial=run.IsTutorial?UnityEngine.Object.FindFirstObjectByType<TutorialDeliveryController>():null;
-            string destinationId=delivery!=null?delivery.ActiveDestinationId:
-                tutorial!=null && (tutorial.InteractionStage==1 || tutorial.InteractionStage==2 || tutorial.InteractionStage==4)
-                    ?tutorial.data.order.destinationId:null;
-            automaticDestinationView=apartment && destinationId!=null;
-            bool hasDestination=orderBoard.SetDestinationMode(automaticDestinationView,destinationId);
-            ordersClose.gameObject.SetActive(!automaticDestinationView);
-            if(automaticDestinationView || wasAutomatic)
-                ordersPanel.SetActive(automaticDestinationView && playing && !s.IsPaused && hasDestination);
+            SyncDestinationOrders();
             int seconds=run.IsTutorial?(int)s.ElapsedSeconds:(int)Math.Ceiling(s.RemainingSeconds);
             SetTimer(seconds);
-            travelLabel.text=apartment?"가게로 돌아가기":"배달 시작";
+            travelLabel.text=run.stageData!=null && run.practiceMode?"연습 종료 · 스테이지 선택":apartment?"가게로 돌아가기":"배달 시작";
             bool assembly=AssemblyOpen;
             travel.gameObject.SetActive(!assembly);
             clear.gameObject.SetActive(!assembly && !run.IsTutorial);
@@ -349,7 +359,8 @@ namespace CookAndRun.Delivery
                 revenueValue.rectTransform.anchoredPosition=new Vector2(130,r.Passed?-5:15);
                 completedValue.rectTransform.anchoredPosition=new Vector2(130,r.Passed?-76:-55);
                 resultText.rectTransform.anchoredPosition=new Vector2(0,r.Passed?-143:-137);
-                resultText.text=$"보유 {r.WalletAtFinish:N0}원\n"+(r.Passed?"STAGE 2가 해금되었습니다.":"STAGE 1에 다시 도전하세요.");
+                resultText.text=run.stageData!=null && run.practiceMode?"연습 결과 · 일반 저장/해금에 반영되지 않습니다.\n"+(r.Passed?"연습 배달 완료":"연습에 다시 도전하세요."):
+                    $"보유 {r.WalletAtFinish:N0}원\n"+(r.Passed?$"STAGE {r.ChapterNumber+1}가 해금되었습니다.":$"STAGE {r.ChapterNumber}에 다시 도전하세요.");
                 retry.gameObject.SetActive(!r.Passed);
                 menu.GetComponent<RectTransform>().anchoredPosition=new Vector2(r.Passed?0:125,-220);
             }

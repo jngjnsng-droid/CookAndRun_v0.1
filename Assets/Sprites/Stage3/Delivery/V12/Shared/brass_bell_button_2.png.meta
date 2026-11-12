@@ -1,0 +1,949 @@
+fileFormatVersion: 2
+guid: 83047b0096e38b8419a7c4c429706724
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7051619357239368243
+    second: brass_bell_button_2_0
+  - first:
+      213: 3989498324363341662
+    second: brass_bell_button_2_1
+  - first:
+      213: -3410859448411111773
+    second: brass_bell_button_2_2
+  - first:
+      213: -8739402232528236199
+    second: brass_bell_button_2_3
+  - first:
+      213: 523337133329498771
+    second: brass_bell_button_2_4
+  - first:
+      213: 6214677760892066696
+    second: brass_bell_button_2_5
+  - first:
+      213: -4383637808159776621
+    second: brass_bell_button_2_6
+  - first:
+      213: 8984073808583632581
+    second: brass_bell_button_2_7
+  - first:
+      213: 2767847425378388994
+    second: brass_bell_button_2_8
+  - first:
+      213: -6254222994493353854
+    second: brass_bell_button_2_9
+  - first:
+      213: 278511740733140908
+    second: brass_bell_button_2_10
+  - first:
+      213: -541972032458995974
+    second: brass_bell_button_2_11
+  - first:
+      213: -4577709572047060387
+    second: brass_bell_button_2_12
+  - first:
+      213: 7080629148814509733
+    second: brass_bell_button_2_13
+  - first:
+      213: -4068320270019439587
+    second: brass_bell_button_2_14
+  - first:
+      213: 5379438982597213867
+    second: brass_bell_button_2_15
+  - first:
+      213: -7460848776446451759
+    second: brass_bell_button_2_16
+  - first:
+      213: 1869472582365264618
+    second: brass_bell_button_2_17
+  - first:
+      213: 5042174809224879049
+    second: brass_bell_button_2_18
+  - first:
+      213: -5633389238795184593
+    second: brass_bell_button_2_19
+  - first:
+      213: -3392597312922863908
+    second: brass_bell_button_2_20
+  - first:
+      213: 6338807339847695259
+    second: brass_bell_button_2_21
+  - first:
+      213: -2561256839874987985
+    second: brass_bell_button_2_22
+  - first:
+      213: -4057522666363125044
+    second: brass_bell_button_2_23
+  - first:
+      213: 7229308370417007234
+    second: brass_bell_button_2_24
+  - first:
+      213: 2528133474797833087
+    second: brass_bell_button_2_25
+  - first:
+      213: 1276996014696032101
+    second: brass_bell_button_2_26
+  - first:
+      213: 190972940717697357
+    second: brass_bell_button_2_27
+  - first:
+      213: -9038318970389088870
+    second: brass_bell_button_2_28
+  - first:
+      213: 4393631301841769875
+    second: brass_bell_button_2_29
+  - first:
+      213: -1995993146906652338
+    second: brass_bell_button_2_30
+  - first:
+      213: 5830906496810014287
+    second: brass_bell_button_2_31
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: brass_bell_button_2_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 648
+        height: 869
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33a558fb1726cd160800000000000000
+      internalID: 7051619357239368243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_1
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 840
+        width: 30
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5f61b7b69b8d5730800000000000000
+      internalID: 3989498324363341662
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_2
+      rect:
+        serializedVersion: 2
+        x: 867
+        y: 31
+        width: 878
+        height: 838
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3aebba637613aa0d0800000000000000
+      internalID: -3410859448411111773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_3
+      rect:
+        serializedVersion: 2
+        x: 685
+        y: 692
+        width: 52
+        height: 76
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95116ec09f767b680800000000000000
+      internalID: -8739402232528236199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_4
+      rect:
+        serializedVersion: 2
+        x: 685
+        y: 378
+        width: 191
+        height: 375
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39240e99954434700800000000000000
+      internalID: 523337133329498771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_5
+      rect:
+        serializedVersion: 2
+        x: 951
+        y: 642
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88bdd7b2f78fe3650800000000000000
+      internalID: 6214677760892066696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_6
+      rect:
+        serializedVersion: 2
+        x: 1586
+        y: 617
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3902aa493a03a23c0800000000000000
+      internalID: -4383637808159776621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_7
+      rect:
+        serializedVersion: 2
+        x: 1634
+        y: 618
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c6a48c7787ddac70800000000000000
+      internalID: 8984073808583632581
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_8
+      rect:
+        serializedVersion: 2
+        x: 754
+        y: 452
+        width: 17
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20c8826919e596620800000000000000
+      internalID: 2767847425378388994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_9
+      rect:
+        serializedVersion: 2
+        x: 782
+        y: 422
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 280d423a2598439a0800000000000000
+      internalID: -6254222994493353854
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_10
+      rect:
+        serializedVersion: 2
+        x: 716
+        y: 305
+        width: 85
+        height: 94
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cafac2cd3f87dd300800000000000000
+      internalID: 278511740733140908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_11
+      rect:
+        serializedVersion: 2
+        x: 935
+        y: 392
+        width: 18
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af6c517de478a78f0800000000000000
+      internalID: -541972032458995974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_12
+      rect:
+        serializedVersion: 2
+        x: 1586
+        y: 380
+        width: 12
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d52ca31e565b870c0800000000000000
+      internalID: -4577709572047060387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_13
+      rect:
+        serializedVersion: 2
+        x: 1677
+        y: 346
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a68d5132b2734260800000000000000
+      internalID: 7080629148814509733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_14
+      rect:
+        serializedVersion: 2
+        x: 1038
+        y: 295
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1458f0f44c6a87c0800000000000000
+      internalID: -4068320270019439587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_15
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 240
+        width: 70
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bae7890d04b97aa40800000000000000
+      internalID: 5379438982597213867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_16
+      rect:
+        serializedVersion: 2
+        x: 762
+        y: 215
+        width: 29
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1df500d219db57890800000000000000
+      internalID: -7460848776446451759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_17
+      rect:
+        serializedVersion: 2
+        x: 1621
+        y: 265
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aeab635a863b1f910800000000000000
+      internalID: 1869472582365264618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_18
+      rect:
+        serializedVersion: 2
+        x: 665
+        y: 204
+        width: 15
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9cb954f364769f540800000000000000
+      internalID: 5042174809224879049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_19
+      rect:
+        serializedVersion: 2
+        x: 689
+        y: 140
+        width: 78
+        height: 92
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f26da14955e22d1b0800000000000000
+      internalID: -5633389238795184593
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_20
+      rect:
+        serializedVersion: 2
+        x: 877
+        y: 194
+        width: 72
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd6b949f7b21be0d0800000000000000
+      internalID: -3392597312922863908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_21
+      rect:
+        serializedVersion: 2
+        x: 1627
+        y: 209
+        width: 17
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9bb24fe0b7f7f750800000000000000
+      internalID: 6338807339847695259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_22
+      rect:
+        serializedVersion: 2
+        x: 1578
+        y: 152
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2836b86976947cd0800000000000000
+      internalID: -2561256839874987985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_23
+      rect:
+        serializedVersion: 2
+        x: 607
+        y: 64
+        width: 13
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc28453f1a8c0b7c0800000000000000
+      internalID: -4057522666363125044
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_24
+      rect:
+        serializedVersion: 2
+        x: 639
+        y: 71
+        width: 35
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28ab67e09a9a35460800000000000000
+      internalID: 7229308370417007234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_25
+      rect:
+        serializedVersion: 2
+        x: 296
+        y: 33
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f7b491e200cb51320800000000000000
+      internalID: 2528133474797833087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_26
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 47
+        width: 8
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 567eb8b0c1dc8b110800000000000000
+      internalID: 1276996014696032101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_27
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 37
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d49a035b0e876a200800000000000000
+      internalID: 190972940717697357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_28
+      rect:
+        serializedVersion: 2
+        x: 375
+        y: 17
+        width: 15
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a95b84398c0719280800000000000000
+      internalID: -9038318970389088870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_29
+      rect:
+        serializedVersion: 2
+        x: 524
+        y: 15
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 395d05cf36059fc30800000000000000
+      internalID: 4393631301841769875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_30
+      rect:
+        serializedVersion: 2
+        x: 530
+        y: 13
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e41d380eececc44e0800000000000000
+      internalID: -1995993146906652338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: brass_bell_button_2_31
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 21
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f46d0ecb09a8be050800000000000000
+      internalID: 5830906496810014287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      brass_bell_button_2_0: 7051619357239368243
+      brass_bell_button_2_1: 3989498324363341662
+      brass_bell_button_2_10: 278511740733140908
+      brass_bell_button_2_11: -541972032458995974
+      brass_bell_button_2_12: -4577709572047060387
+      brass_bell_button_2_13: 7080629148814509733
+      brass_bell_button_2_14: -4068320270019439587
+      brass_bell_button_2_15: 5379438982597213867
+      brass_bell_button_2_16: -7460848776446451759
+      brass_bell_button_2_17: 1869472582365264618
+      brass_bell_button_2_18: 5042174809224879049
+      brass_bell_button_2_19: -5633389238795184593
+      brass_bell_button_2_2: -3410859448411111773
+      brass_bell_button_2_20: -3392597312922863908
+      brass_bell_button_2_21: 6338807339847695259
+      brass_bell_button_2_22: -2561256839874987985
+      brass_bell_button_2_23: -4057522666363125044
+      brass_bell_button_2_24: 7229308370417007234
+      brass_bell_button_2_25: 2528133474797833087
+      brass_bell_button_2_26: 1276996014696032101
+      brass_bell_button_2_27: 190972940717697357
+      brass_bell_button_2_28: -9038318970389088870
+      brass_bell_button_2_29: 4393631301841769875
+      brass_bell_button_2_3: -8739402232528236199
+      brass_bell_button_2_30: -1995993146906652338
+      brass_bell_button_2_31: 5830906496810014287
+      brass_bell_button_2_4: 523337133329498771
+      brass_bell_button_2_5: 6214677760892066696
+      brass_bell_button_2_6: -4383637808159776621
+      brass_bell_button_2_7: 8984073808583632581
+      brass_bell_button_2_8: 2767847425378388994
+      brass_bell_button_2_9: -6254222994493353854
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

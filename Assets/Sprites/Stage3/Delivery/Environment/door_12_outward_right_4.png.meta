@@ -1,0 +1,452 @@
+fileFormatVersion: 2
+guid: 9dd5b51e0686e74409650f7ceb652221
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4968957636514179924
+    second: door_12_outward_right_4_0
+  - first:
+      213: 4521470565962943839
+    second: door_12_outward_right_4_1
+  - first:
+      213: -8576733096256232257
+    second: door_12_outward_right_4_2
+  - first:
+      213: 5758041040364075929
+    second: door_12_outward_right_4_3
+  - first:
+      213: 7379747926622952141
+    second: door_12_outward_right_4_4
+  - first:
+      213: 5889348610865111488
+    second: door_12_outward_right_4_5
+  - first:
+      213: 8400447268117720428
+    second: door_12_outward_right_4_6
+  - first:
+      213: -5463859123183734135
+    second: door_12_outward_right_4_7
+  - first:
+      213: -398395958717109171
+    second: door_12_outward_right_4_8
+  - first:
+      213: 2817764678235014654
+    second: door_12_outward_right_4_9
+  - first:
+      213: 6732578444815824266
+    second: door_12_outward_right_4_10
+  - first:
+      213: 6210309616498307501
+    second: door_12_outward_right_4_11
+  - first:
+      213: -8592671398602548614
+    second: door_12_outward_right_4_12
+  - first:
+      213: -1818666816568515860
+    second: door_12_outward_right_4_13
+  - first:
+      213: 71377533519826923
+    second: door_12_outward_right_4_14
+  - first:
+      213: 7082631586425817503
+    second: door_12_outward_right_4_15
+  - first:
+      213: 7790979846598303268
+    second: door_12_outward_right_4_16
+  - first:
+      213: 7670077384970951815
+    second: door_12_outward_right_4_17
+  - first:
+      213: 8075627260861291482
+    second: door_12_outward_right_4_18
+  - first:
+      213: -8063250653853271288
+    second: door_12_outward_right_4_19
+  - first:
+      213: 5680813791073922628
+    second: door_12_outward_right_4_20
+  - first:
+      213: 1346309429227792708
+    second: door_12_outward_right_4_21
+  - first:
+      213: 4892787262366363035
+    second: door_12_outward_right_4_22
+  - first:
+      213: 8078955704153883188
+    second: door_12_outward_right_4_23
+  - first:
+      213: -653937742871635749
+    second: door_12_outward_right_4_24
+  - first:
+      213: -2177370576874792154
+    second: door_12_outward_right_4_25
+  - first:
+      213: -4337265043286436792
+    second: door_12_outward_right_4_26
+  - first:
+      213: -7749196048318129558
+    second: door_12_outward_right_4_27
+  - first:
+      213: 5576962302808857871
+    second: door_12_outward_right_4_28
+  - first:
+      213: -6370089960910224456
+    second: door_12_outward_right_4_29
+  - first:
+      213: -3712374270924226960
+    second: door_12_outward_right_4_30
+  - first:
+      213: 6349156924523583407
+    second: door_12_outward_right_4_31
+  - first:
+      213: -857371691379520561
+    second: door_12_outward_right_4_32
+  - first:
+      213: -8873792159570350676
+    second: door_12_outward_right_4_33
+  - first:
+      213: 4058540825951142934
+    second: door_12_outward_right_4_34
+  - first:
+      213: 4486627211627000077
+    second: door_12_outward_right_4_35
+  - first:
+      213: 5081385808776773491
+    second: door_12_outward_right_4_36
+  - first:
+      213: 3477111024320316039
+    second: door_12_outward_right_4_37
+  - first:
+      213: -1685870247769708762
+    second: door_12_outward_right_4_38
+  - first:
+      213: 3081002512385803106
+    second: door_12_outward_right_4_39
+  - first:
+      213: 25405718284708082
+    second: door_12_outward_right_4_40
+  - first:
+      213: 7378800485897768155
+    second: door_12_outward_right_4_41
+  - first:
+      213: -6567536607961113195
+    second: door_12_outward_right_4_42
+  - first:
+      213: 8752529165942369278
+    second: door_12_outward_right_4_43
+  - first:
+      213: 6747756483875690299
+    second: door_12_outward_right_4_44
+  - first:
+      213: -9136458798071676916
+    second: door_12_outward_right_4_45
+  - first:
+      213: -6696927219069443594
+    second: door_12_outward_right_4_46
+  - first:
+      213: -7095698501269997898
+    second: door_12_outward_right_4_47
+  - first:
+      213: -4031750366570368507
+    second: door_12_outward_right_4_48
+  - first:
+      213: -809354706003102848
+    second: door_12_outward_right_4_49
+  - first:
+      213: -6728563726305624573
+    second: door_12_outward_right_4_50
+  - first:
+      213: -8921707781081990079
+    second: door_12_outward_right_4_51
+  - first:
+      213: 8792797390841713074
+    second: door_12_outward_right_4_52
+  - first:
+      213: 4072168063289285845
+    second: door_12_outward_right_4_53
+  - first:
+      213: -4009219070470203945
+    second: door_12_outward_right_4_54
+  - first:
+      213: -2973575960907040006
+    second: door_12_outward_right_4_55
+  - first:
+      213: -2026750605676431526
+    second: door_12_outward_right_4_56
+  - first:
+      213: -5280415431793206141
+    second: door_12_outward_right_4_57
+  - first:
+      213: 2062375313996635904
+    second: door_12_outward_right_4_58
+  - first:
+      213: 199467868828469850
+    second: door_12_outward_right_4_59
+  - first:
+      213: -7878287786053776236
+    second: door_12_outward_right_4_60
+  - first:
+      213: 3699316742825425713
+    second: door_12_outward_right_4_61
+  - first:
+      213: 2166686206973988693
+    second: door_12_outward_right_4_62
+  - first:
+      213: -5216125894960700701
+    second: door_12_outward_right_4_63
+  - first:
+      213: -1868817766773901686
+    second: door_12_outward_right_4_64
+  - first:
+      213: -4732418386777367663
+    second: door_12_outward_right_4_65
+  - first:
+      213: 6907870247326295711
+    second: door_12_outward_right_4_66
+  - first:
+      213: -6879861572419103488
+    second: door_12_outward_right_4_67
+  - first:
+      213: -1927580339541423550
+    second: door_12_outward_right_4_68
+  - first:
+      213: 5675979495202127952
+    second: door_12_outward_right_4_69
+  - first:
+      213: 6002380298364817724
+    second: door_12_outward_right_4_70
+  - first:
+      213: 3299865616735600459
+    second: door_12_outward_right_4_71
+  - first:
+      213: -3224565864316439995
+    second: door_12_outward_right_4_72
+  - first:
+      213: -4371635753026695619
+    second: door_12_outward_right_4_73
+  - first:
+      213: -4061237902960562564
+    second: door_12_outward_right_4_74
+  - first:
+      213: -1342354321003636767
+    second: door_12_outward_right_4_75
+  - first:
+      213: 853990410852836600
+    second: door_12_outward_right_4_76
+  - first:
+      213: 5177425713370379365
+    second: door_12_outward_right_4_77
+  - first:
+      213: 5613054603643730252
+    second: door_12_outward_right_4_78
+  - first:
+      213: -3298692900007229739
+    second: door_12_outward_right_4_79
+  - first:
+      213: 2442213462421687135
+    second: door_12_outward_right_4_80
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 1
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: 00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 627
+        width: 627
+        height: 627
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4af2e95be83d024b99c5eca63117904
+      internalID: 1967398528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 627
+        width: 627
+        height: 627
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 550e9edc6f1761f48ab76fbda59d90ab
+      internalID: 164616557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 627
+        height: 627
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bc102b2a913bd5946a964d62b7bd7a68
+      internalID: 1167889251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 0
+        width: 627
+        height: 627
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f1ce7d5eb97c384d8b1e2d80f167d3c
+      internalID: 1967417084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 84cae1adb9248f046ae09f3b36e79966
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      00: 1967398528
+      01: 164616557
+      02: 1167889251
+      03: 1967417084
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

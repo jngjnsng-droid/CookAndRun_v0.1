@@ -1,5 +1,20 @@
 # 백엔드 A 작동 코드 연결 안내
 
+## 2026-11-11 주택가 전용 배달 연습과 HUD
+
+- B의 새 회차 시작 요청 `StartDeliveryStageSession(stageNumber, target, practice)`에 선택 인자 practice(기본 false)를 추가했다. true는 3번 전용 연습 씬에서만 사용한다. 현재 Session을 보존하고 별도 회차를 준비하며, `IsDeliveryPractice`를 새 화면/OnEnable에서 조회한다. Changed는 기존처럼 구독/해제하고 시간·재화를 중복 변경하지 않는다.
+- 연습에서는 SaveProgress와 클리어 해금 기록을 차단한다. 선택/메뉴 복귀 또는 연습 외 씬 전환 때 보존된 Session으로 복원하며, 연습 Run/봉투는 기존 선택 복귀의 폐기 경로로 정리한다. 연습 실패/클리어 수익을 일반 저장에 합산하지 않는다.
+- Stage1Run은 주택가 practiceMode=true의 최초/명시적 회차 재시작에만 SupplyPracticeBags를 호출한다. 주문마다 한 봉투, 회차 토큰+일련번호 ID, 공통 DeliverySession의 깊은 복사를 사용한다. 연습의 주방 복귀 요청은 선택 화면으로 나가며, 일반 모드에는 연습 공급이 없다.
+- 1인칭에서 HUD를 숨기는 것은 CanvasGroup 표시 조정이다. 현재 집 주문 카드만 주소로 조회하며, 시간 진행/영업 제한/정산은 기존 관리자가 소유한다. 표시 코드는 Session의 값만 읽는다.
+
+## 2026-11-10 3스테이지 주택가 기본 배달
+
+- Stage_Select의 기존 해금 조건을 통과한 3번 선택은 Stage3_Start → 공통 Kitchen → Stage3_Delivery로 이어진다. 상태 변경은 기존 공통 Run에서 `GameFlowController.StartDeliveryStageSession(3, target)`으로 요청한다. target은 원 단위이며 기존 기본 검증 목표를 재사용한 값으로 최종 밸런스가 아니다. Session은 표시용 읽기만 한다.
+- 공통 DeliverySession/Stage1Batch/Stage1Run의 실제 포장·봉투·호출 기록·판정·정산을 공유한다. 3번 회차의 OrderOutcome.ChapterNumber는 3이다. 화면에서 돈·시간·소비를 중복 변경하지 않는다.
+- `Stage3BasicOrders.asset`의 기본 주문 대상은 10/12/16번지의 3건이다. 12-2/14번지도 주민 프로필과 상호작용 지점을 갖지만 주문 대상/완료 조건과는 별개다. 기존 지원 음식·요청만 사용하며 비건 기준·새 조리 규칙·추격/쟁탈 규칙은 정하지 않았다.
+- `Stage1Run.stageData`는 새 회차 전에 연결하고 왕복 중 변경하지 않는다. `Address(slot)`은 내부 0~4 슬롯을 실제 문자열 주소로 바꾸며 범위 밖은 빈 문자열이다. `DestinationLabel(address)`는 표시만 한다. 기존 튜토리얼/아파트는 stageData가 null이므로 종전 연결을 유지한다.
+- `Changed`는 OnEnable 구독/OnDisable 해제한다. 새 화면은 이벤트 재실행 없이 Batch/Session을 즉시 읽는다. 호출 기록은 창 닫기/왕복으로 지우지 않으며, 실제 포장 인계와 최종 전달은 기존 회차 토큰/Revision 검증을 따른다. 상세 표시 연결은 [Stage3-Delivery-Integration.md](Stage3-Delivery-Integration.md)를 참조한다.
+
 ## 2026-11-09 튜토리얼 햄버거 완성 후 나가기 안내
 
 - 튜토리얼 F/완성 버튼은 같은 저장 경로를 사용한다. 버거 한 개를 저장한 뒤 도마를 초기화하지 않고 `TutorialExitReady`를 유지한다. 본편은 기존처럼 다음 버거를 계속 조립한다.
@@ -672,3 +687,10 @@ NPC가 문을 닫을 때 `handleGrip`의 복제 손을 표시하지 않는다. `
 - 처음부터는 기존 기록이 있을 때 화면에서 초기화 내용을 확인한 뒤 `StartFreshTutorial()`을 호출한다. A가 재화·구매·해금을 초기화하고 튜토리얼을 시작한다. true일 때만 프론트가 기존 B Run/HUD와 음식을 정리하고 오프닝 재생을 준비한다.
 - 이어하기는 `ContinueSavedGame()`을 호출한다. 실행 중 회차는 기존 주방 재개, 재실행 후 튜토리얼 완료 기록이 있으면 저장 재화·구매·해금을 보존한 Stage_Select, 미완료면 튜토리얼 시작이다. 조리 중 음식·배달 위치·초 단위 진행은 영구 저장 대상이 아니다.
 - false 반환은 저장 없음/전환 중/씬 누락으로 현재 메뉴를 유지한다. 기존 저장은 사용자가 처음부터 시작을 확정하기 전에는 변경하지 않는다.
+
+### 스테이지3 현관 표시 갱신
+
+- 프론트는 현재 현관의 destinationId로 공통 CompactOrder를 조회한다. 현관 주문 없음도 표시하며 영수증 선택으로 전달 대상이나 정산을 변경하지 않는다.
+- 1인칭 HUD 숨김과 공통 메뉴/가방 배치는 표시만 바꾼다. 호출 후 문 열림 완료까지 입력을 막는 기존 Controller 흐름과 Flow의 시간/정산 경로를 유지한다. 상세 등록은 `Stage3-Delivery-Integration.md`를 참고한다.
+- 현재 집의 미완료 주문이 없으면 카드 GameObject 전체를 숨긴다. 가방 수량과 무관하며 `GameFlowController`의 판정/정산 상태를 변경하지 않는다. 공통 HUD Update/LateUpdate가 같은 조회 경로를 사용한다.
+- 주민 반응은 실제 현관 Art와 최종 `DeliveryResult.Success`를 읽는다. 음식이 맞아도 배달 조건 실패이면 실패 대사다. 이유는 기존 `DeliveryResultDisplay.Sections` 결과 창에서 표시한다. 첫 인칭 대사는 한 번만 표시하고 결과 복귀 때 공용 응답은 비워 중복을 막는다. 이 표시는 소비·정산·호출 기록을 변경하지 않는다.

@@ -1,0 +1,1518 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1745c23f9c7a7a42bc65d78faab49aa, type: 3}
+  m_Name: Stage3DeliveryArt
+  m_EditorClassIdentifier: 
+  houses:
+  - address: 10
+    residentName: "\uC7A5\uBBF8 \uD560\uBA38\uB2C8"
+    successLine: "\uB531 \uC8FC\uBB38\uB300\uB85C\uB124! \uC190\uC8FC\uB791 \uB098\uB220
+      \uBA39\uC73C\uB824 \uD588\uB294\uB370\u2026 \uC190\uC8FC \uAC74 \uD558\uB098
+      \uB354 \uC2DC\uCF1C\uC57C\uACA0\uB2E4."
+    failureLine: "\uC774\uAC74 \uB0B4\uAC00 \uC2DC\uD0A8 \uAC8C \uC544\uB2C8\uC796\uB2C8.
+      \uC601\uC218\uC99D \uC880 \uD3B4 \uBD10\uB77C. \uD560\uBBF8\uAC00 \uB3CB\uBCF4\uAE30
+      \uAC00\uC838\uC62C\uAC8C."
+    background: {fileID: 838933709, guid: eea446ec73b13144aa47141423dd14bb, type: 3}
+    npc:
+    - {fileID: -360301982, guid: 24cdd5a56abc8f541a02a0ee58943f34, type: 3}
+    - {fileID: 383057842, guid: 24cdd5a56abc8f541a02a0ee58943f34, type: 3}
+    - {fileID: 588929247, guid: 24cdd5a56abc8f541a02a0ee58943f34, type: 3}
+    - {fileID: 405906932, guid: 24cdd5a56abc8f541a02a0ee58943f34, type: 3}
+    - {fileID: 418221115, guid: 24cdd5a56abc8f541a02a0ee58943f34, type: 3}
+    - {fileID: 135551875, guid: 24cdd5a56abc8f541a02a0ee58943f34, type: 3}
+    - {fileID: -184454461, guid: 24cdd5a56abc8f541a02a0ee58943f34, type: 3}
+    - {fileID: -1274343315, guid: 24cdd5a56abc8f541a02a0ee58943f34, type: 3}
+    - {fileID: -1522079726, guid: 24cdd5a56abc8f541a02a0ee58943f34, type: 3}
+    - {fileID: 802149343, guid: 24cdd5a56abc8f541a02a0ee58943f34, type: 3}
+    - {fileID: 1936585536, guid: 24cdd5a56abc8f541a02a0ee58943f34, type: 3}
+    - {fileID: -1674557700, guid: 24cdd5a56abc8f541a02a0ee58943f34, type: 3}
+    - {fileID: -209043925, guid: 24cdd5a56abc8f541a02a0ee58943f34, type: 3}
+    - {fileID: 477445883, guid: 24cdd5a56abc8f541a02a0ee58943f34, type: 3}
+    - {fileID: -1481045054, guid: 24cdd5a56abc8f541a02a0ee58943f34, type: 3}
+    - {fileID: -1100529470, guid: 24cdd5a56abc8f541a02a0ee58943f34, type: 3}
+    - {fileID: 1598938751, guid: 24cdd5a56abc8f541a02a0ee58943f34, type: 3}
+    - {fileID: -1821383082, guid: 24cdd5a56abc8f541a02a0ee58943f34, type: 3}
+    - {fileID: 141643959, guid: 24cdd5a56abc8f541a02a0ee58943f34, type: 3}
+    - {fileID: -2071818202, guid: 24cdd5a56abc8f541a02a0ee58943f34, type: 3}
+    doors:
+    - {fileID: 1730259145, guid: 84da5a50782a9ba40a0d328b73190801, type: 3}
+    - {fileID: -2070624407, guid: 84da5a50782a9ba40a0d328b73190801, type: 3}
+    - {fileID: -849419452, guid: 84da5a50782a9ba40a0d328b73190801, type: 3}
+    - {fileID: -1114334627, guid: 84da5a50782a9ba40a0d328b73190801, type: 3}
+    - {fileID: 1710739162, guid: 84da5a50782a9ba40a0d328b73190801, type: 3}
+    - {fileID: -1285041591, guid: 84da5a50782a9ba40a0d328b73190801, type: 3}
+    - {fileID: 161098914, guid: 84da5a50782a9ba40a0d328b73190801, type: 3}
+    - {fileID: -317892362, guid: 84da5a50782a9ba40a0d328b73190801, type: 3}
+    feet:
+    - {x: 167.5, y: 10}
+    - {x: 147, y: 10}
+    - {x: 128.5, y: 10}
+    - {x: 111, y: 10}
+    - {x: 166.5, y: 13}
+    - {x: 147, y: 13}
+    - {x: 128, y: 13}
+    - {x: 112, y: 13}
+    - {x: 166, y: 12}
+    - {x: 146.5, y: 12}
+    - {x: 128.5, y: 12}
+    - {x: 111, y: 12}
+    - {x: 167, y: 14}
+    - {x: 147.5, y: 14}
+    - {x: 130.5, y: 14}
+    - {x: 113, y: 14}
+    - {x: 167, y: 13}
+    - {x: 148, y: 13}
+    - {x: 131.5, y: 14}
+    - {x: 115.5, y: 13}
+    hinges:
+    - {x: 376, y: 89}
+    - {x: 372, y: 89}
+    - {x: 362, y: 89}
+    - {x: 340, y: 89}
+    - {x: 332, y: 88}
+    - {x: 309, y: 88}
+    - {x: 271, y: 88}
+    - {x: 260, y: 88}
+    handles:
+    - {x: 231, y: 275}
+    - {x: 0, y: 0}
+    - {x: 0, y: 0}
+    - {x: 390, y: 260}
+    foot: {x: -2.9621506, y: -169.43689}
+    hinge: {x: 172.51297, y: -166.2505}
+    bell: {x: 257.22488, y: 43.230606}
+    closeFoot: {x: -2.9621506, y: -169.43689}
+    framingScale: 1.28
+    framingOffset: {x: 175, y: 0}
+    npcOpaque:
+    - serializedVersion: 2
+      x: 83
+      y: 10
+      width: 156
+      height: 256
+    - serializedVersion: 2
+      x: 64
+      y: 10
+      width: 154
+      height: 257
+    - serializedVersion: 2
+      x: 43
+      y: 10
+      width: 157
+      height: 257
+    - serializedVersion: 2
+      x: 29
+      y: 10
+      width: 155
+      height: 257
+    - serializedVersion: 2
+      x: 83
+      y: 13
+      width: 156
+      height: 257
+    - serializedVersion: 2
+      x: 64
+      y: 13
+      width: 157
+      height: 257
+    - serializedVersion: 2
+      x: 46
+      y: 13
+      width: 164
+      height: 257
+    - serializedVersion: 2
+      x: 31
+      y: 13
+      width: 155
+      height: 257
+    - serializedVersion: 2
+      x: 83
+      y: 12
+      width: 169
+      height: 258
+    - serializedVersion: 2
+      x: 65
+      y: 12
+      width: 156
+      height: 259
+    - serializedVersion: 2
+      x: 47
+      y: 12
+      width: 165
+      height: 258
+    - serializedVersion: 2
+      x: 30
+      y: 12
+      width: 171
+      height: 258
+    - serializedVersion: 2
+      x: 82
+      y: 14
+      width: 168
+      height: 257
+    - serializedVersion: 2
+      x: 64
+      y: 14
+      width: 160
+      height: 257
+    - serializedVersion: 2
+      x: 39
+      y: 14
+      width: 165
+      height: 257
+    - serializedVersion: 2
+      x: 30
+      y: 14
+      width: 160
+      height: 257
+    - serializedVersion: 2
+      x: 82
+      y: 13
+      width: 166
+      height: 259
+    - serializedVersion: 2
+      x: 52
+      y: 13
+      width: 178
+      height: 258
+    - serializedVersion: 2
+      x: 47
+      y: 14
+      width: 165
+      height: 257
+    - serializedVersion: 2
+      x: 30
+      y: 13
+      width: 160
+      height: 260
+    doubleOpaque: []
+    insideKnobPixels:
+      serializedVersion: 2
+      x: 124
+      y: 169
+      width: 32
+      height: 32
+    insideKnobs:
+    - {x: 101, y: 190}
+    - {x: 102, y: 190}
+    - {x: 105, y: 190}
+    - {x: 113, y: 190}
+    - {x: 137, y: 189}
+    - {x: 158, y: 189}
+    - {x: 179, y: 189}
+    - {x: 194, y: 189}
+    opening:
+      serializedVersion: 2
+      x: -182.9665
+      y: -236.8119
+      width: 365.933
+      height: 487.3964
+    receivedBag:
+      serializedVersion: 2
+      x: 80
+      y: 75
+      width: 72
+      height: 72
+    npcOpening:
+      serializedVersion: 2
+      x: -206.9665
+      y: -256.8119
+      width: 413.933
+      height: 531.39636
+    closedDoor:
+      serializedVersion: 2
+      x: 101
+      y: 35
+      width: 283
+      height: 373
+    knock: {x: 0, y: 20}
+    groundBag: {x: 242.9665, y: -206.875}
+    npcScale: 1.3778685
+    doorScale: 1.3066927
+    leftReach: {x: 234, y: 115}
+    leftPull: {x: 211, y: 104}
+    rightReach: {x: 43, y: 110}
+    rightPull: {x: 67, y: 101}
+    closeWithNpcLeft: 1
+    hingeTops:
+    - {x: 376, y: 344}
+    - {x: 372, y: 343}
+    - {x: 362, y: 342}
+    - {x: 340, y: 342}
+    - {x: 332, y: 341}
+    - {x: 309, y: 340}
+    - {x: 271, y: 340}
+    - {x: 260, y: 340}
+    doorContacts:
+    - {x: 101, y: 190}
+    - {x: 102, y: 190}
+    - {x: 105, y: 190}
+    - {x: 113, y: 190}
+    - {x: 137, y: 189}
+    - {x: 158, y: 189}
+    - {x: 179, y: 189}
+    - {x: 194, y: 189}
+    doorPoseScales:
+    - 1.3066927
+    - 1.3066927
+    - 1.3066927
+    - 1.3066927
+    - 1.3066927
+    - 1.3066927
+    - 1.3066927
+    - 1.3066927
+    leftDoors: []
+    doubleClose: []
+    leftHinges: []
+    leftHingeTops: []
+    leftContacts: []
+    doubleFeet: []
+    leftPoseScales: []
+    leftHinge: {x: 0, y: 0}
+    doubleScale: 0
+    rightCloseFoot: {x: 0, y: 0}
+    leftCloseFoot: {x: 0, y: 0}
+    doubleRightHand: {x: 0, y: 0}
+    doubleLeftHand: {x: 0, y: 0}
+    receivedBagAngle: 0
+  - address: 12
+    residentName: "\uC7A0\uC637 \uC544\uC800\uC528"
+    successLine: "\uB124, \uC8FC\uBB38\uD55C \uB300\uB85C \uC654\uC5B4\uC694. \uC774\uC81C
+      \uC548\uC2EC\uD558\uACE0 \uB2E4\uC2DC\u2026 \uC544, \uBA39\uACE0 \uC790\uC57C\uC9C0."
+    failureLine: "\uC7A0\uAE50, \uC81C \uC694\uCCAD\uC774\uB791 \uB2EC\uB77C\uC694.
+      \uC7A0\uACB0\uC5D0 \uC2DC\uCF30\uC5B4\uB3C4 \uBB58 \uBD80\uD0C1\uD588\uB294\uC9C0\uB294
+      \uAE30\uC5B5\uD574\uC694."
+    background: {fileID: 947980252, guid: 41c8f6774a2a0c24ba7bb4e3feaf2690, type: 3}
+    npc:
+    - {fileID: -429092988, guid: 094b7f718b8d8ba4989f981594cea81c, type: 3}
+    - {fileID: 46130406, guid: 094b7f718b8d8ba4989f981594cea81c, type: 3}
+    - {fileID: -730852005, guid: 094b7f718b8d8ba4989f981594cea81c, type: 3}
+    - {fileID: 696221801, guid: 094b7f718b8d8ba4989f981594cea81c, type: 3}
+    - {fileID: -1792234940, guid: 094b7f718b8d8ba4989f981594cea81c, type: 3}
+    - {fileID: -27075233, guid: 094b7f718b8d8ba4989f981594cea81c, type: 3}
+    - {fileID: 1472982462, guid: 094b7f718b8d8ba4989f981594cea81c, type: 3}
+    - {fileID: 788404296, guid: 094b7f718b8d8ba4989f981594cea81c, type: 3}
+    - {fileID: 1170827049, guid: 094b7f718b8d8ba4989f981594cea81c, type: 3}
+    - {fileID: 834447434, guid: 094b7f718b8d8ba4989f981594cea81c, type: 3}
+    - {fileID: -1770583350, guid: 094b7f718b8d8ba4989f981594cea81c, type: 3}
+    - {fileID: -1502198636, guid: 094b7f718b8d8ba4989f981594cea81c, type: 3}
+    - {fileID: -921995734, guid: 094b7f718b8d8ba4989f981594cea81c, type: 3}
+    - {fileID: -1460654601, guid: 094b7f718b8d8ba4989f981594cea81c, type: 3}
+    - {fileID: 263918551, guid: 094b7f718b8d8ba4989f981594cea81c, type: 3}
+    - {fileID: 2031048522, guid: 094b7f718b8d8ba4989f981594cea81c, type: 3}
+    - {fileID: -1957613397, guid: 094b7f718b8d8ba4989f981594cea81c, type: 3}
+    - {fileID: 567582725, guid: 094b7f718b8d8ba4989f981594cea81c, type: 3}
+    - {fileID: 745340030, guid: 094b7f718b8d8ba4989f981594cea81c, type: 3}
+    - {fileID: -582859817, guid: 094b7f718b8d8ba4989f981594cea81c, type: 3}
+    doors:
+    - {fileID: 156236185, guid: 5d5b3c830d869d944ba3a4be1fcc9610, type: 3}
+    - {fileID: 2120167034, guid: 5d5b3c830d869d944ba3a4be1fcc9610, type: 3}
+    - {fileID: 1364003797, guid: 5d5b3c830d869d944ba3a4be1fcc9610, type: 3}
+    - {fileID: -1691313512, guid: 5d5b3c830d869d944ba3a4be1fcc9610, type: 3}
+    - {fileID: -789899698, guid: 5d5b3c830d869d944ba3a4be1fcc9610, type: 3}
+    - {fileID: 1145535931, guid: 5d5b3c830d869d944ba3a4be1fcc9610, type: 3}
+    - {fileID: 1890525225, guid: 5d5b3c830d869d944ba3a4be1fcc9610, type: 3}
+    - {fileID: 1833295702, guid: 5d5b3c830d869d944ba3a4be1fcc9610, type: 3}
+    feet:
+    - {x: 161.5, y: 13}
+    - {x: 147, y: 13}
+    - {x: 131.5, y: 13}
+    - {x: 116.5, y: 13}
+    - {x: 161.5, y: 16}
+    - {x: 147, y: 16}
+    - {x: 131.5, y: 16}
+    - {x: 116.5, y: 16}
+    - {x: 161.5, y: 19}
+    - {x: 147, y: 19}
+    - {x: 131.5, y: 19}
+    - {x: 116.5, y: 19}
+    - {x: 161.5, y: 22}
+    - {x: 164, y: 0}
+    - {x: 149, y: 0}
+    - {x: 133, y: 0}
+    - {x: 161.5, y: 24}
+    - {x: 147, y: 24}
+    - {x: 131.5, y: 24}
+    - {x: 116.5, y: 24}
+    hinges:
+    - {x: 381, y: 92}
+    - {x: 373, y: 95}
+    - {x: 363, y: 95}
+    - {x: 343, y: 95}
+    - {x: 333, y: 94}
+    - {x: 311, y: 94}
+    - {x: 277, y: 94}
+    - {x: 260, y: 94}
+    handles:
+    - {x: 231, y: 275}
+    - {x: 0, y: 0}
+    - {x: 0, y: 0}
+    - {x: 390, y: 260}
+    foot: {x: -11.013756, y: -146.50311}
+    hinge: {x: 164.84792, y: -160.95456}
+    bell: {x: 257.22488, y: 43.230606}
+    closeFoot: {x: -11.013756, y: -146.50311}
+    framingScale: 1.28
+    framingOffset: {x: 175, y: 0}
+    npcOpaque:
+    - serializedVersion: 2
+      x: 91
+      y: 13
+      width: 140
+      height: 257
+    - serializedVersion: 2
+      x: 76
+      y: 13
+      width: 140
+      height: 257
+    - serializedVersion: 2
+      x: 60
+      y: 13
+      width: 141
+      height: 257
+    - serializedVersion: 2
+      x: 45
+      y: 13
+      width: 141
+      height: 257
+    - serializedVersion: 2
+      x: 91
+      y: 16
+      width: 139
+      height: 257
+    - serializedVersion: 2
+      x: 76
+      y: 16
+      width: 140
+      height: 257
+    - serializedVersion: 2
+      x: 61
+      y: 16
+      width: 152
+      height: 256
+    - serializedVersion: 2
+      x: 45
+      y: 16
+      width: 141
+      height: 257
+    - serializedVersion: 2
+      x: 91
+      y: 19
+      width: 152
+      height: 256
+    - serializedVersion: 2
+      x: 76
+      y: 19
+      width: 140
+      height: 255
+    - serializedVersion: 2
+      x: 61
+      y: 19
+      width: 152
+      height: 255
+    - serializedVersion: 2
+      x: 46
+      y: 19
+      width: 153
+      height: 256
+    - serializedVersion: 2
+      x: 91
+      y: 22
+      width: 150
+      height: 257
+    - serializedVersion: 2
+      x: 76
+      y: 0
+      width: 140
+      height: 279
+    - serializedVersion: 2
+      x: 54
+      y: 0
+      width: 147
+      height: 279
+    - serializedVersion: 2
+      x: 46
+      y: 0
+      width: 140
+      height: 279
+    - serializedVersion: 2
+      x: 90
+      y: 24
+      width: 151
+      height: 256
+    - serializedVersion: 2
+      x: 70
+      y: 24
+      width: 158
+      height: 256
+    - serializedVersion: 2
+      x: 61
+      y: 24
+      width: 152
+      height: 256
+    - serializedVersion: 2
+      x: 46
+      y: 24
+      width: 140
+      height: 256
+    doubleOpaque: []
+    insideKnobPixels:
+      serializedVersion: 2
+      x: 127
+      y: 178
+      width: 32
+      height: 32
+    insideKnobs:
+    - {x: 102, y: 194}
+    - {x: 101, y: 194}
+    - {x: 106, y: 194}
+    - {x: 113, y: 194}
+    - {x: 134, y: 193}
+    - {x: 163, y: 193}
+    - {x: 183, y: 193}
+    - {x: 192, y: 193}
+    opening:
+      serializedVersion: 2
+      x: -187.55981
+      y: -236.8119
+      width: 362.87082
+      height: 490.45697
+    receivedBag:
+      serializedVersion: 2
+      x: 88
+      y: 82
+      width: 66
+      height: 62
+    npcOpening:
+      serializedVersion: 2
+      x: -211.55981
+      y: -150.50311
+      width: 410.87082
+      height: 428.1482
+    closedDoor:
+      serializedVersion: 2
+      x: 102
+      y: 34
+      width: 287
+      height: 375
+    knock: {x: -6.124405, y: 20}
+    groundBag: {x: 235.311, y: -206.875}
+    npcScale: 1.3725073
+    doorScale: 1.3078853
+    leftReach: {x: 228, y: 107}
+    leftPull: {x: 218, y: 101}
+    rightReach: {x: 43, y: 110}
+    rightPull: {x: 67, y: 101}
+    closeWithNpcLeft: 1
+    hingeTops:
+    - {x: 381, y: 345}
+    - {x: 373, y: 344}
+    - {x: 363, y: 343}
+    - {x: 343, y: 342}
+    - {x: 333, y: 341}
+    - {x: 311, y: 342}
+    - {x: 277, y: 342}
+    - {x: 260, y: 342}
+    doorContacts:
+    - {x: 102, y: 194}
+    - {x: 101, y: 194}
+    - {x: 106, y: 194}
+    - {x: 113, y: 194}
+    - {x: 134, y: 193}
+    - {x: 163, y: 193}
+    - {x: 183, y: 193}
+    - {x: 192, y: 193}
+    doorPoseScales:
+    - 1.3078853
+    - 1.3078853
+    - 1.3078853
+    - 1.3078853
+    - 1.3078853
+    - 1.3078853
+    - 1.3078853
+    - 1.3078853
+    leftDoors: []
+    doubleClose: []
+    leftHinges: []
+    leftHingeTops: []
+    leftContacts: []
+    doubleFeet: []
+    leftPoseScales: []
+    leftHinge: {x: 0, y: 0}
+    doubleScale: 0
+    rightCloseFoot: {x: 0, y: 0}
+    leftCloseFoot: {x: 0, y: 0}
+    doubleRightHand: {x: 0, y: 0}
+    doubleLeftHand: {x: 0, y: 0}
+    receivedBagAngle: 0
+  - address: 12-2
+    residentName: "\uC2DD\uBB3C \uC9D1\uC0AC"
+    successLine: "\uB531 \uC81C\uAC00 \uBD80\uD0C1\uD55C \uB300\uB85C\uC608\uC694!
+      \uC598\uB4E4\uC544, \uB108\uD76C \uBB3C \uC92C\uC73C\uB2C8 \uC774\uC81C \uC9D1\uC0AC\uB3C4
+      \uBC25 \uBA39\uB294\uB2E4."
+    failureLine: "\uC774\uAC74 \uC81C\uAC00 \uC2DC\uD0A8 \uAC8C \uC544\uB2C8\uC796\uC544\uC694!
+      \uCC28\uB77C\uB9AC \uD759\uC744 \uBA39\uC744\uB798\uC694"
+    background: {fileID: 475415355, guid: 3deff143945467544af883e645108997, type: 3}
+    npc:
+    - {fileID: -1927942815, guid: ccca378aff9e4dc4cb6118446a439266, type: 3}
+    - {fileID: 1570206794, guid: ccca378aff9e4dc4cb6118446a439266, type: 3}
+    - {fileID: 1486733976, guid: ccca378aff9e4dc4cb6118446a439266, type: 3}
+    - {fileID: 1417141769, guid: ccca378aff9e4dc4cb6118446a439266, type: 3}
+    - {fileID: -601489582, guid: ccca378aff9e4dc4cb6118446a439266, type: 3}
+    - {fileID: 1761709380, guid: ccca378aff9e4dc4cb6118446a439266, type: 3}
+    - {fileID: 296389790, guid: ccca378aff9e4dc4cb6118446a439266, type: 3}
+    - {fileID: 1139541126, guid: ccca378aff9e4dc4cb6118446a439266, type: 3}
+    - {fileID: -874111341, guid: ccca378aff9e4dc4cb6118446a439266, type: 3}
+    - {fileID: 997124829, guid: ccca378aff9e4dc4cb6118446a439266, type: 3}
+    - {fileID: -549798167, guid: ccca378aff9e4dc4cb6118446a439266, type: 3}
+    - {fileID: -876917244, guid: ccca378aff9e4dc4cb6118446a439266, type: 3}
+    - {fileID: 193504980, guid: ccca378aff9e4dc4cb6118446a439266, type: 3}
+    - {fileID: -1448333222, guid: ccca378aff9e4dc4cb6118446a439266, type: 3}
+    - {fileID: 1493463713, guid: ccca378aff9e4dc4cb6118446a439266, type: 3}
+    - {fileID: 221637035, guid: ccca378aff9e4dc4cb6118446a439266, type: 3}
+    - {fileID: -785626886, guid: ccca378aff9e4dc4cb6118446a439266, type: 3}
+    - {fileID: 1146630557, guid: ccca378aff9e4dc4cb6118446a439266, type: 3}
+    - {fileID: -815338534, guid: ccca378aff9e4dc4cb6118446a439266, type: 3}
+    - {fileID: 1503522592, guid: ccca378aff9e4dc4cb6118446a439266, type: 3}
+    doors:
+    - {fileID: 1355703068, guid: e4c20e6809d39dd4e852e5109ac2f272, type: 3}
+    - {fileID: -1547137861, guid: e4c20e6809d39dd4e852e5109ac2f272, type: 3}
+    - {fileID: 1159357822, guid: e4c20e6809d39dd4e852e5109ac2f272, type: 3}
+    - {fileID: -283536654, guid: e4c20e6809d39dd4e852e5109ac2f272, type: 3}
+    - {fileID: -1805722022, guid: e4c20e6809d39dd4e852e5109ac2f272, type: 3}
+    - {fileID: -2000528412, guid: e4c20e6809d39dd4e852e5109ac2f272, type: 3}
+    - {fileID: -1159595932, guid: e4c20e6809d39dd4e852e5109ac2f272, type: 3}
+    - {fileID: -686119640, guid: e4c20e6809d39dd4e852e5109ac2f272, type: 3}
+    feet:
+    - {x: 155.5, y: 15}
+    - {x: 141.5, y: 15}
+    - {x: 125.5, y: 15}
+    - {x: 110.5, y: 15}
+    - {x: 155.5, y: 17}
+    - {x: 141, y: 17}
+    - {x: 125.5, y: 17}
+    - {x: 110.5, y: 17}
+    - {x: 155.5, y: 17}
+    - {x: 141, y: 17}
+    - {x: 125.5, y: 17}
+    - {x: 110.5, y: 17}
+    - {x: 155.5, y: 18}
+    - {x: 141.5, y: 18}
+    - {x: 125.5, y: 18}
+    - {x: 110.5, y: 18}
+    - {x: 155.5, y: 18}
+    - {x: 141.5, y: 18}
+    - {x: 125.5, y: 18}
+    - {x: 110.5, y: 18}
+    hinges:
+    - {x: 378, y: 93}
+    - {x: 373, y: 94}
+    - {x: 365, y: 94}
+    - {x: 340, y: 94}
+    - {x: 335, y: 92}
+    - {x: 307, y: 92}
+    - {x: 273, y: 92}
+    - {x: 265, y: 92}
+    handles:
+    - {x: 231, y: 275}
+    - {x: 0, y: 0}
+    - {x: 0, y: 0}
+    - {x: 390, y: 260}
+    foot: {x: -32.08612, y: -172.47203}
+    hinge: {x: 172.99117, y: -163.3437}
+    bell: {x: 257.22488, y: 43.230606}
+    closeFoot: {x: -32.08612, y: -172.47203}
+    framingScale: 1.28
+    framingOffset: {x: 175, y: 0}
+    npcOpaque:
+    - serializedVersion: 2
+      x: 77
+      y: 15
+      width: 154
+      height: 253
+    - serializedVersion: 2
+      x: 63
+      y: 15
+      width: 154
+      height: 253
+    - serializedVersion: 2
+      x: 48
+      y: 15
+      width: 154
+      height: 253
+    - serializedVersion: 2
+      x: 33
+      y: 15
+      width: 154
+      height: 253
+    - serializedVersion: 2
+      x: 77
+      y: 17
+      width: 155
+      height: 253
+    - serializedVersion: 2
+      x: 63
+      y: 17
+      width: 154
+      height: 253
+    - serializedVersion: 2
+      x: 48
+      y: 17
+      width: 167
+      height: 253
+    - serializedVersion: 2
+      x: 32
+      y: 17
+      width: 155
+      height: 253
+    - serializedVersion: 2
+      x: 77
+      y: 17
+      width: 159
+      height: 253
+    - serializedVersion: 2
+      x: 63
+      y: 17
+      width: 154
+      height: 253
+    - serializedVersion: 2
+      x: 48
+      y: 17
+      width: 167
+      height: 253
+    - serializedVersion: 2
+      x: 33
+      y: 17
+      width: 168
+      height: 253
+    - serializedVersion: 2
+      x: 77
+      y: 18
+      width: 168
+      height: 253
+    - serializedVersion: 2
+      x: 63
+      y: 18
+      width: 154
+      height: 253
+    - serializedVersion: 2
+      x: 48
+      y: 18
+      width: 154
+      height: 253
+    - serializedVersion: 2
+      x: 33
+      y: 18
+      width: 154
+      height: 253
+    - serializedVersion: 2
+      x: 77
+      y: 18
+      width: 168
+      height: 253
+    - serializedVersion: 2
+      x: 63
+      y: 18
+      width: 168
+      height: 253
+    - serializedVersion: 2
+      x: 48
+      y: 18
+      width: 167
+      height: 253
+    - serializedVersion: 2
+      x: 32
+      y: 18
+      width: 155
+      height: 253
+    doubleOpaque: []
+    insideKnobPixels:
+      serializedVersion: 2
+      x: 119
+      y: 178
+      width: 32
+      height: 32
+    insideKnobs:
+    - {x: 104, y: 194}
+    - {x: 105, y: 194}
+    - {x: 108, y: 194}
+    - {x: 115, y: 194}
+    - {x: 139, y: 193}
+    - {x: 156, y: 193}
+    - {x: 181, y: 193}
+    - {x: 180, y: 193}
+    opening:
+      serializedVersion: 2
+      x: -186.79427
+      y: -239.87248
+      width: 370.5263
+      height: 498.1084
+    receivedBag:
+      serializedVersion: 2
+      x: 86
+      y: 91
+      width: 59
+      height: 65
+    npcOpening:
+      serializedVersion: 2
+      x: -210.79427
+      y: -259.8725
+      width: 418.5263
+      height: 542.1084
+    closedDoor:
+      serializedVersion: 2
+      x: 104
+      y: 36
+      width: 282
+      height: 371
+    knock: {x: -1.5311127, y: 20}
+    groundBag: {x: 243.73204, y: -206.875}
+    npcScale: 1.394207
+    doorScale: 1.3426102
+    leftReach: {x: 224, y: 126}
+    leftPull: {x: 218, y: 101}
+    rightReach: {x: 43, y: 110}
+    rightPull: {x: 67, y: 101}
+    closeWithNpcLeft: 1
+    hingeTops:
+    - {x: 378, y: 348}
+    - {x: 373, y: 346}
+    - {x: 365, y: 346}
+    - {x: 340, y: 345}
+    - {x: 335, y: 343}
+    - {x: 307, y: 343}
+    - {x: 273, y: 343}
+    - {x: 265, y: 343}
+    doorContacts:
+    - {x: 104, y: 194}
+    - {x: 105, y: 194}
+    - {x: 108, y: 194}
+    - {x: 115, y: 194}
+    - {x: 139, y: 193}
+    - {x: 156, y: 193}
+    - {x: 181, y: 193}
+    - {x: 180, y: 193}
+    doorPoseScales:
+    - 1.3426102
+    - 1.3426102
+    - 1.3426102
+    - 1.3426102
+    - 1.3426102
+    - 1.3426102
+    - 1.3426102
+    - 1.3426102
+    leftDoors: []
+    doubleClose: []
+    leftHinges: []
+    leftHingeTops: []
+    leftContacts: []
+    doubleFeet: []
+    leftPoseScales: []
+    leftHinge: {x: 0, y: 0}
+    doubleScale: 0
+    rightCloseFoot: {x: 0, y: 0}
+    leftCloseFoot: {x: 0, y: 0}
+    doubleRightHand: {x: 0, y: 0}
+    doubleLeftHand: {x: 0, y: 0}
+    receivedBagAngle: 3
+  - address: 14
+    residentName: "\uBA54\uB9AC\uC57C\uC2A4 \uC544\uC800\uC528"
+    successLine: "\uADF8\uB798, \uC774\uAC70\uC57C! \uC8FC\uBB38 \uB531 \uB9DE\uC558\uC5B4.
+      \uC18C\uD30C\uC5D0\uC11C \uC77C\uC5B4\uB09C \uBCF4\uB78C\uC774 \uC788\uB124!"
+    failureLine: "\uC544\uB2C8, \uB0B4\uAC00 \uBD80\uD0C1\uD55C \uAC70\uB791 \uB2E4\uB974\uC796\uC544!
+      \uC18C\uD30C\uC5D0\uC11C \uC5EC\uAE30\uAE4C\uC9C0 \uC5EC\uC12F \uAC78\uC74C\uC774\uB098
+      \uC654\uB2E4\uACE0!"
+    background: {fileID: -436011662, guid: 0347007c47e886f45a48e24f980f1596, type: 3}
+    npc:
+    - {fileID: -616463510, guid: d819ff86f829a9d47a409fdffdb041d0, type: 3}
+    - {fileID: -357431614, guid: d819ff86f829a9d47a409fdffdb041d0, type: 3}
+    - {fileID: 895902062, guid: d819ff86f829a9d47a409fdffdb041d0, type: 3}
+    - {fileID: -92617769, guid: d819ff86f829a9d47a409fdffdb041d0, type: 3}
+    - {fileID: 894181257, guid: d819ff86f829a9d47a409fdffdb041d0, type: 3}
+    - {fileID: 824255877, guid: d819ff86f829a9d47a409fdffdb041d0, type: 3}
+    - {fileID: 269634386, guid: d819ff86f829a9d47a409fdffdb041d0, type: 3}
+    - {fileID: -762584608, guid: d819ff86f829a9d47a409fdffdb041d0, type: 3}
+    - {fileID: 1987941053, guid: d819ff86f829a9d47a409fdffdb041d0, type: 3}
+    - {fileID: 1842475964, guid: d819ff86f829a9d47a409fdffdb041d0, type: 3}
+    - {fileID: -1114292927, guid: d819ff86f829a9d47a409fdffdb041d0, type: 3}
+    - {fileID: 1176123686, guid: d819ff86f829a9d47a409fdffdb041d0, type: 3}
+    - {fileID: -2089565575, guid: d819ff86f829a9d47a409fdffdb041d0, type: 3}
+    - {fileID: -828058093, guid: d819ff86f829a9d47a409fdffdb041d0, type: 3}
+    - {fileID: 1337924273, guid: d819ff86f829a9d47a409fdffdb041d0, type: 3}
+    - {fileID: 1129465607, guid: d819ff86f829a9d47a409fdffdb041d0, type: 3}
+    - {fileID: -930580014, guid: d819ff86f829a9d47a409fdffdb041d0, type: 3}
+    - {fileID: 659346405, guid: d819ff86f829a9d47a409fdffdb041d0, type: 3}
+    - {fileID: -192682053, guid: d819ff86f829a9d47a409fdffdb041d0, type: 3}
+    - {fileID: -77398676, guid: d819ff86f829a9d47a409fdffdb041d0, type: 3}
+    doors:
+    - {fileID: -1909587314, guid: cf67a7303695a6542a95f2d688774b8d, type: 3}
+    - {fileID: -2022991201, guid: cf67a7303695a6542a95f2d688774b8d, type: 3}
+    - {fileID: -1590136560, guid: cf67a7303695a6542a95f2d688774b8d, type: 3}
+    - {fileID: -731911324, guid: cf67a7303695a6542a95f2d688774b8d, type: 3}
+    - {fileID: 24320207, guid: cf67a7303695a6542a95f2d688774b8d, type: 3}
+    - {fileID: 1421016671, guid: cf67a7303695a6542a95f2d688774b8d, type: 3}
+    - {fileID: 256434484, guid: cf67a7303695a6542a95f2d688774b8d, type: 3}
+    - {fileID: 422703425, guid: cf67a7303695a6542a95f2d688774b8d, type: 3}
+    feet:
+    - {x: 151, y: 10}
+    - {x: 137, y: 11}
+    - {x: 121.5, y: 11}
+    - {x: 106.5, y: 11}
+    - {x: 151, y: 13}
+    - {x: 137, y: 13}
+    - {x: 121.5, y: 13}
+    - {x: 106.5, y: 13}
+    - {x: 151.5, y: 15}
+    - {x: 137.5, y: 15}
+    - {x: 121.5, y: 15}
+    - {x: 106.5, y: 15}
+    - {x: 151, y: 17}
+    - {x: 137.5, y: 17}
+    - {x: 121.5, y: 17}
+    - {x: 106.5, y: 17}
+    - {x: 151.5, y: 17}
+    - {x: 137.5, y: 17}
+    - {x: 121.5, y: 17}
+    - {x: 106.5, y: 17}
+    hinges:
+    - {x: 377, y: 88}
+    - {x: 374, y: 88}
+    - {x: 360, y: 91}
+    - {x: 340, y: 90}
+    - {x: 335, y: 91}
+    - {x: 311, y: 89}
+    - {x: 273, y: 88}
+    - {x: 262, y: 87}
+    handles:
+    - {x: 231, y: 275}
+    - {x: 0, y: 0}
+    - {x: 0, y: 0}
+    - {x: 390, y: 260}
+    foot: {x: -22.06633, y: -171.63454}
+    hinge: {x: 168.63133, y: -168.73051}
+    bell: {x: 257.22488, y: 43.230606}
+    closeFoot: {x: -22.06633, y: -171.63454}
+    framingScale: 1.28
+    framingOffset: {x: 175, y: 0}
+    npcOpaque:
+    - serializedVersion: 2
+      x: 64
+      y: 10
+      width: 161
+      height: 260
+    - serializedVersion: 2
+      x: 50
+      y: 11
+      width: 161
+      height: 259
+    - serializedVersion: 2
+      x: 35
+      y: 11
+      width: 161
+      height: 259
+    - serializedVersion: 2
+      x: 19
+      y: 11
+      width: 189
+      height: 259
+    - serializedVersion: 2
+      x: 64
+      y: 13
+      width: 167
+      height: 259
+    - serializedVersion: 2
+      x: 50
+      y: 13
+      width: 167
+      height: 259
+    - serializedVersion: 2
+      x: 35
+      y: 13
+      width: 177
+      height: 259
+    - serializedVersion: 2
+      x: 16
+      y: 13
+      width: 181
+      height: 259
+    - serializedVersion: 2
+      x: 61
+      y: 15
+      width: 191
+      height: 259
+    - serializedVersion: 2
+      x: 47
+      y: 15
+      width: 163
+      height: 259
+    - serializedVersion: 2
+      x: 31
+      y: 15
+      width: 182
+      height: 259
+    - serializedVersion: 2
+      x: 16
+      y: 15
+      width: 202
+      height: 259
+    - serializedVersion: 2
+      x: 61
+      y: 17
+      width: 181
+      height: 260
+    - serializedVersion: 2
+      x: 50
+      y: 17
+      width: 176
+      height: 260
+    - serializedVersion: 2
+      x: 16
+      y: 17
+      width: 195
+      height: 260
+    - serializedVersion: 2
+      x: 20
+      y: 17
+      width: 176
+      height: 260
+    - serializedVersion: 2
+      x: 64
+      y: 17
+      width: 178
+      height: 260
+    - serializedVersion: 2
+      x: 31
+      y: 17
+      width: 197
+      height: 260
+    - serializedVersion: 2
+      x: 35
+      y: 17
+      width: 178
+      height: 260
+    - serializedVersion: 2
+      x: 20
+      y: 17
+      width: 167
+      height: 260
+    doubleOpaque: []
+    insideKnobPixels:
+      serializedVersion: 2
+      x: 128
+      y: 178
+      width: 32
+      height: 32
+    insideKnobs:
+    - {x: 103, y: 194}
+    - {x: 105, y: 194}
+    - {x: 107, y: 194}
+    - {x: 113, y: 194}
+    - {x: 141, y: 193}
+    - {x: 161, y: 193}
+    - {x: 182, y: 193}
+    - {x: 196, y: 193}
+    opening:
+      serializedVersion: 2
+      x: -187.55981
+      y: -238.3422
+      width: 366.69858
+      height: 491.2221
+    receivedBag:
+      serializedVersion: 2
+      x: 82
+      y: 84
+      width: 77
+      height: 75
+    npcOpening:
+      serializedVersion: 2
+      x: -211.55981
+      y: -258.3422
+      width: 414.69858
+      height: 535.2221
+    closedDoor:
+      serializedVersion: 2
+      x: 103
+      y: 35
+      width: 282
+      height: 374
+    knock: {x: -4.2105255, y: 20}
+    groundBag: {x: 239.13876, y: -206.875}
+    npcScale: 1.3566706
+    doorScale: 1.313428
+    leftReach: {x: 232, y: 125}
+    leftPull: {x: 218, y: 101}
+    rightReach: {x: 43, y: 110}
+    rightPull: {x: 67, y: 101}
+    closeWithNpcLeft: 1
+    hingeTops:
+    - {x: 377, y: 347}
+    - {x: 374, y: 346}
+    - {x: 360, y: 345}
+    - {x: 340, y: 344}
+    - {x: 335, y: 342}
+    - {x: 311, y: 341}
+    - {x: 273, y: 341}
+    - {x: 262, y: 341}
+    doorContacts:
+    - {x: 103, y: 194}
+    - {x: 105, y: 194}
+    - {x: 107, y: 194}
+    - {x: 113, y: 194}
+    - {x: 141, y: 193}
+    - {x: 161, y: 193}
+    - {x: 182, y: 193}
+    - {x: 196, y: 193}
+    doorPoseScales:
+    - 1.313428
+    - 1.313428
+    - 1.313428
+    - 1.313428
+    - 1.313428
+    - 1.313428
+    - 1.313428
+    - 1.313428
+    leftDoors: []
+    doubleClose: []
+    leftHinges: []
+    leftHingeTops: []
+    leftContacts: []
+    doubleFeet: []
+    leftPoseScales: []
+    leftHinge: {x: 0, y: 0}
+    doubleScale: 0
+    rightCloseFoot: {x: 0, y: 0}
+    leftCloseFoot: {x: 0, y: 0}
+    doubleRightHand: {x: 0, y: 0}
+    doubleLeftHand: {x: 0, y: 0}
+    receivedBagAngle: 2
+  - address: 16
+    residentName: "\uC5F0\uD544 \uD560\uC544\uBC84\uC9C0"
+    successLine: "\uC694\uCCAD\uD55C \uB300\uB85C\uAD70\uC694. \uD569\uACA9. \uC7A5\uBD80\uC5D0
+      \u2018\uB2E4\uC74C\uC5D0\uB3C4 \uC5EC\uAE30\u2019\uB77C\uACE0 \uC801\uC5B4
+      \uB450\uC8E0."
+    failureLine: "\uC694\uCCAD\uACFC \uB2E4\uB985\uB2C8\uB2E4. \uC774\uBC88 \uBC30\uB2EC\uC740
+      \uBD88\uD569\uACA9. \uBE68\uAC04 \uD39C\uC774 \uC5B4\uB514 \uC788\uB354\uB77C\u2026"
+    background: {fileID: 1504217142, guid: df253f9540da5324e875a0b34b032df9, type: 3}
+    npc:
+    - {fileID: -1964900758, guid: 9a39bc109f9c8b44290439fda28128bb, type: 3}
+    - {fileID: -1583702571, guid: 9a39bc109f9c8b44290439fda28128bb, type: 3}
+    - {fileID: 277264510, guid: 9a39bc109f9c8b44290439fda28128bb, type: 3}
+    - {fileID: -1631614392, guid: 9a39bc109f9c8b44290439fda28128bb, type: 3}
+    - {fileID: 1020625119, guid: 9a39bc109f9c8b44290439fda28128bb, type: 3}
+    - {fileID: 1306861072, guid: 9a39bc109f9c8b44290439fda28128bb, type: 3}
+    - {fileID: -121490154, guid: 9a39bc109f9c8b44290439fda28128bb, type: 3}
+    - {fileID: 1849624434, guid: 9a39bc109f9c8b44290439fda28128bb, type: 3}
+    - {fileID: 681031591, guid: 9a39bc109f9c8b44290439fda28128bb, type: 3}
+    - {fileID: 895109939, guid: 9a39bc109f9c8b44290439fda28128bb, type: 3}
+    - {fileID: -562377360, guid: 9a39bc109f9c8b44290439fda28128bb, type: 3}
+    - {fileID: -651643302, guid: 9a39bc109f9c8b44290439fda28128bb, type: 3}
+    - {fileID: 1357568555, guid: 9a39bc109f9c8b44290439fda28128bb, type: 3}
+    - {fileID: -66282403, guid: 9a39bc109f9c8b44290439fda28128bb, type: 3}
+    - {fileID: -1458501181, guid: 9a39bc109f9c8b44290439fda28128bb, type: 3}
+    - {fileID: 1501390772, guid: 9a39bc109f9c8b44290439fda28128bb, type: 3}
+    - {fileID: -2118038659, guid: 9a39bc109f9c8b44290439fda28128bb, type: 3}
+    - {fileID: 1242349329, guid: 9a39bc109f9c8b44290439fda28128bb, type: 3}
+    - {fileID: 2029278356, guid: 9a39bc109f9c8b44290439fda28128bb, type: 3}
+    - {fileID: 518681712, guid: 9a39bc109f9c8b44290439fda28128bb, type: 3}
+    doors:
+    - {fileID: 32394284, guid: 6429d171f5543d04a8463764b20ba2e8, type: 3}
+    - {fileID: 979348497, guid: 6429d171f5543d04a8463764b20ba2e8, type: 3}
+    - {fileID: 1046461481, guid: 6429d171f5543d04a8463764b20ba2e8, type: 3}
+    - {fileID: -1359950619, guid: 6429d171f5543d04a8463764b20ba2e8, type: 3}
+    - {fileID: 929261468, guid: 6429d171f5543d04a8463764b20ba2e8, type: 3}
+    - {fileID: 2141559959, guid: 6429d171f5543d04a8463764b20ba2e8, type: 3}
+    - {fileID: -1126681485, guid: 6429d171f5543d04a8463764b20ba2e8, type: 3}
+    - {fileID: 91570751, guid: 6429d171f5543d04a8463764b20ba2e8, type: 3}
+    feet:
+    - {x: 153, y: 20}
+    - {x: 139, y: 20}
+    - {x: 123, y: 20}
+    - {x: 108, y: 20}
+    - {x: 153, y: 20}
+    - {x: 139, y: 20}
+    - {x: 123, y: 20}
+    - {x: 108, y: 20}
+    - {x: 153, y: 19}
+    - {x: 139, y: 19}
+    - {x: 123, y: 19}
+    - {x: 108, y: 19}
+    - {x: 152.5, y: 18}
+    - {x: 138.5, y: 18}
+    - {x: 123, y: 18}
+    - {x: 108, y: 18}
+    - {x: 152.5, y: 17}
+    - {x: 139, y: 17}
+    - {x: 123, y: 17}
+    - {x: 108, y: 17}
+    hinges:
+    - {x: 388, y: 107}
+    - {x: 379, y: 107}
+    - {x: 370, y: 107}
+    - {x: 349, y: 107}
+    - {x: 347, y: 106}
+    - {x: 303, y: 106}
+    - {x: 276, y: 106}
+    - {x: 268, y: 106}
+    handles:
+    - {x: 215, y: 340}
+    - {x: 0, y: 0}
+    - {x: 0, y: 0}
+    - {x: 350, y: 318}
+    foot: {x: 63.442154, y: -255.7662}
+    hinge: {x: 263.54007, y: -201.91432}
+    bell: {x: 336.8421, y: -74.60149}
+    closeFoot: {x: 63.442154, y: -255.7662}
+    framingScale: 1.3
+    framingOffset: {x: 110, y: 50}
+    npcOpaque:
+    - serializedVersion: 2
+      x: 78
+      y: 20
+      width: 152
+      height: 247
+    - serializedVersion: 2
+      x: 63
+      y: 20
+      width: 153
+      height: 247
+    - serializedVersion: 2
+      x: 48
+      y: 20
+      width: 153
+      height: 247
+    - serializedVersion: 2
+      x: 32
+      y: 20
+      width: 154
+      height: 247
+    - serializedVersion: 2
+      x: 78
+      y: 20
+      width: 152
+      height: 247
+    - serializedVersion: 2
+      x: 63
+      y: 20
+      width: 153
+      height: 248
+    - serializedVersion: 2
+      x: 48
+      y: 20
+      width: 166
+      height: 247
+    - serializedVersion: 2
+      x: 33
+      y: 20
+      width: 152
+      height: 247
+    - serializedVersion: 2
+      x: 78
+      y: 19
+      width: 161
+      height: 245
+    - serializedVersion: 2
+      x: 64
+      y: 19
+      width: 152
+      height: 245
+    - serializedVersion: 2
+      x: 48
+      y: 19
+      width: 166
+      height: 245
+    - serializedVersion: 2
+      x: 33
+      y: 19
+      width: 170
+      height: 245
+    - serializedVersion: 2
+      x: 78
+      y: 18
+      width: 166
+      height: 247
+    - serializedVersion: 2
+      x: 63
+      y: 18
+      width: 153
+      height: 247
+    - serializedVersion: 2
+      x: 34
+      y: 18
+      width: 167
+      height: 247
+    - serializedVersion: 2
+      x: 33
+      y: 18
+      width: 152
+      height: 247
+    - serializedVersion: 2
+      x: 78
+      y: 17
+      width: 166
+      height: 246
+    - serializedVersion: 2
+      x: 48
+      y: 17
+      width: 182
+      height: 246
+    - serializedVersion: 2
+      x: 48
+      y: 17
+      width: 166
+      height: 246
+    - serializedVersion: 2
+      x: 32
+      y: 17
+      width: 153
+      height: 247
+    doubleOpaque:
+    - serializedVersion: 2
+      x: 88
+      y: 21
+      width: 170
+      height: 273
+    - serializedVersion: 2
+      x: 84
+      y: 22
+      width: 170
+      height: 272
+    - serializedVersion: 2
+      x: 84
+      y: 21
+      width: 184
+      height: 273
+    - serializedVersion: 2
+      x: 85
+      y: 22
+      width: 171
+      height: 273
+    - serializedVersion: 2
+      x: 79
+      y: 17
+      width: 168
+      height: 275
+    - serializedVersion: 2
+      x: 87
+      y: 17
+      width: 155
+      height: 277
+    - serializedVersion: 2
+      x: 45
+      y: 17
+      width: 197
+      height: 277
+    - serializedVersion: 2
+      x: 85
+      y: 17
+      width: 158
+      height: 277
+    - serializedVersion: 2
+      x: 88
+      y: 19
+      width: 183
+      height: 278
+    - serializedVersion: 2
+      x: 84
+      y: 20
+      width: 184
+      height: 277
+    - serializedVersion: 2
+      x: 84
+      y: 20
+      width: 185
+      height: 277
+    - serializedVersion: 2
+      x: 85
+      y: 20
+      width: 185
+      height: 276
+    - serializedVersion: 2
+      x: 79
+      y: 17
+      width: 190
+      height: 281
+    - serializedVersion: 2
+      x: 87
+      y: 17
+      width: 179
+      height: 281
+    - serializedVersion: 2
+      x: 45
+      y: 17
+      width: 221
+      height: 281
+    - serializedVersion: 2
+      x: 85
+      y: 17
+      width: 183
+      height: 281
+    insideKnobPixels:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    insideKnobs: []
+    opening:
+      serializedVersion: 2
+      x: -283.2536
+      y: -259.7662
+      width: 554.2584
+      height: 344.31458
+    receivedBag:
+      serializedVersion: 2
+      x: 70
+      y: 69
+      width: 77
+      height: 66
+    npcOpening:
+      serializedVersion: 2
+      x: -307.2536
+      y: -279.7662
+      width: 602.2584
+      height: 388.31458
+    closedDoor:
+      serializedVersion: 2
+      x: 99
+      y: 45
+      width: 297
+      height: 375
+    knock: {x: 127.46413, y: 20}
+    groundBag: {x: 331.00482, y: -241.15385}
+    npcScale: 1.406104
+    doorScale: 0.933095
+    leftReach: {x: 226, y: 105}
+    leftPull: {x: 218, y: 101}
+    rightReach: {x: 43, y: 110}
+    rightPull: {x: 67, y: 101}
+    closeWithNpcLeft: 1
+    hingeTops:
+    - {x: 388, y: 354}
+    - {x: 379, y: 356}
+    - {x: 370, y: 356}
+    - {x: 349, y: 356}
+    - {x: 347, y: 353}
+    - {x: 303, y: 353}
+    - {x: 276, y: 353}
+    - {x: 268, y: 353}
+    doorContacts:
+    - {x: 99, y: 208.67645}
+    - {x: 87, y: 204.60469}
+    - {x: 85, y: 200.53293}
+    - {x: 92, y: 200.02469}
+    - {x: 134, y: 192.82587}
+    - {x: 154, y: 192.00821}
+    - {x: 172, y: 192.31763}
+    - {x: 186, y: 191.44469}
+    doorPoseScales:
+    - 0.933095
+    - 0.933095
+    - 0.933095
+    - 0.933095
+    - 0.933095
+    - 0.933095
+    - 0.933095
+    - 0.933095
+    leftDoors:
+    - {fileID: 1962702243, guid: 8d9a26f9b3465e2428b88d963a1643f2, type: 3}
+    - {fileID: 519424234, guid: 8d9a26f9b3465e2428b88d963a1643f2, type: 3}
+    - {fileID: 1048782581, guid: 8d9a26f9b3465e2428b88d963a1643f2, type: 3}
+    - {fileID: -1014216423, guid: 8d9a26f9b3465e2428b88d963a1643f2, type: 3}
+    - {fileID: -36131491, guid: 8d9a26f9b3465e2428b88d963a1643f2, type: 3}
+    - {fileID: 1636003207, guid: 8d9a26f9b3465e2428b88d963a1643f2, type: 3}
+    - {fileID: 1519434407, guid: 8d9a26f9b3465e2428b88d963a1643f2, type: 3}
+    - {fileID: -985611762, guid: 8d9a26f9b3465e2428b88d963a1643f2, type: 3}
+    doubleClose:
+    - {fileID: 1519427976, guid: 410886a6490dc7b46b363d271a86efd0, type: 3}
+    - {fileID: 1002752961, guid: 410886a6490dc7b46b363d271a86efd0, type: 3}
+    - {fileID: -301137674, guid: 410886a6490dc7b46b363d271a86efd0, type: 3}
+    - {fileID: 2126835769, guid: 410886a6490dc7b46b363d271a86efd0, type: 3}
+    - {fileID: 1879248613, guid: 410886a6490dc7b46b363d271a86efd0, type: 3}
+    - {fileID: 633846351, guid: 410886a6490dc7b46b363d271a86efd0, type: 3}
+    - {fileID: -2019916601, guid: 410886a6490dc7b46b363d271a86efd0, type: 3}
+    - {fileID: -925566728, guid: 410886a6490dc7b46b363d271a86efd0, type: 3}
+    - {fileID: 965252104, guid: 410886a6490dc7b46b363d271a86efd0, type: 3}
+    - {fileID: -1422115915, guid: 410886a6490dc7b46b363d271a86efd0, type: 3}
+    - {fileID: -1086171687, guid: 410886a6490dc7b46b363d271a86efd0, type: 3}
+    - {fileID: 1043888970, guid: 410886a6490dc7b46b363d271a86efd0, type: 3}
+    - {fileID: 1943850176, guid: 410886a6490dc7b46b363d271a86efd0, type: 3}
+    - {fileID: -44805383, guid: 410886a6490dc7b46b363d271a86efd0, type: 3}
+    - {fileID: -712977883, guid: 410886a6490dc7b46b363d271a86efd0, type: 3}
+    - {fileID: -942968560, guid: 410886a6490dc7b46b363d271a86efd0, type: 3}
+    leftHinges:
+    - {x: 105, y: 108}
+    - {x: 100, y: 108}
+    - {x: 97, y: 108}
+    - {x: 92, y: 109}
+    - {x: 140, y: 110}
+    - {x: 175, y: 110}
+    - {x: 181, y: 111}
+    - {x: 169, y: 109}
+    leftHingeTops:
+    - {x: 105, y: 354}
+    - {x: 100, y: 356}
+    - {x: 97, y: 355}
+    - {x: 92, y: 353}
+    - {x: 140, y: 352}
+    - {x: 175, y: 353}
+    - {x: 181, y: 354}
+    - {x: 169, y: 353}
+    leftContacts:
+    - {x: 383, y: 207.59264}
+    - {x: 383, y: 203.03995}
+    - {x: 374, y: 199.91818}
+    - {x: 354, y: 199.93457}
+    - {x: 353, y: 190.39828}
+    - {x: 309, y: 189.12193}
+    - {x: 284, y: 189.98376}
+    - {x: 250, y: 188.98376}
+    doubleFeet:
+    - {x: 169, y: 21}
+    - {x: 167.5, y: 22}
+    - {x: 168, y: 21}
+    - {x: 169, y: 22}
+    - {x: 160, y: 17}
+    - {x: 154.5, y: 17}
+    - {x: 156, y: 17}
+    - {x: 156.5, y: 17}
+    - {x: 169, y: 19}
+    - {x: 167.5, y: 20}
+    - {x: 168, y: 20}
+    - {x: 169, y: 20}
+    - {x: 160, y: 17}
+    - {x: 154.5, y: 17}
+    - {x: 156, y: 17}
+    - {x: 156.5, y: 17}
+    leftPoseScales:
+    - 0.96898323
+    - 0.96898323
+    - 0.96898323
+    - 0.96898323
+    - 0.96898323
+    - 0.96898323
+    - 0.96898323
+    - 0.96898323
+    leftHinge: {x: -275.50174, y: -199.68924}
+    doubleScale: 1.2721894
+    rightCloseFoot: {x: 63.442154, y: -255.7662}
+    leftCloseFoot: {x: -61.31389, y: -255.7662}
+    doubleRightHand: {x: 270, y: 126}
+    doubleLeftHand: {x: 44, y: 122}
+    receivedBagAngle: 4
+  playerHands: {fileID: 11400000, guid: 830483ce13a974d4fa7ea6a4fb331f91, type: 2}
+  bag: {fileID: 21300000, guid: 082154c67902c1146aec9b5ee78de6a3, type: 2}
+  bagOpaque:
+    serializedVersion: 2
+    x: 6
+    y: 0
+    width: 60
+    height: 66

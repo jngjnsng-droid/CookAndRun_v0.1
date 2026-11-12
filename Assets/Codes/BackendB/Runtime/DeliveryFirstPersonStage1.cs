@@ -93,11 +93,15 @@ namespace CookAndRun.Delivery
                     if(f==3||f==5){KnockContacts++;LastKnockContact=hit;Sound(knockSound,SoundCue.KnockTap);}
                 }
             }
+            yield return RevealRegisteredEntrance(HasStage1Customer,()=>{npc.gameObject.SetActive(true);Stage1Pose(0);},Stage1Door);
+        }
+        // 공통 현관 호출: 손을 내린 뒤 같은 대기와 8포즈 재생을 사용한다. Choosing 이후 직접 전달 버튼이 열린다.
+        IEnumerator RevealRegisteredEntrance(bool hasResident,System.Action reveal,System.Action<int> setDoor)
+        {
             hands.gameObject.SetActive(false);yield return Animate(.16f,t=>{});
-            // Stage1 Controller는 주문 없는 호수에도 기존 주민 외형을 지정한다.
-            if(HasStage1Customer) {
-                npc.gameObject.SetActive(true);Stage1Pose(0);
-                for(int i=1;i<=7;i++){Stage1Door(i);yield return Animate(.10f,t=>{});}
+            if(hasResident) {
+                reveal();
+                for(int i=1;i<=7;i++){setDoor(i);yield return Animate(.10f,t=>{});}
             }
             Phase=DeliveryPresentationPhase.Choosing;
         }

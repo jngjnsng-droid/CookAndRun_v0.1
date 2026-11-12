@@ -435,6 +435,7 @@ namespace CookAndRun.Delivery
         public void SetPortraitFrame(Sprite sprite) { if (portraitReaction) customerPortrait.sprite = sprite; }
         public void ShowCustomerResponse(string response)
         {
+            if(string.IsNullOrWhiteSpace(response)){speechText.text="";speech.gameObject.SetActive(false);return;}
             speechText.text=DeliveryReadableStyle.DisplayText(response);speech.gameObject.SetActive(true);
             // 긴 대사를 읽을 수 있도록 장식 띠 대신 여백 있는 말풍선으로 표시한다.
             var image=speech.GetComponent<Image>();image.sprite=null;image.color=new Color(1,.97f,.86f);
@@ -612,6 +613,13 @@ namespace CookAndRun.Delivery
                     float menuScale=Mathf.Min(1,area.width/1280f,area.height/720f);
                     menu.localScale=Vector3.one*menuScale;
                     menu.anchoredPosition=new Vector2(area.width*.32f,(firstPerson.animationPack!=null?-190:-175)*menuScale+(firstPerson.motionPack!=null && firstPerson.motionPack.continuousV41?firstPerson.composition.anchoredPosition.y:0));
+                    if(firstPerson.stage3Art!=null && firstPerson.npc.gameObject.activeSelf && actionButtons[3].gameObject.activeSelf) {
+                        var hand=(RectTransform)actionButtons[3].transform;
+                        hand.anchoredPosition=((RectTransform)actionButtons[1].transform).anchoredPosition;
+                        var face=firstPerson.Stage3FaceBounds((RectTransform)transform);
+                        var button=DeliveryUiLayout.Bounds(hand,(RectTransform)transform);
+                        if(button.Overlaps(face))hand.anchoredPosition+=Vector2.up*((face.yMin-12-button.yMax)/menuScale);
+                    }
                 } else menu.anchoredPosition = FitBesidePlayer(menu, area);
             }
             if (prompt.activeSelf) {
@@ -622,7 +630,10 @@ namespace CookAndRun.Delivery
                 SetCenter(promptRect,DeliveryUiLayout.Place(area,promptRect.rect.size,p,obstacles,true));
             }
             var tr = tooltip.GetComponent<RectTransform>();
-            tr.sizeDelta = assetPack!=null?new Vector2(350,350*assetPack.contentsPanel.rect.height/assetPack.contentsPanel.rect.width):new Vector2(245,390);
+            float contentsWidth=350;
+            if(firstPerson!=null && firstPerson.stage3Art!=null && firstPerson.IsOpen && firstPerson.npc.gameObject.activeSelf)
+                contentsWidth=Mathf.Clamp(area.xMax-16-firstPerson.Stage3FaceBounds((RectTransform)transform).xMax-12,240,350);
+            tr.sizeDelta = assetPack!=null?new Vector2(contentsWidth,contentsWidth*assetPack.contentsPanel.rect.height/assetPack.contentsPanel.rect.width):new Vector2(245,390);
             tr.localScale = Vector3.one * Mathf.Min(1,(area.height-32)/tr.rect.height);
             if(assetPack!=null && tooltip.activeSelf) {
                 DeliveryAssetLayout.Place(contentsTitle.rectTransform,tooltip.GetComponent<Image>(),new Rect(128,278,805,72));
@@ -658,6 +669,7 @@ namespace CookAndRun.Delivery
                     }
                 }
             }
+            DeliveryUiLayout.LayoutResidentialFirstPerson(this);
         }
         void LayoutFixedHud(Rect area)
         {

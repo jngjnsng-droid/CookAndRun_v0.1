@@ -12,6 +12,14 @@ namespace CookAndRun.Delivery
     {
         public static Stage1Run Instance {get;private set;}
         public TutorialDeliveryData recipeSource;
+        /// <summary>B 시작 씬 담당이 새 회차 전에 연결. null은 기존 아파트/튜토리얼 유지. 주방 왕복 중 바꾸지 않는다.</summary>
+        public DeliveryStageData stageData;
+        /// <summary>프론트 읽기: 현재 배달 스테이지 번호. 시간/정산 변경 요청은 Flow를 사용한다.</summary>
+        public int StageNumber => stageData!=null?stageData.stageNumber:1;
+        /// <summary>프론트/B 읽기: 내부 다섯 집 슬롯을 실제 주소로 변환한다. 범위 밖은 빈 문자열.</summary>
+        public string Address(int slot) => slot<0 || slot>=5?"":stageData!=null?stageData.addresses[slot]:(101+slot).ToString();
+        /// <summary>화면 읽기: 실제 주소에 스테이지별 표시 단위를 붙인다. 주문/판정에는 원래 주소를 사용한다.</summary>
+        public string DestinationLabel(string address) => address+(stageData!=null?"번지":"호");
         [Tooltip("실제 0번 전용 주문. 본편 recipeSource와 분리해 튜토리얼 음료 변경이 본편에 전파되지 않게 한다.")]
         public TutorialDeliveryData tutorialSource;
         /// <summary>0번 주문/표시 연결 담당이 읽는 튜토리얼 전용 데이터. 기존 연결이 없을 때만 종전 원본을 사용한다.</summary>
@@ -23,8 +31,9 @@ namespace CookAndRun.Delivery
         public Stage1HUD hud;
         [Header("스테이지별 기존 배달 씬")]
         public string tutorialDeliveryScene = "Tutorial_delivery", stage1DeliveryScene = "Stage1_Delivery";
-        /// <summary>출발 버튼 담당 읽기: 실제 A 단계의 배달 목적지. 0번은 기존 튜토리얼 맵, 본편은 기존 아파트다.</summary>
-        public string DeliveryScene => IsTutorial ? tutorialDeliveryScene : stage1DeliveryScene;
+        /// <summary>출발/재도전 버튼 담당 읽기: 0번 튜토리얼, 1번 아파트, stageData의 본편 배달 씬 이름.
+        /// 3번 전용 practiceMode는 _Practice 씬으로 연결한다. 설정은 새 회차 시작 전에만 지정한다.</summary>
+        public string DeliveryScene => IsTutorial ? tutorialDeliveryScene : stageData!=null?stageData.deliveryScene+(practiceMode?"_Practice":""):stage1DeliveryScene;
         /// <summary>표시/조리/B 담당 읽기: 실제 진행 모델의 0번 여부. 상태 변경은 A 또는 아래 진행 요청을 사용한다.</summary>
         public bool IsTutorial => Flow.Instance != null && Flow.Instance.TutorialMode;
         /// <summary>튜토리얼 B가 읽고 호출 수락 때 갱신하는 실제 벨/노크 기록. 같은 단계 왕복에서 보존한다.</summary>
@@ -76,7 +85,8 @@ namespace CookAndRun.Delivery
             if(started)return;
             var f=Flow.EnsureExists();
             if(f.IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive)return;
-            if(!f.TutorialMode && !f.StartStage1Session(revenueTarget))return;
+            if(stageData!=null)revenueTarget=stageData.revenueTarget;
+            if(!f.TutorialMode && !f.StartDeliveryStageSession(StageNumber,revenueTarget,stageData!=null && practiceMode))return;
             started=true;f.ChapterEnded+=OnEnded;f.Stage1OpeningCompleting+=PrepareOpeningOrders;
             FreshAttempt();
         }
@@ -88,6 +98,11 @@ namespace CookAndRun.Delivery
             TutorialResultAcknowledged=false;
             TutorialDeliveryGeneration++;TutorialRequestsRead=false;tutorialCheckpoint=null;retryingTutorial=false;
             if(IsTutorial)Batch.InitializeTutorial(TutorialSource.order);
+            else if(stageData!=null) {
+                if(!Batch.InitializeStage(stageData.orders,stageData.addresses))throw new InvalidOperationException("3스테이지 기본 주문 데이터 오류");
+                if(practiceMode)SupplyPracticeBags();
+                NotifyChanged();
+            }
             else if(!Flow.EnsureExists().IsStage1OpeningPending)NextBatch();
         }
         // A가 현재 회차의 연출 완료 요청을 수락한 뒤에만 첫 주문을 준비한다.
@@ -99,7 +114,7 @@ namespace CookAndRun.Delivery
         /// <summary>모든 주문 결과 확인 후 호출한다. 남은 음식 봉투·금액·시간을 유지하고 새 주문 ID를 발급한다.</summary>
         public bool NextBatch()
         {
-            if(IsTutorial || Ended || recipeSource==null || !Batch.Next(recipeSource.order.expected,orderReward))return false;
+            if(IsTutorial || Ended || stageData!=null || recipeSource==null || !Batch.Next(recipeSource.order.expected,orderReward))return false;
             SelectedOrder=0;
             if(practiceMode)SupplyPracticeBags();
             NotifyChanged();return true;
@@ -107,7 +122,7 @@ namespace CookAndRun.Delivery
         void SupplyPracticeBags()
         {
             foreach(var id in Batch.OrderIds) Batch.Delivery.AddBag(new Bag {
-                id="연습-"+ (++practiceSerial),contents=Batch.Delivery.ReadOrder(id).expected});
+                id=$"연습-{AttemptToken}-{++practiceSerial}",contents=Batch.Delivery.ReadOrder(id).expected});
         }
         /// <summary>요리팀 포장 완료 연결: 실제 구성과 고유 봉투 ID, 포장 시작 당시 AttemptToken을 전달.
         /// true일 때만 요리팀에서 보관함 제거를 확정한다. 재도전 이전/종료/중복/잘못된 봉투는 false로 무소비.
@@ -123,9 +138,9 @@ namespace CookAndRun.Delivery
             if(IsTutorial || Ended || token!=AttemptToken)return false;
             var order=Batch.Delivery.ReadOrder(result.OrderId);var bag=Batch.Delivery.ReadBag(result.BagId);
             if(order==null || bag==null)return false;
-            int penalty=Stage1Batch.Penalty(order,bag,result.Actions,room);
+            int penalty=Stage1Batch.Penalty(order,bag,result.Actions,Address(room-101));
             var violations=penalty==0?null:new[]{new OrderViolation("DELIVERY_REQUEST",penalty)};
-            var outcome=new OrderOutcome(token,1,order.orderId,order.displayPrice,violations);
+            var outcome=new OrderOutcome(token,StageNumber,order.orderId,order.displayPrice,violations);
             return Flow.Instance.TrySettleStage1Order(outcome);
         }
         void OnEnded(ChapterResult result)
@@ -133,7 +148,7 @@ namespace CookAndRun.Delivery
             if(!started || !Flow.Instance.Stage1Mode)return;
             Ended=true;
             foreach(var id in Batch.Delivery.BagIds)Batch.Delivery.RemoveBag(id);
-            if(result.Passed)UnlockedStage=Math.Max(UnlockedStage,2);
+            if(result.Passed)UnlockedStage=Math.Max(UnlockedStage,StageNumber+1);
             NotifyChanged();
         }
         /// <summary>목표 달성 후 클리어 버튼. 미완료 주문의 추가 감액 없이 마감하고 확정 수익을 보존한다.</summary>
@@ -142,12 +157,13 @@ namespace CookAndRun.Delivery
         public void Retry()
         {
             if(!Ended || !Flow.Instance.RetryStage1())return;
-            FreshAttempt();Flow.Instance.LoadGameplayScene(practiceMode?"Stage1_Delivery":"Kitchen");
+            FreshAttempt();Flow.Instance.LoadGameplayScene(practiceMode?DeliveryScene:"Kitchen");
         }
         /// <summary>저장된 이동 버튼 연결. 씬 왕복에서 주문·가방·시간은 보존하며 로딩만 타이머에서 제외한다.</summary>
         public bool Travel(string scene)
         {
             if(Ended || !Flow.Instance.CanAcceptActions)return false;
+            if(stageData!=null && practiceMode && scene!=DeliveryScene)return Flow.Instance.ReturnToStageSelection();
             if(SceneManager.GetActiveScene().name=="Kitchen" && scene!="Kitchen" && scene!="Making_Burger" && scene!=DeliveryScene)return false;
             if(scene==DeliveryScene && SceneManager.GetActiveScene().name=="Kitchen" && !practiceMode) {
                 if(PrepareDeparture==null || !PrepareDeparture() || Batch.Delivery.BagCount==0)return false;

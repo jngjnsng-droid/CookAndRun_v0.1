@@ -12,10 +12,10 @@ namespace CookAndRun.Delivery
         public int[] Rooms { get; private set; } = new int[0];
         public bool[] Outside { get; } = new bool[5];
         public bool[] LeftBags { get; } = new bool[5];
-        readonly DeliveryAction[] calls = new DeliveryAction[3];
+        DeliveryAction[] calls = new DeliveryAction[3];
         readonly Random random;
         readonly string attempt;
-        public bool AllCompleted => OrderIds.Length == 3 && OrderIds.All(Delivery.IsCompleted);
+        public bool AllCompleted => OrderIds.Length > 0 && OrderIds.All(Delivery.IsCompleted);
         public Stage1Batch(int seed, string attemptId) { random=new Random(seed); attempt=attemptId; }
 
         /// <summary>0번 시작 담당이 기존 튜토리얼 주문 하나를 실제 배달 세션에 등록한다. 연습 봉투/본편 세 주문은 생성하지 않는다.
@@ -24,6 +24,24 @@ namespace CookAndRun.Delivery
         {
             if (OrderIds.Length != 0 || !Delivery.AddOrder(source)) return false;
             OrderIds = new[] { source.orderId }; return true;
+        }
+
+        /// <summary>B 시작 담당: 주택가 데이터의 주문을 공통 세션에 복사한다. 주소 배열 순서는 월드의 다섯 집과 같다.
+        /// 내부 Rooms는 기존 다섯 슬롯(101~105)이며 실제 판정 주소는 주문 destinationId다. 잘못된 데이터는 무변경 false.</summary>
+        public bool InitializeStage(DeliveryOrder[] sources,string[] addresses)
+        {
+            if(OrderIds.Length!=0 || sources==null || sources.Length<1 || sources.Length>5 || addresses==null || addresses.Length!=5 ||
+                addresses.Distinct().Count()!=5 || sources.Any(o=>o==null || !addresses.Contains(o.destinationId)) ||
+                sources.Select(o=>o.destinationId).Distinct().Count()!=sources.Length)return false;
+            var probe=new DeliverySession();
+            if(sources.Any(o=>!probe.AddOrder(o)))return false;
+            Rooms=sources.Select(o=>101+Array.IndexOf(addresses,o.destinationId)).ToArray();
+            OrderIds=new string[sources.Length];calls=new DeliveryAction[sources.Length];BatchNumber=1;
+            for(int i=0;i<sources.Length;i++) {
+                var o=probe.ReadOrder(sources[i].orderId);
+                o.orderId=$"s3-{attempt}-c{i}";OrderIds[i]=o.orderId;Delivery.AddOrder(o);
+            }
+            return true;
         }
 
         /// <summary>최초 또는 이전 세 주문 완료 후에만 새 묶음을 만든다. 첫 주문은 모든 기본 재료 1개씩(빵은 위·아래 2개), 나머지는 빵을 제외한 재료 1~2종을 ±1개 변경한다. 남은 봉투는 보존한다.</summary>
@@ -72,18 +90,21 @@ namespace CookAndRun.Delivery
             return meal;
         }
         /// <summary>현재 주문의 실제 벨/노크 기록. 창 닫기·씬 왕복으로 지우지 않는다.</summary>
-        public DeliveryAction Calls(int index) => index>=0 && index<3?calls[index]:DeliveryAction.None;
+        public DeliveryAction Calls(int index) => index>=0 && index<calls.Length?calls[index]:DeliveryAction.None;
         /// <summary>배달 Controller가 실제 호출을 수락한 시점에만 호출. 완료 주문/없는 호수/이미 나온 고객은 거부한다.</summary>
         public bool Call(int index,int room,DeliveryAction action)
         {
-            if(index<0 || index>=3 || room<101 || room>105 || Outside[room-101] ||
+            if(index<0 || index>=OrderIds.Length || room<101 || room>105 || Outside[room-101] ||
                 Delivery.IsCompleted(OrderIds[index]) || (action!=DeliveryAction.Bell && action!=DeliveryAction.Knock))return false;
             calls[index]|=action;return true;
         }
         /// <summary>전달 방식 위반과 음식/호수 오류를 기존 판정으로 계산한다. 최대 비율은 A의 정산에서 한 번 적용한다.</summary>
         public static int Penalty(DeliveryOrder order, Bag bag, DeliveryAction plan, int room)
+            => Penalty(order,bag,plan,room.ToString());
+        /// <summary>B 정산 담당: 실제 주소(12-2 포함)를 전달한다. 기존 음식·요청별 최대 감액을 반환하며 소비/재화 변경은 하지 않는다.</summary>
+        public static int Penalty(DeliveryOrder order, Bag bag, DeliveryAction plan, string destination)
         {
-            if(order.destinationId!=room.ToString() || DeliveryJudge.Compare(order,bag.contents,DeliveryAction.Door)
+            if(order.destinationId!=destination || DeliveryJudge.Compare(order,bag.contents,DeliveryAction.Door)
                 .Any(s=>s.StartsWith("음식 · ") || s.StartsWith("불일치 햄버거 ")))return 100;
             int p=0;
             foreach(var a in new[]{DeliveryAction.Bell,DeliveryAction.Knock,DeliveryAction.Door,DeliveryAction.Hand})

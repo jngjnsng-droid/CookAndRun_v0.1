@@ -77,6 +77,10 @@ public sealed class StageSelectionTests
             yield return Ready("Stage_Select");
         }
         Assert.IsFalse(flow.TrySelectStage(-1)); Assert.IsFalse(flow.TrySelectStage(6));
+        // 위 메뉴의 '처음부터'는 저장 해금도 초기화한다. 왕복 검증 구간은 별도의 전체 해금 테스트 상태를 준비한다.
+        var record=typeof(GameFlowController).GetMethod("RecordStageClear",BindingFlags.Instance|BindingFlags.NonPublic);
+        for(int stage=0;stage<=5;stage++)record.Invoke(flow,new object[]{stage});
+        yield return TutorialTestActions.AcceptStageIntroduction();
         long wallet = flow.Session.Wallet;
         for (int pass = 0; pass < 2; pass++)
         {
@@ -84,6 +88,12 @@ public sealed class StageSelectionTests
             {
                 Assert.IsTrue(flow.TrySelectStage(stage));
                 Assert.IsFalse(flow.TrySelectStage(stage), "연타는 한 번만 이동한다.");
+                if(stage==3) {
+                    yield return Ready("Kitchen");yield return Until(()=>flow.CanAcceptActions);
+                    Assert.IsTrue(flow.HasRun);Assert.AreEqual(3,flow.Session.ChapterNumber);
+                    Assert.AreEqual(wallet,flow.Session.Wallet);
+                    Assert.IsTrue(flow.ReturnToStageSelection());yield return Ready("Stage_Select");continue;
+                }
                 yield return Ready("Stage" + stage + "_Start");
                 Assert.IsFalse(flow.HasRun); Assert.IsFalse(flow.Stage1Mode);
                 Assert.AreEqual(wallet, flow.Session.Wallet);

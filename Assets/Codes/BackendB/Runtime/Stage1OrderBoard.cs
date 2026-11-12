@@ -9,6 +9,8 @@ namespace CookAndRun.Delivery
     {
         /// <summary>HUD 배치 담당이 사용하는 가로 주문창 기준 크기(UI 단위). 화면이 좁으면 비율을 유지해 축소한다.</summary>
         public const float PanelWidth=820, PanelHeight=224;
+        /// <summary>주택가 현관 표시 담당: 큰 주민 얼굴 왼쪽에 세 열을 유지하는 카드 폭(UI 단위). 본편 주문/봉투 상태에는 영향이 없다.</summary>
+        public const float ResidentialPanelWidth=620;
         const float ContentWidth=804, ViewHeight=172;
         Stage1Run run;
         DeliveryArtAssets art;
@@ -62,8 +64,10 @@ namespace CookAndRun.Delivery
             if(destinationMode!=automatic || destinationId!=id)dirty=true;
             destinationMode=automatic;destinationId=id;
             if(tabs!=null)tabs.gameObject.SetActive(!automatic);
-            return !automatic || (id!=null && run.Batch.OrderIds.Any(key=>run.Batch.Delivery.ReadOrder(key).destinationId==id));
+            return !automatic || (id!=null && run.Batch.OrderIds.Any(key=>MatchesDestination(key,id)));
         }
+        bool MatchesDestination(string key,string id)=>run.Batch.Delivery.ReadOrder(key).destinationId==id &&
+            (run.stageData==null || !run.Batch.Delivery.IsCompleted(key));
         /// <summary>활성 주문서의 표시만 갱신한다. 봉투/주문 변경 또는 탭 변경 때만 UI를 다시 구성한다.</summary>
         public void Refresh()
         {
@@ -71,12 +75,12 @@ namespace CookAndRun.Delivery
             var session=run.Batch.Delivery;var key=string.Join("|",run.Batch.OrderIds);
             if(revision==session.Revision && batchKey==key && !dirty)return;
             if(batchKey!=key)selected=0;
-            if(destinationMode)selected=System.Array.FindIndex(run.Batch.OrderIds,id=>session.ReadOrder(id).destinationId==destinationId);
+            if(destinationMode)selected=System.Array.FindIndex(run.Batch.OrderIds,id=>MatchesDestination(id,destinationId));
             revision=session.Revision;batchKey=key;dirty=false;
             if(compact) {
                 Clear(content);
                 var compactIds=run.Batch.OrderIds;
-                if(destinationMode && selected<0)return;
+                if(destinationMode && selected<0){Label(content,"NoOrder",run.DestinationLabel(destinationId)+" · 이 집에 등록된 주문이 없습니다.",8,0,ContentWidth-16,42,18);return;}
                 selected=Mathf.Clamp(selected,0,Mathf.Max(0,compactIds.Length-1));
                 if(tabs!=null && !destinationMode)
                 {
@@ -85,7 +89,7 @@ namespace CookAndRun.Delivery
                     {
                         int index=i;var value=session.ReadOrder(compactIds[i]);
                         var button=DeliveryReadableStyle.CreateButton(tabs,"Order"+i,
-                            (selected==i?"● ":"")+value.destinationId+"호"+(session.IsCompleted(compactIds[i])?" 완료":""));
+                            (selected==i?"● ":"")+run.DestinationLabel(value.destinationId)+(session.IsCompleted(compactIds[i])?" 완료":""));
                         Place((RectTransform)button.transform,i*87,0,82,30);
                         var text=button.GetComponentInChildren<Text>();DeliveryReadableStyle.TextStyle(text,13);
                         text.resizeTextForBestFit=true;text.resizeTextMinSize=10;text.resizeTextMaxSize=13;
@@ -102,12 +106,12 @@ namespace CookAndRun.Delivery
             float tabWidth=Mathf.Min(220,700f/ids.Length-8);
             for(int i=0;i<ids.Length;i++) {
                 int index=i;var order=session.ReadOrder(ids[i]);
-                var b=DeliveryReadableStyle.CreateButton(tabs,"Order"+i,(selected==i?"● ":"")+(run.IsTutorial?"튜토리얼 주문":order.destinationId+"호")+(session.IsCompleted(ids[i])?" · 완료":""));
+                var b=DeliveryReadableStyle.CreateButton(tabs,"Order"+i,(selected==i?"● ":"")+(run.IsTutorial?"튜토리얼 주문":run.DestinationLabel(order.destinationId))+(session.IsCompleted(ids[i])?" · 완료":""));
                 Place((RectTransform)b.transform,i*(tabWidth+8),0,tabWidth,48);
                 b.onClick.AddListener(()=>{selected=index;dirty=true;Refresh();});
             }
             var o=session.ReadOrder(ids[selected]);
-            string destination=run.IsTutorial?run.TutorialSource.DestinationLabel:o.destinationId+"호";
+            string destination=run.IsTutorial?run.TutorialSource.DestinationLabel:run.DestinationLabel(o.destinationId);
             Label(content,"Destination",destination+"  ·  "+(session.IsCompleted(o.orderId)?"완료":"배달 대기")+(run.IsTutorial?"":$"  ·  {o.displayPrice:N0}원"),8,4,690,34,24);
             var request=Label(content,"Request",o.requestText,16,50,680,90,21);
             request.color=new Color(.55f,.22f,.08f);
@@ -133,7 +137,7 @@ namespace CookAndRun.Delivery
         void CompactOrder(DeliveryOrder order)
         {
             if(order?.expected==null)return;
-            string destination=run.IsTutorial?run.TutorialSource.DestinationLabel:order.destinationId+"호";
+            string destination=run.IsTutorial?run.TutorialSource.DestinationLabel:run.DestinationLabel(order.destinationId);
             Label(content,"Destination","배달지: "+destination+
                 (run.Batch.Delivery.IsCompleted(order.orderId)?" · 완료":""),8,0,244,26,16);
             Label(content,"ContentsHeading","구성 요소",8,30,244,24,16);
@@ -166,6 +170,8 @@ namespace CookAndRun.Delivery
             int action=0;
             if((order.forbidden&DeliveryAction.Bell)!=0)ActionChip("NoBell",0,"벨 금지",true,ref action,30);
             if((order.forbidden&DeliveryAction.Knock)!=0)ActionChip("NoKnock",1,"노크 금지",true,ref action,30);
+            if((order.forbidden&DeliveryAction.Door)!=0)ActionChip("NoDoor",2,"문 앞 금지",true,ref action,30);
+            if((order.forbidden&DeliveryAction.Hand)!=0)ActionChip("NoHand",3,"전달 금지",true,ref action,30);
             if((order.required&DeliveryAction.Bell)!=0)ActionChip("Ring",0,"벨 누르기",false,ref action,30);
             if((order.required&DeliveryAction.Knock)!=0)ActionChip("Knock",1,"노크하기",false,ref action,30);
             if((order.required&DeliveryAction.Door)!=0)ActionChip("AtDoor",2,"문 앞",false,ref action,30);
@@ -176,6 +182,10 @@ namespace CookAndRun.Delivery
                 line.color=new Color(.61f,.36f,.12f,.35f);line.raycastTarget=false;
             }
             float y=summaryBottom+12;
+            if(run.stageData!=null && !string.IsNullOrWhiteSpace(order.requestText)) {
+                var special=Label(content,"SpecialRequest",order.requestText,8,y,ContentWidth-16,28,14);
+                float height=Mathf.Max(24,special.preferredHeight+4);special.rectTransform.sizeDelta=new Vector2(ContentWidth-16,height);y+=height+4;
+            }
             // 핵심 요청은 세 칸으로 한눈에, 본편의 전체 재료는 아래 스크롤에서 확인한다.
             if(!run.IsTutorial)for(int b=0;b<order.expected.burgers.Count;b++) {
                 Label(content,"BurgerTitle_"+b,"햄버거 "+(b+1)+" · 전체 재료",8,y,ContentWidth-16,26,14);y+=30;
@@ -191,6 +201,19 @@ namespace CookAndRun.Delivery
                 y+=Mathf.Ceil(ingredients.Length/10f)*68+8;
             }
             content.sizeDelta=new Vector2(ContentWidth,Mathf.Max(ViewHeight,y+8));
+            // 같은 CompactOrder의 세 열을 좁은 현관 카드 안에 재배치한다. 글자/아이콘은 가로로 늘이거나 전체 축소하지 않는다.
+            float width=destinationMode && run.stageData!=null?ResidentialPanelWidth-16:ContentWidth;
+            scroll.viewport.sizeDelta=new Vector2(width,ViewHeight);
+            if(width<ContentWidth) {
+                float ratio=width/ContentWidth;
+                foreach(var rect in content.GetComponentsInChildren<RectTransform>(true))if(rect!=content) {
+                    var position=rect.anchoredPosition;position.x*=ratio;rect.anchoredPosition=position;
+                    rect.sizeDelta=new Vector2(rect.sizeDelta.x*ratio,rect.sizeDelta.y);
+                    var label=rect.GetComponent<Text>();if(label!=null)label.fontSize=Mathf.Min(label.fontSize,13);
+                }
+                var basic=content.Find("BasicConvention").GetComponent<Text>();basic.text="기본: 재료 1개 · 위아래 빵";basic.fontSize=11;
+            }
+            content.sizeDelta=new Vector2(width,content.sizeDelta.y);
             scroll.StopMovement();scroll.verticalNormalizedPosition=1;
         }
         void ActionChip(string name,int icon,string caption,bool forbidden,ref int index,float y)

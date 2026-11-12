@@ -1,0 +1,71 @@
+using UnityEngine;
+using UnityEngine.UI;
+using CookAndRun.Audio;
+namespace CookAndRun.Delivery
+{
+    public sealed partial class DeliveryFirstPersonPresentation
+    {
+        static Font residentFallbackFont;
+        /// <summary>프론트/검증 읽기: 실제 현관 주민과 최종 판정으로 선택한 이번 반응 원문. 새 F 진입 때 비우며 정산을 변경하지 않는다.</summary>
+        public string Stage3SpokenLine {get;private set;}="";
+        /// <summary>프론트/검증 읽기: 글자 수에 따른 최소 읽기 시간(게임 초). 타이머 정지/제한시간에는 관여하지 않는다.</summary>
+        public float Stage3ReadingSeconds {get;private set;}
+        Rect Stage3BodyBounds()
+        {
+            var h=House3;bool twice=DoubleGatePose>=0;int frame=twice?DoubleGatePose:VisibleNpcFrame;
+            var b=twice?h.doubleOpaque[frame]:h.npcOpaque[frame];var foot=twice?h.doubleFeet[frame]:h.feet[frame];
+            float scale=twice?h.doubleScale:h.npcScale;
+            return DeliveryUiLayout.Bounds(npc.rectTransform,new Rect((b.min-foot)*scale,b.size*scale),composition);
+        }
+        void BeginStage3Reaction(DeliveryResult result)
+        {
+            Stage3SpokenLine=result.Success?House3.successLine:House3.failureLine;
+            notice.text=Stage3SpokenLine;
+            var font=DeliveryReadableStyle.GameFont;bool supported=font!=null;
+            foreach(char c in Stage3SpokenLine)if(!char.IsWhiteSpace(c) && (font==null || !font.HasCharacter(c))){supported=false;break;}
+            if(!supported) {
+                if(residentFallbackFont==null)residentFallbackFont=Font.CreateDynamicFontFromOSFont("Malgun Gothic",20);
+                font=residentFallbackFont;
+            }
+            notice.font=font;notice.fontSize=20;notice.fontStyle=FontStyle.Normal;notice.resizeTextForBestFit=false;
+            noticeBubble.preserveAspect=false;
+            notice.horizontalOverflow=HorizontalWrapMode.Wrap;notice.verticalOverflow=VerticalWrapMode.Truncate;
+            notice.alignment=TextAnchor.MiddleLeft;notice.lineSpacing=1.12f;notice.supportRichText=false;
+            Stage3ReadingSeconds=Mathf.Clamp(1+Stage3SpokenLine.Length*.09f,4,9);
+            // 같은 결과의 기존 효과음만 재사용한다. 공용 남/여 음성은 요청 대사와 다르므로 재생하지 않는다.
+            GameAudio.PlayDelivery(result,result.Success,NpcVoice.None,this);
+            noticeBubble.gameObject.SetActive(true);notice.gameObject.SetActive(true);LayoutStage3Speech();
+        }
+        void LayoutStage3Speech()
+        {
+            var viewport=DeliveryUiLayout.Bounds((RectTransform)overlay.transform,composition);
+            bool resident=npc.gameObject.activeSelf;
+            var outline=resident?Stage3BodyBounds():House3.opening;
+            const float gap=24,padding=18;
+            float right=outline.xMin-gap,left=viewport.xMin+16;
+            float width=Mathf.Min(400,Mathf.Max(80,right-left));
+            // 본문은 항상 인물/닫힌 문 왼쪽 공간에 둔다. 일반 빈 공간 탐색으로 인물 쪽에 밀어 넣지 않는다.
+            notice.rectTransform.sizeDelta=new Vector2(width-padding*2,1000);
+            float height=Mathf.Min(viewport.height-32,Mathf.Max(86,notice.preferredHeight+32));
+            float top=Mathf.Min(viewport.yMax-16,outline.yMax+28);
+            var box=new Rect(right-width,top-height,width,height);
+            // 프레임 중간의 주문 갱신도 본문을 오른쪽으로 옮기지 않고 세로 여유만 반영한다.
+            foreach(var hud in FindObjectsByType<Stage1HUD>(FindObjectsSortMode.None)) {
+                var card=(RectTransform)hud.ordersPanel.transform;
+                if(DeliveryUiLayout.Visible(card)) {
+                    var occupied=DeliveryUiLayout.Bounds(card,composition);
+                    if(box.Overlaps(occupied))box.y=occupied.yMin-12-height;
+                }
+            }
+            box.y=Mathf.Max(viewport.yMin+16,box.y);
+            noticeBubble.rectTransform.sizeDelta=box.size;noticeBubble.rectTransform.anchoredPosition=box.center;
+            notice.rectTransform.anchoredPosition=box.center;notice.rectTransform.sizeDelta=new Vector2(width-padding*2,height-28);
+            Vector2 target=resident?new Vector2(outline.xMin-12,outline.yMax-outline.height*.22f):
+                new Vector2(House3.opening.xMin+12,House3.opening.yMax-64);
+            var edge=new Vector2(box.xMax-2,Mathf.Clamp(target.y,box.yMin+14,box.yMax-14));
+            var direction=target-edge;speechTail.gameObject.SetActive(true);speechTail.pivot=new Vector2(.5f,1);
+            speechTail.anchoredPosition=edge;speechTail.sizeDelta=new Vector2(16,Mathf.Max(12,direction.magnitude));
+            speechTail.localRotation=Quaternion.Euler(0,0,Mathf.Atan2(direction.y,direction.x)*Mathf.Rad2Deg+90);
+        }
+    }
+}

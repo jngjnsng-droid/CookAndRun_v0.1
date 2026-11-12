@@ -1,0 +1,897 @@
+fileFormatVersion: 2
+guid: f47fff134bd7c5c488a803804316a9d3
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -412426036440878990
+    second: delivery_envelope_reference_0
+  - first:
+      213: -6594012965990667514
+    second: delivery_envelope_reference_1
+  - first:
+      213: -6573307584717442386
+    second: delivery_envelope_reference_2
+  - first:
+      213: -7806224372193859131
+    second: delivery_envelope_reference_3
+  - first:
+      213: -5191345532295958172
+    second: delivery_envelope_reference_4
+  - first:
+      213: 1378724614263636234
+    second: delivery_envelope_reference_5
+  - first:
+      213: -6781487523848818222
+    second: delivery_envelope_reference_6
+  - first:
+      213: 5042871415943266410
+    second: delivery_envelope_reference_7
+  - first:
+      213: -5027421706849641078
+    second: delivery_envelope_reference_8
+  - first:
+      213: -107314164240254199
+    second: delivery_envelope_reference_9
+  - first:
+      213: 9119154604527325432
+    second: delivery_envelope_reference_10
+  - first:
+      213: -6370908669613617094
+    second: delivery_envelope_reference_11
+  - first:
+      213: 3937768477292545440
+    second: delivery_envelope_reference_12
+  - first:
+      213: 806291144487702474
+    second: delivery_envelope_reference_13
+  - first:
+      213: -6591823764020180705
+    second: delivery_envelope_reference_14
+  - first:
+      213: -8647556128278047945
+    second: delivery_envelope_reference_15
+  - first:
+      213: 1962257972600494405
+    second: delivery_envelope_reference_16
+  - first:
+      213: 9182130351953444222
+    second: delivery_envelope_reference_17
+  - first:
+      213: -3984227009479581153
+    second: delivery_envelope_reference_18
+  - first:
+      213: 2650714779324635757
+    second: delivery_envelope_reference_19
+  - first:
+      213: -343859876908309756
+    second: delivery_envelope_reference_20
+  - first:
+      213: -3918618405600862694
+    second: delivery_envelope_reference_21
+  - first:
+      213: -359819196620817340
+    second: delivery_envelope_reference_22
+  - first:
+      213: 8366799286775896253
+    second: delivery_envelope_reference_23
+  - first:
+      213: -8788247394451650614
+    second: delivery_envelope_reference_24
+  - first:
+      213: -5366486608778275314
+    second: delivery_envelope_reference_25
+  - first:
+      213: -7288765883750049820
+    second: delivery_envelope_reference_26
+  - first:
+      213: 3414950403383214332
+    second: delivery_envelope_reference_27
+  - first:
+      213: 7095922651400455969
+    second: delivery_envelope_reference_28
+  - first:
+      213: 6200032877988308148
+    second: delivery_envelope_reference_29
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: delivery_envelope_reference_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1180
+        height: 1033
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 270b1d974b4c64af0800000000000000
+      internalID: -412426036440878990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_1
+      rect:
+        serializedVersion: 2
+        x: 766
+        y: 1017
+        width: 31
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60b6ecdd42c5d74a0800000000000000
+      internalID: -6594012965990667514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_2
+      rect:
+        serializedVersion: 2
+        x: 846
+        y: 1014
+        width: 36
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea2398d149be6c4a0800000000000000
+      internalID: -6573307584717442386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_3
+      rect:
+        serializedVersion: 2
+        x: 989
+        y: 1020
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c9636aea48baa390800000000000000
+      internalID: -7806224372193859131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_4
+      rect:
+        serializedVersion: 2
+        x: 803
+        y: 998
+        width: 12
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 46130394eb2a4f7b0800000000000000
+      internalID: -5191345532295958172
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_5
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 1004
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a01854c5bb6322310800000000000000
+      internalID: 1378724614263636234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_6
+      rect:
+        serializedVersion: 2
+        x: 949
+        y: 1003
+        width: 15
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d17f34e60153e1a0800000000000000
+      internalID: -6781487523848818222
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_7
+      rect:
+        serializedVersion: 2
+        x: 1128
+        y: 829
+        width: 22
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a600543a5d0ebf540800000000000000
+      internalID: 5042871415943266410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_8
+      rect:
+        serializedVersion: 2
+        x: 1134
+        y: 827
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8d932318920b3ab0800000000000000
+      internalID: -5027421706849641078
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_9
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 715
+        width: 16
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90b7711165eb28ef0800000000000000
+      internalID: -107314164240254199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_10
+      rect:
+        serializedVersion: 2
+        x: 177
+        y: 729
+        width: 50
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f018b62ccebd8e70800000000000000
+      internalID: 9119154604527325432
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_11
+      rect:
+        serializedVersion: 2
+        x: 191
+        y: 715
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a30593bc15cf597a0800000000000000
+      internalID: -6370908669613617094
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_12
+      rect:
+        serializedVersion: 2
+        x: 1137
+        y: 708
+        width: 49
+        height: 120
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a5c0c02193c5a630800000000000000
+      internalID: 3937768477292545440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_13
+      rect:
+        serializedVersion: 2
+        x: 1151
+        y: 598
+        width: 11
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: acf8bb42685803b00800000000000000
+      internalID: 806291144487702474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_14
+      rect:
+        serializedVersion: 2
+        x: 1169
+        y: 570
+        width: 35
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f19499b26332584a0800000000000000
+      internalID: -6591823764020180705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_15
+      rect:
+        serializedVersion: 2
+        x: 127
+        y: 314
+        width: 116
+        height: 187
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7331cbe9485bdf780800000000000000
+      internalID: -8647556128278047945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_16
+      rect:
+        serializedVersion: 2
+        x: 1168
+        y: 503
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 549d786ca375b3b10800000000000000
+      internalID: 1962257972600494405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_17
+      rect:
+        serializedVersion: 2
+        x: 1169
+        y: 500
+        width: 54
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7d7485f7ea7d6f70800000000000000
+      internalID: 9182130351953444222
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_18
+      rect:
+        serializedVersion: 2
+        x: 1159
+        y: 455
+        width: 19
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f12e37be4ae25b8c0800000000000000
+      internalID: -3984227009479581153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_19
+      rect:
+        serializedVersion: 2
+        x: 1185
+        y: 457
+        width: 37
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6ad5863c0b39c420800000000000000
+      internalID: 2650714779324635757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_20
+      rect:
+        serializedVersion: 2
+        x: 1193
+        y: 409
+        width: 30
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 403ee58834d5a3bf0800000000000000
+      internalID: -343859876908309756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_21
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 296
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a1e5ad362554e99c0800000000000000
+      internalID: -3918618405600862694
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_22
+      rect:
+        serializedVersion: 2
+        x: 1128
+        y: 194
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44cbc0ad85aa10bf0800000000000000
+      internalID: -359819196620817340
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_23
+      rect:
+        serializedVersion: 2
+        x: 1014
+        y: 129
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db8d4434f97dc1470800000000000000
+      internalID: 8366799286775896253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_24
+      rect:
+        serializedVersion: 2
+        x: 844
+        y: 108
+        width: 12
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac7057f8e8fd90680800000000000000
+      internalID: -8788247394451650614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_25
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 117
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0651e7bcd86685b0800000000000000
+      internalID: -5366486608778275314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_26
+      rect:
+        serializedVersion: 2
+        x: 844
+        y: 103
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e79718db0a19da90800000000000000
+      internalID: -7288765883750049820
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_27
+      rect:
+        serializedVersion: 2
+        x: 812
+        y: 63
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cf0cb377c47546f20800000000000000
+      internalID: 3414950403383214332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_28
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 64
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1274f5e3e08c97260800000000000000
+      internalID: 7095922651400455969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: delivery_envelope_reference_29
+      rect:
+        serializedVersion: 2
+        x: 868
+        y: 71
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b46c38ad01fa0650800000000000000
+      internalID: 6200032877988308148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      delivery_envelope_reference_0: -412426036440878990
+      delivery_envelope_reference_1: -6594012965990667514
+      delivery_envelope_reference_10: 9119154604527325432
+      delivery_envelope_reference_11: -6370908669613617094
+      delivery_envelope_reference_12: 3937768477292545440
+      delivery_envelope_reference_13: 806291144487702474
+      delivery_envelope_reference_14: -6591823764020180705
+      delivery_envelope_reference_15: -8647556128278047945
+      delivery_envelope_reference_16: 1962257972600494405
+      delivery_envelope_reference_17: 9182130351953444222
+      delivery_envelope_reference_18: -3984227009479581153
+      delivery_envelope_reference_19: 2650714779324635757
+      delivery_envelope_reference_2: -6573307584717442386
+      delivery_envelope_reference_20: -343859876908309756
+      delivery_envelope_reference_21: -3918618405600862694
+      delivery_envelope_reference_22: -359819196620817340
+      delivery_envelope_reference_23: 8366799286775896253
+      delivery_envelope_reference_24: -8788247394451650614
+      delivery_envelope_reference_25: -5366486608778275314
+      delivery_envelope_reference_26: -7288765883750049820
+      delivery_envelope_reference_27: 3414950403383214332
+      delivery_envelope_reference_28: 7095922651400455969
+      delivery_envelope_reference_29: 6200032877988308148
+      delivery_envelope_reference_3: -7806224372193859131
+      delivery_envelope_reference_4: -5191345532295958172
+      delivery_envelope_reference_5: 1378724614263636234
+      delivery_envelope_reference_6: -6781487523848818222
+      delivery_envelope_reference_7: 5042871415943266410
+      delivery_envelope_reference_8: -5027421706849641078
+      delivery_envelope_reference_9: -107314164240254199
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

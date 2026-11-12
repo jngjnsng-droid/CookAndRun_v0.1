@@ -1,0 +1,3008 @@
+{
+  "version": "Stage3_Delivery_Assets_v1_1-review",
+  "unity_integrated": false,
+  "unity_play_verified": false,
+  "anchor_status": "manual registration in actual scene required",
+  "pose_count_npc": 100,
+  "door_key_pose_count": 20,
+  "hand_rule": "Choose hand nearest ACTUAL OPEN door handle from NPC perspective; hold bag in opposite arm.",
+  "closing_sequences": {
+    "npc_left_hand_calm": [
+      7,
+      8,
+      9
+    ],
+    "npc_left_hand_angry": [
+      10,
+      11,
+      12
+    ],
+    "npc_right_hand_calm": [
+      13,
+      14,
+      15
+    ],
+    "npc_right_hand_angry": [
+      16,
+      17,
+      18
+    ]
+  },
+  "assets": [
+    {
+      "file": "NPC/npc_10_delivery_20.png",
+      "house": "10",
+      "type": "npc",
+      "width": 1122,
+      "height": 1402,
+      "mode": "RGBA",
+      "sha256": "41673109686b118b6b7165a925e9f156d1654bb15a5768d955784c329b7ed280",
+      "columns": 4,
+      "rows": 5,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "rect_top_left": [
+            0,
+            0,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            1122,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            83,
+            14,
+            239,
+            270
+          ],
+          "visible_pixel_count_alpha128": 26996,
+          "name": "idle_open"
+        },
+        {
+          "index": 1,
+          "rect_top_left": [
+            280,
+            0,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            280,
+            1122,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            64,
+            13,
+            218,
+            270
+          ],
+          "visible_pixel_count_alpha128": 26763,
+          "name": "idle_half_blink"
+        },
+        {
+          "index": 2,
+          "rect_top_left": [
+            561,
+            0,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            561,
+            1122,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            43,
+            13,
+            200,
+            270
+          ],
+          "visible_pixel_count_alpha128": 26981,
+          "name": "idle_closed_blink"
+        },
+        {
+          "index": 3,
+          "rect_top_left": [
+            842,
+            0,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            842,
+            1122,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            29,
+            13,
+            184,
+            270
+          ],
+          "visible_pixel_count_alpha128": 26741,
+          "name": "receive_reach"
+        },
+        {
+          "index": 4,
+          "rect_top_left": [
+            0,
+            280,
+            280,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            841,
+            280,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            83,
+            11,
+            239,
+            268
+          ],
+          "visible_pixel_count_alpha128": 27111,
+          "name": "bag_both_neutral"
+        },
+        {
+          "index": 5,
+          "rect_top_left": [
+            280,
+            280,
+            281,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            280,
+            841,
+            281,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            64,
+            11,
+            221,
+            268
+          ],
+          "visible_pixel_count_alpha128": 27028,
+          "name": "bag_both_happy"
+        },
+        {
+          "index": 6,
+          "rect_top_left": [
+            561,
+            280,
+            281,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            561,
+            841,
+            281,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            46,
+            11,
+            210,
+            268
+          ],
+          "visible_pixel_count_alpha128": 27128,
+          "name": "bag_both_angry"
+        },
+        {
+          "index": 7,
+          "rect_top_left": [
+            842,
+            280,
+            280,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            842,
+            841,
+            280,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            31,
+            11,
+            186,
+            268
+          ],
+          "visible_pixel_count_alpha128": 28202,
+          "name": "bag_right_calm"
+        },
+        {
+          "index": 8,
+          "rect_top_left": [
+            0,
+            561,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            561,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            83,
+            10,
+            252,
+            268
+          ],
+          "visible_pixel_count_alpha128": 28804,
+          "name": "close_left_reach_calm"
+        },
+        {
+          "index": 9,
+          "rect_top_left": [
+            280,
+            561,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            280,
+            561,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            65,
+            9,
+            221,
+            268
+          ],
+          "visible_pixel_count_alpha128": 28186,
+          "name": "close_left_pull_calm"
+        },
+        {
+          "index": 10,
+          "rect_top_left": [
+            561,
+            561,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            561,
+            561,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            47,
+            10,
+            212,
+            268
+          ],
+          "visible_pixel_count_alpha128": 28722,
+          "name": "bag_right_angry"
+        },
+        {
+          "index": 11,
+          "rect_top_left": [
+            842,
+            561,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            842,
+            561,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            30,
+            10,
+            201,
+            268
+          ],
+          "visible_pixel_count_alpha128": 29242,
+          "name": "close_left_reach_angry"
+        },
+        {
+          "index": 12,
+          "rect_top_left": [
+            0,
+            841,
+            280,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            280,
+            280,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            82,
+            10,
+            250,
+            267
+          ],
+          "visible_pixel_count_alpha128": 28476,
+          "name": "close_left_pull_angry"
+        },
+        {
+          "index": 13,
+          "rect_top_left": [
+            280,
+            841,
+            281,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            280,
+            280,
+            281,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            64,
+            10,
+            224,
+            267
+          ],
+          "visible_pixel_count_alpha128": 28504,
+          "name": "bag_left_calm"
+        },
+        {
+          "index": 14,
+          "rect_top_left": [
+            561,
+            841,
+            281,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            561,
+            280,
+            281,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            39,
+            10,
+            204,
+            267
+          ],
+          "visible_pixel_count_alpha128": 28669,
+          "name": "close_right_reach_calm"
+        },
+        {
+          "index": 15,
+          "rect_top_left": [
+            842,
+            841,
+            280,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            842,
+            280,
+            280,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            30,
+            10,
+            190,
+            267
+          ],
+          "visible_pixel_count_alpha128": 27781,
+          "name": "close_right_pull_calm"
+        },
+        {
+          "index": 16,
+          "rect_top_left": [
+            0,
+            1122,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            0,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            82,
+            8,
+            248,
+            267
+          ],
+          "visible_pixel_count_alpha128": 29416,
+          "name": "bag_left_angry"
+        },
+        {
+          "index": 17,
+          "rect_top_left": [
+            280,
+            1122,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            280,
+            0,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            52,
+            9,
+            230,
+            267
+          ],
+          "visible_pixel_count_alpha128": 29923,
+          "name": "close_right_reach_angry"
+        },
+        {
+          "index": 18,
+          "rect_top_left": [
+            561,
+            1122,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            561,
+            0,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            47,
+            9,
+            212,
+            266
+          ],
+          "visible_pixel_count_alpha128": 28509,
+          "name": "close_right_pull_angry"
+        },
+        {
+          "index": 19,
+          "rect_top_left": [
+            842,
+            1122,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            842,
+            0,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            30,
+            7,
+            190,
+            267
+          ],
+          "visible_pixel_count_alpha128": 28414,
+          "name": "receive_contact"
+        }
+      ]
+    },
+    {
+      "file": "Environment/house_10_fp_base.png",
+      "house": "10",
+      "type": "background",
+      "width": 1672,
+      "height": 941,
+      "mode": "RGB",
+      "sha256": "e363f710cccbfa26219603c2b4167e7af2a76520a8730442b18abc019d884040"
+    },
+    {
+      "file": "Environment/door_10_outward_right_4.png",
+      "house": "10",
+      "type": "door",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "sha256": "cfdf4ab3ca5f094f2f2599cfabcb25e4eba8f0d922345935a0a39df173ea66cf",
+      "columns": 2,
+      "rows": 2,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "rect_top_left": [
+            0,
+            0,
+            627,
+            627
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            627,
+            627,
+            627
+          ],
+          "visible_bbox_alpha128": [
+            203,
+            79,
+            429,
+            550
+          ],
+          "visible_pixel_count_alpha128": 104247,
+          "name": "closed"
+        },
+        {
+          "index": 1,
+          "rect_top_left": [
+            627,
+            0,
+            627,
+            627
+          ],
+          "rect_unity_bottom_left": [
+            627,
+            627,
+            627,
+            627
+          ],
+          "visible_bbox_alpha128": [
+            219,
+            76,
+            428,
+            570
+          ],
+          "visible_pixel_count_alpha128": 97028,
+          "name": "opening_early"
+        },
+        {
+          "index": 2,
+          "rect_top_left": [
+            0,
+            627,
+            627,
+            627
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            0,
+            627,
+            627
+          ],
+          "visible_bbox_alpha128": [
+            280,
+            74,
+            428,
+            584
+          ],
+          "visible_pixel_count_alpha128": 68253,
+          "name": "opening_middle"
+        },
+        {
+          "index": 3,
+          "rect_top_left": [
+            627,
+            627,
+            627,
+            627
+          ],
+          "rect_unity_bottom_left": [
+            627,
+            0,
+            627,
+            627
+          ],
+          "visible_bbox_alpha128": [
+            348,
+            78,
+            428,
+            584
+          ],
+          "visible_pixel_count_alpha128": 35256,
+          "name": "open"
+        }
+      ]
+    },
+    {
+      "file": "NPC/npc_12_delivery_20.png",
+      "house": "12",
+      "type": "npc",
+      "width": 1122,
+      "height": 1402,
+      "mode": "RGBA",
+      "sha256": "cc4f927f4d7c5ae7fb3714d9cde1d143f8963cb6bb37f49486e01ce933de1176",
+      "columns": 4,
+      "rows": 5,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "rect_top_left": [
+            0,
+            0,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            1122,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            91,
+            10,
+            231,
+            267
+          ],
+          "visible_pixel_count_alpha128": 24210,
+          "name": "idle_open"
+        },
+        {
+          "index": 1,
+          "rect_top_left": [
+            280,
+            0,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            280,
+            1122,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            76,
+            10,
+            216,
+            267
+          ],
+          "visible_pixel_count_alpha128": 24153,
+          "name": "idle_half_blink"
+        },
+        {
+          "index": 2,
+          "rect_top_left": [
+            561,
+            0,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            561,
+            1122,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            60,
+            10,
+            201,
+            267
+          ],
+          "visible_pixel_count_alpha128": 24230,
+          "name": "idle_closed_blink"
+        },
+        {
+          "index": 3,
+          "rect_top_left": [
+            842,
+            0,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            842,
+            1122,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            45,
+            10,
+            186,
+            267
+          ],
+          "visible_pixel_count_alpha128": 23117,
+          "name": "receive_reach"
+        },
+        {
+          "index": 4,
+          "rect_top_left": [
+            0,
+            280,
+            280,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            841,
+            280,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            91,
+            8,
+            230,
+            265
+          ],
+          "visible_pixel_count_alpha128": 23741,
+          "name": "bag_both_neutral"
+        },
+        {
+          "index": 5,
+          "rect_top_left": [
+            280,
+            280,
+            281,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            280,
+            841,
+            281,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            76,
+            8,
+            216,
+            265
+          ],
+          "visible_pixel_count_alpha128": 23710,
+          "name": "bag_both_happy"
+        },
+        {
+          "index": 6,
+          "rect_top_left": [
+            561,
+            280,
+            281,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            561,
+            841,
+            281,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            61,
+            9,
+            213,
+            265
+          ],
+          "visible_pixel_count_alpha128": 23806,
+          "name": "bag_both_angry"
+        },
+        {
+          "index": 7,
+          "rect_top_left": [
+            842,
+            280,
+            280,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            842,
+            841,
+            280,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            45,
+            8,
+            186,
+            265
+          ],
+          "visible_pixel_count_alpha128": 24526,
+          "name": "bag_right_calm"
+        },
+        {
+          "index": 8,
+          "rect_top_left": [
+            0,
+            561,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            561,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            91,
+            5,
+            243,
+            261
+          ],
+          "visible_pixel_count_alpha128": 24848,
+          "name": "close_left_reach_calm"
+        },
+        {
+          "index": 9,
+          "rect_top_left": [
+            280,
+            561,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            280,
+            561,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            76,
+            6,
+            216,
+            261
+          ],
+          "visible_pixel_count_alpha128": 24304,
+          "name": "close_left_pull_calm"
+        },
+        {
+          "index": 10,
+          "rect_top_left": [
+            561,
+            561,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            561,
+            561,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            61,
+            6,
+            213,
+            261
+          ],
+          "visible_pixel_count_alpha128": 24584,
+          "name": "bag_right_angry"
+        },
+        {
+          "index": 11,
+          "rect_top_left": [
+            842,
+            561,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            842,
+            561,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            46,
+            5,
+            199,
+            261
+          ],
+          "visible_pixel_count_alpha128": 24961,
+          "name": "close_left_reach_angry"
+        },
+        {
+          "index": 12,
+          "rect_top_left": [
+            0,
+            841,
+            280,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            280,
+            280,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            91,
+            2,
+            241,
+            281
+          ],
+          "visible_pixel_count_alpha128": 24259,
+          "name": "close_left_pull_angry"
+        },
+        {
+          "index": 13,
+          "rect_top_left": [
+            280,
+            841,
+            281,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            280,
+            280,
+            281,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            76,
+            2,
+            216,
+            281
+          ],
+          "visible_pixel_count_alpha128": 24703,
+          "name": "bag_left_calm"
+        },
+        {
+          "index": 14,
+          "rect_top_left": [
+            561,
+            841,
+            281,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            561,
+            280,
+            281,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            54,
+            2,
+            201,
+            281
+          ],
+          "visible_pixel_count_alpha128": 24808,
+          "name": "close_right_reach_calm"
+        },
+        {
+          "index": 15,
+          "rect_top_left": [
+            842,
+            841,
+            280,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            842,
+            280,
+            280,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            46,
+            2,
+            186,
+            281
+          ],
+          "visible_pixel_count_alpha128": 24349,
+          "name": "close_right_pull_calm"
+        },
+        {
+          "index": 16,
+          "rect_top_left": [
+            0,
+            1122,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            0,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            90,
+            0,
+            241,
+            256
+          ],
+          "visible_pixel_count_alpha128": 24807,
+          "name": "bag_left_angry"
+        },
+        {
+          "index": 17,
+          "rect_top_left": [
+            280,
+            1122,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            280,
+            0,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            70,
+            0,
+            228,
+            256
+          ],
+          "visible_pixel_count_alpha128": 24958,
+          "name": "close_right_reach_angry"
+        },
+        {
+          "index": 18,
+          "rect_top_left": [
+            561,
+            1122,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            561,
+            0,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            61,
+            0,
+            213,
+            256
+          ],
+          "visible_pixel_count_alpha128": 24677,
+          "name": "close_right_pull_angry"
+        },
+        {
+          "index": 19,
+          "rect_top_left": [
+            842,
+            1122,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            842,
+            0,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            46,
+            0,
+            186,
+            256
+          ],
+          "visible_pixel_count_alpha128": 23775,
+          "name": "receive_contact"
+        }
+      ]
+    },
+    {
+      "file": "Environment/house_12_fp_base.png",
+      "house": "12",
+      "type": "background",
+      "width": 1672,
+      "height": 941,
+      "mode": "RGB",
+      "sha256": "0d38c7ebe9d95105033bae3ece97b9112b45d01fcbb9439c6633219c61241121"
+    },
+    {
+      "file": "Environment/door_12_outward_right_4.png",
+      "house": "12",
+      "type": "door",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "sha256": "0dd47fb03385d46fa6bbddae7e160228ea2a1c2f3198b01b90cf6e2e909b4dc4",
+      "columns": 2,
+      "rows": 2,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "rect_top_left": [
+            0,
+            0,
+            627,
+            627
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            627,
+            627,
+            627
+          ],
+          "visible_bbox_alpha128": [
+            196,
+            81,
+            434,
+            551
+          ],
+          "visible_pixel_count_alpha128": 109791,
+          "name": "closed"
+        },
+        {
+          "index": 1,
+          "rect_top_left": [
+            627,
+            0,
+            627,
+            627
+          ],
+          "rect_unity_bottom_left": [
+            627,
+            627,
+            627,
+            627
+          ],
+          "visible_bbox_alpha128": [
+            210,
+            73,
+            434,
+            564
+          ],
+          "visible_pixel_count_alpha128": 103233,
+          "name": "opening_early"
+        },
+        {
+          "index": 2,
+          "rect_top_left": [
+            0,
+            627,
+            627,
+            627
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            0,
+            627,
+            627
+          ],
+          "visible_bbox_alpha128": [
+            261,
+            68,
+            434,
+            578
+          ],
+          "visible_pixel_count_alpha128": 80174,
+          "name": "opening_middle"
+        },
+        {
+          "index": 3,
+          "rect_top_left": [
+            627,
+            627,
+            627,
+            627
+          ],
+          "rect_unity_bottom_left": [
+            627,
+            0,
+            627,
+            627
+          ],
+          "visible_bbox_alpha128": [
+            349,
+            63,
+            434,
+            580
+          ],
+          "visible_pixel_count_alpha128": 39385,
+          "name": "open"
+        }
+      ]
+    },
+    {
+      "file": "NPC/npc_12-2_delivery_20.png",
+      "house": "12-2",
+      "type": "npc",
+      "width": 1122,
+      "height": 1402,
+      "mode": "RGBA",
+      "sha256": "ea16c051787ab720fc2911a77e856a56d5ec9478387847f7b235fe5e2e50bd1f",
+      "columns": 4,
+      "rows": 5,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "rect_top_left": [
+            0,
+            0,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            1122,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            77,
+            12,
+            231,
+            265
+          ],
+          "visible_pixel_count_alpha128": 24135,
+          "name": "idle_open"
+        },
+        {
+          "index": 1,
+          "rect_top_left": [
+            280,
+            0,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            280,
+            1122,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            63,
+            12,
+            217,
+            265
+          ],
+          "visible_pixel_count_alpha128": 24183,
+          "name": "idle_half_blink"
+        },
+        {
+          "index": 2,
+          "rect_top_left": [
+            561,
+            0,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            561,
+            1122,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            48,
+            12,
+            202,
+            265
+          ],
+          "visible_pixel_count_alpha128": 24231,
+          "name": "idle_closed_blink"
+        },
+        {
+          "index": 3,
+          "rect_top_left": [
+            842,
+            0,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            842,
+            1122,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            33,
+            12,
+            187,
+            265
+          ],
+          "visible_pixel_count_alpha128": 23756,
+          "name": "receive_reach"
+        },
+        {
+          "index": 4,
+          "rect_top_left": [
+            0,
+            280,
+            280,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            841,
+            280,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            77,
+            11,
+            232,
+            264
+          ],
+          "visible_pixel_count_alpha128": 24006,
+          "name": "bag_both_neutral"
+        },
+        {
+          "index": 5,
+          "rect_top_left": [
+            280,
+            280,
+            281,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            280,
+            841,
+            281,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            63,
+            11,
+            217,
+            264
+          ],
+          "visible_pixel_count_alpha128": 23923,
+          "name": "bag_both_happy"
+        },
+        {
+          "index": 6,
+          "rect_top_left": [
+            561,
+            280,
+            281,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            561,
+            841,
+            281,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            48,
+            11,
+            215,
+            264
+          ],
+          "visible_pixel_count_alpha128": 24312,
+          "name": "bag_both_angry"
+        },
+        {
+          "index": 7,
+          "rect_top_left": [
+            842,
+            280,
+            280,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            842,
+            841,
+            280,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            32,
+            11,
+            187,
+            264
+          ],
+          "visible_pixel_count_alpha128": 24825,
+          "name": "bag_right_calm"
+        },
+        {
+          "index": 8,
+          "rect_top_left": [
+            0,
+            561,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            561,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            77,
+            10,
+            236,
+            263
+          ],
+          "visible_pixel_count_alpha128": 25209,
+          "name": "close_left_reach_calm"
+        },
+        {
+          "index": 9,
+          "rect_top_left": [
+            280,
+            561,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            280,
+            561,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            63,
+            10,
+            217,
+            263
+          ],
+          "visible_pixel_count_alpha128": 24532,
+          "name": "close_left_pull_calm"
+        },
+        {
+          "index": 10,
+          "rect_top_left": [
+            561,
+            561,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            561,
+            561,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            48,
+            10,
+            215,
+            263
+          ],
+          "visible_pixel_count_alpha128": 25028,
+          "name": "bag_right_angry"
+        },
+        {
+          "index": 11,
+          "rect_top_left": [
+            842,
+            561,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            842,
+            561,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            33,
+            10,
+            201,
+            263
+          ],
+          "visible_pixel_count_alpha128": 25548,
+          "name": "close_left_reach_angry"
+        },
+        {
+          "index": 12,
+          "rect_top_left": [
+            0,
+            841,
+            280,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            280,
+            280,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            77,
+            10,
+            245,
+            263
+          ],
+          "visible_pixel_count_alpha128": 25033,
+          "name": "close_left_pull_angry"
+        },
+        {
+          "index": 13,
+          "rect_top_left": [
+            280,
+            841,
+            281,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            280,
+            280,
+            281,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            63,
+            10,
+            217,
+            263
+          ],
+          "visible_pixel_count_alpha128": 25002,
+          "name": "bag_left_calm"
+        },
+        {
+          "index": 14,
+          "rect_top_left": [
+            561,
+            841,
+            281,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            561,
+            280,
+            281,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            48,
+            10,
+            202,
+            263
+          ],
+          "visible_pixel_count_alpha128": 25505,
+          "name": "close_right_reach_calm"
+        },
+        {
+          "index": 15,
+          "rect_top_left": [
+            842,
+            841,
+            280,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            842,
+            280,
+            280,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            33,
+            10,
+            187,
+            263
+          ],
+          "visible_pixel_count_alpha128": 25043,
+          "name": "close_right_pull_calm"
+        },
+        {
+          "index": 16,
+          "rect_top_left": [
+            0,
+            1122,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            0,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            77,
+            9,
+            245,
+            262
+          ],
+          "visible_pixel_count_alpha128": 25449,
+          "name": "bag_left_angry"
+        },
+        {
+          "index": 17,
+          "rect_top_left": [
+            280,
+            1122,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            280,
+            0,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            63,
+            9,
+            231,
+            262
+          ],
+          "visible_pixel_count_alpha128": 25806,
+          "name": "close_right_reach_angry"
+        },
+        {
+          "index": 18,
+          "rect_top_left": [
+            561,
+            1122,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            561,
+            0,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            48,
+            9,
+            215,
+            262
+          ],
+          "visible_pixel_count_alpha128": 25252,
+          "name": "close_right_pull_angry"
+        },
+        {
+          "index": 19,
+          "rect_top_left": [
+            842,
+            1122,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            842,
+            0,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            32,
+            9,
+            187,
+            262
+          ],
+          "visible_pixel_count_alpha128": 24025,
+          "name": "receive_contact"
+        }
+      ]
+    },
+    {
+      "file": "Environment/house_12-2_fp_base.png",
+      "house": "12-2",
+      "type": "background",
+      "width": 1672,
+      "height": 941,
+      "mode": "RGB",
+      "sha256": "a5188dd8a65bc7831d3708533566308611aadbf62dfef583b370a514ddc7f487"
+    },
+    {
+      "file": "Environment/door_12-2_outward_right_4.png",
+      "house": "12-2",
+      "type": "door",
+      "width": 1261,
+      "height": 1247,
+      "mode": "RGBA",
+      "sha256": "c8a18ce612287ddff03629d1ce110ef9dfca6f705043d0ff5a5a87932b464bea",
+      "columns": 2,
+      "rows": 2,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "rect_top_left": [
+            0,
+            0,
+            630,
+            624
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            623,
+            630,
+            624
+          ],
+          "visible_bbox_alpha128": [
+            222,
+            75,
+            438,
+            541
+          ],
+          "visible_pixel_count_alpha128": 98909,
+          "name": "closed"
+        },
+        {
+          "index": 1,
+          "rect_top_left": [
+            630,
+            0,
+            631,
+            624
+          ],
+          "rect_unity_bottom_left": [
+            630,
+            623,
+            631,
+            624
+          ],
+          "visible_bbox_alpha128": [
+            217,
+            66,
+            405,
+            561
+          ],
+          "visible_pixel_count_alpha128": 85193,
+          "name": "opening_early"
+        },
+        {
+          "index": 2,
+          "rect_top_left": [
+            0,
+            624,
+            630,
+            623
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            0,
+            630,
+            623
+          ],
+          "visible_bbox_alpha128": [
+            274,
+            53,
+            426,
+            567
+          ],
+          "visible_pixel_count_alpha128": 69684,
+          "name": "opening_middle"
+        },
+        {
+          "index": 3,
+          "rect_top_left": [
+            630,
+            624,
+            631,
+            623
+          ],
+          "rect_unity_bottom_left": [
+            630,
+            0,
+            631,
+            623
+          ],
+          "visible_bbox_alpha128": [
+            298,
+            51,
+            400,
+            567
+          ],
+          "visible_pixel_count_alpha128": 39916,
+          "name": "open"
+        }
+      ]
+    },
+    {
+      "file": "NPC/npc_14_delivery_20.png",
+      "house": "14",
+      "type": "npc",
+      "width": 1122,
+      "height": 1402,
+      "mode": "RGBA",
+      "sha256": "384d3ff6e53dcf84cdf3089033f00ee44ce69c17347748f170b6939481df8720",
+      "columns": 4,
+      "rows": 5,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "rect_top_left": [
+            0,
+            0,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            1122,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            64,
+            10,
+            225,
+            270
+          ],
+          "visible_pixel_count_alpha128": 30894,
+          "name": "idle_open"
+        },
+        {
+          "index": 1,
+          "rect_top_left": [
+            280,
+            0,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            280,
+            1122,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            50,
+            10,
+            211,
+            269
+          ],
+          "visible_pixel_count_alpha128": 30872,
+          "name": "idle_half_blink"
+        },
+        {
+          "index": 2,
+          "rect_top_left": [
+            561,
+            0,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            561,
+            1122,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            35,
+            10,
+            196,
+            269
+          ],
+          "visible_pixel_count_alpha128": 30928,
+          "name": "idle_closed_blink"
+        },
+        {
+          "index": 3,
+          "rect_top_left": [
+            842,
+            0,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            842,
+            1122,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            19,
+            10,
+            208,
+            269
+          ],
+          "visible_pixel_count_alpha128": 30317,
+          "name": "receive_reach"
+        },
+        {
+          "index": 4,
+          "rect_top_left": [
+            0,
+            280,
+            280,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            841,
+            280,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            64,
+            9,
+            231,
+            268
+          ],
+          "visible_pixel_count_alpha128": 31075,
+          "name": "bag_both_neutral"
+        },
+        {
+          "index": 5,
+          "rect_top_left": [
+            280,
+            280,
+            281,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            280,
+            841,
+            281,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            50,
+            9,
+            217,
+            268
+          ],
+          "visible_pixel_count_alpha128": 31033,
+          "name": "bag_both_happy"
+        },
+        {
+          "index": 6,
+          "rect_top_left": [
+            561,
+            280,
+            281,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            561,
+            841,
+            281,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            35,
+            9,
+            212,
+            268
+          ],
+          "visible_pixel_count_alpha128": 31434,
+          "name": "bag_both_angry"
+        },
+        {
+          "index": 7,
+          "rect_top_left": [
+            842,
+            280,
+            280,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            842,
+            841,
+            280,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            16,
+            9,
+            197,
+            268
+          ],
+          "visible_pixel_count_alpha128": 32458,
+          "name": "bag_right_calm"
+        },
+        {
+          "index": 8,
+          "rect_top_left": [
+            0,
+            561,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            561,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            61,
+            6,
+            252,
+            265
+          ],
+          "visible_pixel_count_alpha128": 32106,
+          "name": "close_left_reach_calm"
+        },
+        {
+          "index": 9,
+          "rect_top_left": [
+            280,
+            561,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            280,
+            561,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            47,
+            6,
+            210,
+            265
+          ],
+          "visible_pixel_count_alpha128": 31550,
+          "name": "close_left_pull_calm"
+        },
+        {
+          "index": 10,
+          "rect_top_left": [
+            561,
+            561,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            561,
+            561,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            31,
+            6,
+            213,
+            265
+          ],
+          "visible_pixel_count_alpha128": 31888,
+          "name": "bag_right_angry"
+        },
+        {
+          "index": 11,
+          "rect_top_left": [
+            842,
+            561,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            842,
+            561,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            16,
+            6,
+            218,
+            265
+          ],
+          "visible_pixel_count_alpha128": 32924,
+          "name": "close_left_reach_angry"
+        },
+        {
+          "index": 12,
+          "rect_top_left": [
+            0,
+            841,
+            280,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            280,
+            280,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            61,
+            4,
+            242,
+            264
+          ],
+          "visible_pixel_count_alpha128": 31955,
+          "name": "close_left_pull_angry"
+        },
+        {
+          "index": 13,
+          "rect_top_left": [
+            280,
+            841,
+            281,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            280,
+            280,
+            281,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            50,
+            4,
+            226,
+            264
+          ],
+          "visible_pixel_count_alpha128": 31896,
+          "name": "bag_left_calm"
+        },
+        {
+          "index": 14,
+          "rect_top_left": [
+            561,
+            841,
+            281,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            561,
+            280,
+            281,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            16,
+            4,
+            211,
+            264
+          ],
+          "visible_pixel_count_alpha128": 32349,
+          "name": "close_right_reach_calm"
+        },
+        {
+          "index": 15,
+          "rect_top_left": [
+            842,
+            841,
+            280,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            842,
+            280,
+            280,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            20,
+            4,
+            196,
+            264
+          ],
+          "visible_pixel_count_alpha128": 31496,
+          "name": "close_right_pull_calm"
+        },
+        {
+          "index": 16,
+          "rect_top_left": [
+            0,
+            1122,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            0,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            64,
+            3,
+            242,
+            263
+          ],
+          "visible_pixel_count_alpha128": 32492,
+          "name": "bag_left_angry"
+        },
+        {
+          "index": 17,
+          "rect_top_left": [
+            280,
+            1122,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            280,
+            0,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            31,
+            3,
+            228,
+            263
+          ],
+          "visible_pixel_count_alpha128": 32835,
+          "name": "close_right_reach_angry"
+        },
+        {
+          "index": 18,
+          "rect_top_left": [
+            561,
+            1122,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            561,
+            0,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            35,
+            3,
+            213,
+            263
+          ],
+          "visible_pixel_count_alpha128": 32244,
+          "name": "close_right_pull_angry"
+        },
+        {
+          "index": 19,
+          "rect_top_left": [
+            842,
+            1122,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            842,
+            0,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            20,
+            3,
+            187,
+            263
+          ],
+          "visible_pixel_count_alpha128": 31244,
+          "name": "receive_contact"
+        }
+      ]
+    },
+    {
+      "file": "Environment/house_14_fp_base.png",
+      "house": "14",
+      "type": "background",
+      "width": 1672,
+      "height": 941,
+      "mode": "RGB",
+      "sha256": "ee3c6728c92f2c8d460e67edbf245a5f6a1ef6fe8a8c01c257de60c2c677dd56"
+    },
+    {
+      "file": "Environment/door_14_outward_right_4.png",
+      "house": "14",
+      "type": "door",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "sha256": "f2f51919882080e26dbf56e605762cee710fd39cad5358056c47a0da54b5eeb0",
+      "columns": 2,
+      "rows": 2,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "rect_top_left": [
+            0,
+            0,
+            627,
+            627
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            627,
+            627,
+            627
+          ],
+          "visible_bbox_alpha128": [
+            195,
+            76,
+            434,
+            550
+          ],
+          "visible_pixel_count_alpha128": 111302,
+          "name": "closed"
+        },
+        {
+          "index": 1,
+          "rect_top_left": [
+            627,
+            0,
+            627,
+            627
+          ],
+          "rect_unity_bottom_left": [
+            627,
+            627,
+            627,
+            627
+          ],
+          "visible_bbox_alpha128": [
+            208,
+            70,
+            434,
+            566
+          ],
+          "visible_pixel_count_alpha128": 104817,
+          "name": "opening_early"
+        },
+        {
+          "index": 2,
+          "rect_top_left": [
+            0,
+            627,
+            627,
+            627
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            0,
+            627,
+            627
+          ],
+          "visible_bbox_alpha128": [
+            263,
+            69,
+            434,
+            577
+          ],
+          "visible_pixel_count_alpha128": 78469,
+          "name": "opening_middle"
+        },
+        {
+          "index": 3,
+          "rect_top_left": [
+            627,
+            627,
+            627,
+            627
+          ],
+          "rect_unity_bottom_left": [
+            627,
+            0,
+            627,
+            627
+          ],
+          "visible_bbox_alpha128": [
+            352,
+            70,
+            434,
+            573
+          ],
+          "visible_pixel_count_alpha128": 36902,
+          "name": "open"
+        }
+      ]
+    },
+    {
+      "file": "NPC/npc_16_delivery_20.png",
+      "house": "16",
+      "type": "npc",
+      "width": 1122,
+      "height": 1402,
+      "mode": "RGBA",
+      "sha256": "9bd7964b3edd676a9f9acabbd1f12bebc4e0b2f10e51f61e133939c9743a0250",
+      "columns": 4,
+      "rows": 5,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "rect_top_left": [
+            0,
+            0,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            1122,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            78,
+            13,
+            230,
+            260
+          ],
+          "visible_pixel_count_alpha128": 25213,
+          "name": "idle_open"
+        },
+        {
+          "index": 1,
+          "rect_top_left": [
+            280,
+            0,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            280,
+            1122,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            63,
+            13,
+            216,
+            260
+          ],
+          "visible_pixel_count_alpha128": 25239,
+          "name": "idle_half_blink"
+        },
+        {
+          "index": 2,
+          "rect_top_left": [
+            561,
+            0,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            561,
+            1122,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            48,
+            13,
+            201,
+            260
+          ],
+          "visible_pixel_count_alpha128": 25180,
+          "name": "idle_closed_blink"
+        },
+        {
+          "index": 3,
+          "rect_top_left": [
+            842,
+            0,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            842,
+            1122,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            32,
+            13,
+            186,
+            260
+          ],
+          "visible_pixel_count_alpha128": 24577,
+          "name": "receive_reach"
+        },
+        {
+          "index": 4,
+          "rect_top_left": [
+            0,
+            280,
+            280,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            841,
+            280,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            78,
+            14,
+            230,
+            261
+          ],
+          "visible_pixel_count_alpha128": 25527,
+          "name": "bag_both_neutral"
+        },
+        {
+          "index": 5,
+          "rect_top_left": [
+            280,
+            280,
+            281,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            280,
+            841,
+            281,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            63,
+            13,
+            216,
+            261
+          ],
+          "visible_pixel_count_alpha128": 25492,
+          "name": "bag_both_happy"
+        },
+        {
+          "index": 6,
+          "rect_top_left": [
+            561,
+            280,
+            281,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            561,
+            841,
+            281,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            48,
+            14,
+            214,
+            261
+          ],
+          "visible_pixel_count_alpha128": 25811,
+          "name": "bag_both_angry"
+        },
+        {
+          "index": 7,
+          "rect_top_left": [
+            842,
+            280,
+            280,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            842,
+            841,
+            280,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            33,
+            14,
+            185,
+            261
+          ],
+          "visible_pixel_count_alpha128": 26801,
+          "name": "bag_right_calm"
+        },
+        {
+          "index": 8,
+          "rect_top_left": [
+            0,
+            561,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            561,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            78,
+            16,
+            239,
+            261
+          ],
+          "visible_pixel_count_alpha128": 26823,
+          "name": "close_left_reach_calm"
+        },
+        {
+          "index": 9,
+          "rect_top_left": [
+            280,
+            561,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            280,
+            561,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            64,
+            16,
+            216,
+            261
+          ],
+          "visible_pixel_count_alpha128": 26222,
+          "name": "close_left_pull_calm"
+        },
+        {
+          "index": 10,
+          "rect_top_left": [
+            561,
+            561,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            561,
+            561,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            48,
+            16,
+            214,
+            261
+          ],
+          "visible_pixel_count_alpha128": 26671,
+          "name": "bag_right_angry"
+        },
+        {
+          "index": 11,
+          "rect_top_left": [
+            842,
+            561,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            842,
+            561,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            33,
+            16,
+            203,
+            261
+          ],
+          "visible_pixel_count_alpha128": 27435,
+          "name": "close_left_reach_angry"
+        },
+        {
+          "index": 12,
+          "rect_top_left": [
+            0,
+            841,
+            280,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            280,
+            280,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            78,
+            16,
+            244,
+            263
+          ],
+          "visible_pixel_count_alpha128": 26517,
+          "name": "close_left_pull_angry"
+        },
+        {
+          "index": 13,
+          "rect_top_left": [
+            280,
+            841,
+            281,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            280,
+            280,
+            281,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            63,
+            16,
+            216,
+            263
+          ],
+          "visible_pixel_count_alpha128": 26810,
+          "name": "bag_left_calm"
+        },
+        {
+          "index": 14,
+          "rect_top_left": [
+            561,
+            841,
+            281,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            561,
+            280,
+            281,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            34,
+            16,
+            201,
+            263
+          ],
+          "visible_pixel_count_alpha128": 27141,
+          "name": "close_right_reach_calm"
+        },
+        {
+          "index": 15,
+          "rect_top_left": [
+            842,
+            841,
+            280,
+            281
+          ],
+          "rect_unity_bottom_left": [
+            842,
+            280,
+            280,
+            281
+          ],
+          "visible_bbox_alpha128": [
+            33,
+            16,
+            185,
+            263
+          ],
+          "visible_pixel_count_alpha128": 26484,
+          "name": "close_right_pull_calm"
+        },
+        {
+          "index": 16,
+          "rect_top_left": [
+            0,
+            1122,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            0,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            78,
+            17,
+            244,
+            263
+          ],
+          "visible_pixel_count_alpha128": 27441,
+          "name": "bag_left_angry"
+        },
+        {
+          "index": 17,
+          "rect_top_left": [
+            280,
+            1122,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            280,
+            0,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            48,
+            17,
+            230,
+            263
+          ],
+          "visible_pixel_count_alpha128": 27744,
+          "name": "close_right_reach_angry"
+        },
+        {
+          "index": 18,
+          "rect_top_left": [
+            561,
+            1122,
+            281,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            561,
+            0,
+            281,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            48,
+            17,
+            214,
+            263
+          ],
+          "visible_pixel_count_alpha128": 27267,
+          "name": "close_right_pull_angry"
+        },
+        {
+          "index": 19,
+          "rect_top_left": [
+            842,
+            1122,
+            280,
+            280
+          ],
+          "rect_unity_bottom_left": [
+            842,
+            0,
+            280,
+            280
+          ],
+          "visible_bbox_alpha128": [
+            32,
+            16,
+            185,
+            263
+          ],
+          "visible_pixel_count_alpha128": 25760,
+          "name": "receive_contact"
+        }
+      ]
+    },
+    {
+      "file": "Environment/house_16_fp_gate_base.png",
+      "house": "16",
+      "type": "background",
+      "width": 1672,
+      "height": 941,
+      "mode": "RGB",
+      "sha256": "537ff155d1264d807cca1ecc36a2065b7a56fdf4fff19b8be61ff334e5575e76"
+    },
+    {
+      "file": "Environment/gate_16_outward_right_4.png",
+      "house": "16",
+      "type": "door",
+      "width": 1261,
+      "height": 1247,
+      "mode": "RGBA",
+      "sha256": "cfc57ba360d3343a90cf4c60452703936f1b7133dd77ecd2ba4313686930a825",
+      "columns": 2,
+      "rows": 2,
+      "alpha_range": [
+        0,
+        255
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "rect_top_left": [
+            0,
+            0,
+            630,
+            624
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            623,
+            630,
+            624
+          ],
+          "visible_bbox_alpha128": [
+            167,
+            89,
+            476,
+            500
+          ],
+          "visible_pixel_count_alpha128": 121346,
+          "name": "closed"
+        },
+        {
+          "index": 1,
+          "rect_top_left": [
+            630,
+            0,
+            631,
+            624
+          ],
+          "rect_unity_bottom_left": [
+            630,
+            623,
+            631,
+            624
+          ],
+          "visible_bbox_alpha128": [
+            146,
+            89,
+            458,
+            510
+          ],
+          "visible_pixel_count_alpha128": 121372,
+          "name": "opening_early"
+        },
+        {
+          "index": 2,
+          "rect_top_left": [
+            0,
+            624,
+            630,
+            623
+          ],
+          "rect_unity_bottom_left": [
+            0,
+            0,
+            630,
+            623
+          ],
+          "visible_bbox_alpha128": [
+            205,
+            81,
+            477,
+            542
+          ],
+          "visible_pixel_count_alpha128": 110817,
+          "name": "opening_middle"
+        },
+        {
+          "index": 3,
+          "rect_top_left": [
+            630,
+            624,
+            631,
+            623
+          ],
+          "rect_unity_bottom_left": [
+            630,
+            0,
+            631,
+            623
+          ],
+          "visible_bbox_alpha128": [
+            292,
+            81,
+            458,
+            572
+          ],
+          "visible_pixel_count_alpha128": 70687,
+          "name": "open"
+        }
+      ]
+    }
+  ]
+}

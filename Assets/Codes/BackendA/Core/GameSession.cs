@@ -220,6 +220,14 @@ namespace CookAndRun.Progression
             State = SessionState.Ready;
         }
 
+        /// <summary>A 관리자 내부: 새 선택 회차의 준비 상태에서만 챕터 번호를 지정한다. 단위 없는 번호, 범위/상태 오류는 false.
+        /// 프론트/B는 GameFlowController.StartDeliveryStageSession을 사용하고 Session은 읽기만 한다.</summary>
+        public bool PrepareSelectedChapter(int chapterNumber)
+        {
+            if(State!=SessionState.Ready || settledOrders.Count!=0 || LoadingDepth!=0 ||
+                chapterNumber<rules[0].ChapterNumber || chapterNumber>rules[rules.Length-1].ChapterNumber)return false;
+            ChapterNumber=chapterNumber;ClearChapter();return true;
+        }
         private void ClearChapter()
         {
             RemainingSeconds = CurrentRules.DurationSeconds;

@@ -5,6 +5,33 @@ namespace CookAndRun.Delivery
     /// <summary>표시 전용 배치 도우미. 서로 다른 Canvas의 실제 사각형을 같은 좌표로 바꾸며 게임 상태는 변경하지 않는다.</summary>
     public static class DeliveryUiLayout
     {
+        /// <summary>공통 배치 담당 읽기: 현재 주택가 1인칭. 없으면 null. 주문·시간·정산에는 관여하지 않는다.</summary>
+        public static DeliveryFirstPersonPresentation ResidentialFirstPerson {
+            get {foreach(var p in Object.FindObjectsByType<DeliveryFirstPersonPresentation>(FindObjectsSortMode.None))if(p.stage3Art!=null && p.IsOpen)return p;return null;}
+        }
+        struct SavedVisibility {public float alpha;public bool interactable,raycasts;}
+        static readonly Dictionary<CanvasGroup,SavedVisibility> residentialHidden=new Dictionary<CanvasGroup,SavedVisibility>();
+        /// <summary>1인칭 Open/Close 및 공통 LateUpdate 마지막 경로에서 호출. 원래 CanvasGroup 값을 보존/복원하며 활성 상태와 시계는 변경하지 않는다.</summary>
+        public static void SyncResidentialHud()
+        {
+            var p=ResidentialFirstPerson;
+            if(p==null) {
+                foreach(var pair in residentialHidden)if(pair.Key!=null){pair.Key.alpha=pair.Value.alpha;pair.Key.interactable=pair.Value.interactable;pair.Key.blocksRaycasts=pair.Value.raycasts;}
+                residentialHidden.Clear();return;
+            }
+            foreach(var hud in Object.FindObjectsByType<Stage1HUD>(FindObjectsSortMode.None)) {
+                HideResidential(hud.HeaderRect);HideResidential(hud.orders.transform);
+            }
+            var view=p.GetComponentInParent<TutorialDeliveryView>();if(view!=null)HideResidential(view.receiptButton.transform);
+        }
+        static void HideResidential(Transform target)
+        {
+            if(target==null)return;var g=target.GetComponent<CanvasGroup>();if(g==null)g=target.gameObject.AddComponent<CanvasGroup>();
+            if(!residentialHidden.ContainsKey(g))residentialHidden[g]=new SavedVisibility{alpha=g.alpha,interactable=g.interactable,raycasts=g.blocksRaycasts};
+            g.alpha=0;g.interactable=g.blocksRaycasts=false;
+        }
+        /// <summary>기존 View의 공통 배치가 끝난 뒤 HUD 표시만 동기화한다. 메뉴/가방/내용/확인의 위치는 덮어쓰지 않는다.</summary>
+        public static void LayoutResidentialFirstPerson(TutorialDeliveryView view) { SyncResidentialHud(); }
         /// <summary>안내 표시 담당이 Awake에 등록하고 파괴 시 해제하는 기존 카드 참조. 다른 패널은 이 영역을 피한다.</summary>
         public static RectTransform GuideCard { get; set; }
         /// <summary>배달 View/안내 담당이 LateUpdate 배치 전에 호출. 기존 카드를 우측 상단에 고정하고
@@ -81,7 +108,7 @@ namespace CookAndRun.Delivery
             foreach(var hud in Object.FindObjectsByType<Stage1HUD>(FindObjectsSortMode.None)) {
                 Reserve(result,hud.TimerRect,root);
                 var orderPanel=hud.ordersPanel.transform as RectTransform;
-                if(Stage1Run.Instance!=null && Stage1Run.Instance.IsTutorial && orderPanel!=exclude)Reserve(result,orderPanel,root);
+                if(Stage1Run.Instance!=null && (Stage1Run.Instance.IsTutorial || ResidentialFirstPerson!=null) && orderPanel!=exclude)Reserve(result,orderPanel,root);
             }
             foreach(var delivery in Object.FindObjectsByType<Stage1DeliveryController>(FindObjectsSortMode.None))
                 if(delivery.selectedReceiptLabel!=null && delivery.selectedReceiptLabel.rectTransform!=exclude)
