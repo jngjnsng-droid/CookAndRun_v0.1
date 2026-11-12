@@ -251,6 +251,7 @@ namespace CookAndRun.Progression
                 ownsSettings = true;
             }
             var saved=progressStore.Load(Settings.initialWallet,PlayerPrefs.GetInt(ClearedStagesKey,0));
+            if (saved.HasLevelCorrections) progressStore.Save(saved.Wallet, saved.ClearedStages, saved.Purchases, saved.AppliedLevels);
             clearedStageMask=saved.ClearedStages;
             Session=new GameSession(Settings.allowNegativeWallet?saved.Wallet:Math.Max(0,saved.Wallet),Settings.allowNegativeWallet,Settings.BuildRules(),saved.Purchases,saved.AppliedLevels);
             SceneManager.sceneLoaded += OnSceneLoaded;
@@ -610,11 +611,11 @@ namespace CookAndRun.Progression
         }
 
         /// <summary>상점 레벨 선택 UI가 영구 상품 ID와 적용할 단계(1~보유 최대)를 전달한다.
-        /// 두 조리 도구만 허용하며 변경 성공 시 저장/Changed를 발행한다. 실패/동일 값은 false, 재화·구매 이벤트는 변경하지 않는다.</summary>
+        /// 네 강화 상품만 허용하며 변경 성공 시 저장/Changed를 발행한다. 실패/동일 값은 false, 재화·구매 이벤트는 변경하지 않는다.</summary>
         public bool TrySetAppliedLevel(string itemId, int level)
         {
             if (IsSwitchingScene || IsSystemMenuOpen || Session.IsPaused || Session.LoadingDepth > 0 || Session.State != SessionState.Shop ||
-                (itemId != ProgressionSettings.SpatulaId && itemId != ProgressionSettings.FryerSpeedMachineId) || level > 5) return false;
+                !ProgressionSettings.IsUpgradeable(itemId) || level > ProgressionSettings.MaxUpgradeLevel) return false;
             if (!Session.TrySetAppliedLevel(itemId, level)) return false;
             SaveProgress(); Publish(); return true;
         }

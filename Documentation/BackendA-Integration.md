@@ -664,35 +664,25 @@ NPC가 문을 닫을 때 `handleGrip`의 복제 손을 표시하지 않는다. `
 ### 2026-11-11: Store 상점과 주방 기계 구매
 
 - 실제 씬 이름은 `Stage_Select` / `Store`다. 기존 `ShopButton`은 `StageSelectionScreen.OpenStore()` → A의 `OpenStore()`를 호출한다. 소개 대기/영업/일시정지/로딩/중복 전환 중 진입은 거절한다. 상점 뒤로는 기존 `ReturnToStageSelection()`을 사용한다.
-- 등록 데이터는 `Resources/ProgressionSettings.asset`의 `shopItems`다. `kitchen.fryer-speed.v1` / `kitchen.auto-patty.v1`의 초기 가격은 모두 **0원**, `maxLevel=1`이다. 이후 가격은 이 에셋에서 변경한다. 상품 ID는 영구 저장 키이므로 변경하지 않는다.
+- 등록 데이터는 `Resources/ProgressionSettings.asset`의 `shopItems`다. 여섯 상품의 가격은 모두 **0원**이며 뒤집개·튀김 가속·두 탐 방지는 `maxLevel=3`, 자동 조리 기계 둘은 `maxLevel=1`이다. 상품 ID는 영구 저장 키이므로 변경하지 않는다.
 - 상점 프론트는 `GameplayLoadingBridge.ShopSession`에서 잔액·구매 단계, `ShopOffers`에서 상품 표시 정보를 읽는다. `ShopChanged`는 OnEnable에서 구독하고 OnDisable에서 해제한다. 구독 직후 현재 값을 즉시 표시한다. `TryBuy(id)` 성공 때만 완료를 표시하며 화면에서 차감하거나 PlayerPrefs를 따로 수정하지 않는다.
-- 구매 검증/잔액 반영/저장은 기존 `GameFlowController.TryBuy` → `GameSession.TryPurchase` → `PlayerProgressStore` 경로다. 같은 버튼을 여러 번 호출해도 저장 단계는 1이며 기존 지갑·해금과 같은 프로필 JSON에 보존한다. 스테이지 선택과 조리 작업 초기화는 구매 사전을 지우지 않는다.
-- 튀김 가속: `Resources/KitchenCookingConfig.asset`의 `purchasedFryerTimeMultiplier` 기본 **0.5**. 원래 패티 시간 8초 × 1.5 = 12초인 튀김을 구매 후 **6초**로 조리한다. 완성 후 탐까지의 **5초**는 유지한다. 빈 바구니를 연결할 때만 실제 완성 시간을 구성하며 진행 중인 음식의 시간과 바구니 참조는 바꾸지 않는다. 씬 왕복으로 배수가 중첩되지 않는다.
+- 구매 검증/잔액 반영/저장은 기존 `GameFlowController.TryBuy` → `GameSession.TryPurchase` → `PlayerProgressStore` 경로다. 강화는 보유 3단계, 일회성 기계는 1단계를 넘지 않으며 기존 지갑·해금과 같은 프로필 JSON에 보존한다. 스테이지 선택과 조리 작업 초기화는 구매 사전을 지우지 않는다.
+- 튀김 가속: `KitchenCookingConfig.FryerCookSeconds(level)`는 기본 패티 시간 8초 × 1.5 = 12초에서 적용 단계당 2초를 빼 **10/8/6초**로 조리한다. 최소 1초이며 탐 유예는 별도 탐 방지 단계로 계산한다. 빈 바구니를 연결할 때만 시간을 구성하고 진행 중인 음식이나 바구니 참조를 바꾸지 않는다. 씬 왕복으로 효과가 중첩되지 않는다.
 - 자동 패티: 구매한 경우 Kitchen 설치 때 `AutomaticPattyCooker` 하나만 연결한다. 별도 1칸의 `AutomaticPattyState`가 수동 조리와 같은 `GrillSlotState` 시작/완성/회수 판정과 기본 **8초**를 사용한다. 기존 수동 패티 공급이 무제한인 것과 동일하게 원재료 재고를 새로 만들지 않는다. 수동 철판 칸이나 수동 인벤토리는 소비하지 않는다.
 - 자동 완성은 `PattyTrayStock.TryAddCookedPatty()`로 실제 트레이에 1개 입고하고 기존 Changed 알림으로 패티 이미지를 갱신한다. 성공 때만 자동 조리 칸을 비운다. 트레이 정수 상한이면 완성 패티를 유지하며 재시도한다. 긴 프레임도 패티 하나만 회수하고 완료 순간을 건너뛰어 타지 않는다.
 - 자동 조리는 Kitchen/Making_Burger에서만 진행한다. 기존 배경 조리 허용 판정·포장 소유 잠금·게임 delta를 사용하고 실제 로딩·일시정지·시스템 메뉴·스테이지 종료에서는 정지한다. 일반 조립 왕복에는 작업을 유지하고 RunReset/Stage_Select에서는 지급 없이 진행 중 작업을 비운다. 구매 효과 자체는 유지한다.
 - 상점 화면은 `StoreScreen`, 편집 재생성은 `CookAndRun/Store/Build Store And Connections`다. UI와 에셋 제작은 프론트 코드에 있으며 A 모델은 Canvas/이미지를 만들지 않는다. 제작된 래스터는 `Assets/Sprites/Store`의 `StoreFrame.png`, `FryerBooster.png`, `AutomaticPattyMachine.png`; 정확한 생성 프롬프트는 `StoreAssets-generation.json`에 기록했다.
 
 
-### 상점 뒤집개 5단계 / 패티 자동 조리 연결
-- 영구 상품 ID는 `ProgressionSettings.SpatulaId` (`kitchen.spatula.v1`)다. 프론트는 기존 `GameplayLoadingBridge.TryBuy(id)`를 클릭마다 한 번 요청한다. 0원, 최대 5단계이며 기계 상품은 기존 0원·1회 한도를 유지한다.
-- 현재 단계는 새 화면에서 `ShopSession.GetPurchaseLevel(id)`로 읽는다. `ShopChanged`는 OnEnable 구독/OnDisable 해제 후 같은 조회로 갱신한다. UI에서 잔액이나 구매 단계를 별도로 바꾸지 않는다.
-- 수동 철판과 자동 기계는 `KitchenCookingConfig.PattyCookSeconds(level)`로 초 단위 시간을 계산한다: 기본 8초 − 단계 × 1초, 최소 1초. 설정의 `minimumPattyCookSeconds`로 하한만 조정한다. 감자튀김 시간과 완성 후 탐 유예(5초)는 바꾸지 않는다.
-- 수동 철판은 주방 연결 시, 자동 기계는 각 패티 시작 시 시간을 확정한다. 자동 기계는 기존 전용 조리 칸/`PattyTrayStock.TryAddCookedPatty` 경로로 한 개씩 이송한다. 정지/영업 종료 중에는 진행하지 않으며 Stage_Select/RunReset은 진행 중 작업만 비운다.
-- 구매 단계 저장은 기존 PlayerProgressStore를 그대로 사용한다. Stage_Select의 조리 초기화와 일반 씬 왕복은 구매 단계·재화·스테이지 해금 기록을 지우지 않는다.
+### 상점 강화 3단계와 적용 단계
+- 강화 상품은 뒤집개(`kitchen.spatula.v1`), 감자튀김 가속기(`kitchen.fryer-speed.v1`), 패티 탐 방지(`catalog.patty-burn-guard`), 감자튀김 탐 방지(`catalog.fry-burn-guard`)다. `ProgressionSettings.IsUpgradeable(id)`/`MaxUpgradeLevel`로 네 상품과 최대 3단계를 공유한다.
+- 여섯 상품과 모든 강화는 0원이다. 네 강화 상품은 3회, 자동 패티·자동 감자튀김 기계는 1회만 구매한다. 프론트 변경은 기존 `TryBuy(id)`/`TrySetAppliedLevel(id,level)` 요청으로 처리하고 금액·저장을 별도로 변경하지 않는다.
+- `PurchaseLevels`는 보유 단계, `GetAppliedLevel(id)`는 선택한 적용 단계다. 네 상품의 적용 단계는 1~보유 단계와 최대 3 이내여야 한다. 추가 강화가 이전 선택을 자동 변경하지 않는다.
+- 기본 패티 조리 8초에서 적용 단계마다 1초 차감해 1/2/3단계는 7/6/5초다. 감자튀김 기본 12초(기본 패티 시간×1.5)에서 단계마다 2초 차감해 10/8/6초다. 둘 다 최소 1초이며 기본값을 수정하거나 효과를 누적하지 않는다.
+- 두 탐 방지는 기본 완성 후 유예 5초에 적용 단계마다 1초만 더해 6/7/8초다. 조리 완료 시간에는 영향을 주지 않는다. 조리 담당은 `KitchenCookingConfig`의 시간 조회 함수를 사용한다.
+- 자동 조리·이송 구조와 일반 Kitchen/Making_Burger 왕복 보존은 유지한다. 자동 감자튀김의 전용 칸과 수동 바구니는 독립적이고, 새 조리 시작 때 적용 시간을 확정한다. 포장대 입고는 `PackingController.TryReceiveAutomaticFries`가 한 개만 처리한다. 일시정지/로딩/정산에서는 정지하고 Stage_Select/새 회차/메인 복귀 신호에서 작업을 초기화한다.
 
-
-### 보유 단계와 적용 단계 분리
-- GameSession.PurchaseLevels는 보유 최대 단계, AppliedLevels/GetAppliedLevel(id)는 선택한 적용 단계다. 선택 변경은 GameFlowController.TrySetAppliedLevel(id, level) 또는 GameplayLoadingBridge의 같은 요청으로 보낸다.
-- 요청은 Store의 Shop 상태에서 두 조리 도구의 1~보유 최대 단계(최대 5)만 허용한다. 동일 값/범위 밖은 false이며 비용 차감과 ItemPurchased 이벤트는 없다. 성공하면 기존 저장 후 Changed/ShopChanged로 표시를 갱신한다.
-- 기존 저장 키/버전은 유지하고 선택 사전만 선택적으로 추가한다. 구형 저장은 보유 단계로 복원한다. 이후 강화 구매는 보유 단계만 올리고 기존 선택은 유지한다. 최초 구매의 적용값은 1이다.
-- FreshSession이 보유/선택을 함께 복사하므로 스테이지 선택/진입/복귀의 조리 초기화는 도구 설정을 지우지 않는다.
-- 감자튀김 1레벨은 기존 0.5 배율, 2~5레벨은 추가 배열 0.45/0.40/0.35/0.30이다. 기본 12초에서 6/5.4/4.8/4.2/3.6초, 최소 1초. Inspector의 additionalFryerLevelMultipliers와 minimumFryerCookSeconds로 조정한다.
-- 패티는 기존 기본 8초에서 적용 단계당 1초 감소, 최소 1초다. 수동/자동 패티는 각 패티 시작 시, 튀김은 기존 빈 바구니 ConfigureTimes에서 시간을 확정해 진행 중인 음식의 완료·탐 시점을 바꾸지 않는다.
-
-### Store 6종 무료 구매와 추가 기계
-- `ProgressionSettings.shopItems`와 Resources 에셋의 6종 가격은 모두 0원이다. 프론트의 `TryBuy(id)` 요청과 저장은 기존 관리자 경로를 그대로 사용한다. 두 강화 도구는 최대 5단계, 나머지 기계는 1회 구매다.
-- 기존 카드 ID `catalog.patty-burn-guard`, `catalog.auto-fry-packing`, `catalog.fry-burn-guard`를 영구 구매 ID로 등록했다. Stage_Select 작업 초기화는 구매·적용 단계를 지우지 않는다.
-- 조리 설정의 `pattyBurnGraceBonus`와 `fryerBurnGraceBonus`는 각각 기본 5초를 한 번 더한다. 기본 탐 유예 5초가 구매 후 10초가 되며 조리 완료 시간에는 영향을 주지 않는다.
-- 자동 감자튀김은 수동 바구니와 독립된 `FryerSlotState` 하나를 사용한다. 선택된 조리 가속 레벨은 새 조리 시작 때 적용한다. 완성 콜백은 `PackingController.TryReceiveAutomaticFries`로 한 개만 포장대에 입고하고 UI 변경을 알린다. 실패는 완성 상태를 유지한다.
-- 일시정지·메뉴·로딩·정산에서는 자동 입고하지 않는다. Stage_Select/새 시도에서 수동·자동 튀김 상태를 같이 비우므로 이전 작업이 나중에 입고되지 않는다. 일반 Kitchen/Making_Burger 왕복에서는 포장대와 작업을 유지한다. 메인 화면 복귀의 RunReset에서도 자동 작업은 폐기한다.
+### 이전 강화 저장 보정
+- 저장 키·JSON 버전은 기존 `CookAndRun.PlayerProgress.v1`을 유지한다. `PlayerProgressStore.Load`는 네 강화 상품의 보유 단계를 최대 3으로, 적용 단계를 1~보유 단계 이내로 보정한다. 다른 상품 ID의 구매·선택 단계, 보유금과 클리어 기록은 유지한다.
+- `Snapshot.HasLevelCorrections`가 true이면 A 초기화 담당이 보정된 Snapshot만 즉시 저장한다. 읽기 함수 자체는 저장하지 않으며 이후 로드는 보정이 반복되지 않는다. 적용 단계가 없는 구형 저장은 기존처럼 보유 단계를 적용한다.
+- 저장 보정과 단계 선택은 구매 효과나 비용을 추가 적용하지 않는다. 프론트는 관리자 Changed/ShopChanged를 OnEnable 구독·OnDisable 해제하고 새 화면에서 즉시 현재 값을 읽는다.

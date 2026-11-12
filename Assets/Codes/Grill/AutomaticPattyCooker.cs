@@ -39,7 +39,7 @@ namespace CookAndRun.Cooking
             bool packing = PackingController.AllowsBackgroundCooking;
             if (!GameplayLoadingBridge.CanAdvanceBackgroundCooking(packing)) return;
             slot.Tick(packing ? Time.unscaledDeltaTime : Time.deltaTime,
-                config.PattyCookSeconds(GameplayLoadingBridge.ShopSession.GetAppliedLevel(ProgressionSettings.SpatulaId)), config.PattyBurnAfterSeconds(GameplayLoadingBridge.ShopSession.GetPurchaseLevel(ProgressionSettings.PattyBurnGuardId) > 0),
+                config.PattyCookSeconds(GameplayLoadingBridge.ShopSession.GetAppliedLevel(ProgressionSettings.SpatulaId)), config.PattyBurnAfterSeconds(GameplayLoadingBridge.ShopSession.GetAppliedLevel(ProgressionSettings.PattyBurnGuardId)),
                 PattyTrayStock.Instance.TryAddCookedPatty);
         }
         void OnDestroy()

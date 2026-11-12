@@ -90,15 +90,13 @@ public static class StoreSetup
         foreach (var item in defaults.shopItems)
         {
             var existing = offers.FirstOrDefault(x => x != null && x.id == item.id);
-            if (existing == null) offers.Add(item); else { existing.price = 0; existing.maxLevel = item.maxLevel; }
+            if (existing == null) offers.Add(item); else { existing.price = 0; existing.maxLevel = item.maxLevel; if (ProgressionSettings.IsUpgradeable(item.id)) existing.effectDescription = item.effectDescription; }
         }
         settings.shopItems = offers.ToArray(); EditorUtility.SetDirty(settings); Object.DestroyImmediate(defaults);
     }
     static void PrepareData()
     {
         PrepareOffers();
-        var cooking = AssetDatabase.LoadAssetAtPath<KitchenCookingConfig>("Assets/Resources/KitchenCookingConfig.asset");
-        cooking.purchasedFryerTimeMultiplier = .5f; EditorUtility.SetDirty(cooking);
     }
     static void ConnectSelection()
     {
@@ -174,8 +172,8 @@ public static class StoreSetup
                 store.products = store.products.Concat(new[] { product }).ToArray();
             }
             var spatula = store.products.Single(x => x.id == ProgressionSettings.SpatulaId);
-            spatula.title.text = "뒤집개 강화  Lv.0/5";
-            spatula.description.text = $"현재 {store.cooking.PattyCookSeconds(0):0.#}초 · 다음 Lv.1: {store.cooking.PattyCookSeconds(1):0.#}초\n레벨당 1초 단축 · 최대 5레벨";
+            spatula.title.text = "뒤집개 강화  Lv.0/3";
+            spatula.description.text = $"현재 {store.cooking.PattyCookSeconds(0):0.#}초 · 다음 Lv.1: {store.cooking.PattyCookSeconds(1):0.#}초\n레벨당 1초 단축 · 최대 3레벨";
             ConfigureMerchantDialogue(store); ConfigureCatalogGrid(store);
         }, () => { ImportArt("SpatulaUpgrade"); ImportArt("MerchantSpeechBubble"); PrepareOffers(); }, true);
         Debug.Log("Store merchant dialogue and five-level spatula applied without rebuilding existing buttons.");
@@ -254,8 +252,8 @@ public static class StoreSetup
     {
         string[] ids = { ProgressionSettings.SpatulaId, ProgressionSettings.FryerSpeedMachineId, ProgressionSettings.AutoPattyMachineId,
             ProgressionSettings.PattyBurnGuardId, ProgressionSettings.AutoFryMachineId, ProgressionSettings.FryBurnGuardId };
-        string[] titles = { "패티 조리 시간 단축 기계", "감자튀김 조리 시간 단축 기계", "패티 자동 조리·트레이 이송 기계",
-            "패티 탐 방지 시간 연장 장치", "감자튀김 자동 조리·포장대 이송 기계", "감자튀김 탐 방지 시간 연장 장치" };
+        string[] titles = { "패티 조리 시간\n단축 기계", "감자튀김 조리\n시간 단축 기계", "패티 자동 조리·\n트레이 이송 기계",
+            "패티 탐 방지\n시간 연장 장치", "감자튀김 자동 조리·\n포장대 이송 기계", "감자튀김 탐 방지\n시간 연장 장치" };
         string[] descriptions = { "", "", "",
             "익은 패티가 타기까지의\n여유 시간을 늘려주는 장치",
             "감자튀김을 자동으로 조리하고\n완성 후 포장대로 옮기는 기계",
@@ -268,10 +266,10 @@ public static class StoreSetup
                 product = Product(store.window, ids[i], MachineArtwork[i]);
             product.catalogTitle = titles[i]; product.catalogDescription = descriptions[i]; product.previewOnly = false;
             product.artwork.sprite = Art(MachineArtwork[i]); product.artwork.preserveAspect = true; product.artwork.raycastTarget = false;
-            product.title.text = titles[i] + (i == 0 ? "\n뒤집개 Lv.0/5" : "");
+            product.title.text = titles[i];
             product.buy.onClick = new Button.ButtonClickedEvent(); product.buy.interactable = true;
             UnityEventTools.AddStringPersistentListener(product.buy.onClick, store.BuyProduct, product.id);
-            product.buy.GetComponentInChildren<Text>().text = i < 2 ? "강화하기" : "구매하기";
+            product.buy.GetComponentInChildren<Text>().text = ProgressionSettings.IsUpgradeable(product.id) ? "강화하기" : "구매하기";
             product.price.text = "0원";
             if (i >= 3) product.description.text = descriptions[i];
             product.card.gameObject.SetActive(true);
@@ -292,22 +290,14 @@ public static class StoreSetup
         foreach (var product in store.products)
         {
             product.card.gameObject.SetActive(true);
-            if (product.id != ProgressionSettings.SpatulaId && product.id != ProgressionSettings.FryerSpeedMachineId) continue;
-            product.lowerLevel = ExistingButton(product.card, "LowerAppliedLevel", "−");
+            if (!ProgressionSettings.IsUpgradeable(product.id)) continue;
+            product.lowerLevel = ExistingButton(product.card, "LowerAppliedLevel", "-");
             product.higherLevel = ExistingButton(product.card, "HigherAppliedLevel", "+");
             product.appliedLevelLabel = product.card.Find("AppliedLevel")?.GetComponent<Text>() ?? Label("AppliedLevel", product.card, "미보유", 20);
             product.appliedLevelLabel.raycastTarget = false;
             product.lowerLevel.onClick = new Button.ButtonClickedEvent(); product.higherLevel.onClick = new Button.ButtonClickedEvent();
-            if (product.id == ProgressionSettings.SpatulaId)
-            {
-                UnityEventTools.AddPersistentListener(product.lowerLevel.onClick, store.LowerSpatulaLevel);
-                UnityEventTools.AddPersistentListener(product.higherLevel.onClick, store.HigherSpatulaLevel);
-            }
-            else
-            {
-                UnityEventTools.AddPersistentListener(product.lowerLevel.onClick, store.LowerFryerLevel);
-                UnityEventTools.AddPersistentListener(product.higherLevel.onClick, store.HigherFryerLevel);
-            }
+            UnityEventTools.AddStringPersistentListener(product.lowerLevel.onClick, store.DecreaseAppliedLevel, product.id);
+            UnityEventTools.AddStringPersistentListener(product.higherLevel.onClick, store.IncreaseAppliedLevel, product.id);
             product.lowerLevel.interactable = product.higherLevel.interactable = false;
         }
         ConfigureStoreText(store);

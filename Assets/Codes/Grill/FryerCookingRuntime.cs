@@ -21,8 +21,8 @@ namespace CookAndRun.Cooking
             instance.config = config;
             float seconds = config.FryerCookSeconds(GameplayLoadingBridge.ShopSession.GetAppliedLevel(ProgressionSettings.FryerSpeedMachineId));
             if (instance.slots == null) instance.slots = new[] {
-                new FryerSlotState(seconds / 1.5f, config.FryerBurnAfterSeconds(GameplayLoadingBridge.ShopSession.GetPurchaseLevel(ProgressionSettings.FryBurnGuardId) > 0)),
-                new FryerSlotState(seconds / 1.5f, config.FryerBurnAfterSeconds(GameplayLoadingBridge.ShopSession.GetPurchaseLevel(ProgressionSettings.FryBurnGuardId) > 0)) };
+                new FryerSlotState(seconds / 1.5f, config.FryerBurnAfterSeconds(GameplayLoadingBridge.ShopSession.GetAppliedLevel(ProgressionSettings.FryBurnGuardId))),
+                new FryerSlotState(seconds / 1.5f, config.FryerBurnAfterSeconds(GameplayLoadingBridge.ShopSession.GetAppliedLevel(ProgressionSettings.FryBurnGuardId))) };
             instance.ConfigureEmptySlots();
             return instance.slots[index];
         }
@@ -53,7 +53,7 @@ namespace CookAndRun.Cooking
         {
             if (slots == null || config == null) return;
             float seconds = config.FryerCookSeconds(GameplayLoadingBridge.ShopSession.GetAppliedLevel(ProgressionSettings.FryerSpeedMachineId));
-            float grace = config.FryerBurnAfterSeconds(GameplayLoadingBridge.ShopSession.GetPurchaseLevel(ProgressionSettings.FryBurnGuardId) > 0);
+            float grace = config.FryerBurnAfterSeconds(GameplayLoadingBridge.ShopSession.GetAppliedLevel(ProgressionSettings.FryBurnGuardId));
             foreach (var slot in slots) slot.ConfigureTimes(seconds / 1.5f, grace);
             if (GameplayLoadingBridge.ShopSession.GetPurchaseLevel(ProgressionSettings.AutoFryMachineId) > 0)
             {

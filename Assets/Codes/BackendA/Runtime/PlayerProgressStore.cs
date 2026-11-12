@@ -24,11 +24,13 @@ namespace CookAndRun.Progression
             public readonly Dictionary<string,int> Purchases=new Dictionary<string,int>(StringComparer.Ordinal);
             /// <summary>A 복원 담당이 세션 생성 때 전달하는 적용 단계. 구형 저장은 비어 있어 보유 단계로 복원한다.</summary>
             public readonly Dictionary<string,int> AppliedLevels=new Dictionary<string,int>(StringComparer.Ordinal);
+            /// <summary>A 초기화 담당이 읽는 강화 보정 여부. true이면 이 Snapshot을 저장해 3단계 보정을 유지하며 재화·다른 구매는 보존한다.</summary>
+            public bool HasLevelCorrections { get; internal set; }
         }
         /// <summary>A/검증 담당이 생성. key는 저장 슬롯 식별자이며 null이면 실제 프로필 키를 쓴다.</summary>
         public PlayerProgressStore(string key=null) { this.key=key??DefaultKey; }
         /// <summary>A 초기화 담당 호출. 저장 없음/형식 오류는 기본 잔액(원)과 기존 클리어 마스크로 복구한다.
-        /// 유효하지 않은 구매 항목은 제외하며 이 읽기 자체로 기존 저장을 덮어쓰지 않는다.</summary>
+        /// 유효하지 않은 구매 항목은 제외하고 네 강화 상품만 3단계 이내로 보정한다. 읽기 자체는 저장하지 않으며 HasLevelCorrections로 알린다.</summary>
         public Snapshot Load(long initialWallet,int legacyClears)
         {
             var result=new Snapshot {Wallet=initialWallet,ClearedStages=legacyClears&63};
@@ -44,6 +46,20 @@ namespace CookAndRun.Progression
             if(data.appliedLevels!=null)foreach(var selection in data.appliedLevels)
                 if(selection!=null && !string.IsNullOrWhiteSpace(selection.id) && selection.level>0)
                     result.AppliedLevels[selection.id]=selection.level;
+            foreach (var id in new[] { ProgressionSettings.SpatulaId, ProgressionSettings.FryerSpeedMachineId, ProgressionSettings.PattyBurnGuardId, ProgressionSettings.FryBurnGuardId })
+            {
+                if (result.Purchases.TryGetValue(id, out int owned))
+                {
+                    int bounded = Math.Min(ProgressionSettings.MaxUpgradeLevel, owned);
+                    if (bounded != owned) { result.Purchases[id] = bounded; result.HasLevelCorrections = true; }
+                    if (result.AppliedLevels.TryGetValue(id, out int applied))
+                    {
+                        int selected = Math.Max(1, Math.Min(bounded, applied));
+                        if (selected != applied) { result.AppliedLevels[id] = selected; result.HasLevelCorrections = true; }
+                    }
+                }
+                else if (result.AppliedLevels.Remove(id)) result.HasLevelCorrections = true;
+            }
             return result;
         }
         /// <summary>A가 정산/구매/클리어 수락 후 호출. wallet은 원, levels는 상품 ID별 보유 단계, selectedLevels는 적용 단계다.

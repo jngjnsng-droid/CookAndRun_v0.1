@@ -39,7 +39,7 @@ public sealed class StoreMachineTests
     static Button Button(string name) { var found = GameObject.Find(name); Assert.IsNotNull(found, name + " in " + SceneManager.GetActiveScene().name); return found.GetComponent<Button>(); }
     static object[] Products => ((Array)Read(Find("CookAndRun.Presentation.StoreScreen"), "products")).Cast<object>().ToArray();
     static object[] PurchasableProducts => Products.Where(x => !(bool)Read(x, "previewOnly")).ToArray();
-    static bool IsTool(string id) => id == ProgressionSettings.SpatulaId || id == ProgressionSettings.FryerSpeedMachineId;
+    static bool IsTool(string id) => ProgressionSettings.IsUpgradeable(id);
     static void CheckOwned()
     {
         foreach (var product in PurchasableProducts)
@@ -47,7 +47,7 @@ public sealed class StoreMachineTests
             var button = (Button)Read(product, "buy"); Assert.IsFalse(button.interactable);
             bool spatula = IsTool((string)Read(product, "id"));
             Assert.AreEqual(spatula ? "최대 레벨" : "구매 완료", button.GetComponentInChildren<Text>().text);
-            Assert.AreEqual(spatula ? 5 : 1, GameFlowController.Instance.Session.GetPurchaseLevel((string)Read(product, "id")));
+            Assert.AreEqual(spatula ? 3 : 1, GameFlowController.Instance.Session.GetPurchaseLevel((string)Read(product, "id")));
         }
     }
     [Test] public void FreeOffersAreSinglePurchaseAndPaidOffersRequireFunds()
@@ -91,35 +91,28 @@ public sealed class StoreMachineTests
         Assert.IsTrue(tray.TryAddCookedPatty()); Assert.AreEqual(1, tray.Count); Assert.AreEqual(1, inventory.CountOf(FoodItem.CookedPatty));
         Assert.AreEqual(1, tray.DepositAll(inventory)); Assert.AreEqual(2, tray.Count); Assert.AreEqual(0, inventory.Count);
     }
-    [Test] public void SpatulaUsesBaseTimeAndMinimumWithoutAccumulation()
+    [Test] public void SpatulaUsesThreeLevelsAndPositiveMinimumWithoutAccumulation()
     {
-        var config = ScriptableObject.CreateInstance(Runtime("CookAndRun.Cooking.KitchenCookingConfig"));
+        var config=ScriptableObject.CreateInstance(Runtime("CookAndRun.Cooking.KitchenCookingConfig"));
         try
         {
-            for (int level = 0; level <= 5; level++) Assert.AreEqual(8f - level, Call(config, "PattyCookSeconds", level));
-            Assert.AreEqual(8f, Call(config, "PattyCookSeconds", -1));
-            Assert.AreEqual(3f, Call(config, "PattyCookSeconds", 999));
-            config.GetType().GetField("cookSeconds").SetValue(config, 3f);
-            Assert.AreEqual(1f, Call(config, "PattyCookSeconds", 5));
-            Assert.AreEqual(1f, Call(config, "PattyCookSeconds", 5));
-            Assert.AreEqual(3f, Read(config, "cookSeconds")); Assert.AreEqual(5f, Read(config, "burnAfterSeconds"));
+            for(int level=0;level<=3;level++)Assert.AreEqual(8f-level,Call(config,"PattyCookSeconds",level));
+            Assert.AreEqual(8f,Call(config,"PattyCookSeconds",-1));Assert.AreEqual(5f,Call(config,"PattyCookSeconds",999));
+            config.GetType().GetField("cookSeconds").SetValue(config,2f);Assert.AreEqual(1f,Call(config,"PattyCookSeconds",3));Assert.AreEqual(1f,Call(config,"PattyCookSeconds",3));
+            Assert.AreEqual(2f,Read(config,"cookSeconds"));Assert.AreEqual(5f,Read(config,"burnAfterSeconds"));
         }
-        finally { Object.DestroyImmediate(config); }
+        finally {Object.DestroyImmediate(config);}
     }
-    [Test] public void SpatulaCanBePurchasedFiveTimesAndPersistsWithOtherPurchases()
+
+    [Test] public void SpatulaCanBePurchasedThreeTimesAndPersistsWithOtherPurchases()
     {
-        var session = new GameSession(0, false); Assert.IsTrue(session.TryOpenShop());
-        var offer = new ShopOffer(ProgressionSettings.SpatulaId, 0, 5);
-        for (int i = 1; i <= 5; i++) { Assert.IsTrue(session.TryPurchase(offer)); Assert.AreEqual(i, session.GetPurchaseLevel(offer.Id)); }
-        Assert.IsFalse(session.TryPurchase(offer)); Assert.AreEqual(0, session.Wallet);
-        var storage = new PlayerProgressStore(Scope + ".Spatula");
-        try
-        {
-            storage.Save(session.Wallet, 63, session.PurchaseLevels); var saved = storage.Load(100, 0);
-            Assert.AreEqual(5, saved.Purchases[ProgressionSettings.SpatulaId]); Assert.AreEqual(0, saved.Wallet); Assert.AreEqual(63, saved.ClearedStages);
-        }
-        finally { PlayerPrefs.DeleteKey(Scope + ".Spatula"); PlayerPrefs.Save(); }
+        var session=new GameSession(0,false);Assert.IsTrue(session.TryOpenShop());var offer=new ShopOffer(ProgressionSettings.SpatulaId,0,3);
+        for(int i=1;i<=3;i++){Assert.IsTrue(session.TryPurchase(offer));Assert.AreEqual(i,session.GetPurchaseLevel(offer.Id));}
+        Assert.IsFalse(session.TryPurchase(offer));Assert.AreEqual(0,session.Wallet);var storage=new PlayerProgressStore(Scope+".Spatula");
+        try {storage.Save(0,63,session.PurchaseLevels);var saved=storage.Load(100,0);Assert.AreEqual(3,saved.Purchases[offer.Id]);Assert.AreEqual(0,saved.Wallet);Assert.AreEqual(63,saved.ClearedStages);}
+        finally {PlayerPrefs.DeleteKey(Scope+".Spatula");PlayerPrefs.Save();}
     }
+
     [Test] public void AutomaticCookingSnapshotsEachPattyAndResetCannotPayOldWork()
     {
         var slot = new AutomaticPattyState(); int output = 0; Func<bool> receive = () => { output++; return true; };
@@ -134,40 +127,88 @@ public sealed class StoreMachineTests
     [Test] public void AppliedLevelsPersistIndependentlyAndLegacySavesUseOwnedLevel()
     {
         var session = new GameSession(0, false); Assert.IsTrue(session.TryOpenShop());
-        var ids = new[] { ProgressionSettings.SpatulaId, ProgressionSettings.FryerSpeedMachineId };
+        var ids = new[] { ProgressionSettings.SpatulaId, ProgressionSettings.FryerSpeedMachineId, ProgressionSettings.PattyBurnGuardId, ProgressionSettings.FryBurnGuardId };
         foreach (var id in ids)
         {
             Assert.IsFalse(session.TrySetAppliedLevel(id, 1));
-            for (int level = 1; level <= 5; level++) Assert.IsTrue(session.TryPurchase(new ShopOffer(id, 0, 5)));
-            Assert.AreEqual(1, session.GetAppliedLevel(id)); Assert.IsFalse(session.TrySetAppliedLevel(id, 6));
+            for (int level = 1; level <= 3; level++) Assert.IsTrue(session.TryPurchase(new ShopOffer(id, 0, 3)));
+            Assert.AreEqual(1, session.GetAppliedLevel(id)); Assert.IsFalse(session.TrySetAppliedLevel(id, 4));
             Assert.IsFalse(session.TrySetAppliedLevel(id, 0)); Assert.IsTrue(session.TrySetAppliedLevel(id, 2));
-            Assert.AreEqual(5, session.GetPurchaseLevel(id));
+            Assert.AreEqual(3, session.GetPurchaseLevel(id));
         }
         var store = new PlayerProgressStore(Scope + ".Applied");
         try
         {
             store.Save(0, 63, session.PurchaseLevels, session.AppliedLevels); var saved = store.Load(100, 0);
             var restored = new GameSession(saved.Wallet, false, null, saved.Purchases, saved.AppliedLevels);
-            foreach (var id in ids) { Assert.AreEqual(5, restored.GetPurchaseLevel(id)); Assert.AreEqual(2, restored.GetAppliedLevel(id)); }
+            foreach (var id in ids) { Assert.AreEqual(3, restored.GetPurchaseLevel(id)); Assert.AreEqual(2, restored.GetAppliedLevel(id)); }
             Assert.AreEqual(0, saved.Wallet); Assert.AreEqual(63, saved.ClearedStages);
             store.Save(0, 63, session.PurchaseLevels); saved = store.Load(100, 0);
             restored = new GameSession(saved.Wallet, false, null, saved.Purchases, saved.AppliedLevels);
-            foreach (var id in ids) Assert.AreEqual(5, restored.GetAppliedLevel(id), "기존 저장은 보유한 효과를 유지한다.");
+            foreach (var id in ids) Assert.AreEqual(3, restored.GetAppliedLevel(id), "기존 저장은 보유한 효과를 유지한다.");
         }
         finally { PlayerPrefs.DeleteKey(Scope + ".Applied"); PlayerPrefs.Save(); }
     }
-    [Test] public void FryerHasFiveConfigurableLevelsAndPositiveMinimum()
+    [Test] public void FryerUsesTwoSecondsPerLevelAndPositiveMinimum()
     {
-        var config = ScriptableObject.CreateInstance(Runtime("CookAndRun.Cooking.KitchenCookingConfig"));
+        var config=ScriptableObject.CreateInstance(Runtime("CookAndRun.Cooking.KitchenCookingConfig"));
         try
         {
-            var expected = new[] {12f, 6f, 5.4f, 4.8f, 4.2f, 3.6f};
-            for (int level = 0; level <= 5; level++) Assert.AreEqual(expected[level], (float)Call(config, "FryerCookSeconds", level), .001);
-            config.GetType().GetField("additionalFryerLevelMultipliers").SetValue(config, new float[4]);
-            Assert.AreEqual(1f, Call(config, "FryerCookSeconds", 5));
-            Assert.AreEqual(8f, Read(config, "cookSeconds")); Assert.AreEqual(5f, Read(config, "burnAfterSeconds"));
+            var expected=new[]{12f,10f,8f,6f};for(int level=0;level<=3;level++)Assert.AreEqual(expected[level],(float)Call(config,"FryerCookSeconds",level),.001);
+            Assert.AreEqual(6f,Call(config,"FryerCookSeconds",99));Assert.AreEqual(12f,Call(config,"FryerCookSeconds",-1));
+            config.GetType().GetField("cookSeconds").SetValue(config,2f);Assert.AreEqual(1f,Call(config,"FryerCookSeconds",3));Assert.AreEqual(1f,Call(config,"FryerCookSeconds",3));
+            Assert.AreEqual(2f,Read(config,"cookSeconds"));Assert.AreEqual(5f,Read(config,"burnAfterSeconds"));
         }
-        finally { Object.DestroyImmediate(config); }
+        finally {Object.DestroyImmediate(config);}
+    }
+
+    [Test] public void LegacyLevelsAreClampedOnlyForFourUpgrades()
+    {
+        var ids=new[]{ProgressionSettings.SpatulaId,ProgressionSettings.FryerSpeedMachineId,ProgressionSettings.PattyBurnGuardId,ProgressionSettings.FryBurnGuardId};
+        var purchases=new Dictionary<string,int>{{ids[0],5},{ids[1],4},{ids[2],2},{ids[3],5},{ProgressionSettings.AutoPattyMachineId,1},{ProgressionSettings.AutoFryMachineId,1},{"other-owned",7}};
+        var selected=new Dictionary<string,int>{{ids[0],5},{ids[1],4},{ids[2],5},{ids[3],1},{"other-owned",6}};
+        var store=new PlayerProgressStore(Scope+".Migration");
+        try
+        {
+            store.Save(987654321,37,purchases,selected);var saved=store.Load(0,0);Assert.IsTrue(saved.HasLevelCorrections);
+            CollectionAssert.AreEqual(new[]{3,3,2,3},ids.Select(id=>saved.Purchases[id]).ToArray());CollectionAssert.AreEqual(new[]{3,3,2,1},ids.Select(id=>saved.AppliedLevels[id]).ToArray());
+            Assert.AreEqual(987654321,saved.Wallet);Assert.AreEqual(37,saved.ClearedStages);Assert.AreEqual(7,saved.Purchases["other-owned"]);Assert.AreEqual(6,saved.AppliedLevels["other-owned"]);
+            Assert.AreEqual(1,saved.Purchases[ProgressionSettings.AutoPattyMachineId]);Assert.AreEqual(1,saved.Purchases[ProgressionSettings.AutoFryMachineId]);
+            store.Save(saved.Wallet,saved.ClearedStages,saved.Purchases,saved.AppliedLevels);Assert.IsFalse(store.Load(0,0).HasLevelCorrections);
+        }
+        finally {PlayerPrefs.DeleteKey(Scope+".Migration");PlayerPrefs.Save();}
+    }
+    static string[] UpgradeIds => new[]{ProgressionSettings.SpatulaId,ProgressionSettings.FryerSpeedMachineId,ProgressionSettings.PattyBurnGuardId,ProgressionSettings.FryBurnGuardId};
+    [UnityTest] public IEnumerator ControllerPersistsLegacyCorrectionAcrossManagerRestart()
+    {
+        yield return new EnterPlayMode();yield return StartLegacyProfile();yield return new ExitPlayMode();
+    }
+    static IEnumerator StartLegacyProfile()
+    {
+        var owned=UpgradeIds.ToDictionary(id=>id,id=>5);owned[ProgressionSettings.AutoPattyMachineId]=1;owned[ProgressionSettings.AutoFryMachineId]=1;owned["other-owned"]=7;
+        var applied=UpgradeIds.ToDictionary(id=>id,id=>4);applied["other-owned"]=6;
+        new PlayerProgressStore().Save(12345,63,owned,applied);
+        Assert.AreEqual(3,new PlayerProgressStore().Load(0,0).Purchases[ProgressionSettings.SpatulaId],"seed profile");
+        Object.DestroyImmediate(GameFlowController.Instance.gameObject);var restored=GameFlowController.EnsureExists();Assert.AreEqual(3,restored.Session.GetPurchaseLevel(ProgressionSettings.SpatulaId),"first Awake");
+        yield return CheckCorrectedProfile(false);
+        Object.DestroyImmediate(GameFlowController.Instance.gameObject);GameFlowController.EnsureExists();
+        yield return CheckCorrectedProfile(true);
+    }
+    static IEnumerator CheckCorrectedProfile(bool restarted)
+    {
+        GameplayLoadingBridge.SceneLoader=Direct;yield return Load("Store");var flow=GameFlowController.Instance;Assert.IsNotNull(flow);
+        var saved=new PlayerProgressStore().Load(0,0);Assert.IsFalse(saved.HasLevelCorrections,"관리자가 보정된 프로필을 즉시 저장해야 한다.");
+        foreach(var id in UpgradeIds)
+        {
+            Assert.IsTrue(saved.Purchases.ContainsKey(id),$"restarted={restarted}, raw={PlayerPrefs.GetString(PlayerProgressStore.DefaultKey)}");
+            Assert.AreEqual(3,saved.Purchases[id]);Assert.AreEqual(restarted?1:3,saved.AppliedLevels[id]);
+            Assert.AreEqual(3,flow.Session.GetPurchaseLevel(id));Assert.AreEqual(restarted?1:3,flow.Session.GetAppliedLevel(id));
+            Assert.IsFalse(flow.TryBuy(id));Assert.IsFalse(flow.TrySetAppliedLevel(id,4));
+            if(!restarted)Assert.IsTrue(flow.TrySetAppliedLevel(id,1));
+        }
+        Assert.AreEqual(12345,flow.Session.Wallet);Assert.AreEqual(7,flow.Session.GetPurchaseLevel("other-owned"));
+        Assert.AreEqual(1,flow.Session.GetPurchaseLevel(ProgressionSettings.AutoFryMachineId));Assert.AreEqual(6,flow.Session.GetAppliedLevel("other-owned"));
+        Assert.AreEqual(63,saved.ClearedStages);
     }
     [Test] public void RoundedStoreSetupIsRepeatableAndKeepsOnePurchaseCallback()
     {
@@ -203,7 +244,7 @@ public sealed class StoreMachineTests
                 var session=new GameSession(0,false); Assert.IsTrue(session.TryOpenShop());
                 foreach(var item in settings.shopItems)
                 {
-                    Assert.AreEqual(0,item.price); Assert.AreEqual(IsTool(item.id)?5:1,item.maxLevel);
+                    Assert.AreEqual(0,item.price); Assert.AreEqual(IsTool(item.id)?3:1,item.maxLevel);
                     for(int i=0;i<item.maxLevel;i++) { Assert.IsTrue(session.TryPurchase(new ShopOffer(item.id,item.price,item.maxLevel))); Assert.AreEqual(0,session.Wallet); }
                     Assert.IsFalse(session.TryPurchase(new ShopOffer(item.id,item.price,item.maxLevel)));
                 }
@@ -211,18 +252,22 @@ public sealed class StoreMachineTests
         }
         finally {Object.DestroyImmediate(defaults);}
     }
-    [Test] public void BurnGuardsAddGraceOnceWithoutChangingCookingTimes()
+    [Test] public void BurnGuardsAddOneSecondPerLevelWithoutChangingCookingTimes()
     {
         var config=ScriptableObject.CreateInstance(Runtime("CookAndRun.Cooking.KitchenCookingConfig"));
         try
         {
             foreach(var method in new[]{"PattyBurnAfterSeconds","FryerBurnAfterSeconds"})
-            { Assert.AreEqual(5f,Call(config,method,false)); Assert.AreEqual(10f,Call(config,method,true)); Assert.AreEqual(10f,Call(config,method,true)); }
-            Assert.AreEqual(5f,Read(config,"burnAfterSeconds")); Assert.AreEqual(3f,Call(config,"PattyCookSeconds",5)); Assert.AreEqual(3.6f,(float)Call(config,"FryerCookSeconds",5),.001);
-            config.GetType().GetField("pattyBurnGraceBonus").SetValue(config,-2f);Assert.AreEqual(5f,Call(config,"PattyBurnAfterSeconds",true));
+            {
+                for(int level=0;level<=3;level++)Assert.AreEqual(5f+level,Call(config,method,level));
+                Assert.AreEqual(8f,Call(config,method,99));Assert.AreEqual(8f,Call(config,method,3));Assert.AreEqual(5f,Call(config,method,-1));
+            }
+            Assert.AreEqual(8f,Read(config,"cookSeconds"));Assert.AreEqual(5f,Read(config,"burnAfterSeconds"));
+            Assert.AreEqual(5f,Call(config,"PattyCookSeconds",3));Assert.AreEqual(6f,Call(config,"FryerCookSeconds",3));
         }
         finally {Object.DestroyImmediate(config);}
     }
+
     [Test] public void AutomaticFryUsesIndependentSlotAndExactlyOncePackingOutput()
     {
         var manual=new FryerSlotState(8,5);manual.TryInteract(null);manual.Tick(4);
@@ -244,13 +289,17 @@ public sealed class StoreMachineTests
     {
         GameplayLoadingBridge.SceneLoader=Direct;yield return Load("MainPlay");yield return Load("Store");var flow=GameFlowController.Instance;
         var ids=new[]{ProgressionSettings.PattyBurnGuardId,ProgressionSettings.AutoFryMachineId,ProgressionSettings.FryBurnGuardId};
-        foreach(var id in ids){Assert.IsTrue(flow.TryBuy(id));Assert.IsFalse(flow.TryBuy(id));}
-        for(int i=0;i<5;i++)Assert.IsTrue(flow.TryBuy(ProgressionSettings.FryerSpeedMachineId));Assert.IsTrue(flow.TrySetAppliedLevel(ProgressionSettings.FryerSpeedMachineId,5));
+        foreach(var id in ids)
+        {
+            for(int i=0;i<(IsTool(id)?3:1);i++)Assert.IsTrue(flow.TryBuy(id));Assert.IsFalse(flow.TryBuy(id));
+            if(IsTool(id))Assert.IsTrue(flow.TrySetAppliedLevel(id,3));
+        }
+        for(int i=0;i<3;i++)Assert.IsTrue(flow.TryBuy(ProgressionSettings.FryerSpeedMachineId));Assert.IsTrue(flow.TrySetAppliedLevel(ProgressionSettings.FryerSpeedMachineId,3));
         Assert.AreEqual(0,flow.Session.Wallet);Button("BackToStageSelection").onClick.Invoke();yield return Ready("Stage_Select");Assert.IsTrue(flow.TrySelectStage(1));yield return Ready("Kitchen");yield return Until(()=>flow.CanAcceptActions);
         var runtime=Find("CookAndRun.Cooking.FryerCookingRuntime");yield return Until(()=>Read(runtime,"automaticSlot") is FryerSlotState state&&state.ElapsedSeconds>.05);
         var automatic=(FryerSlotState)Read(runtime,"automaticSlot");var manual=(FryerSlotState[])Read(runtime,"slots");
-        Assert.AreEqual(3.6,automatic.CookSeconds,.001);Assert.AreEqual(10,automatic.BurnAfterSeconds);Assert.IsTrue(manual.All(x=>x.State==PattyState.Empty));
-        Assert.AreEqual(10d,Read(Find("CookAndRun.Cooking.GrillSystem"),"BurnAfterSeconds"));
+        Assert.AreEqual(6,automatic.CookSeconds,.001);Assert.AreEqual(8,automatic.BurnAfterSeconds);Assert.IsTrue(manual.All(x=>x.State==PattyState.Empty));
+        Assert.AreEqual(8d,Read(Find("CookAndRun.Cooking.GrillSystem"),"BurnAfterSeconds"));
         var packing=Find("CookAndRun.Cooking.PackingController");var stock=(PackingState)Read(packing,"State");var inventory=Find("CookAndRun.Cooking.KitchenPattyInventory");
         flow.SetPaused(true);int count=stock.Count;double elapsed=automatic.ElapsedSeconds;yield return new WaitForSecondsRealtime(.25f);Assert.AreEqual(count,stock.Count);Assert.AreEqual(elapsed,automatic.ElapsedSeconds);flow.SetPaused(false);
         yield return Until(()=>stock.Count==count+1,10);Assert.AreEqual(FoodItem.FrenchFries,stock.GetItem(stock.Count-1));
@@ -266,7 +315,7 @@ public sealed class StoreMachineTests
         yield return Load("Kitchen");packing=Find("CookAndRun.Cooking.PackingController");Assert.AreSame(stock,Read(packing,"State"));
         flow.Session.AdvanceTime(1000);yield return null;count=stock.Count;elapsed=automatic.ElapsedSeconds;yield return new WaitForSecondsRealtime(.25f);Assert.AreEqual(count,stock.Count);Assert.AreEqual(elapsed,automatic.ElapsedSeconds);
         Assert.IsTrue(flow.ReturnToStageSelection());yield return Ready("Stage_Select");Assert.AreEqual(PattyState.Empty,automatic.State);Assert.AreEqual(0,automatic.ElapsedSeconds);
-        foreach(var id in ids)Assert.AreEqual(1,flow.Session.GetPurchaseLevel(id));yield return new WaitForSecondsRealtime(.2f);Assert.AreEqual(PattyState.Empty,automatic.State);
+        foreach(var id in ids)Assert.AreEqual(IsTool(id)?3:1,flow.Session.GetPurchaseLevel(id));yield return new WaitForSecondsRealtime(.2f);Assert.AreEqual(PattyState.Empty,automatic.State);
         Assert.IsTrue(flow.TrySelectStage(1));yield return Ready("Kitchen");yield return Until(()=>flow.CanAcceptActions);packing=Find("CookAndRun.Cooking.PackingController");Assert.AreNotSame(stock,Read(packing,"State"));Assert.AreEqual(0,((PackingState)Read(packing,"State")).Count);
         yield return Until(()=>automatic.ElapsedSeconds>.05);string menu=flow.MenuSceneName;flow.ReturnToMenu();yield return Ready(menu);
         Assert.AreEqual(PattyState.Empty,automatic.State);Assert.AreEqual(0,automatic.ElapsedSeconds);
@@ -312,14 +361,14 @@ public sealed class StoreMachineTests
             foreach (var product in PurchasableProducts)
             {
                 var buy = (Button)Read(product, "buy"); Assert.IsTrue(buy.interactable); Assert.AreEqual("0원", ((Text)Read(product, "price")).text);
-                string id = (string)Read(product, "id"); int maximum = IsTool(id) ? 5 : 1;
+                string id = (string)Read(product, "id"); int maximum = IsTool(id) ? 3 : 1;
                 for (int level = 1; level <= maximum; level++)
                 {
                     yield return Click(mouse, buy); Assert.AreEqual(level, flow.Session.GetPurchaseLevel(id));
                     if (IsTool(id))
                     {
                         StringAssert.Contains($"보유 Lv.{level}", ((Text)Read(product, "description")).text);
-                        if (level < 5) StringAssert.Contains($"다음 Lv.{level + 1}", ((Text)Read(product, "description")).text);
+                        if (level < 3) StringAssert.Contains($"다음 Lv.{level + 1}", ((Text)Read(product, "description")).text);
                     }
                 }
                 buy.onClick.Invoke(); buy.onClick.Invoke();
@@ -328,7 +377,7 @@ public sealed class StoreMachineTests
                 yield return Click(mouse, (Button)Read(product, "higherLevel"));
                 yield return Click(mouse, (Button)Read(product, "higherLevel"));
                 yield return Click(mouse, (Button)Read(product, "lowerLevel"));
-                Assert.AreEqual(2, flow.Session.GetAppliedLevel(id)); Assert.AreEqual(5, flow.Session.GetPurchaseLevel(id));
+                Assert.AreEqual(2, flow.Session.GetAppliedLevel(id)); Assert.AreEqual(3, flow.Session.GetPurchaseLevel(id));
                 Assert.AreEqual("적용 Lv.2", ((Text)Read(product, "appliedLevelLabel")).text);
             }
             Assert.AreEqual(14, purchases, "선택 변경은 구매 이벤트를 발생시키지 않는다."); CheckOwned(); Assert.AreEqual(0, flow.Session.Wallet);
@@ -355,20 +404,20 @@ public sealed class StoreMachineTests
         var originalBasket = (FryerSlotState)connect.Invoke(null, new object[] {0,config}); Assert.AreEqual(12, originalBasket.CookSeconds);
         var flow = GameFlowController.Instance; Assert.IsTrue(flow.ReturnToStageSelection()); yield return Ready("Stage_Select");
         Button("ShopButton").onClick.Invoke(); yield return Ready("Store");
-        foreach (var p in PurchasableProducts.Where(p => IsTool((string)Read(p, "id")) || (string)Read(p, "id") == ProgressionSettings.AutoPattyMachineId))
+        foreach (var p in PurchasableProducts.Where(p => new[]{ProgressionSettings.SpatulaId,ProgressionSettings.FryerSpeedMachineId,ProgressionSettings.AutoPattyMachineId}.Contains((string)Read(p,"id"))))
         {
-            string id = (string)Read(p, "id"); for (int i = 0; i < (IsTool(id) ? 5 : 1); i++) Assert.IsTrue(flow.TryBuy(id));
-            if (IsTool(id)) Assert.IsTrue(flow.TrySetAppliedLevel(id, 5));
+            string id = (string)Read(p, "id"); for (int i = 0; i < (IsTool(id) ? 3 : 1); i++) Assert.IsTrue(flow.TryBuy(id));
+            if (IsTool(id)) Assert.IsTrue(flow.TrySetAppliedLevel(id, 3));
         }
         Button("BackToStageSelection").onClick.Invoke(); yield return Ready("Stage_Select"); Assert.IsTrue(flow.TrySelectStage(1)); yield return Ready("Kitchen"); yield return Until(() => flow.CanAcceptActions);
-        var basket = (FryerSlotState)connect.Invoke(null, new object[] {0,config}); Assert.AreSame(originalBasket,basket); Assert.AreEqual(3.6,basket.CookSeconds,.001); Assert.AreEqual(5,basket.BurnAfterSeconds);
+        var basket = (FryerSlotState)connect.Invoke(null, new object[] {0,config}); Assert.AreSame(originalBasket,basket); Assert.AreEqual(6,basket.CookSeconds,.001); Assert.AreEqual(5,basket.BurnAfterSeconds);
         var auto = Find("CookAndRun.Cooking.AutomaticPattyCooker"); var grill = Find("CookAndRun.Cooking.GrillSystem");
-        Assert.IsNotNull(auto); Assert.AreEqual(3d,Read(grill,"CookSeconds")); var slots=(Array)Read(grill,"slots"); var first=slots.GetValue(0); var manual=(GrillSlotState)Read(first,"model");
+        Assert.IsNotNull(auto); Assert.AreEqual(5d,Read(grill,"CookSeconds")); var slots=(Array)Read(grill,"slots"); var first=slots.GetValue(0); var manual=(GrillSlotState)Read(first,"model");
         Assert.IsTrue(manual.TryInteract(null)); Assert.IsTrue(basket.TryInteract(null)); yield return Until(() => (double)Read(auto,"ElapsedSeconds")>.1);
-        Assert.AreEqual(3d,Read(auto,"CookSeconds"));
+        Assert.AreEqual(5d,Read(auto,"CookSeconds"));
         // 테스트에서만 직접 변경하여 진행 중 조리의 시간 고정을 검증한다.
         foreach (var id in new[]{ProgressionSettings.SpatulaId,ProgressionSettings.FryerSpeedMachineId}) Assert.IsTrue(flow.Session.TrySetAppliedLevel(id,2));
-        yield return null; Assert.AreEqual(3f,Read(first,"activeCookSeconds")); Assert.AreEqual(3d,Read(auto,"CookSeconds")); Assert.AreEqual(3.6,basket.CookSeconds,.001);
+        yield return null; Assert.AreEqual(5f,Read(first,"activeCookSeconds")); Assert.AreEqual(5d,Read(auto,"CookSeconds")); Assert.AreEqual(6,basket.CookSeconds,.001);
         Assert.IsFalse(flow.TrySetAppliedLevel(ProgressionSettings.SpatulaId,1), "조리 씬에서는 관리자 변경 요청을 거절한다.");
         flow.SetPaused(true); double at=(double)Read(auto,"ElapsedSeconds"); int stock=(int)Read(RuntimeStock,"Count");
         yield return new WaitForSecondsRealtime(.25f); Assert.AreEqual(at,Read(auto,"ElapsedSeconds")); Assert.AreEqual(stock,Read(RuntimeStock,"Count")); flow.SetPaused(false);
@@ -376,12 +425,12 @@ public sealed class StoreMachineTests
         Assert.AreEqual(0,(int)Read(Find("CookAndRun.Cooking.KitchenPattyInventory"),"CookedPattyCount")); Assert.AreEqual(1,GameObject.Find("PattyTrayStack").transform.childCount);
         yield return Until(() => (double)Read(auto,"CookSeconds")==6 && (double)Read(auto,"ElapsedSeconds")>.1);
         var second=slots.GetValue(1); Assert.IsTrue(((GrillSlotState)Read(second,"model")).TryInteract(null)); yield return null;
-        Assert.AreEqual(6f,Read(second,"activeCookSeconds")); var nextBasket=(FryerSlotState)connect.Invoke(null,new object[]{1,config}); Assert.AreEqual(5.4,nextBasket.CookSeconds,.001);
+        Assert.AreEqual(6f,Read(second,"activeCookSeconds")); var nextBasket=(FryerSlotState)connect.Invoke(null,new object[]{1,config}); Assert.AreEqual(8,nextBasket.CookSeconds,.001);
         yield return Load("Making_Burger"); Assert.AreSame(auto,Find("CookAndRun.Cooking.AutomaticPattyCooker")); Assert.AreEqual(1,Object.FindObjectsByType(Runtime("CookAndRun.Cooking.AutomaticPattyCooker"),FindObjectsSortMode.None).Length);
         flow.Session.AdvanceTime(1000); yield return null; Assert.AreEqual(SessionState.Result,flow.Session.State); at=(double)Read(auto,"ElapsedSeconds"); stock=(int)Read(RuntimeStock,"Count");
         yield return new WaitForSecondsRealtime(.25f); Assert.AreEqual(at,Read(auto,"ElapsedSeconds")); Assert.AreEqual(stock,Read(RuntimeStock,"Count"));
         Assert.IsTrue(flow.ReturnToStageSelection()); yield return Ready("Stage_Select"); Assert.AreEqual(0,Read(RuntimeStock,"Count")); Assert.AreEqual(0d,Read(auto,"ElapsedSeconds"));
-        foreach (var id in new[]{ProgressionSettings.SpatulaId,ProgressionSettings.FryerSpeedMachineId}) { Assert.AreEqual(5,flow.Session.GetPurchaseLevel(id)); Assert.AreEqual(2,flow.Session.GetAppliedLevel(id)); }
+        foreach (var id in new[]{ProgressionSettings.SpatulaId,ProgressionSettings.FryerSpeedMachineId}) { Assert.AreEqual(3,flow.Session.GetPurchaseLevel(id)); Assert.AreEqual(2,flow.Session.GetAppliedLevel(id)); }
         yield return new WaitForSecondsRealtime(.2f); Assert.AreEqual(0,Read(RuntimeStock,"Count")); Assert.IsTrue(flow.TrySelectStage(1)); yield return Ready("Kitchen"); yield return Until(() => flow.CanAcceptActions);
         Assert.AreEqual(6d,Read(Find("CookAndRun.Cooking.GrillSystem"),"CookSeconds")); Assert.AreEqual(0,GameObject.Find("PattyTrayStack").transform.childCount);
     }
@@ -423,11 +472,33 @@ public sealed class StoreMachineTests
                     foreach(char character in text.text.Where(c=>c>='가'&&c<='힣').Distinct()) Assert.IsTrue(font.HasCharacter(character),text.name+": "+character);
                 }
                 Assert.IsEmpty(canvas.GetComponentsInChildren<MonoBehaviour>(true).Where(c=>c.GetType().FullName=="CookAndRun.Delivery.DeliveryPixelButton"));
+                Runtime("CookAndRun.Delivery.Editor.DeliveryGraphicsAudit").GetMethod("CaptureScene").Invoke(null,new object[]{"UserSettings/StoreLevel3Validation/Store_"+size.x+"x"+size.y+".png",size.x,size.y});
                 var roundedType=Runtime("CookAndRun.Presentation.StoreRoundedGraphic");
                 foreach(var product in Products)
                 {
                     Assert.AreEqual("0원",((Text)Read(product,"price")).text);
                     Assert.IsNotNull(((RectTransform)Read(product,"card")).Find("CasualFrame").GetComponent(roundedType));
+                    var titleText=(Text)Read(product,"title");var description=(Text)Read(product,"description");var price=(Text)Read(product,"price");var buyLabel=((Button)Read(product,"buy")).GetComponentInChildren<Text>(true);
+                    bool portrait=size.x<size.y;
+                    foreach(var pair in new[]{(titleText,portrait?44:32),(description,portrait?38:26),(price,portrait?42:28),(buyLabel,portrait?38:26)})
+                    {
+                        var text=pair.Item1;var settings=text.GetGenerationSettings(text.rectTransform.rect.size);
+                        using(var generator=new TextGenerator())
+                        {
+                            Assert.IsTrue(generator.Populate(text.text,settings));
+                            Assert.GreaterOrEqual(generator.fontSizeUsedForBestFit,Mathf.FloorToInt(pair.Item2*text.pixelsPerUnit),text.name+": enlarged font");
+                            var renderedVertices=generator.verts.Count;
+                            settings.resizeTextForBestFit=false;settings.fontSize=Mathf.RoundToInt(generator.fontSizeUsedForBestFit/text.pixelsPerUnit);settings.verticalOverflow=VerticalWrapMode.Overflow;
+                            Assert.IsTrue(generator.Populate(text.text,settings));
+                            Assert.GreaterOrEqual(renderedVertices,generator.verts.Count,$"{Read(product, "id")} {size} {text.name}, ppu={text.pixelsPerUnit}, used={settings.fontSize}, text={text.text}: all text must be rendered");
+                            var vertices=generator.verts.Take(Math.Max(0,generator.verts.Count-4)).Select(v=>(Vector2)v.position/text.pixelsPerUnit).ToArray();
+                            if(vertices.Length>0)
+                            {
+                                Assert.GreaterOrEqual(vertices.Min(v=>v.y),text.rectTransform.rect.yMin-1.5f,text.name+": lower glyph edge must fit");
+                                Assert.LessOrEqual(vertices.Max(v=>v.y),text.rectTransform.rect.yMax+1.5f,text.name+": upper glyph edge must fit");
+                            }
+                        }
+                    }
                     if(IsTool((string)Read(product,"id"))) Assert.IsNotNull(Read(product,"levelBackground"));
                 }
                 foreach(var button in canvas.GetComponentsInChildren<Button>())
@@ -440,7 +511,6 @@ public sealed class StoreMachineTests
                 }
                 var clip=window.Find("RoundedWindowBackground"); Assert.IsNotNull(clip); Assert.IsFalse(clip.GetComponent<Mask>().showMaskGraphic);
                 Assert.AreEqual(Image.Type.Sliced,clip.Find("OriginalFrame").GetComponent<Image>().type);
-                Runtime("CookAndRun.Delivery.Editor.DeliveryGraphicsAudit").GetMethod("CaptureScene").Invoke(null,new object[]{"UserSettings/StoreFreeRoundedValidation/Store_"+size.x+"x"+size.y+".png",size.x,size.y});
             }
             finally { canvas.renderMode=mode; canvas.scaleFactor=scale; scaler.enabled=true; camera.targetTexture=old; Object.Destroy(target); }
         }

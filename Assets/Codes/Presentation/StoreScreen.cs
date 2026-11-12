@@ -93,7 +93,7 @@ namespace CookAndRun.Presentation
             foreach (var product in products) product.CacheUiReferences();
             cachedProducts = products; layoutDirty = true;
         }
-        static bool IsTool(string id) => id == ProgressionSettings.SpatulaId || id == ProgressionSettings.FryerSpeedMachineId;
+        static bool IsUpgrade(string id) => ProgressionSettings.IsUpgradeable(id);
         void Refresh()
         {
             CacheUiReferences();
@@ -110,7 +110,7 @@ namespace CookAndRun.Presentation
                 product.card.gameObject.SetActive(true);
                 var offer = offers?.FirstOrDefault(x => x != null && x.id == product.id);
                 int owned = session.GetPurchaseLevel(product.id), applied = session.GetAppliedLevel(product.id);
-                bool tool = IsTool(product.id), maximum = offer != null && owned >= offer.maxLevel;
+                bool tool = IsUpgrade(product.id), maximum = offer != null && owned >= offer.maxLevel;
                 product.title.text = string.IsNullOrEmpty(product.catalogTitle) ? offer?.displayName ?? "상품" : product.catalogTitle;
                 product.price.text = offer == null ? "가격 미정" : offer.price.ToString("N0") + "원";
                 product.description.text = product.previewOnly ? product.catalogDescription : Description(product.id, owned, applied);
@@ -121,28 +121,29 @@ namespace CookAndRun.Presentation
                 {
                     product.appliedLevelLabel.text = owned == 0 ? "미보유" : $"적용 Lv.{applied}";
                     product.lowerLevel.interactable = ready && IsCatalogOpen && applied > 1;
-                    product.higherLevel.interactable = ready && IsCatalogOpen && applied < Mathf.Min(5, owned);
+                    product.higherLevel.interactable = ready && IsCatalogOpen && applied < Mathf.Min(ProgressionSettings.MaxUpgradeLevel, owned);
                 }
             }
         }
         string Description(string id, int owned, int applied)
         {
             if (cooking == null) return "";
-            if (IsTool(id))
+            if (IsUpgrade(id))
             {
-                float current = id == ProgressionSettings.SpatulaId ? cooking.PattyCookSeconds(applied) : cooking.FryerCookSeconds(applied);
-                string next = owned >= 5 ? "최대 5레벨" :
-                    $"다음 Lv.{owned + 1}: {(id == ProgressionSettings.SpatulaId ? cooking.PattyCookSeconds(owned + 1) : cooking.FryerCookSeconds(owned + 1)):0.#}초";
-                return $"보유 Lv.{owned} · 적용 Lv.{applied}\n조리 {current:0.#}초\n{next}";
+                bool guard = id == ProgressionSettings.PattyBurnGuardId || id == ProgressionSettings.FryBurnGuardId;
+                string next = owned >= ProgressionSettings.MaxUpgradeLevel ? "최대 3레벨" : $"다음 Lv.{owned + 1}: {EffectSeconds(id, owned + 1):0.#}초";
+                return $"보유 Lv.{owned} · 적용 Lv.{applied}\n{(guard ? "탐 유예" : "조리")} {EffectSeconds(id, applied):0.#}초\n{next}";
             }
-            if (id == ProgressionSettings.PattyBurnGuardId)
-                return $"패티 탐 유예 {cooking.PattyBurnAfterSeconds(false):0.#}초 → {cooking.PattyBurnAfterSeconds(true):0.#}초\n완성 후 여유 시간 연장";
-            if (id == ProgressionSettings.FryBurnGuardId)
-                return $"감자튀김 탐 유예 {cooking.FryerBurnAfterSeconds(false):0.#}초 → {cooking.FryerBurnAfterSeconds(true):0.#}초\n완성 후 여유 시간 연장";
             if (id == ProgressionSettings.AutoFryMachineId)
                 return "감자튀김 자동 조리\n완성 즉시 포장대로 이송";
             float pattySeconds = cooking.PattyCookSeconds(GameplayLoadingBridge.ShopSession.GetAppliedLevel(ProgressionSettings.SpatulaId));
             return $"패티를 {pattySeconds:0.#}초 동안 자동 조리\n완성 즉시 트레이로 이송";
+        }
+        float EffectSeconds(string id, int level)
+        {
+            if (id == ProgressionSettings.SpatulaId) return cooking.PattyCookSeconds(level);
+            if (id == ProgressionSettings.FryerSpeedMachineId) return cooking.FryerCookSeconds(level);
+            return id == ProgressionSettings.PattyBurnGuardId ? cooking.PattyBurnAfterSeconds(level) : cooking.FryerBurnAfterSeconds(level);
         }
         /// <summary>기존 구매 버튼 연결. 저장/가격/구매 한도 처리는 관리자에게 한 번만 요청한다.</summary>
         public void BuyProduct(string id) => Buy(id);
@@ -158,7 +159,10 @@ namespace CookAndRun.Presentation
             if (success) CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.Packed);
             else Refresh(); // 성공 시에는 관리자의 ShopChanged가 이미 표시를 갱신한다.
         }
-        /// <summary>레벨 선택 −/+ 버튼. 비용 차감 없이 보유한 단계 안에서만 적용값 변경을 요청한다.</summary>
+        /// <summary>상점 − 버튼이 영구 상품 ID를 전달한다. 비용 없이 적용 단계를 1 낮추며 범위 밖/전환 중 요청은 무시한다.</summary>
+        public void DecreaseAppliedLevel(string id) => ChangeLevel(id, -1);
+        /// <summary>상점 + 버튼이 영구 상품 ID를 전달한다. 보유한 최대 3단계 안에서 1 높이며 실패하면 현재 선택을 유지한다.</summary>
+        public void IncreaseAppliedLevel(string id) => ChangeLevel(id, 1);
         public void LowerSpatulaLevel() => ChangeLevel(ProgressionSettings.SpatulaId, -1);
         public void HigherSpatulaLevel() => ChangeLevel(ProgressionSettings.SpatulaId, 1);
         public void LowerFryerLevel() => ChangeLevel(ProgressionSettings.FryerSpeedMachineId, -1);
@@ -202,6 +206,7 @@ namespace CookAndRun.Presentation
             walletBadge.anchorMin = walletBadge.anchorMax = walletBadge.pivot = Vector2.one;
             Place(walletBadge, new Vector2(-24, -24), new Vector2(Mathf.Min(500, area.x - 48), 74));
             backRect.anchorMin = backRect.anchorMax = backRect.pivot = Vector2.one;
+            SetTextSize(backLabel, 34, 30);
             backLabel.rectTransform.offsetMin = new Vector2(16, 8); backLabel.rectTransform.offsetMax = new Vector2(-16, -8);
             Place(backRect, new Vector2(-24, -114), new Vector2(Mathf.Min(walletBadge.rect.width, backLabel.preferredWidth + 32), Mathf.Max(44, backLabel.preferredHeight + 16)));
             var titleRect = heading.rectTransform;
@@ -239,23 +244,27 @@ namespace CookAndRun.Presentation
                 var p = products[i]; int row = i / 2, column = i % 2;
                 Place(p.card, new Vector2(-300 + column * 600, (portrait ? 710 : 240) - row * (portrait ? 710 : 265)), new Vector2(560, portrait ? 700 : 240));
                 Place(p.artwork.rectTransform, portrait ? new Vector2(0, 120) : new Vector2(-225, 10), portrait ? new Vector2(230, 160) : new Vector2(90, 105));
-                Place(p.title.rectTransform, portrait ? new Vector2(0, 275) : new Vector2(45, 84), new Vector2(portrait ? 500 : 430, portrait ? 100 : 56));
-                Place(p.description.rectTransform, portrait ? new Vector2(0, -35) : new Vector2(45, 10), new Vector2(portrait ? 500 : 430, portrait ? 150 : 76));
-                Place(p.price.rectTransform, portrait ? new Vector2(0, -220) : new Vector2(-220, -78), new Vector2(portrait ? 220 : 100, portrait ? 56 : 40));
-                Place(p.buyRect, portrait ? new Vector2(0, -285) : new Vector2(176, -78), new Vector2(portrait ? 460 : 180, portrait ? 64 : 44));
-                SetTextSize(p.title, portrait ? 40 : 28, portrait ? 32 : 22);
-                SetTextSize(p.description, portrait ? 36 : 20, portrait ? 28 : 18);
-                SetTextSize(p.price, portrait ? 40 : 24, portrait ? 32 : 20);
-                SetTextSize(p.buyLabel, portrait ? 36 : 24, portrait ? 28 : 20);
+                Place(p.title.rectTransform, portrait ? new Vector2(0, 268) : new Vector2(45, 73), new Vector2(portrait ? 500 : 430, portrait ? 124 : 84));
+                Place(p.description.rectTransform, portrait ? new Vector2(0, -40) : new Vector2(45, -17), new Vector2(portrait ? 500 : 430, portrait ? 150 : 94));
+                Place(p.price.rectTransform, portrait ? new Vector2(0, -220) : new Vector2(-220, -88), new Vector2(portrait ? 220 : 100, portrait ? 56 : 40));
+                Place(p.buyRect, portrait ? new Vector2(0, -285) : new Vector2(180, -88), new Vector2(portrait ? 460 : 170, portrait ? 64 : 44));
+                SetTextSize(p.title, portrait ? 48 : 36, portrait ? 44 : 32);
+                p.title.verticalOverflow = VerticalWrapMode.Overflow;
+                SetTextSize(p.description, portrait ? 42 : 28, portrait ? 38 : 26);
+                p.description.lineSpacing = .9f; p.description.verticalOverflow = VerticalWrapMode.Overflow;
+                SetTextSize(p.price, portrait ? 46 : 30, portrait ? 42 : 28);
+                SetTextSize(p.buyLabel, portrait ? 42 : 30, portrait ? 38 : 26);
                 if (p.appliedLevelLabel == null) continue;
-                float y = portrait ? -154 : -78;
-                Place(p.lowerLevelRect, new Vector2(portrait ? -150 : -125, y), new Vector2(portrait ? 90 : 34, portrait ? 76 : 40));
-                Place(p.appliedLevelLabel.rectTransform, new Vector2(portrait ? 0 : -40, y), new Vector2(portrait ? 200 : 128, portrait ? 76 : 40));
+                float y = portrait ? -154 : -88;
+                Place(p.lowerLevelRect, new Vector2(portrait ? -150 : -136, y), new Vector2(portrait ? 90 : 44, portrait ? 76 : 40));
+                Place(p.appliedLevelLabel.rectTransform, new Vector2(portrait ? 0 : -42, y), new Vector2(portrait ? 200 : 132, portrait ? 76 : 40));
                 if (p.levelBackground != null) Place(p.levelBackground.rectTransform, p.appliedLevelLabel.rectTransform.anchoredPosition, p.appliedLevelLabel.rectTransform.sizeDelta);
-                Place(p.higherLevelRect, new Vector2(portrait ? 150 : 46, y), new Vector2(portrait ? 90 : 34, portrait ? 76 : 40));
-                SetTextSize(p.appliedLevelLabel, portrait ? 36 : 20, portrait ? 28 : 18);
-                SetTextSize(p.lowerLevelLabel, portrait ? 40 : 26, portrait ? 32 : 20);
-                SetTextSize(p.higherLevelLabel, portrait ? 40 : 26, portrait ? 32 : 20);
+                Place(p.higherLevelRect, new Vector2(portrait ? 150 : 52, y), new Vector2(portrait ? 90 : 44, portrait ? 76 : 40));
+                SetTextSize(p.appliedLevelLabel, portrait ? 42 : 24, portrait ? 38 : 22);
+                SetTextSize(p.lowerLevelLabel, portrait ? 46 : 30, portrait ? 42 : 26);
+                SetTextSize(p.higherLevelLabel, portrait ? 46 : 30, portrait ? 42 : 26);
+                p.lowerLevelLabel.rectTransform.offsetMin = p.higherLevelLabel.rectTransform.offsetMin = new Vector2(4, 1);
+                p.lowerLevelLabel.rectTransform.offsetMax = p.higherLevelLabel.rectTransform.offsetMax = new Vector2(-4, -1);
             }
         }
         static void SetTextSize(Text text, int maximum, int minimum)
