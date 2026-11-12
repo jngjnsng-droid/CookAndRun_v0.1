@@ -9,6 +9,7 @@ namespace CookAndRun.Delivery
     {
         /// <summary>B가 배달 씬 준비 시 호출. 봉투 ID, 음식 개수, 버거별 재료 개수를 복사한다.
         /// null은 예외이며 원본은 변경하지 않는다. 번 두 종류는 기존 판정의 bun으로 합산한다.
+        /// 아래→위 실제 층은 layers에 번 종류를 구분해 보존한다. 기존 수량 판정은 유지한다.
         /// 일반 캔 콜라는 기존 cola, 페트/제로는 별도 ID로 구분한다. 음료 크기 기획은 새로 결정하지 않는다.</summary>
         public static Bag Convert(PackedBag source)
         {
@@ -33,6 +34,7 @@ namespace CookAndRun.Delivery
                 var burger = new Burger();
                 foreach (var ingredient in food.Burger.Layers)
                 {
+                    burger.layers.Add(ingredient==BurgerIngredient.TopBun?"top-bun":ingredient==BurgerIngredient.BottomBun?"bottom-bun":ingredient.ToString().ToLowerInvariant());
                     string key = ingredient == BurgerIngredient.TopBun || ingredient == BurgerIngredient.BottomBun
                         ? "bun" : ingredient.ToString().ToLowerInvariant();
                     Add(burger.ingredients, key, key == "bun" ? "빵" : BurgerRecipe.GetIngredientName(ingredient));

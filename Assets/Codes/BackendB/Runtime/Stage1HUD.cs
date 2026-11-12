@@ -35,7 +35,7 @@ namespace CookAndRun.Delivery
         public RectTransform HeaderRect => UseCounterPanels ? statusGroup : timerRoot;
         public bool HasStagePanel => stagePanel != null;
         // 0번과 1번은 같은 중앙 픽셀 타이머/작은 주문서를 사용한다.
-        bool UseCounterPanels => HasCounterPanels && run != null && !run.IsTutorial && Flow.Instance != null && Flow.Instance.Session.ChapterNumber > 1;
+        bool UseCounterPanels => HasCounterPanels && run != null && !run.IsTutorial && Flow.Instance != null && Flow.Instance.Session.ChapterNumber > 1 && !(run.StageNumber==3 && SceneManager.GetActiveScene().name.StartsWith("Stage3_Delivery"));
         bool AssemblyOpen => CookAndRun.Cooking.BurgerAssemblyHud.Active != null || SceneManager.GetActiveScene().name=="Making_Burger";
         Stage1Run run;
         Stage1OrderBoard orderBoard;
@@ -148,11 +148,15 @@ namespace CookAndRun.Delivery
             if(DeliveryUiLayout.ResidentialFirstPerson!=null)panelTop=16;
             if(compact && DeliveryUiLayout.Visible(timerRoot))
                 panelTop=Mathf.Max(panelTop,root.rect.yMax-InHudSpace(timerRoot,root).yMin+8);
+            if(run!=null && run.StageNumber==3 && assembly)panelTop=12;
             orderRect.anchoredPosition=new Vector2(compact?16:-16,-panelTop);
             float panelWidth=DeliveryUiLayout.ResidentialFirstPerson!=null?Stage1OrderBoard.ResidentialPanelWidth:Stage1OrderBoard.PanelWidth;
-            orderRect.sizeDelta=compact?new Vector2(panelWidth,Stage1OrderBoard.PanelHeight):new Vector2(760,610);
+            bool expandedOrders=run!=null && run.StageNumber==3 && (kitchen || assembly);
+            orderBoard?.SetKitchenLayout(expandedOrders);
+            float orderHeight=expandedOrders?Stage1OrderBoard.KitchenPanelHeight:Stage1OrderBoard.PanelHeight;
+            orderRect.sizeDelta=compact?new Vector2(panelWidth,orderHeight):new Vector2(760,610);
             if(compact)ordersPanel.transform.localScale=Vector3.one*Mathf.Max(.1f,Mathf.Min(1,
-                (width-32)/panelWidth,(height-panelTop-12)/Stage1OrderBoard.PanelHeight));
+                (width-32)/panelWidth,(height-panelTop-12)/orderHeight));
             else FitPanel(ordersPanel,760,610,width,height);
             FitPanel(resultPanel,610,620,width,height);FitPanel(pausePanel,440,220,width,height);
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
@@ -340,9 +344,10 @@ namespace CookAndRun.Delivery
             bool assembly=AssemblyOpen;
             travel.gameObject.SetActive(!assembly);
             clear.gameObject.SetActive(!assembly && !run.IsTutorial);
-            travel.interactable=playing && f.CanAcceptActions && (apartment || kitchen);
-            clear.interactable=!run.IsTutorial && playing && f.CanAcceptActions && s.ChapterRevenue>=s.CurrentRules.RevenueTarget;
-            orders.interactable=playing && f.CanAcceptActions;
+            bool encounterBusy=delivery!=null && (delivery.GetComponent<Stage3TugView>()?.IsShowing??false);
+            travel.interactable=playing && f.CanAcceptActions && !encounterBusy && (apartment || kitchen);
+            clear.interactable=!run.IsTutorial && playing && f.CanAcceptActions && !encounterBusy && s.ChapterRevenue>=s.CurrentRules.RevenueTarget;
+            orders.interactable=playing && f.CanAcceptActions && !encounterBusy;
             pausePanel.SetActive(playing && s.IsPaused && !f.IsSystemMenuOpen);
             resultPanel.SetActive(s.State==SessionState.Result);
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();

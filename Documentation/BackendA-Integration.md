@@ -1,5 +1,54 @@
 # 백엔드 A 작동 코드 연결 안내
 
+## 2026-11-12 햄버거 수동 완성·스테이지3 주문창 확대
+
+- 조립에서는 주문창 오른쪽으로 기존 완성/뒤로/초안 버튼을 재배치하며, Canvas 좌표 원점과 배율 차이를 변환한다. 하단 재료명/수량을 한 줄로 묶어 뷰포트 안에 담는다. 시간/재고/정산 규칙은 동일하다. 실제 F 입력과 완성 버튼, 화면 내 버튼 영역 및 주문창·재료 통 비겹침을 BackendA 자동화 검사에서 확인했다.
+
+- 조립 F는 윗번 위치와 무관하게 재료만 추가한다. 저장/패티 소비는 기존 ‘햄버거 완성하기’ 버튼의 `OnFinishClicked`→`TryCompleteBurger` 경로에서만 요청한다. 윗번 다음 F로 자동 완성하던 입력 분기를 제거했다. 튜토리얼의 완성 안내/화살표도 버튼을 가리킨다. 기존 문서의 ‘윗번 뒤 F 저장’ 안내는 이 규칙으로 대체한다.
+- B `Stage1OrderBoard.SetKitchenLayout(true)`는 스테이지3 주방/조립에서 기존 세 열+전체 재료 형식을348 UI 단위 높이로 확장한다. 배달/다른 스테이지는 기존 크기를 쓴다. 쌓는 순서와 재료 수량 글자/행간을 키우며 주문·재료·정산 데이터를 변경하지 않는다. HUD가 화면 크기에 맞춰 배율을 제한한다.
+
+## 2026-11-12 경쟁사 방해 주문·첩자 정체 공개
+
+- 반응 최신 길이: `NeighborhoodTugState.SurpriseSeconds`는 1.8 게임 초다. B는 이 길이를 읽어 16포즈 넘어짐/회복을 재생한다. 동일한 표시 보정 키를 조우 전체에 사용하며 A에는 화면/에셋 코드를 추가하지 않는다. 정체 공개의 첫 문구는 `너, 누구야?`로 변경했다.
+
+- B `DeliveryStageData.NeighborhoodProfiles()`는 원본 에셋을 보존한 복사본에 특수 버거와 집 단서 요청을 넣는다. 회차 시작에 기존 세 주문 추첨을 한 번 적용한다. 주소/수량/층 순서는 같은 Batch.Delivery에서 주방·포장·배달이 읽으며 회차 중 재추첨하지 않는다. 좌우 배달 순서는 자유롭다.
+- B `Burger.layers`는 아래→위 재료 ID 목록이다. 빈 목록은 기존 수량 판정, 값이 있으면 순서도 판정한다. `top-bun`/`bottom-bun`은 구분하며 수량 목록에서는 `bun`으로 합산한다. 실제 `PackedBagAdapter.Convert`가 BurgerRecipe의 층을 복사한다. 정상 수량이어도 특수 주문의 층 순서가 다르면 기존 음식 실패/100% 감액 경로를 쓴다. 기존 스테이지의 순서 없는 주문 판정은 유지한다.
+- B는 줄다리기 승리 뒤 비니를 벗기는 프레임에서 `GameFlowController.TryRevealStage3Spy(run.AttemptToken)`을 호출한다. 현재 3번 회차의 Playing·승리·비정지·비전환 상태에서 한 번만 true다. 실패/중복은 무변경이다. `Session.Stage3Tug.IdentityRevealed`는 읽기 전용이며 씬 왕복에 유지하고 재도전의 새 상태에서 false로 초기화한다.
+- 공개 수락은 기존 `Changed`로 알린다. B는 OnEnable에서 구독하고 OnDisable에서 해제하며 구독 직후 현재 IdentityRevealed를 읽는다. 이벤트에서 수익·봉투·해금을 다시 지급/소비하지 않는다. 연습은 기존 별도 Session을 사용하며 정체 공개만으로 일반 저장이나 해금을 변경하지 않는다.
+- 모자 벗김/대사 동안 B 소유자가 `SetBusinessClockSuspended(this,true)`를 유지하고 조작/여행/클리어 버튼을 막는다. 종료/비활성에서 false로 해제한다. 공개 뒤 기존 `BeginStage3Exit`로 실제 가까운 맵 끝 퇴장을 시작한다. 기존 주문·봉투 ID·진행·수익을 보존한다. 연출 길이/조리 수량/요청 문구는 플레이 조정값이다.
+
+## 2026-11-12 담벽 도약과 오른쪽 현관 무응답 수정
+
+기존 A 호출 경로를 유지한다. Wall의 `ClimbPhase.Descending`은 이제 좌/우 무작위 도약이며, `ThiefX`와 `JumpHeight`가 함께 이동하고 `IsJumping=true`다. B는 이때 기존 지형 접점 `ClimbX`에 고정하지 않고 실제 ThiefX/JumpHeight로 점프를 표시한다. 전봇대는 손 접점에 고정한 채 연속 오르기/내려오기 포즈를 쓴다. 정지/로딩은 도약과 모든 대기 시간도 보존한다.
+
+B 현관 담당은 좌우 배달 순서를 제한하지 않는다. 플레이어는 오른쪽부터 실제 전달/정산할 수 있다. `ShowStage3InteractionHint`는 완료 이유 등을 표시하며 배달 없는 집에서는 빈 문자열로 숨긴다. A 정산 요청은 기존 GameFlowController 경로만 사용한다. 세 주문 배정/봉투/수익을 화면에서 다시 만들거나 중복 변경하지 않는다.
+
+최신 추격 수정: 광장 최초 통과 조우는 배달 진행과 독립적이다. B는 매 프레임 `TickStage3Encounter`에 현재 플레이어 월드 X를 전달한다. A는 직전 위치에서 도둑 쪽으로 이동했는지 검사하므로 정지 플레이어에게 도둑이 접근하는 것만으로 잡히지 않는다. 지상은 플레이어 반대 방향으로 도주하며 간헐적 감속에서 추격으로 잡을 수 있다. 공개 API와 이벤트 연결은 유지하며 Session은 읽기 전용으로 사용한다. 탈취 반응 시간은 1.35초로 조정했으며 B의 8포즈 넘어짐 재생과 맞춘다.
+
+새 반응/작은 말풍선/상단 안내는 B 표현만 바꾼다. Canvas 표시 콜백은 OnEnable 등록/OnDisable 해제하고, 종료/씬 전환에서는 말풍선과 입력 잠금을 정리한다. 상태 이벤트는 기존처럼 OnEnable 구독/OnDisable 해제하며 새 화면은 Session.Stage3Tug를 즉시 읽는다. 오른쪽 세 주소의 실제 F와 배달 판정은 `Assets/Tests/BackendA/Editor/Stage3RightDeliveryTests.cs`에서 일반/연습 모두 검증한다.
+
+## 2026-11-12 무작위 경로·지형 회피·승리 퇴장 연결
+
+B 지도 담당은 새 씬 연결에서 `ConfigureStage3Climbs(runId, spots)`에 실제 전봇대/담벽의 접촉 X와 보도 기준 높이(월드 단위)를 전달한다. `ThiefClimbSpot.Kind=Pole`은 손으로 매달리는 곳, `Wall`은 발로 서는 상단이다. 조우 전만 true이며 중복 씬 재진입/이전 토큰/잘못된 지형은 false로 기존 회차를 보존한다. 원본 지도 밖이나 높이가 없는 표면을 등록하지 않는다.
+
+기존 `TickStage3Encounter`가 무작위 목표·속도·방향과 `ClimbPhase/ClimbKind/ClimbX/ClimbSeconds`를 함께 진행한다. 오르기/2초 머무르기/내려오기에는 잡기를 막고 정지/로딩에는 시간을 보존한다. B는 해당 값을 읽고 손/발을 실제 지형에 등록하며 시간을 따로 가산하지 않는다. F 난이도는 시작 50, 새 입력 +5, 초당 -20으로 보완했다.
+
+승리 표현 담당은 `BeginStage3Exit(runId, actualThiefFootX)`로 가까운 맵 끝 퇴장을 시작하고 `TickStage3Exit(runId, seconds)`를 프레임마다 호출한다. 결과 전/중복/오래된 토큰은 거부한다. `IsExiting/ExitDirection/ThiefX`는 읽기용이며 이 퇴장은 일반 배달 입력/시간을 잠그지 않는다. B가 가방 회수를 끝내면 기존 소유 타이머 잠금을 해제한다. 상태 이벤트 구독은 OnEnable, 해제는 OnDisable이며 재진입 화면은 Session.Stage3Tug를 즉시 읽는다. 음식/봉투/재화는 퇴장에서 변경하지 않는다.
+
+## 2026-11-12 추격 난이도와 지속 도주 보완
+
+기존 `TickStage3Encounter` 연결을 유지한다. `Session.Stage3Tug.JumpHeight`는 도둑 발의 월드 높이, `IsJumping`은 공중 회피 여부다. B는 X/높이/방향을 표시만 하며, 회피·착지·지도 경계 선회·잡기 판정은 A가 같은 회차에서 진행한다. 점프 중에는 잡기를 받지 않고 착지 후에는 회복/재회피 간격을 두어 잡을 수 있다. 임의 거리에서 정지하는 기존 4.8 단위 제한은 제거했다. 맵 경계 인자는 집 주소 위치 대신 실제 지도 양끝의 안전 여백을 전달한다.
+
+정지/로딩에는 점프와 회피 대기/회복도 함께 보존한다. UI는 기존 Changed를 OnEnable 구독/OnDisable 해제하고, 재진입 시 Phase/ThiefX/JumpHeight를 즉시 읽는다. 재화/음식/봉투는 이 표현 단계에서 변경하지 않는다.
+
+## 2026-11-12 벤치 탈취·놀람·직접 추격으로 변경
+
+이 절이 문서 하단의 최초 통과 즉시 줄다리기 연결보다 우선한다. B는 최초 통과에 `TryBeginStage3Encounter(runId, benchX, playerX, leftEdge, rightEdge)`를 호출하고 `TickStage3Encounter(runId, seconds, playerX, fHeld)`로 탈취→놀람→추격을 진행한다. 좌표는 월드 단위, 시간은 게임 초다. 토큰/단계/정지/중복을 A가 검증하며 잘못된 시작은 false로 무변경이다.
+
+현재 단계는 `Session.Stage3Tug.Phase`, 도둑 발 좌표는 `ThiefX`, 전체 조우 잠금은 `InProgress`, 줄다리기 점수 진행만은 `Active`로 읽는다. 추격 중 플레이어 이동은 B가 허용하고 일반 배달 상태 변경과 배달 시간은 A가 막는다. 접근해 잡힌 순간 A가 Active로 바꾸고, 그때부터 기존 `TickStage3Tug`를 호출한다. F 입력은 새 안내 뒤 release→press만 수락한다.
+
+Changed 구독은 OnEnable, 해제는 OnDisable에서 한다. 새 화면은 이벤트 재발행을 기다리지 않고 위 상태를 즉시 읽는다. B OnDisable은 소유 타이머 정지와 이동 표시 잠금을 정리한다. 단계/좌표/봉투/주문은 씬 왕복에 보존하고 재도전에서 새 회차를 준비한다. 연습은 기존 저장/해금 분리를 유지한다.
+
 ## 2026-11-11 주택가 전용 배달 연습과 HUD
 
 - B의 새 회차 시작 요청 `StartDeliveryStageSession(stageNumber, target, practice)`에 선택 인자 practice(기본 false)를 추가했다. true는 3번 전용 연습 씬에서만 사용한다. 현재 Session을 보존하고 별도 회차를 준비하며, `IsDeliveryPractice`를 새 화면/OnEnable에서 조회한다. Changed는 기존처럼 구독/해제하고 시간·재화를 중복 변경하지 않는다.
@@ -694,3 +743,11 @@ NPC가 문을 닫을 때 `handleGrip`의 복제 손을 표시하지 않는다. `
 - 1인칭 HUD 숨김과 공통 메뉴/가방 배치는 표시만 바꾼다. 호출 후 문 열림 완료까지 입력을 막는 기존 Controller 흐름과 Flow의 시간/정산 경로를 유지한다. 상세 등록은 `Stage3-Delivery-Integration.md`를 참고한다.
 - 현재 집의 미완료 주문이 없으면 카드 GameObject 전체를 숨긴다. 가방 수량과 무관하며 `GameFlowController`의 판정/정산 상태를 변경하지 않는다. 공통 HUD Update/LateUpdate가 같은 조회 경로를 사용한다.
 - 주민 반응은 실제 현관 Art와 최종 `DeliveryResult.Success`를 읽는다. 음식이 맞아도 배달 조건 실패이면 실패 대사다. 이유는 기존 `DeliveryResultDisplay.Sections` 결과 창에서 표시한다. 첫 인칭 대사는 한 번만 표시하고 결과 복귀 때 공용 응답은 비워 중복을 막는다. 이 표시는 소비·정산·호출 기록을 변경하지 않는다.
+# 스테이지 3 최초 도둑 조우 연결 (2026-11-12)
+
+- B는 광장 조우 범위 최초 통과 때 `GameFlowController.TryBeginStage3Tug(runId, fHeld)`를 호출한다. 왼쪽 배달 완료·오른쪽 주문·접근 방향·상호작용 키 조건은 없다. 수락 후 잡기 포즈와 안내를 표시한다.
+- 안내가 표시된 다음 프레임부터 B가 `TickStage3Tug(runId, deltaSeconds, fHeld)`를 프레임당 한 번 호출한다. A가 release→press를 검출한다. 진입 시 유지 키, OS 반복, 정지 중 입력은 점수로 쓰지 않는다. 시작 50, 새 F +6, 초당 -14는 이번 플레이용 시작 조정값이다.
+- `Session.Stage3Tug`는 표시 전용이다. 회차에 최초 조우/게이지/승패를 보존하고 새 재도전에서만 교체한다. `Stage1Run.Tug`도 같은 상태의 읽기 경로다. 승리에는 음식·봉투·주문·정산 변경이 없다.
+- A는 Active 동안 배달 타이머와 일반 상태 변경 요청을 잠근다. B의 잡기/마무리 시간은 기존 `SetBusinessClockSuspended(owner, true)`로 보완하고 OnDisable에서 반드시 false로 해제한다. 일시정지/시스템 메뉴/로딩은 쟁탈 진행도 멈춘다.
+- 게이지 0은 수익과 무관하게 `LastResult.Passed=false`로 확정하고 기존 `ChapterEnded`를 한 번 발행한다. 기존 Stage1HUD 실패 패널·재도전·스테이지 선택을 그대로 사용한다. 이벤트 사용 화면은 OnEnable 구독/OnDisable 해제하고 새 화면에서는 `Session.LastResult`를 즉시 읽는다. 별도로 수익이나 실패를 재판정하지 않는다.
+- 일반/연습은 기존 세션 분리를 유지한다. 연습 해금/일반 저장은 수행하지 않는다. 기능 검증은 `Assets/Tests/BackendA/Editor/Stage3TugTests.cs`, `Stage3TugPlayTests.cs`에 있다.

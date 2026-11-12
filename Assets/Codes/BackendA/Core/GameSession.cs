@@ -54,6 +54,8 @@ namespace CookAndRun.Progression
         public ChapterResult LastResult { get; private set; }
         /// <summary>회차 식별자. B는 주문 생성 시 보관하고 완료 시 OrderOutcome에 그대로 전달한다.</summary>
         public int RunId { get; private set; }
+        /// <summary>B 표시 읽기: 현재 회차 조우/쟁탈 상태. 변경은 GameFlowController를 통한다.</summary>
+        public NeighborhoodTugState Stage3Tug {get;private set;}=new NeighborhoodTugState();
         /// <summary>현재 챕터의 목표 수익/제한 시간/정확도 기준. 안내 텍스트에 사용한다.</summary>
         public ChapterRules CurrentRules => rules[ChapterNumber - rules[0].ChapterNumber];
         /// <summary>이번 챕터의 읽기 전용 영수증 목록. OrderSettled 시 마지막 항목을 읽어 배달 결과를 표시한다.</summary>
@@ -99,6 +101,7 @@ namespace CookAndRun.Progression
             if (double.IsNaN(deltaSeconds) || double.IsInfinity(deltaSeconds) || deltaSeconds < 0)
                 throw new ArgumentOutOfRangeException(nameof(deltaSeconds));
             if (State != SessionState.Playing) return;
+            if (Stage3Tug.InProgress) return;
             if (!CurrentRules.HasTimeLimit)
             {
                 if (!IsPaused && LoadingDepth == 0) ElapsedSeconds += deltaSeconds;
@@ -230,6 +233,7 @@ namespace CookAndRun.Progression
         }
         private void ClearChapter()
         {
+            Stage3Tug=new NeighborhoodTugState();
             RemainingSeconds = CurrentRules.DurationSeconds;
             ElapsedSeconds = 0;
             ChapterRevenue = 0;
@@ -256,12 +260,44 @@ namespace CookAndRun.Progression
             RunId=Interlocked.Increment(ref nextRunId); if(!preserveWallet)Wallet=chapterStartWallet;
             ClearChapter(); State=SessionState.Ready; return true;
         }
-        private void FinishChapter()
+        /// <summary>A 내부/자동화 검증: 도난 등 확정 실패를 결과로 기록한다. Playing 이외에는 false. 프론트/B는 관리자 TryFailStage3를 사용한다.</summary>
+        public bool TryForceFailure()
+        {
+            if (State != SessionState.Playing) return false;
+            FinishChapter(true); return true;
+        }
+        /// <summary>A 내부: Playing 3번 최초 조우만 수락. held는 진입 순간 F 유지 여부다. B는 관리자를 사용한다.</summary>
+        public bool TryBeginStage3Tug(bool held) => ChapterNumber==3 && CanAcceptActions && Stage3Tug.Begin(held);
+        /// <summary>A 내부: 3번 최초 벤치 조우를 수락한다. X/경계는 월드 단위. B는 관리자 API를 사용한다.</summary>
+        public bool TryBeginStage3Encounter(double benchX,double playerX,double leftEdge,double rightEdge)
+            => ChapterNumber==3 && CanAcceptActions && Stage3Tug.Encounter(benchX,playerX,leftEdge,rightEdge);
+        /// <summary>A 내부: B가 실제 지도에 등록한 전봇대/담벽의 접촉점 목록. 최초 조우 뒤에는 변경하지 않는다.</summary>
+        public bool ConfigureStage3Climbs(ThiefClimbSpot[] spots) => ChapterNumber==3 && Stage3Tug.ConfigureClimbs(spots);
+        /// <summary>A 내부: 승리한 도둑의 실제 발 X에서 가까운 끝으로 퇴장을 시작한다. 중복/승리 전은 false.</summary>
+        public bool BeginStage3Exit(double x) => Stage3Tug.BeginExit(x);
+        /// <summary>A 내부: 승리 퇴장 시간(초). 일반 배달 입력/타이머를 막지 않고 정지/로딩에는 멈춘다.</summary>
+        public void AdvanceStage3Exit(double seconds,bool blocked=false) => Stage3Tug.AdvanceExit(seconds,blocked || IsPaused || LoadingDepth>0 || State!=SessionState.Playing);
+        /// <summary>A 내부: 초 단위 delta와 플레이어 월드 X로 탈취/놀람/추격을 진행한다. 정지/로딩은 보존한다.</summary>
+        public void AdvanceStage3Encounter(double seconds,double playerX,bool held,bool blocked=false)
+        {
+            if(State==SessionState.Playing)Stage3Tug.AdvanceEncounter(seconds,playerX,held,blocked || IsPaused || LoadingDepth>0);
+        }
+        /// <summary>A 내부: 초 단위 delta와 실제 F 상태. 정지/로딩에는 멈추고 패배 즉시 실패 결과를 만든다. B는 관리자를 사용한다.</summary>
+        public void AdvanceStage3Tug(double seconds,bool held,bool blocked=false)
+        {
+            if(State!=SessionState.Playing || !Stage3Tug.Active)return;
+            Stage3Tug.Tick(seconds,held,blocked || IsPaused || LoadingDepth>0);
+            if(!Stage3Tug.Active && !Stage3Tug.Won)TryForceFailure();
+        }
+        /// <summary>A 내부 스토리 연결: Playing 3번 회차의 승리 뒤 정체 공개를 한 번 수락한다.
+        /// B는 GameFlowController.TryRevealStage3Spy를 사용한다. 정지/로딩/미승리/중복은 false이며 재화·주문은 변경하지 않는다.</summary>
+        public bool TryRevealStage3Spy() => State==SessionState.Playing && ChapterNumber==3 && !IsPaused && LoadingDepth==0 && Stage3Tug.RevealIdentity();
+        private void FinishChapter(bool forcedFailure = false)
         {
             RemainingSeconds = 0;
             IsPaused = false;
             LastResult = new ChapterResult(RunId, CurrentRules, baseRewardTotal, discountTotal,
-                changeLossTotal, ChapterRevenue, Wallet, AccurateOrders, settledOrders);
+                changeLossTotal, ChapterRevenue, Wallet, AccurateOrders, settledOrders, forcedFailure);
             State = SessionState.Result;
         }
     }

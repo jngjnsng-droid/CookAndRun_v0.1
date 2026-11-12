@@ -8,8 +8,18 @@ namespace CookAndRun.Delivery
         static Font residentFallbackFont;
         /// <summary>프론트/검증 읽기: 실제 현관 주민과 최종 판정으로 선택한 이번 반응 원문. 새 F 진입 때 비우며 정산을 변경하지 않는다.</summary>
         public string Stage3SpokenLine {get;private set;}="";
-        /// <summary>프론트/검증 읽기: 글자 수에 따른 최소 읽기 시간(게임 초). 타이머 정지/제한시간에는 관여하지 않는다.</summary>
+        /// <summary>프론트/검증 읽기: 대사 표시 후 문 닫기까지 2.5 게임 초. 시간/정산 규칙에는 관여하지 않는다.</summary>
         public float Stage3ReadingSeconds {get;private set;}
+        /// <summary>B 현관 담당: F 메뉴를 연 뒤 완료 상태 등 필요한 안내를 기존 말풍선에 표시한다. 배달 없는 집은 빈 문자열로 숨긴다.
+        /// 인자는 화면용 한국어 문장. null/빈 문자열은 숨기며 3번 이외에는 무시한다. 주문/정산은 변경하지 않는다.</summary>
+        public void ShowStage3InteractionHint(string text)
+        {
+            if(stage3Art==null)return;
+            bool visible=!string.IsNullOrEmpty(text);noticeBubble.gameObject.SetActive(visible);notice.gameObject.SetActive(visible);speechTail.gameObject.SetActive(visible);
+            if(!visible)return;
+            DeliveryReadableStyle.TextStyle(notice,20);notice.text=text;notice.alignment=TextAnchor.MiddleLeft;
+            notice.horizontalOverflow=HorizontalWrapMode.Wrap;noticeBubble.preserveAspect=false;LayoutStage3Speech();
+        }
         Rect Stage3BodyBounds()
         {
             var h=House3;bool twice=DoubleGatePose>=0;int frame=twice?DoubleGatePose:VisibleNpcFrame;
@@ -31,9 +41,8 @@ namespace CookAndRun.Delivery
             noticeBubble.preserveAspect=false;
             notice.horizontalOverflow=HorizontalWrapMode.Wrap;notice.verticalOverflow=VerticalWrapMode.Truncate;
             notice.alignment=TextAnchor.MiddleLeft;notice.lineSpacing=1.12f;notice.supportRichText=false;
-            Stage3ReadingSeconds=Mathf.Clamp(1+Stage3SpokenLine.Length*.09f,4,9);
-            // 같은 결과의 기존 효과음만 재사용한다. 공용 남/여 음성은 요청 대사와 다르므로 재생하지 않는다.
-            GameAudio.PlayDelivery(result,result.Success,NpcVoice.None,this);
+            Stage3ReadingSeconds=2.5f;
+            GameAudio.PlayDelivery(result,result.Success,reactionVoice,this);
             noticeBubble.gameObject.SetActive(true);notice.gameObject.SetActive(true);LayoutStage3Speech();
         }
         void LayoutStage3Speech()

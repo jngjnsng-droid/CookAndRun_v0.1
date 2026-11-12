@@ -10,7 +10,7 @@ using UnityEngine.UI;
 
 namespace CookAndRun.Cooking
 {
-    /// <summary>1~3으로 조립 작업을 전환한다. F는 윗번이 있으면 저장하고, 없으면 재료를 추가한다. 통 클릭·A/D·Backspace는 기존 조작을 유지한다.</summary>
+    /// <summary>1~3으로 조립 작업을 전환한다. F는 재료만 추가하며 저장은 완성 버튼으로 요청한다. 통 클릭·A/D·Backspace는 기존 조작을 유지한다.</summary>
     public sealed class BurgerAssemblyController : MonoBehaviour
     {
         [SerializeField] private SpriteRenderer background;
@@ -60,7 +60,7 @@ namespace CookAndRun.Cooking
                 if(tutorialPlan==null)return "";
                 if(TutorialExitReady)return "햄버거를 보관했어요.\n뒤로 가기 또는 ESC로 조립 화면을 나가세요.";
                 if(Time.unscaledTime<feedbackUntil)return tutorialFeedback;
-                if(TutorialRecipeReady)return "주문에 맞게 다 올렸어요.\nF를 누르거나 완성 버튼을 눌러 주세요.";
+                if(TutorialRecipeReady)return "주문에 맞게 다 올렸어요.\n햄버거 완성하기 버튼을 눌러 주세요.";
                 var ingredient=tutorialPlan.Layers[recipeLayers.Count];
                 return (recipeLayers.Count+1)+" / "+tutorialPlan.Layers.Count+"  "+TutorialBurgerPlan.IngredientObjectName(ingredient)+" 올리세요.\nF: 재료 올리기 · Backspace: 한 단계 취소\n노란 테두리의 통을 클릭해도 돼요.";
             }
@@ -330,12 +330,7 @@ namespace CookAndRun.Cooking
 
         private void HandleAssemblyInteraction()
         {
-            // 윗번 저장과 재료 추가는 같은 F 입력에서 함께 실행하지 않는다.
-            if (recipeLayers.Count > 0 && recipeLayers[recipeLayers.Count - 1] == BurgerIngredient.TopBun)
-            {
-                OnFinishClicked();
-                return;
-            }
+            // F는 항상 재료 추가다. 윗번이 중간에 들어갈 수 있으므로 저장은 완성 버튼에서만 요청한다.
             if (NextTutorialIngredientIndex >= 0) selectedIngredientIndex = NextTutorialIngredientIndex;
             TryPlaceSelectedIngredient();
         }
@@ -410,7 +405,7 @@ namespace CookAndRun.Cooking
             if(!restoringDraft && tutorialPlan!=null && (NextTutorialIngredientIndex<0 || selectedIngredientIndex!=NextTutorialIngredientIndex))
             {
                 int next=NextTutorialIngredientIndex;
-                tutorialFeedback=next<0?"재료는 다 올렸어요. F 또는 완성 버튼을 눌러 주세요.":"지금은 "+TutorialBurgerPlan.IngredientObjectName(tutorialPlan.Layers[recipeLayers.Count])+" 올릴 차례예요.\nF를 누르거나 노란 테두리의 통을 골라 주세요.";
+                tutorialFeedback=next<0?"재료는 다 올렸어요. 햄버거 완성하기 버튼을 눌러 주세요.":"지금은 "+TutorialBurgerPlan.IngredientObjectName(tutorialPlan.Layers[recipeLayers.Count])+" 올릴 차례예요.\nF를 누르거나 노란 테두리의 통을 골라 주세요.";
                 feedbackUntil=Time.unscaledTime+2.5f;
                 if(next>=0)selectedIngredientIndex=next;RefreshHighlight();GameAudio.Play(SoundCue.Rejected);return false;
             }

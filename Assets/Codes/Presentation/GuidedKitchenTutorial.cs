@@ -315,8 +315,8 @@ namespace CookAndRun.Presentation
                             var next=assemblyController.NextTutorialIngredientIndex==9&&assemblyController.LayerCount==0?BurgerIngredient.BottomBun:(BurgerIngredient)assemblyController.NextTutorialIngredientIndex;
                             image=assemblyController.TutorialRecipeReady?DeliveryArtAssetsInstanceBurger():assemblyController.IngredientArtwork(next);
                             title=assemblyController.TutorialRecipeReady?"햄버거 완성!":TutorialBurgerPlan.IngredientObjectName(next)+" 올리기";
-                            body=assemblyController.TutorialRecipeReady?"F · 완성하기":"F · 올리기    Backspace · 되돌리기";
-                            if(assemblyController.TutorialRecipeReady)Target(assemblyController.TutorialFinishButton,"F 또는 완성 버튼을 눌러 주세요.");
+                            body=assemblyController.TutorialRecipeReady?"햄버거 완성하기 버튼을 눌러 주세요.":"F · 올리기    Backspace · 되돌리기";
+                            if(assemblyController.TutorialRecipeReady)Target(assemblyController.TutorialFinishButton,"햄버거 완성하기 버튼을 눌러 주세요.");
                             else Target(assemblyController.TutorialTargetPosition,TutorialBurgerPlan.IngredientObjectName(assemblyController.NextTutorialIngredientIndex==9&&assemblyController.LayerCount==0?BurgerIngredient.BottomBun:(BurgerIngredient)assemblyController.NextTutorialIngredientIndex)+" 올리세요.");
                         }
                     }

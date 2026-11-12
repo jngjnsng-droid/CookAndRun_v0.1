@@ -27,7 +27,7 @@ namespace CookAndRun.Progression
 
         internal ChapterResult(int runId, ChapterRules rules, long baseRewardTotal, long discountTotal,
             long changeLossTotal, long netRevenue, long wallet, int accurateOrders,
-            IList<OrderSettlement> orders)
+            IList<OrderSettlement> orders, bool forcedFailure = false)
         {
             RunId = runId;
             ChapterNumber = rules.ChapterNumber;
@@ -47,7 +47,7 @@ namespace CookAndRun.Progression
             bool accuracyPassed = CompletedOrders == 0
                 ? rules.MinimumAccuracyPercent == 0
                 : (long)AccurateOrders * 100 >= (long)CompletedOrders * rules.MinimumAccuracyPercent;
-            Passed = NetRevenue >= rules.RevenueTarget && accuracyPassed;
+            Passed = !forcedFailure && NetRevenue >= rules.RevenueTarget && accuracyPassed;
         }
     }
 }

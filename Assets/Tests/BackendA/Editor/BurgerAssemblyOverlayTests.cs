@@ -90,7 +90,7 @@ public sealed class BurgerAssemblyOverlayTests
         var run = (Component)Object.FindFirstObjectByType(runType);
         var hud = (Component)runType.GetField("hud").GetValue(run);
         Call(hud, "OpenOrders");
-        Assert.IsTrue((bool)assemblyType.GetMethod("CanUseInput", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(assembly, null),
+        Assert.IsTrue((bool)assemblyType.GetMethod("CanUseInput", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(assembly, new object[]{false}),
             "주문 요청사항을 보면서도 조립 입력을 받는다.");
         Assert.IsTrue((bool)Call(assembly, "TryPlaceSelectedIngredient"));
         Call(hud, "CloseOrders");
@@ -238,6 +238,7 @@ public sealed class BurgerAssemblyOverlayTests
     }
 
     private static object Read(object target, string name) => target.GetType().GetProperty(name).GetValue(target);
+    private static void CompleteViaButton(Component assembly) => ((Button)Read(assembly,"TutorialFinishButton")).onClick.Invoke();
     private static void Press(Component assembly, Keyboard keyboard, Key key)
     {
         InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
@@ -345,7 +346,7 @@ public sealed class BurgerAssemblyOverlayTests
                     CollectionAssert.AreEqual(recipes[slot], BurgerDraftWorkspace.Read(slot));
                 }
             Press(assembly, keyboard, Key.Digit1);
-            Press(assembly, keyboard, Key.F);
+            CompleteViaButton(assembly);
             Assert.AreEqual(0, Read(assembly, "LayerCount"), "저장한 작업만 비우며 같은 입력으로 재료를 추가하지 않는다.");
             Assert.AreEqual(0, BurgerDraftWorkspace.Read(0).Count);
             Assert.AreEqual(2, Read(tray, "Count"));
@@ -360,7 +361,7 @@ public sealed class BurgerAssemblyOverlayTests
             Assert.AreEqual(1, Read(inventory, "Count"));
             Press(assembly, keyboard, Key.Numpad2);
             AssertImage(assembly, images[1]);
-            Press(assembly, keyboard, Key.F);
+            CompleteViaButton(assembly);
             Assert.AreEqual(1, Read(tray, "Count"));
             CollectionAssert.AreEqual(recipes[1], ((BurgerRecipe)Call(inventory, "GetBurger", 1)).Layers);
             Press(assembly, keyboard, Key.Numpad3);
@@ -369,7 +370,7 @@ public sealed class BurgerAssemblyOverlayTests
             Press(assembly, keyboard, Key.F);
             Assert.AreEqual(recipes[2].Length + 1, Read(assembly, "LayerCount"), "윗번이 없으면 F는 재료만 추가한다.");
             var thirdRecipe = BurgerDraftWorkspace.Read(2).ToArray();
-            Press(assembly, keyboard, Key.F);
+            CompleteViaButton(assembly);
             Assert.AreEqual(0, Read(tray, "Count"));
             CollectionAssert.AreEqual(thirdRecipe, ((BurgerRecipe)Call(inventory, "GetBurger", 2)).Layers);
             Assert.AreEqual(3, Read(inventory, "Count"));
@@ -406,12 +407,12 @@ public sealed class BurgerAssemblyOverlayTests
             for (int i = 0; i < 8; i++) Assert.IsTrue((bool)Call(inventory, "TryAddItem", FoodItem.ColaCan));
             Place(assembly, 1); Place(assembly, 9);
             var before = Image(assembly);
-            for (int i = 0; i < 4; i++) Press(assembly, keyboard, Key.F);
+            for (int i = 0; i < 4; i++) CompleteViaButton(assembly);
             AssertImage(assembly, before);
             Assert.AreEqual(8, Read(inventory, "Count"));
             Assert.AreEqual(0, Read(tray, "Count"));
             Assert.IsTrue((bool)Call(inventory, "TryDiscardItem", 7));
-            Press(assembly, keyboard, Key.F);
+            CompleteViaButton(assembly);
             Assert.AreEqual(0, Read(assembly, "LayerCount"));
             var burger = (BurgerRecipe)Call(inventory, "GetBurger", 7);
             CollectionAssert.AreEqual(new[] { BurgerIngredient.Lettuce, BurgerIngredient.TopBun }, burger.Layers);
@@ -424,12 +425,12 @@ public sealed class BurgerAssemblyOverlayTests
             Place(assembly, 9); Place(assembly, 0); Place(assembly, 9);
             var reserved = Image(assembly);
             Assert.IsTrue((bool)Call(tray, "TryConsume", 1));
-            Press(assembly, keyboard, Key.F);
+            CompleteViaButton(assembly);
             AssertImage(assembly, reserved);
             Assert.AreEqual(7, Read(inventory, "Count"));
             Assert.IsTrue((bool)Call(inventory, "TryAddCookedPatty"));
             Call(inventory, "MoveAllCookedPattiesTo", tray);
-            Press(assembly, keyboard, Key.F);
+            CompleteViaButton(assembly);
             Assert.AreEqual(0, Read(assembly, "LayerCount"));
             Assert.AreEqual(0, Read(tray, "Count"));
             Assert.AreEqual(1, ((BurgerRecipe)Call(inventory, "GetBurger", 7)).PattyCount);
@@ -542,7 +543,7 @@ public sealed class BurgerAssemblyOverlayTests
             Assert.AreEqual(2, Read(assembly, "SelectedDraft"));
             Press(assembly, keyboard, Key.Digit1);
             Assert.AreEqual(2, Read(assembly, "LayerCount"));
-            Press(assembly, keyboard, Key.F); Press(assembly, keyboard, Key.F);
+            Press(assembly, keyboard, Key.F); CompleteViaButton(assembly);
             Assert.AreEqual(0, Read(assembly, "LayerCount"));
             Assert.AreEqual(1, Read(tray, "Count"));
             Assert.AreEqual(1, ((BurgerRecipe)Call(inventory, "GetBurger", 0)).PattyCount);

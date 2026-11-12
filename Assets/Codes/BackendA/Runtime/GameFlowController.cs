@@ -33,7 +33,7 @@ namespace CookAndRun.Progression
         /// <summary>씬 전환 중 여부. 프론트는 전환 중 중복 클릭을 막고 원하는 로딩 연출을 표시한다.</summary>
         public bool IsSwitchingScene { get; private set; }
         /// <summary>조리/배달 입력 허용 여부. 상점/결과 버튼은 이 값 대신 Session.State를 확인한다.</summary>
-        public bool CanAcceptActions => HasRun && Session.CanAcceptActions && !IsSwitchingScene && !IsStage1OpeningPending;
+        public bool CanAcceptActions => HasRun && Session.CanAcceptActions && !Session.Stage3Tug.InProgress && !IsSwitchingScene && !IsStage1OpeningPending;
 
         /// <summary>프론트/B 읽기: 선택 화면 1번에서 예약한 시작 연출이 끝나기 전에는 true다.
         /// 입력/영업 시계만 차단하며 로딩 깊이나 Time.timeScale은 변경하지 않는다.
@@ -325,7 +325,7 @@ namespace CookAndRun.Progression
             // 재개/로딩 완료 프레임의 delta에 정지 구간이 섞이는 것을 막는다.
             double delta = Time.frameCount <= skipClockThroughFrame ? 0d : Time.unscaledDeltaTime;
             clockHolders.RemoveWhere(owner=>owner==null);
-            Session.AdvanceTime(IsClockSuspended?0:delta);
+            Session.AdvanceTime(IsClockSuspended || Session.Stage3Tug.InProgress?0:delta);
             if (wasPlaying && Session.State == SessionState.Result)
             {
                 if (Session.LastResult != null && Session.LastResult.Passed) RecordStageClear(Session.LastResult.ChapterNumber);
@@ -723,8 +723,68 @@ namespace CookAndRun.Progression
             if(Session.LastResult.Passed)RecordStageClear(Session.LastResult.ChapterNumber);
             ActiveOrderId=null;Phase=OrderPhase.AwaitingOrder;Publish();ChapterEnded?.Invoke(Session.LastResult);return true;
         }
-        /// <summary>실패 결과의 재도전 버튼. 번 돈과 구매는 보존하고 같은 챕터의 수익/완료 주문/회차 토큰을 새로 준비한다.
-        /// 인자 없음. 실패 상태가 아니거나 전환 중이면 false. true일 때만 UI/배달 데이터는 호출자가 새 시도로 초기화한다.</summary>
+        /// <summary>B 줄다리기 담당: 게이지 0에서 현재 회차 토큰을 전달한다. 3번 Playing의 최초 실패만 true.
+        /// 수익과 무관하게 기존 LastResult/ChapterEnded로 실패를 확정한다. UI는 OnEnable 구독/OnDisable 해제하고 재진입 시 Session.LastResult를 읽는다.
+        /// 화면에서 금액/시간/실패를 다시 계산하지 않는다.</summary>
+        public bool TryFailStage3(int runId)
+        {
+            if (!Stage1Mode || Session.ChapterNumber != 3 || Session.RunId != runId || !Session.TryForceFailure()) return false;
+            clockHolders.Clear(); ActiveOrderId=null; Phase=OrderPhase.AwaitingOrder;
+            ApplyTimeScale(); Publish(); ChapterEnded?.Invoke(Session.LastResult); return true;
+        }
+        /// <summary>B 광장 담당: 최초 범위 통과 때 현재 회차 토큰과 실제 F 유지 여부 전달. 주문 완료·방향 조건 없음.
+        /// 중복/정지/씬 전환은 false. true 후에만 안내를 표시하고 TickStage3Tug를 호출한다.</summary>
+        public bool TryBeginStage3Tug(int runId,bool held)
+        {
+            if(!Stage1Mode || !CanAcceptActions || Session.RunId!=runId || !Session.TryBeginStage3Tug(held))return false;
+            skipClockThroughFrame=Time.frameCount;Publish();return true;
+        }
+        /// <summary>B 정체 공개 연출 담당: 승리 후 비니를 벗기는 순간 현재 회차 runId를 전달한다.
+        /// 최초 공개만 true, 다른 회차/정지/전환/미승리/중복은 false로 무변경이다. 현재 상태는 Session.Stage3Tug.IdentityRevealed로 읽는다.
+        /// Changed는 OnEnable 구독/OnDisable 해제하며 새 화면은 구독 직후 현재 값을 읽는다. 시간 잠금은 연출 소유자가 종료/OnDisable에 해제한다.</summary>
+        public bool TryRevealStage3Spy(int runId)
+        {
+            if(!Stage1Mode || Session.RunId!=runId || IsSwitchingScene || IsSystemMenuOpen || !Session.TryRevealStage3Spy())return false;
+            Publish();return true;
+        }
+        /// <summary>B 광장 담당: 최초 통과 때 벤치/플레이어/맵 양끝 X(월드 단위)와 회차 토큰 전달.
+        /// true면 탈취→놀람→추격을 시작한다. 중복/정지/전환은 false. 주문/봉투는 변경하지 않는다.</summary>
+        public bool TryBeginStage3Encounter(int runId,double benchX,double playerX,double leftEdge,double rightEdge)
+        {
+            if(!Stage1Mode || !CanAcceptActions || Session.RunId!=runId || !Session.TryBeginStage3Encounter(benchX,playerX,leftEdge,rightEdge))return false;
+            skipClockThroughFrame=Time.frameCount;Publish();return true;
+        }
+        /// <summary>B 추격 담당: 프레임마다 delta(초), 실제 플레이어 X(월드), F 유지 여부와 회차 토큰 전달.
+        /// 잡는 거리 안에 들어오면 A가 줄다리기로 전환한다. 정지/로딩은 멈추며 오래된 토큰은 무시한다.
+        /// UI는 Changed를 OnEnable 구독/OnDisable 해제하고 재진입 때 Session.Stage3Tug.Phase를 읽는다.</summary>
+        public void TickStage3Encounter(int runId,double seconds,double playerX,bool held)
+        {
+            if(Session.RunId!=runId)return;
+            Session.AdvanceStage3Encounter(seconds,playerX,held,IsSwitchingScene || IsSystemMenuOpen);
+        }
+        /// <summary>B 지도 연결 담당: 씬 시작에 실제 전봇대 손 접점/담벽 발 위치의 X와 보도 기준 높이(월드 단위)를 등록한다.
+        /// 현재 회차에서 조우 전만 true. 재진입/오래된 토큰/조우 뒤는 false로 기존 지형 상태를 보존한다.</summary>
+        public bool ConfigureStage3Climbs(int runId,ThiefClimbSpot[] spots) => Session.RunId==runId && Session.ConfigureStage3Climbs(spots);
+        /// <summary>B 승리 표현 담당: 도둑의 실제 발 X(월드)로 가까운 맵 끝 퇴장 시작. 승리 전/중복/이전 회차는 false.</summary>
+        public bool BeginStage3Exit(int runId,double thiefX) => Session.RunId==runId && Session.BeginStage3Exit(thiefX);
+        /// <summary>B 월드 담당: 승리 퇴장을 프레임마다 초 단위로 진행한다. 입력 잠금 없이 달리며 정지/로딩은 멈춘다.
+        /// 새 화면은 Session.Stage3Tug.IsExiting/ThiefX를 읽는다. Changed는 OnEnable 구독/OnDisable 해제한다.</summary>
+        public void TickStage3Exit(int runId,double seconds)
+        {
+            if(Session.RunId==runId)Session.AdvanceStage3Exit(seconds,IsSwitchingScene || IsSystemMenuOpen);
+        }
+        /// <summary>B 줄다리기 담당: 프레임당 한 번 현재 F 유지와 delta(초)를 전달. 정지 중에도 호출해 재개 시 유지 키 차단.
+        /// 패배는 기존 ChapterEnded를 한 번 발행한다. UI는 OnEnable 구독/OnDisable 해제, 재진입 시 LastResult를 읽고 봉투/금액은 변경하지 않는다.</summary>
+        public void TickStage3Tug(int runId,double seconds,bool held)
+        {
+            if(Session.RunId!=runId || !Session.Stage3Tug.Active)return;
+            Session.AdvanceStage3Tug(seconds,held,IsSwitchingScene || IsSystemMenuOpen);
+            if(Session.State==SessionState.Result) {
+                clockHolders.Clear();ActiveOrderId=null;Phase=OrderPhase.AwaitingOrder;
+                ApplyTimeScale();Publish();ChapterEnded?.Invoke(Session.LastResult);
+            }
+        }
+        /// <summary>기존 실패 화면 재도전 담당: 실패 회차만 새로 준비하며 false이면 현재 상태 유지.</summary>
         public bool RetryStage1()
         {
             if(!Stage1Mode || IsSwitchingScene || !Session.RetryChapter(true))return false;

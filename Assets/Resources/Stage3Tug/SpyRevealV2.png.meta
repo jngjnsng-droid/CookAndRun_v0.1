@@ -1,0 +1,1892 @@
+fileFormatVersion: 2
+guid: 3a7fe17d96514408aaffbf2ae4f2092e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2108337936023363407
+    second: ChaseAtlas_0
+  - first:
+      213: -8163889091442900173
+    second: ChaseAtlas_1
+  - first:
+      213: 8092334436880228339
+    second: ChaseAtlas_2
+  - first:
+      213: -5700542146849944628
+    second: ChaseAtlas_3
+  - first:
+      213: -276445019867712466
+    second: ChaseAtlas_4
+  - first:
+      213: -4480342728838085763
+    second: ChaseAtlas_5
+  - first:
+      213: 8340366720106212958
+    second: ChaseAtlas_6
+  - first:
+      213: -7215220565622165261
+    second: ChaseAtlas_7
+  - first:
+      213: -7301516273393198905
+    second: ChaseAtlas_8
+  - first:
+      213: -9044163302791115430
+    second: ChaseAtlas_9
+  - first:
+      213: 7078578097295673050
+    second: ChaseAtlas_10
+  - first:
+      213: -4212524843062651144
+    second: ChaseAtlas_11
+  - first:
+      213: -4698039381605561240
+    second: ChaseAtlas_12
+  - first:
+      213: 3155189263410294472
+    second: ChaseAtlas_13
+  - first:
+      213: -1045530096749765467
+    second: ChaseAtlas_14
+  - first:
+      213: -6106854708363956039
+    second: ChaseAtlas_15
+  - first:
+      213: -4415021995362294185
+    second: ChaseAtlas_16
+  - first:
+      213: -5712488620358112143
+    second: ChaseAtlas_17
+  - first:
+      213: -6688479409039517442
+    second: ChaseAtlas_18
+  - first:
+      213: 8620081675041445272
+    second: ChaseAtlas_19
+  - first:
+      213: 7965734921724107434
+    second: ChaseAtlas_20
+  - first:
+      213: 3370117733860253371
+    second: ChaseAtlas_21
+  - first:
+      213: 2226359097657563947
+    second: ChaseAtlas_22
+  - first:
+      213: -32268693887328607
+    second: ChaseAtlas_23
+  - first:
+      213: -8123269308344140180
+    second: ChaseAtlas_24
+  - first:
+      213: -2037921989301649627
+    second: ChaseAtlas_25
+  - first:
+      213: 9108615352638778226
+    second: ChaseAtlas_26
+  - first:
+      213: -270275103692605435
+    second: ChaseAtlas_27
+  - first:
+      213: 4097695131449761849
+    second: ChaseAtlas_28
+  - first:
+      213: 7239473416881878167
+    second: ChaseAtlas_29
+  - first:
+      213: 5231906023353618170
+    second: ChaseAtlas_30
+  - first:
+      213: -7975739929347671176
+    second: ChaseAtlas_31
+  - first:
+      213: -7093865053668798210
+    second: ChaseAtlas_32
+  - first:
+      213: -2544293259307670350
+    second: ChaseAtlas_33
+  - first:
+      213: -3965040968562947870
+    second: ChaseAtlas_34
+  - first:
+      213: -3466751203445744646
+    second: ChaseAtlas_35
+  - first:
+      213: -1034208771908909088
+    second: ChaseAtlas_36
+  - first:
+      213: 4569953962670318162
+    second: ChaseAtlas_37
+  - first:
+      213: 85166024249639948
+    second: ChaseAtlas_38
+  - first:
+      213: 6985025494522127081
+    second: ChaseAtlas_39
+  - first:
+      213: 369925705371628533
+    second: ChaseAtlas_40
+  - first:
+      213: -1318950704980009294
+    second: ChaseAtlas_41
+  - first:
+      213: 5988946638548029406
+    second: ChaseAtlas_42
+  - first:
+      213: -5068240448417290386
+    second: ChaseAtlas_43
+  - first:
+      213: 1981339350218771183
+    second: ChaseAtlas_44
+  - first:
+      213: -2748920178461459258
+    second: ChaseAtlas_45
+  - first:
+      213: 954271483987418811
+    second: ChaseAtlas_46
+  - first:
+      213: -867097746176681621
+    second: ChaseAtlas_47
+  - first:
+      213: 8190273902533977587
+    second: ChaseAtlas_48
+  - first:
+      213: 8450576494815891158
+    second: ChaseAtlas_49
+  - first:
+      213: 7508087532979268136
+    second: ChaseAtlas_50
+  - first:
+      213: 387477461106166144
+    second: ChaseAtlas_51
+  - first:
+      213: -1711458414237475642
+    second: ChaseAtlas_52
+  - first:
+      213: 7967764502591575298
+    second: ChaseAtlas_53
+  - first:
+      213: 6222562395163830592
+    second: ChaseAtlas_54
+  - first:
+      213: 8804583951694734321
+    second: ChaseAtlas_55
+  - first:
+      213: -4605698876224698084
+    second: ChaseAtlas_56
+  - first:
+      213: -8200238089361827756
+    second: ChaseAtlas_57
+  - first:
+      213: -2900704512923684527
+    second: ChaseAtlas_58
+  - first:
+      213: -7952844794255771965
+    second: ChaseAtlas_59
+  - first:
+      213: 7012630580267975603
+    second: ChaseAtlas_60
+  - first:
+      213: -586922678165370750
+    second: ChaseAtlas_61
+  - first:
+      213: -7757016554238209187
+    second: ChaseAtlas_62
+  - first:
+      213: 5980377746306159580
+    second: ChaseAtlas_63
+  - first:
+      213: -2429919092421889409
+    second: ChaseAtlas_64
+  - first:
+      213: -2628096200704794003
+    second: ChaseAtlas_65
+  - first:
+      213: -3633546717241725111
+    second: ChaseAtlas_66
+  - first:
+      213: -5475751016477550007
+    second: ChaseAtlas_67
+  - first:
+      213: 8559603684419285481
+    second: ChaseAtlas_68
+  - first:
+      213: 8082278533727989313
+    second: ChaseAtlas_69
+  - first:
+      213: -1659109651071134827
+    second: ChaseAtlas_70
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ChaseAtlas_0
+      rect:
+        serializedVersion: 2
+        x: 61
+        y: 721
+        width: 150
+        height: 277
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b0e8d051ddadb2e0800000000000000
+      internalID: -2108337936023363407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_1
+      rect:
+        serializedVersion: 2
+        x: 254
+        y: 679
+        width: 259
+        height: 297
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3330cde102a04be80800000000000000
+      internalID: -8163889091442900173
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_2
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 711
+        width: 227
+        height: 267
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ff18e99b4fbd4070800000000000000
+      internalID: 8092334436880228339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_3
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 927
+        width: 25
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ccbcdd5ce1b93e0b0800000000000000
+      internalID: -5700542146849944628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_4
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 703
+        width: 215
+        height: 279
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e24fbd618bed92cf0800000000000000
+      internalID: -276445019867712466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_5
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 695
+        width: 215
+        height: 288
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d730a97a600a2d1c0800000000000000
+      internalID: -4480342728838085763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_6
+      rect:
+        serializedVersion: 2
+        x: 1316
+        y: 705
+        width: 191
+        height: 272
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5eab60c75feeb370800000000000000
+      internalID: 8340366720106212958
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_7
+      rect:
+        serializedVersion: 2
+        x: 776
+        y: 823
+        width: 25
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f07ff99f136edb90800000000000000
+      internalID: -7215220565622165261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_8
+      rect:
+        serializedVersion: 2
+        x: 1279
+        y: 769
+        width: 22
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c81aaa62adcbaa90800000000000000
+      internalID: -7301516273393198905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_9
+      rect:
+        serializedVersion: 2
+        x: 454
+        y: 693
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5d0386e46dac7280800000000000000
+      internalID: -9044163302791115430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_10
+      rect:
+        serializedVersion: 2
+        x: 944
+        y: 703
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad64b2c86492c3260800000000000000
+      internalID: 7078578097295673050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_11
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 444
+        width: 191
+        height: 247
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f61eb169fa1a85c0800000000000000
+      internalID: -4212524843062651144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_12
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 23
+        width: 423
+        height: 679
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86cca9ed2163dceb0800000000000000
+      internalID: -4698039381605561240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_13
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 17
+        width: 307
+        height: 677
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ce62bc0beb79cb20800000000000000
+      internalID: 3155189263410294472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_14
+      rect:
+        serializedVersion: 2
+        x: 797
+        y: 323
+        width: 186
+        height: 375
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ac104d9ae78d71f0800000000000000
+      internalID: -1045530096749765467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_15
+      rect:
+        serializedVersion: 2
+        x: 946
+        y: 29
+        width: 403
+        height: 659
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b07b0d8ff7104ba0800000000000000
+      internalID: -6106854708363956039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_16
+      rect:
+        serializedVersion: 2
+        x: 966
+        y: 674
+        width: 23
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 756e4e213e0bab2c0800000000000000
+      internalID: -4415021995362294185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_17
+      rect:
+        serializedVersion: 2
+        x: 1323
+        y: 445
+        width: 167
+        height: 245
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17ce718add929b0b0800000000000000
+      internalID: -5712488620358112143
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_18
+      rect:
+        serializedVersion: 2
+        x: 1006
+        y: 645
+        width: 15
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef85fa02a6fbd23a0800000000000000
+      internalID: -6688479409039517442
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_19
+      rect:
+        serializedVersion: 2
+        x: 536
+        y: 610
+        width: 11
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89513bfbc9ea0a770800000000000000
+      internalID: 8620081675041445272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_20
+      rect:
+        serializedVersion: 2
+        x: 242
+        y: 381
+        width: 15
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aaa1a4005b9fb8e60800000000000000
+      internalID: 7965734921724107434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_21
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 386
+        width: 23
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bbe1cf9293015ce20800000000000000
+      internalID: 3370117733860253371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_22
+      rect:
+        serializedVersion: 2
+        x: 1230
+        y: 385
+        width: 25
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2b9656bdcd95ee10800000000000000
+      internalID: 2226359097657563947
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_23
+      rect:
+        serializedVersion: 2
+        x: 1296
+        y: 383
+        width: 49
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1aeda7b3bcb5d8ff0800000000000000
+      internalID: -32268693887328607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_24
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 299
+        width: 61
+        height: 71
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c6e705d5a99544f80800000000000000
+      internalID: -8123269308344140180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_25
+      rect:
+        serializedVersion: 2
+        x: 222
+        y: 349
+        width: 55
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 52fb7b38fb8d7b3e0800000000000000
+      internalID: -2037921989301649627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_26
+      rect:
+        serializedVersion: 2
+        x: 500
+        y: 303
+        width: 59
+        height: 67
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27b24b9576d486e70800000000000000
+      internalID: 9108615352638778226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_27
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 369
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50835c4a93acf3cf0800000000000000
+      internalID: -270275103692605435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_28
+      rect:
+        serializedVersion: 2
+        x: 1196
+        y: 359
+        width: 18
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93029e3f200fdd830800000000000000
+      internalID: 4097695131449761849
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_29
+      rect:
+        serializedVersion: 2
+        x: 1244
+        y: 335
+        width: 39
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 794b02e57b6c77460800000000000000
+      internalID: 7239473416881878167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_30
+      rect:
+        serializedVersion: 2
+        x: 138
+        y: 277
+        width: 59
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: afe0834fec67b9840800000000000000
+      internalID: 5231906023353618170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_31
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 278
+        width: 37
+        height: 84
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87b3552aaca705190800000000000000
+      internalID: -7975739929347671176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_32
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 343
+        width: 35
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef0938f81578d8d90800000000000000
+      internalID: -7093865053668798210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_33
+      rect:
+        serializedVersion: 2
+        x: 496
+        y: 353
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b4ab8ac2cad0bcd0800000000000000
+      internalID: -2544293259307670350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_34
+      rect:
+        serializedVersion: 2
+        x: 496
+        y: 347
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e84fec2f3859f8c0800000000000000
+      internalID: -3965040968562947870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_35
+      rect:
+        serializedVersion: 2
+        x: 1160
+        y: 351
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: afb55f9e520a3efc0800000000000000
+      internalID: -3466751203445744646
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_36
+      rect:
+        serializedVersion: 2
+        x: 1492
+        y: 319
+        width: 33
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e7c6c6f990c5a1f0800000000000000
+      internalID: -1034208771908909088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_37
+      rect:
+        serializedVersion: 2
+        x: 590
+        y: 317
+        width: 9
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2526ad89aecbb6f30800000000000000
+      internalID: 4569953962670318162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_38
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 321
+        width: 21
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c04055e3c029e2100800000000000000
+      internalID: 85166024249639948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_39
+      rect:
+        serializedVersion: 2
+        x: 1174
+        y: 335
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e2e904ddabcfe060800000000000000
+      internalID: 6985025494522127081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_40
+      rect:
+        serializedVersion: 2
+        x: 1286
+        y: 299
+        width: 61
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f336f5187d322500800000000000000
+      internalID: 369925705371628533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_41
+      rect:
+        serializedVersion: 2
+        x: 1342
+        y: 287
+        width: 61
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2be5a69625522bde0800000000000000
+      internalID: -1318950704980009294
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_42
+      rect:
+        serializedVersion: 2
+        x: 1376
+        y: 0
+        width: 157
+        height: 338
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: edfcc69ac330d1350800000000000000
+      internalID: 5988946638548029406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_43
+      rect:
+        serializedVersion: 2
+        x: 120
+        y: 287
+        width: 19
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6722d33a2ef9a9b0800000000000000
+      internalID: -5068240448417290386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_44
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 293
+        width: 17
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fea0b4534a12f7b10800000000000000
+      internalID: 1981339350218771183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_45
+      rect:
+        serializedVersion: 2
+        x: 574
+        y: 295
+        width: 17
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ccb6ee79afd9d9d0800000000000000
+      internalID: -2748920178461459258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_46
+      rect:
+        serializedVersion: 2
+        x: 622
+        y: 301
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bbeda56dbd04e3d00800000000000000
+      internalID: 954271483987418811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_47
+      rect:
+        serializedVersion: 2
+        x: 688
+        y: 285
+        width: 33
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b69d895a13377f3f0800000000000000
+      internalID: -867097746176681621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_48
+      rect:
+        serializedVersion: 2
+        x: 718
+        y: 311
+        width: 9
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f5a0bd68b2b9a170800000000000000
+      internalID: 8190273902533977587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_49
+      rect:
+        serializedVersion: 2
+        x: 770
+        y: 306
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6de44c88c8a764570800000000000000
+      internalID: 8450576494815891158
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_50
+      rect:
+        serializedVersion: 2
+        x: 800
+        y: 303
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82aa4c9e4d5123860800000000000000
+      internalID: 7508087532979268136
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_51
+      rect:
+        serializedVersion: 2
+        x: 806
+        y: 301
+        width: 28
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08904bba2b8906500800000000000000
+      internalID: 387477461106166144
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_52
+      rect:
+        serializedVersion: 2
+        x: 952
+        y: 271
+        width: 27
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6cc9583d3adaf38e0800000000000000
+      internalID: -1711458414237475642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_53
+      rect:
+        serializedVersion: 2
+        x: 984
+        y: 309
+        width: 11
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20510fe999f239e60800000000000000
+      internalID: 7967764502591575298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_54
+      rect:
+        serializedVersion: 2
+        x: 1334
+        y: 303
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 049a174a78bfa5650800000000000000
+      internalID: 6222562395163830592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_55
+      rect:
+        serializedVersion: 2
+        x: 1432
+        y: 307
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f3aed3947a203a70800000000000000
+      internalID: 8804583951694734321
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_56
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 151
+        width: 51
+        height: 157
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c19063c26454510c0800000000000000
+      internalID: -4605698876224698084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_57
+      rect:
+        serializedVersion: 2
+        x: 598
+        y: 289
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 458d5f987e6e23e80800000000000000
+      internalID: -8200238089361827756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_58
+      rect:
+        serializedVersion: 2
+        x: 646
+        y: 289
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 151bfc43d90aeb7d0800000000000000
+      internalID: -2900704512923684527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_59
+      rect:
+        serializedVersion: 2
+        x: 656
+        y: 295
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c6f19cabc1d1a190800000000000000
+      internalID: -7952844794255771965
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_60
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 287
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b30ae5bb5ed15160800000000000000
+      internalID: 7012630580267975603
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_61
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 15
+        width: 115
+        height: 284
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28805511fe4dad7f0800000000000000
+      internalID: -586922678165370750
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_62
+      rect:
+        serializedVersion: 2
+        x: 840
+        y: 279
+        width: 23
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d539ec7da8a895490800000000000000
+      internalID: -7757016554238209187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_63
+      rect:
+        serializedVersion: 2
+        x: 862
+        y: 279
+        width: 19
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd3da37ffd19ef250800000000000000
+      internalID: 5980377746306159580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_64
+      rect:
+        serializedVersion: 2
+        x: 920
+        y: 287
+        width: 25
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f72f04fa571374ed0800000000000000
+      internalID: -2429919092421889409
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_65
+      rect:
+        serializedVersion: 2
+        x: 1006
+        y: 283
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d62ef610e60278bd0800000000000000
+      internalID: -2628096200704794003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_66
+      rect:
+        serializedVersion: 2
+        x: 1166
+        y: 285
+        width: 13
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94f2504138c039dc0800000000000000
+      internalID: -3633546717241725111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_67
+      rect:
+        serializedVersion: 2
+        x: 1178
+        y: 283
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94a1f5856793204b0800000000000000
+      internalID: -5475751016477550007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_68
+      rect:
+        serializedVersion: 2
+        x: 1350
+        y: 287
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e1bfe34332d9c670800000000000000
+      internalID: 8559603684419285481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_69
+      rect:
+        serializedVersion: 2
+        x: 388
+        y: 274
+        width: 13
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14e2f9231850a2070800000000000000
+      internalID: 8082278533727989313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChaseAtlas_70
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 271
+        width: 17
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5939b7c0098a9f8e0800000000000000
+      internalID: -1659109651071134827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable: {}
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

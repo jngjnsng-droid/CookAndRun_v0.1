@@ -87,17 +87,23 @@ namespace CookAndRun.Cooking
 
             // 헤더 아래 한 줄: 초안/되돌리기 | 완성/뒤로. 좁은 화면은 행동 버튼만 다음 줄로 보낸다.
             float available = area.width - padding * 2;
+            float layoutLeft=padding;
+            if(sharedHud!=null && Stage1Run.Instance!=null && Stage1Run.Instance.StageNumber==3 && sharedHud.ordersPanel.activeInHierarchy) {
+                float beside=InCanvas((RectTransform)sharedHud.ordersPanel.transform).xMax-area.xMin+ButtonGap;
+                if(area.width-beside-padding>=160){layoutLeft=beside;available=area.width-layoutLeft-padding;}
+            }
             float rowHeight = Mathf.Clamp(area.height * .065f, 36, 54);
+            rowHeight=Mathf.Min(rowHeight,(available-ButtonGap)/(finishSize.x/finishSize.y+backSize.x/backSize.y));
             var finish = new Vector2(rowHeight * finishSize.x / finishSize.y, rowHeight);
             var back = new Vector2(rowHeight * backSize.x / backSize.y, rowHeight);
             float actionsWidth = finish.x + ButtonGap + back.x;
             bool compact = area.width < area.height || available - actionsWidth - ButtonGap < 520;
             float toolbarTop = headerBottom + ButtonGap;
             float draftWidth = compact ? available : Mathf.Min(available - actionsWidth - ButtonGap, rowHeight * 20);
-            float toolbarLeft = compact ? padding : (area.width - draftWidth - ButtonGap - actionsWidth) * .5f;
+            float toolbarLeft = compact ? layoutLeft : layoutLeft+(available-draftWidth-ButtonGap-actionsWidth)*.5f;
             if (draftControls != null) Place(draftControls, new Vector2(draftWidth, rowHeight), toolbarLeft, toolbarTop);
             float actionTop = toolbarTop + (compact && draftControls != null ? rowHeight + ButtonGap : 0);
-            float actionLeft = compact ? padding + (available - actionsWidth) * .5f : toolbarLeft + draftWidth + ButtonGap;
+            float actionLeft = compact ? layoutLeft + (available - actionsWidth) * .5f : toolbarLeft + draftWidth + ButtonGap;
             Place(finishButtonRect, finish, actionLeft, actionTop);
             Place(backButtonRect, back, actionLeft + finish.x + ButtonGap, actionTop);
 
@@ -106,7 +112,7 @@ namespace CookAndRun.Cooking
                 float promptAspect = ingredientPrompt.sprite.rect.width / ingredientPrompt.sprite.rect.height;
                 float promptWidth = Mathf.Min(320, available, rowHeight * promptAspect);
                 Place(ingredientPrompt.rectTransform, new Vector2(promptWidth, promptWidth / promptAspect),
-                    (area.width - promptWidth) * .5f, actionTop + rowHeight + ButtonGap);
+                    layoutLeft+(available - promptWidth) * .5f, actionTop + rowHeight + ButtonGap);
             }
         }
         private static void Place(RectTransform rect, Vector2 size, float left, float top)

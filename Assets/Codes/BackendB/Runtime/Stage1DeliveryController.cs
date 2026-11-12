@@ -50,7 +50,7 @@ namespace CookAndRun.Delivery
             return Mathf.Abs(player.position.x-point.position.x)<=interactionRadius && Mathf.Abs(player.position.y-point.position.y)<1.5f;}}
         /// <summary>HUD가 읽는 모달 표시 상태. 버튼 겹침을 막는 표시 정보이며 판정에는 사용하지 않는다.</summary>
         public bool IsModalOpen => view.IsReceiptOpen || view.window.activeSelf || stage==5 || emerging || (firstPerson!=null && firstPerson.IsOpen);
-        bool CanAct => isActiveAndEnabled && run!=null && !run.Ended && Flow.Instance.CanAcceptActions;
+        bool CanAct => isActiveAndEnabled && run!=null && !run.Ended && Flow.Instance.CanAcceptActions && !(GetComponent<Stage3TugView>()?.IsShowing ?? false);
         /// <summary>프론트/B 읽기: 가까운 문에서 F 안내와 메뉴 진입이 공유하는 조건. NPC가 안에 있어도 동작하며
         /// 다른 창·일시정지·로딩·등장·결과 중은 false다. 반경은 Inspector의 doorInteractionRadius(월드 단위)다.</summary>
         public bool CanStartInteraction => stage==0 && CanAct && !view.IsReceiptOpen && !view.window.activeSelf && !emerging &&
@@ -93,6 +93,7 @@ namespace CookAndRun.Delivery
             foreach(var entry in receiptEntries) {entry.onClick.RemoveAllListeners();entry.gameObject.SetActive(false);}
             if(run.ReturnPositionX.HasValue)player.position=new Vector3(run.ReturnPositionX.Value,player.position.y,player.position.z);
             RefreshWorld();
+            if(run.StageNumber==3)gameObject.AddComponent<Stage3TugView>();
         }
         void UpdateSelected()
         {
@@ -144,7 +145,8 @@ namespace CookAndRun.Delivery
                 else if(k.digit3Key.wasPressedThisFrame||k.numpad3Key.wasPressedThisFrame)ActivateInteractionSlot(3);
             }
         }
-        /// <summary>현관 F/화면 버튼 진입. 해당 배달지 주문이 있으면 자동 선택한다. 조회 탭과 무관하며 호출 이력은 보존한다.</summary>
+        /// <summary>현관 F/화면 버튼 진입. 범위 내 오른쪽 집도 항상 메뉴를 열고 실제 집 주문을 자동 선택한다.
+        /// 좌우 순서는 자유이며 완료 상태만 기존 말풍선에 표시한다. 배달 없는 집은 별도 안내를 띄우지 않는다. 호출 이력·봉투·정산은 변경하지 않는다.</summary>
         public void OpenInteraction()
         {
             if(stage==0)targetRoom=101+Enumerable.Range(0,5).OrderBy(i=>Mathf.Abs(player.position.x-doors[i].position.x)).First();
@@ -153,13 +155,15 @@ namespace CookAndRun.Delivery
             if(matching>=0)run.SelectedOrder=matching;
             else if(run.Batch.Delivery.IsCompleted(Order.orderId)) {
                 int next=System.Array.FindIndex(run.Batch.OrderIds,id=>!run.Batch.Delivery.IsCompleted(id));
-                if(next<0)return;run.SelectedOrder=next;
+                if(next>=0)run.SelectedOrder=next;
             }
             UpdateSelected();
             // 현관에 새로 진입하면 항상 노크/벨/문 앞의 세 행동부터 시작한다. 실제 호출 이력은 보존한다.
             run.Batch.Outside[targetRoom-101]=false;
             stage=1;view.ShowInteractionMenu(DeliveryCustomerState.Inside);
             if(firstPerson!=null){firstPerson.SelectStage1Customer(CustomerIndex);firstPerson.SelectStage3House(targetRoom-101);firstPerson.Open(false);}
+            string hint=matching>=0 && run.Batch.Delivery.IsCompleted(Order.orderId)?"이 집의 배달은 이미 완료했어요.":"";
+            view.SetMessage(hint);if(firstPerson!=null)firstPerson.ShowStage3InteractionHint(hint);
             GameAudio.Play(SoundCue.MenuOpen);
 
         }

@@ -52,6 +52,8 @@ namespace CookAndRun.Delivery
         public int SelectedOrder {get;set;}
         public int UnlockedStage {get;private set;}=1;
         public bool Ended {get;private set;}
+        /// <summary>B 표현 읽기: 회차 소유 줄다리기. 씬 왕복에서 보존, 재도전 때만 교체. 변경 요청은 Flow 경유다.</summary>
+        public NeighborhoodTugState Tug => Flow.EnsureExists().Session.Stage3Tug;
         public float? ReturnPositionX {get;set;}
         public int AttemptToken => Flow.EnsureExists().Session.RunId;
         /// <summary>현재 Kitchen 연결 담당이 등록하고 OnDisable에서 해제한다. 출발 전에 실제 포장 봉투를 인계한다.
@@ -99,7 +101,7 @@ namespace CookAndRun.Delivery
             TutorialDeliveryGeneration++;TutorialRequestsRead=false;tutorialCheckpoint=null;retryingTutorial=false;
             if(IsTutorial)Batch.InitializeTutorial(TutorialSource.order);
             else if(stageData!=null) {
-                if(!Batch.InitializeStage(stageData.orders,stageData.addresses))throw new InvalidOperationException("3스테이지 기본 주문 데이터 오류");
+                if(!Batch.InitializeNeighborhood(stageData.NeighborhoodProfiles(),stageData.addresses))throw new InvalidOperationException("3스테이지 기본 주문 데이터 오류");
                 if(practiceMode)SupplyPracticeBags();
                 NotifyChanged();
             }

@@ -1,0 +1,585 @@
+fileFormatVersion: 2
+guid: 829bf4c5c8a53574da0f0bfa2460222e
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7857482211776758289
+    second: TugAtlas_0
+  - first:
+      213: 9127778426085040350
+    second: TugAtlas_1
+  - first:
+      213: -8191459819938409288
+    second: TugAtlas_2
+  - first:
+      213: -1679570020616809011
+    second: TugAtlas_3
+  - first:
+      213: 8128108599989599340
+    second: TugAtlas_4
+  - first:
+      213: -277609816092682588
+    second: TugAtlas_5
+  - first:
+      213: -2494792304499540830
+    second: TugAtlas_6
+  - first:
+      213: 6466019666940779542
+    second: TugAtlas_7
+  - first:
+      213: 3669830926449189862
+    second: TugAtlas_8
+  - first:
+      213: 2970541150045872812
+    second: TugAtlas_9
+  - first:
+      213: -2531889226808123699
+    second: TugAtlas_10
+  - first:
+      213: -5722040018697012878
+    second: TugAtlas_11
+  - first:
+      213: -8680071511959519033
+    second: TugAtlas_12
+  - first:
+      213: 8981250200432488051
+    second: TugAtlas_13
+  - first:
+      213: -228898982320716318
+    second: TugAtlas_14
+  - first:
+      213: 7849752689961816421
+    second: TugAtlas_15
+  - first:
+      213: -3256289705469497572
+    second: TugAtlas_16
+  - first:
+      213: -1502119786272069925
+    second: TugAtlas_17
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: TugAtlas_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 503
+        width: 291
+        height: 506
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fed78122f8d94f290800000000000000
+      internalID: -7857482211776758289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TugAtlas_1
+      rect:
+        serializedVersion: 2
+        x: 299
+        y: 765
+        width: 182
+        height: 233
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed0e5431e126cae70800000000000000
+      internalID: 9127778426085040350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TugAtlas_2
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 508
+        width: 255
+        height: 498
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b49fa8a1b6125e80800000000000000
+      internalID: -8191459819938409288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TugAtlas_3
+      rect:
+        serializedVersion: 2
+        x: 764
+        y: 765
+        width: 239
+        height: 239
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc55db907f7f0b8e0800000000000000
+      internalID: -1679570020616809011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TugAtlas_4
+      rect:
+        serializedVersion: 2
+        x: 1042
+        y: 507
+        width: 239
+        height: 481
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c6c7d2605b7dcc070800000000000000
+      internalID: 8128108599989599340
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TugAtlas_5
+      rect:
+        serializedVersion: 2
+        x: 1286
+        y: 473
+        width: 237
+        height: 535
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a652a5d75bb52cf0800000000000000
+      internalID: -277609816092682588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TugAtlas_6
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 503
+        width: 197
+        height: 250
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ac3de5fd97b06dd0800000000000000
+      internalID: -2494792304499540830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TugAtlas_7
+      rect:
+        serializedVersion: 2
+        x: 764
+        y: 508
+        width: 198
+        height: 240
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61cd1bee0aaebb950800000000000000
+      internalID: 6466019666940779542
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TugAtlas_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 231
+        height: 498
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e32fb4b8cbdde230800000000000000
+      internalID: 3669830926449189862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TugAtlas_9
+      rect:
+        serializedVersion: 2
+        x: 230
+        y: 51
+        width: 403
+        height: 432
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca22a27ff6b793920800000000000000
+      internalID: 2970541150045872812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TugAtlas_10
+      rect:
+        serializedVersion: 2
+        x: 474
+        y: 467
+        width: 25
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dce9679a92cecdcd0800000000000000
+      internalID: -2531889226808123699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TugAtlas_11
+      rect:
+        serializedVersion: 2
+        x: 494
+        y: 465
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 279befe6bea3790b0800000000000000
+      internalID: -5722040018697012878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TugAtlas_12
+      rect:
+        serializedVersion: 2
+        x: 525
+        y: 227
+        width: 197
+        height: 269
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c04aa8e2f03a8780800000000000000
+      internalID: -8680071511959519033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TugAtlas_13
+      rect:
+        serializedVersion: 2
+        x: 688
+        y: 15
+        width: 317
+        height: 475
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37e2fabf87fc3ac70800000000000000
+      internalID: 8981250200432488051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TugAtlas_14
+      rect:
+        serializedVersion: 2
+        x: 1048
+        y: 37
+        width: 241
+        height: 453
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e5435d9699c2dcf0800000000000000
+      internalID: -228898982320716318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TugAtlas_15
+      rect:
+        serializedVersion: 2
+        x: 1304
+        y: 241
+        width: 183
+        height: 256
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 56157d35b7cefec60800000000000000
+      internalID: 7849752689961816421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TugAtlas_16
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 79
+        width: 17
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1faab3f3c55fc2d0800000000000000
+      internalID: -3256289705469497572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: TugAtlas_17
+      rect:
+        serializedVersion: 2
+        x: 1336
+        y: 65
+        width: 140
+        height: 104
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd6ea215306672be0800000000000000
+      internalID: -1502119786272069925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      TugAtlas_0: -7857482211776758289
+      TugAtlas_1: 9127778426085040350
+      TugAtlas_10: -2531889226808123699
+      TugAtlas_11: -5722040018697012878
+      TugAtlas_12: -8680071511959519033
+      TugAtlas_13: 8981250200432488051
+      TugAtlas_14: -228898982320716318
+      TugAtlas_15: 7849752689961816421
+      TugAtlas_16: -3256289705469497572
+      TugAtlas_17: -1502119786272069925
+      TugAtlas_2: -8191459819938409288
+      TugAtlas_3: -1679570020616809011
+      TugAtlas_4: 8128108599989599340
+      TugAtlas_5: -277609816092682588
+      TugAtlas_6: -2494792304499540830
+      TugAtlas_7: 6466019666940779542
+      TugAtlas_8: 3669830926449189862
+      TugAtlas_9: 2970541150045872812
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

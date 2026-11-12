@@ -44,6 +44,18 @@ namespace CookAndRun.Delivery
             return true;
         }
 
+        /// <summary>B 회차 시작 담당: 다섯 집 원본에서 왼쪽 1~2건, 오른쪽 2~1건을 중복 없이 한 번 추첨한다.
+        /// 주문 ID/내용은 이후 주방·포장·배달이 같은 Delivery에서 읽는다. 재호출/원본 누락은 false, 기존 회차는 유지한다.</summary>
+        public bool InitializeNeighborhood(DeliveryOrder[] profiles, string[] addresses)
+        {
+            if (OrderIds.Length != 0 || profiles == null || profiles.Length != 5 || addresses == null || addresses.Length != 5) return false;
+            var left=new[]{0,1}.OrderBy(_=>random.Next()).ToArray();
+            var right=new[]{2,3,4}.OrderBy(_=>random.Next()).ToArray();
+            int count=random.Next(1,3);
+            var chosen=left.Take(count).Concat(right.Take(3-count));
+            return InitializeStage(chosen.Select(i=>profiles.First(o=>o.destinationId==addresses[i])).ToArray(),addresses);
+        }
+
         /// <summary>최초 또는 이전 세 주문 완료 후에만 새 묶음을 만든다. 첫 주문은 모든 기본 재료 1개씩(빵은 위·아래 2개), 나머지는 빵을 제외한 재료 1~2종을 ±1개 변경한다. 남은 봉투는 보존한다.</summary>
         public bool Next(Meal recipe, int reward)
         {

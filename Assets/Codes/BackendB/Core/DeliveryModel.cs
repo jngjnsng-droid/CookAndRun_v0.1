@@ -16,6 +16,9 @@ namespace CookAndRun.Delivery
     [Serializable] public sealed class Burger
     {
         public List<Amount> ingredients = new List<Amount>();
+        /// <summary>B 조리/영수증/판정 연결: 아래→위 재료 ID. 빈 목록은 기존 수량 판정, 값이 있으면 순서까지 판정한다.
+        /// 번은 bottom-bun/top-bun으로 구분한다. Session에 등록할 때 복사하며 화면은 읽기만 한다.</summary>
+        public List<string> layers = new List<string>();
     }
     [Serializable] public sealed class Meal
     {
@@ -150,12 +153,20 @@ namespace CookAndRun.Delivery
             return true;
         }
         internal static bool ValidMeal(Meal meal) => meal != null && ValidAmounts(meal.foods) && meal.burgers != null &&
-            meal.burgers.All(b => b != null && ValidAmounts(b.ingredients)) &&
+            meal.burgers.All(b => b != null && ValidAmounts(b.ingredients) && ValidLayers(b)) &&
             meal.foods.Where(f => f.id == "burger").Sum(f => (long)f.count) == meal.burgers.Count;
         static bool ValidAmounts(List<Amount> amounts) => amounts != null && amounts.All(a => a != null && !string.IsNullOrWhiteSpace(a.id) && a.count > 0) &&
             amounts.GroupBy(a => a.id).All(g => g.Sum(a => (long)a.count) <= int.MaxValue);
+        static bool ValidLayers(Burger burger)
+        {
+            if(burger.layers==null || burger.layers.Count==0)return true;
+            if(burger.layers.Any(string.IsNullOrWhiteSpace))return false;
+            var counts=burger.layers.GroupBy(x=>x=="bottom-bun" || x=="top-bun"?"bun":x).ToDictionary(g=>g.Key,g=>g.Count());
+            var amounts=burger.ingredients.GroupBy(x=>x.id).ToDictionary(g=>g.Key,g=>g.Sum(a=>(long)a.count));
+            return counts.Count==amounts.Count && counts.All(p=>amounts.TryGetValue(p.Key,out var count) && count==p.Value);
+        }
         internal static List<Amount> CopyAmounts(List<Amount> values) => values.Select(a => new Amount(a.id, a.label, a.count)).ToList();
-        internal static Meal Copy(Meal meal) => new Meal { foods = CopyAmounts(meal.foods), burgers = meal.burgers.Select(b => new Burger { ingredients = CopyAmounts(b.ingredients) }).ToList() };
+        internal static Meal Copy(Meal meal) => new Meal { foods = CopyAmounts(meal.foods), burgers = meal.burgers.Select(b => new Burger { ingredients = CopyAmounts(b.ingredients),layers=b.layers==null?new List<string>():new List<string>(b.layers) }).ToList() };
         internal static Bag Copy(Bag bag) => new Bag { id = bag.id, contents = Copy(bag.contents) };
         internal static DeliveryOrder Copy(DeliveryOrder o) => new DeliveryOrder { orderId = o.orderId, customerId = o.customerId, destinationId = o.destinationId,
             displayPrice = o.displayPrice, requestText = o.requestText, required = o.required, forbidden = o.forbidden, expected = Copy(o.expected) };
@@ -184,15 +195,20 @@ namespace CookAndRun.Delivery
             // 동일 레시피를 먼저 소거하므로 버거/재료 배열 순서와 무관하다.
             var unmatched = actual.burgers.ToList();
             var missing = new List<Burger>();
-            foreach (var burger in expected.burgers)
+            foreach (var burger in expected.burgers.OrderByDescending(b=>b.layers?.Count??0))
             {
-                int i = unmatched.FindIndex(b => Signature(b) == Signature(burger));
+                int i = unmatched.FindIndex(b => Signature(b) == Signature(burger) &&
+                    (burger.layers==null || burger.layers.Count==0 || b.layers!=null && burger.layers.SequenceEqual(b.layers)));
                 if (i >= 0) unmatched.RemoveAt(i); else missing.Add(burger);
             }
             missing = missing.OrderBy(Signature, StringComparer.Ordinal).ToList();
             unmatched = unmatched.OrderBy(Signature, StringComparer.Ordinal).ToList();
-            for (int i = 0; i < Math.Min(missing.Count, unmatched.Count); i++)
+            for (int i = 0; i < Math.Min(missing.Count, unmatched.Count); i++) {
                 CompareAmounts(missing[i].ingredients, unmatched[i].ingredients, $"불일치 햄버거 {i + 1} 재료 · ", reasons);
+                if(missing[i].layers!=null && missing[i].layers.Count>0 &&
+                    (unmatched[i].layers==null || !missing[i].layers.SequenceEqual(unmatched[i].layers)))
+                    reasons.Add($"불일치 햄버거 {i+1} 쌓는 순서 · 아래부터 {LayerDescription(missing[i])} 순서여야 합니다.");
+            }
             return reasons;
         }
         public static List<string> Compare(DeliveryOrder order, Meal actual, DeliveryAction plan)
@@ -216,8 +232,11 @@ namespace CookAndRun.Delivery
             switch (a) { case DeliveryAction.Bell: return "벨 누르기"; case DeliveryAction.Knock: return "노크하기";
                 case DeliveryAction.Door: return "문 앞에 두기"; case DeliveryAction.Hand: return "직접 전달하기"; default: return "선택 없음"; }
         }
+        /// <summary>B 영수증/봉투 표시: 저장된 아래→위 순서를 한국어로 반환한다. 순서 없는 기존 주문은 빈 문자열이며 판정/재고를 변경하지 않는다.</summary>
+        public static string LayerDescription(Burger burger) => burger?.layers==null?"":string.Join(" → ",burger.layers.Select(id=>id=="bottom-bun"?"밑번":id=="top-bun"?"윗번":burger.ingredients.FirstOrDefault(a=>a.id==id)?.label??id));
         public static string Describe(Meal meal) => string.Join("\n", meal.foods.Select(x => $"{x.label} {x.count}개").Concat(
-            meal.burgers.Select((b, i) => $"햄버거 {i + 1} 재료: " + string.Join(", ", b.ingredients.Select(x => $"{x.label} {x.count}")))));
+            meal.burgers.Select((b, i) => $"햄버거 {i + 1} 재료: " + string.Join(", ", b.ingredients.Select(x => $"{x.label} {x.count}"))+
+                (b.layers!=null && b.layers.Count>0?"\n아래→위: "+LayerDescription(b):""))));
         public static string Describe(DeliveryAction plan) => string.Join(" / ", new[] { DeliveryAction.Bell, DeliveryAction.Knock, DeliveryAction.Door, DeliveryAction.Hand }.Where(a => (plan & a) != 0).Select(ActionName));
     }
 }
