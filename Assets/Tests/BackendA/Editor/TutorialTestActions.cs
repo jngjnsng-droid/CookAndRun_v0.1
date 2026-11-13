@@ -65,7 +65,7 @@ internal static class TutorialTestActions
     }
     internal static void ClickBriefingIfVisible()
     {
-        var button=(GameObject.Find("ConfirmStageRules")??GameObject.Find("BeginPractice"))?.GetComponent<Button>();
+        var button=(GameObject.Find("ConfirmStageRules")??GameObject.Find("BeginPractice")??GameObject.Find("SchoolCookingUnderstood"))?.GetComponent<Button>();
         if(button!=null && button.isActiveAndEnabled)button.onClick.Invoke();
     }
     internal static IEnumerator AcceptStageRules()

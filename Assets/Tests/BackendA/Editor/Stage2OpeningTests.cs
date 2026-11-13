@@ -99,7 +99,11 @@ public sealed class Stage2OpeningTests
             Assert.IsFalse(flow.CanAcceptActions);Assert.AreEqual(0,run.Batch.BatchNumber);
         }
         yield return Until(()=>!flow.IsStage2OpeningPending);
-        yield return null;
+        yield return Until(()=>Object.FindFirstObjectByType<SchoolCookingBriefing>()?.IsVisible==true);
+        double beforeBriefing=flow.Session.RemainingSeconds;
+        yield return new WaitForSecondsRealtime(.2f);Assert.AreEqual(beforeBriefing,flow.Session.RemainingSeconds);
+        Assert.AreEqual(1,run.Batch.BatchNumber);Assert.IsFalse(flow.CanAcceptActions);
+        Object.FindFirstObjectByType<SchoolCookingBriefing>().Confirm();yield return null;
         Assert.AreEqual("Kitchen",SceneManager.GetActiveScene().name);Assert.IsTrue(flow.CanAcceptActions);
         Assert.AreEqual(1,Time.timeScale);Assert.IsTrue(player.enabled);Assert.IsTrue(player.GetComponent<Rigidbody2D>().simulated);
         Assert.IsTrue(Camera.main.GetComponents<Behaviour>().Single(b=>b.GetType().Name=="CinemachineBrain").enabled);

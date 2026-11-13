@@ -1,5 +1,37 @@
 # 백엔드 A 작동 코드 연결 안내
 
+## 2026-11-12 학교 상호작용 중 순찰 유지
+
+- 최신 사용자 선택이 아래 ‘배달·결제 중 순찰 정지’를 대체한다. `SchoolDeliveryController`는 모달이 열렸다는 이유로 순찰을 정지하지 않는다. 후속 요청으로 속도는 원래 값인 1.4 단위/초로 되돌렸으며 방향 추첨도 계속된다. 명시적 일시정지·로딩·단계 종료/성공 엔딩 예약은 기존 A 잠금으로 정지한다.
+- 발각은 **복도에 있을 때만** 적용한다. 복도의 F 행동 선택, 문 앞 배달 방법/봉투 선택, 자동 연출이 끝난 결과 확인 중에도 기존 경계를 판정한다. 이때 기존 접근 경고를 숨기지 않는다.
+- `Stage1DeliveryController.ProtectsFromSchoolDetection`은 학생 등장, 학생을 만나는 1인칭 화면(응대·봉투 선택·현금 계산 포함), 자동 전달 연출에서만 true다. 표시 담당이 상태를 읽는 속성이며 별도 이벤트 구독 없이 매 프레임 현재 값을 조회한다. 창을 닫아 복도로 돌아오면 보호가 끝난다. 숨기 수락/은신 보호는 별도로 유지한다.
+- 보호는 순찰/시계를 멈추지 않는다. 발각 요청은 기존 `ReportSchoolDetection`을 거치며 실패 이후 확인/현금 버튼은 추가 정산하지 않는다. 이미 확정된 주문 보상은 기존 실패 정책대로 보존한다. 목표 달성으로 성공 엔딩을 예약한 뒤의 마지막 학생 반응은 다시 실패로 바꾸지 않는다.
+- 검증: 격리 Unity에서 관련 10개 테스트 통과. 복도 봉투 선택 중 발각·경고, 학생 등장/현금 계산 중 이동과 보호, 문 앞 전달 연출 보호와 결과 확인 시 보호 해제, 일시정지, 발각/마감 뒤 늦은 정산 차단, 은신 및 마지막 현금 배달 엔딩을 확인했다. 무음 실행 결과는 `UserSettings/Stage2ExperienceReview/interaction-patrol1.xml`이다.
+
+## 2026-11-12 학교 학생 직접 전달 · 현금 결제
+
+- 최신 사용자 요청이 아래 ‘문 앞 놓기만 사용’ 기록을 대체한다. 학교의 세 주문에는 조용히 놓기 / 노크 후 놓기 / 노크 후 학생에게 직접 전달을 하나씩 배치한다. 직접 전달 주문은 생성 시 선결제 또는 현금 결제로 지정한다. 벨은 생성/입력하지 않는다. 음식 조합·일반 문장 2건/서툰 한국어 1건 정책은 유지한다.
+- `DeliveryOrder.payment`는 기본값 `Prepaid`이며 기존 Tutorial/Stage1 에셋은 그대로 선결제다. 현금의 `cashReceived`는 생성 시 **10,000~50,000원(양끝 포함), 1,000원 단위**로 확정하고 조회/취소/주방 왕복에 재추첨하지 않는다. 주문 금액/기본 보상은 기존 10,000원이다.
+- 학교 `SelectSchoolMethod(3)`은 실제 노크를 기록한 뒤 기존 `SchoolDeliveryArt`의 세 학생과 공용 1인칭 문 열기/수령/반응/문 닫기를 재사용한다. 1/2는 종전처럼 최종 놓기 전까지 계획만 바꾼다. 학생을 실제 부른 이력은 취소로 삭제하지 않는다.
+- 학생 앞에서 `ChooseSchoolPayment(false/true)`로 바로 건네주기/현금 결제를 고른다. 주문과 다른 결제 방식은 안내 후 무변경이다. 현금은 봉투 선택 뒤 `AddSchoolChange(1000/5000/10000)`으로 조합하고 0으로 초기화한다. 취소·봉투 재선택은 소비/정산하지 않는다.
+- `TryDeliverAccepted(..., changeGiven)`의 마지막 인자는 현금 직접 전달에서만 필수인 거스름돈(원)이다. 미입력/음수/천원 단위 아님/50,000원 초과/선결제에 현금 입력은 거부한다. 과소·과다 지급 모두 `PaymentPenaltyPercent=30`, `PaymentReasons`로 오류를 확정한다. 화면은 정답을 미리 표시하지 않으며 확정 결과에 정답/전달액을 표시한다.
+- `Stage1Run.Settle`은 `CASH_CHANGE` 30%를 기존 `DELIVERY_REQUEST`와 함께 A에 넘긴다. A의 **위반 중 최대 감액률** 정책을 유지하며 금액 차이를 `ChangeLoss`로 다시 차감하지 않는다. 다른 오류가 없으면 7,000원이다. 문 앞에 잘못 놓은 현금 주문은 기존 직접 전달 방식 위반으로 판정한다.
+- 학교 결제·학생 등장·일반 전달 반응 중 시간과 순찰은 계속된다. 발각 보호는 위 최신 ‘복도에서만 발각’ 정책을 따른다. ESC 일시정지는 기존 정책을 따른다. 시간 종료/이전 토큰/중복 클릭은 늦은 정산을 수락하지 않는다. 새 UI는 B 표시 코드 `SchoolPaymentView`에 있고 A는 Canvas/버튼/에셋을 만들지 않는다.
+- 마지막 학생 전달로 목표를 달성한 경우 `SetStage2DeliveryPresentation(owner, runId, true)`를 봉투 소비 직후와 `PublishStage1Settlement` 사이에 호출한다. 성공 예약·게임 입력/영업 시계 잠금은 즉시 적용하되 수령 연출의 scaled 시간만 진행한다. 문 닫힘 완료/중단/OnDisable에서 같은 소유자·토큰으로 false를 호출한다. 엔딩 프론트는 `GameplayLoadingBridge.CanPlayStage2Ending`이 true가 된 뒤 시작하며, 결과/재화는 다시 쓰지 않는다. Changed는 활성화 시 구독/비활성화 시 해제하고 새 화면은 현재 보류 상태를 읽는다.
+- 검증: 관련 고유 36개 항목의 최신 결과가 통과했다(학교 29개, 기존 Stage1 시계/정산 5개, 학교 엔딩 스킵 1개, 튜토리얼 흐름 1개). 현금 범위 41종, 정상/과소/과다 거스름돈, 무효 입력/중복 소비 방지, 취소 후 재진입, 결제 중 마감, 세 학생 등장·수령·감정, 마지막 반응 후 자동 엔딩을 포함한다. 격리 프로젝트에서 무음으로 실행했으며 로컬 결과는 `UserSettings/Stage2ExperienceReview/cash-summary.json`이다.
+
+## 2026-11-12 Stage2 주문 읽기·포장·배달 경험 수정
+
+- 후속 수정: 숨기 수락 후 문을 열고 들어가는 연출 중에도 순찰 이동·방향 추첨이 계속된다. `transitioning`은 입력/은신 보호에만 사용하며 순찰 정지 조건에서 제외한다. 경계 밖에서 수락된 숨기 보호, ESC 일시정지, 실제 배달 모달의 순찰 정지 정책은 유지한다.
+- 사용자 확정: 학교 주문은 배달지와 원문 중심으로 표시한다. 주방·조립·포장·현관 주문창의 음식/재료/행동 정답 요약을 제거한다. 공통 기본 레시피 도움말과 실제 봉투 내용은 유지한다. 튜토리얼/Stage1 주문 표시는 유지한다.
+- 학교 오프닝 뒤 `SchoolCookingBriefing`, 학교 첫 도착 때 기존 도착 안내를 각각 확인한다. 각 안내가 `GameplayLoadingBridge.Begin/End`로 자기 토큰만 관리한다. `Stage1Run.SchoolCookingBriefingSeen`/`SchoolBriefingSeen`은 회차별 기록으로, 주방 왕복 시 보존하고 재도전 때 초기화한다. 설명은 시간/재화를 직접 수정하지 않는다.
+- 포장 화면의 `Stage1OrderBoard`는 조회용 `ViewedOrderIndex`를 공유한다. `PackingController.SelectBagNote(0 또는 101~105)`는 열린 포장창에서 다음 봉투의 수동 메모를 고른다. `Stage1Run.SetBagNote/ReadBagNote`는 실제 봉투 ID를 사용하고 씬 왕복에 보존, 새 회차에 삭제한다. 메모는 음식 정답이나 정산 대상에 영향을 주지 않는다.
+- 학교의 배달 방법과 봉투 선택은 한 화면이다. `SelectSchoolMethod(1=노크 후 놓기, 2=조용히 놓기)`는 선택만 바꾸며 호출 이력을 기록하지 않는다. `OpenConfirmation/Confirm`에서 유효한 방법·봉투·현재 회차/시간을 검사한 뒤 `TryDeliverAccepted`가 기존 A 정산 수락과 봉투 소비를 한 번 처리한다. 노크음은 이때만 난다. 취소한 노크 선택은 감액하지 않는다. Tutorial/Stage1의 실제 노크/벨 호출 이력은 유지한다.
+- 학교의 F 행동 선택에서는 시간/순찰/발각이 계속되고, 배달 선택부터는 선생님만 멈춘다. 은신 중에는 시간과 순찰이 계속된다. 바닥의 빨간 선/화살표는 기존 정확한 감지 길이를 표시하며 모델 범위를 바꾸지 않는다. 문짝/캐릭터 사본의 숨기 연출도 실제 좌표를 바꾸지 않는다.
+- 확정 정산 UI는 받은 금액·감액·사유를 먼저 표시한다. 공통 실패 화면은 `GameplayLoadingBridge.StageResult`(진행 중 null)와 `StageTimeExpired`를 매 프레임 읽어 확정 수익·목표·부족액과 사유를 표시한다. 구독/해제 없이 새 화면에서도 읽을 수 있으며 재정산하지 않는다.
+- 180초·목표 30,000원·주문당 10,000원·감자튀김 1개·기존 감액률은 유지한다. 보너스/팁/목표 하향은 추가하지 않는다.
+- 검증: 격리 Unity 프로젝트에서 `Stage2SchoolTests` 15개, `Stage2OpeningTests.DirectEntrySkipAndReentryRestoreState`, `AudioUiReviewTests.Room105WithoutLettuceUsesItsDisplayedRecipeAndSettlesWithoutDiscount`, `TutorialRefreshTests.BriefingGatesClockAndDeliveryShowsAutomaticRequestsAndBagChanges`를 통과했다. 최종 UI 변경 관련 항목을 다시 실행했고 1280×720/960×540 캡처로 배치도 확인했다. 로컬 상세 기록은 `UserSettings/Stage2ExperienceReview/summary.json`이다.
+
 ## 2026-11-11 학교 배달 시계·복도·주문·순찰 수정
 
 - 최신 사용자 요청이 아래 학교 초기 규칙보다 우선한다. 학교에서는 배달 방법/봉투 선택/전달 확인/전달 연출/결과 확인 중에도 영업 시간이 흐른다. `Stage1DeliveryController`는 학교일 때 자신의 시계 보류를 해제한다. Stage1/튜토리얼 정책은 유지한다.

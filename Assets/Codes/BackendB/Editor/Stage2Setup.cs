@@ -172,7 +172,7 @@ namespace CookAndRun.Delivery.Editor
             school.briefingPanel=Box(root.transform,"SchoolArrivalBriefing",Vector2.zero,new Vector2(680,370),new Color(1,.96f,.84f));
             DeliveryReadableStyle.FramePanel(school.briefingPanel);
             Label(school.briefingPanel.transform,"Title","학교에서는 선생님을 피하세요!",new Vector2(0,125),new Vector2(630,44),28);
-            Label(school.briefingPanel.transform,"Instructions","복도에서는 A/D로 걷기만 할 수 있어요.\n빨간 경계에 닿기 전에 F → 교실에 숨기를 선택하세요.\n숨은 뒤에도 복도와 선생님을 그대로 볼 수 있어요.\n행동 선택 중에는 시간과 순찰이 계속됩니다.\n배달을 선택하면 순찰이 멈춰요.\n요청대로 노크하거나 조용히 문 앞에 놓아주세요.",new Vector2(0,2),new Vector2(630,210),22);
+            Label(school.briefingPanel.transform,"Instructions","복도에서는 A/D로 걷기만 할 수 있어요.\n빨간 경계에 닿기 전에 F → 교실에 숨기를 선택하세요.\n숨은 뒤에도 복도와 선생님을 그대로 볼 수 있어요.\n행동 선택 중에는 시간과 순찰이 계속됩니다.\n배달·결제 중에도 선생님은 계속 순찰해요.\n주문대로 문 앞에 놓거나 학생에게 건네주세요.",new Vector2(0,2),new Vector2(630,210),22);
             school.briefingButton=Button(school.briefingPanel.transform,"Understood","알겠어요 · 배달 시작",new Vector2(0,-130),new Vector2(330,50));
             school.briefingPanel.SetActive(false);
             school.choicePanel=Box(root.transform,"ClassroomChoice",Vector2.zero,new Vector2(450,270),new Color(1,.96f,.84f));

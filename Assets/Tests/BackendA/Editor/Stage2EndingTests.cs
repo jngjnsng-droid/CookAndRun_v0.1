@@ -78,7 +78,8 @@ public sealed class Stage2EndingTests
                 int index=n%3;var order=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[index]);string bag="stage2-ending-"+n;
                 Assert.IsTrue(run.TryReceiveCookedBag(new Bag{id=bag,contents=order.expected},token));
                 Assert.IsTrue(run.Batch.Delivery.TryDeliverAccepted(order.orderId,bag,order.required,run.Batch.Delivery.Revision,true,
-                    r=>run.Settle(r,run.Batch.Rooms[index],token),null,out var result,out var reason),reason);
+                    r=>run.Settle(r,run.Batch.Rooms[index],token),null,out var result,out var reason,
+                    order.payment==DeliveryPayment.Cash?(int?)(order.cashReceived-order.displayPrice):null),reason);
                 flow.PublishStage1Settlement();
             }
             Assert.IsTrue(flow.IsStage2EndingPending);Assert.IsFalse(flow.IsStage1EndingPending);Assert.IsFalse(flow.CanAcceptActions);
@@ -180,8 +181,10 @@ public sealed class Stage2EndingTests
     }
     static IEnumerator Until(Func<bool> condition)
     {
+        Func<bool> ready=()=>condition() && !(Stage1Run.Instance?.IsSchool==true && SceneManager.GetActiveScene().name=="Kitchen" &&
+            !Flow.Instance.IsStage2OpeningPending && !Flow.Instance.IsEndingPending && !Stage1Run.Instance.Ended && !Stage1Run.Instance.SchoolCookingBriefingSeen);
         float end=Time.realtimeSinceStartup+60;
-        while(!condition() && Time.realtimeSinceStartup<end)yield return null;
-        Assert.IsTrue(condition(),"2번 엔딩 대기 시간 초과");
+        while(!ready() && Time.realtimeSinceStartup<end){TutorialTestActions.ClickBriefingIfVisible();yield return null;}
+        Assert.IsTrue(ready(),"2번 엔딩 대기 시간 초과 · "+SceneManager.GetActiveScene().name);
     }
 }

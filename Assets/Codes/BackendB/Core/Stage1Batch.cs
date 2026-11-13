@@ -54,9 +54,11 @@ namespace CookAndRun.Delivery
                     o.expected=OrderMeal(recipe,false);
                     SchoolBurger(o.expected,profiles[i]);
                     SchoolFoods(o.expected,drinks[i]);
-                    bool wantsKnock=i==knock || (i!=quiet && random.Next(2)==0);
-                    o.required=DeliveryAction.Door|(wantsKnock?DeliveryAction.Knock:DeliveryAction.None);
+                    bool wantsKnock=i!=quiet,hand=i!=quiet && i!=knock;
+                    o.required=(hand?DeliveryAction.Hand:DeliveryAction.Door)|(wantsKnock?DeliveryAction.Knock:DeliveryAction.None);
                     o.forbidden=wantsKnock?DeliveryAction.None:DeliveryAction.Knock;
+                    o.payment=hand && random.Next(2)==0?DeliveryPayment.Cash:DeliveryPayment.Prepaid;
+                    o.cashReceived=o.payment==DeliveryPayment.Cash?random.Next(10,51)*1000:0;
                     o.requestText=SchoolOrderWording.Describe(o,i==awkward);
                 }
                 if(!Delivery.AddOrder(o)) throw new InvalidOperationException("STAGE1 주문 생성 실패");

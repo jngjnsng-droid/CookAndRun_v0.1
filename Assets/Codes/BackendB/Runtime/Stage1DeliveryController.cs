@@ -33,7 +33,7 @@ namespace CookAndRun.Delivery
         public bool acceptDoorKey=true;
         /// <summary>학교 숨기 담당의 이동/입력 잠금. 표시 상태만 차단하며 시간/주문을 변경하지 않는다.</summary>
         public bool SchoolInputBlocked { get; set; }
-        /// <summary>공용 View 읽기: 학교는 손님 등장 없이 노크 후 놓기/바로 놓기 두 행동을 사용한다.</summary>
+        /// <summary>공용 View 읽기: 학교는 놓기 두 방식과 노크 후 학생 직접 전달을 사용한다. 벨은 없다.</summary>
         public bool IsSchoolDelivery => run!=null && run.IsSchool;
         [Min(.1f)] public float interactionRadius=1.15f;
         [Tooltip("문 기준 F 안내/메뉴 진입 반경(월드 단위). NPC 직접 전달의 interactionRadius와 별도이며 안내와 F가 같은 값을 사용한다.")]
@@ -44,8 +44,21 @@ namespace CookAndRun.Delivery
         int targetRoom=101,stage,selectedRevision,lastBatch=-1,menuFrame=-1;
         string selectedBag;
         DeliveryAction method;
+        DeliveryAction schoolPlan;
+        SchoolPaymentView paymentView;
+        bool paymentChosen,cashChosen;
+        int changeGiven;
+        /// <summary>학교 결제 표시 담당 읽기. 금액 편집은 현금 화면에서만 가능하고 일시정지/종료 때 false다.</summary>
+        public bool CanEditSchoolCash => IsSchoolDelivery && stage==4 && cashChosen && CanDeliver;
+        public bool SchoolHandDelivery => IsSchoolDelivery && method==DeliveryAction.Hand;
+        public bool SchoolCashSelected => SchoolHandDelivery && paymentChosen && cashChosen;
+        public int SchoolChangeGiven => changeGiven;
+        /// <summary>학교 View 읽기: 이번 화면의 놓기/직접 전달 계획. None은 미선택이다. 놓기 계획은 확정 때, 직접 전달 노크는 학생을 부를 때 실행한다.</summary>
+        public DeliveryAction SchoolPlan => schoolPlan;
         bool emerging,locked,oldMovement,finishedReaction;
         Coroutine presentationRoutine,emergenceRoutine;
+        int presentationToken;
+        bool finishingSchoolDelivery;
         Transform TargetDoor => doors[targetRoom-101];
         DeliveryOrder Order => run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[run.SelectedOrder]);
         int OrderCustomerIndex => System.Array.IndexOf(run.Batch.Rooms,targetRoom);
@@ -54,7 +67,11 @@ namespace CookAndRun.Delivery
         bool InRange {get {var point=run!=null && OrderCustomerIndex>=0 && (firstPerson==null || !firstPerson.IsOpen) && run.Batch.Outside[targetRoom-101]?Customer:TargetDoor;
             return Mathf.Abs(player.position.x-point.position.x)<=interactionRadius && Mathf.Abs(player.position.y-point.position.y)<1.5f;}}
         /// <summary>HUD가 읽는 모달 표시 상태. 버튼 겹침을 막는 표시 정보이며 판정에는 사용하지 않는다.</summary>
-        public bool IsModalOpen => view.IsReceiptOpen || view.window.activeSelf || stage==5 || (IsSchoolDelivery && stage==1) || emerging || (firstPerson!=null && firstPerson.IsOpen);
+        public bool IsModalOpen => view.IsReceiptOpen || view.window.activeSelf || stage==5 || (paymentView!=null && paymentView.IsOpen) || (IsSchoolDelivery && stage==1) || emerging || (firstPerson!=null && firstPerson.IsOpen);
+        /// <summary>학교 순찰 담당 읽기: 학생을 만나는 1인칭 화면과 조작 불가능한 등장/전달 연출만 발각에서 보호한다.
+        /// 복도의 방법·봉투 선택 및 연출이 끝난 결과 확인은 보호하지 않는다. 순찰·영업 시계를 멈추는 값이 아니다.</summary>
+        public bool ProtectsFromSchoolDetection => IsSchoolDelivery && isActiveAndEnabled &&
+            (emerging || (firstPerson!=null && firstPerson.IsOpen) || (stage==5 && !finishedReaction));
         bool CanAct => !SchoolInputBlocked && isActiveAndEnabled && run!=null && !run.Ended && Flow.Instance.CanAcceptActions;
         /// <summary>프론트/B 읽기: 가까운 문에서 F 안내와 메뉴 진입이 공유하는 조건. NPC가 안에 있어도 동작하며
         /// 다른 창·일시정지·로딩·등장·결과 중은 false다. 반경은 Inspector의 doorInteractionRadius(월드 단위)다.</summary>
@@ -73,7 +90,7 @@ namespace CookAndRun.Delivery
                 var settlement=Flow.Instance?.Session.SettledOrders.FirstOrDefault(s=>s.Outcome.OrderId==lastResult?.OrderId);
                 if(settlement==null)return "정산 내역을 확인 중입니다.";
                 string loss=settlement.Outcome.ChangeLoss>0?$"\n거스름돈 손실 -{settlement.Outcome.ChangeLoss:N0}원":"";
-                return $"기본 보상 {settlement.Outcome.BaseReward:N0}원\n감액 {settlement.AppliedPenaltyPercent}% (-{settlement.DiscountAmount:N0}원){loss}\n정산 금액 {settlement.NetReward:+#,0;-#,0;0}원";
+                return $"받은 금액 {settlement.NetReward:N0}원\n기본 보상 {settlement.Outcome.BaseReward:N0}원\n감액 {settlement.AppliedPenaltyPercent}% (-{settlement.DiscountAmount:N0}원){loss}";
             }
         }
         public Transform Customer => OrderCustomerIndex>=0?customers[OrderCustomerIndex].transform:TargetDoor;
@@ -110,7 +127,7 @@ namespace CookAndRun.Delivery
         /// <summary>구버전 버튼 연결 호환용. 영수증 창은 표시하지 않는다.</summary>
         public void OpenTravelReceipt() { view.CloseReceipts(); }
         /// <summary>HUD 읽기: 상호작용 중인 실제 배달지 ID. 이동/결과 중은 null이며 주문·정산 상태를 바꾸지 않는다.</summary>
-        public string ActiveDestinationId => stage==1 || stage==2 || stage==4 ? targetRoom.ToString() : null;
+        public string ActiveDestinationId => stage==1 || stage==2 || stage==3 || stage==4 ? targetRoom.ToString() : null;
         void RefreshWorld()
         {
             if(lastBatch!=run.Batch.BatchNumber) {
@@ -123,7 +140,7 @@ namespace CookAndRun.Delivery
         void Update()
         {
             if(run==null)return;
-            if(run.Ended || Flow.Instance.IsEndingPending) {AbortForEnd();return;}
+            if(run.Ended || Flow.Instance.IsEndingPending && !finishingSchoolDelivery) {AbortForEnd();return;}
             RefreshWorld();
             if(stage==0) {
                 targetRoom=101+Enumerable.Range(0,5).OrderBy(i=>Mathf.Abs(player.position.x-doors[i].position.x)).First();
@@ -136,8 +153,12 @@ namespace CookAndRun.Delivery
                 else if(stage!=0) {Flow.Instance.ConsumePauseShortcut();Close();}
                 return;
             }
+            if(IsSchoolDelivery && stage==3 && CanAct) {
+                if(k.digit1Key.wasPressedThisFrame || k.numpad1Key.wasPressedThisFrame)ChooseSchoolPayment(false);
+                else if(k.digit2Key.wasPressedThisFrame || k.numpad2Key.wasPressedThisFrame)ChooseSchoolPayment(true);
+            }
             if(acceptDoorKey && stage==0 && !view.IsReceiptOpen && k.fKey.wasPressedThisFrame) {OpenInteraction();return;}
-            if(stage==1 && !view.IsReceiptOpen && CanAct) {
+            if((stage==1 || IsSchoolDelivery && stage==2) && !view.IsReceiptOpen && CanAct) {
                 view.SetMenuKeyboardState(k.digit1Key.isPressed||k.numpad1Key.isPressed?1:k.digit2Key.isPressed||k.numpad2Key.isPressed?2:k.digit3Key.isPressed||k.numpad3Key.isPressed?3:0);
                 if(k.digit1Key.wasPressedThisFrame||k.numpad1Key.wasPressedThisFrame)ActivateInteractionSlot(1);
                 else if(k.digit2Key.wasPressedThisFrame||k.numpad2Key.wasPressedThisFrame)ActivateInteractionSlot(2);
@@ -158,7 +179,14 @@ namespace CookAndRun.Delivery
             UpdateSelected();
             // 현관에 새로 진입하면 항상 노크/벨/문 앞의 세 행동부터 시작한다. 실제 호출 이력은 보존한다.
             run.Batch.Outside[targetRoom-101]=false;
-            stage=1;view.ShowInteractionMenu(DeliveryCustomerState.Inside);
+            stage=1;
+            if(IsSchoolDelivery) {
+                schoolPlan=DeliveryAction.None;selectedBag=null;method=DeliveryAction.Door;stage=2;menuFrame=Time.frameCount;
+                paymentChosen=cashChosen=false;changeGiven=0;
+                view.ShowBags(run.Batch.Delivery,Order,schoolPlan);
+                view.message.text=Order.destinationId==targetRoom.ToString()?"주문을 읽고 배달 방법을 고르세요.":
+                    $"주문 1-{int.Parse(Order.destinationId)%100} / 현재 1-{targetRoom%100} · 100% 감액";
+            } else view.ShowInteractionMenu(DeliveryCustomerState.Inside);
             if(firstPerson!=null && !IsSchoolDelivery){firstPerson.SelectStage1Customer(CustomerIndex);firstPerson.Open(false);}
             GameAudio.Play(SoundCue.MenuOpen);
 
@@ -166,15 +194,9 @@ namespace CookAndRun.Delivery
         /// <summary>마우스/숫자키 공통. 고객 등장 후 2/3과 같은 프레임 중복 요청은 거부한다.</summary>
         public bool ActivateInteractionSlot(int slot)
         {
+            if(IsSchoolDelivery && stage==2)return SelectSchoolMethod(slot);
             if(!CanAct || stage!=1 || view.IsReceiptOpen || !InRange || emerging || menuFrame==Time.frameCount || !view.actionArea.activeInHierarchy)return false;
-            if(IsSchoolDelivery) {
-                if(slot!=1 && slot!=2)return false;
-                if(slot==1) {
-                    if(!run.Batch.Call(run.SelectedOrder,targetRoom,DeliveryAction.Knock))return false;
-                    GameAudio.Play(SoundCue.Knock);
-                }
-                ChooseDelivery(DeliveryAction.Door);menuFrame=Time.frameCount;return true;
-            }
+            if(IsSchoolDelivery)return false;
             if(CustomerState==DeliveryCustomerState.Available) {if(slot!=1)return false;ChooseDelivery(DeliveryAction.Hand);}
             else if(slot==3)ChooseDelivery(DeliveryAction.Door);
             else if(slot==1||slot==2) {
@@ -191,6 +213,20 @@ namespace CookAndRun.Delivery
             } else return false;
             menuFrame=Time.frameCount;return true;
         }
+        /// <summary>학교 방법 버튼/1~3 입력 담당. 1/2는 놓기 계획만 선택한다. 3은 실제 노크 후 학생을 부른다.
+        /// 닫힘/정지/직접 전달 중/잘못된 입력이면 false. 실제 노크 이력은 취소해도 남고 봉투는 최종 확정에만 소비한다.</summary>
+        public bool SelectSchoolMethod(int slot) {
+            if(!IsSchoolDelivery || SchoolHandDelivery || stage!=2 || !CanDeliver || menuFrame==Time.frameCount || slot<1 || slot>3)return false;
+            if(slot==3) {
+                if(firstPerson==null || !run.Batch.Call(run.SelectedOrder,targetRoom,DeliveryAction.Knock))return false;
+                method=DeliveryAction.Hand;schoolPlan=DeliveryAction.Knock|DeliveryAction.Hand;selectedBag=null;
+                firstPerson.SelectStage1Customer(CustomerIndex);firstPerson.Open(false);
+                emerging=true;view.Hide();menuFrame=Time.frameCount;
+                emergenceRoutine=StartCoroutine(EmergeFirstPerson(DeliveryAction.Knock));return true;
+            }
+            schoolPlan=DeliveryAction.Door|(slot==1?DeliveryAction.Knock:DeliveryAction.None);
+            view.ShowActions(schoolPlan);menuFrame=Time.frameCount;return true;
+        }
         IEnumerator Emerge(int index)
         {
             var npc=customers[index];var destination=npc.transform.position;
@@ -206,7 +242,27 @@ namespace CookAndRun.Delivery
             if(run.Ended)yield break;
             run.Batch.Outside[targetRoom-101]=true;
             emerging=false;emergenceRoutine=null;stage=1;
-            view.ShowInteractionMenu(CustomerState);
+            if(IsSchoolDelivery) {
+                stage=3;EnsurePaymentView();paymentView.ShowChoice();
+            } else view.ShowInteractionMenu(CustomerState);
+        }
+        void EnsurePaymentView() {
+            if(paymentView!=null)return;
+            var go=new GameObject("SchoolPayment",typeof(RectTransform),typeof(SchoolPaymentView));
+            go.transform.SetParent(view.transform,false);paymentView=go.GetComponent<SchoolPaymentView>();paymentView.Bind(this);
+        }
+        /// <summary>학생 응대 1/2 버튼: 선결제/현금 방식을 주문과 대조한다. 잘못 선택하면 안내만 하고 봉투/돈은 바꾸지 않는다.</summary>
+        public bool ChooseSchoolPayment(bool cash) {
+            if(!IsSchoolDelivery || stage!=3 || !CanDeliver || emerging)return false;
+            if((Order.payment==DeliveryPayment.Cash)!=cash) {
+                paymentView.ShowMessage(cash?"이미 결제한 주문이에요. 바로 건네주세요.":"현금 주문이에요. 현금 결제를 선택해 주세요.");return false;
+            }
+            paymentChosen=true;cashChosen=cash;changeGiven=0;paymentView.Hide();stage=1;OpenBag();return true;
+        }
+        /// <summary>현금 버튼 담당: 천원/오천원/만원 또는 0(초기화)만 수락. 합계는 0~50,000원이며 정산 전까지 표시만 바꾼다.</summary>
+        public bool AddSchoolChange(int amount) {
+            if(!CanEditSchoolCash || (amount!=0 && amount!=1000 && amount!=5000 && amount!=10000) || changeGiven+amount>50000)return false;
+            changeGiven=amount==0?0:changeGiven+amount;paymentView.UpdateCash(changeGiven);return true;
         }
         /// <summary>문 앞은 집 안 상태, 직접 전달은 나온 고객 상태에서만 선택. 거부 시 봉투/주문 변경 없음.</summary>
         public void ChooseDelivery(DeliveryAction value)
@@ -218,7 +274,9 @@ namespace CookAndRun.Delivery
         public void OpenBag()
         {
             if(!CanDeliver || view.IsReceiptOpen || (stage!=1&&stage!=2&&stage!=4))return;
-            stage=2;view.ShowBags(run.Batch.Delivery,Order,run.Batch.Calls(run.SelectedOrder)|method);
+            if(paymentView!=null)paymentView.Hide();
+            if(IsSchoolDelivery)selectedBag=null;
+            stage=2;view.ShowBags(run.Batch.Delivery,Order,IsSchoolDelivery?schoolPlan:run.Batch.Calls(run.SelectedOrder)|method);
 
         }
         // 기존 씬의 영수증 선택 안내와 배경은 표시하지 않는다. 요청사항은 HUD 한 곳에서 표시한다.
@@ -236,6 +294,11 @@ namespace CookAndRun.Delivery
         }
         public void OpenConfirmation()
         {
+            if(IsSchoolDelivery){
+                if(stage!=2 || !CanDeliver || selectedBag==null || schoolPlan==DeliveryAction.None)return;
+                if(SchoolCashSelected) {stage=4;view.Hide();EnsurePaymentView();paymentView.ShowCash(Order,changeGiven);}
+                else Confirm();return;
+            }
             if(stage!=2 || !CanDeliver || view.IsReceiptOpen || selectedBag==null)return;
             var bag=run.Batch.Delivery.ReadBag(selectedBag);if(bag==null)return;
             stage=4;view.ShowConfirmation(bag,run.Batch.Calls(run.SelectedOrder)|method);
@@ -245,27 +308,41 @@ namespace CookAndRun.Delivery
         /// <summary>최종 전달 확정. 오배달도 감액 후 완료하고 봉투 하나만 소비. 종료/재선택/중복/이전 시도는 무소비.</summary>
         public void Confirm()
         {
-            if(stage!=4 || !CanDeliver || view.IsReceiptOpen)return;
+            if((IsSchoolDelivery?(SchoolCashSelected?stage!=4:stage!=2) || schoolPlan==DeliveryAction.None:stage!=4) || !CanDeliver || view.IsReceiptOpen || selectedBag==null)return;
+            if(SchoolHandDelivery && !paymentChosen)return;
             int token=run.AttemptToken;
             string extra=Order.destinationId!=targetRoom.ToString()?$"{Destination(Order.destinationId)} 주문을 {Destination(targetRoom.ToString())}에 전달했습니다. 100% 감액됩니다.":null;
-            if(!run.Batch.Delivery.TryDeliverAccepted(Order.orderId,selectedBag,run.Batch.Calls(run.SelectedOrder)|method,
-                selectedRevision,true,r=>run.Settle(r,targetRoom,token),extra,out var result,out var rejection)) {view.SetMessage(rejection);return;}
+            var actions=IsSchoolDelivery?schoolPlan|run.Batch.Calls(run.SelectedOrder):run.Batch.Calls(run.SelectedOrder)|method;
+            if(!run.Batch.Delivery.TryDeliverAccepted(Order.orderId,selectedBag,actions,
+                selectedRevision,true,r=>run.Settle(r,targetRoom,token),extra,out var result,out var rejection,SchoolCashSelected?(int?)changeGiven:null)) {
+                if(paymentView!=null && paymentView.IsOpen)paymentView.ShowMessage(rejection);else view.SetMessage(rejection);return;}
             lastResult=result;stage=5;finishedReaction=false;
+            if(paymentView!=null)paymentView.Hide();
+            if(SchoolHandDelivery) {
+                presentationToken=token;finishingSchoolDelivery=Flow.Instance.SetStage2DeliveryPresentation(this,token,true);
+            }
+            if(IsSchoolDelivery && !SchoolHandDelivery && (schoolPlan&DeliveryAction.Knock)!=0)GameAudio.Play(SoundCue.Knock);
             if(method==DeliveryAction.Door && doorBags!=null)run.Batch.LeftBags[targetRoom-101]=true;
-            if(firstPerson!=null && !IsSchoolDelivery)view.Hide();else view.BeginHandoff(result);
+            if(firstPerson!=null && (!IsSchoolDelivery || SchoolHandDelivery))view.Hide();else view.BeginHandoff(result);
             presentationRoutine=StartCoroutine(Present(result));run.NotifyChanged();Flow.Instance.PublishStage1Settlement();
         }
         IEnumerator Present(DeliveryResult result)
         {
             string response=GameAudio.ReactionLine(result.Success);
-            if(firstPerson!=null && !IsSchoolDelivery) {
+            bool npcPresentation=firstPerson!=null && (!IsSchoolDelivery || (result.Actions&DeliveryAction.Hand)!=0);
+            if(npcPresentation) {
                 yield return firstPerson.Deliver(result,response,CurrentCustomerVoice);
                 if(run.Ended)yield break;
                 firstPerson.Close();
                 run.Batch.Outside[targetRoom-101]=false;
-            } else yield return view.AnimateHandoff(TargetDoor);
+                ReleaseSchoolPresentation();
+                if(Flow.Instance.IsEndingPending) {finishedReaction=true;presentationRoutine=null;yield break;}
+            } else {
+                if(IsSchoolDelivery && (result.Actions&DeliveryAction.Knock)!=0)yield return new WaitForSeconds(.4f);
+                yield return view.AnimateHandoff(TargetDoor);
+            }
             if(run.Ended)yield break;
-            float audioSeconds=IsSchoolDelivery?GameAudio.PlayDelivery(result,result.Success,NpcVoice.None,this):firstPerson==null?GameAudio.PlayDelivery(result,result.Success,CurrentCustomerVoice,this):0;
+            float audioSeconds=npcPresentation?0:GameAudio.PlayDelivery(result,result.Success,IsSchoolDelivery?NpcVoice.None:CurrentCustomerVoice,this);
             view.customerPortrait.sprite=CustomerIndex>=0?customers[CustomerIndex].sprite:null;
             view.ShowReaction(result,response,CustomerState!=DeliveryCustomerState.Available);view.ShowCustomerResponse(response);
             if(IsSchoolDelivery)view.speech.gameObject.SetActive(false);
@@ -295,16 +372,16 @@ namespace CookAndRun.Delivery
         public void ReturnToShop() {if(CanAct)run.Travel("Kitchen");}
         string Destination(string id) => IsSchoolDelivery?SchoolOrderWording.Destination(id):id+"호";
         /// <summary>ESC/닫기. 결과 처리 중에는 무시하고 실제 호출 기록은 보존한다.</summary>
-        public void Close() {if(stage==5 || emerging)return;if(stage!=0)GameAudio.Play(SoundCue.Cancel);if(run!=null)run.Batch.Outside[targetRoom-101]=false;stage=0;selectedBag=null;method=DeliveryAction.None;view.Hide();if(firstPerson!=null)firstPerson.Close();}
+        public void Close() {if(stage==5 || emerging)return;if(stage!=0)GameAudio.Play(SoundCue.Cancel);if(run!=null)run.Batch.Outside[targetRoom-101]=false;stage=0;selectedBag=null;method=DeliveryAction.None;view.Hide();if(paymentView!=null)paymentView.Hide();if(firstPerson!=null)firstPerson.Close();}
         void LateUpdate()
         {
             if(run==null)return;
-            if(run.Ended || Flow.Instance.IsEndingPending) {AbortForEnd();return;}
+            if(run.Ended || Flow.Instance.IsEndingPending && !finishingSchoolDelivery) {AbortForEnd();return;}
             LayoutOrderContext();
             bool modal=!run.Ended && (SchoolInputBlocked || IsModalOpen || run.hud.ordersPanel.activeSelf);
             if(modal && run.hud.navigation!=null)run.hud.navigation.SetActive(false);
             // 자동 요청사항은 조회 표시다. NPC 전달·반응·결과 확인 중에는 영업 시간 진행.
-            // 학교는 방법/봉투 선택·전달 확인 중에도 시계가 흐른다. 이동 및 선생님 순찰 잠금과 분리한다.
+            // 학교는 방법/봉투 선택·전달 확인 중에도 시계와 순찰이 흐른다. 플레이어 입력 잠금과 분리한다.
             // 기존 Stage1의 봉투 선택/전달 확인 시계 정지는 유지한다.
             bool holdClock=!IsSchoolDelivery && stage!=5 && view.window.activeSelf;
             Flow.Instance.SetBusinessClockSuspended(this,holdClock);
@@ -315,6 +392,8 @@ namespace CookAndRun.Delivery
         }
         void AbortForEnd()
         {
+            ReleaseSchoolPresentation();
+            if(paymentView!=null)paymentView.Hide();
             if(presentationRoutine!=null) {StopCoroutine(presentationRoutine);presentationRoutine=null;}
             if(emergenceRoutine!=null){StopCoroutine(emergenceRoutine);emergenceRoutine=null;}emerging=false;
             if(firstPerson!=null)firstPerson.Close();
@@ -326,6 +405,8 @@ namespace CookAndRun.Delivery
         }
         void OnDisable()
         {
+            ReleaseSchoolPresentation();
+            if(paymentView!=null)paymentView.Hide();
             StopAllCoroutines();presentationRoutine=emergenceRoutine=null;emerging=false;
             if(firstPerson!=null)firstPerson.Close();
             GameAudio.StopVoice(this);
@@ -334,5 +415,9 @@ namespace CookAndRun.Delivery
             if(run!=null && player!=null && !run.Ended)run.ReturnPositionX=player.position.x;
         }
         void OnDestroy() {if(presentation!=null)Destroy(presentation);}
+        void ReleaseSchoolPresentation() {
+            if(finishingSchoolDelivery && Flow.Instance!=null)Flow.Instance.SetStage2DeliveryPresentation(this,presentationToken,false);
+            finishingSchoolDelivery=false;
+        }
     }
 }

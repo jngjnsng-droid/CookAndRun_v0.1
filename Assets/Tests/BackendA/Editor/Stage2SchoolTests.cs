@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Linq;
 using CookAndRun.Delivery;
+using CookAndRun.Cooking;
 using CookAndRun.Progression;
 using NUnit.Framework;
 using UnityEditor;
@@ -11,7 +12,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using Object=UnityEngine.Object;
 
-public sealed class Stage2SchoolTests
+public sealed partial class Stage2SchoolTests
 {
     [SetUp]public void Preserve()=>TutorialTestActions.BeginSavedProfile(nameof(Stage2SchoolTests));
     [TearDown]public void Restore()=>TutorialTestActions.EndSavedProfile(nameof(Stage2SchoolTests));
@@ -28,7 +29,7 @@ public sealed class Stage2SchoolTests
                 Assert.AreEqual(1,o.expected.foods.Single(a=>a.id=="fries").count);
                 StringAssert.Contains("감자튀김 한 개",o.requestText);
                 Assert.AreEqual(10000,o.displayPrice);StringAssert.StartsWith("s2-",id);
-                Assert.AreEqual(DeliveryAction.None,(o.required|o.forbidden)&(DeliveryAction.Bell|DeliveryAction.Hand));
+                Assert.AreEqual(DeliveryAction.None,(o.required|o.forbidden)&DeliveryAction.Bell);
                 Assert.IsFalse(o.requestText.Contains("벨"));Assert.IsFalse(batch.Call(Array.IndexOf(batch.OrderIds,id),int.Parse(o.destinationId),DeliveryAction.Bell));
                 var bag=new Bag{id="valid",contents=batch.Delivery.ReadOrder(id).expected};
                 Assert.AreEqual(0,Stage1Batch.Penalty(o,bag,o.required,int.Parse(o.destinationId)));
@@ -37,6 +38,8 @@ public sealed class Stage2SchoolTests
             }
             var orders=batch.OrderIds.Select(batch.Delivery.ReadOrder).ToArray();
             Assert.AreEqual(1,orders.Count(o=>o.requestText.Contains("원해요")));
+            Assert.AreEqual(1,orders.Count(o=>(o.required&DeliveryAction.Hand)!=0));
+            Assert.AreEqual(3,orders.Select(o=>o.required).Distinct().Count(),"한 묶음에 세 배달 유형을 배치");
             Assert.AreEqual(3,orders.Select(o=>string.Join(";",o.expected.burgers[0].ingredients.OrderBy(a=>a.id).Select(a=>a.id+"="+a.count))).Distinct().Count());
             Assert.IsTrue(orders.Any(o=>(o.required&DeliveryAction.Knock)!=0));Assert.IsTrue(orders.Any(o=>(o.forbidden&DeliveryAction.Knock)!=0));
             Assert.IsTrue(orders.All(o=>o.expected.foods.Single(a=>a.id=="fries").count==1));
@@ -64,6 +67,18 @@ public sealed class Stage2SchoolTests
         Assert.AreEqual(30123,s.Wallet);Assert.IsFalse(s.TryFailChapter("중복"));
         Assert.IsTrue(s.RetryChapter(true));Assert.AreEqual(2,s.ChapterNumber);Assert.AreEqual(180,s.RemainingSeconds);
         Assert.AreEqual(30123,s.Wallet);Assert.AreEqual(0,s.CompletedOrders);Assert.AreNotEqual(old,s.RunId);
+    }
+    [Test]public void FailureSummaryUsesSettledShortfallAndPreservesForcedReason()
+    {
+        var session=new GameSession(0,true,new[]{new ChapterRules(1,180,20000),new ChapterRules(2,180,30000)});
+        session.PrepareSelectedChapter(2);session.StartChapter();
+        session.TrySettleOrder(new OrderOutcome(session.RunId,2,"review",27000));session.AdvanceTime(181);
+        var type=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CookAndRun.Presentation.StageFailureScreen")).First(t=>t!=null);
+        var method=type.GetMethod("FailureSummary",System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic);
+        string text=(string)method.Invoke(null,new object[]{session.LastResult,true});
+        StringAssert.Contains("시간이 끝났어요",text);StringAssert.Contains("27,000 / 목표 30,000원",text);StringAssert.Contains("3,000원 부족",text);
+        Assert.AreEqual(27000,session.Wallet);Assert.IsTrue(session.RetryChapter(true));session.StartChapter();Assert.IsTrue(session.TryFailChapter("선생님에게 들켰어요!"));
+        text=(string)method.Invoke(null,new object[]{session.LastResult,false});StringAssert.StartsWith("선생님에게 들켰어요!",text);
     }
     [Test]public void RandomPatrolTurnsInsideCorridorAndVariesAcrossAttempts()
     {
@@ -124,8 +139,11 @@ public sealed class Stage2SchoolTests
     }
     static IEnumerator Until(Func<bool> condition,int seconds=30)
     {
-        float end=Time.realtimeSinceStartup+seconds;while(!condition()&&Time.realtimeSinceStartup<end)yield return null;
-        Assert.IsTrue(condition(),"Stage2 상태 전환 제한 시간");
+        // 주방 진입의 첫 프레임에는 설명이 생성되기 전일 수 있다. 사용자의 설명 확인까지 기다린다.
+        Func<bool> ready=()=>condition() && !(Stage1Run.Instance?.IsSchool==true && SceneManager.GetActiveScene().name=="Kitchen" &&
+            !GameFlowController.Instance.IsStage2OpeningPending && !GameFlowController.Instance.IsEndingPending && !Stage1Run.Instance.Ended && !Stage1Run.Instance.SchoolCookingBriefingSeen);
+        float end=Time.realtimeSinceStartup+seconds;while(!ready()&&Time.realtimeSinceStartup<end){TutorialTestActions.ClickBriefingIfVisible();yield return null;}
+        Assert.IsTrue(ready(),"Stage2 상태 전환 제한 시간 · "+SceneManager.GetActiveScene().name);
     }
     static void Capture(string name)
     {
@@ -145,6 +163,63 @@ public sealed class Stage2SchoolTests
         yield return Until(()=>school.BriefingOpen || Stage1Run.Instance.SchoolBriefingSeen);
         if(school.BriefingOpen){Capture("00_SchoolBriefing");school.ConfirmBriefing();}
         yield return new WaitForSeconds(.4f);
+    }
+    static void SetSafeSchoolPatrol(SchoolDeliveryController school,float deliveryX)
+    {
+        // 봉투/정산 검증은 반대쪽 끝에서 순찰을 시작한다. 접근/발각은 별도 실제 경계 통과 테스트에서 검증한다.
+        float start=deliveryX>=0?-20:20;
+        var patrol=new SchoolPatrol(-21,21,start,start<0?-1:1,school.speed,school.detectionRange,4,7,9);
+        typeof(SchoolDeliveryController).GetProperty(nameof(SchoolDeliveryController.Patrol)).SetValue(school,patrol);
+        Stage1Run.Instance.SchoolPatrol=patrol;
+    }
+    static SchoolPatrol PutTeacherNear(SchoolDeliveryController school,float distance)
+    {
+        var patrol=new SchoolPatrol(-21,21,school.delivery.player.position.x+distance,-1,school.speed,school.detectionRange,100,100,1);
+        typeof(SchoolDeliveryController).GetProperty(nameof(SchoolDeliveryController.Patrol)).SetValue(school,patrol);
+        Stage1Run.Instance.SchoolPatrol=patrol;return patrol;
+    }
+    [UnityTest]public IEnumerator CorridorDeliverySelectionCanBeCaughtWithoutLateSettlement()
+    {
+        if(!Application.isPlaying)EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        yield return new EnterPlayMode();yield return CorridorDetection(false);yield return new ExitPlayMode();
+    }
+    [UnityTest]public IEnumerator DoorstepAnimationIsProtectedButResultReturnsToCorridorDanger()
+    {
+        if(!Application.isPlaying)EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        yield return new EnterPlayMode();yield return CorridorDetection(true);yield return new ExitPlayMode();
+    }
+    static IEnumerator CorridorDetection(bool handoff)
+    {
+        yield return LoadSchool();var run=Stage1Run.Instance;var flow=GameFlowController.Instance;
+        var school=Object.FindFirstObjectByType<SchoolDeliveryController>();var c=school.delivery;
+        var order=run.Batch.OrderIds.Select(run.Batch.Delivery.ReadOrder).First(o=>(o.required&DeliveryAction.Door)!=0);
+        int room=int.Parse(order.destinationId);SetSafeSchoolPatrol(school,c.doors[room-101].position.x);
+        school.enabled=false;c.player.position=new Vector3(c.doors[room-101].position.x,c.player.position.y,0);
+        Assert.IsTrue(run.TryReceiveCookedBag(new Bag{id="patrol-door",contents=order.expected},run.AttemptToken));
+        yield return null;c.OpenInteraction();school.enabled=true;yield return null;yield return null;
+        Assert.IsTrue(c.IsModalOpen);Assert.IsFalse(c.ProtectsFromSchoolDetection);
+        Assert.IsTrue(c.SelectSchoolMethod((order.required&DeliveryAction.Knock)!=0?1:2));c.SelectBag("patrol-door");
+        long wallet=flow.Session.Wallet;SchoolPatrol patrol;
+        if(handoff) {
+            c.OpenConfirmation();Assert.IsTrue(c.ProtectsFromSchoolDetection);Assert.IsFalse(c.firstPerson.IsOpen);
+            Assert.AreEqual(1,flow.Session.CompletedOrders);patrol=PutTeacherNear(school,2.3f);
+            float x=patrol.X;yield return new WaitForSeconds(.1f);
+            Assert.AreNotEqual(x,patrol.X);Assert.IsFalse(run.Ended);Assert.IsTrue(c.ProtectsFromSchoolDetection);
+            yield return Until(()=>c.ReactionFinished);Assert.IsFalse(c.ProtectsFromSchoolDetection);
+            // 결과 확인은 복도에 돌아온 상태다. 새 접근이 생기면 더 이상 보호하지 않는다.
+            patrol=PutTeacherNear(school,.8f);
+        } else {
+            patrol=PutTeacherNear(school,school.detectionRange+.8f);yield return null;
+            Assert.IsTrue(school.warning.gameObject.activeSelf,"복도 봉투 선택 중 접근 경고가 보인다.");
+            flow.SetPaused(true);float x=patrol.X;double seconds=flow.Session.RemainingSeconds;
+            yield return new WaitForSecondsRealtime(.15f);Assert.AreEqual(x,patrol.X);Assert.AreEqual(seconds,flow.Session.RemainingSeconds);
+            flow.SetPaused(false);
+        }
+        yield return Until(()=>run.Ended);yield return null;c.Confirm();
+        Assert.IsFalse(flow.Session.LastResult.Passed);StringAssert.Contains("선생님",flow.Session.LastResult.FailureReason);
+        Assert.AreEqual(handoff?1:0,flow.Session.CompletedOrders);Assert.AreEqual(wallet+(handoff?10000:0),flow.Session.Wallet);
+        Assert.IsFalse(c.view.window.activeSelf);Assert.IsFalse(c.firstPerson.IsOpen);
+        float stopped=patrol.X;yield return new WaitForSecondsRealtime(.1f);Assert.AreEqual(stopped,patrol.X);
     }
     [UnityTest]public IEnumerator CorridorEndsHaveWalkableFloorAndStopAtOuterWalls()
     {
@@ -177,6 +252,35 @@ public sealed class Stage2SchoolTests
         yield return new EnterPlayMode();
         yield return HiddenJourney();
         yield return new ExitPlayMode();
+    }
+    [UnityTest]public IEnumerator HidingEntranceKeepsTeacherMovingAndHonorsPause()
+    {
+        if(!Application.isPlaying)EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        yield return new EnterPlayMode();yield return HidingEntrance();yield return new ExitPlayMode();
+    }
+    static IEnumerator HidingEntrance()
+    {
+        yield return LoadSchool();var run=Stage1Run.Instance;var flow=GameFlowController.Instance;
+        var school=Object.FindFirstObjectByType<SchoolDeliveryController>();var c=school.delivery;
+        c.player.position=new Vector3(c.doors[0].position.x,c.player.position.y,0);yield return null;
+        // 숨기 수락 직후 경계가 통과하는 조건. 플레이어는 실제 첫 교실 앞에 있다.
+        var patrol=new SchoolPatrol(-21,21,c.player.position.x+school.detectionRange+.1f,-1,school.speed,school.detectionRange,4,7,42);
+        typeof(SchoolDeliveryController).GetProperty(nameof(SchoolDeliveryController.Patrol)).SetValue(school,patrol);run.SchoolPatrol=patrol;
+        Assert.IsFalse(patrol.Sees(c.player.position.x));school.OpenChoice();school.hideButton.onClick.Invoke();
+        Assert.IsFalse(school.IsHidden,"문 열림 연출이 아직 진행 중");Assert.IsTrue(c.SchoolInputBlocked);
+        float before=patrol.X;double remaining=flow.Session.RemainingSeconds;
+        flow.SetPaused(true);yield return new WaitForSecondsRealtime(.15f);
+        Assert.AreEqual(before,patrol.X);Assert.AreEqual(remaining,flow.Session.RemainingSeconds);Assert.IsFalse(school.IsHidden);
+        flow.SetPaused(false);bool movedWhileEntering=false;float deadline=Time.realtimeSinceStartup+3;
+        while(!school.IsHidden && !run.Ended && Time.realtimeSinceStartup<deadline) {
+            float previous=patrol.X;yield return null;
+            movedWhileEntering|=Mathf.Abs(patrol.X-previous)>.00001f;
+        }
+        Assert.IsTrue(movedWhileEntering,"숨기 연출을 기다리는 동안에도 순찰이 움직여야 한다.");
+        Assert.IsTrue(school.IsHidden);Assert.IsFalse(run.Ended);Assert.Less(flow.Session.RemainingSeconds,remaining);
+        Assert.IsTrue(patrol.Sees(c.player.position.x),"문 열림 중 경계가 도착해도 이미 수락한 숨기는 보호한다.");
+        Assert.AreEqual(patrol.X,school.teacher.transform.position.x,.001f);
+        school.ExitClassroom();Assert.IsTrue(run.Ended,"경계 안에서 다시 나오면 기존처럼 발각된다.");
     }
     static IEnumerator HiddenJourney()
     {
@@ -227,39 +331,35 @@ public sealed class Stage2SchoolTests
         Assert.IsNotNull(school,"학교 컴포넌트. roots="+string.Join(",",SceneManager.GetActiveScene().GetRootGameObjects().Select(g=>g.name)));
         Assert.IsNotNull(run,"실제 Run");var c=school.delivery;
         c.acceptDoorKey=false;
-        var o=run.Batch.OrderIds.Select(run.Batch.Delivery.ReadOrder).Single(order=>order.expected.foods.Count==4);int room=int.Parse(o.destinationId);
+        var o=run.Batch.OrderIds.Select(run.Batch.Delivery.ReadOrder).First(order=>(order.required&DeliveryAction.Door)!=0);int room=int.Parse(o.destinationId);
+        SetSafeSchoolPatrol(school,c.doors[room-101].position.x);
         Assert.IsTrue(run.TryReceiveCookedBag(new Bag{id="school-test-bag",contents=o.expected},run.AttemptToken));
         // 순간이동 자체는 순찰 테스트가 아니므로 이동 프레임만 컴포넌트를 꺼 둔다.
         school.enabled=false;c.player.position=new Vector3(c.doors[room-101].position.x,c.player.position.y,0);yield return null;yield return null;c.OpenInteraction();school.enabled=true;yield return null;
-        Assert.IsFalse(c.firstPerson.IsOpen);Assert.IsFalse(c.view.actionButtons[0].gameObject.activeSelf);
+        Assert.IsFalse(c.firstPerson.IsOpen);Assert.IsFalse(c.view.actionButtons[0].gameObject.activeInHierarchy);
         var flow=GameFlowController.Instance;float teacherX=school.Patrol.X;double time=flow.Session.RemainingSeconds;
-        yield return new WaitForSecondsRealtime(.2f);Assert.AreEqual(teacherX,school.Patrol.X);
+        yield return new WaitForSecondsRealtime(.2f);Assert.AreNotEqual(teacherX,school.Patrol.X,"복도 배달 방법 선택 중에도 순찰 진행");
         Assert.Less(flow.Session.RemainingSeconds,time,"학교 배달 방법 선택 중에도 시계 진행");
-        Capture("06_Door");Assert.IsFalse(c.ActivateInteractionSlot(3));
+        Capture("06_Door");Assert.IsFalse(c.ActivateInteractionSlot(4));
         Assert.IsTrue(c.ActivateInteractionSlot((o.required&DeliveryAction.Knock)!=0?1:2));
         yield return null;yield return null;
         time=flow.Session.RemainingSeconds;yield return new WaitForSecondsRealtime(.2f);
-        Assert.Less(flow.Session.RemainingSeconds,time,"봉투 선택 중에도 시계 진행");Assert.AreEqual(teacherX,school.Patrol.X);
+        Assert.Less(flow.Session.RemainingSeconds,time,"봉투 선택 중에도 시계 진행");Assert.AreNotEqual(teacherX,school.Patrol.X);
         Assert.AreEqual(330,run.hud.ordersPanel.GetComponent<Stage1OrderBoard>().PanelSize.x);
         Capture("07_BagSelection");
         var viewport=(RectTransform)run.hud.ordersPanel.transform.Find("OrderViewport");
-        foreach(var food in o.expected.foods) {
-            var text=viewport.Find("Details/Item_"+food.id+"/Quantity").GetComponent<UnityEngine.UI.Text>();
-            Assert.LessOrEqual(text.preferredHeight,text.rectTransform.rect.height+1,"학교 배달 수량 숫자 잘림");
-            var corners=new Vector3[4];text.rectTransform.GetWorldCorners(corners);
-            Assert.GreaterOrEqual(viewport.InverseTransformPoint(corners[0]).y,viewport.rect.yMin-1,"네 번째 음식 수량도 첫 화면에서 보여야 한다.");
-        }
+        AssertWrittenOrder(run.hud.ordersPanel.transform,o);
         var orderScroll=viewport.GetComponent<UnityEngine.UI.ScrollRect>();
         orderScroll.verticalNormalizedPosition=0;Capture("16_IngredientQuantities");
         orderScroll.verticalNormalizedPosition=1;yield return null;yield return null;
         var slot=c.view.slots.Single(s=>s.BagId=="school-test-bag");
         ClickVisible(slot.button);Assert.IsTrue(slot.selection.enabled,"화면의 실제 봉투 버튼을 클릭해 선택한다.");
-        c.OpenConfirmation();yield return null;time=flow.Session.RemainingSeconds;
+        yield return null;time=flow.Session.RemainingSeconds;
         yield return new WaitForSecondsRealtime(.2f);
-        Assert.Less(flow.Session.RemainingSeconds,time,"전달 확인 중에도 시계 진행");Assert.AreEqual(teacherX,school.Patrol.X);
-        flow.SetPaused(true);time=flow.Session.RemainingSeconds;
-        yield return new WaitForSecondsRealtime(.15f);Assert.AreEqual(time,flow.Session.RemainingSeconds,"명시적 일시정지는 유지");
-        flow.SetPaused(false);Capture("07_Confirmation");c.Confirm();c.Confirm();
+        Assert.Less(flow.Session.RemainingSeconds,time,"전달 확인 중에도 시계 진행");Assert.AreNotEqual(teacherX,school.Patrol.X);
+        flow.SetPaused(true);time=flow.Session.RemainingSeconds;teacherX=school.Patrol.X;
+        yield return new WaitForSecondsRealtime(.15f);Assert.AreEqual(time,flow.Session.RemainingSeconds,"명시적 일시정지는 유지");Assert.AreEqual(teacherX,school.Patrol.X);
+        flow.SetPaused(false);yield return null;yield return null;Capture("07_CombinedDelivery");c.OpenConfirmation();c.Confirm();
         yield return Until(()=>c.ReactionFinished);Assert.AreEqual(1,GameFlowController.Instance.Session.CompletedOrders);
         Assert.AreEqual(10000,GameFlowController.Instance.Session.ChapterRevenue);Assert.AreEqual(0,run.Batch.Delivery.BagCount);
         Capture("08_Settlement");
@@ -274,19 +374,21 @@ public sealed class Stage2SchoolTests
         yield return LoadSchool();var run=Stage1Run.Instance;var flow=GameFlowController.Instance;
         var school=Object.FindFirstObjectByType<SchoolDeliveryController>();var c=school.delivery;
         var order=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[0]);
+        SetSafeSchoolPatrol(school,c.doors[run.Batch.Rooms[0]-101].position.x);
         Assert.IsTrue(run.TryReceiveCookedBag(new Bag{id="deadline-bag",contents=order.expected},run.AttemptToken));
         school.enabled=false;c.player.position=new Vector3(c.doors[run.Batch.Rooms[0]-101].position.x,c.player.position.y,0);
         yield return null;c.OpenInteraction();school.enabled=true;yield return null;
         Assert.IsTrue(c.ActivateInteractionSlot((order.required&DeliveryAction.Knock)!=0?1:2));
-        c.SelectBag("deadline-bag");c.OpenConfirmation();yield return null;
-        Assert.IsTrue(c.view.confirmationDestination.gameObject.activeInHierarchy);
+        c.SelectBag("deadline-bag");yield return null;
+        Assert.IsTrue(c.view.primary.interactable);
         long wallet=flow.Session.Wallet;float teacherX=school.Patrol.X;
         typeof(GameSession).GetField("<RemainingSeconds>k__BackingField",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).SetValue(flow.Session,.12d);
         yield return Until(()=>run.Ended);
         c.Confirm();yield return null;
         Assert.IsFalse(flow.Session.LastResult.Passed);Assert.AreEqual(0,flow.Session.CompletedOrders);
         Assert.AreEqual(wallet,flow.Session.Wallet);Assert.IsNull(c.LastResult);Assert.IsFalse(c.view.window.activeSelf);
-        Assert.AreEqual(teacherX,school.Patrol.X);Assert.IsFalse(flow.IsEndingPending);
+        Assert.AreNotEqual(teacherX,school.Patrol.X,"마감 전까지는 배달 중에도 순찰");Assert.IsFalse(flow.IsEndingPending);
+        teacherX=school.Patrol.X;yield return new WaitForSecondsRealtime(.1f);Assert.AreEqual(teacherX,school.Patrol.X,"실패 확정 뒤에는 순찰 정지");
     }
     [UnityTest]public IEnumerator SelectionKitchenSchoolClearAndSavedUnlockKeepExistingProgress()
     {
@@ -321,7 +423,7 @@ public sealed class Stage2SchoolTests
         foreach(string id in ids) {
             var order=run.Batch.Delivery.ReadOrder(id);int room=int.Parse(order.destinationId);
             Assert.IsTrue(run.Batch.Delivery.TryDeliverAccepted(id,"packed-"+id,order.required,run.Batch.Delivery.Revision,true,
-                result=>run.Settle(result,room,run.AttemptToken),null,out _,out _));
+                result=>run.Settle(result,room,run.AttemptToken),null,out _,out _,order.payment==DeliveryPayment.Cash?(int?)(order.cashReceived-order.displayPrice):null));
             flow.PublishStage1Settlement();
         }
         Assert.AreEqual(30000,flow.Session.ChapterRevenue);Assert.AreEqual(wallet+30000,flow.Session.Wallet);
@@ -374,12 +476,104 @@ public sealed class Stage2SchoolTests
         hud.ToolbarBottom.GetWorldCorners(corners);var toolbarCanvas=hud.GetComponent<Canvas>();
         float toolbarBottom=RectTransformUtility.WorldToScreenPoint(toolbarCanvas.renderMode==RenderMode.ScreenSpaceOverlay?null:toolbarCanvas.worldCamera,corners[0]).y;
         Assert.Less(orderTop,toolbarBottom,"주문창은 조립 도구막대 아래에 있어야 한다.");
-        var quantities=run.hud.ordersPanel.GetComponentsInChildren<UnityEngine.UI.Text>().Where(t=>t.name=="Quantity" && t.transform.parent.name.StartsWith("Food_")).ToArray();
-        Assert.AreEqual(4,quantities.Length);foreach(var text in quantities)Assert.LessOrEqual(text.preferredHeight,text.rectTransform.rect.height+1,"수량 숫자 잘림");
+        AssertWrittenOrder(run.hud.ordersPanel.transform,run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[mixed]));
         Capture("11_AssemblyOrders");
         yield return null;yield return null;
         ClickVisible(hud.ToolbarBottom.GetComponent<UnityEngine.UI.Button>());
         yield return null;
+    }
+    static void AssertWrittenOrder(Transform panel,DeliveryOrder order)
+    {
+        var details=panel.Find("OrderViewport/Details");
+        Assert.AreEqual(order.requestText,details.Find("SchoolOriginalRequest").GetComponent<UnityEngine.UI.Text>().text);
+        Assert.IsFalse(details.GetComponentsInChildren<UnityEngine.UI.Text>().Any(t=>t.name=="Quantity"));
+        Assert.IsEmpty(details.GetComponentsInChildren<UnityEngine.UI.Image>(),"학교 주문에는 정답을 풀어 쓴 음식/재료/행동 아이콘이 없어야 한다.");
+        var label=details.Find("SchoolOriginalRequest").GetComponent<UnityEngine.UI.Text>();
+        Assert.LessOrEqual(label.preferredHeight,label.rectTransform.rect.height+1,"긴 주문 문장은 스크롤 안에서 잘리지 않아야 한다.");
+    }
+    [UnityTest] public IEnumerator SchoolCookingBriefingAndPackingNotesPreserveActualFood()
+    {
+        if(!Application.isPlaying)EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        yield return new EnterPlayMode();yield return CookingAndPacking();yield return new ExitPlayMode();
+    }
+    static IEnumerator CookingAndPacking()
+    {
+        yield return LoadSchool();var run=Stage1Run.Instance;var flow=GameFlowController.Instance;
+        run.Travel("Kitchen");float deadline=Time.realtimeSinceStartup+60;
+        while(Object.FindFirstObjectByType<SchoolCookingBriefing>()?.IsVisible!=true && Time.realtimeSinceStartup<deadline)yield return null;
+        var briefing=Object.FindFirstObjectByType<SchoolCookingBriefing>();Assert.IsTrue(briefing!=null && briefing.IsVisible);
+        double time=flow.Session.RemainingSeconds;yield return new WaitForSecondsRealtime(.2f);
+        Assert.AreEqual(time,flow.Session.RemainingSeconds);Assert.IsFalse(flow.CanAcceptActions);
+        Capture("17_CookingBriefing");briefing.Confirm();yield return null;yield return null;
+        Assert.IsTrue(flow.CanAcceptActions);Assert.IsTrue(run.SchoolCookingBriefingSeen);Assert.IsTrue(run.hud.ordersPanel.activeSelf);
+        var panel=run.hud.ordersPanel.transform;int index=2;
+        ClickVisible(panel.Find("Orders/Order"+index).GetComponent<UnityEngine.UI.Button>());yield return null;
+        var order=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[index]);AssertWrittenOrder(panel,order);
+        var board=panel.GetComponent<Stage1OrderBoard>();board.ToggleRecipeHelp();yield return null;
+        StringAssert.Contains("각각 1개",panel.Find("OrderViewport/Details/BasicRecipe").GetComponent<UnityEngine.UI.Text>().text);
+        board.ToggleRecipeHelp();run.hud.CloseOrders();
+        var packing=Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).Single(c=>c.GetType().Name=="PackingController");
+        var type=packing.GetType();var state=(PackingState)type.GetProperty("State").GetValue(packing);
+        var source=new KitchenInventoryState(3);source.TryAdd(FoodItem.ZeroColaBottle);source.TryAdd(FoodItem.FrenchFries);state.Deposit(source);
+        var player=GameObject.Find("Player").transform;var table=(Vector3)type.GetProperty("TutorialTargetPosition").GetValue(packing);
+        player.position=new Vector3(table.x,player.position.y,player.position.z);yield return null;
+        Assert.IsTrue((bool)type.GetMethod("SetOpen").Invoke(packing,new object[]{true}));yield return null;yield return null;
+        var note=GameObject.Find("SchoolPackingOrder").transform;AssertWrittenOrder(note,order);
+        Assert.AreEqual(index,run.ViewedOrderIndex,"포장창을 처음 열어도 방금 읽던 주문 유지");
+        Assert.IsFalse((bool)type.GetMethod("SelectBagNote").Invoke(packing,new object[]{999}));
+        ClickVisible(GameObject.Find("BagNote5").GetComponent<UnityEngine.UI.Button>());
+        Assert.AreEqual(105,type.GetProperty("BagNoteRoom").GetValue(packing));
+        type.GetMethod("ToggleSelection").Invoke(packing,new object[]{0});type.GetMethod("ToggleSelection").Invoke(packing,new object[]{1});
+        Capture("18_PackingOriginalOrder");Assert.IsTrue((bool)type.GetMethod("TryPackSelected").Invoke(packing,null));
+        var bag=state.Bags.Single();string id=bag.Id;
+        Assert.AreEqual("1학년 5반",run.ReadBagNote(id));Assert.AreEqual(2,bag.Contents.Count);
+        Assert.AreEqual(FoodItem.ZeroColaBottle,bag.Contents[0].Item);Assert.AreEqual(0,flow.Session.CompletedOrders);
+        yield return new WaitForSecondsRealtime(1.4f);Capture("19_PackingManualTag");
+        type.GetMethod("SetOpen").Invoke(packing,new object[]{false});
+        Assert.AreEqual(1,type.GetMethod("TransferToDelivery").Invoke(packing,new object[]{run}));
+        Assert.IsNotNull(run.Batch.Delivery.ReadBag(id));Assert.AreEqual("1학년 5반",run.ReadBagNote(id));
+        Assert.AreEqual(0,flow.Session.ChapterRevenue,"수동 메모는 정답 판정/정산을 하지 않는다.");
+        Assert.IsTrue(run.Travel(run.DeliveryScene),"메모 봉투를 들고 학교 출발");yield return Until(()=>SceneManager.GetActiveScene().name=="Stage2_Delivery" && !GameplayLoadingBridge.IsTransitionActive && flow.CanAcceptActions,60);
+        Assert.IsTrue(run.Travel("Kitchen"),"학교에서 주방 복귀");yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && !GameplayLoadingBridge.IsTransitionActive && flow.CanAcceptActions,60);
+        yield return null;yield return null;Assert.IsFalse(Object.FindFirstObjectByType<SchoolCookingBriefing>()?.IsVisible??false,"주방 왕복 시 설명 반복 금지");
+        Assert.AreEqual("1학년 5반",run.ReadBagNote(id));
+        Assert.IsTrue(flow.ReportSchoolDetection(run.AttemptToken));Assert.IsTrue(run.Ended);
+        run.Retry();yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && !GameplayLoadingBridge.IsTransitionActive && flow.CanAcceptActions,60);
+        Assert.AreEqual("",run.ReadBagNote(id),"다시 시작하면 이전 봉투 메모 제거");
+    }
+    [UnityTest] public IEnumerator SchoolMethodChangesDoNotKnockOrConsumeBeforeCommit()
+    {
+        if(!Application.isPlaying)EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        yield return new EnterPlayMode();yield return MethodSelection();yield return new ExitPlayMode();
+    }
+    static IEnumerator MethodSelection()
+    {
+        yield return LoadSchool();var run=Stage1Run.Instance;var school=Object.FindFirstObjectByType<SchoolDeliveryController>();var c=school.delivery;
+        var order=run.Batch.OrderIds.Select(run.Batch.Delivery.ReadOrder).First(o=>(o.forbidden&DeliveryAction.Knock)!=0);
+        string id="manual-method-test";Assert.IsTrue(run.TryReceiveCookedBag(new Bag{id=id,contents=order.expected},run.AttemptToken));
+        run.SetBagNote(id,"105");school.enabled=false;
+        int wrongRoom=Enumerable.Range(101,5).First(room=>!run.Batch.Rooms.Contains(room));
+        c.player.position=new Vector3(c.doors[wrongRoom-101].position.x,c.player.position.y,0);yield return null;
+        c.OpenInteraction();yield return null;yield return null;StringAssert.Contains("100% 감액",c.view.message.text);
+        Assert.LessOrEqual(c.view.message.preferredHeight,c.view.message.rectTransform.rect.height);Capture("22_WrongClassroomWarning");c.Close();
+        c.player.position=new Vector3(c.doors[int.Parse(order.destinationId)-101].position.x,c.player.position.y,0);
+        yield return null;c.OpenInteraction();yield return null;yield return null;
+        int revision=run.Batch.Delivery.Revision;c.SelectBag(id);Assert.IsFalse(c.view.primary.interactable,"봉투만 고르면 전달 불가");
+        ClickVisible(GameObject.Find("SchoolKnock").GetComponent<UnityEngine.UI.Button>());yield return null;
+        ClickVisible(GameObject.Find("SchoolQuiet").GetComponent<UnityEngine.UI.Button>());yield return null;
+        Assert.AreEqual(revision,run.Batch.Delivery.Revision);Assert.AreEqual(DeliveryAction.None,run.Batch.Calls(run.SelectedOrder));
+        Assert.AreEqual(0,GameFlowController.Instance.Session.CompletedOrders);Assert.AreEqual(1,run.Batch.Delivery.BagCount);
+        c.Close();yield return null;c.OpenInteraction();yield return null;
+        Assert.AreEqual(DeliveryAction.None,c.SchoolPlan);Assert.IsFalse(c.view.primary.interactable);
+        c.SelectBag(id);Assert.IsTrue(c.SelectSchoolMethod(2));yield return new WaitForSecondsRealtime(.08f);
+        Assert.IsTrue(c.view.primary.interactable);StringAssert.Contains("●",GameObject.Find("SchoolQuiet").GetComponentInChildren<UnityEngine.UI.Text>().text);
+        Capture("20_MethodAndManualTag");
+        var audit=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CookAndRun.Delivery.Editor.DeliveryGraphicsAudit")).First(t=>t!=null);
+        audit.GetMethod("CaptureScene").Invoke(null,new object[]{"UserSettings/Stage2Review/Captures/21_SmallScreen.png",960,540});
+        yield return null;yield return null;c.OpenConfirmation();c.Confirm();
+        yield return Until(()=>c.ReactionFinished);
+        Assert.AreEqual(10000,GameFlowController.Instance.Session.ChapterRevenue,"선택 취소한 노크와 잘못 붙인 메모는 실제 배달 판정에 영향 없음");
+        Assert.AreEqual(DeliveryAction.Door,c.LastResult.Actions);Assert.AreEqual(1,GameFlowController.Instance.Session.CompletedOrders);
     }
     [UnityTearDown]public IEnumerator Cleanup()
     {

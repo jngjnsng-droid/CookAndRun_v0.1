@@ -365,7 +365,8 @@ namespace CookAndRun.Progression
         private void ApplyTimeScale()
         {
             // 조리에서 Time.deltaTime/WaitForSeconds를 사용하면 일시정지와 함께 멈춘다.
-            Time.timeScale = !IsStage2OpeningPending && !IsEndingPending && !IsSystemMenuOpen && (!HasRun || (Session.State == SessionState.Playing &&
+            bool finalSchoolDelivery=IsStage2EndingPending && Stage2DeliveryPresentationHeld;
+            Time.timeScale = !IsStage2OpeningPending && (!IsEndingPending || finalSchoolDelivery) && !IsSystemMenuOpen && (!HasRun || (Session.State == SessionState.Playing &&
                 !Session.IsPaused && Session.LoadingDepth == 0 && !IsSwitchingScene)) ? 1f : 0f;
         }
 
@@ -778,6 +779,27 @@ namespace CookAndRun.Progression
         public bool IsEndingPending => IsStage1EndingPending || IsStage2EndingPending;
         /// <summary>2번 엔딩 예약 여부. Changed를 OnEnable 구독/OnDisable 해제하며 시간·돈은 직접 바꾸지 않는다.</summary>
         public bool IsStage2EndingPending { get; private set; }
+        UnityEngine.Object stage2DeliveryPresentationOwner;
+        int stage2DeliveryPresentationToken;
+        /// <summary>학교 B/엔딩 표시 담당 읽기: 수락한 학생 전달의 표시만 남았는지 여부.
+        /// 목표 달성은 이미 예약되므로 시계/게임 입력은 잠그고 수령 연출만 진행한다. Changed 구독/해제 후 현재 값을 읽는다.</summary>
+        public bool Stage2DeliveryPresentationHeld => stage2DeliveryPresentationOwner!=null && HasRun &&
+            Session.ChapterNumber==2 && Session.RunId==stage2DeliveryPresentationToken;
+        /// <summary>학교 B가 봉투 소비 확정 직후, PublishStage1Settlement 전에 held=true로 호출한다.
+        /// 문 닫힘 완료/OnDisable/중단에서 같은 owner와 회차 token으로 false를 한 번 호출한다. 잘못된 회차/소유자는 false·무변경.
+        /// 원·초 인자는 없고 재정산하지 않는다. 엔딩 담당은 보류 중 화면 전환하지 않는다.</summary>
+        public bool SetStage2DeliveryPresentation(UnityEngine.Object owner,int token,bool held)
+        {
+            if(owner==null || !HasRun || Session.ChapterNumber!=2 || Session.RunId!=token)return false;
+            if(held) {
+                if(!CanAcceptActions || Stage2DeliveryPresentationHeld && stage2DeliveryPresentationOwner!=owner)return false;
+                stage2DeliveryPresentationOwner=owner;stage2DeliveryPresentationToken=token;
+            } else {
+                if(stage2DeliveryPresentationOwner!=owner || stage2DeliveryPresentationToken!=token)return false;
+                stage2DeliveryPresentationOwner=null;
+            }
+            Publish();return true;
+        }
         /// <summary>B 정산 확정 후 호출. 기존 2번 목표 수익/정확도 충족 시 엔딩만 예약한다.
         /// 인자 없음. 미달/다른 단계/정지/중복은 false, 보상/클리어/해금은 추가하지 않는다.</summary>
         public bool TryClearStage2()
@@ -790,7 +812,7 @@ namespace CookAndRun.Progression
         /// <summary>2번 엔딩 암전 후 저장한 RunId로 주방 복귀 요청. 현재 예약만 true, 이전 토큰/로딩/씬 누락은 false.</summary>
         public bool ReturnToStage2EndingKitchen(int runId)
         {
-            if(!IsStage2EndingPending || Session.RunId!=runId || IsSwitchingScene || !CanLoad("Kitchen"))return false;
+            if(!IsStage2EndingPending || Stage2DeliveryPresentationHeld || Session.RunId!=runId || IsSwitchingScene || !CanLoad("Kitchen"))return false;
             if(SceneManager.GetActiveScene().name!="Kitchen")StartCoroutine(LoadSceneRoutine("Kitchen",false));
             return true;
         }
@@ -798,7 +820,7 @@ namespace CookAndRun.Progression
         /// 주방 로딩 완료 후 한 번만 기존 성공 결과/클리어 기록/해금을 확정한다. 중복/이전 토큰/로딩 중은 false, 추가 보상 없음.</summary>
         public bool CompleteStage2Ending(int runId)
         {
-            if(!IsStage2EndingPending || Session.RunId!=runId || IsSwitchingScene || Session.LoadingDepth>0 ||
+            if(!IsStage2EndingPending || Stage2DeliveryPresentationHeld || Session.RunId!=runId || IsSwitchingScene || Session.LoadingDepth>0 ||
                 SceneManager.GetActiveScene().name!="Kitchen")return false;
             if(Session.State==SessionState.Playing && !Session.TryFinishEarly())return false;
             if(Session.LastResult==null || !Session.LastResult.Passed)return false;

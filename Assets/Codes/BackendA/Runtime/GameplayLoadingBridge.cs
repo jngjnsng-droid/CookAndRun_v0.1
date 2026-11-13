@@ -12,6 +12,12 @@ namespace CookAndRun.Progression
         /// <summary>공통 실패 화면 담당 읽기: 확정된 강제 실패 사유. 일반 실패/진행 중이면 빈 문자열이다.
         /// 새 화면에서도 현재 값을 읽으며 정산/저장을 변경하지 않는다.</summary>
         public static string StageFailureReason => GameFlowController.Instance?.Session.LastResult?.FailureReason ?? "";
+        /// <summary>공통 결과 프론트가 새 화면/매 프레임 읽는 확정 결과 사본. 진행 중/관리자 없음은 null.
+        /// 구독 불필요, 금액 단위는 원이며 화면에서 재정산하지 않는다.</summary>
+        public static ChapterResult StageResult => GameFlowController.Instance?.Session.LastResult;
+        /// <summary>결과 화면의 사유 표시용 읽기. 제한시간이 있는 현재 회차의 시간이 0초일 때만 true.
+        /// 관리자가 없으면 false. 새 화면도 즉시 읽을 수 있고 시간 변경/추가 Tick은 금지한다.</summary>
+        public static bool StageTimeExpired => GameFlowController.Instance!=null && GameFlowController.Instance.Session.CurrentRules.HasTimeLimit && GameFlowController.Instance.Session.RemainingSeconds<=0;
         /// <summary>엔딩 프론트 매 프레임 조회. A의 예약 여부이며 UI/재화 변경 없음, 구독/해제 불필요.</summary>
         public static bool IsStage1EndingPending => GameFlowController.Instance != null && GameFlowController.Instance.IsStage1EndingPending;
         /// <summary>엔딩 시작 때 보관하는 회차 ID(단위 없음). 예약 없음은 -1.</summary>
@@ -26,6 +32,8 @@ namespace CookAndRun.Progression
         public static bool IsEndingPending => GameFlowController.Instance!=null && GameFlowController.Instance.IsEndingPending;
         /// <summary>2번 프론트 예약 조회. 새 화면에서 즉시 읽으며 구독/해제 불필요.</summary>
         public static bool IsStage2EndingPending => GameFlowController.Instance!=null && GameFlowController.Instance.IsStage2EndingPending;
+        /// <summary>학교 엔딩 프론트 Update에서 읽기: 마지막 학생 수령/문 닫힘이 끝난 엔딩 예약만 true. 상태/시간/재화는 변경하지 않는다.</summary>
+        public static bool CanPlayStage2Ending => IsStage2EndingPending && !GameFlowController.Instance.Stage2DeliveryPresentationHeld;
         /// <summary>2번 연출 시작 때 보관하는 RunId. 예약 없음은 -1.</summary>
         public static int Stage2EndingToken => IsStage2EndingPending ? GameFlowController.Instance.Session.RunId : -1;
         /// <summary>2번 암전 뒤 RunId로 주방 복귀 요청. 이전 회차/로딩/씬 누락은 false.</summary>

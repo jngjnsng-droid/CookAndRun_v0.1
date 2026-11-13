@@ -48,7 +48,7 @@ namespace CookAndRun.Opening
         }
         void Update()
         {
-            if(!running && GameplayLoadingBridge.IsStage2EndingPending)
+            if(!running && GameplayLoadingBridge.CanPlayStage2Ending)
             {
                 running = true; token = GameplayLoadingBridge.Stage2EndingToken; skip = false;
                 settings = settings != null ? settings : Resources.Load<Stage2EndingSettings>("Stage2EndingSettings");

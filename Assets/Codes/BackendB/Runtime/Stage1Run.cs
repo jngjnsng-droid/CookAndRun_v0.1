@@ -28,6 +28,20 @@ namespace CookAndRun.Delivery
         public SchoolPatrol SchoolPatrol {get;set;}
         /// <summary>학교 프론트가 읽고 확인 버튼에서 기록하는 회차별 도착 안내. 주방 왕복에는 유지, 재도전에는 초기화한다.</summary>
         public bool SchoolBriefingSeen {get;set;}
+        /// <summary>학교 프론트의 조리 설명 확인 여부. 같은 회차 왕복에는 유지하고 재도전 때만 초기화한다.</summary>
+        public bool SchoolCookingBriefingSeen {get;set;}
+        /// <summary>주문 조회/포장 메모가 공유하는 0 기반 조회 탭. 전달 대상이나 정산에는 사용하지 않는다.</summary>
+        public int ViewedOrderIndex {get;set;}
+        readonly System.Collections.Generic.Dictionary<string,string> bagNotes=new System.Collections.Generic.Dictionary<string,string>();
+        /// <summary>프론트 포장 버튼이 새 봉투에 붙이는 수동 배달지 메모. id는 실제 봉투 ID, destination은 101~105 또는 null(해제)이다.
+        /// 주문 일치 여부를 판정하지 않으며 음식/정산을 바꾸지 않는다. 새 회차에는 삭제한다.</summary>
+        public void SetBagNote(string id,string destination) {
+            if(string.IsNullOrEmpty(id) || !IsSchool)return;
+            if(destination==null){bagNotes.Remove(id);return;}
+            if(int.TryParse(destination,out int room) && room>=101 && room<=105)bagNotes[id]=destination;
+        }
+        /// <summary>가방/포장 표시가 열릴 때 읽는 수동 메모. 없으면 빈 문자열이며 정답/전달 대상은 뜻하지 않는다.</summary>
+        public string ReadBagNote(string id) => id!=null && bagNotes.TryGetValue(id,out var destination)?SchoolOrderWording.Destination(destination):"";
         public Stage1HUD hud;
         [Header("스테이지별 기존 배달 씬")]
         public string tutorialDeliveryScene = "Tutorial_delivery", stage1DeliveryScene = "Stage1_Delivery";
@@ -93,6 +107,7 @@ namespace CookAndRun.Delivery
         void FreshAttempt()
         {
             Ended=false;SelectedOrder=0;ReturnPositionX=null;receivedBagIds.Clear();SchoolPatrol=null;SchoolBriefingSeen=false;
+            SchoolCookingBriefingSeen=false;ViewedOrderIndex=0;bagNotes.Clear();
             Batch=new Stage1Batch(unchecked(Environment.TickCount+AttemptToken),AttemptToken.ToString());
             TutorialCalls=DeliveryAction.None;
             TutorialResultAcknowledged=false;
@@ -110,7 +125,7 @@ namespace CookAndRun.Delivery
         public bool NextBatch()
         {
             if(IsTutorial || Ended || Flow.Instance.IsEndingPending || recipeSource==null || !Batch.Next(recipeSource.order.expected,orderReward,IsSchool))return false;
-            SelectedOrder=0;
+            SelectedOrder=0;ViewedOrderIndex=0;
             if(practiceMode)SupplyPracticeBags();
             NotifyChanged();return true;
         }
@@ -134,7 +149,9 @@ namespace CookAndRun.Delivery
             var order=Batch.Delivery.ReadOrder(result.OrderId);var bag=Batch.Delivery.ReadBag(result.BagId);
             if(order==null || bag==null)return false;
             int penalty=Stage1Batch.Penalty(order,bag,result.Actions,room);
-            var violations=penalty==0?null:new[]{new OrderViolation("DELIVERY_REQUEST",penalty)};
+            var violations=new System.Collections.Generic.List<OrderViolation>();
+            if(penalty>0)violations.Add(new OrderViolation("DELIVERY_REQUEST",penalty));
+            if(result.PaymentPenaltyPercent>0)violations.Add(new OrderViolation("CASH_CHANGE",result.PaymentPenaltyPercent));
             var outcome=new OrderOutcome(token,Flow.Instance.Session.ChapterNumber,order.orderId,order.displayPrice,violations);
             return Flow.Instance.TrySettleStage1Order(outcome);
         }
