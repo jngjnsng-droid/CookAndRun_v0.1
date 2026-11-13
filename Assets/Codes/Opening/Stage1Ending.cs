@@ -178,24 +178,8 @@ namespace CookAndRun.Opening
             float margin=(1-Mathf.Clamp(settings.phoneScreenFraction,.3f,.95f))*.5f;
             phone.rectTransform.anchorMin=Vector2.one*margin; phone.rectTransform.anchorMax=Vector2.one*(1-margin);
             phone.gameObject.SetActive(false);
-            speech=Image("EndingSpeech",canvasRoot.transform);
-            var texture=Resources.Load<Texture2D>("Opening/SpeechBubble");
-            speechSprite=Sprite.Create(texture,new Rect(35,110,texture.width-70,texture.height-250),Vector2.one*.5f,100);
-            speech.sprite=speechSprite; speech.raycastTarget=false;
-            speech.rectTransform.anchorMin=new Vector2(.06f,.73f);
-            speech.rectTransform.anchorMax=new Vector2(.94f,.97f);
-            var textRoot=new GameObject("EndingDialogue",typeof(RectTransform),typeof(Text));
-            textRoot.transform.SetParent(speech.transform,false);
-            var dialogue=textRoot.GetComponent<Text>();
-            dialogue.rectTransform.anchorMin=new Vector2(.07f,.24f);
-            dialogue.rectTransform.anchorMax=new Vector2(.93f,.88f);
-            dialogue.rectTransform.offsetMin=dialogue.rectTransform.offsetMax=Vector2.zero;
-            dialogue.font=CookAndRun.Delivery.DeliveryReadableStyle.GameFont;
-            dialogue.text=settings.joyDialogue; dialogue.color=new Color(.22f,.1f,.04f);
-            dialogue.alignment=TextAnchor.MiddleCenter; dialogue.raycastTarget=false;
-            dialogue.resizeTextForBestFit=true; dialogue.resizeTextMinSize=14; dialogue.resizeTextMaxSize=30;
-            dialogue.horizontalOverflow=HorizontalWrapMode.Wrap;
-            speech.gameObject.SetActive(false);
+            EndingDialogueView.Build(canvasRoot.transform,"Ending",out speech,out var dialogue,out speechSprite);
+            CutsceneSpeechLayout.Attach(speech,dialogue,()=>actor,()=>view);
             fade=Image("EndingFade",canvasRoot.transform); SetFade(0);
             sound=canvasRoot.AddComponent<AudioSource>(); sound.playOnAwake=false; sound.spatialBlend=0;
         }

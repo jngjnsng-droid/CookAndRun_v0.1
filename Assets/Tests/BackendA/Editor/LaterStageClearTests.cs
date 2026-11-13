@@ -13,18 +13,13 @@ public sealed class LaterStageClearTests
 {
     [SetUp] public void Save()=>TutorialTestActions.BeginSavedProfile(nameof(LaterStageClearTests),63);
     [TearDown] public void Restore()=>TutorialTestActions.EndSavedProfile(nameof(LaterStageClearTests));
-    [UnityTest] public IEnumerator StagesThreeThroughFiveFadeToOneOrderResult()
+    [UnityTest] public IEnumerator StagesFourAndFiveFadeToOneOrderResult()
     {
         yield return new EnterPlayMode();
-        for(int stage=3;stage<=5;stage++)
+        for(int stage=4;stage<=5;stage++)
         {
             yield return SceneManager.LoadSceneAsync("Stage"+stage+"_Start");
             yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && !GameplayLoadingBridge.IsTransitionActive && !Flow.Instance.IsSwitchingScene);
-            if(stage==3)
-            {
-                var opening=GameObject.Find("Stage3Opening").GetComponents<MonoBehaviour>().Single(c=>c.GetType().Name=="Stage3Opening");
-                opening.GetType().GetMethod("Skip").Invoke(opening,null);
-            }
             yield return Until(()=>Flow.Instance.CanAcceptActions && Stage1Run.Instance.Batch!=null);
             var flow=Flow.Instance;int token=flow.Session.RunId,ended=0;
             flow.ChapterEnded+=r=>ended++;

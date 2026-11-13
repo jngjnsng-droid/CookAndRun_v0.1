@@ -736,3 +736,23 @@ B 정산 확정 후 기존 `PublishStage1Settlement()`를 호출하면 챕터 2�
 스테이지3 전환 최종 타이밍: 회의실 페이드아웃 2초(`meetingFadeOutSeconds`) → 완전 검정 화면 1초(`kitchenBlackHoldSeconds`) → 주방 페이드인 1.5초(`kitchenFadeInSeconds`). 검정 유지 중 말풍선은 숨기며, 주인공 첫 대사는 페이드인 완료 후 표시한다.
 
 스테이지3 주방 페이드인 최종 조정: `kitchenFadeInSeconds`를 2초로 변경했다. 최종 순서는 회의실 페이드아웃 2초 → 검정 유지 1초 → 주인공 화면 페이드인 2초다.
+
+## 3스테이지 주방 엔딩 (2026-11-13)
+
+- 3번은 실제 배달 주문 한 건 정산 후 `PublishStage1Settlement()` → `TryClearStage3()`로 주방 엔딩을 예약한다. 사용자 확인에 따라 다른 본편과 동일한 한 건 클리어 기준을 사용하며 나머지 주문 완료를 기다리지 않는다.
+- 주문 정산이 0건인 채 제한 시간이 끝나면 실패한다. 한 건 이상 정산한 시간 종료도 결과/해금 전에 엔딩을 거친다. 주문 보상은 정산 때 한 번만 지급하며 엔딩에서 추가하지 않는다.
+- 프론트는 `IsStage3EndingPending`/`IsEndingPending`을 읽는다. `Changed`는 OnEnable 구독, OnDisable 해제하고 구독 직후 현재 상태를 읽는다. `GameplayLoadingBridge` 조회는 구독 없이 매 프레임 사용할 수 있다.
+- 연출 시작 시 `Stage3EndingToken`(RunId)을 저장하고 암전 뒤 `ReturnToStage3EndingKitchen(token)`, 정리 뒤 `CompleteStage3Ending(token)`을 호출한다. 오래된 토큰/중복/로딩 중 요청은 false다. 완료 요청은 Kitchen 로딩이 끝난 뒤에만 수락하며 기존 결과/클리어/4번 해금/ChapterEnded를 한 번 확정한다.
+- 예약 동안 기존 `IsClockSuspended`, `IsEndingPending`, 입력 로딩 브리지가 영업/주문 시간과 이동·조리·배달 입력을 막는다. Session은 조회용이며 화면에서 시간·재화를 중복 변경하지 않는다.
+- `Stage3Ending`은 런타임 자동 설치되므로 씬에 추가하지 않는다. 기존 Kitchen, Cinemachine, 2번 엔딩에서 추출한 공용 말풍선 `EndingDialogueView`, `SceneTransition.RevealResult`를 사용한다. 모든 연출 시간은 unscaled delta로 진행하며 Space 스킵도 주방 복귀/상태 복원 후 같은 완료 요청을 사용한다.
+- 연출 설정/원본 분할/검증 상세: [Stage3-Ending.md](Stage3-Ending.md).
+
+## 컷신 말풍선 공통 배치
+
+- 튜토리얼 KitchenOpening, 1·2·3번 오프닝(공유 오프닝을 사용하는 후속 단계 포함), 1·2·3번 엔딩의 기존 말풍선에 `CutsceneSpeechLayout`을 연결한다. 새로운 이미지/씬/프리팹은 추가하지 않는다.
+- 1280×720 기준 폭 540, 원본 말풍선 비율 유지, 공통 글자 크기 24(긴 문장 최소 18), 동일 내부 여백을 사용한다. 화면 폭이 좁으면 바깥 여백을 남기고 줄인다.
+- 기존 actor의 발 기준 X와 머리 위 Y를 화면 좌표로 변환해 꼬리가 주인공을 향하도록 배치한다. unscaled 재생/카메라 이동 중에도 매 프레임 및 렌더 직전 갱신한다. 화면 밖으로 나가지 않게 제한한다.
+- 3번 오프닝의 경쟁사 회의 중에는 숨겨진 주방 주인공을 추적하지 않고 화면 상단의 공통 크기를 사용한다. 주방 복귀 후 자동으로 주인공 추적을 사용한다.
+- 주인공/카메라 참조는 기존 연출 코드가 제공하며 수동 Inspector 연결은 필요 없다. 대사/진행/정산 규칙은 바꾸지 않는다.
+- 검증: 복제 프로젝트 Unity 배치 재생에서 최종 5/5 통과(1·2·3번 전체 엔딩, 2·3번 전체 오프닝). 1280×720 렌더링에서 긴 대사의 줄바꿈, 공통 크기, 꼬리 방향과 화면 안 배치를 확인했다. [최종 결과](CutsceneSpeechValidation/FinalTests.xml), [1번 엔딩](CutsceneSpeechValidation/Stage1Ending.png), [2번 오프닝](CutsceneSpeechValidation/Stage2Opening.png), [3번 엔딩](CutsceneSpeechValidation/Stage3Ending.png).
+- 1번 오프닝 통합 테스트는 연출 종료/입력 복원 뒤 기존 주문창 폭 검사에서 실패했다(기대 276, 실제 820). HEAD의 Stage1OrderBoard.PanelWidth도 820으로 이번 변경 이전부터 기대값과 불일치한다. 관련 주문창/테스트는 변경하지 않았다. [초기 결과](CutsceneSpeechValidation/InitialTests.xml). 튜토리얼 수동 재생과 모든 화면 비율을 직접 확인한 것은 아니다.

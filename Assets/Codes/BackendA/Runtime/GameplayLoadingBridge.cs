@@ -30,6 +30,15 @@ namespace CookAndRun.Progression
         /// <summary>2번 종료/스킵 담당이 저장한 RunId로 완료 요청. 중복/이전 회차/로딩은 false. 보상·해금은 A만 처리한다.</summary>
         public static bool CompleteStage2Ending(int token) => GameFlowController.Instance!=null && GameFlowController.Instance.CompleteStage2Ending(token);
 
+        /// <summary>3번 프론트 예약 조회. 새 화면에서 즉시 읽으며 구독/해제 불필요.</summary>
+        public static bool IsStage3EndingPending => GameFlowController.Instance!=null && GameFlowController.Instance.IsStage3EndingPending;
+        /// <summary>3번 연출 시작 때 보관하는 RunId. 예약 없음은 -1.</summary>
+        public static int Stage3EndingToken => IsStage3EndingPending ? GameFlowController.Instance.Session.RunId : -1;
+        /// <summary>3번 암전 뒤 RunId로 주방 복귀 요청. 이전 회차/로딩/씬 누락은 false.</summary>
+        public static bool ReturnToStage3EndingKitchen(int token) => GameFlowController.Instance!=null && GameFlowController.Instance.ReturnToStage3EndingKitchen(token);
+        /// <summary>3번 종료/스킵 담당이 저장한 RunId로 완료 요청. 중복/이전 회차/로딩은 false. 보상·해금은 A만 처리한다.</summary>
+        public static bool CompleteStage3Ending(int token) => GameFlowController.Instance!=null && GameFlowController.Instance.CompleteStage3Ending(token);
+
         /// <summary>프론트 매 프레임/새 화면 조회: 현재 챕터 번호. 세션 없으면 -1, 시간/재화 변경 없음.</summary>
         public static int CurrentChapterNumber => GameFlowController.Instance!=null ? GameFlowController.Instance.Session.ChapterNumber : -1;
         /// <summary>공통 엔딩 프론트 조회: 암전 대기 여부. 구독 불필요, 새 화면에서 즉시 읽는다.</summary>

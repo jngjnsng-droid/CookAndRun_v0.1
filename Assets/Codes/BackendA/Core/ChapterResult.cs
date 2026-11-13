@@ -20,7 +20,7 @@ namespace CookAndRun.Progression
         public int CompletedOrders { get; }
         public int AccurateOrders { get; }
         public double AccuracyPercent { get; }
-        /// <summary>A가 판정한 통과 여부. 실제 정산 완료 주문 한 건을 기준으로 하므로 UI에서 재계산하지 않는다.</summary>
+        /// <summary>A가 판정한 통과 여부. 모든 본편은 실제 주문 한 건 정산 기준이다. UI에서 재계산하지 않는다.</summary>
         public bool Passed { get; }
         /// <summary>이번 챕터 완료 주문들의 영수증 사본. 상세 정산 화면에 사용할 수 있다.</summary>
         public IReadOnlyList<OrderSettlement> Orders { get; }
@@ -43,7 +43,7 @@ namespace CookAndRun.Progression
             AccurateOrders = accurateOrders;
             AccuracyPercent = CompletedOrders == 0 ? 0 : 100.0 * AccurateOrders / CompletedOrders;
 
-            // 모든 본편은 실제 정산 완료 한 건으로 통과한다. 수익/정확도는 통계로만 보존한다.
+            // 모든 본편은 실제 정산 완료 한 건으로 통과한다.
             Passed = CompletedOrders >= 1;
         }
     }

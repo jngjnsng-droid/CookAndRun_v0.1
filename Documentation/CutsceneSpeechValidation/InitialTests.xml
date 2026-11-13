@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="6" result="Failed(Child)" total="6" passed="5" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-13 06:10:10Z" end-time="2026-11-13 06:10:40Z" duration="30.3194414">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="296" result="Failed" site="Child" start-time="2026-11-13 06:10:10Z" end-time="2026-11-13 06:10:40Z" duration="30.319441" total="6" passed="5" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1375" name="CookAndRun.Transition.Tests.dll" fullname="/private/tmp/CookAndRunStage3Validation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="130" result="Failed" site="Child" start-time="2026-11-13 06:10:10Z" end-time="2026-11-13 06:10:40Z" duration="30.232790" total="6" passed="5" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="3474" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestFixture" id="1295" name="Stage1EndingTests" fullname="Stage1EndingTests" classname="Stage1EndingTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-13 06:07:33Z" end-time="2026-11-13 06:07:56Z" duration="23.885660" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1299" name="FullEndingReturnsToKitchenAndShowsReviewWhileClockIsStopped" fullname="Stage1EndingTests.FullEndingReturnsToKitchenAndShowsReviewWhileClockIsStopped" methodname="FullEndingReturnsToKitchenAndShowsReviewWhileClockIsStopped" classname="Stage1EndingTests" runstate="Runnable" seed="1976498035" result="Passed" start-time="2026-11-13 06:07:31Z" end-time="2026-11-13 06:07:56Z" duration="25.630935" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1305" name="Stage1OpeningTests" fullname="Stage1OpeningTests" classname="Stage1OpeningTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-11-13 06:07:58Z" end-time="2026-11-13 06:08:22Z" duration="24.242209" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1307" name="SelectionOneLocksUntilBannerFadesAndStartsExactlyOneBatch" fullname="Stage1OpeningTests.SelectionOneLocksUntilBannerFadesAndStartsExactlyOneBatch" methodname="SelectionOneLocksUntilBannerFadesAndStartsExactlyOneBatch" classname="Stage1OpeningTests" runstate="Runnable" seed="381817967" result="Failed" start-time="2026-11-13 06:07:56Z" end-time="2026-11-13 06:08:22Z" duration="25.930428" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <failure>
+            <message><![CDATA[  Expected: 276.0d +/- 0.10000000149011612d
+  But was:  820.0d
+]]></message>
+            <stack-trace><![CDATA[at Stage1OpeningTests+<OpeningJourney>d__7.MoveNext () [0x00a9c] in /private/tmp/CookAndRunStage3Validation/Assets/Tests/BackendA/Editor/Stage1OpeningTests.cs:145
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@24afccc4ed24/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1308" name="Stage2EndingTests" fullname="Stage2EndingTests" classname="Stage2EndingTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-13 06:08:24Z" end-time="2026-11-13 06:09:00Z" duration="35.670872" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1310" name="FullEndingShowsThreeReviewsThenCommitsSuccessOnce" fullname="Stage2EndingTests.FullEndingShowsThreeReviewsThenCommitsSuccessOnce" methodname="FullEndingShowsThreeReviewsThenCommitsSuccessOnce" classname="Stage2EndingTests" runstate="Runnable" seed="634474688" result="Passed" start-time="2026-11-13 06:08:22Z" end-time="2026-11-13 06:09:00Z" duration="37.438612" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1316" name="Stage2OpeningTests" fullname="Stage2OpeningTests" classname="Stage2OpeningTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-13 06:09:02Z" end-time="2026-11-13 06:09:30Z" duration="28.841941" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1319" name="SelectionPlaysAllPosesAndStartsOneOrderBatch" fullname="Stage2OpeningTests.SelectionPlaysAllPosesAndStartsOneOrderBatch" methodname="SelectionPlaysAllPosesAndStartsOneOrderBatch" classname="Stage2OpeningTests" runstate="Runnable" seed="42814951" result="Passed" start-time="2026-11-13 06:09:00Z" end-time="2026-11-13 06:09:30Z" duration="30.643122" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1321" name="Stage3EndingTests" fullname="Stage3EndingTests" classname="Stage3EndingTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-13 06:09:32Z" end-time="2026-11-13 06:10:08Z" duration="35.801621" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1323" name="FullEndingKeepsAllPosesAndCommitsOnce" fullname="Stage3EndingTests.FullEndingKeepsAllPosesAndCommitsOnce" methodname="FullEndingKeepsAllPosesAndCommitsOnce" classname="Stage3EndingTests" runstate="Runnable" seed="912520007" result="Passed" start-time="2026-11-13 06:09:30Z" end-time="2026-11-13 06:10:08Z" duration="37.520878" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1327" name="Stage3OpeningTests" fullname="Stage3OpeningTests" classname="Stage3OpeningTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-13 06:10:10Z" end-time="2026-11-13 06:10:40Z" duration="30.216973" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1331" name="SelectionPlaysAllPosesAndStartsOneOrderBatch" fullname="Stage3OpeningTests.SelectionPlaysAllPosesAndStartsOneOrderBatch" methodname="SelectionPlaysAllPosesAndStartsOneOrderBatch" classname="Stage3OpeningTests" runstate="Runnable" seed="1281181043" result="Passed" start-time="2026-11-13 06:10:08Z" end-time="2026-11-13 06:10:40Z" duration="31.945269" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: /Users/jeongjinseong/Library/Application Support/DefaultCompany/CookAndRun_0_1/TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
