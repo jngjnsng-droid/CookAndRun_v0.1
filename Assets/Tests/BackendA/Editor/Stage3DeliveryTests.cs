@@ -67,6 +67,7 @@ public sealed class Stage3DeliveryTests
         yield return null;
         var run=Stage1Run.Instance;
         var hud=run.hud;
+        Assert.AreEqual(180,flow.Session.CurrentRules.DurationSeconds,"본편 3번 제한시간은 3분이다.");
         var fields=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
         var banner=(Image)typeof(Stage1HUD).GetField("stagePanel",fields).GetValue(hud);
         var title=(Text)typeof(Stage1HUD).GetField("stageSummary",fields).GetValue(hud);
@@ -130,7 +131,9 @@ public sealed class Stage3DeliveryTests
         Assert.IsTrue(details.GetComponentsInChildren<Text>().Any(t=>t.name.StartsWith("FoodName_")));
         Assert.IsTrue(details.GetComponentsInChildren<Text>().Any(t=>t.transform.parent.name.StartsWith("Item_")),"재료와 실제 수량은 계속 조회할 수 있다.");
         Assert.IsNotNull(details.Find("DeliveryHeading"));
-        Assert.IsTrue(details.GetComponentsInChildren<Text>().Any(t=>t.name.StartsWith("DeliveryRule_") && t.fontSize>=16));
+        Assert.IsFalse(details.Find("DeliveryConditions").gameObject.activeSelf);
+        Assert.IsNotNull(details.Find("DeliveryConditionsBlur").GetComponent<RawImage>().texture);
+        Assert.IsFalse(details.GetComponentsInChildren<Text>().Any(t=>t.name.StartsWith("DeliveryRule_")),"3번 현관 배달 조건은 블러만 보인다.");
         var root=(RectTransform)controller.view.transform;
         Assert.IsFalse(DeliveryUiLayout.Bounds((RectTransform)run.hud.ordersPanel.transform,root).Overlaps(controller.firstPerson.Stage3FaceBounds(root)));
         Stage3TugPlayTests.Capture("ReadableDeliveryRequests");
@@ -142,7 +145,7 @@ public sealed class Stage3DeliveryTests
         var rect=presentation.envelope.rectTransform;
         var visible=Vector2.Scale(rect.rect.size,presentation.stage3Art.bagOpaque.size/presentation.envelope.sprite.rect.size);
         Assert.AreEqual(93,visible.x,.01f);Assert.AreEqual(97.5f,visible.y,.01f);
-        Assert.AreEqual(presentation.stage3Art.houses[slot].groundBag.y-89,rect.anchoredPosition.y-visible.y*.5f,.01f);
+        Assert.AreEqual(presentation.stage3Art.houses[slot].groundBag.y-102.75f,rect.anchoredPosition.y-visible.y*.5f,.01f);
         Assert.IsTrue(presentation.groundShadow.gameObject.activeInHierarchy);
         Assert.Less(presentation.groundShadow.transform.GetSiblingIndex(),rect.GetSiblingIndex());
         Assert.AreEqual(rect.anchoredPosition.y-visible.y*.5f-2,presentation.groundShadow.rectTransform.anchoredPosition.y,.01f);
@@ -154,6 +157,26 @@ public sealed class Stage3DeliveryTests
         Stage3TugPlayTests.Capture("GroundBagOnPavement");
         yield return Until(()=>controller.ReactionFinished);
         Assert.IsNotNull(controller.LastResult);
+        Assert.IsTrue(controller.view.resultDetails.gameObject.activeSelf);
+        StringAssert.DoesNotContain("순서여야",controller.view.body.text);
+        yield return null;yield return null;
+        Stage3TugPlayTests.Capture("CleanDeliveryResult");
+        var detailsButton=controller.view.resultDetails;
+        var pointer=new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current);
+        detailsButton.OnPointerEnter(pointer);detailsButton.OnPointerDown(pointer);
+        yield return null;
+        Assert.AreEqual(Selectable.Transition.ColorTint,detailsButton.transition);
+        Assert.AreSame(controller.view.art.button,detailsButton.image.overrideSprite,"hover/pressed에서도 글자가 인쇄된 이전 상세결과 스킨으로 돌아가지 않는다.");
+        Assert.AreEqual("상세 보기",detailsButton.GetComponentInChildren<Text>().text);
+        Stage3TugPlayTests.Capture("ResultDetailPressed");
+        detailsButton.OnPointerUp(pointer);
+        controller.view.resultDetails.onClick.Invoke();
+        Assert.AreEqual("요약 보기",detailsButton.GetComponentInChildren<Text>().text);
+        foreach(var reason in controller.LastResult.DeliveryReasons)StringAssert.Contains(reason,controller.view.body.text);
+        Stage3TugPlayTests.Capture("ResultDetailsVisible");
+        controller.view.resultDetails.onClick.Invoke();
+        Assert.AreEqual("상세 보기",detailsButton.GetComponentInChildren<Text>().text);
+        detailsButton.OnPointerExit(pointer);
         controller.AcknowledgeResult();yield return null;
         Assert.IsFalse(presentation.groundShadow.gameObject.activeInHierarchy);
     }

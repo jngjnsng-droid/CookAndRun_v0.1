@@ -261,6 +261,15 @@ namespace CookAndRun.Delivery
                 action++;
             }
             float summaryBottom=Mathf.Max(58+Mathf.Ceil(foods.Length/3f)*76,30+Mathf.Ceil(action/2f)*40);
+            if(run.StageNumber==3) {
+                var group=Rect(content,"DeliveryConditions",302,28,282,Mathf.Max(40,Mathf.Ceil(action/2f)*40)+4);
+                var rules=content.Cast<Transform>().Where(t=>t.name.StartsWith("DeliveryRule_")).ToArray();
+                foreach(var rule in rules) {
+                    var child=(RectTransform)rule;var position=child.anchoredPosition;
+                    child.SetParent(group,false);child.anchoredPosition=position+new Vector2(-302,28);
+                }
+                DeliveryConditionBlur.Apply(group);
+            }
             var divider=Rect(content,"SectionDivider",290,2,1,summaryBottom-6).gameObject.AddComponent<Image>();
             divider.color=new Color(.61f,.36f,.12f,.35f);divider.raycastTarget=false;
             float y=summaryBottom+8;

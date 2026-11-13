@@ -164,7 +164,7 @@ namespace CookAndRun.Delivery
             var h=House3;var m=stage3Art.playerHands;bool ground=(result.Actions&DeliveryAction.Door)!=0;
             Phase=DeliveryPresentationPhase.Offering;Sound(deliverySound,SoundCue.Handoff);
             // 벽 옆 등록점에서 문 쪽으로 옮기고 보도 앞쪽에 내려놓아 깊이를 구분한다.
-            Rect b=h.receivedBag;Vector2 target=ground?h.groundBag+new Vector2(-52,-40.25f):h.foot+(b.center-h.feet[19])*h.npcScale;
+            Rect b=h.receivedBag;Vector2 target=ground?h.groundBag+new Vector2(-86,-54):h.foot+(b.center-h.feet[19])*h.npcScale;
             var r=envelope.rectTransform;r.pivot=Vector2.one*.5f;r.sizeDelta=ground?new Vector2(93,97.5f):b.size*h.npcScale;
             envelope.sprite=stage3Art.bag;
             var visible=stage3Art.bagOpaque;

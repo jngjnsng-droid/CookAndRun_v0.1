@@ -73,6 +73,7 @@ public sealed class Stage3ResidentSpeechTests
         }
         Assert.IsTrue(c.ReactionFinished && reaction);CollectionAssert.IsSubsetOf(new[]{10,11,12},seen);
         Assert.IsFalse(c.view.speech.gameObject.activeSelf);Assert.AreEqual("",c.view.speechText.text);
+        c.view.resultDetails.onClick.Invoke();
         foreach(var reason in c.LastResult.DeliveryReasons)StringAssert.Contains(reason,c.view.body.text);
         c.AcknowledgeResult();
         var flow=GameFlowController.Instance;Assert.IsTrue(flow.ReturnToStageSelection());

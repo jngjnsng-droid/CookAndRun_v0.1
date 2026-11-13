@@ -208,7 +208,7 @@ namespace CookAndRun.Delivery
                 surpriseText.resizeTextMaxSize=20;surpriseText.text="앗, 내 배달 가방!";
             }
             float x=speaking && dialogueSpeaker!=null?dialogueSpeaker.transform.position.x:delivery.player.position.x;
-            var point=Camera.main.WorldToScreenPoint(new Vector3(x+characterHeight*.75f,groundY+characterHeight*1.65f,0));
+            var point=Camera.main.WorldToScreenPoint(new Vector3(x+characterHeight*.46f,groundY+characterHeight*1.38f,0));
             RectTransformUtility.ScreenPointToLocalPointInRectangle(root,point,canvas.renderMode==RenderMode.ScreenSpaceOverlay?null:canvas.worldCamera,out var local);
             var size=((RectTransform)surpriseBubble.transform).sizeDelta;
             local.x=Mathf.Clamp(local.x,root.rect.xMin+size.x*.5f+10,root.rect.xMax-size.x*.5f-10);local.y=Mathf.Clamp(local.y,root.rect.yMin+size.y*.5f,root.rect.yMax-size.y*.5f-80);
@@ -366,6 +366,7 @@ namespace CookAndRun.Delivery
             tugVisual=true;showing=true;startedFrame=Time.frameCount;
             LayoutInstruction(true);surpriseBubble.SetActive(false);
             boy.transform.localRotation=thief.transform.localRotation=Quaternion.identity;
+            disguiseCap.transform.localRotation=Quaternion.identity;
             delivery.playerMovement.enabled=false;
             delivery.playerBody.linearVelocity=Vector2.zero;delivery.playerAnimator.SetBool("isWalking",false);
             // 카메라는 기존 플레이어를 계속 추적한다. 두 접근 방향에서 같은 광장 구도를 사용한다.
@@ -426,7 +427,7 @@ namespace CookAndRun.Delivery
             boy.flipX=thief.flipX=direction<0;
             float questionLength=Say("너, 누구야?",boy,"stage3-question",true,10);
             float questionSeconds=Mathf.Max(2f,questionLength+.8f);
-            const float resistanceSeconds=1.5f,liftSeconds=.8f;
+            const float resistanceSeconds=1.5f,liftSeconds=1.15f;
             float liftStart=questionSeconds+resistanceSeconds;
             float revealSpeechAt=liftStart+liftSeconds;
             var revealVoice=Resources.Load<AudioClip>("Audio/CookAndRun/stage3-reveal");
@@ -439,17 +440,21 @@ namespace CookAndRun.Delivery
                 age+=Time.deltaTime;
                 int courierPose=0,thiefPose=6;
                 if(age>=questionSeconds && age<liftStart) {
-                    int beat=(int)((age-questionSeconds)/.21f)%2;
-                    courierPose=1+beat;thiefPose=beat==0?7:6;
-                    float approach=Mathf.SmoothStep(0,1,Mathf.Clamp01((age-questionSeconds)/.25f));
-                    boy.transform.position=new Vector3(boyX+direction*h*(.18f*approach+.012f*beat),groundY,0);
-                    thief.transform.position=new Vector3(thiefX-direction*h*(.12f*approach+.012f*beat),groundY,0);
+                    courierPose=age-questionSeconds<.18f?1:2;thiefPose=7;
+                    float resistanceAge=age-questionSeconds;
+                    float approach=Mathf.SmoothStep(0,1,Mathf.Clamp01(resistanceAge/.4f));
+                    float settle=Mathf.SmoothStep(0,1,Mathf.Clamp01((liftStart-age)/.25f));
+                    float sway=Mathf.Sin(resistanceAge*Mathf.PI*2/.7f)*.009f*approach*settle;
+                    thief.transform.position=new Vector3(thiefX-direction*h*(.12f*approach+sway),groundY,0);
+                    // 기존 팔 길이를 유지한 채 발로 다가간다. 들린 손과 비니 가장자리의 거리를 맞춘다.
+                    float gripX=thief.transform.position.x-direction*h*.36f;
+                    boy.transform.position=new Vector3(Mathf.Lerp(boyX,gripX,approach),groundY,0);
                     if(!resistanceSpoken){resistanceSpoken=true;Say("놔! 모자 건드리지 마!",thief,"stage3-resistance",true,resistanceSeconds+liftSeconds+.2f);}
                 } else if(age>=liftStart) {
-                    courierPose=age<revealSpeechAt?2:3;
-                    thiefPose=age<liftStart+.12f?7:age<revealSpeechAt?8:9;
-                    float stepBack=Mathf.SmoothStep(0,1,Mathf.Clamp01((age-revealSpeechAt)/.35f));
-                    boy.transform.position=new Vector3(boyX+direction*h*.18f*(1-stepBack),groundY,0);
+                    courierPose=age<revealSpeechAt+.25f?2:3;
+                    thiefPose=age<liftStart+.18f?7:age<revealSpeechAt?8:9;
+                    float stepBack=Mathf.SmoothStep(0,1,Mathf.Clamp01((age-revealSpeechAt)/.6f));
+                    boy.transform.position=new Vector3(Mathf.Lerp(thiefX-direction*h*.48f,boyX,stepBack),groundY,0);
                     thief.transform.position=new Vector3(thiefX-direction*h*.12f*(1-stepBack),groundY,0);
                 }
                 SetCourierFrame(courierUnmask[courierPose],new Vector4(251,278,422,70));
@@ -457,16 +462,18 @@ namespace CookAndRun.Delivery
                 bag.enabled=false;
                 bag.transform.position=new Vector3(boyX-direction*h*.22f,groundY+h*.16f,0);
                 if(age>=liftStart) {
-                    Flow.Instance.TryRevealStage3Spy(token);
+                    if(age>=liftStart+.18f)Flow.Instance.TryRevealStage3Spy(token);
                     if(age>=revealSpeechAt && !revealSpoken){revealSpoken=true;Say("경쟁사 햄버거 모자잖아!\n수상한 주문도 너희 짓이었구나!",boy,"stage3-reveal",true,revealReadingSeconds+.1f);}
-                    disguiseCap.enabled=true;disguiseCap.transform.localScale=Vector3.one*(h*140/348);
-                    float t=Mathf.SmoothStep(0,1,Mathf.Clamp01((age-liftStart)/liftSeconds));
-                    var head=thief.transform.position+new Vector3(-direction*h*.03f,h*.73f,0);
-                    var hand=boy.transform.position+new Vector3(direction*h*.37f,h*.73f,0);
-                    disguiseCap.transform.position=Vector3.Lerp(head,hand,t)+Vector3.up*Mathf.Sin(t*Mathf.PI)*h*.25f;
-                    if(age>revealSpeechAt) {
-                        float drop=Mathf.Clamp01((age-revealSpeechAt)/.6f);
-                        disguiseCap.transform.position=Vector3.Lerp(hand,new Vector3(hand.x,groundY+h*.30f,0),drop*drop);
+                    // 비니가 그려진 원본 포즈에서 벗겨진 비니로 같은 순간에 전환한다.
+                    // 처음 0.18초는 잡은 상태를 유지하고 이후 완만한 호로 손까지 이동한다.
+                    disguiseCap.enabled=age>=liftStart+.18f;disguiseCap.transform.localScale=Vector3.one*(h*140/348);
+                    float t=Mathf.SmoothStep(0,1,Mathf.Clamp01((age-liftStart-.18f)/(liftSeconds-.18f)));
+                    var head=thief.transform.position+new Vector3(-direction*h*.03f,h*.70f,0);
+                    var hand=boy.transform.position+new Vector3(direction*h*.22f,h*.54f,0);
+                    disguiseCap.transform.position=Vector3.Lerp(head,hand,t)+Vector3.up*Mathf.Sin(t*Mathf.PI)*h*.14f;
+                    if(age>revealSpeechAt+.25f) {
+                        float drop=Mathf.SmoothStep(0,1,Mathf.Clamp01((age-revealSpeechAt-.25f)/.65f));
+                        disguiseCap.transform.position=Vector3.Lerp(hand,new Vector3(hand.x,groundY+h*.30f,0),drop);
                         disguiseCap.transform.localRotation=Quaternion.Euler(0,0,direction*drop*70);
                     }
                 }

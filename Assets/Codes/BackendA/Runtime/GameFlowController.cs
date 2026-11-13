@@ -692,7 +692,7 @@ namespace CookAndRun.Progression
             if(IsSwitchingScene || Stage1Mode || target<0 || (stageNumber!=1 && stageNumber!=3))return false;
             if(practice && stageNumber!=3)return false;
             if(practice){beforePractice=Session;IsDeliveryPractice=true;}
-            Session=FreshSession(new[]{new ChapterRules(1,180,target),new ChapterRules(2,300,target),new ChapterRules(3,300,target)});
+            Session=FreshSession(new[]{new ChapterRules(1,180,target),new ChapterRules(2,180,target),new ChapterRules(3,180,target)});
             Session.PrepareSelectedChapter(stageNumber);
             Stage1Mode=true;publishedStage1Orders=0;HasRun=true;Phase=OrderPhase.AwaitingOrder;ActiveOrderId=null;clockHolders.Clear();
             Session.StartChapter();skipClockThroughFrame=Time.frameCount;Publish();return true;

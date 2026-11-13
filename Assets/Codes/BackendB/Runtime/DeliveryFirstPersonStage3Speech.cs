@@ -50,7 +50,7 @@ namespace CookAndRun.Delivery
             var viewport=DeliveryUiLayout.Bounds((RectTransform)overlay.transform,composition);
             bool resident=npc.gameObject.activeSelf;
             var outline=resident?Stage3BodyBounds():House3.opening;
-            const float gap=24,padding=18;
+            const float gap=12,padding=18;
             float right=outline.xMin-gap,left=viewport.xMin+16;
             float width=Mathf.Min(400,Mathf.Max(80,right-left));
             // 본문은 항상 인물/닫힌 문 왼쪽 공간에 둔다. 일반 빈 공간 탐색으로 인물 쪽에 밀어 넣지 않는다.

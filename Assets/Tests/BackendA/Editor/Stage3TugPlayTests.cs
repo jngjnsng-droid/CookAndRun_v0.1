@@ -92,12 +92,15 @@ public sealed class Stage3TugPlayTests
             camera.targetTexture=target;Canvas.ForceUpdateCanvases();
             foreach(var hud in Object.FindObjectsByType<Stage1HUD>(FindObjectsSortMode.None))hud.RefreshResponsiveLayout();
             foreach(var hud in Object.FindObjectsByType<CookAndRun.Cooking.BurgerAssemblyHud>(FindObjectsSortMode.None))hud.SendMessage("LateUpdate");
+            foreach(var view in Object.FindObjectsByType<TutorialDeliveryView>(FindObjectsSortMode.None))view.SendMessage("LateUpdate");
             Canvas.ForceUpdateCanvases();camera.Render();RenderTexture.active=target;
             var image=new Texture2D(width,height,TextureFormat.RGB24,false);image.ReadPixels(new Rect(0,0,width,height),0,0);image.Apply();
             System.IO.Directory.CreateDirectory("UserSettings/Stage3ChaseReview");System.IO.File.WriteAllBytes("UserSettings/Stage3ChaseReview/"+name+".png",image.EncodeToPNG());Object.Destroy(image);
         } finally {
             camera.targetTexture=oldTarget;RenderTexture.active=oldActive;
             for(int i=0;i<canvases.Length;i++){canvases[i].renderMode=RenderMode.ScreenSpaceOverlay;canvases[i].worldCamera=cameras[i];canvases[i].planeDistance=distances[i];}
+            Canvas.ForceUpdateCanvases();
+            foreach(var view in Object.FindObjectsByType<TutorialDeliveryView>(FindObjectsSortMode.None))view.SendMessage("LateUpdate");
             Object.Destroy(target);
         }
     }
