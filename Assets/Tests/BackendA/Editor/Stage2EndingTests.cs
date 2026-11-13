@@ -67,9 +67,8 @@ public sealed class Stage2EndingTests
         }
         try
         {
-            for(int n=0;n<4;n++)
+            for(int n=0;n<1;n++)
             {
-                if(n==3){Assert.IsFalse(flow.IsStage2EndingPending);Assert.IsTrue(run.NextBatch());}
                 int index=n%3;var order=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[index]);string bag="stage2-ending-"+n;
                 Assert.IsTrue(run.TryReceiveCookedBag(new Bag{id=bag,contents=order.expected},token));
                 Assert.IsTrue(run.Batch.Delivery.TryDeliverAccepted(order.orderId,bag,order.required,run.Batch.Delivery.Revision,true,
@@ -108,7 +107,7 @@ public sealed class Stage2EndingTests
                         {
                             int number=i;
                             yield return Until(()=>GameObject.Find("ReviewCard"+number)!=null && GameObject.Find("ReviewCard"+number).GetComponent<Image>().color.a>=.99f);
-                            Assert.AreEqual(4,flow.Session.CompletedOrders);Assert.AreEqual(wallet,flow.Session.Wallet);
+                            Assert.AreEqual(1,flow.Session.CompletedOrders);Assert.AreEqual(wallet,flow.Session.Wallet);
                             Assert.IsTrue(GameObject.Find("ReviewCard"+i).GetComponent<Image>().preserveAspect);
                             Assert.AreEqual(0,GameObject.Find("ReviewViewport").GetComponentsInChildren<Text>().Length);
                             Capture("Review"+i);
@@ -124,7 +123,7 @@ public sealed class Stage2EndingTests
             yield return null;
             Assert.AreEqual("Kitchen",SceneManager.GetActiveScene().name);Assert.AreEqual(SessionState.Result,flow.Session.State);
             Assert.IsTrue(flow.Session.LastResult.Passed);Assert.AreEqual(1,completed);Assert.AreEqual(wallet,flow.Session.Wallet);
-            Assert.AreEqual(4,flow.Session.CompletedOrders);Assert.AreEqual(2,run.Batch.BatchNumber);
+            Assert.AreEqual(1,flow.Session.CompletedOrders);Assert.AreEqual(1,run.Batch.BatchNumber);
             Assert.IsTrue(flow.IsStageCleared(2));Assert.IsTrue(flow.IsStageUnlocked(3));Assert.IsTrue(run.hud.resultPanel.activeSelf);
             Assert.IsFalse(flow.CompleteStage2Ending(token));Assert.IsFalse(flow.TryClearStage2());
             Assert.IsTrue(GameObject.Find("Player").GetComponent<SpriteRenderer>().enabled);

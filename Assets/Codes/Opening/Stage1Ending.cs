@@ -118,7 +118,7 @@ namespace CookAndRun.Opening
                 }
                 SetFade(1);
             }
-            finally { Finish(); }
+            finally { if(running && isActiveAndEnabled && Current)StartCoroutine(CookAndRun.Presentation.SceneTransition.RevealResult(Finish));else Finish(); }
         }
         IEnumerator Animate(float seconds,Action<float> update,bool scaleDuration=true)
         {

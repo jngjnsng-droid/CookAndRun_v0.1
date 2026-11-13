@@ -60,7 +60,7 @@ namespace CookAndRun.Presentation
         void DrawRules(RectTransform panel)
         {
             Label("Title",panel,"Cook & Run!",254,58,40,true);
-            Label("RuleSummary",panel,"주문대로 요리하고 배달해서\n제한시간 안에 목표금액을 채워요",160,100,26,true);
+            Label("RuleSummary",panel,"주문대로 요리하고 배달해서\n제한시간 안에 주문 1개를 완료해요",160,100,26,true);
             DrawTimer(panel);
         }
         void DrawTimer(RectTransform panel)

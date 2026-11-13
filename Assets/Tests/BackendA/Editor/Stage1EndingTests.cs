@@ -37,7 +37,7 @@ public sealed class Stage1EndingTests
             Assert.AreEqual(TextureImporterCompression.Uncompressed,importer.textureCompression);
         }
     }
-    [UnityTest] public IEnumerator ThreeSettlementsGateEndingAndCompletionIsExactlyOnce()
+    [UnityTest] public IEnumerator OneSettlementGatesEndingAndCompletionIsExactlyOnce()
     {
         yield return new EnterPlayMode();
         yield return Gates();
@@ -49,10 +49,6 @@ public sealed class Stage1EndingTests
         var flow=Flow.EnsureExists();Assert.IsTrue(flow.StartStage1Session(20000));
         int token=flow.Session.RunId;int ended=0;flow.ChapterEnded+=r=>ended++;
         Assert.IsTrue(flow.TrySettleStage1Order(new OrderOutcome(token,1,"one",20000)));flow.PublishStage1Settlement();
-        Assert.IsFalse(flow.IsStage1EndingPending,"목표만 달성한 첫 주문에서는 종료 금지");
-        Assert.IsTrue(flow.TrySettleStage1Order(new OrderOutcome(token,1,"two",0)));flow.PublishStage1Settlement();
-        Assert.IsFalse(flow.IsStage1EndingPending);
-        Assert.IsTrue(flow.TrySettleStage1Order(new OrderOutcome(token,1,"three",0)));flow.PublishStage1Settlement();
         Assert.IsTrue(flow.IsStage1EndingPending);Assert.IsFalse(flow.CanAcceptActions);Assert.AreEqual(0,Time.timeScale);
         Assert.IsFalse(flow.TryClearStage1());Assert.IsFalse(flow.CompleteStage1Ending(token-1));
         Assert.IsFalse(flow.TrySettleStage1Order(new OrderOutcome(token,1,"four",8000)));
@@ -60,17 +56,17 @@ public sealed class Stage1EndingTests
         Assert.IsTrue(flow.CompleteStage1Ending(token));Assert.IsFalse(flow.CompleteStage1Ending(token));
         Assert.AreEqual(1,ended);Assert.AreEqual(wallet,flow.Session.Wallet);Assert.IsTrue(flow.IsStageCleared(1));
     }
-    [UnityTest] public IEnumerator BelowTargetKeepsPlayingAfterThreeOrders()
+    [UnityTest] public IEnumerator BelowTargetStartsEndingAfterOneOrder()
     {
         yield return new EnterPlayMode();
         yield return SceneManager.LoadSceneAsync("Stage_Select");yield return null;
         var flow=Flow.EnsureExists();Assert.IsTrue(flow.StartStage1Session(20000));
-        for(int i=0;i<3;i++)
+        for(int i=0;i<1;i++)
         {
             Assert.IsTrue(flow.TrySettleStage1Order(new OrderOutcome(flow.Session.RunId,1,"short-"+i,5000)));
             flow.PublishStage1Settlement();
         }
-        Assert.IsFalse(flow.IsStage1EndingPending);Assert.IsTrue(flow.CanAcceptActions);
+        Assert.IsTrue(flow.IsStage1EndingPending);Assert.IsFalse(flow.CanAcceptActions);
         Assert.IsNull(flow.Session.LastResult);
         yield return new ExitPlayMode();
     }
@@ -88,7 +84,7 @@ public sealed class Stage1EndingTests
         yield return Until(()=>Stage1Run.Instance!=null && Stage1Run.Instance.Batch!=null && Flow.Instance.CanAcceptActions);
         var run=Stage1Run.Instance;var flow=Flow.Instance;int token=run.AttemptToken;
         var ids=run.Batch.OrderIds.ToArray();
-        for(int i=0;i<3;i++)
+        for(int i=0;i<1;i++)
         {
             var order=run.Batch.Delivery.ReadOrder(ids[i]);
             string bagId="ending-bag-"+i;
@@ -97,7 +93,7 @@ public sealed class Stage1EndingTests
                 run.Batch.Delivery.Revision,true,r=>run.Settle(r,run.Batch.Rooms[i],token),null,out var result,out var reason),reason);
             flow.PublishStage1Settlement();
         }
-        Assert.IsTrue(run.Batch.AllCompleted);Assert.IsTrue(flow.IsStage1EndingPending);Assert.IsFalse(run.NextBatch());
+        Assert.IsFalse(run.Batch.AllCompleted);Assert.IsTrue(flow.IsStage1EndingPending);Assert.IsFalse(run.NextBatch());
         long wallet=flow.Session.Wallet;double remaining=flow.Session.RemainingSeconds;
         yield return Until(()=>GameObject.Find("Stage1EndingCanvas")!=null);
         Assert.IsFalse(run.hud.clear.gameObject.activeSelf);
@@ -161,7 +157,7 @@ public sealed class Stage1EndingTests
         }
         yield return Until(()=>flow.Session.State==SessionState.Result);
         Assert.AreEqual("Kitchen",SceneManager.GetActiveScene().name);Assert.IsTrue(flow.Session.LastResult.Passed);
-        Assert.AreEqual(wallet,flow.Session.Wallet);Assert.AreEqual(3,flow.Session.CompletedOrders);
+        Assert.AreEqual(wallet,flow.Session.Wallet);Assert.AreEqual(1,flow.Session.CompletedOrders);
         Assert.AreEqual(1,run.Batch.BatchNumber);Assert.IsFalse(flow.CompleteStage1Ending(token));
         yield return null;Assert.IsTrue(run.hud.resultPanel.activeSelf);
     }

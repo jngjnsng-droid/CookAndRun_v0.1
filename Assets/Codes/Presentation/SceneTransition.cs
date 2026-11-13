@@ -29,6 +29,42 @@ namespace CookAndRun.Presentation
             GameplayLoadingBridge.SceneLoader = Load;
         }
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Install()
+        {
+            if(instance!=null)return;
+            var root=new GameObject("SceneTransition");DontDestroyOnLoad(root);
+            instance=root.AddComponent<SceneTransition>();
+        }
+
+        /// <summary>엔딩 프론트가 마지막 암전 뒤 호출한다. 결과 확정 콜백을 검정 화면 아래 실행하고
+        /// 0.7초 동안 밝힌다. 시간/재화는 콜백의 A 요청으로만 변경한다. 중복 전환은 완료까지 기다린다.</summary>
+        public static IEnumerator RevealResult(Action complete)
+        {
+            Install();
+            while(instance.busy)yield return null;
+            yield return instance.StartCoroutine(instance.ResultTransition(complete,false));
+        }
+        IEnumerator ResultTransition(Action complete,bool fadeOut)
+        {
+            busy=true;GameplayLoadingBridge.IsTransitionActive=true;
+            try
+            {
+                EnsureView();character.color=Color.clear;group.blocksRaycasts=true;
+                if(fadeOut)yield return Fade(0,1,.7f,true);
+                group.alpha=1;
+                complete?.Invoke();
+                // 기존 엔딩 오브젝트 파괴와 결과 UI 갱신을 검정 아래에서 마친다.
+                yield return null;
+                yield return Fade(1,0,.7f,true);
+            }
+            finally
+            {
+                group.alpha=0;group.blocksRaycasts=false;
+                GameplayLoadingBridge.IsTransitionActive=false;busy=false;
+            }
+        }
+
         private static IEnumerator Load(string sceneName)
         {
             if (instance == null)
@@ -68,7 +104,7 @@ namespace CookAndRun.Presentation
                         character.color = Color.clear;
                         yield return Fade(0, 1, 2f, true);
                     }
-                    else { group.alpha = 1; character.color = Color.clear; }
+                    else { character.color = Color.clear; yield return Fade(0, 1, fade, true); }
                 }
                 var operation = SceneManager.LoadSceneAsync(sceneName);
                 if (operation == null) throw new InvalidOperationException("씬 로드 요청 실패: " + sceneName);
@@ -186,6 +222,11 @@ namespace CookAndRun.Presentation
 
         private void Update()
         {
+            if(!busy && GameplayLoadingBridge.IsGenericEndingPending && !GameplayLoadingBridge.IsSceneLoading)
+            {
+                int runId=GameplayLoadingBridge.GenericEndingToken;
+                StartCoroutine(ResultTransition(()=>GameplayLoadingBridge.CompleteGenericEnding(runId),true));
+            }
             if (!busy || character == null || frames == null) return;
             int index = (int)((Time.realtimeSinceStartup - animationStart) * Mathf.Max(1, config.framesPerSecond)) % frames.Length;
             character.sprite = frames[index];

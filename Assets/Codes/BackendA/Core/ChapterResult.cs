@@ -13,14 +13,14 @@ namespace CookAndRun.Progression
         public long BaseRewardTotal { get; }
         public long DiscountTotal { get; }
         public long ChangeLossTotal { get; }
-        /// <summary>통과 판정에 쓰는 이번 챕터 정산 수익. 보유금과 구분해 표시한다.</summary>
+        /// <summary>통계 표시용 이번 챕터 정산 수익. 보유금과 구분해 표시한다.</summary>
         public long NetRevenue { get; }
         /// <summary>영업 종료 시점의 보유금 기록. 상점의 현재 잔액은 Session.Wallet을 읽는다.</summary>
         public long WalletAtFinish { get; }
         public int CompletedOrders { get; }
         public int AccurateOrders { get; }
         public double AccuracyPercent { get; }
-        /// <summary>A가 판정한 통과 여부. 금액과 필요한 정확도를 모두 반영하므로 UI에서 재계산하지 않는다.</summary>
+        /// <summary>A가 판정한 통과 여부. 실제 정산 완료 주문 한 건을 기준으로 하므로 UI에서 재계산하지 않는다.</summary>
         public bool Passed { get; }
         /// <summary>이번 챕터 완료 주문들의 영수증 사본. 상세 정산 화면에 사용할 수 있다.</summary>
         public IReadOnlyList<OrderSettlement> Orders { get; }
@@ -43,11 +43,8 @@ namespace CookAndRun.Progression
             AccurateOrders = accurateOrders;
             AccuracyPercent = CompletedOrders == 0 ? 0 : 100.0 * AccurateOrders / CompletedOrders;
 
-            // Compare integer ratios, never a rounded display value such as "80%".
-            bool accuracyPassed = CompletedOrders == 0
-                ? rules.MinimumAccuracyPercent == 0
-                : (long)AccurateOrders * 100 >= (long)CompletedOrders * rules.MinimumAccuracyPercent;
-            Passed = NetRevenue >= rules.RevenueTarget && accuracyPassed;
+            // 모든 본편은 실제 정산 완료 한 건으로 통과한다. 수익/정확도는 통계로만 보존한다.
+            Passed = CompletedOrders >= 1;
         }
     }
 }

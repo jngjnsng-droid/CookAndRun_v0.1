@@ -704,3 +704,35 @@ B 정산 확정 후 기존 `PublishStage1Settlement()`를 호출하면 챕터 2�
 `IsEndingPending`은 1·2번 공통 입력/조리/배달/HUD 잠금이다. 이벤트가 필요하면 A의 `Changed`를 OnEnable 구독/OnDisable 해제하고 구독 직후 현재 값을 읽는다. B 결과 정리는 기존 `ChapterEnded`에 구독/해제하며, 2번은 엔딩 완료 뒤 한 번 발생한다. Session은 표시용 읽기만 사용하고, 시간 종료 때 이미 LastResult가 있어도 엔딩 예약 중에는 결과창을 표시하지 않는다.
 
 세부 연결과 Inspector 항목: [Stage2-Ending.md](Stage2-Ending.md).
+
+
+## 2026-11-12 주문 한 건 클리어와 스테이지3 오프닝
+
+이 절이 앞선 금액·정확도·세 건 클리어 설명을 대체한다. 본편 1~5는 실제 주문 **1개 정산 완료**로 클리어한다. 수익과 정확도는 통계로 남으며 통과 조건이 아니다. 중복 주문/이전 회차 정산은 계속 거부한다. 미완료 상태에서 제한시간이 끝나면 실패한다. 0번 튜토리얼은 기존 한 건 성공 배달 및 반응 확인 절차를 유지한다.
+
+- B는 `TrySettleStage1Order` 수락 후 봉투/배달 결과를 확정하고 `PublishStage1Settlement()`를 한 번 호출한다. 첫 정산부터 입력과 영업 시계를 잠근다. 1·2번은 기존 엔딩, 3~5번은 공통 페이드 결과 연출을 사용한다. 추가 보상을 지급하지 않는다.
+- `IsGenericEndingPending`은 공통 결과 암전 대기 여부다. 프론트는 `Changed`를 OnEnable에서 구독하고 OnDisable에서 해제하며 새 화면에서 즉시 현재 값을 읽는다. 암전 뒤 저장한 RunId로 `CompleteGenericEnding(runId)`를 요청한다. 이전 토큰/중복/로딩 중 요청은 false다.
+- `SceneTransition.RevealResult`는 기존 공통 전환 화면을 재사용해 암전 상태에서 결과 확정 후 0.7초 페이드인한다. 공통 엔딩은 0.7초 페이드아웃도 수행한다. 씬 이동에도 페이드아웃을 적용한다. 시간·재화는 A가 처리한다.
+- 3번 선택 또는 `Stage3_Start` 직접 실행은 `StartStage3Opening()`으로 공통 준비 씬을 거쳐 주방에 들어간다. 선택 화면에서는 해금을 검사한다. `StartStage3Opening(stageNumber)`의 4~5 인자는 공통 주방 준비만 수행하며 별도 이야기를 추가하지 않는다.
+- 프론트는 `IsStage3OpeningPending`과 `GameplayLoadingBridge.Stage3OpeningToken`을 읽는다. `Stage3OpeningCompleting`은 B가 준비 때 구독하고 파괴 때 해제하며, 첫 주문 묶음만 생성한다. 새 화면은 현재 Batch를 읽고 이벤트를 다시 실행하지 않는다. 완료/스킵 때 `CompleteStage3Opening(runId)`를 한 번 요청한다. 이전 회차/로딩/중복 요청은 false다.
+- 제공된 stage3 회의실 2×2 시트는 전체 화면을 채우도록 비율을 유지하며 재생한다. 대표 대사 두 개는 각 3초, 암전 전환은 0.7초다. 주방에서는 주인공 4×3 시트의 고민/머리 긁적임/결의 행을 순서대로 사용하고 세 대사를 각 2.5초 표시한다. 마지막에 카메라와 기존 플레이어를 복구한 뒤 첫 주문을 시작한다. Space 스킵도 같은 정리 경로를 사용한다.
+- 연출 참조/시간/대사는 `Resources/Stage3OpeningSettings`에서 편집한다. 연결 메뉴는 `CookAndRun/Stage 3/Connect Opening Assets`다. 기존 씬·프리팹은 재저장하지 않는다.
+- 검증 코드는 `Assets/Tests/BackendA/Editor/OneOrderClearTests.cs`, `Stage3OpeningTests.cs` 및 갱신한 `Stage1EndingTests.cs`, `Stage2EndingTests.cs`에 있다.
+
+초기 자동화 검증: Unity 6000.0.65f1 별도 프로젝트에서 주문 판정/스테이지3 오프닝/1·2 엔딩 관련 26개 테스트가 모두 통과했다. 기존 씬·프리팹 변경 없이 수행했으며 결과는 `Documentation/Stage3OpeningValidation/OpeningAndEndingTests.xml`에 보관한다. 주방 주인공 연출의 실제 렌더 캡처도 같은 폴더에 보관한다.
+
+최종 회귀 검증: `LaterStageClearTests`, `Stage3OpeningTests`, `StageSelectionTests` 8/8 통과. 3~5 직접 진입, 첫 주문 직후 잠금, 페이드아웃 도중 결과 미확정, 완전 암전에서 한 번 확정, 페이드인과 입력 차단 해제, 선택 화면 왕복을 확인했다. `RegressionTests.xml` 및 회의실 대사 두 장의 캡처를 같은 검증 폴더에 추가했다. 실행 파일 빌드와 수동 키보드 플레이는 수행하지 않았다.
+
+스테이지3 오프닝 보정: 회의실 대사에는 화자 접두어를 표시하지 않는다. 주인공 피벗은 공통 셀 중심 대신 프레임별 불투명한 두 발의 중앙/바닥선으로 설정한다. 원본 하단 87px 영역에서 알파 180 초과 픽셀을 측정하며, `EveryFrameKeepsItsVisibleFeetCenteredAndGrounded`가 원본 PNG 기준으로 12프레임 접지를 검증한다. 원본 이미지와 프레임 크기·배율은 유지한다.
+
+피벗/화자 표기 수정 검증: `Stage3OpeningTests` 5/5 통과. 원본 픽셀 기준 발 중심·접지선 검증, 전체 재생, 스킵/재진입을 확인했다. 결과는 `Documentation/Stage3OpeningValidation/PivotAndDialogueTests.xml`이며 회의실/주방 캡처를 갱신했다.
+
+스테이지3 회의실 도입: 페이드인이 끝난 뒤 `meetingLeadInSeconds`(기본 2초) 동안 말풍선 없이 회의실 애니메이션을 재생한다. 이후 기존 두 대사를 각 3초 표시하며, 첫 대사 시작 때 애니메이션 프레임을 초기화하지 않는다. 대기 중에도 주문/영업 시계 잠금과 Space 스킵을 유지한다.
+
+도입 대기 검증: `Stage3OpeningTests` 5/5 통과. 페이드인 직후 말풍선 숨김, 첫 대사까지 2초 대기, 대기 중 프레임 재생·시계/주문 잠금, 전체 재생과 스킵/재진입을 확인했다. 결과는 `Documentation/Stage3OpeningValidation/LeadInTests.xml`에 보관한다.
+
+스테이지3 회의실→주방 전환 속도 조정: `meetingFadeOutSeconds`는 3초, `kitchenFadeInSeconds`는 1.5초다. 회의실이 완전히 어두워진 뒤 주방을 밝히며 주인공 첫 대사는 페이드인 완료 후 시작한다. 최초 회의실 페이드인과 대사 전 2초 대기는 기존 값을 유지한다.
+
+스테이지3 전환 최종 타이밍: 회의실 페이드아웃 2초(`meetingFadeOutSeconds`) → 완전 검정 화면 1초(`kitchenBlackHoldSeconds`) → 주방 페이드인 1.5초(`kitchenFadeInSeconds`). 검정 유지 중 말풍선은 숨기며, 주인공 첫 대사는 페이드인 완료 후 표시한다.
+
+스테이지3 주방 페이드인 최종 조정: `kitchenFadeInSeconds`를 2초로 변경했다. 최종 순서는 회의실 페이드아웃 2초 → 검정 유지 1초 → 주인공 화면 페이드인 2초다.

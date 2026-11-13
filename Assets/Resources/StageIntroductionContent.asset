@@ -20,7 +20,7 @@ MonoBehaviour:
   pages:
   - id: stages
     title: "목표를 채우면, 다음 도전이 열려요"
-    body: "각 스테이지의 목표금액을 달성하고 클리어하면\n다음 스테이지가 열려요. 한 단계씩 길을 넓혀 봐요!"
+    body: "각 스테이지에서 주문 1개를 완료하면\n다음 스테이지가 열려요. 한 단계씩 길을 넓혀 봐요!"
     buttonLabel: "다음"
     motif: 0
   - id: wallet

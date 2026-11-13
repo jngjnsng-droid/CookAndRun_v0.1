@@ -130,7 +130,7 @@ namespace CookAndRun.Opening
                 yield return Animate(settings.finalHoldSeconds,null);Say(null);
                 yield return Animate(settings.finalFadeSeconds,t=>SetFade(Mathf.SmoothStep(0,1,t)));SetFade(1);
             }
-            finally { Finish(); }
+            finally { if(running && isActiveAndEnabled && Current)StartCoroutine(CookAndRun.Presentation.SceneTransition.RevealResult(Finish));else Finish(); }
         }
         float FrameSeconds(int i)=>settings.frameSeconds!=null && i<settings.frameSeconds.Length?Mathf.Max(0,settings.frameSeconds[i]):.3f;
         IEnumerator Pose(int i){if(!skip && Current)actor.sprite=settings.characterFrames[i];yield return Animate(FrameSeconds(i),null);}
