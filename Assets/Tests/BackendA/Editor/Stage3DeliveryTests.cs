@@ -125,11 +125,12 @@ public sealed class Stage3DeliveryTests
         controller.player.position=controller.doors[slot].position;controller.playerBody.linearVelocity=Vector2.zero;
         yield return null;controller.OpenInteraction();yield return null;yield return null;
         var details=run.hud.ordersPanel.transform.Find("OrderViewport/Details");
-        var request=details.Find("SpecialRequest").GetComponent<Text>();
-        Assert.AreEqual(order.requestText,request.text);Assert.GreaterOrEqual(request.fontSize,18);
+        Assert.IsNull(details.Find("SpecialRequest"),"현관 주문 요약에는 긴 요청 원문을 반복하지 않는다.");
+        Assert.IsNull(details.Find("CookingHeading"));Assert.IsNull(details.Find("LayerOrder_0"));
+        Assert.IsTrue(details.GetComponentsInChildren<Text>().Any(t=>t.name.StartsWith("FoodName_")));
+        Assert.IsTrue(details.GetComponentsInChildren<Text>().Any(t=>t.transform.parent.name.StartsWith("Item_")),"재료와 실제 수량은 계속 조회할 수 있다.");
         Assert.IsNotNull(details.Find("DeliveryHeading"));
-        Assert.IsTrue(details.GetComponentsInChildren<Text>().Any(t=>t.name.StartsWith("DeliveryRule_") && t.fontSize>=18));
-        Assert.GreaterOrEqual(details.Find("LayerOrder_0").GetComponent<Text>().fontSize,18);
+        Assert.IsTrue(details.GetComponentsInChildren<Text>().Any(t=>t.name.StartsWith("DeliveryRule_") && t.fontSize>=16));
         var root=(RectTransform)controller.view.transform;
         Assert.IsFalse(DeliveryUiLayout.Bounds((RectTransform)run.hud.ordersPanel.transform,root).Overlaps(controller.firstPerson.Stage3FaceBounds(root)));
         Stage3TugPlayTests.Capture("ReadableDeliveryRequests");

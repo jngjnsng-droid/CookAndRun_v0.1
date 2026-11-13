@@ -56,7 +56,7 @@ public sealed class Stage3ResidentSpeechTests
         }
         Assert.IsTrue(pressed);Assert.AreEqual(handOrder,p.hands.transform.GetSiblingIndex());
         yield return null;Assert.IsTrue(c.ActivateInteractionSlot(1));
-        var order=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[1]);
+        var order=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[run.SelectedOrder]);
         string bag=run.Batch.Delivery.BagIds.First(id=>DeliveryJudge.Compare(order,run.Batch.Delivery.ReadBag(id).contents,order.required).Count==0);
         c.SelectBag(bag);c.OpenConfirmation();c.Confirm();Assert.IsTrue(c.LastResult.FoodMatches);Assert.IsFalse(c.LastResult.Success);
         bool reaction=false;var seen=new System.Collections.Generic.HashSet<int>();float until=Time.realtimeSinceStartup+40;
@@ -80,7 +80,7 @@ public sealed class Stage3ResidentSpeechTests
         yield return Load("Stage3_Delivery_Practice");yield return Ready();
         c=Object.FindFirstObjectByType<Stage1DeliveryController>();run=Stage1Run.Instance;p=c.firstPerson;
         c.playerBody.simulated=false;c.player.position=c.doors[1].position;yield return null;c.OpenInteraction();yield return null;yield return null;
-        Assert.IsTrue(c.ActivateInteractionSlot(3));order=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[1]);
+        Assert.IsTrue(c.ActivateInteractionSlot(3));order=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[run.SelectedOrder]);
         bag=run.Batch.Delivery.BagIds.First(id=>DeliveryJudge.Compare(order,run.Batch.Delivery.ReadBag(id).contents,order.required).Count==0);
         c.SelectBag(bag);c.OpenConfirmation();c.Confirm();Assert.IsTrue(c.LastResult.Success);
         reaction=false;until=Time.realtimeSinceStartup+40;
@@ -138,7 +138,8 @@ public sealed class Stage3ResidentSpeechTests
         Assert.Greater(p.composition.InverseTransformVector(p.speechTail.TransformDirection(Vector3.down)).x,0,"tail points toward resident");
         if(ground){Assert.IsFalse(p.npc.gameObject.activeSelf);Assert.IsTrue(p.DoorIsClosed);}
         var audio=Object.FindFirstObjectByType<GameAudio>();
-        Assert.IsNull(typeof(GameAudio).GetField("voiceOwner",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(audio),"no conflicting generic voice");
+        var owner=typeof(GameAudio).GetField("voiceOwner",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(audio);
+        Assert.IsTrue(owner==null || ReferenceEquals(owner,p),"음성 소유자는 현재 말하는 현관 주민이거나 재생 종료 상태다.");
     }
     static void AssertBlueRegistration(DeliveryFirstPersonPresentation p)
     {

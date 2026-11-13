@@ -101,6 +101,32 @@ public sealed class Stage3TugPlayTests
             Object.Destroy(target);
         }
     }
+    static int RenderCourierHeight(SpriteRenderer source)
+    {
+        var actor=new GameObject("Courier proportion validation");actor.layer=31;actor.transform.position=new Vector3(10000,10000,0);actor.transform.localScale=source.transform.localScale;
+        var renderer=actor.AddComponent<SpriteRenderer>();renderer.sprite=source.sprite;renderer.sharedMaterial=source.sharedMaterial;
+        float height=source.transform.localScale.x*245/140;
+        var cameraObject=new GameObject("Courier proportion camera");var camera=cameraObject.AddComponent<Camera>();camera.enabled=false;
+        camera.orthographic=true;camera.orthographicSize=height*.7f;camera.aspect=1;camera.cullingMask=1<<31;
+        camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=Color.clear;camera.allowHDR=false;
+        camera.transform.position=actor.transform.position+new Vector3(0,height*.5f,-10);
+        var target=new RenderTexture(320,320,24);camera.targetTexture=target;var previous=RenderTexture.active;
+        var texture=new Texture2D(320,320,TextureFormat.RGBA32,false);
+        try {
+            camera.Render();RenderTexture.active=target;texture.ReadPixels(new Rect(0,0,320,320),0,0);texture.Apply();
+            var pixels=texture.GetPixels32();int bottom=320,top=-1;
+            if(source.sprite.texture.name=="TugAtlas") {
+                var metrics=source.sharedMaterial.GetVector("_Metrics");
+                float bodyScale=108/(metrics.z-metrics.y);
+                float direction=source.flipX?-1:1;
+                int handX=Mathf.RoundToInt(160+(194-metrics.x)*bodyScale*direction/245*320/1.4f);
+                int handY=Mathf.RoundToInt(160+((108+(metrics.y-170)*bodyScale)/245-.5f)*320/1.4f);
+                Assert.Greater(pixels[handY*320+handX].a,200,"실제 출력 손이 가방 방향으로 반전되어 손 접점과 일치한다.");
+            }
+            for(int y=0;y<320;y++)for(int x=0;x<320;x++)if(pixels[y*320+x].a>200){bottom=Mathf.Min(bottom,y);top=Mathf.Max(top,y);}
+            return top-bottom+1;
+        } finally {RenderTexture.active=previous;Object.Destroy(actor);Object.Destroy(cameraObject);Object.Destroy(target);Object.Destroy(texture);}
+    }
     static IEnumerator Journey(bool practice)
     {
         Application.runInBackground=true;Time.captureFramerate=60;GameplayLoadingBridge.SceneLoader=Load;
@@ -125,6 +151,10 @@ public sealed class Stage3TugPlayTests
         Assert.IsFalse(c.playerMovement.enabled);double time=flow.Session.RemainingSeconds;
         for(int i=0;i<30;i++)yield return null;Assert.Less(run.Tug.Gauge,50,"F 유지로 점수 증가 없음");Assert.AreEqual(time,flow.Session.RemainingSeconds,.001);
         Capture(practice?"PracticeTug":"NormalTug");
+        var courier=c.transform.Find("가방을 지키는 배달원").GetComponent<SpriteRenderer>();
+        var tugScale=courier.transform.localScale;
+        int tugHeight=RenderCourierHeight(courier);
+        Assert.That(tugHeight,Is.InRange(224,233),"줄다리기는 원본 245px 키 기준으로 실제 출력된다.");
         flow.SetPaused(true);double gauge=run.Tug.Gauge;for(int i=0;i<10;i++)yield return null;Assert.AreEqual(gauge,run.Tug.Gauge,.001);flow.SetPaused(false);
         // 실제 입력 장치의 release/press를 프레임별로 전달한다.
         for(int i=0;i<40 && run.Tug.Active;i++) {
@@ -140,8 +170,20 @@ public sealed class Stage3TugPlayTests
         foreach(string voice in new[]{"stage3-question","stage3-resistance","stage3-reveal"})Assert.Greater(Resources.Load<AudioClip>("Audio/CookAndRun/"+voice).length,.5f);
         Assert.IsTrue(Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None).Any(a=>a.clip!=null && a.clip.name=="stage3-question" && a.isPlaying),"질문 말풍선과 캐릭터 음성이 함께 재생된다.");
         Capture(practice?"PracticeSpyQuestion":"NormalSpyQuestion");
+        Assert.AreEqual(tugScale,courier.transform.localScale,"줄다리기에서 대사로 전환할 때 전체 배율이 바뀌지 않는다.");
+        Assert.That(RenderCourierHeight(courier),Is.InRange(tugHeight-3,tugHeight+3),"실제 출력에서도 전후 키가 튀지 않는다.");
+        float questionAt=Time.time;
         InputSystem.QueueStateEvent(keyboard,new KeyboardState());
+        yield return new WaitForSeconds(1.1f);
+        Assert.IsFalse(run.Tug.IdentityRevealed,"질문을 읽기 전에 모자가 벗겨지지 않는다.");
+        yield return Until(()=>bubble.Find("놀람 대사").GetComponent<UnityEngine.UI.Text>().text.Contains("모자 건드리지 마"));
+        Assert.GreaterOrEqual(Time.time-questionAt,1.95f,"짧은 질문도 약 2초간 읽을 시간을 준다.");
+        var struggleFrames=new System.Collections.Generic.HashSet<Sprite>();
+        for(int i=0;i<30;i++){struggleFrames.Add(courier.sprite);Assert.AreEqual(tugScale,courier.transform.localScale);yield return null;}
+        Assert.GreaterOrEqual(struggleFrames.Count,2,"팔을 뻗고 버티는 기존 자세를 번갈아 재생한다.");
+        Capture(practice?"PracticeHatResistance":"NormalHatResistance");
         yield return Until(()=>run.Tug.IdentityRevealed);
+        Assert.Greater(Time.time-questionAt,1.9f,"질문과 짧은 저항 이후에 모자를 벗긴다.");
         Assert.IsTrue(c.GetComponent<Stage3TugView>().IsShowing);Assert.IsFalse(c.playerMovement.enabled);
         Assert.IsTrue(c.transform.Find("벗겨진 검은 비니").GetComponent<SpriteRenderer>().enabled);
         Capture(practice?"PracticeSpyLift":"NormalSpyLift");
@@ -164,9 +206,10 @@ public sealed class Stage3TugPlayTests
         }
         c.SelectBag(bags[0]);c.OpenConfirmation();c.Confirm();
         yield return Until(()=>c.firstPerson.Phase==DeliveryPresentationPhase.Reacting && c.firstPerson.Stage3ReadingSeconds>0);
-        Assert.AreEqual(2.5f,c.firstPerson.Stage3ReadingSeconds);float began=Time.time;
+        float readingSeconds=c.firstPerson.Stage3ReadingSeconds;
+        Assert.GreaterOrEqual(readingSeconds,3.5f);float began=Time.time;
         yield return Until(()=>c.firstPerson.Phase!=DeliveryPresentationPhase.Reacting);
-        Assert.That(Time.time-began,Is.InRange(2.4f,2.8f),"대사 반응은 2~3초 뒤 문 닫기로 이어진다");
+        Assert.That(Time.time-began,Is.InRange(readingSeconds-.1f,readingSeconds+.3f),"현관 대사를 읽은 뒤 문 닫기로 이어진다");
         yield return Until(()=>c.ReactionFinished);
         Assert.IsTrue(c.LastResult.Success);Assert.AreEqual(2,run.Batch.Delivery.BagCount);Assert.AreEqual(1,flow.Session.CompletedOrders);
         Assert.AreEqual(order.destinationId,c.PresentationData.order.destinationId);Assert.IsNotNull(GameAudio.ReactionClip(c.CurrentCustomerVoice,true));

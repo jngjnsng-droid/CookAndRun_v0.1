@@ -8,7 +8,7 @@ namespace CookAndRun.Delivery
         static Font residentFallbackFont;
         /// <summary>프론트/검증 읽기: 실제 현관 주민과 최종 판정으로 선택한 이번 반응 원문. 새 F 진입 때 비우며 정산을 변경하지 않는다.</summary>
         public string Stage3SpokenLine {get;private set;}="";
-        /// <summary>프론트/검증 읽기: 대사 표시 후 문 닫기까지 2.5 게임 초. 시간/정산 규칙에는 관여하지 않는다.</summary>
+        /// <summary>프론트/검증 읽기: 대사 표시 후 문 닫기까지 최소 3.5 게임 초. 긴 대사는 글자 수에 맞춰 늘어난다. 시간/정산 규칙에는 관여하지 않는다.</summary>
         public float Stage3ReadingSeconds {get;private set;}
         /// <summary>B 현관 담당: F 메뉴를 연 뒤 완료 상태 등 필요한 안내를 기존 말풍선에 표시한다. 배달 없는 집은 빈 문자열로 숨긴다.
         /// 인자는 화면용 한국어 문장. null/빈 문자열은 숨기며 3번 이외에는 무시한다. 주문/정산은 변경하지 않는다.</summary>
@@ -41,7 +41,7 @@ namespace CookAndRun.Delivery
             noticeBubble.preserveAspect=false;
             notice.horizontalOverflow=HorizontalWrapMode.Wrap;notice.verticalOverflow=VerticalWrapMode.Truncate;
             notice.alignment=TextAnchor.MiddleLeft;notice.lineSpacing=1.12f;notice.supportRichText=false;
-            Stage3ReadingSeconds=2.5f;
+            Stage3ReadingSeconds=Mathf.Max(3.5f,Stage3SpokenLine.Length*.075f);
             GameAudio.PlayDelivery(result,result.Success,reactionVoice,this);
             noticeBubble.gameObject.SetActive(true);notice.gameObject.SetActive(true);LayoutStage3Speech();
         }

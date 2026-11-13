@@ -56,7 +56,7 @@ public sealed class Stage3DeliveryV12Tests
             c.player.position=c.doors[i].position;c.playerBody.linearVelocity=Vector2.zero;yield return null;c.OpenInteraction();yield return null;yield return null;
             var details=run.hud.ordersPanel.transform.Find("OrderViewport/Details");
             if(i==2 || i==3)Assert.IsFalse(run.hud.ordersPanel.activeSelf,"주문 없는 현관은 카드 전체 숨김");
-            else {Assert.IsTrue(run.hud.ordersPanel.activeSelf);StringAssert.Contains(run.Address(i)+"번지",details.Find("Destination").GetComponent<Text>().text);Assert.IsNotNull(details.Find("FoodIcon_0"));Assert.IsNotNull(details.Find("CookingHeading"));Assert.IsNotNull(details.Find("SpecialRequest"));}
+            else {Assert.IsTrue(run.hud.ordersPanel.activeSelf);StringAssert.Contains(run.Address(i)+"번지",details.Find("Destination").GetComponent<Text>().text);Assert.IsNotNull(details.Find("FoodIcon_0"));Assert.IsNull(details.Find("CookingHeading"));Assert.IsNull(details.Find("SpecialRequest"));Assert.IsNotNull(details.Find("DeliveryHeading"));}
             Assert.AreEqual(0,run.hud.HeaderRect.GetComponent<CanvasGroup>().alpha);
             Assert.AreEqual(0,c.view.receiptButton.GetComponent<CanvasGroup>().alpha);
             var root=(RectTransform)c.view.transform;var orderRect=DeliveryUiLayout.Bounds(run.hud.ordersPanel.transform as RectTransform,root);

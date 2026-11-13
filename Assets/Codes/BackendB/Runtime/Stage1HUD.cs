@@ -165,11 +165,11 @@ namespace CookAndRun.Delivery
                 panelTop=Mathf.Max(panelTop,root.rect.yMax-InHudSpace(timerRoot,root).yMin+8);
             if(run!=null && run.StageNumber==3 && assembly)panelTop=12;
             orderRect.anchoredPosition=new Vector2(compact?16:-16,-panelTop);
-            float panelWidth=DeliveryUiLayout.ResidentialFirstPerson!=null?Stage1OrderBoard.ResidentialPanelWidth:Stage1OrderBoard.PanelWidth;
+            float panelWidth=automaticDestinationView?Stage1OrderBoard.ResidentialPanelWidth:Stage1OrderBoard.PanelWidth;
             bool expandedOrders=run!=null && run.StageNumber==3;
             orderBoard?.SetKitchenLayout(expandedOrders);
             float orderHeight=expandedOrders?Stage1OrderBoard.KitchenPanelHeight:Stage1OrderBoard.PanelHeight;
-            if(DeliveryUiLayout.ResidentialFirstPerson!=null)orderHeight=Stage1OrderBoard.ResidentialPanelHeight;
+            if(automaticDestinationView)orderHeight=Stage1OrderBoard.ResidentialPanelHeight;
             orderRect.sizeDelta=compact?new Vector2(panelWidth,orderHeight):new Vector2(760,610);
             if(compact)ordersPanel.transform.localScale=Vector3.one*Mathf.Max(.1f,Mathf.Min(1,
                 (width-32)/panelWidth,(height-panelTop-12)/orderHeight));
