@@ -34,10 +34,15 @@ namespace CookAndRun.Delivery
         /// <summary>조립 화면 표시 담당이 읽는 공용 헤더와 스테이지 이미지 연결 여부.</summary>
         public RectTransform HeaderRect => UseCounterPanels ? statusGroup : timerRoot;
         public bool HasStagePanel => stagePanel != null;
-        // 0번과 1번은 같은 중앙 픽셀 타이머/작은 주문서를 사용한다.
-        bool UseCounterPanels => HasCounterPanels && run != null && !run.IsTutorial && Flow.Instance != null && Flow.Instance.Session.ChapterNumber > 1 && !(run.StageNumber==3 && SceneManager.GetActiveScene().name.StartsWith("Stage3_Delivery"));
+        // 3번도 주방/배달/조립에서 중앙 타이머와 주문 요청 표시를 공통으로 사용한다.
+        bool UseCounterPanels => HasCounterPanels && run != null && !run.IsTutorial && Flow.Instance != null && Flow.Instance.Session.ChapterNumber > 1 && run.StageNumber!=3;
         bool AssemblyOpen => CookAndRun.Cooking.BurgerAssemblyHud.Active != null || SceneManager.GetActiveScene().name=="Making_Burger";
         Stage1Run run;
+        int introductionAttempt = -1;
+        float introductionAge;
+        bool Stage3IntroductionVisible => run != null && run.StageNumber == 3 &&
+            introductionAttempt == run.AttemptToken && introductionAge < 4 &&
+            SceneManager.GetActiveScene().name == "Kitchen" && !AssemblyOpen;
         Stage1OrderBoard orderBoard;
         bool automaticDestinationView;
         Stage1DeliveryController delivery;
@@ -98,10 +103,20 @@ namespace CookAndRun.Delivery
             bool assembly=AssemblyOpen;
             top.anchorMin=new Vector2(0,1);top.anchorMax=new Vector2(1,1);top.pivot=new Vector2(.5f,1);
             top.anchoredPosition=new Vector2(0,-12);top.sizeDelta=new Vector2(-32,84);
-            top.gameObject.SetActive(UseCounterPanels);
+            bool introduction = Stage3IntroductionVisible;
+            top.gameObject.SetActive(UseCounterPanels || introduction);
+            if (run != null && run.StageNumber == 3 && HasCounterPanels)
+            {
+                var background = top.GetComponent<Image>();
+                if (background != null) background.enabled = false;
+                timerPanel.gameObject.SetActive(false);
+                moneyPanel.gameObject.SetActive(false);
+                if (stagePanel != null) stagePanel.gameObject.SetActive(introduction);
+                if (introduction) LayoutStage3Introduction(width);
+            }
             if(timerRoot!=null) {
                 timerRoot.anchorMin=timerRoot.anchorMax=timerRoot.pivot=new Vector2(.5f,1);
-                timerRoot.anchoredPosition=new Vector2(0,-12);
+                timerRoot.anchoredPosition=new Vector2(0,introduction ? -190 : -12);
             }
             var requestRect=(RectTransform)orders.transform;
             bool compact=run!=null;
@@ -151,9 +166,10 @@ namespace CookAndRun.Delivery
             if(run!=null && run.StageNumber==3 && assembly)panelTop=12;
             orderRect.anchoredPosition=new Vector2(compact?16:-16,-panelTop);
             float panelWidth=DeliveryUiLayout.ResidentialFirstPerson!=null?Stage1OrderBoard.ResidentialPanelWidth:Stage1OrderBoard.PanelWidth;
-            bool expandedOrders=run!=null && run.StageNumber==3 && (kitchen || assembly);
+            bool expandedOrders=run!=null && run.StageNumber==3;
             orderBoard?.SetKitchenLayout(expandedOrders);
             float orderHeight=expandedOrders?Stage1OrderBoard.KitchenPanelHeight:Stage1OrderBoard.PanelHeight;
+            if(DeliveryUiLayout.ResidentialFirstPerson!=null)orderHeight=Stage1OrderBoard.ResidentialPanelHeight;
             orderRect.sizeDelta=compact?new Vector2(panelWidth,orderHeight):new Vector2(760,610);
             if(compact)ordersPanel.transform.localScale=Vector3.one*Mathf.Max(.1f,Mathf.Min(1,
                 (width-32)/panelWidth,(height-panelTop-12)/orderHeight));
@@ -161,6 +177,28 @@ namespace CookAndRun.Delivery
             FitPanel(resultPanel,610,620,width,height);FitPanel(pausePanel,440,220,width,height);
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
 
+        }
+        void LayoutStage3Introduction(float availableWidth)
+        {
+            if (stagePanel == null) return;
+            float width = Mathf.Min(760, availableWidth - 32);
+            var rect = stagePanel.rectTransform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, 1);
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = new Vector2(width, PanelHeight(stagePanel, width));
+            stagePanel.preserveAspect = true;
+            stagePanel.raycastTarget = false;
+            var value = stageSummary.rectTransform;
+            value.anchorMin = new Vector2(.08f, .32f);
+            value.anchorMax = new Vector2(.92f, .69f);
+            value.anchoredPosition = value.sizeDelta = Vector2.zero;
+            stageSummary.alignment = TextAnchor.MiddleCenter;
+            stageSummary.supportRichText = true;
+            stageSummary.resizeTextForBestFit = true;
+            stageSummary.resizeTextMinSize = 1;
+            stageSummary.resizeTextMaxSize = 32;
+            stageSummary.horizontalOverflow = HorizontalWrapMode.Wrap;
+            stageSummary.raycastTarget = false;
         }
         void LayoutCounterPanels(RectTransform top)
         {
@@ -247,7 +285,7 @@ namespace CookAndRun.Delivery
             int seconds=tutorial?(int)session.ElapsedSeconds:(int)Math.Ceiling(session.RemainingSeconds);
             status.text=$"{seconds/60:00}:{seconds%60:00}";
             walletValue.text=$"{session.Wallet:N0}원";
-            stageSummary.text=tutorial?$"STAGE {session.ChapterNumber} · 튜토리얼":$"STAGE {session.ChapterNumber}{(Flow.Instance!=null && Flow.Instance.IsDeliveryPractice?" · 연습":"")}   수익 {session.ChapterRevenue:N0} / {session.CurrentRules.RevenueTarget:N0}원";
+            stageSummary.text=run!=null && run.StageNumber==3 ? "<color=#B12418>STAGE 3</color>\n경쟁사의 견제" : tutorial?$"STAGE {session.ChapterNumber} · 튜토리얼":$"STAGE {session.ChapterNumber}{(Flow.Instance!=null && Flow.Instance.IsDeliveryPractice?" · 연습":"")}   수익 {session.ChapterRevenue:N0} / {session.CurrentRules.RevenueTarget:N0}원";
             FitCounterValue(status);FitCounterValue(walletValue);
         }
         Rect InHudSpace(RectTransform target,RectTransform root)
@@ -334,6 +372,17 @@ namespace CookAndRun.Delivery
             if(displayFlow!=f)BindDisplayFlow();
             RefreshCounters();
             bool kitchen=SceneManager.GetActiveScene().name=="Kitchen";
+            if (!kitchen && run.StageNumber == 3 && introductionAttempt == run.AttemptToken)
+                introductionAge = 4;
+            if (run.StageNumber == 3 && kitchen && f.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive)
+            {
+                if (introductionAttempt != run.AttemptToken)
+                {
+                    introductionAttempt = run.AttemptToken;
+                    introductionAge = 0;
+                }
+                introductionAge += Time.deltaTime;
+            }
             bool apartment=SceneManager.GetActiveScene().name==run.DeliveryScene || SceneManager.GetActiveScene().name.StartsWith("Stage1_Delivery");
             // 이동 중에는 전체 주문을 직접 조회하고, 현관 상호작용 중에는 그 집의 주문만 자동 표시한다.
             var tutorial=run.IsTutorial?UnityEngine.Object.FindFirstObjectByType<TutorialDeliveryController>():null;

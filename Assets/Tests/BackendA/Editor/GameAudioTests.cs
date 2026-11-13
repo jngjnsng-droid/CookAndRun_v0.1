@@ -27,7 +27,7 @@ public sealed class GameAudioTests
     [Test] public void AllEffectsAndFourBabbleReactionsContainAudio()
     {
         var clips = Resources.LoadAll<AudioClip>("Audio/CookAndRun");
-        Assert.AreEqual(Enum.GetValues(typeof(SoundCue)).Length + 4, clips.Length, "효과음별 클립과 남녀 성공/실패 옹알이 4개");
+        Assert.AreEqual(Enum.GetValues(typeof(SoundCue)).Length + 7, clips.Length, "효과음별 클립과 NPC 반응 4개·스테이지3 대사 3개");
         foreach(var clip in clips)
         {
             Assert.That(clip.length, Is.InRange(.05f, 10f), clip.name);

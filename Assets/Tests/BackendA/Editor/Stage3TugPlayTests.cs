@@ -134,9 +134,17 @@ public sealed class Stage3TugPlayTests
                 if(actor.name=="광장 도둑" || actor.name=="가방을 지키는 배달원")Assert.AreEqual(512,actor.sprite.rect.x,"우세해도 힘든 표정 셀 유지");
         }
         Assert.AreEqual("너, 누구야?",run.hud.transform.Find("배달 가방 쟁탈 안내/F 안내").GetComponent<UnityEngine.UI.Text>().text);
+        foreach(string clip in new[]{"stage3-question","stage3-resistance","stage3-reveal"}) {
+            var voice=Resources.Load<AudioClip>("Audio/CookAndRun/"+clip);Assert.IsNotNull(voice);Assert.Greater(voice.length,.5f);
+        }
+        float questionAt=Time.time;
         Capture(practice?"PracticeSpyQuestion":"NormalSpyQuestion");
         InputSystem.QueueStateEvent(keyboard,new KeyboardState());
+        while(Time.time-questionAt<2.3f){Assert.IsFalse(run.Tug.IdentityRevealed,"실랑이가 끝나기 전에 모자가 벗겨지지 않는다.");yield return null;}
+        StringAssert.Contains("모자 건드리지 마",run.hud.transform.Find("배달 가방 쟁탈 안내/F 안내").GetComponent<UnityEngine.UI.Text>().text);
+        Capture(practice?"PracticeSpyStruggle":"NormalSpyStruggle");
         yield return Until(()=>run.Tug.IdentityRevealed);
+        Assert.GreaterOrEqual(Time.time-questionAt,4.4f);
         Assert.IsTrue(c.GetComponent<Stage3TugView>().IsShowing);Assert.IsFalse(c.playerMovement.enabled);
         Assert.IsTrue(c.transform.Find("벗겨진 검은 비니").GetComponent<SpriteRenderer>().enabled);
         Capture(practice?"PracticeSpyLift":"NormalSpyLift");
@@ -144,7 +152,15 @@ public sealed class Stage3TugPlayTests
         flow.SetPaused(true);var revealPose=c.transform.Find("가방을 지키는 배달원").GetComponent<SpriteRenderer>().sprite;
         for(int i=0;i<10;i++)yield return null;
         Assert.AreSame(revealPose,c.transform.Find("가방을 지키는 배달원").GetComponent<SpriteRenderer>().sprite);flow.SetPaused(false);
-        for(int i=0;i<85;i++)yield return null;Capture(practice?"PracticeSpyReveal":"NormalSpyReveal");
+        for(int i=0;i<85;i++) {
+            if(run.hud.transform.Find("배달 가방 쟁탈 안내/F 안내").GetComponent<UnityEngine.UI.Text>().text.Contains("수상한 주문")) {
+                var cap=c.transform.Find("벗겨진 검은 비니").GetComponent<SpriteRenderer>();
+                var thief=c.transform.Find("광장 도둑").GetComponent<SpriteRenderer>();
+                Assert.IsFalse(cap.bounds.Intersects(thief.bounds),"정체 확인 대사 중 벗긴 모자가 도둑을 가리지 않는다.");
+            }
+            yield return null;
+        }
+        Capture(practice?"PracticeSpyReveal":"NormalSpyReveal");
         yield return Until(()=>!c.GetComponent<Stage3TugView>().IsShowing);
         Assert.IsTrue(run.Tug.Won,$"게이지 {run.Tug.Gauge}, 종료 {run.Ended}");Assert.IsTrue(c.playerMovement.enabled);CollectionAssert.AreEqual(bags,run.Batch.Delivery.BagIds);CollectionAssert.AreEqual(orders,run.Batch.OrderIds);
         if(run.Tug.IsExiting)Capture(practice?"PracticeExit":"NormalExit");

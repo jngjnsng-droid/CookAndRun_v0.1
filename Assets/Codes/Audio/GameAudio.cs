@@ -197,9 +197,20 @@ namespace CookAndRun.Audio
             a.voiceOwner = owner; a.voiceRoutine = a.StartCoroutine(a.Speak(clip));
             return Mathf.Max(effectLength, .3f + clip.length);
         }
-        IEnumerator Speak(AudioClip clip)
+        /// <summary>프론트 대사 연출 담당이 문장 시작마다 한 번 호출한다. clip은 음성 클립, owner는 연출 컴포넌트다.
+        /// 반환값은 재생 길이(초)이며 누락 시 0이다. OnDisable/중단 때 StopVoice(owner)로 해제한다.
+        /// 공통 일시정지·시스템 메뉴에 맞춰 재생을 정지/재개하며 게임 상태는 변경하지 않는다.</summary>
+        public static float PlayVoice(AudioClip clip,Object owner)
         {
-            yield return new WaitForSeconds(.3f);
+            var audio=Ensure();
+            if(audio==null || clip==null || owner==null)return 0;
+            audio.StopSpeech();audio.voiceOwner=owner;
+            audio.voiceRoutine=audio.StartCoroutine(audio.Speak(clip,0));
+            return clip.length;
+        }
+        IEnumerator Speak(AudioClip clip,float delay=.3f)
+        {
+            if(delay>0)yield return new WaitForSeconds(delay);
             if (voiceOwner == null) { voiceRoutine = null; yield break; }
             speech.clip = clip; speech.Play();
             yield return new WaitForSeconds(clip.length);

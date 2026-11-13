@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using CookAndRun.Progression;
+using CookAndRun.Audio;
 using Flow=CookAndRun.Progression.GameFlowController;
 namespace CookAndRun.Delivery
 {
@@ -337,31 +338,50 @@ namespace CookAndRun.Delivery
             tugVisual=true;LayoutInstruction(true);fill.transform.parent.gameObject.SetActive(false);panel.SetActive(true);
             instruction.rectTransform.offsetMin=new Vector2(16,14);instruction.text="너, 누구야?";
             int direction=run.Tug.EscapeDirection;
-            float h=courierFallHeight,boyX=plazaX-direction*h*.45f,thiefX=plazaX+direction*h*.45f;
+            float h=courierFallHeight,boyX=plazaX-direction*h*.24f,thiefX=plazaX+direction*h*.24f;
             boy.transform.localRotation=thief.transform.localRotation=Quaternion.identity;
             // 원본 머리 폭/키 비율을 가진 별도 배달원 시트. 가로 늘리기 없이 균일 배율만 적용한다.
             boy.transform.localScale=Vector3.one*(h*140/352);thief.transform.localScale=Vector3.one*(h*140/348);
             boy.transform.position=new Vector3(boyX,groundY,0);thief.transform.position=new Vector3(thiefX,groundY,0);
             boy.flipX=thief.flipX=direction<0;
+            GameAudio.PlayVoice(Resources.Load<AudioClip>("Audio/CookAndRun/stage3-question"),this);
+            const float questionSeconds=1.5f,struggleSeconds=2.8f,liftSeconds=.9f;
+            float liftStart=questionSeconds+struggleSeconds,revealAt=liftStart+liftSeconds;
+            bool resistanceSpoken=false,revealSpoken=false;
+            var revealVoice=Resources.Load<AudioClip>("Audio/CookAndRun/stage3-reveal");
+            float endAt=revealAt+Mathf.Max(4,revealVoice!=null?revealVoice.length+.8f:0);
             float age=0;
-            while(age<3.5f && !run.Ended) {
+            while(age<endAt && !run.Ended) {
                 if(Flow.Instance.Session.IsPaused || Flow.Instance.IsSystemMenuOpen){yield return null;continue;}
                 age+=Time.deltaTime;
-                boy.sprite=courierUnmask[age<.3f?0:age<.7f?1:age<1.15f?2:3];
-                thief.sprite=revealPoses[age<.3f?6:age<.7f?7:age<1.15f?8:9];
+                bool struggling=age>=questionSeconds && age<liftStart;
+                float pull=struggling?Mathf.Sin((age-questionSeconds)*Mathf.PI*3):0;
+                boy.sprite=courierUnmask[age<questionSeconds?0:age<liftStart?(pull>0?2:1):age<revealAt?2:3];
+                thief.sprite=revealPoses[age<questionSeconds?6:age<liftStart?7:age<liftStart+.25f?7:age<revealAt?8:9];
+                // 기존 원화의 키·머리·팔 비율을 유지하고 서로 버티는 이동만 작게 반복한다.
+                boy.transform.position=new Vector3(boyX+direction*pull*h*.025f,groundY,0);
+                thief.transform.position=new Vector3(thiefX+direction*pull*h*.04f,groundY,0);
+                if(age>=questionSeconds && !resistanceSpoken) {
+                    resistanceSpoken=true;instruction.text="도둑\n놔! 모자 건드리지 마!";
+                    GameAudio.PlayVoice(Resources.Load<AudioClip>("Audio/CookAndRun/stage3-resistance"),this);
+                }
                 bag.enabled=age<.25f;
                 bag.transform.position=new Vector3(boyX-direction*h*.22f,groundY+h*.16f,0);
-                if(age>=.7f) {
+                if(age>=liftStart+.25f) {
                     Flow.Instance.TryRevealStage3Spy(token);
-                    instruction.text="경쟁사 햄버거 모자잖아!\n수상한 주문도 너희 짓이었구나!";
                     disguiseCap.enabled=true;disguiseCap.transform.localScale=Vector3.one*(h*140/348);
-                    float t=Mathf.Clamp01((age-.7f)/.45f);
+                    float t=Mathf.SmoothStep(0,1,Mathf.Clamp01((age-liftStart-.25f)/(liftSeconds-.25f)));
                     var head=new Vector3(thiefX-direction*h*.03f,groundY+h*.73f,0);
-                    var hand=new Vector3(boyX+direction*h*.37f,groundY+h*.73f,0);
-                    disguiseCap.transform.position=Vector3.Lerp(head,hand,t)+Vector3.up*Mathf.Sin(t*Mathf.PI)*h*.25f;
-                    if(age>1.15f) {
-                        float drop=Mathf.Clamp01((age-1.15f)/.6f);
-                        disguiseCap.transform.position=Vector3.Lerp(hand,new Vector3(hand.x,groundY+h*.30f,0),drop*drop);
+                    // 벗긴 비니는 배달원 바깥쪽으로 넘겨 도둑의 얼굴·몸 앞에 남지 않게 한다.
+                    var capDestination=new Vector3(boyX-direction*h*.85f,groundY+h*.60f,0);
+                    disguiseCap.transform.position=Vector3.Lerp(head,capDestination,t)+Vector3.up*Mathf.Sin(t*Mathf.PI)*h*.45f;
+                    if(age>=revealAt) {
+                        if(!revealSpoken) {
+                            revealSpoken=true;instruction.text="경쟁사 햄버거 모자잖아!\n수상한 주문도 너희 짓이었구나!";
+                            GameAudio.PlayVoice(revealVoice,this);
+                        }
+                        float drop=Mathf.Clamp01((age-revealAt)/.8f);
+                        disguiseCap.transform.position=Vector3.Lerp(capDestination,new Vector3(capDestination.x,groundY+h*.28f,0),drop*drop);
                         disguiseCap.transform.localRotation=Quaternion.Euler(0,0,direction*drop*70);
                     }
                 }
@@ -381,6 +401,7 @@ namespace CookAndRun.Delivery
         }
         void Cleanup()
         {
+            GameAudio.StopVoice(this);
             if(Flow.Instance!=null)Flow.Instance.SetBusinessClockSuspended(this,false);
             if(!showing)return;showing=false;tugVisual=false;
             if(panel!=null)panel.SetActive(false);if(boy!=null)boy.enabled=false;if(bag!=null)bag.enabled=false;

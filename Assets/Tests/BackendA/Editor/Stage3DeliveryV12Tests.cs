@@ -61,7 +61,7 @@ public sealed class Stage3DeliveryV12Tests
             Assert.AreEqual(0,c.view.receiptButton.GetComponent<CanvasGroup>().alpha);
             var root=(RectTransform)c.view.transform;var orderRect=DeliveryUiLayout.Bounds(run.hud.ordersPanel.transform as RectTransform,root);
             Assert.IsFalse(orderRect.Overlaps(DeliveryUiLayout.Bounds(c.view.actionArea.transform as RectTransform,root)),"주문과 버튼 분리");
-            Assert.Greater(orderRect.width,orderRect.height*2.4f,"Shared horizontal order card");
+            Assert.Greater(orderRect.width,orderRect.height,"요청과 배달 조건이 보이는 확장 주문 카드");
             Assert.IsTrue(c.ActivateInteractionSlot(i==4?2:1));
             Assert.AreEqual(DeliveryCustomerState.Emerging,c.CustomerState);
             Assert.IsFalse(c.view.actionArea.activeSelf,"Input hidden during opening");

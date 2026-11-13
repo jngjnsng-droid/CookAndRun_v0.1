@@ -26,10 +26,11 @@ def write(name, samples, peak=.48):
         meta.write_text('\n'.join(line.rstrip() for line in content.splitlines()) + '\n')
 
 
-def babble(male, success):
-    rng = random.Random(600 + 31 * male + success)
+def babble(male, success, rhythm=None, seed=None):
+    rng = random.Random(600 + 31 * male + success if seed is None else seed)
     # Uneven syllables grouped like a short spoken phrase, with a held final vowel.
-    rhythm = [.10, .075, .13, .085, .115, .08, .105, .19] if success else [.11, .075, .145, .09, .13, .21]
+    if rhythm is None:
+        rhythm = [.10, .075, .13, .085, .115, .08, .105, .19] if success else [.11, .075, .145, .09, .13, .21]
     result = [0.] * int(.03 * RATE)
     vowels = [(700, 1220), (420, 1760), (330, 870), (520, 1040), (470, 2050)]
     phase = 0.
@@ -123,6 +124,13 @@ def foley(duration, events, noise=.0, frequency=180):
 
 
 if __name__ == '__main__':
+    import sys
+    if '--stage3' in sys.argv:
+        write('stage3-question', babble(True, True, [.16, .12, .21, .24], 301), .45)
+        write('stage3-resistance', babble(True, False, [.13, .19, .11, .16, .18, .24], 302), .45)
+        write('stage3-reveal', babble(True, False, [.13, .10, .16, .15, .12, .20, .13, .18, .12, .11, .17, .12, .21, .25], 303), .45)
+        print('Generated 3 stage 3 character dialogue clips (no playback).')
+        sys.exit(0)
     for male in (False, True):
         for success in (False, True):
             write(('male-' if male else 'female-') + ('success' if success else 'failure'),

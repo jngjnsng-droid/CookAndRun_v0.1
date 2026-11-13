@@ -116,7 +116,7 @@ namespace CookAndRun.Delivery
             bool atDoor=(result.Actions&DeliveryAction.Door)!=0;
             OpenStage1(!atDoor);Phase=DeliveryPresentationPhase.Offering;stage1Failed=!result.Success;
             Sound(deliverySound,SoundCue.Handoff);var m=stage1Art.playerHands;
-            Rect bag=atDoor?new Rect(stage1Art.doorway.xMax+12,-284,142,152):Stage1BagBounds();
+            Rect bag=atDoor?new Rect(stage1Art.doorway.xMax-10.25f,-308,106.5f,114):Stage1BagBounds();
             var er=envelope.rectTransform;envelope.sprite=stage1Art.bag;er.pivot=Vector2.one*.5f;
             er.sizeDelta=bag.size;er.localScale=Vector3.one;envelope.gameObject.SetActive(true);
             Vector2 target=bag.center,from=new Vector2(0,-410);
@@ -130,7 +130,7 @@ namespace CookAndRun.Delivery
                 // 그려진 봉투로 소유권 표시를 넘기는 이 프레임에 별도 봉투를 숨긴다. 소비/정산은 Controller에서 이미 끝났다.
                 envelope.gameObject.SetActive(false);SharedSupportSeconds=.16f;
                 yield return Animate(.16f,t=>{});
-            } else {Phase=DeliveryPresentationPhase.GroundContact;BagGrounded=true;GroundContactTick=Time.frameCount;}
+            } else {Phase=DeliveryPresentationPhase.GroundContact;BagGrounded=true;GroundContactTick=Time.frameCount;ShowPlacedBagShadow(new Vector2(bag.center.x,bag.yMin),bag.width);}
             Phase=DeliveryPresentationPhase.Retracting;
             for(int f=4;f<8;f++) {
                 int pose=f;Vector2 start=target+Vector2.down*((f-4)*110),end=target+Vector2.down*((f-3)*110);

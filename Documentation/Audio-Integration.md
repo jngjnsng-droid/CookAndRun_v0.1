@@ -135,3 +135,8 @@ Unity 6000.0.65f1 분리 복사본에서 관련 고유 테스트 23개를 검증
 - 작업공간 결과: `Temp/audio-tests.xml`, `Temp/audio-regression-tests.xml`, `Temp/audio-customer-test.xml` (동일 테스트는 마지막 실행 결과 기준).
 - 실제 튜토리얼 실패/성공 대사와 여성 음성 연결, 주문/시간/재화 보존, 다른 영수증 선택 상태의 실제 NPC 성별, 빈 현관의 무음, 스테이지 성공음의 단일 재생, 음성 중단/재시도, 비활성 버튼 무음 등을 확인했다.
 - 기존 레이아웃 테스트 렌더에서 요청 대사의 표시와 잘림 여부도 확인했다. 별도 실행 파일 빌드와 사람의 청감 평가는 수행하지 않았다.
+## 스테이지 3 정체 공개 대사 음성
+
+- `Stage3TugView`는 질문, 도둑의 저항, 정체 확인 문장이 나타날 때 `GameAudio.PlayVoice(clip, owner)`를 한 번 호출한다. 연출 종료·OnDisable에서는 `StopVoice(owner)`로 해제한다. 새 화면에서 별도 구독은 필요하지 않으며 현재 `Session.Stage3Tug`로 연출 상태를 읽는다.
+- `stage3-question`, `stage3-resistance`, `stage3-reveal`은 기존 NPC 음성과 같은 합성기로 만든 옹알이 클립이다. `python Documentation/AudioTools/generate_character_audio.py --stage3`로 세 클립을 재생성한다. 길이는 약 1.05초, 1.39초, 2.73초이며 문장 사이의 읽는 여유는 연출이 소유한다.
+- 공통 음성 채널이 일시정지·시스템 메뉴에 맞춰 Pause/UnPause한다. 음성 재생은 주문·시간·재화 판정에 관여하지 않는다.

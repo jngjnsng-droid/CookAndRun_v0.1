@@ -41,6 +41,7 @@ namespace CookAndRun.Delivery
         /// <summary>Controller가 F/재개 시 호출. available은 기존 고객 등장 여부. 표시만 초기화하고 호출 기록은 보존한다.</summary>
         public void Open(bool available)
         {
+            if(groundShadow!=null)groundShadow.gameObject.SetActive(false);
             // 파생 V3/V4 경로도 같은 프레임에 전체 미니맵 표시를 전환한다.
             overlay.SetActive(true);
             foreach(var map in FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))map.RefreshVisibility();
@@ -60,6 +61,7 @@ namespace CookAndRun.Delivery
         /// <summary>Controller가 취소/중단/복귀 시 호출. 표시만 닫는다. 이동 복원은 Controller 담당이며 확정 주문을 되돌리지 않는다.</summary>
         public void Close()
         {
+            if(groundShadow!=null)groundShadow.gameObject.SetActive(false);
             if(stage3Art!=null)RestoreStage3BellHand();
             CookAndRun.Audio.GameAudio.StopVoice(this);
             if(motionPack!=null)ResetV4();
@@ -69,6 +71,21 @@ namespace CookAndRun.Delivery
             foreach(var map in FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))map.RefreshVisibility();
             gripping=false;if(rightHand!=null)rightHand.gameObject.SetActive(false);
             if(speechTail!=null)speechTail.gameObject.SetActive(false);Phase=DeliveryPresentationPhase.Closed;if(audioSource!=null)audioSource.Stop();
+        }
+        void ShowPlacedBagShadow(Vector2 floorContact,float bagWidth)
+        {
+            if(groundShadow==null)
+                groundShadow=new GameObject("봉투 바닥 접지 그림자",typeof(RectTransform),typeof(DeliveryContactShadow)).GetComponent<DeliveryContactShadow>();
+            var rect=groundShadow.rectTransform;
+            rect.SetParent(composition,false);
+            rect.anchorMin=rect.anchorMax=rect.pivot=Vector2.one*.5f;
+            rect.anchoredPosition=floorContact+new Vector2(3,-2);
+            rect.sizeDelta=new Vector2(bagWidth*1.12f,14);
+            rect.localScale=Vector3.one;rect.localRotation=Quaternion.identity;
+            rect.SetAsLastSibling();
+            rect.SetSiblingIndex(envelope.transform.GetSiblingIndex());
+            groundShadow.color=new Color(.12f,.08f,.04f,.65f);
+            groundShadow.raycastTarget=false;groundShadow.gameObject.SetActive(true);
         }
         /// <summary>Controller가 닫힘 완료 후 호출. passed는 실제 결과. 기존 ReturnToShop 요청 버튼만 표시한다.</summary>
         public void ShowReturn(bool passed) {returnButton.gameObject.SetActive(true);returnButton.GetComponentInChildren<Text>().text=passed?"스테이지 선택하기":"주방에서 다시 준비하기";}

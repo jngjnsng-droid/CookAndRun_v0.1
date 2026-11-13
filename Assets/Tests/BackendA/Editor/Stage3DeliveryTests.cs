@@ -9,6 +9,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 using Object=UnityEngine.Object;
 public sealed class Stage3DeliveryTests
 {
@@ -46,6 +47,114 @@ public sealed class Stage3DeliveryTests
     {
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         yield return new EnterPlayMode();yield return Journey();yield return new ExitPlayMode();
+    }
+    [UnityTest] public IEnumerator KitchenUsesDeliveryTimerAndShowsStageNameOncePerAttempt()
+    {
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        yield return new EnterPlayMode();
+        yield return KitchenHudJourney();
+        yield return new ExitPlayMode();
+    }
+    static IEnumerator KitchenHudJourney()
+    {
+        GameplayLoadingBridge.SceneLoader=Load;
+        var flow=GameFlowController.EnsureExists();
+        yield return Load("Stage_Select");
+        flow=GameFlowController.EnsureExists();
+        yield return TutorialTestActions.AcceptStageIntroduction();
+        Assert.IsTrue(flow.TrySelectStage(3));
+        yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && flow.CanAcceptActions);
+        yield return null;
+        var run=Stage1Run.Instance;
+        var hud=run.hud;
+        var fields=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
+        var banner=(Image)typeof(Stage1HUD).GetField("stagePanel",fields).GetValue(hud);
+        var title=(Text)typeof(Stage1HUD).GetField("stageSummary",fields).GetValue(hud);
+        var money=(Image)typeof(Stage1HUD).GetField("moneyPanel",fields).GetValue(hud);
+        var counterTimer=(Image)typeof(Stage1HUD).GetField("timerPanel",fields).GetValue(hud);
+        Assert.IsTrue(banner.gameObject.activeInHierarchy);
+        StringAssert.Contains("STAGE 3",title.text);
+        StringAssert.Contains("경쟁사의 견제",title.text);
+        StringAssert.DoesNotContain("수익",title.text);
+        Assert.IsFalse(money.gameObject.activeInHierarchy);
+        Assert.IsFalse(counterTimer.gameObject.activeInHierarchy);
+        Assert.IsTrue(hud.TimerRect.gameObject.activeInHierarchy);
+        hud.OpenOrders();yield return null;
+        Assert.IsTrue(hud.ordersPanel.activeInHierarchy);
+        Assert.IsTrue(hud.TimerRect.gameObject.activeInHierarchy);
+        CaptureKitchen("Introduction");
+        hud.CloseOrders();
+        yield return Until(()=>!banner.gameObject.activeInHierarchy);
+        Assert.AreEqual(-12,hud.TimerRect.anchoredPosition.y);
+        CaptureKitchen("TimerAndRequests");
+        Assert.IsTrue(flow.LoadGameplayScene(run.DeliveryScene));
+        yield return Until(()=>SceneManager.GetActiveScene().name==run.DeliveryScene && flow.CanAcceptActions);
+        Assert.IsFalse(banner.gameObject.activeInHierarchy);
+        Assert.IsTrue(flow.LoadGameplayScene("Kitchen"));
+        yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && flow.CanAcceptActions);
+        yield return null;
+        Assert.IsFalse(banner.gameObject.activeInHierarchy,"같은 회차 주방 복귀에는 시작 배너를 반복하지 않는다.");
+        Assert.IsTrue(hud.TimerRect.gameObject.activeInHierarchy);
+        Assert.IsFalse(money.gameObject.activeInHierarchy);
+        Assert.IsTrue(flow.TryFailStage3(run.AttemptToken));
+        run.Retry();
+        yield return Until(()=>flow.CanAcceptActions && banner.gameObject.activeInHierarchy);
+        StringAssert.Contains("경쟁사의 견제",title.text);
+    }
+    static void CaptureKitchen(string name)
+    {
+        var audit=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CookAndRun.Delivery.Editor.DeliveryGraphicsAudit")).First(t=>t!=null);
+        audit.GetMethod("CaptureScene").Invoke(null,new object[]{"UserSettings/Stage3KitchenHud/"+name+".png",1280,720});
+    }
+    [UnityTest] public IEnumerator DeliveryRequestsStayReadableAndGroundBagKeepsFloorContact()
+    {
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        yield return new EnterPlayMode();yield return DeliveryPresentationJourney();yield return new ExitPlayMode();
+    }
+    static IEnumerator DeliveryPresentationJourney()
+    {
+        GameplayLoadingBridge.SceneLoader=Load;
+        yield return Load("Stage3_Delivery_Practice");
+        var flow=GameFlowController.EnsureExists();
+        yield return Until(()=>Stage1Run.Instance?.Batch!=null && flow.CanAcceptActions);
+        yield return null;yield return null;
+        var run=Stage1Run.Instance;var controller=Object.FindFirstObjectByType<Stage1DeliveryController>();
+        // 추첨된 주문 중 문 앞 요청이 없어도 내려놓기 표시 자체를 실제 메뉴 경로로 검증한다.
+        var order=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[0]);
+        int slot=Array.IndexOf(run.stageData.addresses,order.destinationId);
+        controller.player.position=controller.doors[slot].position;controller.playerBody.linearVelocity=Vector2.zero;
+        yield return null;controller.OpenInteraction();yield return null;yield return null;
+        var details=run.hud.ordersPanel.transform.Find("OrderViewport/Details");
+        var request=details.Find("SpecialRequest").GetComponent<Text>();
+        Assert.AreEqual(order.requestText,request.text);Assert.GreaterOrEqual(request.fontSize,18);
+        Assert.IsNotNull(details.Find("DeliveryHeading"));
+        Assert.IsTrue(details.GetComponentsInChildren<Text>().Any(t=>t.name.StartsWith("DeliveryRule_") && t.fontSize>=18));
+        Assert.GreaterOrEqual(details.Find("LayerOrder_0").GetComponent<Text>().fontSize,18);
+        var root=(RectTransform)controller.view.transform;
+        Assert.IsFalse(DeliveryUiLayout.Bounds((RectTransform)run.hud.ordersPanel.transform,root).Overlaps(controller.firstPerson.Stage3FaceBounds(root)));
+        Stage3TugPlayTests.Capture("ReadableDeliveryRequests");
+        Assert.IsTrue(controller.ActivateInteractionSlot(3));
+        string bag=run.Batch.Delivery.BagIds.First(id=>DeliveryJudge.Compare(order,run.Batch.Delivery.ReadBag(id).contents,order.required).Count==0);
+        controller.SelectBag(bag);controller.OpenConfirmation();controller.Confirm();
+        var presentation=controller.firstPerson;
+        yield return Until(()=>presentation.BagGrounded);
+        var rect=presentation.envelope.rectTransform;
+        var visible=Vector2.Scale(rect.rect.size,presentation.stage3Art.bagOpaque.size/presentation.envelope.sprite.rect.size);
+        Assert.AreEqual(93,visible.x,.01f);Assert.AreEqual(97.5f,visible.y,.01f);
+        Assert.AreEqual(presentation.stage3Art.houses[slot].groundBag.y-89,rect.anchoredPosition.y-visible.y*.5f,.01f);
+        Assert.IsTrue(presentation.groundShadow.gameObject.activeInHierarchy);
+        Assert.Less(presentation.groundShadow.transform.GetSiblingIndex(),rect.GetSiblingIndex());
+        Assert.AreEqual(rect.anchoredPosition.y-visible.y*.5f-2,presentation.groundShadow.rectTransform.anchoredPosition.y,.01f);
+        typeof(DeliveryFirstPersonPresentation).GetMethod("ShowPlacedBagShadow",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)
+            .Invoke(presentation,new object[]{rect.anchoredPosition+Vector2.down*(visible.y*.5f),visible.x});
+        Assert.Less(presentation.groundShadow.transform.GetSiblingIndex(),rect.GetSiblingIndex(),"반복 배치에도 그림자가 봉투 뒤에 그려진다.");
+        Stage3TugPlayTests.Capture("SmallerGroundBag");
+        yield return Until(()=>presentation.Phase==DeliveryPresentationPhase.Reacting);
+        Stage3TugPlayTests.Capture("GroundBagOnPavement");
+        yield return Until(()=>controller.ReactionFinished);
+        Assert.IsNotNull(controller.LastResult);
+        controller.AcknowledgeResult();yield return null;
+        Assert.IsFalse(presentation.groundShadow.gameObject.activeInHierarchy);
     }
     static IEnumerator Journey()
     {
