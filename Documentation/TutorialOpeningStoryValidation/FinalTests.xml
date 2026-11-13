@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-13 07:17:11Z" end-time="2026-11-13 07:17:58Z" duration="46.8465048">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="299" result="Passed" start-time="2026-11-13 07:17:11Z" end-time="2026-11-13 07:17:58Z" duration="46.846505" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1379" name="CookAndRun.Transition.Tests.dll" fullname="/private/tmp/CookAndRunStage3Validation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="133" result="Passed" start-time="2026-11-13 07:17:11Z" end-time="2026-11-13 07:17:58Z" duration="46.768572" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="4774" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1372" name="TutorialOpeningStoryTests" fullname="TutorialOpeningStoryTests" classname="TutorialOpeningStoryTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-13 07:17:11Z" end-time="2026-11-13 07:17:58Z" duration="46.766446" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1374" name="PhoneBalanceSighNewsDreamAndFirstOrderKeepGameplayState" fullname="TutorialOpeningStoryTests.PhoneBalanceSighNewsDreamAndFirstOrderKeepGameplayState" methodname="PhoneBalanceSighNewsDreamAndFirstOrderKeepGameplayState" classname="TutorialOpeningStoryTests" runstate="Runnable" seed="1402054455" result="Passed" start-time="2026-11-13 07:17:09Z" end-time="2026-11-13 07:17:58Z" duration="48.506710" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: /Users/jeongjinseong/Library/Application Support/DefaultCompany/CookAndRun_0_1/TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

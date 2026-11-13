@@ -31,7 +31,7 @@ public static class Stage2OpeningSetup
         bool created=settings==null;if(created)settings=ScriptableObject.CreateInstance<Stage2OpeningSettings>();
         settings.characterFrames=AssetDatabase.LoadAllAssetsAtPath(ChefPath).OfType<Sprite>().OrderBy(s=>s.name).ToArray();
         settings.stageBanner=AssetDatabase.LoadAllAssetsAtPath(BannerPath).OfType<Sprite>().Single();
-        settings.tutorialBubble=Resources.Load<Texture2D>("Opening/SpeechBubble");
+        settings.tutorialBubble=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/Tutorial/Opening/SpeechBubble.png");
         settings.dialogueFont=Resources.Load<Font>("Fonts/Cafe24Ssurround-v2.0");
         if(created)settings.notificationSound=Resources.Load<AudioClip>("Audio/CookAndRun/22-order-arrived");
         if(created)AssetDatabase.CreateAsset(settings,SettingsPath);

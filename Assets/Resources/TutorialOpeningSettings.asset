@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16f567dfab0847fe96392d3560e540f9, type: 3}
+  m_Name: TutorialOpeningSettings
+  m_EditorClassIdentifier: 
+  sighSheet: {fileID: 2800000, guid: 552f1c75488424c4d8cd492a830ec62f, type: 3}
+  resolveSheet: {fileID: 2800000, guid: a307c6fcf0ac24139b7a75980518727a, type: 3}
+  speechBubble: {fileID: 2800000, guid: 99faf0e41f3534b6e8226b234ec6ff3f, type: 3}
+  phoneFrames:
+  - {fileID: -1523120623, guid: 9bb17a5e042aa40c1bc1bd55ddc9a600, type: 3}
+  - {fileID: -1539388217, guid: 9bb17a5e042aa40c1bc1bd55ddc9a600, type: 3}
+  - {fileID: 1025522235, guid: 9bb17a5e042aa40c1bc1bd55ddc9a600, type: 3}
+  - {fileID: -1456829784, guid: 9bb17a5e042aa40c1bc1bd55ddc9a600, type: 3}
+  - {fileID: -1820606781, guid: 9bb17a5e042aa40c1bc1bd55ddc9a600, type: 3}
+  - {fileID: -1527534731, guid: 9bb17a5e042aa40c1bc1bd55ddc9a600, type: 3}
+  - {fileID: 1232534817, guid: 9bb17a5e042aa40c1bc1bd55ddc9a600, type: 3}
+  - {fileID: 326254340, guid: 9bb17a5e042aa40c1bc1bd55ddc9a600, type: 3}
+  walletPhone: {fileID: -1326404968, guid: f576fc8e6e5574d9a82f3a3b3506a104, type: 3}
+  newsPhone: {fileID: -1442146392, guid: 179013ee514f1484ab849a0b5e42a6f3, type: 3}
+  orderExclamation: {fileID: -1668169016, guid: 096eec8700c3d46c9a69170a9cd6d8a6, type: 3}
+  orderExclamationOffset: {x: 0.5, y: 0.9}
+  orderExclamationHeight: 0.32
+  checkLine: "\uB0A8\uC740 \uB3C8\uC774\u2026 \uC5BC\uB9C8\uB098 \uC788\uB354\uB77C?"
+  balanceLine: "\uC774\uCC9C \uC6D0\uC774\uB77C\uB2C8\u2026 \uAC00\uAC8C \uC900\uBE44\uC5D0
+    \uB2E4 \uC368\uBC84\uB838\uB124."
+  sighLine: "\uBC30\uB2EC \uAE30\uC0AC\uB97C \uAD6C\uD560 \uB3C8\uB3C4 \uC5C6\uB294\uB370\u2026"
+  newsLine: "\uC5B4? \uC800 \uD584\uBC84\uAC70 \uAC00\uAC8C\uAC00 \uAD6D\uB0B4 \uB9DB\uC9D1
+    1\uC704\uB77C\uACE0?"
+  dreamLine: "\uB098\uB3C4 \uC5B8\uC820\uAC00\u2026 \uC0AC\uB78C\uB4E4\uC774 \uC54C\uC544\uC8FC\uB294
+    \uAC00\uAC8C\uB97C \uB9CC\uB4E4\uACE0 \uC2F6\uC5B4."
+  resolveLine: "\uC9C0\uAE08\uC740 \uC791\uC544\uB3C4, \uB9DB\uC73C\uB85C\uB294 \uC9C0\uC9C0
+    \uC54A\uC744 \uAC70\uC57C."
+  orderLine: "\uC557, \uCCAB \uC8FC\uBB38\uC774\uB2E4!"
+  startLine: "\uC88B\uC544! \uC694\uB9AC\uB3C4 \uBC30\uB2EC\uB3C4 \uB0B4\uAC00 \uC9C1\uC811!\n\uC624\uB298\uBD80\uD130
+    \uC5F4\uC2EC\uD788 \uD574\uBCF4\uC790!"
+  checkSeconds: 2.2
+  balanceSeconds: 3.2
+  sighSeconds: 2.5
+  newsSeconds: 3.2
+  dreamSeconds: 4
+  resolveSeconds: 2.8
+  startSeconds: 3.5
+  walletReadSeconds: 3
+  newsReadSeconds: 4.5
+  phoneFadeSeconds: 0.3
+  phoneReferenceHeightPixels: 388
+  phoneFrameSeconds:
+  - 0.25
+  - 0.3
+  - 0.4
+  - 0.35
+  - 0.45
+  - 0.5
+  - 0.35
+  - 0.35

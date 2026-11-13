@@ -540,7 +540,7 @@ NPC가 문을 닫을 때 `handleGrip`의 복제 손을 표시하지 않는다. `
 - 기존 `Stage1Button → StageSelectionScreen.SelectStage(1) → GameFlowController.TrySelectStage(1)` 연결을 사용한다. 수락 시 `IsStage1OpeningPending`을 예약하고 기존 중간 씬/공통 페이드와 함께 Kitchen에 `Stage1Opening`을 한 개 자동 연결한다. 기존 씬 파일과 버튼 OnClick은 재저장하지 않는다. 주방 왕복/재도전/0번/2~5번에는 예약하지 않으며 선택 화면에서 1번을 다시 누르면 새 연출을 재생한다.
 - 검정 로딩 아래에서 카메라를 준비하고 페이드가 끝난 후 애니메이션을 시작한다. 카메라 구도는 튜토리얼 `KitchenOpening`과 같은 실제 플레이어 bounds 중심 + 월드 Y 0.4, 몸체 키 × 0.9(최소 orthographicSize 1.3)를 사용한다. 걱정/한숨 동안 고정하고 결심 중 주방 전체 Bounds를 보여 주도록 천천히 넓힌 뒤 원래 플레이 구도로 복귀한다. 고지서는 같은 고정 카메라 위의 연출 UI로 표시하고, 종이→인물 전환 때 카메라 위치/확대는 바꾸지 않는다. CinemachineBrain/Animator/이동/물리/보관함 Canvas의 원래 상태를 완료·취소 때 복구하며 플레이어 Transform은 변경하지 않는다.
 - 도장 다음 캐릭터 애니메이션은 **10초**다: 인물 도입 1.2초 → 읽기 2초(각 0.5초) → 한숨 2.4초(각 0.6초) → 결심/주방 전체 구도 3.2초(각 0.8초) → 플레이 카메라 복귀 1.2초. 이어서 Stage 1 이미지 **3초 유지 + 1초 페이드아웃** 후 첫 주문/조작/영업 시계를 시작한다. 시작에 고지서/도장 **2.6초**를 추가했으므로 로딩을 제외한 전체는 약 **16.6초**(도장 2.6 + 캐릭터 10 + 배너 3 + 페이드 1)다.
-- 대사는 튜토리얼의 `Resources/Opening/SpeechBubble`과 같은 분할 영역/위치/크기 및 기존 `Cafe24Ssurround-v2.0` 글꼴로 표시한다. 기존 `DeliveryReadableStyle.DisplayText`의 말줄임표 처리도 유지한다. 새 아틀라스의 글씨 있는 말풍선은 사용하지 않으며 배너에는 원본 글씨만 표시한다. 도장에는 기존 `21-knock-tap`, 결심에는 기존 `06-burger-ready` 음원을 선택 연결했다. 참조를 제거해도 연출은 끝까지 재생한다.
+- 대사는 튜토리얼의 `Assets/Sprites/Tutorial/Opening/SpeechBubble.png`과 같은 분할 영역/위치/크기 및 기존 `Cafe24Ssurround-v2.0` 글꼴로 표시한다. 기존 `DeliveryReadableStyle.DisplayText`의 말줄임표 처리도 유지한다. 새 아틀라스의 글씨 있는 말풍선은 사용하지 않으며 배너에는 원본 글씨만 표시한다. 도장에는 기존 `21-knock-tap`, 결심에는 기존 `06-burger-ready` 음원을 선택 연결했다. 참조를 제거해도 연출은 끝까지 재생한다.
 - `Stage1HUD`는 실제 0번/1번에서 같은 중앙 5자리 픽셀 타이머, 왼쪽 위 작은 주문 요청사항 버튼, 공용 프레임/글꼴/빨간 X의 주문창을 사용한다. 1번에서 별도 재화·시간·스테이지 패널은 표시하지 않는다. 0번은 종전 경과 시간, 1번은 종전 **180초 제한의 남은 시간**을 같은 형식으로 표시하며 시간 규칙은 변경하지 않는다. 배달 버튼과 주문 도착 안내는 유지한다. 클리어 버튼은 2026-11-11 자동 엔딩 연결로 숨기고 클릭 연결을 제거했다.
 - 튜토리얼 주문창은 기존 276×234 요약을 유지한다. 본편은 같은 스타일의 276×350 주문창에 실제 세 고객 탭을 추가하고 260×258 영역에서 스크롤한다. 음식 아이콘/수량과 벨·노크 금지/필수/직접 전달/문 앞 놓기 요청을 기존 작은 요청 행으로 표시하고, 실제 선택 주문의 햄버거 재료·개수를 이어 표시한다. 탭은 조회 선택만 바꾸며 실제 배달 대상/주문·음식/재화/시간은 변경하지 않는다. 세 주문의 차이가 작은 요약에서 누락되지 않도록 실제 요청 비트와 expected 재료를 읽는다.
 - A의 `CanAcceptActions`, `IsClockSuspended`, `GameplayLoadingBridge.IsLoading`으로 연출 중 이동/달리기/F/보관함/주문/배달과 영업 시계를 차단한다. Time.timeScale을 연출 때문에 0으로 설정하지 않는다. 프론트 완료/취소는 `GameplayLoadingBridge.CompleteStage1Opening(RunId)`를 통해 A에 요청한다. A가 `Stage1OpeningCompleting`으로 B의 첫 묶음 준비를 알린 뒤 잠금을 해제한다. B는 세션 준비 시 구독/OnDestroy 해제하며 이전 회차·중복/재진입 완료는 무시한다. 새 화면은 이벤트를 재실행하지 말고 현재 예약/Batch/Session을 읽는다. 공통 Changed 구독은 OnEnable/해제는 OnDisable을 유지하고 화면에서 재화/시간을 직접 변경하지 않는다.
@@ -756,3 +756,14 @@ B 정산 확정 후 기존 `PublishStage1Settlement()`를 호출하면 챕터 2�
 - 주인공/카메라 참조는 기존 연출 코드가 제공하며 수동 Inspector 연결은 필요 없다. 대사/진행/정산 규칙은 바꾸지 않는다.
 - 검증: 복제 프로젝트 Unity 배치 재생에서 최종 5/5 통과(1·2·3번 전체 엔딩, 2·3번 전체 오프닝). 1280×720 렌더링에서 긴 대사의 줄바꿈, 공통 크기, 꼬리 방향과 화면 안 배치를 확인했다. [최종 결과](CutsceneSpeechValidation/FinalTests.xml), [1번 엔딩](CutsceneSpeechValidation/Stage1Ending.png), [2번 오프닝](CutsceneSpeechValidation/Stage2Opening.png), [3번 엔딩](CutsceneSpeechValidation/Stage3Ending.png).
 - 1번 오프닝 통합 테스트는 연출 종료/입력 복원 뒤 기존 주문창 폭 검사에서 실패했다(기대 276, 실제 820). HEAD의 Stage1OrderBoard.PanelWidth도 820으로 이번 변경 이전부터 기대값과 불일치한다. 관련 주문창/테스트는 변경하지 않았다. [초기 결과](CutsceneSpeechValidation/InitialTests.xml). 튜토리얼 수동 재생과 모든 화면 비율을 직접 확인한 것은 아니다.
+
+## 튜토리얼 잔액·뉴스 오프닝 확장
+
+- 새 게임 주방 오프닝에 휴대폰 잔액 확인 → 한숨 → 경쟁사 대표/조수 뉴스 → 동경 → 결심 → 첫 주문을 연결했다. 기존 규칙 안내/주문서 확인과 GameFlowController 로딩 토큰 계약을 유지한다.
+- 원본 6개는 `Assets/Sprites/Tutorial/Opening`에 모으고 meta GUID를 보존했다. 기존 Resources 경로 대신 `Resources/TutorialOpeningSettings.asset`의 직렬화 참조로 읽는다. 다른 스테이지의 공용 말풍선 연결도 함께 수정했다.
+- 2,000원 이미지로 실제 Session.Wallet을 수정하지 않는다. 경쟁사 상호와 추가 보상/해금은 새로 정하지 않았다. 대사/타이밍/프레임 및 확인 방법은 [Tutorial-Opening.md](Tutorial-Opening.md)를 따른다.
+
+
+### 3번 엔딩 도둑 후속 장면
+
+`Stage3Ending`은 주인공 마지막 대사 뒤 골목 독백/소등 주방 잠입/암전 소동까지 같은 pending 토큰으로 재생한다. `CompleteStage3Ending(token)` 호출은 이 전체 시퀀스와 정리가 끝난 뒤 한 번만 실행한다. 기존 한 건 배달 판정, 시간/입력 잠금, 결과·보상·4번 해금 API 계약은 바뀌지 않는다. 프론트는 도둑 구간에서 별도 완료/보상 요청을 하지 않는다. 기존 `Skip()`은 전체 남은 연출을 건너뛰고 AudioSource/주방 렌더러/카메라/UI를 복원한 뒤 같은 완료 경로를 사용한다. [에셋/Inspector 연결](Stage3-Ending.md)의 웃음/유리 소리 슬롯은 선택 사항이다.

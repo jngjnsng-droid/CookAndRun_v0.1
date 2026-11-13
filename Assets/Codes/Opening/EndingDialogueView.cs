@@ -9,7 +9,7 @@ namespace CookAndRun.Opening
         {
             speechSprite=null;
             speech=CreateImage(prefix+"Speech",parent);
-            var texture=Resources.Load<Texture2D>("Opening/SpeechBubble");
+            var texture=Resources.Load<TutorialOpeningSettings>("TutorialOpeningSettings")?.speechBubble;
             if(texture!=null){speechSprite=Sprite.Create(texture,new Rect(35,110,texture.width-70,texture.height-250),Vector2.one*.5f,100);speech.sprite=speechSprite;}
             speech.raycastTarget=false;speech.rectTransform.anchorMin=new Vector2(.06f,.73f);speech.rectTransform.anchorMax=new Vector2(.94f,.97f);
             var textRoot=new GameObject(prefix+"Dialogue",typeof(RectTransform),typeof(Text));textRoot.transform.SetParent(speech.transform,false);

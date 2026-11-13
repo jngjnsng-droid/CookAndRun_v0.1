@@ -12,7 +12,7 @@ namespace CookAndRun.Opening
 {
     /// <summary>프론트 엔딩: A의 예약을 관찰해 기존 주방에서 연출하고 A에 완료만 요청한다.
     /// 씬에 수동 부착하지 않는다. 보상/클리어 기록을 직접 변경하지 않는다.</summary>
-    public sealed class Stage3Ending : MonoBehaviour
+    public sealed partial class Stage3Ending : MonoBehaviour
     {
         [SerializeField] Stage3EndingSettings settings;
         static Stage3Ending instance;
@@ -99,16 +99,7 @@ namespace CookAndRun.Opening
                     Say(null);
                     yield return Animate(cue.afterSeconds,null);
                 }
-                if(!skip && Current)
-                {
-                    Vector3 from=view.transform.position;float size=view.orthographicSize;
-                    yield return Animate(settings.finalFadeSeconds,t=>{
-                        float ease=Mathf.SmoothStep(0,1,t);SetFade(ease);
-                        view.transform.position=Vector3.Lerp(from,cameraPosition,ease*.3f);
-                        view.orthographicSize=Mathf.Lerp(size,cameraSize,ease*.3f);
-                        if(music!=null)music.volume=musicVolume*(1-ease);
-                    });
-                }
+                if(!skip && Current)yield return PlayThiefEnding();
                 SetFade(1);
             }
             finally { if(running && isActiveAndEnabled && Current)StartCoroutine(CookAndRun.Presentation.SceneTransition.RevealResult(Finish));else Finish(); }
@@ -141,9 +132,11 @@ namespace CookAndRun.Opening
             if(body!=null)body.simulated=false;
             bool known=player.sprite.texture.name=="Player_Sprite_0";
             float height=player.bounds.size.y*(known?245f/295f:1);
+            thiefHeight=height*settings.thiefHeightRatio;
             Vector3 foot=player.transform.TransformPoint(new Vector3(
                 player.sprite.bounds.min.x+player.sprite.bounds.size.x*(known?150f/295f:.5f),
                 player.sprite.bounds.min.y+player.sprite.bounds.size.y*(known?32f/295f:0),0));
+            kitchenFoot=foot;
             actorRoot=new GameObject("Stage3EndingChef"); actorRoot.transform.SetParent(transform,false);
             actorRoot.transform.position=foot+(Vector3)settings.actorOffset;
             actorRoot.transform.localScale=Vector3.one*height*100/Mathf.Max(1,settings.referenceHeightPixels)*settings.characterScale;
@@ -166,7 +159,7 @@ namespace CookAndRun.Opening
             scaler.referenceResolution=new Vector2(1280,720);scaler.matchWidthOrHeight=.5f;
             var canvas=canvasRoot.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=32760;
             EndingDialogueView.Build(canvasRoot.transform,"Stage3Ending",out speech,out dialogue,out speechSprite);
-            CutsceneSpeechLayout.Attach(speech,dialogue,()=>actor,()=>view);
+            CutsceneSpeechLayout.Attach(speech,dialogue,()=>thief!=null && thief.enabled?thief:actor,()=>view);
             fade=Image("Stage3EndingFade",canvasRoot.transform);SetFade(0);
 
         }
@@ -181,6 +174,7 @@ namespace CookAndRun.Opening
         void Finish()
         {
             if(!running)return;
+            RestoreThiefScene();
             if(captured)
             {
                 if(player!=null)player.enabled=playerEnabled;

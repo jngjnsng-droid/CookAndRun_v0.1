@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="5" result="Passed" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-13 07:15:29Z" end-time="2026-11-13 07:16:15Z" duration="46.0618561">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="299" result="Passed" start-time="2026-11-13 07:15:29Z" end-time="2026-11-13 07:16:15Z" duration="46.061856" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1379" name="CookAndRun.Transition.Tests.dll" fullname="/private/tmp/CookAndRunStage3Validation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="133" result="Passed" start-time="2026-11-13 07:15:29Z" end-time="2026-11-13 07:16:15Z" duration="45.978509" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="4672" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1279" name="SceneTransitionTests" fullname="SceneTransitionTests" classname="SceneTransitionTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-13 07:13:51Z" end-time="2026-11-13 07:14:37Z" duration="46.577202" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1281" name="GameStartKeepsMotorcycleOnBlackThroughBootstrapScene" fullname="SceneTransitionTests.GameStartKeepsMotorcycleOnBlackThroughBootstrapScene" methodname="GameStartKeepsMotorcycleOnBlackThroughBootstrapScene" classname="SceneTransitionTests" runstate="Runnable" seed="96903803" result="Passed" start-time="2026-11-13 07:13:49Z" end-time="2026-11-13 07:14:37Z" duration="48.494017" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1321" name="Stage3EndingTests" fullname="Stage3EndingTests" classname="Stage3EndingTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-13 07:14:39Z" end-time="2026-11-13 07:15:15Z" duration="36.001765" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1323" name="FullEndingKeepsAllPosesAndCommitsOnce" fullname="Stage3EndingTests.FullEndingKeepsAllPosesAndCommitsOnce" methodname="FullEndingKeepsAllPosesAndCommitsOnce" classname="Stage3EndingTests" runstate="Runnable" seed="981950529" result="Passed" start-time="2026-11-13 07:14:37Z" end-time="2026-11-13 07:15:15Z" duration="37.860534" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1372" name="TutorialOpeningStoryTests" fullname="TutorialOpeningStoryTests" classname="TutorialOpeningStoryTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-13 07:15:29Z" end-time="2026-11-13 07:16:15Z" duration="45.969001" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1375" name="DisablingDuringPhoneRestoresPlayerCameraAndLoading" fullname="TutorialOpeningStoryTests.DisablingDuringPhoneRestoresPlayerCameraAndLoading" methodname="DisablingDuringPhoneRestoresPlayerCameraAndLoading" classname="TutorialOpeningStoryTests" runstate="Runnable" seed="381571418" result="Passed" start-time="2026-11-13 07:15:15Z" end-time="2026-11-13 07:15:27Z" duration="12.112863" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1374" name="PhoneBalanceSighNewsDreamAndFirstOrderKeepGameplayState" fullname="TutorialOpeningStoryTests.PhoneBalanceSighNewsDreamAndFirstOrderKeepGameplayState" methodname="PhoneBalanceSighNewsDreamAndFirstOrderKeepGameplayState" classname="TutorialOpeningStoryTests" runstate="Runnable" seed="2037379456" result="Passed" start-time="2026-11-13 07:15:27Z" end-time="2026-11-13 07:16:15Z" duration="47.661016" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1373" name="TutorialAssetsMovedWithoutBreakingSharedSpeechAndFramesAreGrounded" fullname="TutorialOpeningStoryTests.TutorialAssetsMovedWithoutBreakingSharedSpeechAndFramesAreGrounded" methodname="TutorialAssetsMovedWithoutBreakingSharedSpeechAndFramesAreGrounded" classname="TutorialOpeningStoryTests" runstate="Runnable" seed="1708971071" result="Passed" start-time="2026-11-13 07:16:15Z" end-time="2026-11-13 07:16:15Z" duration="0.125461" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: /Users/jeongjinseong/Library/Application Support/DefaultCompany/CookAndRun_0_1/TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

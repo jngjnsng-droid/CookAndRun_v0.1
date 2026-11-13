@@ -36,7 +36,7 @@ public static class Stage3OpeningSetup
         bool created=settings==null;if(created)settings=ScriptableObject.CreateInstance<Stage3OpeningSettings>();
         settings.characterFrames=AssetDatabase.LoadAllAssetsAtPath(ChefPath).OfType<Sprite>().OrderBy(s=>s.name).ToArray();
         settings.meetingFrames=AssetDatabase.LoadAllAssetsAtPath(MeetingPath).OfType<Sprite>().OrderBy(s=>s.name).ToArray();
-        settings.tutorialBubble=Resources.Load<Texture2D>("Opening/SpeechBubble");
+        settings.tutorialBubble=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/Tutorial/Opening/SpeechBubble.png");
         settings.dialogueFont=Resources.Load<Font>("Fonts/Cafe24Ssurround-v2.0");
         if(created)AssetDatabase.CreateAsset(settings,SettingsPath);
         EditorUtility.SetDirty(settings);AssetDatabase.SaveAssets();

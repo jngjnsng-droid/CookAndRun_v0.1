@@ -57,7 +57,7 @@ MonoBehaviour:
     line: "\u2026\u2026\uB0B4\uC77C\uC740 \uBCC4\uC77C \uC5C6\uC5B4\uC57C \uD560
       \uD150\uB370."
     readSeconds: 2.7
-    afterSeconds: 2
+    afterSeconds: 0
   frameSeconds:
   - 0.25
   - 0.45
@@ -74,10 +74,103 @@ MonoBehaviour:
   charactersPerSecond: 12
   fadeSeconds: 0.4
   zoomSeconds: 0.8
-  finalFadeSeconds: 1.6
   zoomRatio: 0.82
   referenceHeightPixels: 277
   characterScale: 0.97
   actorOffset: {x: 0, y: 0}
   faceLeft: 1
   allowSpaceSkip: 1
+  alleyBackground: {fileID: -1656684383, guid: 5b5dd1ab4682b4e1ab7478d835bd05c5, type: 3}
+  nightKitchenBackground: {fileID: -813922131, guid: 7bfdd84507edb4b4ab9873ee813a26e2, type: 3}
+  thiefPlanFrames:
+  - {fileID: -334978292, guid: 61f51f56d60c34c77b87f6529510cbd2, type: 3}
+  - {fileID: -843129006, guid: 61f51f56d60c34c77b87f6529510cbd2, type: 3}
+  - {fileID: 1360970470, guid: 61f51f56d60c34c77b87f6529510cbd2, type: 3}
+  - {fileID: 1683195680, guid: 61f51f56d60c34c77b87f6529510cbd2, type: 3}
+  - {fileID: 590578814, guid: 61f51f56d60c34c77b87f6529510cbd2, type: 3}
+  - {fileID: 424415581, guid: 61f51f56d60c34c77b87f6529510cbd2, type: 3}
+  - {fileID: -1306760019, guid: 61f51f56d60c34c77b87f6529510cbd2, type: 3}
+  - {fileID: -1083250301, guid: 61f51f56d60c34c77b87f6529510cbd2, type: 3}
+  - {fileID: -25697133, guid: 61f51f56d60c34c77b87f6529510cbd2, type: 3}
+  - {fileID: -197839015, guid: 61f51f56d60c34c77b87f6529510cbd2, type: 3}
+  - {fileID: -1176323355, guid: 61f51f56d60c34c77b87f6529510cbd2, type: 3}
+  - {fileID: -458163070, guid: 61f51f56d60c34c77b87f6529510cbd2, type: 3}
+  thiefLaughFrames:
+  - {fileID: -1965299016, guid: 7c3cfec2df4d94b49b1010edc9424b68, type: 3}
+  - {fileID: -871323775, guid: 7c3cfec2df4d94b49b1010edc9424b68, type: 3}
+  - {fileID: 1335093689, guid: 7c3cfec2df4d94b49b1010edc9424b68, type: 3}
+  - {fileID: 1715053348, guid: 7c3cfec2df4d94b49b1010edc9424b68, type: 3}
+  thiefWalkFrames:
+  - {fileID: -1200807812, guid: 7c40e61fe8806423ba947c91c7ec0d39, type: 3}
+  - {fileID: 1351978612, guid: 7c40e61fe8806423ba947c91c7ec0d39, type: 3}
+  - {fileID: -895405761, guid: 7c40e61fe8806423ba947c91c7ec0d39, type: 3}
+  - {fileID: -1160193313, guid: 7c40e61fe8806423ba947c91c7ec0d39, type: 3}
+  - {fileID: 1760691148, guid: 7c40e61fe8806423ba947c91c7ec0d39, type: 3}
+  - {fileID: 604911227, guid: 7c40e61fe8806423ba947c91c7ec0d39, type: 3}
+  thiefLookFrames:
+  - {fileID: -173985636, guid: 8e557223d0d2b48f9a536089c898c83d, type: 3}
+  - {fileID: -971299004, guid: 8e557223d0d2b48f9a536089c898c83d, type: 3}
+  - {fileID: 434704840, guid: 8e557223d0d2b48f9a536089c898c83d, type: 3}
+  thiefBeats:
+  - firstFrame: 1
+    lastFrame: 4
+    line: "\uC774\uB300\uB85C \uB3CC\uC544\uAC00\uBA74 \uB300\uD45C\uB2D8\uC774 \uBD84\uBA85
+      \uBB50\uB77C\uACE0 \uD558\uC2E4 \uD150\uB370..."
+    readSeconds: 4.5
+    afterSeconds: 0.2
+  - firstFrame: 5
+    lastFrame: 8
+    line: "\uC774 \uAC00\uAC8C \uC8FC\uC778\uC740 \uBB54\uAC00 \uC0C1\uB300\uD558\uAE30
+      \uAE4C\uB2E4\uB86D\uB2E8 \uB9D0\uC774\uC9C0..."
+    readSeconds: 4.5
+    afterSeconds: 0.2
+  - firstFrame: 9
+    lastFrame: 12
+    line: "\uC5B4\uCA54 \uC218 \uC5C6\uC9C0, \uADF8 \uBC29\uBC95\uC744 \uC4F0\uB294
+      \uC218\uBC16\uC5D0..."
+    readSeconds: 3.7
+    afterSeconds: 0.2
+  thiefTransitionSeconds: 0.8
+  thiefPoseSeconds: 0.22
+  alleyLaughSeconds: 1.8
+  kitchenLaughSeconds: 1.5
+  laughFrameSeconds: 0.18
+  lookSeconds: 0.5
+  blackoutSeconds: 0.5
+  blackSilenceSeconds: 0.35
+  commotionSeconds: 2.6
+  lastSilenceSeconds: 1
+  planHeightPixels: 452
+  laughHeightPixels: 672
+  walkHeightPixels: 672
+  lookHeightPixels: 671
+  thiefHeightRatio: 1.25
+  alleyActorScreenHeight: 0.42
+  alleyFootViewportY: 0.18
+  kitchenDestinationViewportX: 0.58
+  walkHeightsPerSecond: 0.85
+  walkStrideHeights: 1
+  thiefNightTint: {r: 0.78, g: 0.83, b: 0.94, a: 1}
+  laughSound: {fileID: 0}
+  laughVolume: 0.15
+  noises:
+  - label: "\uB35C\uCEF9"
+    clip: {fileID: 8300000, guid: b70574808d874126b97dd5da884acba9, type: 3}
+    atSeconds: 0
+    volume: 0.35
+  - label: "\uCA0D\uADF8\uB791 (\uC720\uB9AC \uC74C\uC6D0 \uC5F0\uACB0 \uD544\uC694)"
+    clip: {fileID: 0}
+    atSeconds: 0.7
+    volume: 0.35
+  - label: "\uC6B0\uB2F9\uD0D5 1"
+    clip: {fileID: 8300000, guid: 9055177ac1504f8eba6ca534b56b5a85, type: 3}
+    atSeconds: 1.3
+    volume: 0.35
+  - label: "\uC6B0\uB2F9\uD0D5 2"
+    clip: {fileID: 8300000, guid: b70574808d874126b97dd5da884acba9, type: 3}
+    atSeconds: 1.75
+    volume: 0.35
+  - label: "\uC6B0\uB2F9\uD0D5 3"
+    clip: {fileID: 8300000, guid: 9055177ac1504f8eba6ca534b56b5a85, type: 3}
+    atSeconds: 2.25
+    volume: 0.35

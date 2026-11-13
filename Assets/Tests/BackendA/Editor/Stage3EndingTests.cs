@@ -47,6 +47,35 @@ public sealed class Stage3EndingTests
     [UnityTest] public IEnumerator SkipDuringReturnRestoresState(){yield return new EnterPlayMode();yield return Journey(1);yield return new ExitPlayMode();}
     [UnityTest] public IEnumerator SkipDuringDialogueRestoresState(){yield return new EnterPlayMode();yield return Journey(2);yield return new ExitPlayMode();}
     [UnityTest] public IEnumerator NoDeliveryTimeoutDoesNotPlayEnding(){yield return new EnterPlayMode();yield return Journey(3);yield return new ExitPlayMode();}
+    [UnityTest] public IEnumerator SkipDuringThiefAlleyCleansUp(){yield return new EnterPlayMode();yield return Journey(4);yield return new ExitPlayMode();}
+    [UnityTest] public IEnumerator SkipDuringInfiltrationCleansUp(){yield return new EnterPlayMode();yield return Journey(5);yield return new ExitPlayMode();}
+    [UnityTest] public IEnumerator SkipDuringBlackoutStopsSounds(){yield return new EnterPlayMode();yield return Journey(6);yield return new ExitPlayMode();}
+    [Test] public void ThiefSheetsKeepGroundContactAndPixelSettings()
+    {
+        var settings=Resources.Load<ScriptableObject>("Stage3EndingSettings");
+        foreach(var item in new[]{("thiefPlanFrames",12),("thiefLaughFrames",4),("thiefWalkFrames",6),("thiefLookFrames",3)})
+        {
+            var frames=Field<Sprite[]>(settings,item.Item1);Assert.AreEqual(item.Item2,frames.Length);
+            var sheet=new Texture2D(2,2);
+            try
+            {
+                ImageConversion.LoadImage(sheet,System.IO.File.ReadAllBytes(AssetDatabase.GetAssetPath(frames[0])));
+                var pixels=sheet.GetPixels32();
+                foreach(var frame in frames)
+                {
+                    Assert.AreEqual(100,frame.pixelsPerUnit);
+                    var importer=(TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(frame));
+                    Assert.AreEqual(FilterMode.Point,importer.filterMode);Assert.IsFalse(importer.mipmapEnabled);
+                    Assert.AreEqual(TextureImporterCompression.Uncompressed,importer.textureCompression);
+                    int bottom=9999;
+                    for(int y=0;y<frame.rect.height;y++)for(int x=0;x<frame.rect.width;x++)
+                        if(pixels[((int)frame.rect.y+y)*sheet.width+(int)frame.rect.x+x].a>128)bottom=Math.Min(bottom,y);
+                    Assert.AreEqual(bottom,frame.pivot.y,1.01f,frame.name+" 발바닥 정렬");
+                }
+            }
+            finally{Object.DestroyImmediate(sheet);}
+        }
+    }
     static IEnumerator Journey(int mode)
     {
         yield return SceneManager.LoadSceneAsync("Stage3_Start");
@@ -93,6 +122,60 @@ public sealed class Stage3EndingTests
                 Capture("Pose"+(pose+1));
             }
         }
+        if(mode==0 || mode>=4)
+        {
+            var settings=Resources.Load<ScriptableObject>("Stage3EndingSettings");
+            yield return Until(()=>GameObject.Find("Stage3EndingThief")!=null && GameObject.Find("Stage3EndingFade").GetComponent<Image>().color.a<.01f);
+            var thief=GameObject.Find("Stage3EndingThief").GetComponent<SpriteRenderer>();
+            var backdrop=GameObject.Find("Stage3ThiefBackdrop").GetComponent<SpriteRenderer>();
+            var source=GameObject.Find("Stage3ThiefSequence").GetComponent<AudioSource>();
+            Assert.IsFalse(flow.IsStageCleared(3));Assert.AreEqual(0,ended);
+            Assert.AreEqual(wallet,flow.Session.Wallet);Assert.AreEqual(remaining,flow.Session.RemainingSeconds,.01);
+            if(mode==4)TypeOf("Stage3Ending").GetMethod("Skip").Invoke(ending,null);
+            else
+            {
+                var plan=Field<Sprite[]>(settings,"thiefPlanFrames");
+                foreach(int frame in new[]{3,7,11})
+                {
+                    yield return Until(()=>thief.sprite==plan[frame] && GameObject.Find("Stage3EndingDialogue")!=null);
+                    Assert.AreEqual(thief.transform.localScale.x,thief.transform.localScale.y);
+                    Assert.IsFalse(flow.IsStageCleared(3));Assert.AreEqual(0,ended);Capture("ThiefAlley"+frame);
+                }
+                var laughs=Field<Sprite[]>(settings,"thiefLaughFrames");
+                yield return Until(()=>laughs.Contains(thief.sprite));Assert.IsNull(GameObject.Find("Stage3EndingDialogue"));Capture("ThiefAlleyLaugh");
+                yield return Until(()=>backdrop.sprite==Field<Sprite>(settings,"nightKitchenBackground") &&
+                    GameObject.Find("Stage3EndingFade").GetComponent<Image>().color.a<.01f);
+                Assert.AreEqual(Field<Vector3>(ending,"kitchenFoot").y,thief.transform.position.y,.001f);
+                Assert.Less(Camera.main.WorldToViewportPoint(thief.bounds.max).x,0,"잠입 시작은 화면 왼쪽 바깥");
+                yield return Until(()=>Camera.main.WorldToViewportPoint(thief.transform.position).x>.2f);Capture("ThiefSneak");
+                Assert.IsNull(GameObject.Find("Stage3EndingDialogue"));Assert.AreEqual(0,ended);
+                if(mode==5)TypeOf("Stage3Ending").GetMethod("Skip").Invoke(ending,null);
+                else
+                {
+                    foreach(var frame in Field<Sprite[]>(settings,"thiefLookFrames"))
+                    {
+                        yield return Until(()=>thief.sprite==frame);Capture(frame.name);
+                        Assert.AreEqual(Field<Vector3>(ending,"kitchenFoot").y,thief.transform.position.y,.001f);
+                    }
+                    yield return Until(()=>laughs.Contains(thief.sprite));Capture("ThiefKitchenLaugh");
+                    yield return Until(()=>source.isPlaying);
+                    var blackout=GameObject.Find("Stage3EndingFade").GetComponent<Image>();
+                    Assert.AreEqual(1,blackout.color.a);Assert.AreEqual(0,ended);Capture("ThiefBlackout");
+                    if(mode==6)TypeOf("Stage3Ending").GetMethod("Skip").Invoke(ending,null);
+                    else
+                    {
+                        float lastSound=Time.realtimeSinceStartup;
+                        while(flow.IsStage3EndingPending)
+                        {
+                            if(source!=null && source.isPlaying)lastSound=Time.realtimeSinceStartup;
+                            if(blackout!=null)Assert.AreEqual(1,blackout.color.a);
+                            Assert.AreEqual(0,ended);yield return null;
+                        }
+                        Assert.GreaterOrEqual(Time.realtimeSinceStartup-lastSound,.9f,"소동 후 약 1초 정적");
+                    }
+                }
+            }
+        }
         yield return Until(()=>!flow.IsStage3EndingPending && !GameplayLoadingBridge.IsTransitionActive);
         Assert.AreEqual("Kitchen",SceneManager.GetActiveScene().name);Assert.AreEqual(1,ended);
         Assert.IsTrue(flow.Session.LastResult.Passed);Assert.IsTrue(flow.IsStageCleared(3));Assert.IsTrue(flow.IsStageUnlocked(4));
@@ -100,6 +183,7 @@ public sealed class Stage3EndingTests
         Assert.IsFalse(flow.CompleteStage3Ending(token));Assert.IsFalse(flow.TryClearStage3());
         Assert.IsTrue(GameObject.Find("Player").GetComponent<SpriteRenderer>().enabled);
         Assert.IsTrue(Camera.main.GetComponents<Behaviour>().Single(c=>c.GetType().Name=="CinemachineBrain").enabled);
+        Assert.IsNull(GameObject.Find("Stage3ThiefSequence"));
         Assert.IsNull(GameObject.Find("Stage3EndingCanvas"));Assert.IsTrue(run.hud.resultPanel.activeInHierarchy);
         if(mode==0)Capture("Result");
     }
