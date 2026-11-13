@@ -13,6 +13,7 @@ namespace CookAndRun.Delivery.Editor
     {
         const string Root="Assets/Sprites/Stage2/SchoolV1/";
         const float OriginalWidth=28,Width=44,Spacing=7.5f;
+        internal const float CameraHalfHeight=4.2f;
         static readonly float[] OriginalCenters={.079f,.29f,.5f,.71f,.92f};
         [MenuItem("CookAndRun/Stage2/Expand Existing School Corridor")]
         public static void ApplyExpandedCorridor()
@@ -82,17 +83,28 @@ namespace CookAndRun.Delivery.Editor
                 points.Add(new Vector2(board-.85f,target+Spacing*.5f-.85f));points.Add(new Vector2(board+.85f,target+Spacing*.5f+.85f));
             }
             points.Add(new Vector2(OriginalWidth/2,Width/2));
-            var vertices=new Vector3[points.Count*2];var uv=new Vector2[vertices.Length];var colors=new Color[vertices.Length];
-            var triangles=new int[(points.Count-1)*6];var bounds=sprite.bounds;var rect=sprite.rect;
+            var bounds=sprite.bounds;var rect=sprite.rect;
+            // 넓어진 시야에 빈 띠가 생기지 않도록 천장/아래 바닥만 늘린다.
+            // 문, 명패, 걸어 다니는 바닥선의 위치와 크기는 원래 원화를 그대로 쓴다.
+            float extent=Mathf.Max(bounds.extents.y,CameraHalfHeight+.05f);
+            float[] sourceY={bounds.min.y,bounds.min.y+1,bounds.max.y-.9f,bounds.max.y};
+            float[] displayY={bounds.center.y-extent,sourceY[1],sourceY[2],bounds.center.y+extent};
+            int rows=sourceY.Length;
+            var vertices=new Vector3[points.Count*rows];var uv=new Vector2[vertices.Length];var colors=new Color[vertices.Length];
+            var triangles=new int[(points.Count-1)*(rows-1)*6];
             for(int i=0;i<points.Count;i++) {
                 float localX=points[i].y/Width*bounds.size.x+bounds.center.x;
                 float u=(rect.xMin+(points[i].x/OriginalWidth+.5f)*rect.width)/sprite.texture.width;
-                vertices[i*2]=new Vector3(localX,bounds.min.y,0);vertices[i*2+1]=new Vector3(localX,bounds.max.y,0);
-                uv[i*2]=new Vector2(u,rect.yMin/sprite.texture.height);uv[i*2+1]=new Vector2(u,rect.yMax/sprite.texture.height);
-                colors[i*2]=colors[i*2+1]=Color.white;
-                if(i==points.Count-1)continue;
-                int t=i*6,v=i*2;triangles[t]=v;triangles[t+1]=v+1;triangles[t+2]=v+2;
-                triangles[t+3]=v+2;triangles[t+4]=v+1;triangles[t+5]=v+3;
+                for(int row=0;row<rows;row++) {
+                    int v=i*rows+row;
+                    vertices[v]=new Vector3(localX,displayY[row],0);
+                    uv[v]=new Vector2(u,(rect.yMin+(sourceY[row]-bounds.min.y)/bounds.size.y*rect.height)/sprite.texture.height);
+                    colors[v]=Color.white;
+                    if(i==points.Count-1 || row==rows-1)continue;
+                    int t=(i*(rows-1)+row)*6;
+                    triangles[t]=v;triangles[t+1]=v+1;triangles[t+2]=v+rows;
+                    triangles[t+3]=v+rows;triangles[t+4]=v+1;triangles[t+5]=v+rows+1;
+                }
             }
             var mesh=new Mesh{name="School corridor with wider wall spaces",vertices=vertices,uv=uv,colors=colors,triangles=triangles};
             mesh.RecalculateNormals();mesh.RecalculateBounds();return mesh;

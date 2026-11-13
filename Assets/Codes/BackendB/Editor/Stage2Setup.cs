@@ -79,7 +79,7 @@ namespace CookAndRun.Delivery.Editor
             var c=Object.FindFirstObjectByType<Stage1DeliveryController>();c.acceptDoorKey=false;
             var follow=Object.FindFirstObjectByType<Stage1CameraFollow>();follow.map.sprite=map;
             follow.map.name="School Corridor";follow.map.transform.localScale=new Vector3(28f/map.bounds.size.x,1,1);
-            follow.GetComponent<Camera>().orthographicSize=3.35f;
+            follow.GetComponent<Camera>().orthographicSize=SchoolCorridorLayout.CameraHalfHeight;
             const float floor=-2.15f;
             c.player.localScale*=1.7f;c.player.position=new Vector3(-13f,floor+.55f*1.7f,0);
             var movement=new SerializedObject(c.playerMovement);movement.FindProperty("allowRunning").boolValue=false;movement.ApplyModifiedPropertiesWithoutUndo();
