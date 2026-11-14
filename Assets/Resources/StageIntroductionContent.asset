@@ -20,7 +20,7 @@ MonoBehaviour:
   pages:
   - id: stages
     title: "목표를 채우면, 다음 도전이 열려요"
-    body: "각 스테이지에서 주문 1개를 완료하면\n다음 스테이지가 열려요. 한 단계씩 길을 넓혀 봐요!"
+    body: "각 스테이지에서 주문 3개를 완료하면\n클리어 확인 후 엔딩이 시작돼요. 4·5스테이지는 준비 중이에요!"
     buttonLabel: "다음"
     motif: 0
   - id: wallet

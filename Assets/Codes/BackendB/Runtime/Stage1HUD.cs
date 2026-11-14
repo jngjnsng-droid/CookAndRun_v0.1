@@ -185,7 +185,7 @@ namespace CookAndRun.Delivery
             if(compact)ordersPanel.transform.localScale=Vector3.one*Mathf.Max(.1f,Mathf.Min(1,
                 (width-32)/panelWidth,(height-panelTop-12)/orderHeight));
             }
-            else FitPanel(ordersPanel,760,610,width,height);
+            if(!compact)FitPanel(ordersPanel,760,610,width,height);
             FitPanel(resultPanel,610,620,width,height);FitPanel(pausePanel,440,220,width,height);
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
 
@@ -297,7 +297,7 @@ namespace CookAndRun.Delivery
             int seconds=tutorial?(int)session.ElapsedSeconds:(int)Math.Ceiling(session.RemainingSeconds);
             status.text=$"{seconds/60:00}:{seconds%60:00}";
             walletValue.text=$"{session.Wallet:N0}원";
-            stageSummary.text=run!=null && run.StageNumber==3 ? "<color=#B12418>STAGE 3</color>\n경쟁사의 견제" : tutorial?$"STAGE {session.ChapterNumber} · 튜토리얼":$"STAGE {session.ChapterNumber}{(Flow.Instance!=null && Flow.Instance.IsDeliveryPractice?" · 연습":"")}   수익 {session.ChapterRevenue:N0} / {session.CurrentRules.RevenueTarget:N0}원";
+            stageSummary.text=run!=null && run.StageNumber==3 ? "<color=#B12418>STAGE 3</color>\n경쟁사의 견제" : tutorial?$"STAGE {session.ChapterNumber} · 튜토리얼":$"STAGE {session.ChapterNumber}{(Flow.Instance!=null && Flow.Instance.IsDeliveryPractice?" · 연습":"")}   완료 {session.CompletedOrders} / 3건";
             FitCounterValue(status);FitCounterValue(walletValue);
         }
         Rect InHudSpace(RectTransform target,RectTransform root)
@@ -341,7 +341,7 @@ namespace CookAndRun.Delivery
             travel.onClick.AddListener(()=>run.Travel(SceneManager.GetActiveScene().name=="Kitchen"?run.DeliveryScene:"Kitchen"));
             clear.gameObject.SetActive(false);orders.onClick.AddListener(()=> { if(ordersPanel.activeSelf) CloseOrders(); else OpenOrders(); });
             retry.onClick.AddListener(run.Retry);resume.onClick.AddListener(()=>Flow.Instance.SetPaused(false));
-            menu.onClick.AddListener(()=> { if(run.IsTutorial) Flow.Instance.ReturnToMenu(); else Flow.Instance.ReturnToStageSelection(); });
+            menu.onClick.AddListener(()=> { if(Flow.Instance.IsStageClearPending) Flow.Instance.ConfirmStageClear(run.AttemptToken); else if(run.IsTutorial) Flow.Instance.ReturnToMenu(); else Flow.Instance.ReturnToStageSelection(); });
             menu.GetComponentInChildren<Text>(true).text=run.IsTutorial?"메인 메뉴":"스테이지 선택";ordersClose.onClick.AddListener(CloseOrders);
         }
         /// <summary>씬 전환/닫기 버튼에서 호출. 주문 조회는 시간을 멈추지 않으며 이전 정지 토큰도 해제한다.</summary>
@@ -410,7 +410,7 @@ namespace CookAndRun.Delivery
             clear.interactable=false;
             orders.interactable=playing && f.CanAcceptActions && !encounterBusy;
             pausePanel.SetActive(playing && s.IsPaused && !f.IsSystemMenuOpen);
-            resultPanel.SetActive(s.State==SessionState.Result && !f.IsEndingPending);
+            resultPanel.SetActive(s.State==SessionState.Result && !f.IsEndingPending && (f.IsStageClearPending || s.LastResult?.Passed==false));
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
             bool tutorialModal=tutorial!=null && (tutorial.ReceiptOpen || tutorial.view.window.activeSelf || tutorial.LastResult!=null || (tutorial.firstPerson!=null && tutorial.firstPerson.IsOpen));
             orders.gameObject.SetActive(playing && !automaticDestinationView && !s.IsPaused && (run.IsTutorial && !apartment || !ordersPanel.activeSelf) && !tutorialModal &&
@@ -420,13 +420,14 @@ namespace CookAndRun.Delivery
                 canvas!=null && canvas.enabled && orders.gameObject.activeSelf && (kitchen || apartment));
             if(s.LastResult!=null) {
                 var r=s.LastResult;resultImage.sprite=r.Passed?passed:failed;
-                targetValue.text="주문 1개 완료";revenueValue.text=$"{r.NetRevenue:N0}원";completedValue.text=$"{r.CompletedOrders}건";
+                targetValue.text="주문 3개 완료";revenueValue.text=$"{r.NetRevenue:N0}원";completedValue.text=$"{r.CompletedOrders}건";
                 targetValue.rectTransform.anchoredPosition=new Vector2(130,r.Passed?63:84);
                 revenueValue.rectTransform.anchoredPosition=new Vector2(130,r.Passed?-5:15);
                 completedValue.rectTransform.anchoredPosition=new Vector2(130,r.Passed?-76:-55);
                 resultText.rectTransform.anchoredPosition=new Vector2(0,r.Passed?-143:-137);
                 resultText.text=run.stageData!=null && run.practiceMode?"연습 결과 · 일반 저장/해금에 반영되지 않습니다.\n"+(r.Passed?"연습 배달 완료":"연습에 다시 도전하세요."):
-                    $"보유 {r.WalletAtFinish:N0}원\n"+(r.Passed?$"STAGE {r.ChapterNumber+1}가 해금되었습니다.":$"STAGE {r.ChapterNumber}에 다시 도전하세요.");
+                    $"보유 {r.WalletAtFinish:N0}원\n"+(r.Passed?"주문 3개 완료! 확인하면 엔딩을 시작합니다.":$"STAGE {r.ChapterNumber}에 다시 도전하세요.");
+                menu.GetComponentInChildren<Text>(true).text=f.IsStageClearPending?"확인":"스테이지 선택";
                 retry.gameObject.SetActive(!r.Passed);
                 menu.GetComponent<RectTransform>().anchoredPosition=new Vector2(r.Passed?0:125,-220);
             }

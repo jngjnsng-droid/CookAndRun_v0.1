@@ -1,0 +1,127 @@
+using System;
+using System.Collections;
+using System.Linq;
+using CookAndRun.Delivery;
+using CookAndRun.Progression;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using Flow = CookAndRun.Progression.GameFlowController;
+using Object = UnityEngine.Object;
+
+public sealed class MergedStageJourneyTests
+{
+    [SetUp] public void Save() => TutorialTestActions.BeginSavedProfile(nameof(MergedStageJourneyTests), 15);
+    [UnityTearDown] public IEnumerator StopPlay() { if(Application.isPlaying)yield return new ExitPlayMode(); }
+    [TearDown] public void Restore() => TutorialTestActions.EndSavedProfile(nameof(MergedStageJourneyTests));
+
+    [TestCase(1)] [TestCase(2)] [TestCase(3)]
+    public void ThreeCompletedOrdersPassEvenWithDiscountsAndDuplicateDoesNotCount(int stage)
+    {
+        var session = new GameSession(0, true, Enumerable.Range(1,stage).Select(n=>new ChapterRules(n,180,45000,80,3)).ToArray());
+        session.StartSelectedChapter(stage);
+        for(int i=0;i<3;i++)
+        {
+            var order=new OrderOutcome(session.RunId,stage,"order-"+i,8000,new[]{new OrderViolation("REQUEST",50)});
+            Assert.IsTrue(session.TrySettleOrder(order));
+            Assert.IsFalse(session.TrySettleOrder(order));
+            if(i<2)Assert.IsFalse(session.TryFinishEarly());
+        }
+        Assert.IsTrue(session.TryFinishEarly());
+        Assert.IsTrue(session.LastResult.Passed);
+        Assert.AreEqual(3,session.LastResult.CompletedOrders);
+        Assert.AreEqual(12000,session.Wallet);
+    }
+    [TestCase(1)] [TestCase(2)] [TestCase(3)]
+    public void TimeoutBeforeThirdOrderFailsEvenAboveOldRevenueTarget(int stage)
+    {
+        var session=new GameSession(0,true,Enumerable.Range(1,stage).Select(n=>new ChapterRules(n,180,20000,0,3)).ToArray());
+        session.StartSelectedChapter(stage);
+        session.TrySettleOrder(new OrderOutcome(session.RunId,stage,"one",100000));
+        session.AdvanceTime(180);
+        Assert.IsFalse(session.LastResult.Passed);
+    }
+    [Test] public void ForcedSchoolOrTheftFailureOverridesCount()
+    {
+        const int stage=3;
+        var session=new GameSession(0,true,Enumerable.Range(1,3).Select(n=>new ChapterRules(n,180,0,0,3)).ToArray());
+        session.StartSelectedChapter(stage);
+        for(int i=0;i<3;i++)session.TrySettleOrder(new OrderOutcome(session.RunId,3,"o"+i,100));
+        Assert.IsTrue(session.TryForceFailure());
+        Assert.IsFalse(session.LastResult.Passed);
+    }
+    [UnityTest] public IEnumerator ApartmentThreeOrdersClearThenEnding() {yield return new EnterPlayMode();yield return Journey(1);yield return new ExitPlayMode();}
+    [UnityTest] public IEnumerator SchoolOpeningThreeOrdersClearThenEnding() {yield return new EnterPlayMode();yield return Journey(2);yield return new ExitPlayMode();}
+    [UnityTest] public IEnumerator NeighborhoodOpeningThreeOrdersClearThenEnding() {yield return new EnterPlayMode();yield return Journey(3);yield return new ExitPlayMode();}
+
+    static IEnumerator Journey(int stage)
+    {
+        Debug.Log("Merged journey start: "+stage);
+        yield return SceneManager.LoadSceneAsync(stage==1?"Stage1_Delivery":"Stage"+stage+"_Start");
+        if(stage>1)
+        {
+            yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && !Flow.Instance.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
+            var type=CinematicType("Stage"+stage+"Opening");
+            yield return Until(()=>Object.FindFirstObjectByType(type)!=null);
+            type.GetMethod("Skip").Invoke(Object.FindFirstObjectByType(type),null);
+            if(stage==2)
+            {
+                yield return Until(()=>Object.FindFirstObjectByType<SchoolCookingBriefing>()?.IsVisible==true);
+                Object.FindFirstObjectByType<SchoolCookingBriefing>().Confirm();
+            }
+        }
+        yield return Until(()=>Stage1Run.Instance?.Batch!=null && Flow.Instance.CanAcceptActions);
+        Debug.Log("Merged opening complete: "+stage);
+        var run=Stage1Run.Instance;var flow=Flow.Instance;int token=run.AttemptToken;
+        Assert.AreEqual(stage,run.StageNumber);Assert.AreEqual(stage,flow.Session.ChapterNumber);
+        Assert.AreEqual("Stage"+stage+"_Delivery",run.DeliveryScene);
+        Assert.AreEqual(stage==2,run.IsSchool);Assert.AreEqual(stage==3,run.stageData!=null);
+        Assert.AreEqual(3,run.Batch.OrderIds.Length,"오프닝 후 첫 주문 묶음");
+        Assert.IsFalse(flow.IsStageUnlocked(4));Assert.IsFalse(flow.IsStageUnlocked(5));
+        if(stage>1)
+        {
+            Assert.IsTrue(flow.LoadGameplayScene(run.DeliveryScene));
+            yield return Until(()=>SceneManager.GetActiveScene().name==run.DeliveryScene && !flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
+        }
+        if(stage==2) { var school=Object.FindFirstObjectByType<SchoolDeliveryController>(); yield return Until(()=>school.BriefingOpen); school.ConfirmBriefing(); school.enabled=false; }
+        yield return Until(()=>flow.CanAcceptActions);
+        int ended=0;flow.ChapterEnded+=r=>ended++;
+        for(int i=0;i<3;i++)
+        {
+            var order=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[i]);
+            string bag="merged-bag-"+i;
+            Assert.IsTrue(run.TryReceiveCookedBag(new Bag{id=bag,contents=order.expected},token));
+            Assert.IsTrue(run.Batch.Delivery.TryDeliverAccepted(order.orderId,bag,order.required,
+                run.Batch.Delivery.Revision,true,r=>run.Settle(r,run.Batch.Rooms[i],token),null,out var result,out var reason,order.payment==DeliveryPayment.Cash?(int?)(order.cashReceived-order.displayPrice):null),reason);
+            flow.PublishStage1Settlement();
+            Assert.IsFalse(flow.IsEndingPending,"확인 전 엔딩 금지");
+            Assert.AreEqual(i==2,flow.IsStageClearPending);
+        }
+        Debug.Log("Merged three orders complete: "+stage);
+        long wallet=flow.Session.Wallet;
+        flow.PublishStage1Settlement();Assert.AreEqual(1,ended);
+        Assert.IsTrue(flow.Session.LastResult.Passed);Assert.IsFalse(flow.CanAcceptActions);
+        yield return null;yield return null;
+        Assert.IsTrue(run.hud.resultPanel.activeSelf);
+        Assert.AreSame(run.hud.passed,run.hud.resultImage.sprite);
+        Assert.IsFalse(run.hud.clear.gameObject.activeSelf);
+        Assert.IsFalse(flow.ConfirmStageClear(token-1));
+        Assert.IsTrue(flow.ConfirmStageClear(token));Assert.IsFalse(flow.ConfirmStageClear(token));
+        var ending=CinematicType("Stage"+stage+"Ending");
+        yield return Until(()=>GameObject.Find("Stage"+stage+"EndingCanvas")!=null);
+        Debug.Log("Merged ending skip: "+stage);
+        ending.GetMethod("Skip").Invoke(Object.FindFirstObjectByType(ending),null);
+        yield return Until(()=>SceneManager.GetActiveScene().name=="Stage_Select" && !flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
+        Assert.AreEqual(1,ended);Assert.AreEqual(wallet,flow.Session.Wallet);
+        Assert.IsTrue(flow.IsStageCleared(stage));Assert.IsFalse(flow.IsEndingPending);
+        Assert.IsFalse(flow.IsStageUnlocked(4));Assert.IsFalse(flow.IsStageUnlocked(5));
+    }
+    static Type CinematicType(string name)=>AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CookAndRun.Opening."+name)).First(t=>t!=null);
+    static IEnumerator Until(Func<bool> ready)
+    {
+        float deadline=Time.realtimeSinceStartup+35;
+        while(!ready() && Time.realtimeSinceStartup<deadline)yield return null;
+        Assert.IsTrue(ready(),"통합 흐름 대기 시간 초과: "+SceneManager.GetActiveScene().name);
+    }
+}

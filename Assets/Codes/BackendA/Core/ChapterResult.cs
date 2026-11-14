@@ -20,7 +20,7 @@ namespace CookAndRun.Progression
         public int CompletedOrders { get; }
         public int AccurateOrders { get; }
         public double AccuracyPercent { get; }
-        /// <summary>A가 판정한 통과 여부. 모든 본편은 실제 주문 한 건 정산 기준이다. UI에서 재계산하지 않는다.</summary>
+        /// <summary>A가 판정한 통과 여부. 주문 수 목표가 있으면 완료 건수로, 없으면 기존 수익·정확도로 판정한다. 강제 실패가 우선한다. UI에서 재계산하지 않는다.</summary>
         public bool Passed { get; }
         /// <summary>결과 표시 담당: 발각 등 강제 실패 사유. 일반 시간/수익 판정이면 null이다.</summary>
         public string FailureReason { get; }
@@ -50,7 +50,7 @@ namespace CookAndRun.Progression
                 ? rules.MinimumAccuracyPercent == 0
                 : (long)AccurateOrders * 100 >= (long)CompletedOrders * rules.MinimumAccuracyPercent;
             FailureReason = failureReason;
-            Passed = string.IsNullOrEmpty(failureReason) && NetRevenue >= rules.RevenueTarget && accuracyPassed;
+            Passed = string.IsNullOrEmpty(failureReason) && (rules.CompletedOrderTarget > 0 ? CompletedOrders >= rules.CompletedOrderTarget : NetRevenue >= rules.RevenueTarget && accuracyPassed);
         }
     }
 }

@@ -6,8 +6,8 @@ using UnityEngine;
 /// <summary>프론트 에셋 연결: 제공된 stage3 두 PNG만 분할한다. 기존 씬/프리팹은 재저장하지 않는다.</summary>
 public static class Stage3OpeningSetup
 {
-    const string ChefPath="Assets/Sprites/stage3/Stage_Opening/생각에서 결의까지, 요리사 12프레임.png";
-    const string MeetingPath="Assets/Sprites/stage3/Stage_Opening/어두운 회의실, 버거 모자의 네 컷.png";
+    const string ChefPath="Assets/Sprites/Stage3/Cinematics/Stage_Opening/생각에서 결의까지, 요리사 12프레임.png";
+    const string MeetingPath="Assets/Sprites/Stage3/Cinematics/Stage_Opening/어두운 회의실, 버거 모자의 네 컷.png";
     const string SettingsPath="Assets/Resources/Stage3OpeningSettings.asset";
     [InitializeOnLoadMethod]
     static void InstallOnce()

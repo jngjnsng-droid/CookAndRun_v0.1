@@ -16,6 +16,7 @@ using SessionState=CookAndRun.Progression.SessionState;
 
 public sealed class Stage2EndingTests
 {
+    [UnityTearDown] public IEnumerator StopPlay() { if(Application.isPlaying)yield return new ExitPlayMode(); }
     [SetUp] public void Save()=>TutorialTestActions.BeginSavedProfile(nameof(Stage2EndingTests),3);
     [TearDown] public void Restore()=>TutorialTestActions.EndSavedProfile(nameof(Stage2EndingTests));
     static Type EndingType=>AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CookAndRun.Opening.Stage2Ending")).First(t=>t!=null);
@@ -82,8 +83,9 @@ public sealed class Stage2EndingTests
                     order.payment==DeliveryPayment.Cash?(int?)(order.cashReceived-order.displayPrice):null),reason);
                 flow.PublishStage1Settlement();
             }
+            Assert.IsTrue(flow.IsStageClearPending);Assert.IsTrue(flow.ConfirmStageClear(token));
             Assert.IsTrue(flow.IsStage2EndingPending);Assert.IsFalse(flow.IsStage1EndingPending);Assert.IsFalse(flow.CanAcceptActions);
-            Assert.IsFalse(flow.IsStageCleared(2));Assert.IsFalse(flow.IsStageUnlocked(3));Assert.AreEqual(0,completed);
+            Assert.IsFalse(flow.IsStageCleared(2));Assert.IsFalse(flow.IsStageUnlocked(3));Assert.AreEqual(1,completed);
             Assert.IsFalse(run.NextBatch());Assert.AreEqual(0,Time.timeScale);Assert.IsFalse(flow.CompleteStage2Ending(token-1));
             long wallet=flow.Session.Wallet;double remaining=flow.Session.RemainingSeconds;
             yield return Until(()=>GameObject.Find("Stage2EndingCanvas")!=null);
@@ -104,7 +106,7 @@ public sealed class Stage2EndingTests
                 if(mode!=3)
                 {
                     yield return Until(()=>GameObject.Find("Stage2ReviewPhone")!=null);
-                    Assert.AreEqual(remaining,flow.Session.RemainingSeconds,.01);Assert.AreEqual(0,completed);
+                    Assert.AreEqual(remaining,flow.Session.RemainingSeconds,.01);Assert.AreEqual(1,completed);
                     Assert.IsNull(GameObject.Find("Stage2EndingSpeech"));
                     Assert.IsNotNull(GameObject.Find("ReviewViewport").GetComponent<RectMask2D>());
                     if(mode==2)EndingType.GetMethod("Skip").Invoke(ending,null);
@@ -126,16 +128,10 @@ public sealed class Stage2EndingTests
                     }
                 }
             }
-            yield return Until(()=>!flow.IsStage2EndingPending);
-            yield return null;
-            Assert.AreEqual("Kitchen",SceneManager.GetActiveScene().name);Assert.AreEqual(SessionState.Result,flow.Session.State);
-            Assert.IsTrue(flow.Session.LastResult.Passed);Assert.AreEqual(1,completed);Assert.AreEqual(wallet,flow.Session.Wallet);
-            Assert.AreEqual(3,flow.Session.CompletedOrders);Assert.AreEqual(1,run.Batch.BatchNumber);
-            Assert.AreEqual(30000,flow.Session.ChapterRevenue);
-            Assert.IsTrue(flow.IsStageCleared(2));Assert.IsTrue(flow.IsStageUnlocked(3));Assert.IsTrue(run.hud.resultPanel.activeSelf);
+            yield return Until(()=>SceneManager.GetActiveScene().name=="Stage_Select" && !flow.IsSwitchingScene);
+            Assert.AreEqual(1,completed);Assert.AreEqual(wallet,flow.Session.Wallet);
+            Assert.IsTrue(flow.IsStageCleared(2));Assert.IsTrue(flow.IsStageUnlocked(3));
             Assert.IsFalse(flow.CompleteStage2Ending(token));Assert.IsFalse(flow.TryClearStage2());
-            Assert.IsTrue(GameObject.Find("Player").GetComponent<SpriteRenderer>().enabled);
-            Assert.IsTrue(Camera.main.GetComponents<Behaviour>().Single(b=>b.GetType().Name=="CinemachineBrain").enabled);
             Assert.IsNull(GameObject.Find("Stage2EndingCanvas"));
             if(mode==0)Capture("Success");
         }

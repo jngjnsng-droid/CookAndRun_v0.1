@@ -176,8 +176,8 @@ namespace CookAndRun.Delivery
             instruction.resizeTextForBestFit=true;instruction.resizeTextMinSize=18;instruction.resizeTextMaxSize=25;
             panel.SetActive(false);LayoutInstruction(false);
             surpriseBubble=new GameObject("가방 탈취 말풍선",typeof(RectTransform),typeof(Image));surpriseBubble.transform.SetParent(run.hud.transform,false);
-            var bubbleGraphic=surpriseBubble.GetComponent<Image>();var bubbleTexture=Resources.Load<Texture2D>("Opening/SpeechBubble");
-            surpriseBubbleSprite=Sprite.Create(bubbleTexture,new Rect(0,0,bubbleTexture.width,bubbleTexture.height),Vector2.one*.5f,100,0,SpriteMeshType.FullRect);
+            var bubbleGraphic=surpriseBubble.GetComponent<Image>();var bubbleTexture=delivery.firstPerson!=null && delivery.firstPerson.stage3Art!=null?delivery.firstPerson.stage3Art.tugSpeechBubble:null;
+            if(bubbleTexture!=null)surpriseBubbleSprite=Sprite.Create(bubbleTexture,new Rect(0,0,bubbleTexture.width,bubbleTexture.height),Vector2.one*.5f,100,0,SpriteMeshType.FullRect);
             bubbleGraphic.sprite=surpriseBubbleSprite;bubbleGraphic.raycastTarget=false;
             var sr=(RectTransform)surpriseBubble.transform;sr.sizeDelta=new Vector2(240,110);
             var words=new GameObject("놀람 대사",typeof(RectTransform),typeof(Text));words.transform.SetParent(sr,false);surpriseText=words.GetComponent<Text>();

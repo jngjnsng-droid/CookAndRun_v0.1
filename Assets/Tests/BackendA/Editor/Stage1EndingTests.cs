@@ -16,6 +16,7 @@ using Flow=CookAndRun.Progression.GameFlowController;
 
 public sealed class Stage1EndingTests
 {
+    [UnityTearDown] public IEnumerator StopPlay() { if(Application.isPlaying)yield return new ExitPlayMode(); }
     [SetUp] public void SaveProfile()=>TutorialTestActions.BeginSavedProfile(nameof(Stage1EndingTests),3);
     [TearDown] public void RestoreProfile()=>TutorialTestActions.EndSavedProfile(nameof(Stage1EndingTests));
     static T Field<T>(object o,string name)=>(T)o.GetType().GetField(name,BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance).GetValue(o);
@@ -37,39 +38,7 @@ public sealed class Stage1EndingTests
             Assert.AreEqual(TextureImporterCompression.Uncompressed,importer.textureCompression);
         }
     }
-    [UnityTest] public IEnumerator OneSettlementGatesEndingAndCompletionIsExactlyOnce()
-    {
-        yield return new EnterPlayMode();
-        yield return Gates();
-        yield return new ExitPlayMode();
-    }
-    static IEnumerator Gates()
-    {
-        yield return SceneManager.LoadSceneAsync("Stage_Select");yield return null;
-        var flow=Flow.EnsureExists();Assert.IsTrue(flow.StartStage1Session(20000));
-        int token=flow.Session.RunId;int ended=0;flow.ChapterEnded+=r=>ended++;
-        Assert.IsTrue(flow.TrySettleStage1Order(new OrderOutcome(token,1,"one",20000)));flow.PublishStage1Settlement();
-        Assert.IsTrue(flow.IsStage1EndingPending);Assert.IsFalse(flow.CanAcceptActions);Assert.AreEqual(0,Time.timeScale);
-        Assert.IsFalse(flow.TryClearStage1());Assert.IsFalse(flow.CompleteStage1Ending(token-1));
-        Assert.IsFalse(flow.TrySettleStage1Order(new OrderOutcome(token,1,"four",8000)));
-        long wallet=flow.Session.Wallet;
-        Assert.IsTrue(flow.CompleteStage1Ending(token));Assert.IsFalse(flow.CompleteStage1Ending(token));
-        Assert.AreEqual(1,ended);Assert.AreEqual(wallet,flow.Session.Wallet);Assert.IsTrue(flow.IsStageCleared(1));
-    }
-    [UnityTest] public IEnumerator BelowTargetStartsEndingAfterOneOrder()
-    {
-        yield return new EnterPlayMode();
-        yield return SceneManager.LoadSceneAsync("Stage_Select");yield return null;
-        var flow=Flow.EnsureExists();Assert.IsTrue(flow.StartStage1Session(20000));
-        for(int i=0;i<1;i++)
-        {
-            Assert.IsTrue(flow.TrySettleStage1Order(new OrderOutcome(flow.Session.RunId,1,"short-"+i,5000)));
-            flow.PublishStage1Settlement();
-        }
-        Assert.IsTrue(flow.IsStage1EndingPending);Assert.IsFalse(flow.CanAcceptActions);
-        Assert.IsNull(flow.Session.LastResult);
-        yield return new ExitPlayMode();
-    }
+    // 주문 수/중복/확인 전 잠금은 MergedStageJourneyTests에서 1·2·3번 공통으로 검증한다.
     [UnityTest] public IEnumerator FullEndingReturnsToKitchenAndShowsReviewWhileClockIsStopped()
     {
         yield return new EnterPlayMode();yield return Journey(false);yield return new ExitPlayMode();
@@ -84,7 +53,7 @@ public sealed class Stage1EndingTests
         yield return Until(()=>Stage1Run.Instance!=null && Stage1Run.Instance.Batch!=null && Flow.Instance.CanAcceptActions);
         var run=Stage1Run.Instance;var flow=Flow.Instance;int token=run.AttemptToken;
         var ids=run.Batch.OrderIds.ToArray();
-        for(int i=0;i<1;i++)
+        for(int i=0;i<3;i++)
         {
             var order=run.Batch.Delivery.ReadOrder(ids[i]);
             string bagId="ending-bag-"+i;
@@ -93,7 +62,7 @@ public sealed class Stage1EndingTests
                 run.Batch.Delivery.Revision,true,r=>run.Settle(r,run.Batch.Rooms[i],token),null,out var result,out var reason),reason);
             flow.PublishStage1Settlement();
         }
-        Assert.IsFalse(run.Batch.AllCompleted);Assert.IsTrue(flow.IsStage1EndingPending);Assert.IsFalse(run.NextBatch());
+        Assert.IsTrue(run.Batch.AllCompleted);Assert.IsTrue(flow.IsStageClearPending);Assert.IsTrue(flow.ConfirmStageClear(token));Assert.IsTrue(flow.IsStage1EndingPending);Assert.IsFalse(run.NextBatch());
         long wallet=flow.Session.Wallet;double remaining=flow.Session.RemainingSeconds;
         yield return Until(()=>GameObject.Find("Stage1EndingCanvas")!=null);
         Assert.IsFalse(run.hud.clear.gameObject.activeSelf);
@@ -155,11 +124,10 @@ public sealed class Stage1EndingTests
             Assert.AreEqual(remaining,flow.Session.RemainingSeconds,.01);
             Capture("Review");Capture("Review4x3",1024,768);Capture("ReviewPortrait",720,1280);
         }
-        yield return Until(()=>flow.Session.State==SessionState.Result);
-        Assert.AreEqual("Kitchen",SceneManager.GetActiveScene().name);Assert.IsTrue(flow.Session.LastResult.Passed);
-        Assert.AreEqual(wallet,flow.Session.Wallet);Assert.AreEqual(1,flow.Session.CompletedOrders);
-        Assert.AreEqual(1,run.Batch.BatchNumber);Assert.IsFalse(flow.CompleteStage1Ending(token));
-        yield return null;Assert.IsTrue(run.hud.resultPanel.activeSelf);
+        yield return Until(()=>SceneManager.GetActiveScene().name=="Stage_Select" && !flow.IsSwitchingScene);
+        Assert.IsTrue(flow.IsStageCleared(1));Assert.AreEqual(wallet,flow.Session.Wallet);
+        Assert.IsFalse(flow.CompleteStage1Ending(token));
+
     }
     static void Capture(string name,int width=1280,int height=720)
     {

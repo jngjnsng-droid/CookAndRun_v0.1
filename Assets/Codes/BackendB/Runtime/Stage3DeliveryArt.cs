@@ -41,6 +41,8 @@ namespace CookAndRun.Delivery
             public Vector2 rightCloseFoot,leftCloseFoot,doubleRightHand,doubleLeftHand;
             public float receivedBagAngle;
         }
+        /// <summary>프론트 연결: 기존 튜토리얼 말풍선 원본. 3번 조우 대사에서 읽으며 미연결 시 기본 배경을 유지한다.</summary>
+        public Texture2D tugSpeechBubble;
         public House[] houses;
         public DeliveryFirstPersonMotionPack playerHands;
         public Sprite bag;

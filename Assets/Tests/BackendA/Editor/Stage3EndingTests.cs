@@ -14,6 +14,7 @@ using Flow=CookAndRun.Progression.GameFlowController;
 using Object=UnityEngine.Object;
 public sealed class Stage3EndingTests
 {
+    [UnityTearDown] public IEnumerator StopPlay() { if(Application.isPlaying)yield return new ExitPlayMode(); }
     [SetUp] public void Save()=>TutorialTestActions.BeginSavedProfile(nameof(Stage3EndingTests),7);
     [TearDown] public void Restore()=>TutorialTestActions.EndSavedProfile(nameof(Stage3EndingTests));
     static Type TypeOf(string name)=>AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CookAndRun.Opening."+name)).First(t=>t!=null);
@@ -84,16 +85,16 @@ public sealed class Stage3EndingTests
         yield return Until(()=>Flow.Instance.CanAcceptActions && Stage1Run.Instance.Batch.BatchNumber==1);
         var flow=Flow.Instance;var run=Stage1Run.Instance;int token=run.AttemptToken,ended=0;
         flow.ChapterEnded+=r=>ended++;
-        Assert.IsTrue(flow.LoadGameplayScene("Stage1_Delivery"));
-        yield return Until(()=>SceneManager.GetActiveScene().name=="Stage1_Delivery" && flow.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive);
-        for(int i=0;i<(mode==3?0:1);i++)
+        Assert.IsTrue(flow.LoadGameplayScene("Stage3_Delivery"));
+        yield return Until(()=>SceneManager.GetActiveScene().name=="Stage3_Delivery" && flow.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive);
+        for(int i=0;i<(mode==3?0:3);i++)
         {
             var order=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[i]);string bag="ending3-"+i;
             Assert.IsTrue(run.TryReceiveCookedBag(new Bag{id=bag,contents=order.expected},token));
             Assert.IsTrue(run.Batch.Delivery.TryDeliverAccepted(order.orderId,bag,order.required,run.Batch.Delivery.Revision,true,
                 r=>run.Settle(r,run.Batch.Rooms[i],token),null,out var result,out var reason),reason);
             flow.PublishStage1Settlement();
-            Assert.IsTrue(flow.IsStage3EndingPending);
+            Assert.IsFalse(flow.IsStage3EndingPending);
             Assert.IsFalse(flow.IsGenericEndingPending);
         }
         if(mode==3)
@@ -101,7 +102,7 @@ public sealed class Stage3EndingTests
             flow.Session.AdvanceTime(flow.Session.RemainingSeconds);
             yield return null;Assert.IsFalse(flow.IsStage3EndingPending);Assert.IsFalse(flow.Session.LastResult.Passed);yield break;
         }
-        Assert.IsFalse(run.Batch.AllCompleted);Assert.IsFalse(flow.CanAcceptActions);Assert.AreEqual(0,Time.timeScale);
+        Assert.IsTrue(run.Batch.AllCompleted);Assert.IsTrue(flow.IsStageClearPending);Assert.IsTrue(flow.ConfirmStageClear(token));Assert.IsFalse(flow.CanAcceptActions);Assert.AreEqual(0,Time.timeScale);
         Assert.IsFalse(flow.IsStageCleared(3));Assert.IsFalse(flow.CompleteStage3Ending(token-1));Assert.IsFalse(run.NextBatch());
         long wallet=flow.Session.Wallet;double remaining=flow.Session.RemainingSeconds;
         yield return Until(()=>GameObject.Find("Stage3EndingCanvas")!=null);
@@ -117,7 +118,7 @@ public sealed class Stage3EndingTests
             foreach(int pose in new[]{1,2,6,9,11})
             {
                 yield return Until(()=>actor.sprite==frames[pose] && GameObject.Find("Stage3EndingDialogue")!=null);
-                Assert.AreEqual(remaining,flow.Session.RemainingSeconds,.01);Assert.AreEqual(wallet,flow.Session.Wallet);Assert.AreEqual(0,ended);
+                Assert.AreEqual(remaining,flow.Session.RemainingSeconds,.01);Assert.AreEqual(wallet,flow.Session.Wallet);Assert.AreEqual(1,ended);
                 if(mode==2){TypeOf("Stage3Ending").GetMethod("Skip").Invoke(ending,null);break;}
                 Capture("Pose"+(pose+1));
             }
@@ -129,7 +130,7 @@ public sealed class Stage3EndingTests
             var thief=GameObject.Find("Stage3EndingThief").GetComponent<SpriteRenderer>();
             var backdrop=GameObject.Find("Stage3ThiefBackdrop").GetComponent<SpriteRenderer>();
             var source=GameObject.Find("Stage3ThiefSequence").GetComponent<AudioSource>();
-            Assert.IsFalse(flow.IsStageCleared(3));Assert.AreEqual(0,ended);
+            Assert.IsFalse(flow.IsStageCleared(3));Assert.AreEqual(1,ended);
             Assert.AreEqual(wallet,flow.Session.Wallet);Assert.AreEqual(remaining,flow.Session.RemainingSeconds,.01);
             if(mode==4)TypeOf("Stage3Ending").GetMethod("Skip").Invoke(ending,null);
             else
@@ -139,7 +140,7 @@ public sealed class Stage3EndingTests
                 {
                     yield return Until(()=>thief.sprite==plan[frame] && GameObject.Find("Stage3EndingDialogue")!=null);
                     Assert.AreEqual(thief.transform.localScale.x,thief.transform.localScale.y);
-                    Assert.IsFalse(flow.IsStageCleared(3));Assert.AreEqual(0,ended);Capture("ThiefAlley"+frame);
+                    Assert.IsFalse(flow.IsStageCleared(3));Assert.AreEqual(1,ended);Capture("ThiefAlley"+frame);
                 }
                 var laughs=Field<Sprite[]>(settings,"thiefLaughFrames");
                 yield return Until(()=>laughs.Contains(thief.sprite));Assert.IsNull(GameObject.Find("Stage3EndingDialogue"));Capture("ThiefAlleyLaugh");
@@ -148,7 +149,7 @@ public sealed class Stage3EndingTests
                 Assert.AreEqual(Field<Vector3>(ending,"kitchenFoot").y,thief.transform.position.y,.001f);
                 Assert.Less(Camera.main.WorldToViewportPoint(thief.bounds.max).x,0,"잠입 시작은 화면 왼쪽 바깥");
                 yield return Until(()=>Camera.main.WorldToViewportPoint(thief.transform.position).x>.2f);Capture("ThiefSneak");
-                Assert.IsNull(GameObject.Find("Stage3EndingDialogue"));Assert.AreEqual(0,ended);
+                Assert.IsNull(GameObject.Find("Stage3EndingDialogue"));Assert.AreEqual(1,ended);
                 if(mode==5)TypeOf("Stage3Ending").GetMethod("Skip").Invoke(ending,null);
                 else
                 {
@@ -160,7 +161,7 @@ public sealed class Stage3EndingTests
                     yield return Until(()=>laughs.Contains(thief.sprite));Capture("ThiefKitchenLaugh");
                     yield return Until(()=>source.isPlaying);
                     var blackout=GameObject.Find("Stage3EndingFade").GetComponent<Image>();
-                    Assert.AreEqual(1,blackout.color.a);Assert.AreEqual(0,ended);Capture("ThiefBlackout");
+                    Assert.AreEqual(1,blackout.color.a);Assert.AreEqual(1,ended);Capture("ThiefBlackout");
                     if(mode==6)TypeOf("Stage3Ending").GetMethod("Skip").Invoke(ending,null);
                     else
                     {
@@ -169,22 +170,17 @@ public sealed class Stage3EndingTests
                         {
                             if(source!=null && source.isPlaying)lastSound=Time.realtimeSinceStartup;
                             if(blackout!=null)Assert.AreEqual(1,blackout.color.a);
-                            Assert.AreEqual(0,ended);yield return null;
+                            Assert.AreEqual(1,ended);yield return null;
                         }
                         Assert.GreaterOrEqual(Time.realtimeSinceStartup-lastSound,.9f,"소동 후 약 1초 정적");
                     }
                 }
             }
         }
-        yield return Until(()=>!flow.IsStage3EndingPending && !GameplayLoadingBridge.IsTransitionActive);
-        Assert.AreEqual("Kitchen",SceneManager.GetActiveScene().name);Assert.AreEqual(1,ended);
-        Assert.IsTrue(flow.Session.LastResult.Passed);Assert.IsTrue(flow.IsStageCleared(3));Assert.IsTrue(flow.IsStageUnlocked(4));
-        Assert.AreEqual(wallet,flow.Session.Wallet);Assert.AreEqual(1,flow.Session.CompletedOrders);
-        Assert.IsFalse(flow.CompleteStage3Ending(token));Assert.IsFalse(flow.TryClearStage3());
-        Assert.IsTrue(GameObject.Find("Player").GetComponent<SpriteRenderer>().enabled);
-        Assert.IsTrue(Camera.main.GetComponents<Behaviour>().Single(c=>c.GetType().Name=="CinemachineBrain").enabled);
-        Assert.IsNull(GameObject.Find("Stage3ThiefSequence"));
-        Assert.IsNull(GameObject.Find("Stage3EndingCanvas"));Assert.IsTrue(run.hud.resultPanel.activeInHierarchy);
+        yield return Until(()=>SceneManager.GetActiveScene().name=="Stage_Select" && !flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
+        Assert.AreEqual(1,ended);Assert.IsTrue(flow.IsStageCleared(3));Assert.IsFalse(flow.IsStageUnlocked(4));
+        Assert.AreEqual(wallet,flow.Session.Wallet);Assert.IsFalse(flow.CompleteStage3Ending(token));
+        Assert.IsNull(GameObject.Find("Stage3ThiefSequence"));Assert.IsNull(GameObject.Find("Stage3EndingCanvas"));
         if(mode==0)Capture("Result");
     }
     static void Capture(string name)

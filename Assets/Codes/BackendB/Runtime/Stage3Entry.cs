@@ -9,10 +9,12 @@ namespace CookAndRun.Delivery
         {
             var flow=CookAndRun.Progression.GameFlowController.EnsureExists();
             while(flow.IsSwitchingScene || CookAndRun.Progression.GameplayLoadingBridge.IsTransitionActive)yield return null;
+            if(!flow.IsStage3OpeningPending && !flow.Stage1Mode) {flow.StartStage3Opening();yield break;}
             var run=Stage1Run.Instance;
             if(run==null)yield break;
             run.EnsureStarted();
-            if(flow.CanAcceptActions)run.Travel("Kitchen");
+            if(flow.IsStage3OpeningPending)flow.ContinueStage1OpeningToKitchen();
+            else if(flow.CanAcceptActions)run.Travel("Kitchen");
         }
     }
 }

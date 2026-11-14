@@ -6,13 +6,13 @@ using UnityEngine;
 /// <summary>기존 원본 PNG는 보존하고 분할/피벗/설정 참조만 연결한다.</summary>
 public static class Stage3EndingSetup
 {
-    const string ChefPath="Assets/Sprites/stage3/걱정하는 픽셀 캐릭터의 무대 엔딩.png";
-    const string AlleyPath="Assets/Sprites/stage3/고요한 밤의 햄버거집 뒷골목-2.png";
-    const string NightPath="Assets/Sprites/stage3/불 꺼진 야간 주방-1.png";
-    const string PlanPath="Assets/Sprites/stage3/도둑의 비밀 계획 스프라이트 시트-6.png";
-    const string LaughPath="Assets/Sprites/stage3/손 비비며 웃는 도둑 4프레임 루프-5.png";
-    const string WalkPath="Assets/Sprites/stage3/도둑의 6프레임 잠입 보행 루프-4.png";
-    const string LookPath="Assets/Sprites/stage3/주방을 살피는 도둑 3포즈 스프라이트-3.png";
+    const string ChefPath="Assets/Sprites/Stage3/Cinematics/걱정하는 픽셀 캐릭터의 무대 엔딩.png";
+    const string AlleyPath="Assets/Sprites/Stage3/Cinematics/고요한 밤의 햄버거집 뒷골목-2.png";
+    const string NightPath="Assets/Sprites/Stage3/Cinematics/불 꺼진 야간 주방-1.png";
+    const string PlanPath="Assets/Sprites/Stage3/Cinematics/도둑의 비밀 계획 스프라이트 시트-6.png";
+    const string LaughPath="Assets/Sprites/Stage3/Cinematics/손 비비며 웃는 도둑 4프레임 루프-5.png";
+    const string WalkPath="Assets/Sprites/Stage3/Cinematics/도둑의 6프레임 잠입 보행 루프-4.png";
+    const string LookPath="Assets/Sprites/Stage3/Cinematics/주방을 살피는 도둑 3포즈 스프라이트-3.png";
     const string SettingsPath="Assets/Resources/Stage3EndingSettings.asset";
     [InitializeOnLoadMethod]
     static void InstallOnce()

@@ -93,7 +93,7 @@ namespace CookAndRun.Delivery
             if(destinationMode!=automatic || destinationId!=id)dirty=true;
             destinationMode=automatic;destinationId=id;
             if(tabs!=null)tabs.gameObject.SetActive(!automatic);
-            if(compact && scroll!=null && !run.IsSchool)scroll.viewport.sizeDelta=PanelSize-new Vector2(16,52);
+            if(compact && scroll!=null && !run.IsSchool)scroll.viewport.sizeDelta=new Vector2(destinationMode?ResidentialPanelWidth-16:ContentWidth,CurrentViewHeight);
             if(run.IsSchool && footer!=null){footer.gameObject.SetActive(SchoolSideView);Place(footer.rectTransform,8,PanelSize.y-26,PanelSize.x-16,20);}
             return !automatic || (id!=null && run.Batch.OrderIds.Any(key=>MatchesDestination(key,id)));
         }

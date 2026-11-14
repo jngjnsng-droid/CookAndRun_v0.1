@@ -406,7 +406,9 @@ public sealed class StoreMachineTests
     { yield return new EnterPlayMode(); yield return CookingJourney(); yield return new ExitPlayMode(); }
     static IEnumerator CookingJourney()
     {
-        GameplayLoadingBridge.SceneLoader = Direct; yield return Load("Kitchen"); yield return Until(() => GameFlowController.Instance.CanAcceptActions);
+        GameplayLoadingBridge.SceneLoader = Direct; yield return Load("Stage1_Delivery");
+        Assert.IsTrue(GameFlowController.Instance.LoadGameplayScene("Kitchen"));yield return Ready("Kitchen");
+        yield return Until(() => GameFlowController.Instance.CanAcceptActions);
         var config = Resources.Load<ScriptableObject>("KitchenCookingConfig"); var runtimeType = Runtime("CookAndRun.Cooking.FryerCookingRuntime"); var connect = runtimeType.GetMethod("ConnectSlot");
         var originalBasket = (FryerSlotState)connect.Invoke(null, new object[] {0,config}); Assert.AreEqual(12, originalBasket.CookSeconds);
         var flow = GameFlowController.Instance; Assert.IsTrue(flow.ReturnToStageSelection()); yield return Ready("Stage_Select");
@@ -488,7 +490,7 @@ public sealed class StoreMachineTests
         Assert.IsFalse(((Image)Read(screen,"originalComposition")).gameObject.activeSelf);
         foreach(var size in new[]{new Vector2Int(1920,1080),new Vector2Int(1280,720),new Vector2Int(960,540),new Vector2Int(900,900),new Vector2Int(720,1280)})
         {
-            var old=camera.targetTexture; var target=new RenderTexture(size.x,size.y,24); camera.targetTexture=target;
+            var old=camera.targetTexture; float oldAspect=camera.aspect; var target=new RenderTexture(size.x,size.y,24); camera.targetTexture=target;camera.aspect=(float)size.x/size.y;
             var mode=canvas.renderMode; var scale=canvas.scaleFactor; scaler.enabled=false; canvas.renderMode=RenderMode.ScreenSpaceCamera; canvas.worldCamera=camera; canvas.planeDistance=1; canvas.scaleFactor=Mathf.Sqrt(size.x/1920f*size.y/1080f);
             try
             {
@@ -536,7 +538,7 @@ public sealed class StoreMachineTests
                         using(var generator=new TextGenerator())
                         {
                             Assert.IsTrue(generator.Populate(text.text,settings));
-                            Assert.GreaterOrEqual(generator.fontSizeUsedForBestFit,Mathf.FloorToInt(pair.Item2*text.pixelsPerUnit),text.name+": enlarged font");
+                            Assert.GreaterOrEqual(generator.fontSizeUsedForBestFit,Mathf.FloorToInt(pair.Item2*text.pixelsPerUnit),$"{Read(product, "id")} {size} {text.name}: enlarged font; rect={text.rectTransform.rect.size}, min={text.resizeTextMinSize}, max={text.resizeTextMaxSize}, ppu={text.pixelsPerUnit}, settingsMin={settings.resizeTextMinSize}");
                             var renderedVertices=generator.verts.Count;
                             settings.resizeTextForBestFit=false;settings.fontSize=Mathf.RoundToInt(generator.fontSizeUsedForBestFit/text.pixelsPerUnit);settings.verticalOverflow=VerticalWrapMode.Overflow;
                             Assert.IsTrue(generator.Populate(text.text,settings));
@@ -562,7 +564,7 @@ public sealed class StoreMachineTests
                 var clip=window.Find("RoundedWindowBackground"); Assert.IsNotNull(clip); Assert.IsFalse(clip.GetComponent<Mask>().showMaskGraphic);
                 Assert.AreEqual(Image.Type.Sliced,clip.Find("OriginalFrame").GetComponent<Image>().type);
             }
-            finally { canvas.renderMode=mode; canvas.scaleFactor=scale; scaler.enabled=true; camera.targetTexture=old; Object.Destroy(target); }
+            finally { canvas.renderMode=mode; canvas.scaleFactor=scale; scaler.enabled=true; camera.targetTexture=old;camera.aspect=oldAspect; Object.Destroy(target); }
         }
         yield return new ExitPlayMode();
     }

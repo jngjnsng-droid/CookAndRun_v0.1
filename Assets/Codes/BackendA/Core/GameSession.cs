@@ -272,14 +272,6 @@ namespace CookAndRun.Progression
             State = SessionState.Ready;
         }
 
-        /// <summary>A 관리자 내부: 새 선택 회차의 준비 상태에서만 챕터 번호를 지정한다. 단위 없는 번호, 범위/상태 오류는 false.
-        /// 프론트/B는 GameFlowController.StartDeliveryStageSession을 사용하고 Session은 읽기만 한다.</summary>
-        public bool PrepareSelectedChapter(int chapterNumber)
-        {
-            if(State!=SessionState.Ready || settledOrders.Count!=0 || LoadingDepth!=0 ||
-                chapterNumber<rules[0].ChapterNumber || chapterNumber>rules[rules.Length-1].ChapterNumber)return false;
-            ChapterNumber=chapterNumber;ClearChapter();return true;
-        }
         private void ClearChapter()
         {
             Stage3Tug=new NeighborhoodTugState();
@@ -296,10 +288,12 @@ namespace CookAndRun.Progression
             settledOrderIds.Clear();
         }
 
-        /// <summary>주문 한 건 완료 후 수동 마감. 미달/정지/로딩 중에는 상태를 바꾸지 않는다.</summary>
+        /// <summary>A 내부 마감: 설정된 주문 수 또는 기존 수익·정확도 조건을 검증한다. 프론트는 관리자에 요청하며 실패 시 무변경.</summary>
         public bool TryFinishEarly()
         {
-            if(ChapterNumber == 0 || !CanAcceptActions || CompletedOrders < 1) return false;
+            if(ChapterNumber == 0 || !CanAcceptActions) return false;
+            if(CurrentRules.CompletedOrderTarget > 0) { if(CompletedOrders < CurrentRules.CompletedOrderTarget)return false; }
+            else if(ChapterRevenue < CurrentRules.RevenueTarget || AccuracyPercent < CurrentRules.MinimumAccuracyPercent)return false;
             FinishChapter();return true;
         }
         /// <summary>실패한 현재 챕터만 재준비. preserveWallet=true는 이미 정산한 재화를 유지한다. 기본 false는 종전 모델 검증용 진입 잔액 복구다.</summary>

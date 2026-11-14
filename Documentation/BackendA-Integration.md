@@ -956,3 +956,22 @@ B 정산 확정 후 기존 `PublishStage1Settlement()`를 호출하면 챕터 2�
 - 저장 키·JSON 버전은 기존 `CookAndRun.PlayerProgress.v1`을 유지한다. `PlayerProgressStore.Load`는 네 강화 상품의 보유 단계를 최대 3으로, 적용 단계를 1~보유 단계 이내로 보정한다. 다른 상품 ID의 구매·선택 단계, 보유금과 클리어 기록은 유지한다.
 - `Snapshot.HasLevelCorrections`가 true이면 A 초기화 담당이 보정된 Snapshot만 즉시 저장한다. 읽기 함수 자체는 저장하지 않으며 이후 로드는 보정이 반복되지 않는다. 적용 단계가 없는 구형 저장은 기존처럼 보유 단계를 적용한다.
 - 저장 보정과 단계 선택은 구매 효과나 비용을 추가 적용하지 않는다. 프론트는 관리자 Changed/ShopChanged를 OnEnable 구독·OnDisable 해제하고 새 화면에서 즉시 현재 값을 읽는다.
+
+## 2026-11-14 Test 통합: 스테이지 1·2·3 / 오프닝·엔딩 / 상점
+
+이 절이 위의 과거 한 건 클리어·수익 목표·자동 엔딩 연결 설명보다 우선한다.
+
+- `Test`에 `stage3`, `origin/stage2`, `origin/stage_op_ed`, `origin/stage4`를 병합했다. `origin/Stage1`은 이미 병합 이력에 포함되어 있다. 상점 브랜치 이름이 stage4여도 4번 게임 콘텐츠가 구현된 것은 아니다. 4·5번은 `IsStageUnlocked`/`TrySelectStage`에서 거절하며 기존 준비 씬은 보존한다.
+- 본편 1·2·3은 **정산 완료 주문 3건**으로 통과한다. 음식/배달/결제 오류의 기존 감액은 재화에 그대로 반영되며, 수익 목표나 정확도는 추가 통과 조건이 아니다. 주문 ID 중복은 건수·재화에 반영하지 않는다. 세 건 이전 시간 종료, 학교 발각, 주택가 가방 탈취는 실패다. 현재 각 180초 설정을 유지한다.
+- B는 `TrySettleStage1Order` 수락 후 실제 봉투 소비와 배달 완료를 확정하고 `PublishStage1Settlement()`를 한 번 호출한다. A가 세 건에서 `Session.LastResult`/`IsStageClearPending`을 확정하고 `ChapterEnded`를 한 번 발행한다. 기존 배달 Controller가 현관·전달 모달을 닫아 배달 맵으로 돌아오고, 기존 HUD 결과 이미지와 버튼을 사용한다. 새 UI/Canvas/버튼/이미지/씬은 제작하지 않았다.
+- **세 건 완료 → 배달 맵의 클리어 이미지 → 확인 → 해당 스테이지 엔딩 → 스테이지 선택** 순서다. 수동 스테이지 클리어 버튼은 숨긴다. 기존 확인 버튼은 `ConfirmStageClear(runId)`를 호출한다. 현재 배달 씬·현재 회차·성공 결과·로딩 종료에서만 true이며, 오래된 토큰·중복은 false다. 확인 전에는 `IsEndingPending`이 false이므로 엔딩이 먼저 재생되지 않는다.
+- 프론트는 `Changed`/`ChapterEnded`를 OnEnable에서 구독하고 OnDisable에서 해제한다. 새 화면에서는 `Session.LastResult`, `IsStageClearPending`, `IsEndingPending`을 즉시 읽는다. Session은 읽기 용도이며 화면에서 주문 수·시간·재화를 다시 변경하지 않는다.
+- 엔딩 담당은 기존 `ReturnToStageNEndingKitchen(runId)`/`CompleteStageNEnding(runId)`를 사용한다. 종료/스킵 때 클리어 저장과 다음 구현 단계 해금을 처리하고 선택 화면으로 돌아간다. 주문 보상·`ChapterEnded`는 다시 지급/발행하지 않는다. 연습 완료는 확인 후 선택 화면으로 복귀하며 일반 저장·해금에 반영하지 않는다.
+- 2번은 학교 설정의 `Stage2_Start`, 3번은 주택가 설정의 `Stage3_Start`를 거쳐 공통 Kitchen으로 연결한다. 3번 오프닝 때문에 아파트 Run으로 대체하지 않는다. 학교 순찰·결제와 주택가 주민·도둑 기능을 함께 유지한다.
+- 상점은 기존 Store 씬과 구매/적용 레벨 저장, 6종 장비의 조리 효과를 병합했다. 현재 브랜치에 설정된 무료 가격과 강화 최대 3단계는 그대로 유지하며 최종 기획 가격으로 확정하지 않는다. 스테이지 재선택에서도 구매 단계와 선택한 적용 단계를 보존한다.
+- 대소문자 충돌 방지를 위해 오프닝/엔딩 원본 `Sprites/stage3`를 `Sprites/Stage3/Cinematics`로 옮겼다. PNG와 Sprite GUID를 보존하고 에디터 설정 코드 경로를 수정했다. 기존 `Sprites/Stage3/Delivery`는 유지한다.
+- 자동화 검증: `Assets/Tests/BackendA/Editor/MergedStageJourneyTests.cs`에 세 단계별 3건/감액/중복/시간 종료, 실제 준비 씬·오프닝·전용 배달 씬·클리어 확인·엔딩 스킵·선택 복귀 검사를 추가했다. 기존 엔딩 검사는 새 진행 계약에 맞춰 선행 조건과 종료 화면을 갱신했다. Unity 6000.0.65f1 별도 프로젝트에서 관련 테스트 **53개가 최종 통과**했다(최초 50개 실행 후 실패 항목 및 기존 엔딩 회귀 검사를 재실행한 합집합). 주문 수/강제 실패, 실제 1·2·3 씬 흐름, 엔딩 스킵, 상점 구매·저장·조리 효과, 5개 해상도의 상점 배치를 포함한다. 전체 저장소 테스트와 장시간 수동 플레이를 수행한 것은 아니다. 원본 XML은 로컬 `UserSettings/StageMergeValidation/{final,focused,verified,ending2}.xml`에 보관하며 앞선 실패 기록도 덮어쓰지 않는다.
+- 오프닝 브랜치에서 말풍선 PNG가 Resources 밖으로 이동한 점도 반영했다. `Stage3DeliveryArt.tugSpeechBubble`에 같은 원본을 연결해 주택가 조우가 삭제된 Resources 경로를 조회하지 않도록 했다. 새 이미지는 만들지 않았다.
+- 기존 엔딩의 `RevealResult` 페이드 콜백 안에서는 선택 화면 진입이 잠겨 있으므로 A가 페이드 종료를 기다린 뒤 현재 RunId를 다시 확인하고 복귀한다. 성공 이미지는 확인 대기 중에만 표시하여 엔딩 뒤 재표시하지 않는다.
+
+- 통합한 15개 씬/연출 설정의 GUID 참조 누락이 없고, Git 추적 파일의 대소문자 충돌과 충돌 마커가 없음을 확인했다. 열려 있는 사용자 Unity 프로젝트 및 기존 텍스처 meta 변경 2건은 검증용 프로필과 분리해 보존했다.
