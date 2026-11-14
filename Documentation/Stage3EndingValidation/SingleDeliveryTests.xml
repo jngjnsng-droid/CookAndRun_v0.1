@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="5" result="Passed" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-13 06:01:18Z" end-time="2026-11-13 06:01:30Z" duration="11.6255423">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="296" result="Passed" start-time="2026-11-13 06:01:18Z" end-time="2026-11-13 06:01:30Z" duration="11.625542" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1375" name="CookAndRun.Transition.Tests.dll" fullname="/private/tmp/CookAndRunStage3Validation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="130" result="Passed" start-time="2026-11-13 06:01:18Z" end-time="2026-11-13 06:01:30Z" duration="11.537629" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="3200" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1321" name="Stage3EndingTests" fullname="Stage3EndingTests" classname="Stage3EndingTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-13 06:01:18Z" end-time="2026-11-13 06:01:30Z" duration="11.535188" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1323" name="FullEndingKeepsAllPosesAndCommitsOnce" fullname="Stage3EndingTests.FullEndingKeepsAllPosesAndCommitsOnce" methodname="FullEndingKeepsAllPosesAndCommitsOnce" classname="Stage3EndingTests" runstate="Runnable" seed="880745559" result="Passed" start-time="2026-11-13 06:00:10Z" end-time="2026-11-13 06:00:48Z" duration="38.342974" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1326" name="NoDeliveryTimeoutDoesNotPlayEnding" fullname="Stage3EndingTests.NoDeliveryTimeoutDoesNotPlayEnding" methodname="NoDeliveryTimeoutDoesNotPlayEnding" classname="Stage3EndingTests" runstate="Runnable" seed="1622729687" result="Passed" start-time="2026-11-13 06:00:48Z" end-time="2026-11-13 06:01:01Z" duration="12.840121" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1322" name="SheetUsesUniformCellsAndGroundedFeet" fullname="Stage3EndingTests.SheetUsesUniformCellsAndGroundedFeet" methodname="SheetUsesUniformCellsAndGroundedFeet" classname="Stage3EndingTests" runstate="Runnable" seed="1774397854" result="Passed" start-time="2026-11-13 06:01:01Z" end-time="2026-11-13 06:01:01Z" duration="0.104571" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1325" name="SkipDuringDialogueRestoresState" fullname="Stage3EndingTests.SkipDuringDialogueRestoresState" methodname="SkipDuringDialogueRestoresState" classname="Stage3EndingTests" runstate="Runnable" seed="611548430" result="Passed" start-time="2026-11-13 06:01:01Z" end-time="2026-11-13 06:01:16Z" duration="15.090068" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1324" name="SkipDuringReturnRestoresState" fullname="Stage3EndingTests.SkipDuringReturnRestoresState" methodname="SkipDuringReturnRestoresState" classname="Stage3EndingTests" runstate="Runnable" seed="209872129" result="Passed" start-time="2026-11-13 06:01:16Z" end-time="2026-11-13 06:01:30Z" duration="13.510849" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: /Users/jeongjinseong/Library/Application Support/DefaultCompany/CookAndRun_0_1/TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

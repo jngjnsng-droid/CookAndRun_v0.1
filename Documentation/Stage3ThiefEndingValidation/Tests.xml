@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="5" result="Passed" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-13 08:11:14Z" end-time="2026-11-13 08:11:49Z" duration="34.4897441">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="303" result="Passed" start-time="2026-11-13 08:11:14Z" end-time="2026-11-13 08:11:49Z" duration="34.489744" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1383" name="CookAndRun.Transition.Tests.dll" fullname="/private/tmp/CookAndRunStage3Validation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="137" result="Passed" start-time="2026-11-13 08:11:14Z" end-time="2026-11-13 08:11:49Z" duration="34.400820" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="5764" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1321" name="Stage3EndingTests" fullname="Stage3EndingTests" classname="Stage3EndingTests" runstate="Runnable" testcasecount="9" result="Passed" start-time="2026-11-13 08:11:14Z" end-time="2026-11-13 08:11:49Z" duration="34.392833" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1323" name="FullEndingKeepsAllPosesAndCommitsOnce" fullname="Stage3EndingTests.FullEndingKeepsAllPosesAndCommitsOnce" methodname="FullEndingKeepsAllPosesAndCommitsOnce" classname="Stage3EndingTests" runstate="Runnable" seed="2048040786" result="Passed" start-time="2026-11-13 08:08:06Z" end-time="2026-11-13 08:09:12Z" duration="66.503198" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1329" name="SkipDuringBlackoutStopsSounds" fullname="Stage3EndingTests.SkipDuringBlackoutStopsSounds" methodname="SkipDuringBlackoutStopsSounds" classname="Stage3EndingTests" runstate="Runnable" seed="2126748329" result="Passed" start-time="2026-11-13 08:09:12Z" end-time="2026-11-13 08:10:15Z" duration="62.865091" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1328" name="SkipDuringInfiltrationCleansUp" fullname="Stage3EndingTests.SkipDuringInfiltrationCleansUp" methodname="SkipDuringInfiltrationCleansUp" classname="Stage3EndingTests" runstate="Runnable" seed="886598189" result="Passed" start-time="2026-11-13 08:10:15Z" end-time="2026-11-13 08:11:12Z" duration="57.213183" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1327" name="SkipDuringThiefAlleyCleansUp" fullname="Stage3EndingTests.SkipDuringThiefAlleyCleansUp" methodname="SkipDuringThiefAlleyCleansUp" classname="Stage3EndingTests" runstate="Runnable" seed="2011425797" result="Passed" start-time="2026-11-13 08:11:12Z" end-time="2026-11-13 08:11:48Z" duration="35.841426" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1330" name="ThiefSheetsKeepGroundContactAndPixelSettings" fullname="Stage3EndingTests.ThiefSheetsKeepGroundContactAndPixelSettings" methodname="ThiefSheetsKeepGroundContactAndPixelSettings" classname="Stage3EndingTests" runstate="Runnable" seed="1710331601" result="Passed" start-time="2026-11-13 08:11:48Z" end-time="2026-11-13 08:11:49Z" duration="0.417344" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: /Users/jeongjinseong/Library/Application Support/DefaultCompany/CookAndRun_0_1/TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

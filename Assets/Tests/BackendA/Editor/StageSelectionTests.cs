@@ -105,8 +105,16 @@ public sealed class StageSelectionTests
                 }
                 else
                 {
-                    yield return Ready("Stage" + stage + "_Start");
-                    Assert.IsFalse(flow.HasRun);Assert.IsFalse(flow.Stage1Mode);
+                    yield return Ready("Kitchen");
+                    if(stage==3)
+                    {
+                        yield return Until(()=>GameObject.Find("Stage3Chef")!=null);
+                        var opening=GameObject.Find("Stage3Opening").GetComponents<MonoBehaviour>().Single(b=>b.GetType().Name=="Stage3Opening");
+                        opening.GetType().GetMethod("Skip").Invoke(opening,null);
+                    }
+                    yield return Until(()=>flow.CanAcceptActions);
+                    Assert.IsTrue(flow.HasRun);Assert.IsTrue(flow.Stage1Mode);
+                    Assert.AreEqual(stage,flow.Session.ChapterNumber);
                 }
                 Assert.AreEqual(wallet, flow.Session.Wallet);
                 Assert.IsTrue(flow.ReturnToStageSelection()); yield return Ready("Stage_Select");

@@ -130,7 +130,7 @@ namespace CookAndRun.Opening
                 yield return Animate(settings.finalHoldSeconds,null);Say(null);
                 yield return Animate(settings.finalFadeSeconds,t=>SetFade(Mathf.SmoothStep(0,1,t)));SetFade(1);
             }
-            finally { Finish(); }
+            finally { if(running && isActiveAndEnabled && Current)StartCoroutine(CookAndRun.Presentation.SceneTransition.RevealResult(Finish));else Finish(); }
         }
         float FrameSeconds(int i)=>settings.frameSeconds!=null && i<settings.frameSeconds.Length?Mathf.Max(0,settings.frameSeconds[i]):.3f;
         IEnumerator Pose(int i){if(!skip && Current)actor.sprite=settings.characterFrames[i];yield return Animate(FrameSeconds(i),null);}
@@ -213,16 +213,8 @@ namespace CookAndRun.Opening
                 cards[i].gameObject.SetActive(false);
             }
             area.gameObject.SetActive(false);
-            speech=Image("Stage2EndingSpeech",canvasRoot.transform);
-            var texture=Resources.Load<Texture2D>("Opening/SpeechBubble");
-            if(texture!=null){speechSprite=Sprite.Create(texture,new Rect(35,110,texture.width-70,texture.height-250),Vector2.one*.5f,100);speech.sprite=speechSprite;}
-            speech.raycastTarget=false;speech.rectTransform.anchorMin=new Vector2(.06f,.73f);speech.rectTransform.anchorMax=new Vector2(.94f,.97f);
-            var textRoot=new GameObject("Stage2EndingDialogue",typeof(RectTransform),typeof(Text));textRoot.transform.SetParent(speech.transform,false);
-            dialogue=textRoot.GetComponent<Text>();dialogue.rectTransform.anchorMin=new Vector2(.07f,.24f);dialogue.rectTransform.anchorMax=new Vector2(.93f,.88f);
-            dialogue.rectTransform.offsetMin=dialogue.rectTransform.offsetMax=Vector2.zero;
-            dialogue.font=CookAndRun.Delivery.DeliveryReadableStyle.GameFont;dialogue.color=new Color(.22f,.1f,.04f);
-            dialogue.alignment=TextAnchor.MiddleCenter;dialogue.raycastTarget=false;dialogue.resizeTextForBestFit=true;
-            dialogue.resizeTextMinSize=14;dialogue.resizeTextMaxSize=30;dialogue.horizontalOverflow=HorizontalWrapMode.Wrap;Say(null);
+            EndingDialogueView.Build(canvasRoot.transform,"Stage2Ending",out speech,out dialogue,out speechSprite);
+            CutsceneSpeechLayout.Attach(speech,dialogue,()=>actor,()=>view);
             fade=Image("Stage2EndingFade",canvasRoot.transform);SetFade(0);
             sound=canvasRoot.AddComponent<AudioSource>();sound.playOnAwake=false;sound.spatialBlend=0;sound.mute=Application.isBatchMode;
         }

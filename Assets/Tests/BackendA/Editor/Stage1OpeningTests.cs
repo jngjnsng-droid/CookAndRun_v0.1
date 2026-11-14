@@ -28,7 +28,7 @@ public sealed class Stage1OpeningTests
         Assert.IsTrue(frames.All(s => s != null && s.rect.width == 362 && s.rect.height == 362));
         float[] bottoms = {27,27,27,27,55,55,55,55,64,64,64,64};
         for (int i = 0; i < frames.Length; i++) Assert.AreEqual(bottoms[i], frames[i].pivot.y, .01f);
-        Assert.AreSame(Resources.Load<Texture2D>("Opening/SpeechBubble"), Field<Texture2D>(settings, "tutorialBubble"));
+        Assert.AreSame(AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/Tutorial/Opening/SpeechBubble.png"), Field<Texture2D>(settings, "tutorialBubble"));
         Assert.AreSame(DeliveryReadableStyle.GameFont, Field<Font>(settings, "dialogueFont"));
         Assert.IsFalse(System.IO.File.Exists("Assets/Sprites/stage1/Ani/RentChef.png"));
         StringAssert.Contains("월세 고지서를 든 햄버거 캐릭터".Normalize(),AssetDatabase.GetAssetPath(frames[0]).Normalize());

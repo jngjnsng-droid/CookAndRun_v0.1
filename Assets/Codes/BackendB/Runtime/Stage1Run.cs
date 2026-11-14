@@ -24,7 +24,7 @@ namespace CookAndRun.Delivery
         public TutorialDeliveryData tutorialSource;
         /// <summary>0번 주문/표시 연결 담당이 읽는 튜토리얼 전용 데이터. 기존 연결이 없을 때만 종전 원본을 사용한다.</summary>
         public TutorialDeliveryData TutorialSource => tutorialSource!=null?tutorialSource:recipeSource;
-        [Tooltip("미확정 조정값. 원 단위이며 세 주문 성공 시 달성 가능한 기존 20,000원 목표를 재사용.")]
+        [Tooltip("원 단위 기존 수익 데이터. 클리어는 수익과 무관하게 실제 주문 1개 정산으로 판정.")]
         public int revenueTarget=20000, orderReward=8000;
         [Tooltip("별도 연습 씬에서만 true. 실제 요리 데이터처럼 사용하지 않는다.")]
         public bool practiceMode;
@@ -111,8 +111,8 @@ namespace CookAndRun.Delivery
             if(f.IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive)return;
             if(stageData!=null)revenueTarget=stageData.revenueTarget;
             if(SceneManager.GetActiveScene().name=="Stage2_Start" && !f.IsStage2OpeningPending)return;
-            if(!f.TutorialMode && !f.IsStage2OpeningPending && !(stageNumber==2?f.StartStage2Session(revenueTarget):f.StartDeliveryStageSession(StageNumber,revenueTarget,stageData!=null && practiceMode)))return;
-            started=true;f.ChapterEnded+=OnEnded;f.Stage1OpeningCompleting+=PrepareOpeningOrders;f.Stage2OpeningCompleting+=PrepareOpeningOrders;
+            if(!f.TutorialMode && !f.IsStage2OpeningPending && !f.IsStage3OpeningPending && !(stageNumber==2?f.StartStage2Session(revenueTarget):f.StartDeliveryStageSession(StageNumber,revenueTarget,stageData!=null && practiceMode)))return;
+            started=true;f.ChapterEnded+=OnEnded;f.Stage1OpeningCompleting+=PrepareOpeningOrders;f.Stage2OpeningCompleting+=PrepareOpeningOrders;f.Stage3OpeningCompleting+=PrepareOpeningOrders;
             FreshAttempt();
         }
         void FreshAttempt()
@@ -129,7 +129,7 @@ namespace CookAndRun.Delivery
                 if(practiceMode)SupplyPracticeBags();
                 NotifyChanged();
             }
-            else if(!Flow.EnsureExists().IsStage1OpeningPending && !Flow.Instance.IsStage2OpeningPending)NextBatch();
+            else if(!Flow.EnsureExists().IsStage1OpeningPending && !Flow.Instance.IsStage2OpeningPending && !Flow.Instance.IsStage3OpeningPending)NextBatch();
         }
         // A가 현재 회차의 연출 완료 요청을 수락한 뒤에만 첫 주문을 준비한다.
         // 프론트는 Run의 주문 데이터를 직접 변경하지 않고 A에 완료를 요청한다.
@@ -260,7 +260,7 @@ namespace CookAndRun.Delivery
         void OnDestroy()
         {
             if(Instance!=this)return;
-            if(Flow.Instance!=null) {Flow.Instance.ChapterEnded-=OnEnded;Flow.Instance.Stage1OpeningCompleting-=PrepareOpeningOrders;Flow.Instance.Stage2OpeningCompleting-=PrepareOpeningOrders;}
+            if(Flow.Instance!=null) {Flow.Instance.ChapterEnded-=OnEnded;Flow.Instance.Stage1OpeningCompleting-=PrepareOpeningOrders;Flow.Instance.Stage2OpeningCompleting-=PrepareOpeningOrders;Flow.Instance.Stage3OpeningCompleting-=PrepareOpeningOrders;}
             SceneManager.sceneLoaded-=OnLoaded;Instance=null;
         }
     }

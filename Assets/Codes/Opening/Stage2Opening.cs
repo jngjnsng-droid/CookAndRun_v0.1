@@ -172,6 +172,7 @@ namespace CookAndRun.Opening
             dialogue.fontSize = 36; dialogue.alignment = TextAnchor.MiddleCenter; dialogue.color = new Color(.22f, .1f, .04f);
             dialogue.raycastTarget = false; dialogue.resizeTextForBestFit = true; dialogue.resizeTextMinSize = 18; dialogue.resizeTextMaxSize = 36;
             dialogue.horizontalOverflow = HorizontalWrapMode.Wrap; dialogue.verticalOverflow = VerticalWrapMode.Truncate;
+            CutsceneSpeechLayout.Attach(bubble,dialogue,()=>actor,()=>view);
             banner = Rect("Stage2Banner", root, new Vector2(.5f, 1), settings.bannerPosition, settings.bannerSize).gameObject.AddComponent<Image>();
             banner.rectTransform.pivot = new Vector2(.5f, 1);
             banner.sprite = settings.stageBanner; banner.preserveAspect = true; banner.raycastTarget = false;

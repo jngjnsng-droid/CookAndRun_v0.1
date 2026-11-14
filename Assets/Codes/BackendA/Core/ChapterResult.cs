@@ -13,14 +13,14 @@ namespace CookAndRun.Progression
         public long BaseRewardTotal { get; }
         public long DiscountTotal { get; }
         public long ChangeLossTotal { get; }
-        /// <summary>통과 판정에 쓰는 이번 챕터 정산 수익. 보유금과 구분해 표시한다.</summary>
+        /// <summary>통계 표시용 이번 챕터 정산 수익. 보유금과 구분해 표시한다.</summary>
         public long NetRevenue { get; }
         /// <summary>영업 종료 시점의 보유금 기록. 상점의 현재 잔액은 Session.Wallet을 읽는다.</summary>
         public long WalletAtFinish { get; }
         public int CompletedOrders { get; }
         public int AccurateOrders { get; }
         public double AccuracyPercent { get; }
-        /// <summary>A가 판정한 통과 여부. 금액과 필요한 정확도를 모두 반영하므로 UI에서 재계산하지 않는다.</summary>
+        /// <summary>A가 판정한 통과 여부. 모든 본편은 실제 주문 한 건 정산 기준이다. UI에서 재계산하지 않는다.</summary>
         public bool Passed { get; }
         /// <summary>결과 표시 담당: 발각 등 강제 실패 사유. 일반 시간/수익 판정이면 null이다.</summary>
         public string FailureReason { get; }

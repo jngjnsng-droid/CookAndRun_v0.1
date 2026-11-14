@@ -17,9 +17,9 @@ namespace CookAndRun.Progression
         public bool allowNegativeWallet = true;
         /// <summary>챕터 제한 시간(초). 프론트의 표시용 타이머와 별도로 감소시키지 않는다.</summary>
         [Min(1)] public float chapterDuration = 180f;
-        /// <summary>CH 1~5의 목표 정산 수익. 현재 보유금과 다른 기준이다.</summary>
+        /// <summary>이전 기획의 CH 1~5 목표 정산 수익. 호환용 데이터이며 현재 클리어 판정에는 사용하지 않는다.</summary>
         public int[] chapterTargets = { 20000, 30000, 45000, 60000, 80000 };
-        /// <summary>CH 5의 추가 통과 조건. 화면에 반올림한 값으로 재판정하지 않는다.</summary>
+        /// <summary>이전 기획의 CH 5 정확도. 통계 호환용이며 현재 통과 조건이 아니다.</summary>
         [Range(0, 100)] public int finalAccuracyPercent = 80;
         // 실제 가격이 미정이므로 기본 목록은 비워 둔다. 가격이 정해지면 여기에 등록한다.
         public ShopItemDefinition[] shopItems = Array.Empty<ShopItemDefinition>();

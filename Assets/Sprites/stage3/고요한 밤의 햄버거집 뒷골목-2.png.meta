@@ -1,12 +1,11 @@
 fileFormatVersion: 2
-guid: 10978bab191534e01bee2e9d93c82f16
+guid: 5b5dd1ab4682b4e1ab7478d835bd05c5
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 6295979834693183862
-    second: "\u110B\u1165\u1103\u116E\u110B\u116E\u11AB \u1112\u116C\u110B\u1174\u1109\u1175\u11AF,
-      \u1107\u1165\u1100\u1165 \u1106\u1169\u110C\u1161\u110B\u1174 \u1102\u1166
-      \u110F\u1165\u11BA_0"
+      213: -7577759195627169474
+    second: "\u1100\u1169\u110B\u116D\u1112\u1161\u11AB \u1107\u1161\u11B7\u110B\u1174
+      \u1112\u1162\u11B7\u1107\u1165\u1100\u1165\u110C\u1175\u11B8 \u1103\u1171\u11BA\u1100\u1169\u11AF\u1106\u1169\u11A8-2_0"
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -39,7 +38,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 0
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -74,10 +73,10 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 2048
+    maxTextureSize: 4096
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -115,25 +114,23 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: "\u110B\u1165\u1103\u116E\u110B\u116E\u11AB \u1112\u116C\u110B\u1174\u1109\u1175\u11AF,
-        \u1107\u1165\u1100\u1165 \u1106\u1169\u110C\u1161\u110B\u1174 \u1102\u1166
-        \u110F\u1165\u11BA_0"
+      name: ThiefAlley
       rect:
         serializedVersion: 2
         x: 0
         y: 0
         width: 1672
         height: 941
-      alignment: 0
-      pivot: {x: 0, y: 0}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: 679e8e75d40df5750800000000000000
-      internalID: 6295979834693183862
+      spriteID: 0cb16f1d795abb3ece4751aba79086db
+      internalID: -1656684383
       vertices: []
       indices: 
       edges: []
@@ -142,7 +139,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 18d162bb42c6a4c62a5615a1e8c27866
     internalID: 0
     vertices: []
     indices: 
@@ -152,7 +149,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      "\u110B\u1165\u1103\u116E\u110B\u116E\u11AB \u1112\u116C\u110B\u1174\u1109\u1175\u11AF, \u1107\u1165\u1100\u1165 \u1106\u1169\u110C\u1161\u110B\u1174 \u1102\u1166 \u110F\u1165\u11BA_0": 6295979834693183862
+      ThiefAlley: -1656684383
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

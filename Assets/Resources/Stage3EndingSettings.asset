@@ -1,0 +1,176 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7485e04f0bb047dfaf4c5b2ef090aa25, type: 3}
+  m_Name: Stage3EndingSettings
+  m_EditorClassIdentifier: 
+  characterFrames:
+  - {fileID: -349333451, guid: 5087c3123eba747fb897093c0473dccb, type: 3}
+  - {fileID: 701250821, guid: 5087c3123eba747fb897093c0473dccb, type: 3}
+  - {fileID: 980238854, guid: 5087c3123eba747fb897093c0473dccb, type: 3}
+  - {fileID: 1131636690, guid: 5087c3123eba747fb897093c0473dccb, type: 3}
+  - {fileID: -133034696, guid: 5087c3123eba747fb897093c0473dccb, type: 3}
+  - {fileID: -1999909772, guid: 5087c3123eba747fb897093c0473dccb, type: 3}
+  - {fileID: -651869166, guid: 5087c3123eba747fb897093c0473dccb, type: 3}
+  - {fileID: 653104318, guid: 5087c3123eba747fb897093c0473dccb, type: 3}
+  - {fileID: 1335920002, guid: 5087c3123eba747fb897093c0473dccb, type: 3}
+  - {fileID: 1280436453, guid: 5087c3123eba747fb897093c0473dccb, type: 3}
+  - {fileID: 1720783289, guid: 5087c3123eba747fb897093c0473dccb, type: 3}
+  - {fileID: 98157415, guid: 5087c3123eba747fb897093c0473dccb, type: 3}
+  competitorName: "OO\uD584\uBC84\uAC70"
+  beats:
+  - firstFrame: 1
+    lastFrame: 2
+    line: "\uD734\u2026 \uC5B4\uB5BB\uAC8C\uB4E0 \uBC30\uB2EC\uC740 \uB2E4 \uB05D\uB0C8\uB124."
+    readSeconds: 2.5
+    afterSeconds: 0.2
+  - firstFrame: 3
+    lastFrame: 3
+    line: "\uB0B4\uAC00 \uBCF8 \uAC8C \uB9DE\uB2E4\uBA74\u2026"
+    readSeconds: 1.8
+    afterSeconds: 0.2
+  - firstFrame: 4
+    lastFrame: 7
+    line: "\uC544\uAE4C \uADF8 \uC0AC\uB78C, \uB274\uC2A4\uC5D0\uC11C\u2026"
+    readSeconds: 2
+    afterSeconds: 0.1
+  - firstFrame: 7
+    lastFrame: 7
+    line: "{competitor} \uB300\uD45C \uC606\uC5D0 \uC788\uB358 \uC0AC\uB78C \uAC19\uC740\uB370\u2026"
+    readSeconds: 3.2
+    afterSeconds: 0.3
+  - firstFrame: 8
+    lastFrame: 10
+    line: "\uC774\uAC8C \uC5B4\uB5BB\uAC8C \uB41C \uC77C\uC774\uC9C0?"
+    readSeconds: 2
+    afterSeconds: 0.3
+  - firstFrame: 11
+    lastFrame: 12
+    line: "\u2026\u2026\uB0B4\uC77C\uC740 \uBCC4\uC77C \uC5C6\uC5B4\uC57C \uD560
+      \uD150\uB370."
+    readSeconds: 2.7
+    afterSeconds: 0
+  frameSeconds:
+  - 0.25
+  - 0.45
+  - 0.3
+  - 0.18
+  - 0.18
+  - 0.2
+  - 0.35
+  - 0.3
+  - 0.25
+  - 0.4
+  - 0.35
+  - 0.4
+  charactersPerSecond: 12
+  fadeSeconds: 0.4
+  zoomSeconds: 0.8
+  zoomRatio: 0.82
+  referenceHeightPixels: 277
+  characterScale: 0.97
+  actorOffset: {x: 0, y: 0}
+  faceLeft: 1
+  allowSpaceSkip: 1
+  alleyBackground: {fileID: -1656684383, guid: 5b5dd1ab4682b4e1ab7478d835bd05c5, type: 3}
+  nightKitchenBackground: {fileID: -813922131, guid: 7bfdd84507edb4b4ab9873ee813a26e2, type: 3}
+  thiefPlanFrames:
+  - {fileID: -334978292, guid: 61f51f56d60c34c77b87f6529510cbd2, type: 3}
+  - {fileID: -843129006, guid: 61f51f56d60c34c77b87f6529510cbd2, type: 3}
+  - {fileID: 1360970470, guid: 61f51f56d60c34c77b87f6529510cbd2, type: 3}
+  - {fileID: 1683195680, guid: 61f51f56d60c34c77b87f6529510cbd2, type: 3}
+  - {fileID: 590578814, guid: 61f51f56d60c34c77b87f6529510cbd2, type: 3}
+  - {fileID: 424415581, guid: 61f51f56d60c34c77b87f6529510cbd2, type: 3}
+  - {fileID: -1306760019, guid: 61f51f56d60c34c77b87f6529510cbd2, type: 3}
+  - {fileID: -1083250301, guid: 61f51f56d60c34c77b87f6529510cbd2, type: 3}
+  - {fileID: -25697133, guid: 61f51f56d60c34c77b87f6529510cbd2, type: 3}
+  - {fileID: -197839015, guid: 61f51f56d60c34c77b87f6529510cbd2, type: 3}
+  - {fileID: -1176323355, guid: 61f51f56d60c34c77b87f6529510cbd2, type: 3}
+  - {fileID: -458163070, guid: 61f51f56d60c34c77b87f6529510cbd2, type: 3}
+  thiefLaughFrames:
+  - {fileID: -1965299016, guid: 7c3cfec2df4d94b49b1010edc9424b68, type: 3}
+  - {fileID: -871323775, guid: 7c3cfec2df4d94b49b1010edc9424b68, type: 3}
+  - {fileID: 1335093689, guid: 7c3cfec2df4d94b49b1010edc9424b68, type: 3}
+  - {fileID: 1715053348, guid: 7c3cfec2df4d94b49b1010edc9424b68, type: 3}
+  thiefWalkFrames:
+  - {fileID: -1200807812, guid: 7c40e61fe8806423ba947c91c7ec0d39, type: 3}
+  - {fileID: 1351978612, guid: 7c40e61fe8806423ba947c91c7ec0d39, type: 3}
+  - {fileID: -895405761, guid: 7c40e61fe8806423ba947c91c7ec0d39, type: 3}
+  - {fileID: -1160193313, guid: 7c40e61fe8806423ba947c91c7ec0d39, type: 3}
+  - {fileID: 1760691148, guid: 7c40e61fe8806423ba947c91c7ec0d39, type: 3}
+  - {fileID: 604911227, guid: 7c40e61fe8806423ba947c91c7ec0d39, type: 3}
+  thiefLookFrames:
+  - {fileID: -173985636, guid: 8e557223d0d2b48f9a536089c898c83d, type: 3}
+  - {fileID: -971299004, guid: 8e557223d0d2b48f9a536089c898c83d, type: 3}
+  - {fileID: 434704840, guid: 8e557223d0d2b48f9a536089c898c83d, type: 3}
+  thiefBeats:
+  - firstFrame: 1
+    lastFrame: 4
+    line: "\uC774\uB300\uB85C \uB3CC\uC544\uAC00\uBA74 \uB300\uD45C\uB2D8\uC774 \uBD84\uBA85
+      \uBB50\uB77C\uACE0 \uD558\uC2E4 \uD150\uB370..."
+    readSeconds: 4.5
+    afterSeconds: 0.2
+  - firstFrame: 5
+    lastFrame: 8
+    line: "\uC774 \uAC00\uAC8C \uC8FC\uC778\uC740 \uBB54\uAC00 \uC0C1\uB300\uD558\uAE30
+      \uAE4C\uB2E4\uB86D\uB2E8 \uB9D0\uC774\uC9C0..."
+    readSeconds: 4.5
+    afterSeconds: 0.2
+  - firstFrame: 9
+    lastFrame: 12
+    line: "\uC5B4\uCA54 \uC218 \uC5C6\uC9C0, \uADF8 \uBC29\uBC95\uC744 \uC4F0\uB294
+      \uC218\uBC16\uC5D0..."
+    readSeconds: 3.7
+    afterSeconds: 0.2
+  thiefTransitionSeconds: 0.8
+  thiefPoseSeconds: 0.22
+  alleyLaughSeconds: 1.8
+  kitchenLaughSeconds: 1.5
+  laughFrameSeconds: 0.18
+  lookSeconds: 0.5
+  blackoutSeconds: 0.5
+  blackSilenceSeconds: 0.35
+  commotionSeconds: 2.6
+  lastSilenceSeconds: 1
+  planHeightPixels: 452
+  laughHeightPixels: 672
+  walkHeightPixels: 672
+  lookHeightPixels: 671
+  thiefHeightRatio: 1.25
+  alleyActorScreenHeight: 0.42
+  alleyFootViewportY: 0.18
+  kitchenDestinationViewportX: 0.58
+  walkHeightsPerSecond: 0.85
+  walkStrideHeights: 1
+  thiefNightTint: {r: 0.78, g: 0.83, b: 0.94, a: 1}
+  laughSound: {fileID: 0}
+  laughVolume: 0.15
+  noises:
+  - label: "\uB35C\uCEF9"
+    clip: {fileID: 8300000, guid: b70574808d874126b97dd5da884acba9, type: 3}
+    atSeconds: 0
+    volume: 0.35
+  - label: "\uCA0D\uADF8\uB791 (\uC720\uB9AC \uC74C\uC6D0 \uC5F0\uACB0 \uD544\uC694)"
+    clip: {fileID: 0}
+    atSeconds: 0.7
+    volume: 0.35
+  - label: "\uC6B0\uB2F9\uD0D5 1"
+    clip: {fileID: 8300000, guid: 9055177ac1504f8eba6ca534b56b5a85, type: 3}
+    atSeconds: 1.3
+    volume: 0.35
+  - label: "\uC6B0\uB2F9\uD0D5 2"
+    clip: {fileID: 8300000, guid: b70574808d874126b97dd5da884acba9, type: 3}
+    atSeconds: 1.75
+    volume: 0.35
+  - label: "\uC6B0\uB2F9\uD0D5 3"
+    clip: {fileID: 8300000, guid: 9055177ac1504f8eba6ca534b56b5a85, type: 3}
+    atSeconds: 2.25
+    volume: 0.35

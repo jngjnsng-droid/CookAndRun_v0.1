@@ -54,7 +54,7 @@ public static class Stage1OpeningSetup
         settings.sparkle = sprites["Sparkle"];
         settings.stageBanner = sprites["Stage1Banner"];
         settings.sighFrames = new[] { sprites["Sigh2"], sprites["Sigh1"], sprites["Sigh0"] };
-        settings.tutorialBubble = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Resources/Opening/SpeechBubble.png");
+        settings.tutorialBubble = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/Tutorial/Opening/SpeechBubble.png");
         settings.dialogueFont = Resources.Load<Font>("Fonts/Cafe24Ssurround-v2.0");
         if (created)
         {
