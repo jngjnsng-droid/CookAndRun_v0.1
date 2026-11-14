@@ -1,0 +1,2001 @@
+{
+  "package": "Stage1 NPC Delivery Interaction V1",
+  "created": "2026-11-09",
+  "generation": "built-in image_gen",
+  "assets": [
+    {
+      "path": "Environment/apartment_door_open_8_v2.png",
+      "size": [
+        1774,
+        887
+      ],
+      "mode": "RGBA",
+      "sha256": "05f983029ed1043ae37684a1952ddc725fee86879e0e28a68ea90c09a56f142a",
+      "grid": [
+        4,
+        2
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "name": "pose_00",
+          "png_rect": [
+            0,
+            0,
+            443,
+            443
+          ],
+          "unity_rect": [
+            0,
+            444,
+            443,
+            443
+          ],
+          "alpha_bbox_top_left": [
+            106,
+            38,
+            384,
+            408
+          ]
+        },
+        {
+          "index": 1,
+          "name": "pose_01",
+          "png_rect": [
+            443,
+            0,
+            444,
+            443
+          ],
+          "unity_rect": [
+            443,
+            444,
+            444,
+            443
+          ],
+          "alpha_bbox_top_left": [
+            110,
+            36,
+            378,
+            415
+          ]
+        },
+        {
+          "index": 2,
+          "name": "pose_02",
+          "png_rect": [
+            887,
+            0,
+            443,
+            443
+          ],
+          "unity_rect": [
+            887,
+            444,
+            443,
+            443
+          ],
+          "alpha_bbox_top_left": [
+            112,
+            31,
+            367,
+            419
+          ]
+        },
+        {
+          "index": 3,
+          "name": "pose_03",
+          "png_rect": [
+            1330,
+            0,
+            444,
+            443
+          ],
+          "unity_rect": [
+            1330,
+            444,
+            444,
+            443
+          ],
+          "alpha_bbox_top_left": [
+            118,
+            23,
+            346,
+            429
+          ]
+        },
+        {
+          "index": 4,
+          "name": "pose_04",
+          "png_rect": [
+            0,
+            443,
+            443,
+            444
+          ],
+          "unity_rect": [
+            0,
+            0,
+            443,
+            444
+          ],
+          "alpha_bbox_top_left": [
+            147,
+            19,
+            341,
+            433
+          ]
+        },
+        {
+          "index": 5,
+          "name": "pose_05",
+          "png_rect": [
+            443,
+            443,
+            444,
+            444
+          ],
+          "unity_rect": [
+            443,
+            0,
+            444,
+            444
+          ],
+          "alpha_bbox_top_left": [
+            174,
+            19,
+            318,
+            433
+          ]
+        },
+        {
+          "index": 6,
+          "name": "pose_06",
+          "png_rect": [
+            887,
+            443,
+            443,
+            444
+          ],
+          "unity_rect": [
+            887,
+            0,
+            443,
+            444
+          ],
+          "alpha_bbox_top_left": [
+            196,
+            19,
+            277,
+            433
+          ]
+        },
+        {
+          "index": 7,
+          "name": "pose_07",
+          "png_rect": [
+            1330,
+            443,
+            444,
+            444
+          ],
+          "unity_rect": [
+            1330,
+            0,
+            444,
+            444
+          ],
+          "alpha_bbox_top_left": [
+            212,
+            23,
+            261,
+            432
+          ]
+        }
+      ]
+    },
+    {
+      "path": "Environment/apartment_open_entry.png",
+      "size": [
+        1672,
+        941
+      ],
+      "mode": "RGB",
+      "sha256": "716f5d7b7b738f569be8d5de3ff07dd4fb852f5cfd9f5afdc9c914861ec1a355",
+      "grid": [
+        1,
+        1
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "name": "pose_00",
+          "png_rect": [
+            0,
+            0,
+            1672,
+            941
+          ],
+          "unity_rect": [
+            0,
+            0,
+            1672,
+            941
+          ],
+          "alpha_bbox_top_left": [
+            0,
+            0,
+            1672,
+            941
+          ]
+        }
+      ]
+    },
+    {
+      "path": "NPC/cradle_support_2.png",
+      "size": [
+        1774,
+        887
+      ],
+      "mode": "RGBA",
+      "sha256": "dd8997415f366f59d2a8b1b145db03575461b52104d7559640e743d128d0e7b2",
+      "grid": [
+        2,
+        1
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "name": "pose_00",
+          "png_rect": [
+            0,
+            0,
+            887,
+            887
+          ],
+          "unity_rect": [
+            0,
+            0,
+            887,
+            887
+          ],
+          "alpha_bbox_top_left": [
+            239,
+            113,
+            684,
+            809
+          ]
+        },
+        {
+          "index": 1,
+          "name": "pose_01",
+          "png_rect": [
+            887,
+            0,
+            887,
+            887
+          ],
+          "unity_rect": [
+            887,
+            0,
+            887,
+            887
+          ],
+          "alpha_bbox_top_left": [
+            245,
+            95,
+            633,
+            809
+          ]
+        }
+      ]
+    },
+    {
+      "path": "NPC/grandmother_delivery_16.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "sha256": "7649b300783b93ccbf6716a58784b7d8badf61acf92991268387bbcd6a81ebe3",
+      "grid": [
+        4,
+        4
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "name": "wait",
+          "png_rect": [
+            0,
+            0,
+            313,
+            313
+          ],
+          "unity_rect": [
+            0,
+            941,
+            313,
+            313
+          ],
+          "alpha_bbox_top_left": [
+            82,
+            17,
+            252,
+            300
+          ]
+        },
+        {
+          "index": 1,
+          "name": "blink",
+          "png_rect": [
+            313,
+            0,
+            314,
+            313
+          ],
+          "unity_rect": [
+            313,
+            941,
+            314,
+            313
+          ],
+          "alpha_bbox_top_left": [
+            82,
+            17,
+            253,
+            300
+          ]
+        },
+        {
+          "index": 2,
+          "name": "reach_empty",
+          "png_rect": [
+            627,
+            0,
+            313,
+            313
+          ],
+          "unity_rect": [
+            627,
+            941,
+            313,
+            313
+          ],
+          "alpha_bbox_top_left": [
+            82,
+            17,
+            252,
+            300
+          ]
+        },
+        {
+          "index": 3,
+          "name": "grasp_bag",
+          "png_rect": [
+            940,
+            0,
+            314,
+            313
+          ],
+          "unity_rect": [
+            940,
+            941,
+            314,
+            313
+          ],
+          "alpha_bbox_top_left": [
+            82,
+            17,
+            253,
+            300
+          ]
+        },
+        {
+          "index": 4,
+          "name": "hold_bag",
+          "png_rect": [
+            0,
+            313,
+            313,
+            314
+          ],
+          "unity_rect": [
+            0,
+            627,
+            313,
+            314
+          ],
+          "alpha_bbox_top_left": [
+            81,
+            19,
+            252,
+            301
+          ]
+        },
+        {
+          "index": 5,
+          "name": "happy_bag",
+          "png_rect": [
+            313,
+            313,
+            314,
+            314
+          ],
+          "unity_rect": [
+            313,
+            627,
+            314,
+            314
+          ],
+          "alpha_bbox_top_left": [
+            82,
+            19,
+            253,
+            301
+          ]
+        },
+        {
+          "index": 6,
+          "name": "angry_bag",
+          "png_rect": [
+            627,
+            313,
+            313,
+            314
+          ],
+          "unity_rect": [
+            627,
+            627,
+            313,
+            314
+          ],
+          "alpha_bbox_top_left": [
+            82,
+            19,
+            252,
+            301
+          ]
+        },
+        {
+          "index": 7,
+          "name": "cradle_bag",
+          "png_rect": [
+            940,
+            313,
+            314,
+            314
+          ],
+          "unity_rect": [
+            940,
+            627,
+            314,
+            314
+          ],
+          "alpha_bbox_top_left": [
+            82,
+            19,
+            253,
+            301
+          ]
+        },
+        {
+          "index": 8,
+          "name": "calm_reach",
+          "png_rect": [
+            0,
+            627,
+            313,
+            313
+          ],
+          "unity_rect": [
+            0,
+            314,
+            313,
+            313
+          ],
+          "alpha_bbox_top_left": [
+            78,
+            18,
+            265,
+            300
+          ]
+        },
+        {
+          "index": 9,
+          "name": "calm_grip",
+          "png_rect": [
+            313,
+            627,
+            314,
+            313
+          ],
+          "unity_rect": [
+            313,
+            314,
+            314,
+            313
+          ],
+          "alpha_bbox_top_left": [
+            79,
+            18,
+            270,
+            300
+          ]
+        },
+        {
+          "index": 10,
+          "name": "calm_pull",
+          "png_rect": [
+            627,
+            627,
+            313,
+            313
+          ],
+          "unity_rect": [
+            627,
+            314,
+            313,
+            313
+          ],
+          "alpha_bbox_top_left": [
+            78,
+            18,
+            250,
+            300
+          ]
+        },
+        {
+          "index": 11,
+          "name": "calm_close",
+          "png_rect": [
+            940,
+            627,
+            314,
+            313
+          ],
+          "unity_rect": [
+            940,
+            314,
+            314,
+            313
+          ],
+          "alpha_bbox_top_left": [
+            76,
+            18,
+            247,
+            300
+          ]
+        },
+        {
+          "index": 12,
+          "name": "angry_reach",
+          "png_rect": [
+            0,
+            940,
+            313,
+            314
+          ],
+          "unity_rect": [
+            0,
+            0,
+            313,
+            314
+          ],
+          "alpha_bbox_top_left": [
+            78,
+            19,
+            265,
+            300
+          ]
+        },
+        {
+          "index": 13,
+          "name": "angry_grip",
+          "png_rect": [
+            313,
+            940,
+            314,
+            314
+          ],
+          "unity_rect": [
+            313,
+            0,
+            314,
+            314
+          ],
+          "alpha_bbox_top_left": [
+            79,
+            19,
+            270,
+            300
+          ]
+        },
+        {
+          "index": 14,
+          "name": "angry_pull",
+          "png_rect": [
+            627,
+            940,
+            313,
+            314
+          ],
+          "unity_rect": [
+            627,
+            0,
+            313,
+            314
+          ],
+          "alpha_bbox_top_left": [
+            78,
+            19,
+            250,
+            300
+          ]
+        },
+        {
+          "index": 15,
+          "name": "angry_close",
+          "png_rect": [
+            940,
+            940,
+            314,
+            314
+          ],
+          "unity_rect": [
+            940,
+            0,
+            314,
+            314
+          ],
+          "alpha_bbox_top_left": [
+            76,
+            19,
+            248,
+            300
+          ]
+        }
+      ]
+    },
+    {
+      "path": "NPC/grandmother_front_8.png",
+      "size": [
+        1774,
+        887
+      ],
+      "mode": "RGBA",
+      "sha256": "2d811b8ebcf9c67e54b29e2e31defe4e94a44b9fcab2d163a0f38bedc85aaaec",
+      "grid": [
+        4,
+        2
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "name": "pose_00",
+          "png_rect": [
+            0,
+            0,
+            443,
+            443
+          ],
+          "unity_rect": [
+            0,
+            444,
+            443,
+            443
+          ],
+          "alpha_bbox_top_left": [
+            110,
+            19,
+            335,
+            427
+          ]
+        },
+        {
+          "index": 1,
+          "name": "pose_01",
+          "png_rect": [
+            443,
+            0,
+            444,
+            443
+          ],
+          "unity_rect": [
+            443,
+            444,
+            444,
+            443
+          ],
+          "alpha_bbox_top_left": [
+            110,
+            19,
+            335,
+            428
+          ]
+        },
+        {
+          "index": 2,
+          "name": "pose_02",
+          "png_rect": [
+            887,
+            0,
+            443,
+            443
+          ],
+          "unity_rect": [
+            887,
+            444,
+            443,
+            443
+          ],
+          "alpha_bbox_top_left": [
+            110,
+            19,
+            335,
+            428
+          ]
+        },
+        {
+          "index": 3,
+          "name": "pose_03",
+          "png_rect": [
+            1330,
+            0,
+            444,
+            443
+          ],
+          "unity_rect": [
+            1330,
+            444,
+            444,
+            443
+          ],
+          "alpha_bbox_top_left": [
+            110,
+            19,
+            335,
+            428
+          ]
+        },
+        {
+          "index": 4,
+          "name": "pose_04",
+          "png_rect": [
+            0,
+            443,
+            443,
+            444
+          ],
+          "unity_rect": [
+            0,
+            0,
+            443,
+            444
+          ],
+          "alpha_bbox_top_left": [
+            110,
+            20,
+            334,
+            428
+          ]
+        },
+        {
+          "index": 5,
+          "name": "pose_05",
+          "png_rect": [
+            443,
+            443,
+            444,
+            444
+          ],
+          "unity_rect": [
+            443,
+            0,
+            444,
+            444
+          ],
+          "alpha_bbox_top_left": [
+            110,
+            20,
+            335,
+            428
+          ]
+        },
+        {
+          "index": 6,
+          "name": "pose_06",
+          "png_rect": [
+            887,
+            443,
+            443,
+            444
+          ],
+          "unity_rect": [
+            887,
+            0,
+            443,
+            444
+          ],
+          "alpha_bbox_top_left": [
+            110,
+            20,
+            335,
+            428
+          ]
+        },
+        {
+          "index": 7,
+          "name": "pose_07",
+          "png_rect": [
+            1330,
+            443,
+            444,
+            444
+          ],
+          "unity_rect": [
+            1330,
+            0,
+            444,
+            444
+          ],
+          "alpha_bbox_top_left": [
+            110,
+            20,
+            335,
+            428
+          ]
+        }
+      ]
+    },
+    {
+      "path": "NPC/man_delivery_16.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "sha256": "b95e6c34fc4f6731d3f00096971777e7b463ffa8499a6c4351e039529f814643",
+      "grid": [
+        4,
+        4
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "name": "wait",
+          "png_rect": [
+            0,
+            0,
+            313,
+            313
+          ],
+          "unity_rect": [
+            0,
+            941,
+            313,
+            313
+          ],
+          "alpha_bbox_top_left": [
+            90,
+            18,
+            246,
+            293
+          ]
+        },
+        {
+          "index": 1,
+          "name": "blink",
+          "png_rect": [
+            313,
+            0,
+            314,
+            313
+          ],
+          "unity_rect": [
+            313,
+            941,
+            314,
+            313
+          ],
+          "alpha_bbox_top_left": [
+            90,
+            18,
+            247,
+            293
+          ]
+        },
+        {
+          "index": 2,
+          "name": "reach_empty",
+          "png_rect": [
+            627,
+            0,
+            313,
+            313
+          ],
+          "unity_rect": [
+            627,
+            941,
+            313,
+            313
+          ],
+          "alpha_bbox_top_left": [
+            87,
+            18,
+            246,
+            293
+          ]
+        },
+        {
+          "index": 3,
+          "name": "grasp_bag",
+          "png_rect": [
+            940,
+            0,
+            314,
+            313
+          ],
+          "unity_rect": [
+            940,
+            941,
+            314,
+            313
+          ],
+          "alpha_bbox_top_left": [
+            90,
+            18,
+            247,
+            293
+          ]
+        },
+        {
+          "index": 4,
+          "name": "hold_bag",
+          "png_rect": [
+            0,
+            313,
+            313,
+            314
+          ],
+          "unity_rect": [
+            0,
+            627,
+            313,
+            314
+          ],
+          "alpha_bbox_top_left": [
+            90,
+            20,
+            246,
+            294
+          ]
+        },
+        {
+          "index": 5,
+          "name": "happy_bag",
+          "png_rect": [
+            313,
+            313,
+            314,
+            314
+          ],
+          "unity_rect": [
+            313,
+            627,
+            314,
+            314
+          ],
+          "alpha_bbox_top_left": [
+            90,
+            20,
+            247,
+            294
+          ]
+        },
+        {
+          "index": 6,
+          "name": "angry_bag",
+          "png_rect": [
+            627,
+            313,
+            313,
+            314
+          ],
+          "unity_rect": [
+            627,
+            627,
+            313,
+            314
+          ],
+          "alpha_bbox_top_left": [
+            90,
+            20,
+            246,
+            294
+          ]
+        },
+        {
+          "index": 7,
+          "name": "cradle_bag",
+          "png_rect": [
+            940,
+            313,
+            314,
+            314
+          ],
+          "unity_rect": [
+            940,
+            627,
+            314,
+            314
+          ],
+          "alpha_bbox_top_left": [
+            90,
+            20,
+            247,
+            294
+          ]
+        },
+        {
+          "index": 8,
+          "name": "calm_reach",
+          "png_rect": [
+            0,
+            627,
+            313,
+            313
+          ],
+          "unity_rect": [
+            0,
+            314,
+            313,
+            313
+          ],
+          "alpha_bbox_top_left": [
+            81,
+            20,
+            261,
+            293
+          ]
+        },
+        {
+          "index": 9,
+          "name": "calm_grip",
+          "png_rect": [
+            313,
+            627,
+            314,
+            313
+          ],
+          "unity_rect": [
+            313,
+            314,
+            314,
+            313
+          ],
+          "alpha_bbox_top_left": [
+            81,
+            20,
+            265,
+            293
+          ]
+        },
+        {
+          "index": 10,
+          "name": "calm_pull",
+          "png_rect": [
+            627,
+            627,
+            313,
+            313
+          ],
+          "unity_rect": [
+            627,
+            314,
+            313,
+            313
+          ],
+          "alpha_bbox_top_left": [
+            81,
+            20,
+            238,
+            293
+          ]
+        },
+        {
+          "index": 11,
+          "name": "calm_close",
+          "png_rect": [
+            940,
+            627,
+            314,
+            313
+          ],
+          "unity_rect": [
+            940,
+            314,
+            314,
+            313
+          ],
+          "alpha_bbox_top_left": [
+            86,
+            21,
+            239,
+            293
+          ]
+        },
+        {
+          "index": 12,
+          "name": "angry_reach",
+          "png_rect": [
+            0,
+            940,
+            313,
+            314
+          ],
+          "unity_rect": [
+            0,
+            0,
+            313,
+            314
+          ],
+          "alpha_bbox_top_left": [
+            81,
+            21,
+            261,
+            294
+          ]
+        },
+        {
+          "index": 13,
+          "name": "angry_grip",
+          "png_rect": [
+            313,
+            940,
+            314,
+            314
+          ],
+          "unity_rect": [
+            313,
+            0,
+            314,
+            314
+          ],
+          "alpha_bbox_top_left": [
+            81,
+            21,
+            265,
+            294
+          ]
+        },
+        {
+          "index": 14,
+          "name": "angry_pull",
+          "png_rect": [
+            627,
+            940,
+            313,
+            314
+          ],
+          "unity_rect": [
+            627,
+            0,
+            313,
+            314
+          ],
+          "alpha_bbox_top_left": [
+            81,
+            21,
+            238,
+            294
+          ]
+        },
+        {
+          "index": 15,
+          "name": "angry_close",
+          "png_rect": [
+            940,
+            940,
+            314,
+            314
+          ],
+          "unity_rect": [
+            940,
+            0,
+            314,
+            314
+          ],
+          "alpha_bbox_top_left": [
+            86,
+            23,
+            239,
+            294
+          ]
+        }
+      ]
+    },
+    {
+      "path": "NPC/man_front_8.png",
+      "size": [
+        1774,
+        887
+      ],
+      "mode": "RGBA",
+      "sha256": "49f9c1073928b56f1bc4925851555a63850a0ebc5b4170d5f0c1debe74ee7cb4",
+      "grid": [
+        4,
+        2
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "name": "pose_00",
+          "png_rect": [
+            0,
+            0,
+            443,
+            443
+          ],
+          "unity_rect": [
+            0,
+            444,
+            443,
+            443
+          ],
+          "alpha_bbox_top_left": [
+            112,
+            15,
+            337,
+            421
+          ]
+        },
+        {
+          "index": 1,
+          "name": "pose_01",
+          "png_rect": [
+            443,
+            0,
+            444,
+            443
+          ],
+          "unity_rect": [
+            443,
+            444,
+            444,
+            443
+          ],
+          "alpha_bbox_top_left": [
+            113,
+            15,
+            338,
+            421
+          ]
+        },
+        {
+          "index": 2,
+          "name": "pose_02",
+          "png_rect": [
+            887,
+            0,
+            443,
+            443
+          ],
+          "unity_rect": [
+            887,
+            444,
+            443,
+            443
+          ],
+          "alpha_bbox_top_left": [
+            113,
+            15,
+            337,
+            421
+          ]
+        },
+        {
+          "index": 3,
+          "name": "pose_03",
+          "png_rect": [
+            1330,
+            0,
+            444,
+            443
+          ],
+          "unity_rect": [
+            1330,
+            444,
+            444,
+            443
+          ],
+          "alpha_bbox_top_left": [
+            113,
+            15,
+            337,
+            421
+          ]
+        },
+        {
+          "index": 4,
+          "name": "pose_04",
+          "png_rect": [
+            0,
+            443,
+            443,
+            444
+          ],
+          "unity_rect": [
+            0,
+            0,
+            443,
+            444
+          ],
+          "alpha_bbox_top_left": [
+            112,
+            18,
+            337,
+            423
+          ]
+        },
+        {
+          "index": 5,
+          "name": "pose_05",
+          "png_rect": [
+            443,
+            443,
+            444,
+            444
+          ],
+          "unity_rect": [
+            443,
+            0,
+            444,
+            444
+          ],
+          "alpha_bbox_top_left": [
+            113,
+            18,
+            338,
+            423
+          ]
+        },
+        {
+          "index": 6,
+          "name": "pose_06",
+          "png_rect": [
+            887,
+            443,
+            443,
+            444
+          ],
+          "unity_rect": [
+            887,
+            0,
+            443,
+            444
+          ],
+          "alpha_bbox_top_left": [
+            113,
+            18,
+            337,
+            423
+          ]
+        },
+        {
+          "index": 7,
+          "name": "pose_07",
+          "png_rect": [
+            1330,
+            443,
+            444,
+            444
+          ],
+          "unity_rect": [
+            1330,
+            0,
+            444,
+            444
+          ],
+          "alpha_bbox_top_left": [
+            113,
+            18,
+            337,
+            423
+          ]
+        }
+      ]
+    },
+    {
+      "path": "NPC/woman_delivery_16.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "sha256": "2a3d69bb02e29de6fec1567cb615dfcc20a02cd718b5f0cc30a98350f3c2bb19",
+      "grid": [
+        4,
+        4
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "name": "wait",
+          "png_rect": [
+            0,
+            0,
+            313,
+            313
+          ],
+          "unity_rect": [
+            0,
+            941,
+            313,
+            313
+          ],
+          "alpha_bbox_top_left": [
+            89,
+            26,
+            264,
+            300
+          ]
+        },
+        {
+          "index": 1,
+          "name": "blink",
+          "png_rect": [
+            313,
+            0,
+            314,
+            313
+          ],
+          "unity_rect": [
+            313,
+            941,
+            314,
+            313
+          ],
+          "alpha_bbox_top_left": [
+            89,
+            26,
+            264,
+            300
+          ]
+        },
+        {
+          "index": 2,
+          "name": "reach_empty",
+          "png_rect": [
+            627,
+            0,
+            313,
+            313
+          ],
+          "unity_rect": [
+            627,
+            941,
+            313,
+            313
+          ],
+          "alpha_bbox_top_left": [
+            89,
+            26,
+            264,
+            300
+          ]
+        },
+        {
+          "index": 3,
+          "name": "grasp_bag",
+          "png_rect": [
+            940,
+            0,
+            314,
+            313
+          ],
+          "unity_rect": [
+            940,
+            941,
+            314,
+            313
+          ],
+          "alpha_bbox_top_left": [
+            89,
+            26,
+            264,
+            300
+          ]
+        },
+        {
+          "index": 4,
+          "name": "hold_bag",
+          "png_rect": [
+            0,
+            313,
+            313,
+            314
+          ],
+          "unity_rect": [
+            0,
+            627,
+            313,
+            314
+          ],
+          "alpha_bbox_top_left": [
+            89,
+            26,
+            264,
+            300
+          ]
+        },
+        {
+          "index": 5,
+          "name": "happy_bag",
+          "png_rect": [
+            313,
+            313,
+            314,
+            314
+          ],
+          "unity_rect": [
+            313,
+            627,
+            314,
+            314
+          ],
+          "alpha_bbox_top_left": [
+            89,
+            26,
+            264,
+            300
+          ]
+        },
+        {
+          "index": 6,
+          "name": "angry_bag",
+          "png_rect": [
+            627,
+            313,
+            313,
+            314
+          ],
+          "unity_rect": [
+            627,
+            627,
+            313,
+            314
+          ],
+          "alpha_bbox_top_left": [
+            89,
+            26,
+            264,
+            300
+          ]
+        },
+        {
+          "index": 7,
+          "name": "cradle_bag",
+          "png_rect": [
+            940,
+            313,
+            314,
+            314
+          ],
+          "unity_rect": [
+            940,
+            627,
+            314,
+            314
+          ],
+          "alpha_bbox_top_left": [
+            89,
+            26,
+            265,
+            300
+          ]
+        },
+        {
+          "index": 8,
+          "name": "calm_reach",
+          "png_rect": [
+            0,
+            627,
+            313,
+            313
+          ],
+          "unity_rect": [
+            0,
+            314,
+            313,
+            313
+          ],
+          "alpha_bbox_top_left": [
+            72,
+            26,
+            265,
+            299
+          ]
+        },
+        {
+          "index": 9,
+          "name": "calm_grip",
+          "png_rect": [
+            313,
+            627,
+            314,
+            313
+          ],
+          "unity_rect": [
+            313,
+            314,
+            314,
+            313
+          ],
+          "alpha_bbox_top_left": [
+            72,
+            26,
+            266,
+            299
+          ]
+        },
+        {
+          "index": 10,
+          "name": "calm_pull",
+          "png_rect": [
+            627,
+            627,
+            313,
+            313
+          ],
+          "unity_rect": [
+            627,
+            314,
+            313,
+            313
+          ],
+          "alpha_bbox_top_left": [
+            76,
+            26,
+            239,
+            299
+          ]
+        },
+        {
+          "index": 11,
+          "name": "calm_close",
+          "png_rect": [
+            940,
+            627,
+            314,
+            313
+          ],
+          "unity_rect": [
+            940,
+            314,
+            314,
+            313
+          ],
+          "alpha_bbox_top_left": [
+            73,
+            26,
+            241,
+            299
+          ]
+        },
+        {
+          "index": 12,
+          "name": "angry_reach",
+          "png_rect": [
+            0,
+            940,
+            313,
+            314
+          ],
+          "unity_rect": [
+            0,
+            0,
+            313,
+            314
+          ],
+          "alpha_bbox_top_left": [
+            72,
+            27,
+            265,
+            299
+          ]
+        },
+        {
+          "index": 13,
+          "name": "angry_grip",
+          "png_rect": [
+            313,
+            940,
+            314,
+            314
+          ],
+          "unity_rect": [
+            313,
+            0,
+            314,
+            314
+          ],
+          "alpha_bbox_top_left": [
+            72,
+            27,
+            266,
+            299
+          ]
+        },
+        {
+          "index": 14,
+          "name": "angry_pull",
+          "png_rect": [
+            627,
+            940,
+            313,
+            314
+          ],
+          "unity_rect": [
+            627,
+            0,
+            313,
+            314
+          ],
+          "alpha_bbox_top_left": [
+            75,
+            27,
+            239,
+            299
+          ]
+        },
+        {
+          "index": 15,
+          "name": "angry_close",
+          "png_rect": [
+            940,
+            940,
+            314,
+            314
+          ],
+          "unity_rect": [
+            940,
+            0,
+            314,
+            314
+          ],
+          "alpha_bbox_top_left": [
+            73,
+            27,
+            241,
+            299
+          ]
+        }
+      ]
+    },
+    {
+      "path": "NPC/woman_front_8.png",
+      "size": [
+        1774,
+        887
+      ],
+      "mode": "RGBA",
+      "sha256": "d97fb6751f9ea7be5851879d0420635955b34ae5475ab98de7ed60a1ff7c5fb4",
+      "grid": [
+        4,
+        2
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "name": "pose_00",
+          "png_rect": [
+            0,
+            0,
+            443,
+            443
+          ],
+          "unity_rect": [
+            0,
+            444,
+            443,
+            443
+          ],
+          "alpha_bbox_top_left": [
+            93,
+            24,
+            351,
+            421
+          ]
+        },
+        {
+          "index": 1,
+          "name": "pose_01",
+          "png_rect": [
+            443,
+            0,
+            444,
+            443
+          ],
+          "unity_rect": [
+            443,
+            444,
+            444,
+            443
+          ],
+          "alpha_bbox_top_left": [
+            94,
+            24,
+            351,
+            421
+          ]
+        },
+        {
+          "index": 2,
+          "name": "pose_02",
+          "png_rect": [
+            887,
+            0,
+            443,
+            443
+          ],
+          "unity_rect": [
+            887,
+            444,
+            443,
+            443
+          ],
+          "alpha_bbox_top_left": [
+            93,
+            24,
+            351,
+            421
+          ]
+        },
+        {
+          "index": 3,
+          "name": "pose_03",
+          "png_rect": [
+            1330,
+            0,
+            444,
+            443
+          ],
+          "unity_rect": [
+            1330,
+            444,
+            444,
+            443
+          ],
+          "alpha_bbox_top_left": [
+            94,
+            24,
+            351,
+            421
+          ]
+        },
+        {
+          "index": 4,
+          "name": "pose_04",
+          "png_rect": [
+            0,
+            443,
+            443,
+            444
+          ],
+          "unity_rect": [
+            0,
+            0,
+            443,
+            444
+          ],
+          "alpha_bbox_top_left": [
+            93,
+            24,
+            351,
+            422
+          ]
+        },
+        {
+          "index": 5,
+          "name": "pose_05",
+          "png_rect": [
+            443,
+            443,
+            444,
+            444
+          ],
+          "unity_rect": [
+            443,
+            0,
+            444,
+            444
+          ],
+          "alpha_bbox_top_left": [
+            94,
+            24,
+            351,
+            422
+          ]
+        },
+        {
+          "index": 6,
+          "name": "pose_06",
+          "png_rect": [
+            887,
+            443,
+            443,
+            444
+          ],
+          "unity_rect": [
+            887,
+            0,
+            443,
+            444
+          ],
+          "alpha_bbox_top_left": [
+            93,
+            24,
+            351,
+            422
+          ]
+        },
+        {
+          "index": 7,
+          "name": "pose_07",
+          "png_rect": [
+            1330,
+            443,
+            444,
+            444
+          ],
+          "unity_rect": [
+            1330,
+            0,
+            444,
+            444
+          ],
+          "alpha_bbox_top_left": [
+            94,
+            24,
+            351,
+            422
+          ]
+        }
+      ]
+    }
+  ],
+  "characters_order": [
+    "grandmother",
+    "man",
+    "woman"
+  ],
+  "pose_order": [
+    "wait",
+    "blink",
+    "reach_empty",
+    "grasp_bag",
+    "hold_bag",
+    "happy_bag",
+    "angry_bag",
+    "cradle_bag",
+    "calm_reach",
+    "calm_grip",
+    "calm_pull",
+    "calm_close",
+    "angry_reach",
+    "angry_grip",
+    "angry_pull",
+    "angry_close"
+  ],
+  "overrides": {
+    "grandmother.pose0-7": "NPC/grandmother_front_8.png:0-7",
+    "man.pose0-7": "NPC/man_front_8.png:0-7",
+    "woman.pose0-7": "NPC/woman_front_8.png:0-7"
+  },
+  "source_videos": [
+    "KakaoTalk_20261105_152653751.mp4",
+    "KakaoTalk_20261106_101031208.mp4",
+    "2026-11-09 15-24-02.mp4"
+  ]
+}

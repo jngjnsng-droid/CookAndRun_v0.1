@@ -40,6 +40,22 @@ namespace CookAndRun.Delivery
         Stage1Run run;
         Stage1OrderBoard orderBoard;
         Stage1DeliveryController delivery;
+        bool automaticDestinationView;
+        void UpdateDestinationView()
+        {
+            if(run==null || run.IsTutorial || orderBoard==null)return;
+            if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
+            bool automatic=delivery!=null && delivery.firstPerson!=null && delivery.firstPerson.IsOpen;
+            bool exists=orderBoard.SetDestinationMode(automatic,automatic?delivery.InteractionAddress:null);
+            if(automatic) {
+                ordersPanel.SetActive(exists && !delivery.view.window.activeSelf);
+                ordersClose.gameObject.SetActive(false);
+            } else if(automaticDestinationView) {
+                ordersPanel.SetActive(false);ordersClose.gameObject.SetActive(true);
+            }
+            automaticDestinationView=automatic;
+            if(ordersPanel.activeSelf)orderBoard.Refresh();
+        }
         RectTransform timerRoot;
         /// <summary>표시 배치 담당이 매 프레임 읽는 기존 타이머 영역(Canvas 단위). 초기화 전 null이며 시간 변경 요청이 아니다.</summary>
         public RectTransform TimerRect => UseCounterPanels ? timerPanel.rectTransform : timerRoot;
@@ -67,6 +83,7 @@ namespace CookAndRun.Delivery
         /// Canvas 루트나 주인공/맵 Scale은 변경하지 않는다. 시간·돈·주문 상태에는 영향이 없다.</summary>
         public void RefreshResponsiveLayout()
         {
+            UpdateDestinationView();
             var root=(RectTransform)transform;
             float width=root.rect.width,height=root.rect.height;
             if(width<1 || height<1)return;
@@ -127,10 +144,14 @@ namespace CookAndRun.Delivery
             var orderRect=(RectTransform)ordersPanel.transform;
             orderRect.anchorMin=orderRect.anchorMax=orderRect.pivot=new Vector2(compact?0:1,1);
             float panelTop=compact?Mathf.Max(requestTop+requestHeight+8,width<900?88f:0f):requestTop+requestHeight+8;
+            if(automaticDestinationView)panelTop=12;
+            if(automaticDestinationView && timerRoot!=null)
+                panelTop=Mathf.Max(panelTop,root.rect.yMax-InHudSpace(timerRoot,root).yMin+8);
             orderRect.anchoredPosition=new Vector2(compact?16:-16,-panelTop);
-            float compactHeight=run!=null && !run.IsTutorial?350:234;
-            orderRect.sizeDelta=compact?new Vector2(276,compactHeight):new Vector2(760,610);
-            if(compact)ordersPanel.transform.localScale=Vector3.one*Mathf.Min(1,(height+orderRect.anchoredPosition.y-12)/compactHeight);
+            float compactHeight=automaticDestinationView?Stage1OrderBoard.ResidentialPanelHeight:run!=null && !run.IsTutorial?350:234;
+            float compactWidth=automaticDestinationView?Stage1OrderBoard.ResidentialPanelWidth:276;
+            orderRect.sizeDelta=compact?new Vector2(compactWidth,compactHeight):new Vector2(760,610);
+            if(compact)ordersPanel.transform.localScale=Vector3.one*Mathf.Min(1,(width-32)/compactWidth,(height+orderRect.anchoredPosition.y-12)/compactHeight);
             else FitPanel(ordersPanel,760,610,width,height);
             FitPanel(resultPanel,610,620,width,height);FitPanel(pausePanel,440,220,width,height);
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();

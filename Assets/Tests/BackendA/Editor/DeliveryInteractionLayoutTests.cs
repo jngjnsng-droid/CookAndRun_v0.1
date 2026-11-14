@@ -116,7 +116,7 @@ public sealed class DeliveryInteractionLayoutTests
             yield return PressF(keyboard,c);Assert.IsTrue(v.actionArea.activeSelf);
             c.ChooseDelivery(DeliveryAction.Hand);c.SelectBag("봉투-03");yield return null;
             Capture(v,"BagContents",1920,1080);Capture(v,"BagContentsSmall",960,540);
-            Assert.AreEqual("봉투 3 · 구성품",v.contentsTitle.text);
+            Assert.AreEqual("봉투 3 · 음식 3개",v.contentsTitle.text);
             Assert.AreEqual("봉투 3",v.slots[2].label.text);
             c.OpenConfirmation();yield return null;
             Assert.IsFalse(v.prompt.activeSelf);StringAssert.Contains("제로 콜라 캔 ×1",v.confirmationBag.text);
@@ -138,6 +138,8 @@ public sealed class DeliveryInteractionLayoutTests
     {
         yield return Load("Stage1_Delivery");var c=Object.FindFirstObjectByType<Stage1DeliveryController>();var run=Stage1Run.Instance;var f=Flow.Instance;
         var v=c.view;c.playerMovement.enabled=false;c.playerBody.simulated=false;
+        Assert.IsNotNull(c.firstPerson,"Stage1 저장 씬의 1인칭 현관 연결");
+        Assert.AreSame(c.firstPerson,v.firstPerson);
         Assert.IsFalse(c.selectedReceiptLabel.gameObject.activeSelf,"호수 안내 배너는 숨긴다");
         var banner=v.transform.Find("선택 주문 배경");
         Assert.IsTrue(banner==null || !banner.gameObject.activeSelf);
@@ -156,6 +158,14 @@ public sealed class DeliveryInteractionLayoutTests
             c.OpenTravelReceipt();c.SelectReceipt(index);v.CloseReceipts();
             var order=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[index]);
             c.player.position=c.doors[run.Batch.Rooms[index]-101].position;yield return null;c.OpenInteraction();
+            yield return null;
+            Assert.IsTrue(c.firstPerson.IsOpen);
+            var requests=run.hud.ordersPanel.transform.Find("OrderViewport/Details");
+            Assert.IsTrue(run.hud.ordersPanel.activeSelf);
+            Assert.IsNotNull(requests.Find("DeliveryHeading"));Assert.IsNull(requests.Find("CookingHeading"));
+            Assert.IsTrue(requests.GetComponentsInChildren<Text>().Any(t=>t.name.StartsWith("DeliveryRule_")),"1번 배달 조건은 읽을 수 있다.");
+            StringAssert.Contains(order.destinationId,requests.Find("Destination").GetComponent<Text>().text);
+            Capture(v,"Stage1EntranceSummary"+index,1280,720,()=>Assert.IsFalse(Bounds((RectTransform)run.hud.ordersPanel.transform).Overlaps(Bounds(run.hud.TimerRect))));
             bool success=index==0;
             if(success && (order.required&DeliveryAction.Hand)!=0) {
                 Assert.IsTrue(c.ActivateInteractionSlot((order.required&DeliveryAction.Bell)!=0?2:1));yield return null;
@@ -165,6 +175,17 @@ public sealed class DeliveryInteractionLayoutTests
             string id="layout-"+index;Assert.IsTrue(run.TryReceiveCookedBag(new Bag {id=id,contents=success?order.expected:new Meal()},run.AttemptToken));
             c.SelectBag(id);c.OpenConfirmation();c.Confirm();Assert.AreEqual(success,c.LastResult.Success);
             yield return Until(()=>c.ReactionFinished);yield return null;
+            Assert.IsTrue(v.resultDetails.gameObject.activeSelf);
+            Assert.AreEqual("상세 보기",v.resultDetails.GetComponentInChildren<Text>().text);
+            Capture(v,success?"Stage1ResultSummarySuccess":"Stage1ResultSummaryFailure",1280,720);
+            var pointer=new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current);
+            v.resultDetails.OnPointerEnter(pointer);v.resultDetails.OnPointerDown(pointer);
+            Assert.AreSame(v.art.button,v.resultDetails.image.overrideSprite);
+            v.resultDetails.OnPointerUp(pointer);v.resultDetails.onClick.Invoke();
+            Assert.AreEqual("요약 보기",v.resultDetails.GetComponentInChildren<Text>().text);
+            foreach(var reason in c.LastResult.FoodReasons)StringAssert.Contains(reason.Replace("음식 · ","").Replace(": "," ").Replace("부족합니다.","부족").Replace("추가되어 있습니다.","추가"),v.body.text);
+            Capture(v,success?"Stage1ResultDetailsSuccess":"Stage1ResultDetailsFailure",1280,720);
+            v.resultDetails.onClick.Invoke();v.resultDetails.OnPointerExit(pointer);
             var fixedPosition=((RectTransform)run.hud.status.transform.parent).anchoredPosition;
             Capture(v,success?"Stage1SuccessSpeech":"Stage1FailureSpeech",1280,900,()=>ValidateSpeech(v));
             string response=v.speechText.text;

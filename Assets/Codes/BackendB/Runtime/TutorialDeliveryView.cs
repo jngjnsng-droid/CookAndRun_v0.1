@@ -60,6 +60,8 @@ namespace CookAndRun.Delivery
         int page, displayedRevision;
         string selectedId, hoveredId;
         bool resultLayout, hoverPending, skipHandoff;
+        bool showingResultDetails;
+        Image[] resultStatusIcons;
         float hideAt;
         bool resumeMenu, resumeWindow;
         bool confirmationScrollLayout;
@@ -115,7 +117,7 @@ namespace CookAndRun.Delivery
             keyTwo = Keycap(actionButtons[0]).sprite;
             keyThree = Keycap(actionButtons[2]).sprite;
             skip.onClick.AddListener(() => skipHandoff = true);
-            resultDetails.onClick.AddListener(() => ShowResult(presentedResult, controller.RemainingBags));
+            resultDetails.onClick.AddListener(ToggleResultDetails);
             contents.catalog = owner.PresentationData.ingredientCatalog;
             LayoutReceiptArtwork();
         }
@@ -156,6 +158,7 @@ namespace CookAndRun.Delivery
             }
             body.rectTransform.sizeDelta=new Vector2(((RectTransform)resultScroll.transform).rect.width-8,body.rectTransform.sizeDelta.y);
             UseResultButtonArtwork();
+            ResultRect((RectTransform)resultDetails.transform,new Vector2(0,-168),new Vector2(200,42),Vector2.one*.5f);
         }
         void RestoreResultLayout()
         {
@@ -204,6 +207,7 @@ namespace CookAndRun.Delivery
         /// window만 닫으면 다른 현관을 따라다닌다. 가방/주문/정산 데이터는 변경하지 않는다.</summary>
         void HideResultPresentation()
         {
+            if(resultStatusIcons!=null)foreach(var icon in resultStatusIcons)icon.gameObject.SetActive(false);
             speech.gameObject.SetActive(false); speechText.text = "";
             customerPortrait.gameObject.SetActive(false); portraitReaction = false;
             resultDetails.gameObject.SetActive(false);
@@ -441,13 +445,57 @@ namespace CookAndRun.Delivery
         {
             // 판정과 정산은 재실행하지 않고 Controller가 제공한 실제 정산만 읽는다.
             customerPortrait.gameObject.SetActive(false);
-            body.text=DeliveryResultDisplay.Sections(result);
-            if(controller is Stage1DeliveryController)body.text+="\n\n<b>정산</b>\n"+controller.SettlementSummary;
-            message.text=controller is Stage1DeliveryController?(result.Success?"결과를 확인하고 다음 배달을 진행하세요.":"주문 처리가 끝났습니다. 결과를 확인하세요."):"결과를 확인해 주세요.";
+            showingResultDetails=false;
+            body.text=DeliveryResultDisplay.Summary(result);
+            if(controller is Stage1DeliveryController)body.text+="\n\n"+controller.SettlementSummary;
+            message.text="";
             body.gameObject.SetActive(true);resultScroll.gameObject.SetActive(true);
             body.rectTransform.sizeDelta=new Vector2(body.rectTransform.sizeDelta.x,Mathf.Max(resultScroll.viewport.rect.height,body.preferredHeight+12));
             resultScroll.verticalNormalizedPosition=1;
-            primary.interactable=controller.ReactionFinished;resultDetails.gameObject.SetActive(false);
+            primary.interactable=controller.ReactionFinished;resultDetails.gameObject.SetActive(true);
+            SetResultDetailLabel("상세 보기");ShowResultStatusIcons(result);
+        }
+        void SetResultDetailLabel(string text)
+        {
+            var label=resultDetails.GetComponentInChildren<Text>(true);
+            if(label==null) {
+                label=new GameObject("DetailLabel",typeof(RectTransform),typeof(Text)).GetComponent<Text>();label.transform.SetParent(resultDetails.transform,false);
+            }
+            label.gameObject.SetActive(true);label.text=text;DeliveryReadableStyle.TextStyle(label,19);
+            label.alignment=TextAnchor.MiddleCenter;label.raycastTarget=false;
+            label.rectTransform.anchorMin=Vector2.zero;label.rectTransform.anchorMax=Vector2.one;
+            label.rectTransform.offsetMin=new Vector2(8,2);label.rectTransform.offsetMax=new Vector2(-8,-2);
+            // 기존 스킨의 hover/pressed 그림에는 '상세결과' 글자가 포함되어 있다.
+            // 모든 입력 상태에서 빈 버튼 위에 현재 전환 문구 하나만 표시한다.
+            resultDetails.transition=Selectable.Transition.ColorTint;
+            resultDetails.spriteState=default;
+            resultDetails.targetGraphic=resultDetails.image;
+            resultDetails.image.sprite=art.button;resultDetails.image.overrideSprite=null;resultDetails.image.color=Color.white;
+        }
+        void ShowResultStatusIcons(DeliveryResult result)
+        {
+            if(resultStatusIcons==null) {
+                resultStatusIcons=new Image[2];
+                for(int i=0;i<2;i++) {
+                    var image=new GameObject("ResultStatus_"+i,typeof(RectTransform),typeof(Image)).GetComponent<Image>();
+                    image.transform.SetParent(body.transform,false);image.raycastTarget=false;image.preserveAspect=true;
+                    var rect=image.rectTransform;rect.anchorMin=rect.anchorMax=new Vector2(0,1);rect.pivot=Vector2.one*.5f;
+                    rect.sizeDelta=new Vector2(30,30);rect.anchoredPosition=new Vector2(16,-15-i*body.fontSize*body.lineSpacing*3);
+                    resultStatusIcons[i]=image;
+                }
+            }
+            for(int i=0;i<2;i++) {
+                resultStatusIcons[i].sprite=art.Food((i==0?result.FoodMatches:result.DeliveryReasons.Count==0)?"success":"failure");
+                resultStatusIcons[i].gameObject.SetActive(!showingResultDetails);
+            }
+        }
+        void ToggleResultDetails()
+        {
+            showingResultDetails=!showingResultDetails;
+            body.text=showingResultDetails?DeliveryResultDisplay.Sections(presentedResult):DeliveryResultDisplay.Summary(presentedResult);
+            if(controller is Stage1DeliveryController)body.text+="\n\n"+controller.SettlementSummary;
+            body.rectTransform.sizeDelta=new Vector2(body.rectTransform.sizeDelta.x,Mathf.Max(resultScroll.viewport.rect.height,body.preferredHeight+12));
+            resultScroll.verticalNormalizedPosition=1;SetResultDetailLabel(showingResultDetails?"요약 보기":"상세 보기");ShowResultStatusIcons(presentedResult);
         }
         public void SetPortraitFrame(Sprite sprite) { if (portraitReaction) customerPortrait.sprite = sprite; }
         public void ShowCustomerResponse(string response)
@@ -462,6 +510,8 @@ namespace CookAndRun.Delivery
         /// <summary>실제 튜토리얼의 재조리 필요 여부를 Controller가 명확한 안내로 전달한다.</summary>
         public void ShowContinuationMessage(string text)
         {
+            if(resultStatusIcons!=null)foreach(var icon in resultStatusIcons)icon.gameObject.SetActive(false);
+            resultDetails.gameObject.SetActive(false);
             body.text=text;body.gameObject.SetActive(true);resultScroll.gameObject.SetActive(true);
             body.rectTransform.sizeDelta=new Vector2(body.rectTransform.sizeDelta.x,Mathf.Max(130,body.preferredHeight));
         }
@@ -469,6 +519,8 @@ namespace CookAndRun.Delivery
         /// null 판정은 확인하지 않음이며 음식·보상·재시도 상태를 변경하지 않는다.</summary>
         public void ShowDeliveryOutcome(DeliveryResult result,string nextAction)
         {
+            if(resultStatusIcons!=null)foreach(var icon in resultStatusIcons)icon.gameObject.SetActive(false);
+            resultDetails.gameObject.SetActive(false);
             body.text=DeliveryResultDisplay.Sections(result);body.gameObject.SetActive(true);resultScroll.gameObject.SetActive(true);
             body.rectTransform.sizeDelta=new Vector2(body.rectTransform.sizeDelta.x,Mathf.Max(304,body.preferredHeight+12));
             message.text=nextAction ?? "";resultScroll.verticalNormalizedPosition=1;

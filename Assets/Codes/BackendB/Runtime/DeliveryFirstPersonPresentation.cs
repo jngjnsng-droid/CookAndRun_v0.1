@@ -42,6 +42,7 @@ namespace CookAndRun.Delivery
         public void Open(bool available)
         {
             // 파생 V3/V4 경로도 같은 프레임에 전체 미니맵 표시를 전환한다.
+            if(stage1Art!=null){OpenStage1(available);return;}
             overlay.SetActive(true);
             foreach(var map in FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))map.RefreshVisibility();
             if(motionPack!=null){OpenV4(available);return;}
@@ -58,6 +59,7 @@ namespace CookAndRun.Delivery
         /// <summary>Controller가 취소/중단/복귀 시 호출. 표시만 닫는다. 이동 복원은 Controller 담당이며 확정 주문을 되돌리지 않는다.</summary>
         public void Close()
         {
+            if(groundShadow!=null)groundShadow.gameObject.SetActive(false);
             CookAndRun.Audio.GameAudio.StopVoice(this);
             if(motionPack!=null)ResetV4();
             if(animationPack!=null)ResetV3();
@@ -66,6 +68,22 @@ namespace CookAndRun.Delivery
             gripping=false;if(rightHand!=null)rightHand.gameObject.SetActive(false);
             if(speechTail!=null)speechTail.gameObject.SetActive(false);Phase=DeliveryPresentationPhase.Closed;if(audioSource!=null)audioSource.Stop();
         }
+        void ShowPlacedBagShadow(Vector2 floorContact,float bagWidth)
+        {
+            if(groundShadow==null)
+                groundShadow=new GameObject("봉투 바닥 접지 그림자",typeof(RectTransform),typeof(DeliveryContactShadow)).GetComponent<DeliveryContactShadow>();
+            var rect=groundShadow.rectTransform;
+            rect.SetParent(composition,false);
+            rect.anchorMin=rect.anchorMax=rect.pivot=Vector2.one*.5f;
+            rect.anchoredPosition=floorContact+new Vector2(3,-2);
+            rect.sizeDelta=new Vector2(bagWidth*1.12f,14);
+            rect.localScale=Vector3.one;rect.localRotation=Quaternion.identity;
+            rect.SetAsLastSibling();
+            rect.SetSiblingIndex(envelope.transform.GetSiblingIndex());
+            groundShadow.color=new Color(.12f,.08f,.04f,.65f);
+            groundShadow.raycastTarget=false;groundShadow.gameObject.SetActive(true);
+        }
+
         /// <summary>Controller가 닫힘 완료 후 호출. passed는 실제 결과. 기존 ReturnToShop 요청 버튼만 표시한다.</summary>
         public void ShowReturn(bool passed) {returnButton.gameObject.SetActive(true);returnButton.GetComponentInChildren<Text>().text=passed?"스테이지 선택하기":"주방에서 다시 준비하기";}
         void SetNpc(int frame)
@@ -126,6 +144,7 @@ namespace CookAndRun.Delivery
         /// <summary>Controller가 호출 기록을 승인한 후 호출. scaled 초를 사용하므로 명시적 일시정지 중 멈춘다. 반환 후 직접 전달을 허용한다.</summary>
         public IEnumerator Call(DeliveryAction action)
         {
+            if(stage1Art!=null){yield return CallStage1(action);yield break;}
             if(motionPack!=null){yield return CallV4(action);yield break;}
             if(animationPack!=null){yield return CallV3(action);yield break;}
             Phase=DeliveryPresentationPhase.Calling;gripping=false;bool bell=action==DeliveryAction.Bell;int pose=bell?2:1;float x=bell?520:-190,reachScale=bell?1.6f:1.35f;
@@ -153,6 +172,7 @@ namespace CookAndRun.Delivery
             (result.Actions&DeliveryAction.Door)!=0?CookAndRun.Audio.NpcVoice.None:reactionVoice,this);
         IEnumerator DeliverSequence(DeliveryResult result,string response)
         {
+            if(stage1Art!=null){yield return DeliverStage1(result,response);yield break;}
             if(motionPack!=null){yield return DeliverV4(result,response);yield break;}
             if(animationPack!=null){yield return DeliverV3(result,response);yield break;}
             bool atDoor=(result.Actions&DeliveryAction.Door)!=0;Open(!atDoor);Phase=DeliveryPresentationPhase.Offering;
@@ -192,6 +212,7 @@ namespace CookAndRun.Delivery
         /// <summary>Controller가 표시 종료 직전 닫힘 누락을 복구할 때 호출한다. scaled 초로 실제 닫힘을 끝낸 뒤 고객을 가린다. 소비/정산 없음.</summary>
         public IEnumerator CloseDoor()
         {
+            if(stage1Art!=null){yield return CloseStage1Door();yield break;}
             if(motionPack!=null){yield return CloseDoorV4();yield break;}
             if(animationPack!=null){yield return CloseDoorV3();yield break;}
             Phase=DeliveryPresentationPhase.ClosingDoor;
@@ -231,7 +252,7 @@ namespace CookAndRun.Delivery
             armViewport.anchorMin=armViewport.anchorMax=Vector2.one*.5f;armViewport.anchoredPosition=full?Vector2.zero:composition.anchoredPosition;armViewport.sizeDelta=full?area.size:new Vector2(1280,720)*scale;
             if(motionPack!=null)LayoutViewV4();LayoutArms();LayoutSpeech();
         }
-        void LateUpdate() {if(!IsOpen)return;if(motionPack!=null)TickIdleV4();Layout();if(animationPack==null && Phase==DeliveryPresentationPhase.Choosing && npc.gameObject.activeSelf && Time.time>=idleAt){SetNpc(idleFrame++%2);idleAt=Time.time+.7f;}}
+        void LateUpdate() {if(!IsOpen)return;if(stage1Art!=null){TickStage1();return;}if(motionPack!=null)TickIdleV4();Layout();if(animationPack==null && Phase==DeliveryPresentationPhase.Choosing && npc.gameObject.activeSelf && Time.time>=idleAt){SetNpc(idleFrame++%2);idleAt=Time.time+.7f;}}
         void OnDisable(){if(overlay!=null)Close();}
     }
 }
