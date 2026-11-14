@@ -146,6 +146,7 @@ public sealed class Stage3OpeningTests
 
         }
         yield return Until(()=>!flow.IsStage3OpeningPending);
+        yield return Until(()=>flow.CanAcceptActions);
         yield return null;
         Assert.AreEqual("Kitchen",SceneManager.GetActiveScene().name);Assert.IsTrue(flow.CanAcceptActions);
         Assert.AreEqual(1,Time.timeScale);Assert.IsTrue(player.enabled);Assert.IsTrue(player.GetComponent<Rigidbody2D>().simulated);
@@ -163,7 +164,7 @@ public sealed class Stage3OpeningTests
     static IEnumerator Until(Func<bool> condition)
     {
         float end=Time.realtimeSinceStartup+60;
-        while(!condition() && Time.realtimeSinceStartup<end)yield return null;
+        while(!condition() && Time.realtimeSinceStartup<end) {TutorialTestActions.ClickBriefingIfVisible();yield return null;}
         Assert.IsTrue(condition(),"2번 오프닝 대기 시간 초과");
     }
 }

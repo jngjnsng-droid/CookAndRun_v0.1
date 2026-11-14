@@ -283,5 +283,5 @@ public sealed class Stage3DeliveryV12Tests
         System.IO.Directory.CreateDirectory("UserSettings/Stage3SpeechBell");System.IO.File.WriteAllBytes("UserSettings/Stage3SpeechBell/"+name+".png",image.EncodeToPNG());Object.DestroyImmediate(image);review.Clear();
     }
     static IEnumerator Load(string name){var op=SceneManager.LoadSceneAsync(name);while(!op.isDone)yield return null;}
-    static IEnumerator Until(Func<bool> ready){float end=Time.realtimeSinceStartup+40;while(!ready() && Time.realtimeSinceStartup<end)yield return null;Assert.IsTrue(ready(),"v1.2 배달 준비 시간 초과");}
+    static IEnumerator Until(Func<bool> ready){float end=Time.realtimeSinceStartup+40;while(!ready() && Time.realtimeSinceStartup<end){TutorialTestActions.ClickBriefingIfVisible();yield return null;}Assert.IsTrue(ready(),"v1.2 배달 준비 시간 초과");}
 }

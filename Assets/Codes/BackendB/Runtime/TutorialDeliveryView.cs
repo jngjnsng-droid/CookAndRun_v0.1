@@ -91,6 +91,7 @@ namespace CookAndRun.Delivery
             DeliveryReadableStyle.TextStyle(confirmationPlan,19,true);
             DeliveryReadableStyle.TextStyle(contentsTitle,16,true);
             controller = owner; close.onClick.AddListener(controller.Close);
+            if(owner is Stage1DeliveryController)SetReceiptButton(false);
             if(assetPack!=null && assetPack.prompt!=null && assetPack.prompt.normal!=null) {
                 var image=prompt.GetComponent<Image>();image.enabled=true;image.color=Color.white;image.sprite=assetPack.prompt.normal;image.overrideSprite=null;
                 image.type=Image.Type.Simple;image.preserveAspect=true;
@@ -752,6 +753,11 @@ namespace CookAndRun.Delivery
                 contentsWidth=Mathf.Clamp(area.xMax-16-firstPerson.Stage3FaceBounds((RectTransform)transform).xMax-12,240,350);
             tr.sizeDelta = assetPack!=null?new Vector2(contentsWidth,contentsWidth*assetPack.contentsPanel.rect.height/assetPack.contentsPanel.rect.width):new Vector2(245,390);
             tr.localScale = Vector3.one * Mathf.Min(1,(area.height-32)/tr.rect.height);
+            var requestPanel=Stage1Run.Instance?.hud?.ordersPanel?.transform as RectTransform;
+            if(firstPerson!=null && firstPerson.stage1Art!=null && firstPerson.IsOpen && DeliveryUiLayout.Visible(requestPanel)) {
+                float available=DeliveryUiLayout.Bounds(requestPanel,(RectTransform)transform).yMin-area.yMin-24;
+                tr.localScale=Vector3.one*Mathf.Min(tr.localScale.x,Mathf.Max(120,available)/tr.rect.height);
+            }
             if(assetPack!=null && tooltip.activeSelf) {
                 DeliveryAssetLayout.Place(contentsTitle.rectTransform,tooltip.GetComponent<Image>(),new Rect(128,278,805,72));
                 DeliveryReadableStyle.TextStyle(contentsTitle,18,true);contentsTitle.alignment=TextAnchor.MiddleCenter;

@@ -191,7 +191,7 @@ public sealed class Stage3EndingTests
     static IEnumerator Until(Func<bool> condition)
     {
         float end=Time.realtimeSinceStartup+65;
-        while(!condition() && Time.realtimeSinceStartup<end)yield return null;
+        while(!condition() && Time.realtimeSinceStartup<end) {TutorialTestActions.ClickBriefingIfVisible();yield return null;}
         Assert.IsTrue(condition(),"3번 엔딩 대기 시간 초과");
     }
 }

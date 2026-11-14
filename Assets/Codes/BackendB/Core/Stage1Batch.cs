@@ -13,6 +13,7 @@ namespace CookAndRun.Delivery
         public bool[] Outside { get; } = new bool[5];
         public bool[] LeftBags { get; } = new bool[5];
         DeliveryAction[] calls = new DeliveryAction[3];
+        readonly DeliveryAction[] houseCalls = new DeliveryAction[5];
         readonly Random random;
         readonly string attempt;
         bool schoolBatch;
@@ -69,7 +70,7 @@ namespace CookAndRun.Delivery
             int[] profiles={0,1,2},drinks={0,1,2};
             int quiet=school?random.Next(3):-1,knock=school?(quiet+random.Next(1,3))%3:-1;
             if(school) { Shuffle(profiles);Shuffle(drinks); }
-            OrderIds=new string[3];Array.Clear(calls,0,3);Array.Clear(Outside,0,5);Array.Clear(LeftBags,0,5);
+            OrderIds=new string[3];Array.Clear(calls,0,3);Array.Clear(houseCalls,0,5);Array.Clear(Outside,0,5);Array.Clear(LeftBags,0,5);
             for(int i=0;i<3;i++) {
                 int request=random.Next(3);
                 OrderIds[i]=$"s{(school?2:1)}-{attempt}-b{BatchNumber}-c{i}";
@@ -148,12 +149,17 @@ namespace CookAndRun.Delivery
         }
         /// <summary>현재 주문의 실제 벨/노크 기록. 창 닫기·씬 왕복으로 지우지 않는다.</summary>
         public DeliveryAction Calls(int index) => index>=0 && index<calls.Length?calls[index]:DeliveryAction.None;
+        /// <summary>현관 Controller 읽기: 실제 호수(101~105)의 벨/노크 기록. 주문 없는 집도 기록하며 잘못된 호수는 None.
+        /// 새 주문 묶음에서만 초기화하며 학교는 기존 Calls(index)를 사용한다.</summary>
+        public DeliveryAction CallsAt(int room) => room>=101 && room<=105?houseCalls[room-101]:DeliveryAction.None;
         /// <summary>배달 Controller가 실제 호출을 수락한 시점에만 호출. 완료 주문/없는 호수/이미 나온 고객은 거부한다.</summary>
         public bool Call(int index,int room,DeliveryAction action)
         {
             if(index<0 || index>=OrderIds.Length || room<101 || room>105 || Outside[room-101] || (schoolBatch && action==DeliveryAction.Bell) ||
                 Delivery.IsCompleted(OrderIds[index]) || (action!=DeliveryAction.Bell && action!=DeliveryAction.Knock))return false;
-            calls[index]|=action;return true;
+            houseCalls[room-101]|=action;
+            if(schoolBatch || Rooms[index]==room)calls[index]|=action;
+            return true;
         }
         /// <summary>전달 방식 위반과 음식/호수 오류를 기존 판정으로 계산한다. 최대 비율은 A의 정산에서 한 번 적용한다.</summary>
         public static int Penalty(DeliveryOrder order, Bag bag, DeliveryAction plan, int room)

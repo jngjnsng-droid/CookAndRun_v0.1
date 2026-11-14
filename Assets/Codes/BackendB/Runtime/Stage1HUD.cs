@@ -40,10 +40,102 @@ namespace CookAndRun.Delivery
         Stage1Run run;
         int introductionAttempt = -1;
         float introductionAge;
-        bool Stage3IntroductionVisible => run != null && run.StageNumber == 3 &&
-            introductionAttempt == run.AttemptToken && introductionAge < 4 &&
+        const float Stage3TitleSeconds=3;
+        Canvas titleOnlyCanvas;
+        RectTransform titleOnlyBanner;
+        RectTransform titleOnlyFrame;
+        readonly System.Collections.Generic.Dictionary<Canvas,bool> titleHiddenCanvases=new System.Collections.Generic.Dictionary<Canvas,bool>();
+        /// <summary>프론트/검증 읽기: 현재 3번 스테이지 이름 배너의 표시 상태. 시간이나 진행 상태는 변경하지 않는다.</summary>
+        public bool Stage3IntroductionVisible => run != null && run.StageNumber == 3 &&
+            introductionAttempt == run.AttemptToken && introductionAge < Stage3TitleSeconds &&
             SceneManager.GetActiveScene().name == "Kitchen" && !AssemblyOpen;
         Stage1OrderBoard orderBoard;
+        /// <summary>3번 시작 안내 담당이 자기 입력/시계 잠금을 유지한 채 호출한다. 이름 전용 배너를 3초(실시간) 표시하고 다른 Canvas를 숨긴다.
+        /// 반환 뒤 다음 규칙 안내로 진행한다. 취소/다른 회차에는 배너를 정리하며 A의 시간/재화를 직접 변경하지 않는다.</summary>
+        public System.Collections.IEnumerator PresentStage3Introduction()
+        {
+            if(run==null || run.StageNumber!=3 || !HasStagePanel)yield break;
+            int attempt=run.AttemptToken;
+            introductionAttempt=attempt;
+            introductionAge=0;
+            CloseOrders();
+            BuildTitleOnlyCanvas();
+            try {
+                while(run!=null && !run.Ended && run.AttemptToken==attempt && introductionAge<Stage3TitleSeconds) {
+                    HideOtherTitleCanvases();
+                    LayoutTitleOnly();
+                    RefreshVisibility();
+                    RefreshResponsiveLayout();
+                    yield return null;
+                    introductionAge+=Time.unscaledDeltaTime;
+                }
+            } finally {
+                if(introductionAttempt==attempt)introductionAge=Stage3TitleSeconds;
+                RestoreTitleCanvases();
+                RefreshVisibility();
+                RefreshResponsiveLayout();
+            }
+        }
+        void BuildTitleOnlyCanvas()
+        {
+            var host=new GameObject("Stage3TitleCanvas",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));
+            titleOnlyCanvas=host.GetComponent<Canvas>();
+            titleOnlyCanvas.renderMode=RenderMode.ScreenSpaceOverlay;titleOnlyCanvas.sortingOrder=280;titleOnlyCanvas.pixelPerfect=true;
+            var scaler=host.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution=new Vector2(1280,720);scaler.matchWidthOrHeight=.5f;
+            titleOnlyBanner=new GameObject("Stage3TitleBanner",typeof(RectTransform)).GetComponent<RectTransform>();
+            titleOnlyBanner.SetParent(host.transform,false);
+            titleOnlyFrame=TitleDecoration("TitleFrame",Vector2.one*.5f,Vector2.zero,Vector2.zero,Color.white);
+            var frame=titleOnlyFrame.GetComponent<Image>();frame.sprite=stagePanel.sprite;frame.preserveAspect=false;
+            TitleText("StageNumber","STAGE 3",27,new Vector2(0,22),new Color(.69f,.13f,.07f));
+            TitleText("StageName","경쟁사의 견제",32,new Vector2(0,-17),new Color(.19f,.10f,.05f));
+            for(int side=0;side<2;side++) {
+                float sign=side==0?-1:1;
+                var diamond=TitleDecoration("Diamond"+side,new Vector2(.5f+sign*.425f,.5f),Vector2.zero,new Vector2(13,13),new Color(.48f,.27f,.07f));
+                diamond.localRotation=Quaternion.Euler(0,0,45);
+                var fill=TitleDecoration("DiamondGold",Vector2.one*.5f,Vector2.zero,new Vector2(9,9),new Color(1,.70f,.14f));
+                fill.SetParent(diamond,false);
+                TitleDecoration("StageLine"+side,Vector2.one*.5f,new Vector2(sign*148,22),new Vector2(74,3),new Color(.75f,.61f,.41f));
+            }
+            LayoutTitleOnly();
+        }
+        void TitleText(string name,string value,int font,Vector2 position,Color color)
+        {
+            var rect=new GameObject(name,typeof(RectTransform),typeof(Text)).GetComponent<RectTransform>();
+            rect.SetParent(titleOnlyBanner,false);rect.anchoredPosition=position;rect.sizeDelta=new Vector2(380,42);
+            var label=rect.GetComponent<Text>();DeliveryReadableStyle.TextStyle(label,font,true);
+            label.text=value;label.color=color;label.alignment=TextAnchor.MiddleCenter;label.raycastTarget=false;
+        }
+        RectTransform TitleDecoration(string name,Vector2 anchor,Vector2 position,Vector2 size,Color color)
+        {
+            var rect=new GameObject(name,typeof(RectTransform),typeof(Image)).GetComponent<RectTransform>();
+            rect.SetParent(titleOnlyBanner,false);rect.anchorMin=rect.anchorMax=anchor;rect.anchoredPosition=position;rect.sizeDelta=size;
+            var image=rect.GetComponent<Image>();image.color=color;image.raycastTarget=false;return rect;
+        }
+        void LayoutTitleOnly()
+        {
+            if(titleOnlyBanner==null || titleOnlyCanvas==null)return;
+            float width=Mathf.Min(560,((RectTransform)titleOnlyCanvas.transform).rect.width-32);
+            titleOnlyBanner.anchorMin=titleOnlyBanner.anchorMax=titleOnlyBanner.pivot=new Vector2(.5f,1);
+            titleOnlyBanner.anchoredPosition=new Vector2(0,-24);titleOnlyBanner.sizeDelta=new Vector2(width,width*124/560);
+            // StageInfo_UI 원본의 위아래 투명 여백을 보정해 두 줄 제목이 프레임 안에 놓이게 한다.
+            titleOnlyFrame.sizeDelta=new Vector2(width,titleOnlyBanner.sizeDelta.y*1.85f);
+        }
+        void HideOtherTitleCanvases()
+        {
+            foreach(var canvas in FindObjectsByType<Canvas>(FindObjectsInactive.Include,FindObjectsSortMode.None)) {
+                if(canvas==titleOnlyCanvas)continue;
+                if(!titleHiddenCanvases.ContainsKey(canvas))titleHiddenCanvases.Add(canvas,canvas.enabled);
+                canvas.enabled=false;
+            }
+        }
+        void RestoreTitleCanvases()
+        {
+            foreach(var entry in titleHiddenCanvases)if(entry.Key!=null)entry.Key.enabled=entry.Value;
+            titleHiddenCanvases.Clear();
+            if(titleOnlyCanvas!=null){titleOnlyCanvas.gameObject.SetActive(false);Destroy(titleOnlyCanvas.gameObject);}
+            titleOnlyCanvas=null;titleOnlyBanner=null;titleOnlyFrame=null;
+        }
         bool automaticDestinationView;
         bool destinationOrdersCollapsed, ordersBeforeDestination;
         string previousDestination;
@@ -68,7 +160,7 @@ namespace CookAndRun.Delivery
             string scene=SceneManager.GetActiveScene().name;
             // 초기화 전과 시작 중간 씬에서는 HUD를 숨긴다. 오프닝 중에는 기존 로딩 잠금을 따른다.
             if(canvas!=null)canvas.enabled=run!=null && run.Batch!=null && flow!=null &&
-                !flow.IsSwitchingScene && !flow.IsStage1OpeningPending && !flow.IsStage3OpeningPending && !flow.IsStage2OpeningPending && !flow.IsEndingPending && flow.Session.LoadingDepth==0 && scene!="MainPlay" && scene!="Stage1_Start" && scene!="Stage2_Start";
+                titleOnlyCanvas==null && !flow.IsSwitchingScene && !flow.IsStage1OpeningPending && !flow.IsStage3OpeningPending && !flow.IsStage2OpeningPending && !flow.IsEndingPending && flow.Session.LoadingDepth==0 && scene!="MainPlay" && scene!="Stage1_Start" && scene!="Stage2_Start";
         }
         void LateUpdate() {
             SyncDestinationOrders();
@@ -95,13 +187,15 @@ namespace CookAndRun.Delivery
             ordersClose.gameObject.SetActive(!automaticDestinationView);
             var residential=DeliveryUiLayout.ResidentialFirstPerson;
             bool residentSpeaking=residential!=null && residential.Phase==DeliveryPresentationPhase.Reacting;
-            if(automaticDestinationView || previous)ordersPanel.SetActive((automaticDestinationView?exists && !residentSpeaking && !destinationOrdersCollapsed:ordersBeforeDestination) && Flow.Instance.Session.State==SessionState.Playing && !Flow.Instance.Session.IsPaused);
+            bool showRequests=run.StageNumber==1?delivery!=null && delivery.ShowCurrentOrderRequests:!residentSpeaking;
+            if(automaticDestinationView || previous)ordersPanel.SetActive((automaticDestinationView?exists && showRequests && !destinationOrdersCollapsed:ordersBeforeDestination) && Flow.Instance.Session.State==SessionState.Playing && !Flow.Instance.Session.IsPaused);
             if(ordersPanel.activeSelf)orderBoard.Refresh();
         }
         /// <summary>화면 표시 담당: 해상도/Free Aspect 변경 시 상단·하단 여백과 모달 배율만 갱신한다.
         /// Canvas 루트나 주인공/맵 Scale은 변경하지 않는다. 시간·돈·주문 상태에는 영향이 없다.</summary>
         public void RefreshResponsiveLayout()
         {
+            LayoutTitleOnly();
             var root=(RectTransform)transform;
             float width=root.rect.width,height=root.rect.height;
             if(width<1 || height<1)return;
@@ -184,7 +278,7 @@ namespace CookAndRun.Delivery
             if(run!=null && run.StageNumber==3 && assembly)panelTop=12;
             orderRect.anchoredPosition=new Vector2(compact?16:-16,-panelTop);
             float panelWidth=automaticDestinationView?Stage1OrderBoard.ResidentialPanelWidth:Stage1OrderBoard.PanelWidth;
-            bool expandedOrders=run!=null && run.StageNumber==3;
+            bool expandedOrders=run!=null && (run.StageNumber==1 || run.StageNumber==3);
             orderBoard?.SetKitchenLayout(expandedOrders);
             float orderHeight=expandedOrders?Stage1OrderBoard.KitchenPanelHeight:Stage1OrderBoard.PanelHeight;
             if(automaticDestinationView)orderHeight=Stage1OrderBoard.ResidentialPanelHeight;
@@ -397,13 +491,13 @@ namespace CookAndRun.Delivery
                 return;
             }
             RefreshVisibility();
-            if(timerRoot!=null)timerRoot.gameObject.SetActive(!UseCounterPanels && (run==null || !run.IsTutorial));
+            if(timerRoot!=null)timerRoot.gameObject.SetActive(!UseCounterPanels && !automaticDestinationView && (run==null || !run.IsTutorial));
             if(run==null || run.Batch==null)return;
             var f=Flow.Instance;var s=f.Session;
             bool playing=s.State==SessionState.Playing;
             if(!playing)CloseOrders();
             if(UnityEngine.InputSystem.Keyboard.current?.eKey.wasPressedThisFrame==true)ToggleOrders();
-            if(playing && ordersPanel.activeSelf && !s.IsPaused && UnityEngine.InputSystem.Keyboard.current!=null &&
+            if(playing && ordersPanel.activeSelf && (!automaticDestinationView || run.StageNumber!=1) && !s.IsPaused && UnityEngine.InputSystem.Keyboard.current!=null &&
                 UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame && !f.PauseShortcutConsumedThisFrame) {
                 f.ConsumePauseShortcut();CloseOrders();
             }
@@ -412,7 +506,7 @@ namespace CookAndRun.Delivery
             RefreshCounters();
             bool kitchen=SceneManager.GetActiveScene().name=="Kitchen";
             if (!kitchen && run.StageNumber == 3 && introductionAttempt == run.AttemptToken)
-                introductionAge = 4;
+                introductionAge = Stage3TitleSeconds;
             if (run.StageNumber == 3 && kitchen && f.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive)
             {
                 if (introductionAttempt != run.AttemptToken)
@@ -443,8 +537,9 @@ namespace CookAndRun.Delivery
             orders.gameObject.SetActive(playing && !automaticDestinationView && !s.IsPaused && (run.IsTutorial && !apartment || !ordersPanel.activeSelf) && !tutorialModal &&
                 (delivery==null || !delivery.IsModalOpen));
             if(navigation!=null)navigation.SetActive(playing && !s.IsPaused && (apartment || run.IsTutorial || !ordersPanel.activeSelf) && !tutorialModal && (delivery==null || !delivery.IsModalOpen));
-            UpdateOrderArrival(playing && f.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive &&
-                canvas!=null && canvas.enabled && orders.gameObject.activeSelf && (kitchen || apartment));
+            if(kitchen)UpdateOrderArrival(playing && f.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive &&
+                canvas!=null && canvas.enabled && orders.gameObject.activeSelf);
+            else orderArrivalVisible=false;
             if(s.LastResult!=null) {
                 var r=s.LastResult;resultImage.sprite=r.Passed?passed:failed;
                 targetValue.text="주문 3개 완료";revenueValue.text=$"{r.NetRevenue:N0}원";completedValue.text=$"{r.CompletedOrders}건";
@@ -472,6 +567,7 @@ namespace CookAndRun.Delivery
         }
         void OnDisable()
         {
+            RestoreTitleCanvases();
             if(displayFlow!=null)displayFlow.Changed-=RefreshCounters;
             displayFlow=null;
             if(Flow.Instance!=null)Flow.Instance.SetBusinessClockSuspended(this,false);

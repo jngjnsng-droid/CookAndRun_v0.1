@@ -15,6 +15,8 @@ namespace CookAndRun.Delivery
         public TutorialDeliveryController delivery;
         /// <summary>프론트: 본편 공통 배달 컨트롤러. 3번 씬에서만 연결하며 현재 주문 주소를 읽어 마커를 갱신한다. 주문/재화 변경 없음.</summary>
         public Stage1DeliveryController stageDelivery;
+        /// <summary>1번 최신 배달 씬의 지도 연결. 주택가 stageDelivery 연결과 공존하며 읽기만 한다.</summary>
+        public Stage1DeliveryController apartment;
         [Tooltip("Sprite 사각형 내부의 표시 범위(0~1). 원본의 투명 여백을 제외할 때 수정. 원본 PNG/Importer는 변경하지 않습니다.")]
         public Rect normalizedRegion = new Rect(0, 0, 1, 1);
         [Tooltip("표시할 위치의 로컬 오프셋. 기본은 실제 Transform 원점이며 크기/애니메이션에 흔들리지 않습니다.")]
@@ -97,7 +99,13 @@ namespace CookAndRun.Delivery
             }
             UpdateMarker(playerMarker, player, playerOffset);
             UpdateMarker(destinationMarker, destination, destinationOffset);
-            completed = delivery != null && delivery.LastResult != null || stageDelivery!=null && stageDelivery.LastResult!=null;
+            if(apartment!=null && Stage1Run.Instance?.Batch!=null) {
+                var run=Stage1Run.Instance;
+                var order=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[run.SelectedOrder]);
+                if(int.TryParse(order.destinationId,out int room) && room>=101 && room<=105)destination=apartment.doors[room-101];
+                UpdateMarker(destinationMarker,destination,destinationOffset);
+                completed=run.Batch.Delivery.IsCompleted(order.orderId);
+            } else completed = delivery != null && delivery.LastResult != null || stageDelivery!=null && stageDelivery.LastResult!=null;
             if (destinationColor != null) destinationColor.color = completed ? completedColor : pendingColor;
             if (destinationSymbol != null) destinationSymbol.text = completed ? "✓" : "!";
             if (destinationLegend != null) destinationLegend.text = completed ? "◆ 배달 완료" : "◆ 배달 대상";

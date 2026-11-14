@@ -101,7 +101,7 @@ namespace CookAndRun.Delivery.Editor
                 foreach(var school in Object.FindObjectsByType<SchoolDeliveryController>(FindObjectsSortMode.None))if(school.Patrol!=null)school.SendMessage("UpdateTeacher");
                 // 해상도 변경 뒤 안내 카드도 실제 Canvas 크기로 재배치한 후 캡처한다.
                 foreach(var guide in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
-                    if(guide.GetType().Name=="GuidedKitchenTutorial" || guide.GetType().Name=="TutorialCookingLesson")guide.SendMessage("LateUpdate");
+                    if(guide.GetType().Name=="GuidedKitchenTutorial" || guide.GetType().Name=="TutorialCookingLesson" || guide is Stage3RuleBriefing)guide.SendMessage("LateUpdate");
                 foreach(var feedback in Object.FindObjectsByType<CookAndRun.Feedback.GameFeedback>(FindObjectsSortMode.None))feedback.RefreshLayout();
                 foreach(var text in Object.FindObjectsByType<Text>(FindObjectsSortMode.None))text.SetAllDirty();
                 Canvas.ForceUpdateCanvases();camera.Render();RenderTexture.active=target;image.ReadPixels(new Rect(0,0,width,height),0,0);image.Apply();

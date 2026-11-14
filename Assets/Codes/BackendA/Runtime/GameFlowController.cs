@@ -36,7 +36,7 @@ namespace CookAndRun.Progression
         /// <summary>조리/배달 입력 허용 여부. 상점/결과 버튼은 이 값 대신 Session.State를 확인한다.</summary>
         public bool CanAcceptActions => HasRun && Session.CanAcceptActions && !Session.Stage3Tug.InProgress && !IsSwitchingScene && !IsStage1OpeningPending && !IsStage2OpeningPending && !IsStage3OpeningPending && !IsEndingPending;
 
-        /// <summary>프론트/B 읽기: 선택 화면 1번에서 예약한 시작 연출이 끝나기 전에는 true다.
+        /// <summary>프론트/B 읽기: 선택 화면 1번 또는 Stage1_Start 직접 실행의 시작 연출이 끝나기 전에는 true다.
         /// 입력/영업 시계만 차단하며 로딩 깊이나 Time.timeScale은 변경하지 않는다.
         /// Changed를 OnEnable에서 구독/OnDisable에서 해제하고 구독 직후 이 값을 읽는다.</summary>
         public bool IsStage1OpeningPending { get; private set; }
@@ -792,6 +792,8 @@ namespace CookAndRun.Progression
         }
 
         /// <summary>STAGE1 세션 담당이 최초 진입 시 한 번 호출. STAGE1은 180초로 시작하며 기존 타이머를 재사용한다.
+        /// target은 목표 금액(원). 직접 Stage1_Start 실행도 연출을 예약하며 B는 완료 이벤트까지 첫 주문을 기다린다.
+        /// 새 세션이면 true, 기존 본편/전환/잘못된 목표면 false로 상태를 유지한다.
         /// 재도전도 같은 규칙을 사용하고, 요리·배달 씬 왕복은 시간을 초기화하지 않는다.</summary>
         public bool StartStage1Session(long target)
             => StartDeliveryStageSession(1,target);
@@ -806,6 +808,7 @@ namespace CookAndRun.Progression
             Session=FreshSession(new[]{new ChapterRules(1,180,target),new ChapterRules(2,180,target),new ChapterRules(3,180,target)});
             Session.PrepareSelectedChapter(stageNumber);
             IsStage3EndingPending=false;IsGenericEndingPending=false;IsStageClearPending=false;IsStage1EndingPending=false;IsStage2EndingPending=false;Stage1Mode=true;publishedStage1Orders=0;HasRun=true;Phase=OrderPhase.AwaitingOrder;ActiveOrderId=null;clockHolders.Clear();
+            if(stageNumber==1 && SceneManager.GetActiveScene().name=="Stage1_Start")IsStage1OpeningPending=true;
             Session.StartChapter();skipClockThroughFrame=Time.frameCount;Publish();return true;
         }
         /// <summary>학교 시작 담당이 최초 진입에 호출. 목표는 원 단위, 제한 시간은 180초다.

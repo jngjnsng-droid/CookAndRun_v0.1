@@ -49,7 +49,7 @@ public sealed class LaterStageClearTests
     static IEnumerator Until(Func<bool> condition)
     {
         float end=Time.realtimeSinceStartup+60;
-        while(!condition() && Time.realtimeSinceStartup<end)yield return null;
+        while(!condition() && Time.realtimeSinceStartup<end) {TutorialTestActions.ClickBriefingIfVisible();yield return null;}
         Assert.IsTrue(condition(),"스테이지/페이드 대기 시간 초과");
     }
 }
