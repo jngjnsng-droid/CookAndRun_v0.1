@@ -42,6 +42,82 @@ public sealed class Stage1VideoFormatTests
         yield return Journey();
         yield return new ExitPlayMode();
     }
+    [UnityTest] public IEnumerator EveryResidentKeepsBagArtworkAndContinuousHands()
+    {
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        yield return new EnterPlayMode();
+        yield return HandoffArtworkJourney();
+        yield return new ExitPlayMode();
+    }
+    static IEnumerator HandoffArtworkJourney()
+    {
+        Application.runInBackground=true;
+        var load=SceneManager.LoadSceneAsync("Stage1_Delivery");
+        while(!load.isDone)yield return null;
+        yield return Until(()=>Stage1Run.Instance?.Batch!=null && Object.FindFirstObjectByType<Stage1DeliveryController>()!=null);
+        yield return null;
+        var controller=Object.FindFirstObjectByType<Stage1DeliveryController>();
+        controller.playerMovement.enabled=false;controller.playerBody.simulated=false;
+        controller.enabled=false;
+        Stage1Run.Instance.hud.enabled=false;Stage1Run.Instance.hud.ordersPanel.SetActive(false);
+        Stage1Run.Instance.hud.navigation.SetActive(false);
+        var p=controller.firstPerson;
+        for(int resident=0;resident<p.stage1Art.customers.Length;resident++) {
+            var session=new DeliverySession();
+            var order=new DeliveryOrder {orderId="handoff-"+resident,customerId="resident-"+resident,destinationId=(101+resident).ToString(),
+                expected=Stage1Run.Instance.recipeSource.order.expected,required=DeliveryAction.Hand};
+            Assert.IsTrue(session.AddOrder(order));
+            Assert.IsTrue(session.AddBag(new Bag {id="bag",contents=order.expected}));
+            Assert.IsTrue(session.TryDeliver(order.orderId,"bag",DeliveryAction.Hand,session.Revision,true,out var result,out _));
+            p.SelectStage1Customer(resident);
+            p.StartCoroutine(p.Deliver(result,"고맙습니다.",default));
+            Sprite left=null,right=null;bool sawReceiving=false,sawRetraction=false,sawReleaseMid=false;
+            float releaseAt=0;
+            Vector2 previousLeft=Vector2.zero,previousRight=Vector2.zero;float previousTime=0,previousDelta=0;
+            float deadline=Time.realtimeSinceStartup+15;
+            while(p.Phase!=DeliveryPresentationPhase.Reacting && Time.realtimeSinceStartup<deadline) {
+                if(p.hands.gameObject.activeSelf && p.rightHand.gameObject.activeSelf) {
+                    if(left==null) {
+                        left=p.hands.sprite;right=p.rightHand.sprite;
+                        previousLeft=p.hands.rectTransform.anchoredPosition;previousRight=p.rightHand.rectTransform.anchoredPosition;previousTime=Time.time;
+                        previousDelta=Time.deltaTime;
+                    } else {
+                        Assert.AreSame(left,p.hands.sprite,"인계/회수 중 왼손 원화를 교체하지 않는다.");
+                        Assert.AreSame(right,p.rightHand.sprite,"인계/회수 중 오른손 원화를 교체하지 않는다.");
+                        // Animate는 이전 프레임의 deltaTime을 누적한 위치를 표시한다. 촬영으로 프레임 길이가 달라져도 그 시간 폭으로 비교한다.
+                        float limit=1600*Mathf.Max(Time.time-previousTime,previousDelta)+4;
+                        Assert.LessOrEqual(Vector2.Distance(previousLeft,p.hands.rectTransform.anchoredPosition),limit,"왼손이 프레임 사이에 순간이동하지 않는다.");
+                        Assert.LessOrEqual(Vector2.Distance(previousRight,p.rightHand.rectTransform.anchoredPosition),limit,"오른손이 프레임 사이에 순간이동하지 않는다.");
+                        previousLeft=p.hands.rectTransform.anchoredPosition;previousRight=p.rightHand.rectTransform.anchoredPosition;previousTime=Time.time;
+                        previousDelta=Time.deltaTime;
+                    }
+                    Assert.AreEqual(1,p.hands.color.a);Assert.AreEqual(1,p.rightHand.color.a);
+                    Assert.AreEqual(3,p.VisibleHandFrame);
+                }
+                if(!sawReceiving && p.Phase==DeliveryPresentationPhase.Receiving) {
+                    sawReceiving=true;
+                    Assert.AreSame(p.stage1Art.customers[resident].poses[3].texture,p.envelope.sprite.texture,"건네는 봉투와 NPC가 받은 봉투는 같은 원화 텍스처다.");
+                    Assert.AreEqual(1,p.envelope.color.a,"봉투를 다른 그림으로 페이드 교체하지 않는다.");
+                    Assert.Less(p.TransferContinuityError,.01f,"인계 전후 봉투 네 모서리가 같은 위치다.");
+                    Capture("ContinuousHandoff"+(101+resident));
+                }
+                if(!sawRetraction && p.Phase==DeliveryPresentationPhase.Retracting) {
+                    sawRetraction=true;
+                    releaseAt=Time.time;
+                    Capture("ContinuousRelease"+(101+resident));
+                }
+                if(!sawReleaseMid && sawRetraction && Time.time-releaseAt>.45f) {
+                    sawReleaseMid=true;
+                    Capture("ContinuousReleaseMid"+(101+resident));
+                }
+                yield return null;
+            }
+            Assert.AreEqual(DeliveryPresentationPhase.Reacting,p.Phase);
+            Assert.IsTrue(sawReceiving && sawRetraction);Assert.IsNotNull(left);Assert.IsNotNull(right);
+            yield return Until(()=>p.Phase==DeliveryPresentationPhase.Finished);
+            p.Close();
+        }
+    }
     static IEnumerator Journey()
     {
         Application.runInBackground=true;
