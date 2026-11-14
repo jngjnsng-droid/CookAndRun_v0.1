@@ -22,6 +22,7 @@ namespace CookAndRun.Delivery
         public Customer[] customers;
         public Sprite background, bag;
         public Rect bagOpaque;
+        public Sprite classroomInterior;
         public Sprite[] doors;
         public Rect[] doorOpaque;
         public Vector2[] doorHinges;

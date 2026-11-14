@@ -13,7 +13,7 @@ namespace CookAndRun.Delivery.Editor
     {
         const string Root="Assets/Sprites/Stage2/SchoolV1/";
         const float OriginalWidth=28,Width=44,Spacing=7.5f;
-        internal const float CameraHalfHeight=4.2f;
+        internal const float CameraHalfHeight=5.4f;
         static readonly float[] OriginalCenters={.079f,.29f,.5f,.71f,.92f};
         [MenuItem("CookAndRun/Stage2/Expand Existing School Corridor")]
         public static void ApplyExpandedCorridor()
@@ -66,7 +66,7 @@ namespace CookAndRun.Delivery.Editor
             // 첫 교실과 시작점의 거리는 보존하고, 문 바깥쪽에도 실제로 걸어갈 공간을 둔다.
             c.player.position=new Vector3(-2*Spacing-1.25f,c.player.position.y,c.player.position.z);
             school.patrolLeft=-Width/2+1;school.patrolRight=Width/2-1;school.patrolStart=8;
-            school.directionMinSeconds=4;school.directionMaxSeconds=7;
+            school.directionMinSeconds=5;school.directionMaxSeconds=8;
             school.teacher.transform.position=new Vector3(school.patrolStart,school.teacher.transform.position.y,school.teacher.transform.position.z);
             EditorUtility.SetDirty(school);PrefabUtility.RecordPrefabInstancePropertyModifications(c.player);
             EditorSceneManager.MarkSceneDirty(c.gameObject.scene);

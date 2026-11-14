@@ -68,8 +68,13 @@ namespace CookAndRun.Delivery
             schoolBatch=school;
             int awkward=school?random.Next(3):-1;
             int[] profiles={0,1,2},drinks={0,1,2};
-            int quiet=school?random.Next(3):-1,knock=school?(quiet+random.Next(1,3))%3:-1;
-            if(school) { Shuffle(profiles);Shuffle(drinks); }
+            int[] schoolMethods={0,0,0}; // 0 놓기, 1 선결제 대면, 2 현금 대면
+            if(school) {
+                Shuffle(profiles);Shuffle(drinks);
+                for(int i=0;i<3;i++)schoolMethods[i]=i==awkward?random.Next(1,3):random.Next(3);
+                // 방식별 하나씩은 강제하지 않되 세 건이 전부 같은 유형인 묶음은 피한다.
+                if(schoolMethods.Distinct().Count()==1)schoolMethods[(awkward+random.Next(1,3))%3]=0;
+            }
             OrderIds=new string[3];Array.Clear(calls,0,3);Array.Clear(houseCalls,0,5);Array.Clear(Outside,0,5);Array.Clear(LeftBags,0,5);
             for(int i=0;i<3;i++) {
                 int request=random.Next(3);
@@ -84,12 +89,15 @@ namespace CookAndRun.Delivery
                     o.expected=OrderMeal(recipe,false);
                     SchoolBurger(o.expected,profiles[i]);
                     SchoolFoods(o.expected,drinks[i]);
-                    bool wantsKnock=i!=quiet,hand=i!=quiet && i!=knock;
-                    o.required=(hand?DeliveryAction.Hand:DeliveryAction.Door)|(wantsKnock?DeliveryAction.Knock:DeliveryAction.None);
-                    o.forbidden=wantsKnock?DeliveryAction.None:DeliveryAction.Knock;
-                    o.payment=hand && random.Next(2)==0?DeliveryPayment.Cash:DeliveryPayment.Prepaid;
+                    // 방식별 고정 할당 없이 추첨한다. 교환학생은 기존 대면 등장 계약을 유지한다.
+                    bool doorstep=schoolMethods[i]==0;
+                    bool knock=!doorstep || random.Next(2)==0;
+                    o.required=(doorstep?DeliveryAction.Door:DeliveryAction.Hand)|(knock?DeliveryAction.Knock:DeliveryAction.None);
+                    o.forbidden=knock?DeliveryAction.None:DeliveryAction.Knock;
+                    o.payment=schoolMethods[i]==2?DeliveryPayment.Cash:DeliveryPayment.Prepaid;
                     o.cashReceived=o.payment==DeliveryPayment.Cash?random.Next(10,51)*1000:0;
-                    o.requestText=SchoolOrderWording.Describe(o,i==awkward);
+                    o.awkwardKorean=i==awkward;
+                    o.requestText=SchoolOrderWording.Describe(o,o.awkwardKorean);
                 }
                 if(!Delivery.AddOrder(o)) throw new InvalidOperationException("STAGE1 주문 생성 실패");
             }

@@ -35,6 +35,7 @@ namespace CookAndRun.Delivery
 
         void OpenStage1(bool available)
         {
+            if(UseTutorialDoorstepPlacement){OpenSchool(available);return;}
             overlay.SetActive(true);BagGrounded=false;GroundContactTick=GroundReleaseTick=-1;
             Phase=DeliveryPresentationPhase.Choosing;EnvelopeOwnedByNpc=false;TransferContinuityError=0;
             DoorHandleContacted=false;ExitFullyOccluded=false;stage1Failed=false;stage1IdleTime=0;
@@ -154,6 +155,7 @@ namespace CookAndRun.Delivery
         }
         void LayoutStage1()
         {
+            if(UseTutorialDoorstepPlacement){LayoutSchool();return;}
             var area=((RectTransform)overlay.transform).rect;
             composition.localScale=Vector3.one*Mathf.Min(area.width/1280f,area.height/720f);
             composition.anchoredPosition=Vector2.zero;
@@ -161,6 +163,7 @@ namespace CookAndRun.Delivery
         }
         void TickStage1()
         {
+            if(UseTutorialDoorstepPlacement){TickSchool();return;}
             if(Phase==DeliveryPresentationPhase.Choosing && npc.gameObject.activeSelf) {
                 stage1IdleTime+=Time.deltaTime;Stage1Pose(stage1IdleTime%3.8f>3.64f?1:0);
             }
@@ -168,6 +171,7 @@ namespace CookAndRun.Delivery
         }
         IEnumerator CallStage1(DeliveryAction action)
         {
+            if(UseTutorialDoorstepPlacement){yield return CallSchool(action);yield break;}
             Phase=DeliveryPresentationPhase.Calling;var m=stage1Art.playerHands;
             if(action==DeliveryAction.Bell) {
                 var pack=m.cutscenePack;
@@ -206,6 +210,7 @@ namespace CookAndRun.Delivery
         }
         IEnumerator DeliverStage1(DeliveryResult result,string response)
         {
+            if(UseTutorialDoorstepPlacement){yield return DeliverSchool(result,response);yield break;}
             bool atDoor=(result.Actions&DeliveryAction.Door)!=0;
             OpenStage1(!atDoor);Phase=DeliveryPresentationPhase.Offering;stage1Failed=!result.Success;
             Sound(deliverySound,SoundCue.Handoff);var m=stage1Art.playerHands;

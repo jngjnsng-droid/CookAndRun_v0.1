@@ -7865,7 +7865,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 4.2
+  orthographic size: 5.4
   m_Depth: 0
   m_CullingMask:
     serializedVersion: 2
@@ -10213,8 +10213,8 @@ MonoBehaviour:
   patrolStart: 8
   speed: 1.4
   detectionRange: 2.5
-  directionMinSeconds: 4
-  directionMaxSeconds: 7
+  directionMinSeconds: 5
+  directionMaxSeconds: 8
 --- !u!4 &1827241654
 Transform:
   m_ObjectHideFlags: 0

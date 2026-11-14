@@ -266,7 +266,7 @@ namespace CookAndRun.Delivery
             if(compact && DeliveryUiLayout.Visible(timerRoot))
                 panelTop=Mathf.Max(panelTop,root.rect.yMax-InHudSpace(timerRoot,root).yMin+8);
             if(run!=null && run.IsSchool) {
-            bool schoolAssembly=assembly && run!=null && run.IsSchool;
+            bool schoolAssembly=assembly && run!=null;
             if(schoolAssembly && CookAndRun.Cooking.BurgerAssemblyHud.Active!=null)
                 panelTop=Mathf.Max(panelTop,root.rect.yMax-InHudSpace(CookAndRun.Cooking.BurgerAssemblyHud.Active.ToolbarBottom,root).yMin+8);
             orderRect.anchoredPosition=new Vector2(compact?16:-16,-panelTop);
@@ -531,7 +531,7 @@ namespace CookAndRun.Delivery
             clear.interactable=false;
             orders.interactable=playing && f.CanAcceptActions && !encounterBusy;
             pausePanel.SetActive(playing && s.IsPaused && !f.IsSystemMenuOpen);
-            resultPanel.SetActive(s.State==SessionState.Result && !f.IsEndingPending && (f.IsStageClearPending || s.LastResult?.Passed==false));
+            resultPanel.SetActive(s.State==SessionState.Result && !f.IsEndingPending && !f.Stage2DeliveryPresentationHeld && (f.IsStageClearPending || s.LastResult?.Passed==false));
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
             bool tutorialModal=tutorial!=null && (tutorial.ReceiptOpen || tutorial.view.window.activeSelf || tutorial.LastResult!=null || (tutorial.firstPerson!=null && tutorial.firstPerson.IsOpen));
             orders.gameObject.SetActive(playing && !automaticDestinationView && !s.IsPaused && (run.IsTutorial && !apartment || !ordersPanel.activeSelf) && !tutorialModal &&

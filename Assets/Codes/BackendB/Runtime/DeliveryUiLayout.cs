@@ -108,7 +108,7 @@ namespace CookAndRun.Delivery
             foreach(var hud in Object.FindObjectsByType<Stage1HUD>(FindObjectsSortMode.None)) {
                 Reserve(result,hud.TimerRect,root);
                 var orderPanel=hud.ordersPanel.transform as RectTransform;
-                if(Stage1Run.Instance!=null && (Stage1Run.Instance.IsTutorial || Stage1Run.Instance.StageNumber==1 || ResidentialFirstPerson!=null) && orderPanel!=exclude)Reserve(result,orderPanel,root);
+                if(Stage1Run.Instance!=null && (Stage1Run.Instance.IsTutorial || Stage1Run.Instance.IsSchool || Stage1Run.Instance.StageNumber==1 || ResidentialFirstPerson!=null) && orderPanel!=exclude)Reserve(result,orderPanel,root);
             }
             foreach(var delivery in Object.FindObjectsByType<Stage1DeliveryController>(FindObjectsSortMode.None))
                 if(delivery.selectedReceiptLabel!=null && delivery.selectedReceiptLabel.rectTransform!=exclude)

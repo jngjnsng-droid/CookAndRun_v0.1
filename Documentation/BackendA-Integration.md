@@ -998,3 +998,12 @@ B 정산 확정 후 기존 `PublishStage1Settlement()`를 호출하면 챕터 2�
 - 3번: 기존 회의실/주방 오프닝 종료 후 이름 전용 화면 3초 → 주방 조립 순서 안내 → 배달 조건 기억 안내 → 게임 플레이 순서로 연결했다. 안내는 첫 주방에서 한 번만 표시한다. 오프닝이 끝나기 전에 안내 로딩 토큰을 잡지 않아 두 연출의 상호 대기를 방지한다.
 - 프론트는 GameplayLoadingBridge.Begin/End로 자신의 안내 잠금을 소유하고 해제한다. 시간/재화 변경과 첫 주문 준비는 기존 A/B 경로를 따른다. 정상 종료/취소에서는 다른 Canvas의 이전 표시 상태를 복구한다.
 - 기존 Stage1Opening의 말풍선 연결·캐릭터 프레임·도장/대사·카메라 연출은 유지하고 제목 표시 구간만 수정했다. Stage2/Stage3 오프닝, 모든 엔딩 코드 및 해당 설정 에셋은 바꾸지 않았다.
+
+
+## 2026-11-15 Test에 학교 전용 변경 통합
+
+Stage2만 `stage2`의 학교 주문·포장 시계·C 즉시 은신·F부터 1인칭 배달 선택·학생/현금·7초/5초 경고·5~8초 순찰을 연결한다. 튜토리얼·Stage1·Stage3은 Test의 기존 화면/씬/규칙을 유지한다. 공유 주문창은 학교에서만 `SchoolOrderBoard`로 위임하고, 기존 원화 크기의 학교 행동 버튼과 결과 요약도 학교에서만 적용한다.
+
+사용자 선택에 따라 Stage2 클리어는 Test처럼 수익과 무관하게 주문 3건 정산 후 클리어 확인을 거친다. 세 번째 정산은 A가 한 번 확정하고, `Stage2DeliveryPresentationHeld`가 풀릴 때까지 학교의 마지막 전달 연출만 재생한다. 보상·시간·주문은 재차 변경하지 않고 확인 버튼도 이 동안 거절한다. 이후 `ConfirmStageClear(runId)`로 기존 학교 엔딩에 연결한다. `Changed`는 OnEnable 구독/OnDisable 해제하며 새 화면은 현재 Session/클리어 예약/연출 소유 상태를 즉시 읽는다.
+
+학교 포장은 `BeginSchoolPacking(owner)`가 발급한 회차 토큰으로 입력만 잠그며 시계/조리는 계속된다. `CanUseSchoolPacking`은 선택/메모/확정 전에 조회하고 `EndSchoolPacking(owner,token)`은 닫기/OnDisable에 해제한다. 이전 회차/종료/다른 소유자는 거부하며 실제 상태 변경은 GameFlowController를 통한다.

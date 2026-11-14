@@ -51,6 +51,29 @@ namespace CookAndRun.Delivery.Editor
             renderer.transform.localScale=Vector3.one*scale;
             renderer.transform.position=new Vector3(renderer.transform.position.x,floor+(renderer.sprite.pivot.y-bounds.yMin)/renderer.sprite.pixelsPerUnit*scale,0);
         }
+        [MenuItem("CookAndRun/Stage2/Update Classroom Interaction Art")]
+        public static void UpdateClassroomArt()
+        {
+            var art=AssetDatabase.LoadAssetAtPath<Stage1DeliveryArt>(Root+"SchoolDeliveryArt.asset");
+            if(art==null)throw new InvalidOperationException("학교 원화 팩을 먼저 연결해 주세요.");
+            var poses=Import("student_exchange_black_16.png",4,4);
+            var customers=art.customers.Take(3).ToList();
+            customers.Add(new Stage1DeliveryArt.Customer {
+                id="student-exchange",poses=poses,opaque=poses.Select(Opaque).ToArray(),
+                receivedBag=new Rect(poses[3].rect.width*.40f,poses[3].rect.height*.29f,poses[3].rect.width*.23f,poses[3].rect.height*.23f)
+            });
+            art.customers=customers.ToArray();art.classroomInterior=Import("classroom_interior_v2.png")[0];EditorUtility.SetDirty(art);
+            const string guidePath="Assets/Resources/SchoolGuideArt.asset";
+            var guide=AssetDatabase.LoadAssetAtPath<SchoolGuideArt>(guidePath);
+            if(guide==null){guide=ScriptableObject.CreateInstance<SchoolGuideArt>();AssetDatabase.CreateAsset(guide,guidePath);}
+            guide.classroom=art;guide.teacher=Import("teacher_fierce_walk_4.png",4)[0];guide.door=art.doors[0];
+            if(guide.cash==null) {
+                var texture=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/Button_UI/money_UI.png");
+                guide.cash=Sprite.Create(texture,new Rect(248,214,315,280),Vector2.one*.5f,100);
+                guide.cash.name="SchoolCashCoins";AssetDatabase.AddObjectToAsset(guide.cash,guide);
+            }
+            EditorUtility.SetDirty(guide);AssetDatabase.SaveAssets();
+        }
         [MenuItem("CookAndRun/Stage2/Build School Scenes")]
         public static void Build()
         {
@@ -72,6 +95,7 @@ namespace CookAndRun.Delivery.Editor
                 receivedBag=new Rect(poses[3].rect.width*.40f,poses[3].rect.height*.29f,poses[3].rect.width*.23f,poses[3].rect.height*.23f)
             }).ToArray();
             EditorUtility.SetDirty(art);AssetDatabase.SaveAssets();
+            UpdateClassroomArt();
 
             // 저장 사본에서만 재배치한다. Stage1의 원래 맵/카메라/플레이어/문/NPC는 변경하지 않는다.
             var scene=EditorSceneManager.OpenScene("Assets/Scenes/Stage1_Delivery.unity");

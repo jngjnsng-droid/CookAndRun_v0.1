@@ -57,16 +57,19 @@ namespace CookAndRun.Delivery
         DeliverySession session;
         DeliveryOrder order;
         DeliveryResult presentedResult;
+        bool showingResultDetails;
+        GameObject resultSummary;
+        Text summaryFood,summaryDelivery,summaryFoodHint,summaryDeliveryHint,summaryMoney,detailsLabel;
+        Image summaryFoodIcon,summaryDeliveryIcon;
         int page, displayedRevision;
         string selectedId, hoveredId;
         bool resultLayout, hoverPending, skipHandoff;
-        bool showingResultDetails;
         Image[] resultStatusIcons;
         float hideAt;
         bool resumeMenu, resumeWindow;
         bool confirmationScrollLayout;
         RectTransform schoolMethods;
-        Button schoolKnock,schoolQuiet;
+        Button schoolKnock,schoolQuiet,schoolHand,schoolMethodBack;
         Transform confirmationBagParent;
         int confirmationBagSibling;
         int savedConfirmationFontSize;
@@ -97,6 +100,7 @@ namespace CookAndRun.Delivery
                 image.type=Image.Type.Simple;image.preserveAspect=true;
                 foreach(Transform child in prompt.transform)child.gameObject.SetActive(false);
             }
+            if(SchoolDelivery)DeliverySharedArtwork.DoorPrompt(prompt);
             // 기존 씬 참조는 보존하되 영수증 진입과 잔여 콜백을 모두 해제한다.
             foreach(var button in new[]{receiptButton,receiptEntry,receiptBack,receiptClose})button.onClick.RemoveAllListeners();
             SetReceiptButton(false);CloseReceipts();
@@ -129,6 +133,7 @@ namespace CookAndRun.Delivery
         }
         void ApplyResultLayout()
         {
+            if(SchoolDelivery){ApplySchoolResultLayout();return;}
             oldBodyFont=body.fontSize;oldTitleFont=title.fontSize;oldPrimaryFont=primaryLabel.fontSize;oldBodyFit=body.resizeTextForBestFit;oldBodyAlignment=body.alignment;
             oldBodyLineSpacing=body.lineSpacing;oldMessageFont=message.fontSize;oldMessageAlignment=message.alignment;
             var frame=window.transform.Find("CasualFrame");if(frame!=null)frame.gameObject.SetActive(false);
@@ -158,6 +163,7 @@ namespace CookAndRun.Delivery
         }
         void RestoreResultLayout()
         {
+            if(resultSummary!=null)resultSummary.SetActive(false);
             if(resultRects.Count==0)return;
             foreach(var r in resultRects){r.rect.anchorMin=r.min;r.rect.anchorMax=r.max;r.rect.pivot=r.pivot;r.rect.anchoredPosition=r.pos;r.rect.sizeDelta=r.size;}
             resultRects.Clear();primaryLabel.fontSize=oldPrimaryFont;body.fontSize=oldBodyFont;title.fontSize=oldTitleFont;body.resizeTextForBestFit=oldBodyFit;body.alignment=oldBodyAlignment;
@@ -257,44 +263,48 @@ namespace CookAndRun.Delivery
         }
         bool SchoolDelivery => controller is Stage1DeliveryController c && c.IsSchoolDelivery;
         static Image Keycap(Button button) => button.transform.Find("NumberKeycap").GetComponent<Image>();
+        /// <summary>학교 표시 담당: F 진입/방식 재선택에 기존 행동 메뉴만 표시한다. 가방은 노크 O/X 확정 후 ShowBags로 연다.
+        /// 이 화면은 봉투 조회·소비·시계 변경을 하지 않으며 ESC/닫기는 Controller.Close로 연결한다.</summary>
+        public void ShowSchoolChoices()
+        {
+            Hide();bagArea.SetActive(false);EnsureSchoolMethods();schoolMethods.gameObject.SetActive(true);
+            menuStatus.gameObject.SetActive(false);UpdateActions(((Stage1DeliveryController)controller).SchoolPlan);
+        }
         public void ShowBags(DeliverySession value, DeliveryOrder current, DeliveryAction plan)
         {
             GameAudio.Play(SoundCue.BagOpen);
             session = value; order = current; page = 0; selectedId = null;
-            CloseReceipts(); Base("배달 가방", "봉투와 행동을 선택하세요.");
+            CloseReceipts(); Base("배달 가방", SchoolDelivery?"전달할 봉투를 고르세요.":"봉투와 행동을 선택하세요.");
             bagArea.SetActive(true);
             body.gameObject.SetActive(false); resultScroll.gameObject.SetActive(false);
             Buttons("전달 확인", controller.OpenConfirmation, "닫기", controller.Close);
             if(assetPack!=null) { PackWindow(assetPack.bagPanel,assetPack.review,null); title.gameObject.SetActive(false); }
             currentActions = plan; RefreshBags(); UpdateActions(plan);
-            if(SchoolDelivery) {
-                var school=(Stage1DeliveryController)controller;
-                EnsureSchoolMethods();schoolMethods.gameObject.SetActive(!school.SchoolHandDelivery);
-                DeliveryReadableStyle.SkinButton(primary);primaryLabel.gameObject.SetActive(true);
-                primaryLabel.text=school.SchoolCashSelected?"봉투 선택 · 현금 결제":school.SchoolHandDelivery?"선택한 봉투 건네기":"선택한 봉투 놓기";
-                var mr=message.rectTransform;mr.anchorMin=mr.anchorMax=mr.pivot=Vector2.one*.5f;
-                mr.anchoredPosition=new Vector2(0,-151);mr.sizeDelta=new Vector2(330,28);
-                DeliveryReadableStyle.TextStyle(message,14);message.alignment=TextAnchor.MiddleCenter;
-                message.gameObject.SetActive(true);message.transform.SetAsLastSibling();
-                UpdateActions(plan);
-            }
         }
         void EnsureSchoolMethods() {
             if(schoolMethods!=null)return;
             schoolMethods=new GameObject("SchoolDeliveryMethods",typeof(RectTransform),typeof(Image)).GetComponent<RectTransform>();
-            schoolMethods.SetParent(transform,false);schoolMethods.anchorMin=schoolMethods.anchorMax=schoolMethods.pivot=Vector2.one*.5f;schoolMethods.sizeDelta=new Vector2(380,146);
-            DeliveryReadableStyle.FramePanel(schoolMethods.gameObject);
-            schoolKnock=SchoolMethodButton("SchoolKnock","1  노크하고 놓기",-91,1);
-            schoolQuiet=SchoolMethodButton("SchoolQuiet","2  조용히 놓기",91,2);
-            ((RectTransform)schoolKnock.transform).anchoredPosition+=Vector2.up*30;
-            ((RectTransform)schoolQuiet.transform).anchoredPosition+=Vector2.up*30;
-            var hand=SchoolMethodButton("SchoolHand","3  노크 후 직접 전달",0,3);
-            ((RectTransform)hand.transform).anchoredPosition=new Vector2(0,-38);((RectTransform)hand.transform).sizeDelta=new Vector2(354,50);
+            schoolMethods.SetParent(transform,false);schoolMethods.anchorMin=schoolMethods.anchorMax=schoolMethods.pivot=Vector2.one*.5f;schoolMethods.sizeDelta=((RectTransform)actionArea.transform).sizeDelta;
+            DeliverySharedArtwork.Panel(schoolMethods.gameObject);
+            schoolMethods.GetComponent<Image>().enabled=false;
+            schoolKnock=SchoolMethodButton("SchoolKnock","1  문 앞에 놓기",0,1);
+            schoolQuiet=SchoolMethodButton("SchoolQuiet","2  선결제 전달",0,2);
+            schoolHand=SchoolMethodButton("SchoolHand","3  현금 받고 전달",0,3);
+            schoolMethodBack=DeliveryReadableStyle.CreateButton(schoolMethods,"ChangeMethod","배달 방식 다시 선택");
+            schoolMethodBack.onClick.AddListener(()=>((Stage1DeliveryController)controller).ResetSchoolMethod());
+            var back=(RectTransform)schoolMethodBack.transform;back.anchorMin=back.anchorMax=back.pivot=Vector2.one*.5f;
+            back.anchoredPosition=new Vector2(0,-38);back.sizeDelta=new Vector2(354,42);
+            DeliveryReadableStyle.TextStyle(schoolMethodBack.GetComponentInChildren<Text>(),19);
+            DeliverySharedArtwork.Button(schoolMethodBack);
+            // 튜토리얼 메뉴의 닫기 버튼과 오류 안내를 재사용한다. 학교 전용 크기/여백을 추가하지 않는다.
+            menuClose.transform.SetParent(schoolMethods,false);menuStatus.transform.SetParent(schoolMethods,false);
+            DeliverySharedArtwork.Place(menuStatus.rectTransform,new Vector2(0,145),new Vector2(350,58));
+            menuStatus.alignment=TextAnchor.MiddleCenter;DeliveryReadableStyle.TextStyle(menuStatus,18);
         }
         Button SchoolMethodButton(string name,string caption,float x,int slot) {
             var button=DeliveryReadableStyle.CreateButton(schoolMethods,name,caption);var r=(RectTransform)button.transform;
             r.anchorMin=r.anchorMax=r.pivot=Vector2.one*.5f;r.anchoredPosition=new Vector2(x,0);r.sizeDelta=new Vector2(172,66);
-            DeliveryReadableStyle.TextStyle(button.GetComponentInChildren<Text>(),17);
+            DeliveryReadableStyle.TextStyle(button.GetComponentInChildren<Text>(),20);
             button.onClick.AddListener(()=>controller.ActivateInteractionSlot(slot));return button;
         }
         void RefreshBags()
@@ -359,10 +369,27 @@ namespace CookAndRun.Delivery
             foreach (var selection in actionSelections) selection.enabled = false;
             if (!resultLayout) primary.interactable = selectedId != null && DeliverySession.ValidPlan(plan);
             if(SchoolDelivery && schoolMethods!=null) {
-                bool knock=(plan&DeliveryAction.Knock)!=0,chosen=plan!=DeliveryAction.None;
-                schoolKnock.GetComponentInChildren<Text>().text=(chosen && knock?"● ":"")+"1  노크하고 놓기";
-                schoolQuiet.GetComponentInChildren<Text>().text=(chosen && !knock?"● ":"")+"2  조용히 놓기";
+                var school=(Stage1DeliveryController)controller;bool knockStep=school.SchoolChoosingKnock;
+                schoolHand.gameObject.SetActive(!knockStep);schoolMethodBack.gameObject.SetActive(knockStep);
+                var buttons=new[]{schoolKnock,schoolQuiet,schoolHand};var originals=new[]{actionButtons[1],actionButtons[0],actionButtons[2]};
+                for(int i=0;i<buttons.Length;i++) {
+                    var source=(RectTransform)originals[i].transform;
+                    DeliverySharedArtwork.Place((RectTransform)buttons[i].transform,source.anchoredPosition,source.sizeDelta);
+                }
+                var third=(RectTransform)actionButtons[2].transform;
+                DeliverySharedArtwork.Place((RectTransform)schoolMethodBack.transform,third.anchoredPosition,third.sizeDelta);
+                SchoolButtonArtwork(schoolKnock,knockStep?assetPack.schoolKnockYes:assetPack.schoolDoorstep);
+                SchoolButtonArtwork(schoolQuiet,knockStep?assetPack.schoolKnockNo:assetPack.schoolPrepaid);
+                SchoolButtonArtwork(schoolHand,assetPack.schoolCash);
+                SchoolButtonArtwork(schoolMethodBack,assetPack.back);
+                primary.interactable=school.CanConfirmSchoolPlan;
             }
+        }
+        static void SchoolButtonArtwork(Button button,DeliveryAssetPack.ButtonArt artwork)
+        {
+            if(artwork==null || artwork.normal==null)return;
+            foreach(Transform child in button.transform)child.gameObject.SetActive(false);
+            var image=button.GetComponent<Image>();image.enabled=true;button.targetGraphic=image;artwork.Apply(button);
         }
         /// <summary>프론트/B의 유효 봉투 선택 후 최종 확인 연결. bag의 실제 음식과 개수(개), 실제 행동 비트를 표시한다.
         /// 내부 ID는 표시하지 않고 판정/봉투 소비는 하지 않는다. 재선택 시 다시 호출하면 내용을 교체하고 긴 목록은 기존 스크롤로 읽는다.</summary>
@@ -432,7 +459,11 @@ namespace CookAndRun.Delivery
             bag.anchoredPosition=savedBagPosition;bag.sizeDelta=savedBagSize;
             scroll.anchoredPosition=savedScrollPosition;scroll.sizeDelta=savedScrollSize;
         }
-        public void SetMessage(string value) { message.text = value; if(!string.IsNullOrEmpty(value))GameAudio.Play(SoundCue.Rejected); }
+        public void SetMessage(string value) {
+            if(SchoolDelivery && schoolMethods!=null && schoolMethods.gameObject.activeSelf){menuStatus.text=value;menuStatus.gameObject.SetActive(!string.IsNullOrEmpty(value));}
+            else message.text = value;
+            if(!string.IsNullOrEmpty(value))GameAudio.Play(SoundCue.Rejected);
+        }
         public void BeginHandoff(DeliveryResult result)
         {
             if(schoolMethods!=null)schoolMethods.gameObject.SetActive(false);
@@ -481,6 +512,7 @@ namespace CookAndRun.Delivery
         }
         public void ShowResult(DeliveryResult result, int remaining)
         {
+            if(SchoolDelivery){ShowSchoolResult(result,remaining);return;}
             // 판정과 정산은 재실행하지 않고 Controller가 제공한 실제 정산만 읽는다.
             customerPortrait.gameObject.SetActive(false);
             showingResultDetails=false;
@@ -529,6 +561,7 @@ namespace CookAndRun.Delivery
         }
         void ToggleResultDetails()
         {
+            if(SchoolDelivery){showingResultDetails=!showingResultDetails;RefreshResultContent();return;}
             showingResultDetails=!showingResultDetails;
             body.text=showingResultDetails?DeliveryResultDisplay.Sections(presentedResult):DeliveryResultDisplay.Summary(presentedResult);
             if(controller is Stage1DeliveryController)body.text+="\n\n"+controller.SettlementSummary;
@@ -551,6 +584,7 @@ namespace CookAndRun.Delivery
         {
             if(resultStatusIcons!=null)foreach(var icon in resultStatusIcons)icon.gameObject.SetActive(false);
             resultDetails.gameObject.SetActive(false);
+            if(resultSummary!=null)resultSummary.SetActive(false);
             body.text=text;body.gameObject.SetActive(true);resultScroll.gameObject.SetActive(true);
             body.rectTransform.sizeDelta=new Vector2(body.rectTransform.sizeDelta.x,Mathf.Max(130,body.preferredHeight));
         }
@@ -558,6 +592,7 @@ namespace CookAndRun.Delivery
         /// null 판정은 확인하지 않음이며 음식·보상·재시도 상태를 변경하지 않는다.</summary>
         public void ShowDeliveryOutcome(DeliveryResult result,string nextAction)
         {
+            if(SchoolDelivery){ShowSchoolDeliveryOutcome(result,nextAction);return;}
             if(resultStatusIcons!=null)foreach(var icon in resultStatusIcons)icon.gameObject.SetActive(false);
             resultDetails.gameObject.SetActive(false);
             body.text=DeliveryResultDisplay.Sections(result);body.gameObject.SetActive(true);resultScroll.gameObject.SetActive(true);
@@ -652,10 +687,10 @@ namespace CookAndRun.Delivery
         /// <summary>입력 담당: 현재 메뉴의 눌린 숫자(1~3), 해제 시 0. 그림 상태만 바꾸며 행동·소비는 호출하지 않는다.</summary>
         public void SetMenuKeyboardState(int slot)
         {
-            if(assetPack==null || !actionArea.activeInHierarchy) return;
+            if(assetPack==null || !(actionArea.activeInHierarchy || SchoolDelivery && schoolMethods!=null && schoolMethods.gameObject.activeInHierarchy)) return;
             bool inside=controller.CustomerState==DeliveryCustomerState.Inside;
             Button target=slot==1?(inside?actionButtons[1]:actionButtons[3]):slot==2 && inside?actionButtons[0]:slot==3 && inside?actionButtons[2]:null;
-            if(SchoolDelivery)target=slot==1?actionButtons[1]:slot==2?actionButtons[2]:null;
+            if(SchoolDelivery)target=slot==1?schoolKnock:slot==2?schoolQuiet:slot==3 && schoolHand.gameObject.activeSelf?schoolHand:null;
             if(target==keyboardPressedButton) return;
             var events=EventSystem.current;
             if(events==null) return;
@@ -715,16 +750,7 @@ namespace CookAndRun.Delivery
             float scale = Mathf.Min(1, (area.width - 32) / r.rect.width, (area.height - 124) / r.rect.height);
             r.localScale = Vector3.one * Mathf.Max(.1f,scale);
             PlacePanel(r,new Vector2(area.xMin+16+r.rect.width*scale*.5f,area.yMin+16+r.rect.height*scale*.5f));
-            if(SchoolDelivery && !resultLayout) {
-                // 주문은 왼쪽, 실제 봉투 선택/확인은 오른쪽 고정. 장애물 탐색이 왼쪽으로 되돌리지 않게 한다.
-                scale=Mathf.Min(scale,(area.width*.46f-24)/r.rect.width,(area.height-174)/(r.rect.height+146));
-                r.localScale=Vector3.one*Mathf.Max(.1f,scale);
-                SetCenter(r,new Vector2(area.xMax-16-r.rect.width*scale*.5f,area.yMin+16+r.rect.height*scale*.5f));
-                if(schoolMethods!=null && schoolMethods.gameObject.activeSelf) {
-                    schoolMethods.localScale=r.localScale;
-                    SetCenter(schoolMethods,r.anchoredPosition+Vector2.up*(r.rect.height*.5f+81)*scale);
-                }
-            }
+            if(SchoolDelivery && schoolMethods!=null && schoolMethods.gameObject.activeSelf)LayoutFirstPersonMenu(schoolMethods,area);
             if (actionArea.activeSelf) {
                 var menu=(RectTransform)actionArea.transform;
                 if(firstPerson!=null && firstPerson.IsOpen) {
@@ -764,10 +790,6 @@ namespace CookAndRun.Delivery
                 contents.LayoutArtwork(tooltip.GetComponent<Image>());
             }
             PlacePanel(tr,new Vector2(area.xMax-16-tr.rect.width*tr.localScale.x*.5f,area.yMin+16+tr.rect.height*tr.localScale.x*.5f));
-            if(SchoolDelivery && tooltip.activeSelf) {
-                float ts=Mathf.Min(1,(area.width*.28f-12)/tr.rect.width,(area.height-110)/tr.rect.height);
-                tr.localScale=Vector3.one*Mathf.Max(.1f,ts);SetCenter(tr,new Vector2(0,area.yMin+16+tr.rect.height*ts*.5f));
-            }
             var rr = receiptPanel.GetComponent<RectTransform>();
             float rs = Mathf.Min(1, (area.height - 100) / 740f, (area.width - 32) / 470f);
             rr.localScale = Vector3.one * rs;
@@ -818,6 +840,13 @@ namespace CookAndRun.Delivery
             }
 
         }
+        void LayoutFirstPersonMenu(RectTransform menu,Rect area)
+        {
+            float scale=Mathf.Min(1,area.width/1280f,area.height/720f);
+            menu.localScale=Vector3.one*scale;
+            menu.anchoredPosition=new Vector2(area.width*.32f,(SchoolDelivery || firstPerson.animationPack!=null?-190:-175)*scale+
+                (firstPerson.motionPack!=null && firstPerson.motionPack.continuousV41?firstPerson.composition.anchoredPosition.y:0));
+        }
         static void SetCenter(RectTransform rect,Vector2 center)
         {
             rect.anchorMin=rect.anchorMax=rect.pivot=Vector2.one*.5f;rect.anchoredPosition=center;
@@ -849,6 +878,101 @@ namespace CookAndRun.Delivery
             target.GetWorldCorners(overlayCorners);
             RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)transform,RectTransformUtility.WorldToScreenPoint(from,overlayCorners[0]),to,out var lower);
             top=Mathf.Min(top,lower.y-overlayGap);
+        }
+        void ApplySchoolResultLayout()
+        {
+            oldBodyFont=body.fontSize;oldTitleFont=title.fontSize;oldPrimaryFont=primaryLabel.fontSize;oldBodyFit=body.resizeTextForBestFit;oldBodyAlignment=body.alignment;
+            oldBodyLineSpacing=body.lineSpacing;oldMessageFont=message.fontSize;oldMessageAlignment=message.alignment;
+            var frame=window.transform.Find("CasualFrame");if(frame!=null)frame.gameObject.SetActive(false);
+            var background=window.GetComponent<Image>();background.enabled=true;background.sprite=assetPack!=null?assetPack.resultPanel:art.result;background.type=Image.Type.Simple;background.preserveAspect=true;background.color=Color.white;
+            ResultRect((RectTransform)window.transform,Vector2.zero,new Vector2(460,460*background.sprite.rect.height/background.sprite.rect.width),new Vector2(.5f,.5f));
+            ResultRect(title.rectTransform,new Vector2(0,224),new Vector2(388,44),new Vector2(.5f,.5f));title.fontSize=30;title.text="배달 결과";
+            ResultRect(resultIcon.rectTransform,new Vector2(-184,224),new Vector2(28,28),new Vector2(.5f,.5f));resultIcon.gameObject.SetActive(false);
+            ResultRect((RectTransform)resultScroll.transform,new Vector2(0,178),new Vector2(396,304),new Vector2(.5f,1));
+            ResultRect(body.rectTransform,Vector2.zero,new Vector2(396,304),new Vector2(0,1));body.rectTransform.anchorMin=body.rectTransform.anchorMax=new Vector2(0,1);
+            body.fontSize=22;body.resizeTextForBestFit=false;body.alignment=TextAnchor.UpperLeft;body.color=new Color(.20f,.09f,.04f);
+            body.supportRichText=true;body.lineSpacing=1.16f;
+            ResultRect(message.rectTransform,new Vector2(0,-177),new Vector2(396,70),new Vector2(.5f,.5f));
+            DeliveryReadableStyle.TextStyle(message,18);message.alignment=TextAnchor.MiddleLeft;message.gameObject.SetActive(true);
+            ResultRect((RectTransform)primary.transform,new Vector2(0,-242),new Vector2(396,52),new Vector2(.5f,.5f));
+            primary.transition=Selectable.Transition.ColorTint;primary.image.sprite=art.button;primary.image.overrideSprite=null;primary.image.color=Color.white;primary.image.preserveAspect=false;
+            ResultRect(primaryLabel.rectTransform,Vector2.zero,new Vector2(330,44),new Vector2(.5f,.5f));primaryLabel.fontSize=24;
+            ResultRect((RectTransform)resultDetails.transform,new Vector2(0,-174),new Vector2(150,38),Vector2.one*.5f);
+            DeliverySharedArtwork.Button(resultDetails,true);
+            detailsLabel=resultDetails.GetComponentInChildren<Text>(true);
+            if(detailsLabel==null)detailsLabel=DeliverySharedArtwork.Label(resultDetails.transform,"ToggleLabel","상세 보기",Vector2.zero,new Vector2(144,34),20);
+            DeliverySharedArtwork.Place(detailsLabel.rectTransform,Vector2.zero,new Vector2(144,34));detailsLabel.alignment=TextAnchor.MiddleCenter;
+            primaryLabel.gameObject.SetActive(true);primaryLabel.text="확인";
+            if(assetPack!=null) {
+                DeliveryAssetLayout.Place((RectTransform)resultScroll.transform,background,new Rect(145,315,862,590));
+                DeliveryAssetLayout.Place(message.rectTransform,background,new Rect(145,925,862,70));
+                DeliveryAssetLayout.Place((RectTransform)resultDetails.transform,background,new Rect(386,1014,380,96));
+                DeliveryAssetLayout.Place(primary.transform as RectTransform,background,new Rect(174,1145,806,84));
+                title.gameObject.SetActive(false);
+            }
+            body.rectTransform.sizeDelta=new Vector2(((RectTransform)resultScroll.transform).rect.width-8,body.rectTransform.sizeDelta.y);
+            UseResultButtonArtwork();
+        }
+        void ShowSchoolResult(DeliveryResult result, int remaining)
+        {
+            // 판정과 정산은 재실행하지 않고 Controller가 제공한 실제 정산만 읽는다.
+            customerPortrait.gameObject.SetActive(false);
+            presentedResult=result;showingResultDetails=false;
+            message.text=controller is Stage1DeliveryController?(result.Success?"결과를 확인하고 다음 배달을 진행하세요.":"주문 처리가 끝났습니다. 결과를 확인하세요."):"결과를 확인해 주세요.";
+            if(controller is Stage1DeliveryController && CookAndRun.Progression.GameFlowController.Instance!=null) {
+                var state=CookAndRun.Progression.GameFlowController.Instance.Session;
+                message.text=$"배달 완료 {state.CompletedOrders} / 3건";
+            }
+            primaryLabel.text="확인 · 다음 배달";
+            RefreshResultContent();primary.interactable=controller.ReactionFinished;
+        }
+        void ShowSchoolDeliveryOutcome(DeliveryResult result,string nextAction)
+        {
+            presentedResult=result;showingResultDetails=false;
+            message.text=nextAction ?? "";RefreshResultContent();
+        }
+        void EnsureResultSummary()
+        {
+            if(resultSummary!=null)return;
+            resultSummary=new GameObject("ResultSummary",typeof(RectTransform));resultSummary.transform.SetParent(body.transform,false);
+            var r=(RectTransform)resultSummary.transform;r.anchorMin=r.anchorMax=r.pivot=new Vector2(0,1);r.anchoredPosition=Vector2.zero;r.sizeDelta=new Vector2(336,260);
+            summaryFood=SummaryLabel("FoodStatus",38,0,296,30,22);
+            summaryFoodHint=SummaryLabel("FoodHint",38,32,296,28,18);
+            summaryDelivery=SummaryLabel("DeliveryStatus",38,68,296,30,22);
+            summaryDeliveryHint=SummaryLabel("DeliveryHint",38,100,296,28,18);
+            summaryMoney=SummaryLabel("Settlement",0,144,336,102,20);
+            summaryFoodIcon=DeliverySharedArtwork.Picture(r,"FoodIcon",null,Vector2.zero,new Vector2(27,27));
+            summaryDeliveryIcon=DeliverySharedArtwork.Picture(r,"DeliveryIcon",null,Vector2.zero,new Vector2(27,27));
+            foreach(var icon in new[]{summaryFoodIcon,summaryDeliveryIcon}) {icon.rectTransform.anchorMin=icon.rectTransform.anchorMax=icon.rectTransform.pivot=new Vector2(0,1);}
+            summaryFoodIcon.rectTransform.anchoredPosition=new Vector2(0,-2);summaryDeliveryIcon.rectTransform.anchoredPosition=new Vector2(0,-70);
+        }
+        Text SummaryLabel(string name,float x,float y,float width,float height,int font)
+        {
+            var label=DeliverySharedArtwork.Label(resultSummary.transform,name,"",Vector2.zero,new Vector2(width,height),font);
+            label.alignment=TextAnchor.UpperLeft;label.supportRichText=true;
+            label.rectTransform.anchorMin=label.rectTransform.anchorMax=label.rectTransform.pivot=new Vector2(0,1);label.rectTransform.anchoredPosition=new Vector2(x,-y);return label;
+        }
+        void RefreshResultContent()
+        {
+            EnsureResultSummary();body.gameObject.SetActive(true);resultScroll.gameObject.SetActive(true);
+            resultSummary.SetActive(!showingResultDetails);resultDetails.gameObject.SetActive(true);resultDetails.transform.SetAsLastSibling();
+            detailsLabel.text=showingResultDetails?"요약 보기":"상세 보기";
+            body.text=showingResultDetails?DeliveryResultDisplay.Sections(presentedResult):"";
+            if(!showingResultDetails) {
+                bool foodOk=presentedResult!=null&&presentedResult.FoodMatches;
+                bool deliveryOk=presentedResult!=null&&presentedResult.DeliveryReasons.Count==0&&presentedResult.PaymentReasons.Count==0;
+                string status=presentedResult==null?"확인하지 않음":null;
+                summaryFood.text="음식 — "+(status??(foodOk?"성공":"실패"));
+                summaryDelivery.text="배달 조건 — "+(status??(deliveryOk?"성공":"실패"));
+                summaryFoodHint.text=foodOk?"재료·수량이 맞아요":"재료·수량 확인";
+                summaryDeliveryHint.text=deliveryOk?"요청한 방식으로 전달했어요":presentedResult?.PaymentReasons.Count>0?"결제·거스름돈 확인":"호출·전달 방법 확인";
+                summaryFoodIcon.sprite=art.Food(foodOk?"success":"failure");summaryDeliveryIcon.sprite=art.Food(deliveryOk?"success":"failure");
+                summaryFoodIcon.gameObject.SetActive(presentedResult!=null);summaryDeliveryIcon.gameObject.SetActive(presentedResult!=null);
+                summaryMoney.text=controller.SettlementSummary;
+            }
+            float height=showingResultDetails?body.preferredHeight+12:144+summaryMoney.preferredHeight;
+            body.rectTransform.sizeDelta=new Vector2(body.rectTransform.sizeDelta.x,Mathf.Max(resultScroll.viewport.rect.height,height));
+            Canvas.ForceUpdateCanvases();resultScroll.verticalNormalizedPosition=1;
         }
     }
 }

@@ -1,0 +1,965 @@
+fileFormatVersion: 2
+guid: 3d195f286ab065547a87059e4c213e45
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2527347247781381407
+    second: student_exchange_black_16_0
+  - first:
+      213: -6649403439355298039
+    second: student_exchange_black_16_1
+  - first:
+      213: 1666096107778542651
+    second: student_exchange_black_16_2
+  - first:
+      213: 8870992707058869065
+    second: student_exchange_black_16_3
+  - first:
+      213: 6583036248553031131
+    second: student_exchange_black_16_4
+  - first:
+      213: -1802900053407829314
+    second: student_exchange_black_16_5
+  - first:
+      213: -5739787677649877928
+    second: student_exchange_black_16_6
+  - first:
+      213: -3522986340710254210
+    second: student_exchange_black_16_7
+  - first:
+      213: 966388094791686643
+    second: student_exchange_black_16_8
+  - first:
+      213: 4603624347915468553
+    second: student_exchange_black_16_9
+  - first:
+      213: 6287052949083926550
+    second: student_exchange_black_16_10
+  - first:
+      213: -751731051948889558
+    second: student_exchange_black_16_11
+  - first:
+      213: -3499613000204455905
+    second: student_exchange_black_16_12
+  - first:
+      213: 7091552746556610534
+    second: student_exchange_black_16_13
+  - first:
+      213: 581983836248142960
+    second: student_exchange_black_16_14
+  - first:
+      213: -1946652663393586579
+    second: student_exchange_black_16_15
+  - first:
+      213: -4662163604288517506
+    second: student_exchange_black_16_16
+  - first:
+      213: 2309768172823537227
+    second: student_exchange_black_16_17
+  - first:
+      213: -3479723825743442453
+    second: student_exchange_black_16_18
+  - first:
+      213: -5755610930777717388
+    second: student_exchange_black_16_19
+  - first:
+      213: 5816415294761223700
+    second: student_exchange_black_16_20
+  - first:
+      213: -3389274870825415174
+    second: student_exchange_black_16_21
+  - first:
+      213: 589509359719208341
+    second: student_exchange_black_16_22
+  - first:
+      213: -6321524885049422497
+    second: student_exchange_black_16_23
+  - first:
+      213: 2793192534582698686
+    second: student_exchange_black_16_24
+  - first:
+      213: -5323780046225869940
+    second: student_exchange_black_16_25
+  - first:
+      213: -5421498768883153068
+    second: student_exchange_black_16_26
+  - first:
+      213: -6936303643011486104
+    second: student_exchange_black_16_27
+  - first:
+      213: 251631135137554993
+    second: student_exchange_black_16_28
+  - first:
+      213: 8414060408977554979
+    second: student_exchange_black_16_29
+  - first:
+      213: -7997239584060548702
+    second: student_exchange_black_16_30
+  - first:
+      213: -8121627222618001403
+    second: student_exchange_black_16_31
+  - first:
+      213: -9105992516585826644
+    second: student_exchange_black_16_32
+  - first:
+      213: 7259366145390648835
+    second: student_exchange_black_16_33
+  - first:
+      213: 2758932568628281335
+    second: student_exchange_black_16_34
+  - first:
+      213: -5695833474436167467
+    second: student_exchange_black_16_35
+  - first:
+      213: 2438846329526645000
+    second: student_exchange_black_16_36
+  - first:
+      213: -2944544297013842823
+    second: student_exchange_black_16_37
+  - first:
+      213: 6339395493716741443
+    second: student_exchange_black_16_38
+  - first:
+      213: -187382370594663594
+    second: student_exchange_black_16_39
+  - first:
+      213: -5091878433345742925
+    second: student_exchange_black_16_40
+  - first:
+      213: 765477109844113090
+    second: student_exchange_black_16_41
+  - first:
+      213: -5339357916501263810
+    second: student_exchange_black_16_42
+  - first:
+      213: -698967851842811275
+    second: student_exchange_black_16_43
+  - first:
+      213: 7176073661928596617
+    second: student_exchange_black_16_44
+  - first:
+      213: 267822305411558962
+    second: student_exchange_black_16_45
+  - first:
+      213: -4139525780339978064
+    second: student_exchange_black_16_46
+  - first:
+      213: -1518864459133842012
+    second: student_exchange_black_16_47
+  - first:
+      213: 5880230311909398132
+    second: student_exchange_black_16_48
+  - first:
+      213: 5455497100200877653
+    second: student_exchange_black_16_49
+  - first:
+      213: -5788851558155834661
+    second: student_exchange_black_16_50
+  - first:
+      213: 4326915591588132859
+    second: student_exchange_black_16_51
+  - first:
+      213: -914784335675793504
+    second: student_exchange_black_16_52
+  - first:
+      213: 5247579553944185074
+    second: student_exchange_black_16_53
+  - first:
+      213: -7146650678661515855
+    second: student_exchange_black_16_54
+  - first:
+      213: 3014790437547019449
+    second: student_exchange_black_16_55
+  - first:
+      213: 7038194105209942471
+    second: student_exchange_black_16_56
+  - first:
+      213: 7991208308111593179
+    second: student_exchange_black_16_57
+  - first:
+      213: -6157776020359659177
+    second: student_exchange_black_16_58
+  - first:
+      213: 4896064939560390848
+    second: student_exchange_black_16_59
+  - first:
+      213: 7763292138581723757
+    second: student_exchange_black_16_60
+  - first:
+      213: 2305234069564260431
+    second: student_exchange_black_16_61
+  - first:
+      213: -5683673864331169205
+    second: student_exchange_black_16_62
+  - first:
+      213: 3032257333862331378
+    second: student_exchange_black_16_63
+  - first:
+      213: 6044008147242745491
+    second: student_exchange_black_16_64
+  - first:
+      213: -1752919187458199506
+    second: student_exchange_black_16_65
+  - first:
+      213: -4069078337793032363
+    second: student_exchange_black_16_66
+  - first:
+      213: 897152777751460950
+    second: student_exchange_black_16_67
+  - first:
+      213: -8895797752619371131
+    second: student_exchange_black_16_68
+  - first:
+      213: 3479540109412221176
+    second: student_exchange_black_16_69
+  - first:
+      213: -1405464414940660689
+    second: student_exchange_black_16_70
+  - first:
+      213: 1630058979152814124
+    second: student_exchange_black_16_71
+  - first:
+      213: 3198438329030505998
+    second: student_exchange_black_16_72
+  - first:
+      213: -5178856951918577269
+    second: student_exchange_black_16_73
+  - first:
+      213: 1913165259816024435
+    second: student_exchange_black_16_74
+  - first:
+      213: 6862922675532618751
+    second: student_exchange_black_16_75
+  - first:
+      213: 8844774416108921939
+    second: student_exchange_black_16_76
+  - first:
+      213: -1781741907105373907
+    second: student_exchange_black_16_77
+  - first:
+      213: 2145233392184995394
+    second: student_exchange_black_16_78
+  - first:
+      213: 8298755880575766899
+    second: student_exchange_black_16_79
+  - first:
+      213: -7287996759486839113
+    second: student_exchange_black_16_80
+  - first:
+      213: 6235066524534327131
+    second: student_exchange_black_16_81
+  - first:
+      213: 5470275179684084577
+    second: student_exchange_black_16_82
+  - first:
+      213: 5782377970836480956
+    second: student_exchange_black_16_83
+  - first:
+      213: 4775244850377423056
+    second: student_exchange_black_16_84
+  - first:
+      213: 378040723453220077
+    second: student_exchange_black_16_85
+  - first:
+      213: -2114654042166525854
+    second: student_exchange_black_16_86
+  - first:
+      213: -7323095910034243642
+    second: student_exchange_black_16_87
+  - first:
+      213: 7218376980880729378
+    second: student_exchange_black_16_88
+  - first:
+      213: 3229016402500832920
+    second: student_exchange_black_16_89
+  - first:
+      213: 321331313161325667
+    second: student_exchange_black_16_90
+  - first:
+      213: -795794495615743310
+    second: student_exchange_black_16_91
+  - first:
+      213: 1662374318886773624
+    second: student_exchange_black_16_92
+  - first:
+      213: -7960667713582195887
+    second: student_exchange_black_16_93
+  - first:
+      213: -6533613833040331957
+    second: student_exchange_black_16_94
+  - first:
+      213: -3950613830021106709
+    second: student_exchange_black_16_95
+  - first:
+      213: -1830351183653033229
+    second: student_exchange_black_16_96
+  - first:
+      213: 7916672683427318366
+    second: student_exchange_black_16_97
+  - first:
+      213: -3937047750085779437
+    second: student_exchange_black_16_98
+  - first:
+      213: -3433991224931958597
+    second: student_exchange_black_16_99
+  - first:
+      213: -5612609060839421643
+    second: student_exchange_black_16_100
+  - first:
+      213: -8841180215525081867
+    second: student_exchange_black_16_101
+  - first:
+      213: 9108471462575227589
+    second: student_exchange_black_16_102
+  - first:
+      213: 8855352047517298987
+    second: student_exchange_black_16_103
+  - first:
+      213: 1281777889858296574
+    second: student_exchange_black_16_104
+  - first:
+      213: 563428594145965914
+    second: student_exchange_black_16_105
+  - first:
+      213: 3100381986227778012
+    second: student_exchange_black_16_106
+  - first:
+      213: 7546525678942882747
+    second: student_exchange_black_16_107
+  - first:
+      213: -850795676837490850
+    second: student_exchange_black_16_108
+  - first:
+      213: 8900265593318292802
+    second: student_exchange_black_16_109
+  - first:
+      213: 8916830868312929805
+    second: student_exchange_black_16_110
+  - first:
+      213: 8021776842756993561
+    second: student_exchange_black_16_111
+  - first:
+      213: -6145998769302616980
+    second: student_exchange_black_16_112
+  - first:
+      213: 6445522037084819831
+    second: student_exchange_black_16_113
+  - first:
+      213: -8666878745027389026
+    second: student_exchange_black_16_114
+  - first:
+      213: -8208661011408533509
+    second: student_exchange_black_16_115
+  - first:
+      213: 3490400577984660444
+    second: student_exchange_black_16_116
+  - first:
+      213: -723541578484925564
+    second: student_exchange_black_16_117
+  - first:
+      213: 8581928495868971023
+    second: student_exchange_black_16_118
+  - first:
+      213: -7913738652119679199
+    second: student_exchange_black_16_119
+  - first:
+      213: -493445879558512386
+    second: student_exchange_black_16_120
+  - first:
+      213: -913058928768930185
+    second: student_exchange_black_16_121
+  - first:
+      213: -7344839858016998568
+    second: student_exchange_black_16_122
+  - first:
+      213: 8032721175198812877
+    second: student_exchange_black_16_123
+  - first:
+      213: -5451669190422644842
+    second: student_exchange_black_16_124
+  - first:
+      213: 4836390764308149662
+    second: student_exchange_black_16_125
+  - first:
+      213: 2593004095594022241
+    second: student_exchange_black_16_126
+  - first:
+      213: -9074812588641363320
+    second: student_exchange_black_16_127
+  - first:
+      213: -7302311562827196329
+    second: student_exchange_black_16_128
+  - first:
+      213: 2588296656433727334
+    second: student_exchange_black_16_129
+  - first:
+      213: -2277320921040178771
+    second: student_exchange_black_16_130
+  - first:
+      213: 5390397145835299319
+    second: student_exchange_black_16_131
+  - first:
+      213: -1077710353259082698
+    second: student_exchange_black_16_132
+  - first:
+      213: 5970296231633106907
+    second: student_exchange_black_16_133
+  - first:
+      213: 1206655424639077124
+    second: student_exchange_black_16_134
+  - first:
+      213: -7009964423724710241
+    second: student_exchange_black_16_135
+  - first:
+      213: -2979583898904142532
+    second: student_exchange_black_16_136
+  - first:
+      213: -540328659436739546
+    second: student_exchange_black_16_137
+  - first:
+      213: -2300968594441649856
+    second: student_exchange_black_16_138
+  - first:
+      213: 855826931013361533
+    second: student_exchange_black_16_139
+  - first:
+      213: -4674021764756695632
+    second: student_exchange_black_16_140
+  - first:
+      213: -7876620114950445557
+    second: student_exchange_black_16_141
+  - first:
+      213: -7493685114914496807
+    second: student_exchange_black_16_142
+  - first:
+      213: -2453446911330576673
+    second: student_exchange_black_16_143
+  - first:
+      213: 7510230697850382785
+    second: student_exchange_black_16_144
+  - first:
+      213: -8048138183996561567
+    second: student_exchange_black_16_145
+  - first:
+      213: -5456432892395876207
+    second: student_exchange_black_16_146
+  - first:
+      213: 3881024115355292522
+    second: student_exchange_black_16_147
+  - first:
+      213: 36696147345789623
+    second: student_exchange_black_16_148
+  - first:
+      213: -2713779395499410937
+    second: student_exchange_black_16_149
+  - first:
+      213: -8672435614086188976
+    second: student_exchange_black_16_150
+  - first:
+      213: 6614009704280272828
+    second: student_exchange_black_16_151
+  - first:
+      213: 7658397344253465118
+    second: student_exchange_black_16_152
+  - first:
+      213: -6351885196580035029
+    second: student_exchange_black_16_153
+  - first:
+      213: 2531981333993947484
+    second: student_exchange_black_16_154
+  - first:
+      213: -9198446022183925776
+    second: student_exchange_black_16_155
+  - first:
+      213: -2715894936441520260
+    second: student_exchange_black_16_156
+  - first:
+      213: 7753383296800123029
+    second: student_exchange_black_16_157
+  - first:
+      213: -6939529500045789695
+    second: student_exchange_black_16_158
+  - first:
+      213: -6723464527201559223
+    second: student_exchange_black_16_159
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 1
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: 00_pose
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 941
+        width: 313
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2689b87f01a5a474d9749e984abaea10
+      internalID: 344062807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_pose
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 941
+        width: 314
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e13b3d5123d60cd40817307e4946682e
+      internalID: -106270528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_pose
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 941
+        width: 313
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2f680a3614d1e74d893699a082580e1
+      internalID: 741848597
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_pose
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 941
+        width: 314
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53a896519b5f6d04ead3645800df69ed
+      internalID: -253674610
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_pose
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 627
+        width: 313
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16cdea45ec6b372488e802d5797966ec
+      internalID: -601782508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 05_pose
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 627
+        width: 314
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2db097d424f7b640a94209e56f40ed5
+      internalID: 20101146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 06_pose
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 627
+        width: 313
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 78a4daa828f5f9e469572f9872fe46dc
+      internalID: 1395281232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 07_pose
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 627
+        width: 314
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b90bb829cb687643ba1ecf4bbcf716c
+      internalID: 272903807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 08_pose
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 314
+        width: 313
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 243e7f3fdbb2de84eb8c10fffe3bb018
+      internalID: 1195665838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 09_pose
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 314
+        width: 314
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4bbe46991d0a797418f8f8be843fc3f0
+      internalID: 92973304
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 10_pose
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 314
+        width: 313
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bbb933eb193952f449d983a4c08a730d
+      internalID: -356440298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 11_pose
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 314
+        width: 314
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 145f35070646b8f4880db2cb0bb5d269
+      internalID: 162196477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 12_pose
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 313
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1430f07e66a8ab94c95095b6b9d5cc7c
+      internalID: -1188245236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 13_pose
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 0
+        width: 314
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4428d5f30ff93b41bb79b9c51542e59
+      internalID: -100242148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 14_pose
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 0
+        width: 313
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b079e767cc9b95948be625bbebb02250
+      internalID: -746394259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 15_pose
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 0
+        width: 314
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f8c1b820d2061e43b77dff2a6b191b2
+      internalID: -2039533482
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: ace6eb0c1dcbd214fabc4683ab9efee9
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      00_pose: 344062807
+      01_pose: -106270528
+      02_pose: 741848597
+      03_pose: -253674610
+      04_pose: -601782508
+      05_pose: 20101146
+      06_pose: 1395281232
+      07_pose: 272903807
+      08_pose: 1195665838
+      09_pose: 92973304
+      10_pose: -356440298
+      11_pose: 162196477
+      12_pose: -1188245236
+      13_pose: -100242148
+      14_pose: -746394259
+      15_pose: -2039533482
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
