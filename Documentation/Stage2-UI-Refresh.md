@@ -37,3 +37,38 @@
 기존 75초 하이라이트의 UI를 수정된 게임 UI로 합성한다. 원본 플레이·배달 결과·보상·현금 입력값·자막 타임라인·오디오는 유지한다. 별도 재촬영 영상이 아니며 원본 파일도 보존한다. 영상 작업 파일과 합성 스크립트는 `UserSettings/Stage2UiRefresh`에 보관한다.
 
 사용자의 2026-11-14 후속 요청으로 선생님 방향 추첨 간격을 5~8초로 조정하고, 이 UI 변경과 함께 `stage2` 브랜치에 반영한다.
+
+## 후속: 튜토리얼과 같은 학교 배달 과정
+
+사용자 제공 `2026-11-14 22-24-27.mp4`와 “F부터 전체 과정” 답변을 기준으로, Stage2는 F를 누르면 닫힌 교실 문 앞 1인칭 화면에서 시작한다. 기존 방식 3개와 노크 O/X, 봉투를 선택하고 튜토리얼의 전달 확인창을 거친다. 확인창은 배달지·실제 봉투 내용·선택한 행동을 보여 주며, 직접 전달은 선결제/현금 구분도 한 줄로 표시한다. 다시 선택하거나 닫으면 봉투를 소비하지 않는다.
+
+문 앞 놓기는 두 손으로 봉투를 내리고 접지한 다음 손을 놓고 거둔 뒤 시선을 복귀한다. 기존 튜토리얼 손·봉투 포즈를 재사용하며, 노크를 골라도 학생이 나오거나 문이 열리지 않는다. 선결제/현금 전달은 확인 후 기존 학생 등장·봉투 수령·결제 경로로 이어진다. 순찰·발각·시간 흐름·C 은신 및 기존 설명창 원화는 유지한다. F부터 복도가 가려지므로 접근 경고등은 선택/확인 단계부터 표시한다.
+
+검증 복사본의 다음 게임 테스트 10개가 통과했다. 확인 취소와 뒤늦은 콜백의 무정산, 접지 후 봉투 위치 유지, 노크 유무 감액, 정상 현금/30% 감액, 등장 중 발각·시간 종료, 튜토리얼 재도전과 Stage1 회귀를 포함한다.
+
+- `SchoolDoorstepPlanCanCancelAndKnockChoiceControlsPenalty`
+- `SchoolReviewKeepsPatrolAndCanCancelBeforeDelivery`
+- `CashStudentReceivesCorrectChangeAndCancellationKeepsBag`
+- `CashStudentWrongChangeDeductsThirtyAndShowsAngryReaction`
+- `DoorStudentWithoutKnockHasNoTapAndClosesAfterDeduction`
+- `TeacherCanCatchDuringDoorOpeningBeforeAnySettlement`
+- `DeadlineDuringDoorOpeningCannotReopenPayment`
+- `ExactFoodWrongDeliveryRetriesAtMapThenCompletesWithoutCooking`
+- `MainStageKeepsConsumptionSettlementAndHidesTutorialGuide`
+- `DoorstepBagIsLargerBesideTheDoorAndPersistsInCorridor`
+
+XML/로그는 `UserSettings/Stage2TutorialMatch`에 있다. 새 게임 화면에서 전달 확인·손 내려놓기·손 회수·결과 복귀를 캡처해 확인했다. 미디어 추출 절차는 게임 테스트 수에 포함하지 않는다.
+
+발표용 수정본은 `UserSettings/Stage2TutorialMatch/CookAndRun_Stage2_Highlights_Tutorial_Delivery.mp4`다. 새 게임에서 캡처한 배달 과정과 마지막 배달 시도 화면을 기존 75초 영상에 합성하고 해당 자막을 수정했다. 기존 배달 성패·보상·마지막 시간 초과·오디오는 유지한다. 원본 녹화 자체가 새 기능으로 바뀐 것은 아니며, 원본 파일을 보존한다. 합성 스크립트·사용 프레임 기록도 같은 폴더에 둔다.
+
+출력은 1920×1080, 30fps, 75.43초(2,263프레임)이며 전체 디코딩 검사를 통과했다. 오디오 스트림은 기존 UI 수정본과 SHA-256이 같다. 바탕 화면의 `스테이지2_발표용_하이라이트_75초_배달연출수정본.mp4`로 복사하고 파일 해시를 확인했다. 이번 후속 변경은 로컬 작업으로 두며 푸시하지 않는다.
+
+## 후속 보정: 선택 순서와 튜토리얼 크기·배치
+
+앞 수정본에서는 F부터 1인칭으로 전환했지만 방식/노크 메뉴와 가방을 함께 표시한 부분이 남아 있었다. 사용자 지적에 따라 F → 방식만 선택 → 노크 O/X만 선택 → 가방 → 전달 확인으로 화면을 완전히 분리했다. 방식/노크 단계의 봉투 선택과 가방 단계의 오래된 행동 선택 콜백은 거부한다. 확인창에서 다시 선택하면 방식/노크를 유지하고 가방으로 돌아간다. 실제 봉투 소비·정산 시점은 바꾸지 않는다.
+
+학교 행동 버튼은 튜토리얼 공용 버튼의 RectTransform 위치·크기를 읽고 같은 메뉴 배치 함수를 쓴다. 가방·확인창·내용창의 학교 전용 배율과 오른쪽 고정 배치를 제거했다. 튜토리얼과 같은 공용 크기·배치 계산을 사용하고, 학교 주문창도 피해야 할 영역으로 등록해 제목이나 버튼이 가려지지 않게 한다. 1280×720과 960×540 화면을 캡처해 확인했다.
+
+새 영상은 `UserSettings/Stage2TutorialMatch/CookAndRun_Stage2_Highlights_Tutorial_Delivery_Sequence.mp4`이며, 방식/노크 선택 화면에는 가방이 없고 노크 선택 후에만 가방이 열린다. 해당 단계의 자막도 ‘배달 방식 → 노크 여부 → 봉투 선택’으로 수정했다. 이전 영상 파일은 보존한다.
+
+후속 검증은 문 앞 배달/취소/노크 감액, 선결제 전달, 현금 전달, 확인 중 순찰/발각, 튜토리얼 재도전의 게임 테스트 5개가 통과했다(`sequence.xml`, `sequence-layout.xml`, `sequence-check.xml`의 해당 테스트 최신 결과). 해상도 캡처가 되돌린 Canvas를 다시 갱신한 뒤 주문창·가방·내용창·확인창의 겹침도 검사했다. 영상 전체 디코딩 검사와 오디오 동일성 검사를 통과했으며, 75.43초 수정본을 바탕 화면의 `스테이지2_발표용_하이라이트_75초_배달순서수정본.mp4`에 저장하고 복사 해시를 확인했다. 커밋·푸시는 하지 않았다.

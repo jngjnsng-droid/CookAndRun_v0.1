@@ -46,7 +46,7 @@ namespace CookAndRun.Delivery
                     Picture(card,"Student",Student(art,0),new Vector2(5,6),new Vector2(72,118));
                 }
             }
-            Label(panel,"GuideReminder",cooking?"왼쪽은 음식·재료 수량, 오른쪽은 배달·결제 요청 · 포장 중에도 시간은 흘러요":"응대 중 경고등: 노랑 5초 이내 / 빨강 3초 이내 · 거리 ÷ 선생님 속도 기준",new Vector2(0,-168),new Vector2(904,38),20);
+            Label(panel,"GuideReminder",cooking?"왼쪽은 음식·재료 수량, 오른쪽은 배달·결제 요청 · 포장 중에도 시간은 흘러요":"응대 중 경고등: 노랑 7초 이내 / 빨강 5초 이내 · 거리 ÷ 선생님 속도 기준",new Vector2(0,-168),new Vector2(904,38),20);
             Place((RectTransform)confirm.transform,new Vector2(0,-222),new Vector2(370,52));
             confirm.GetComponentInChildren<Text>().text=cooking?"알겠어요 · 주문 확인":"알겠어요 · 배달 시작";
         }

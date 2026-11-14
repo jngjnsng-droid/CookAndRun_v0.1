@@ -199,7 +199,7 @@ public sealed partial class Stage2SchoolTests
         int room=int.Parse(order.destinationId);SetSafeSchoolPatrol(school,c.doors[room-101].position.x);
         school.enabled=false;c.player.position=new Vector3(c.doors[room-101].position.x,c.player.position.y,0);
         Assert.IsTrue(run.TryReceiveCookedBag(new Bag{id="door-student",contents=order.expected},run.AttemptToken));
-        yield return null;c.OpenInteraction();PlanSchool(c,"door-student",order);c.OpenConfirmation();school.enabled=true;
+        yield return null;c.OpenInteraction();PlanSchool(c,"door-student",order);ReviewAndConfirmSchoolPlan(c);school.enabled=true;
         yield return WaitSchoolStudent(c);Assert.IsTrue(c.IsSchoolStudentOpen);Assert.IsFalse(c.ProtectsFromSchoolDetection);
         long wallet=flow.Session.Wallet;float x=school.Patrol.X;double seconds=flow.Session.RemainingSeconds;
         yield return new WaitForSeconds(.15f);Assert.AreNotEqual(x,school.Patrol.X);Assert.Less(flow.Session.RemainingSeconds,seconds);
@@ -336,19 +336,19 @@ public sealed partial class Stage2SchoolTests
         SetSafeSchoolPatrol(school,c.doors[room-101].position.x);
         Assert.IsTrue(run.TryReceiveCookedBag(new Bag{id="school-test-bag",contents=o.expected},run.AttemptToken));
         school.enabled=false;c.player.position=new Vector3(c.doors[room-101].position.x,c.player.position.y,0);yield return null;school.enabled=true;
-        SchoolKey(school,UnityEngine.InputSystem.Key.F);Assert.IsFalse(c.firstPerson.IsOpen);Assert.IsTrue(c.view.window.activeSelf);Assert.IsFalse(school.Choosing);
+        SchoolKey(school,UnityEngine.InputSystem.Key.F);Assert.IsTrue(c.firstPerson.IsOpen);Assert.IsFalse(c.firstPerson.npc.gameObject.activeSelf);Assert.IsFalse(c.view.window.activeSelf);Assert.IsFalse(school.Choosing);
         Assert.AreEqual(DeliveryAction.None,run.Batch.Calls(run.SelectedOrder));
         var flow=GameFlowController.Instance;float teacherX=school.Patrol.X;double time=flow.Session.RemainingSeconds;
         yield return new WaitForSeconds(.2f);Assert.AreNotEqual(teacherX,school.Patrol.X);Assert.Less(flow.Session.RemainingSeconds,time);
         Assert.AreEqual(o.awkwardKorean?330:560,run.hud.ordersPanel.GetComponent<Stage1OrderBoard>().PanelSize.x);
         AssertWrittenOrder(run.hud.ordersPanel.transform,o);Capture("07_ClassroomBagSelection");
-        var slot=c.view.slots.Single(s=>s.BagId=="school-test-bag");ClickVisible(slot.button);Assert.IsTrue(slot.selection.enabled);
         yield return null;ClickVisible(c.view.transform.Find("SchoolDeliveryMethods/SchoolQuiet").GetComponent<UnityEngine.UI.Button>());
         yield return null;ClickVisible(c.view.transform.Find("SchoolDeliveryMethods/SchoolKnock").GetComponent<UnityEngine.UI.Button>());
+        yield return null;var slot=c.view.slots.Single(s=>s.BagId=="school-test-bag");ClickVisible(slot.button);Assert.IsTrue(slot.selection.enabled);
         Assert.IsTrue(c.view.primary.interactable);Assert.AreEqual(DeliveryAction.None,run.Batch.Calls(run.SelectedOrder));
         flow.SetPaused(true);time=flow.Session.RemainingSeconds;teacherX=school.Patrol.X;
         yield return new WaitForSecondsRealtime(.15f);Assert.AreEqual(time,flow.Session.RemainingSeconds);Assert.AreEqual(teacherX,school.Patrol.X);
-        flow.SetPaused(false);yield return null;yield return null;ClickVisible(c.view.primary);yield return WaitSchoolStudent(c);Assert.IsTrue(c.IsSchoolStudentOpen);c.Confirm();
+        flow.SetPaused(false);yield return null;yield return null;ClickVisible(c.view.primary);Assert.IsTrue(c.IsSchoolReviewOpen);yield return null;ClickVisible(c.view.primary);yield return WaitSchoolStudent(c);Assert.IsTrue(c.IsSchoolStudentOpen);c.Confirm();
         yield return Until(()=>c.ReactionFinished);Assert.AreEqual(1,flow.Session.CompletedOrders);
         Assert.AreEqual(10000,flow.Session.ChapterRevenue);Assert.AreEqual(0,run.Batch.Delivery.BagCount);Assert.IsFalse(c.IsSchoolStudentOpen);Assert.IsTrue(c.firstPerson.DoorIsClosed);Assert.IsTrue(c.firstPerson.ExitFullyOccluded);
         Capture("08_ClassroomSettlement");c.AcknowledgeResult();Assert.IsFalse(c.IsSchoolClassroomOpen);
@@ -592,13 +592,13 @@ public sealed partial class Stage2SchoolTests
         string id="manual-method-test";Assert.IsTrue(run.TryReceiveCookedBag(new Bag{id=id,contents=order.expected},run.AttemptToken));
         school.enabled=false;int wrongRoom=Enumerable.Range(101,5).First(room=>!run.Batch.Rooms.Contains(room));
         c.player.position=new Vector3(c.doors[wrongRoom-101].position.x,c.player.position.y,0);yield return null;
-        c.OpenInteraction();PlanSchool(c,id,run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[run.SelectedOrder]),true);c.OpenConfirmation();yield return WaitSchoolStudent(c);Assert.IsTrue(c.IsSchoolStudentOpen);
+        c.OpenInteraction();PlanSchool(c,id,run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[run.SelectedOrder]),true);ReviewAndConfirmSchoolPlan(c);yield return WaitSchoolStudent(c);Assert.IsTrue(c.IsSchoolStudentOpen);
         Assert.AreNotEqual(3,c.firstPerson.Stage1CustomerIndex,"다른 교실의 학생은 교환학생 주문과 무관");
         StringAssert.Contains("배달지가 달라요",Object.FindFirstObjectByType<SchoolPaymentView>().GetComponentsInChildren<UnityEngine.UI.Text>().Single(t=>t.name=="Message").text);
         Capture("22_WrongClassroomWarning");c.Close();
         foreach(string orderId in run.Batch.OrderIds) {
             var current=run.Batch.Delivery.ReadOrder(orderId);int room=int.Parse(current.destinationId);
-            c.player.position=new Vector3(c.doors[room-101].position.x,c.player.position.y,0);yield return null;c.OpenInteraction();PlanSchool(c,id,current,true);c.OpenConfirmation();yield return WaitSchoolStudent(c);
+            c.player.position=new Vector3(c.doors[room-101].position.x,c.player.position.y,0);yield return null;c.OpenInteraction();PlanSchool(c,id,current,true);ReviewAndConfirmSchoolPlan(c);yield return WaitSchoolStudent(c);
             Assert.AreEqual(current.awkwardKorean?3:Array.IndexOf(run.Batch.Rooms,room),c.firstPerson.Stage1CustomerIndex);
             AssertWrittenOrder(run.hud.ordersPanel.transform,current);Assert.IsFalse(c.view.transform.Find("SchoolDeliveryMethods").gameObject.activeSelf);
             Assert.IsFalse(c.SelectSchoolMethod(1));Assert.IsFalse(c.SelectSchoolMethod(2));
@@ -644,24 +644,74 @@ public sealed partial class Stage2SchoolTests
             school.enabled=false;c.player.position=new Vector3(c.doors[room-101].position.x,c.player.position.y,0);
             string id="doorstep-"+turn;Assert.IsTrue(run.TryReceiveCookedBag(new Bag{id=id,contents=order.expected},run.AttemptToken));
             yield return null;c.OpenInteraction();school.enabled=true;yield return null;yield return null;
+            Assert.IsTrue(c.IsSchoolFirstPersonOpen);Assert.IsTrue(c.firstPerson.DoorIsClosed);
+            Assert.IsFalse(c.firstPerson.npc.gameObject.activeSelf);Assert.IsTrue(school.ApproachLight.Visible);
             Assert.IsFalse(c.IsSchoolClassroomOpen);Assert.IsFalse(c.ProtectsFromSchoolDetection);
+            Assert.IsFalse(c.view.window.activeSelf);Assert.IsFalse(c.view.bagArea.activeInHierarchy);
+            c.SelectBag(id);c.OpenConfirmation();Assert.IsFalse(c.IsSchoolReviewOpen,"행동 선택 전 봉투 콜백을 거부");
+            var methods=(RectTransform)c.view.transform.Find("SchoolDeliveryMethods");
+            var pack=c.view.assetPack;
+            foreach(var artwork in new[]{pack.schoolDoorstep,pack.schoolPrepaid,pack.schoolCash,pack.schoolKnockYes,pack.schoolKnockNo}) {
+                Assert.IsNotNull(artwork.normal);Assert.IsNotNull(artwork.highlighted);Assert.IsNotNull(artwork.pressed);
+                Assert.AreNotSame(artwork.normal,artwork.highlighted);Assert.AreNotSame(artwork.highlighted,artwork.pressed);
+            }
+            var doorButton=methods.Find("SchoolKnock").GetComponent<UnityEngine.UI.Button>();
+            Assert.AreSame(pack.schoolDoorstep.normal,doorButton.image.sprite);
+            Assert.AreEqual(UnityEngine.UI.Selectable.Transition.SpriteSwap,doorButton.transition);
+            foreach(Transform child in doorButton.transform)Assert.IsFalse(child.gameObject.activeSelf,"원화 위에 일반 텍스트/키캡/아이콘을 겹치지 않음");
+            Assert.AreEqual(((RectTransform)c.view.actionArea.transform).sizeDelta,methods.sizeDelta);
+            Assert.AreEqual(((RectTransform)c.view.actionButtons[1].transform).sizeDelta,((RectTransform)methods.Find("SchoolKnock")).sizeDelta,"튜토리얼과 같은 행동 버튼 크기");
             Capture("Methods_"+turn);if(turn==0)Capture("Methods_Small",960,540);Assert.AreEqual(DeliveryAction.None,batch.Calls(0));
-            Assert.IsTrue(c.SelectSchoolMethod(1));Assert.IsTrue(c.ChooseSchoolKnock(true));c.Close();
+            Assert.IsTrue(c.SelectSchoolMethod(1));Assert.IsFalse(c.view.window.activeSelf);
+            Assert.IsTrue(c.ChooseSchoolKnock(true));Assert.IsTrue(c.view.bagArea.activeInHierarchy);Assert.IsFalse(methods.gameObject.activeSelf);c.Close();
             Assert.AreEqual(DeliveryAction.None,batch.Calls(0));Assert.AreEqual(1,batch.Delivery.BagCount);Assert.AreEqual(turn,flow.Session.CompletedOrders);
             yield return null;yield return null;c.OpenInteraction();yield return null;
-            ClickVisible(c.view.slots.Single(slot=>slot.BagId==id).button);yield return null;
             ClickVisible(c.view.transform.Find("SchoolDeliveryMethods/SchoolKnock").GetComponent<UnityEngine.UI.Button>());yield return null;
+            Assert.IsFalse(c.view.window.activeSelf);Assert.AreSame(pack.schoolKnockYes.normal,doorButton.image.sprite);Capture("Knock_Only_"+turn);
             ClickVisible(c.view.transform.Find(chosenKnock?"SchoolDeliveryMethods/SchoolKnock":"SchoolDeliveryMethods/SchoolQuiet").GetComponent<UnityEngine.UI.Button>());yield return null;
+            Assert.IsTrue(c.SchoolChoosingBag);Assert.IsFalse(methods.gameObject.activeSelf);
+            Assert.IsFalse(c.SelectSchoolMethod(2));Assert.IsFalse(c.ChooseSchoolKnock(!chosenKnock),"가방 단계의 오래된 노크 콜백은 무시");
+            ClickVisible(c.view.slots.Single(slot=>slot.BagId==id).button);yield return null;
             Capture("KnockChoice_"+turn);if(turn==0)Capture("KnockChoice_Small",960,540);Assert.AreEqual(DeliveryAction.None,batch.Calls(0));
             yield return null;
+            // 캡처가 임시로 바꾼 Canvas/카메라를 복원한 뒤 실제 화면 좌표를 다시 계산한다.
+            Canvas.ForceUpdateCanvases();run.hud.RefreshResponsiveLayout();c.view.SendMessage("LateUpdate");Canvas.ForceUpdateCanvases();
             var uiRoot=(RectTransform)c.view.transform;
             var bagDetails=DeliveryUiLayout.Bounds((RectTransform)c.view.tooltip.transform,uiRoot);
             Assert.IsFalse(bagDetails.Overlaps(DeliveryUiLayout.Bounds((RectTransform)run.hud.ordersPanel.transform,uiRoot)),"봉투 내용과 주문창 분리");
-            Assert.IsFalse(bagDetails.Overlaps(DeliveryUiLayout.Bounds((RectTransform)c.view.window.transform,uiRoot)),"봉투 내용과 가방 분리");
-            ClickVisible(c.view.primary);c.Confirm();Assert.AreEqual(turn+1,flow.Session.CompletedOrders);Assert.AreEqual(0,batch.Delivery.BagCount);
+            Assert.IsFalse(bagDetails.Overlaps(DeliveryUiLayout.Bounds((RectTransform)c.view.window.transform,uiRoot)),"봉투 내용과 가방 분리: "+bagDetails+" / "+DeliveryUiLayout.Bounds((RectTransform)c.view.window.transform,uiRoot)+" 화면 "+uiRoot.rect);
+            Assert.IsFalse(DeliveryUiLayout.Bounds((RectTransform)c.view.window.transform,uiRoot).Overlaps(DeliveryUiLayout.Bounds((RectTransform)run.hud.ordersPanel.transform,uiRoot)),"배달 가방과 주문창 분리");
+            ClickVisible(c.view.primary);Assert.IsTrue(c.IsSchoolReviewOpen);
+            Assert.AreEqual(turn,flow.Session.CompletedOrders);Assert.AreEqual(1,batch.Delivery.BagCount);
+            Assert.AreEqual(DeliveryAction.None,batch.Calls(0));
+            Capture("Doorstep_Review_"+turn);
+            yield return null;
+            Canvas.ForceUpdateCanvases();run.hud.RefreshResponsiveLayout();c.view.SendMessage("LateUpdate");Canvas.ForceUpdateCanvases();
+            Assert.IsFalse(DeliveryUiLayout.Bounds((RectTransform)c.view.window.transform,uiRoot).Overlaps(DeliveryUiLayout.Bounds((RectTransform)run.hud.ordersPanel.transform,uiRoot)),"전달 확인과 주문창 분리");
+            if(turn==0) {
+                c.OpenBag();Assert.IsTrue(c.IsSchoolFirstPersonOpen);Assert.IsFalse(c.IsSchoolReviewOpen);
+                Assert.AreEqual(1,batch.Delivery.BagCount);Assert.AreEqual(turn,flow.Session.CompletedOrders);
+                Assert.IsTrue(c.SchoolChoosingBag);Assert.AreEqual(chosenKnock,c.SchoolKnockChoice);
+                c.SelectBag(id);c.OpenConfirmation();
+            }
+            c.Confirm();Assert.AreEqual(turn+1,flow.Session.CompletedOrders);Assert.AreEqual(0,batch.Delivery.BagCount);
             Assert.IsTrue(batch.LeftBags[room-101]);Assert.AreEqual(chosenKnock,(c.LastResult.Actions&DeliveryAction.Knock)!=0);
-            Assert.AreEqual(turn!=2,c.LastResult.Success);Assert.IsFalse(c.firstPerson.IsOpen);
-            yield return Until(()=>c.ReactionFinished);c.AcknowledgeResult();yield return null;
+            Assert.AreEqual(turn!=2,c.LastResult.Success);Assert.IsTrue(c.firstPerson.IsOpen);
+            bool sawPlace=false,sawRelease=false,sawLookUp=false;double beforeTime=flow.Session.RemainingSeconds;float beforeTeacher=school.Patrol.X;
+            float deadline=Time.realtimeSinceStartup+20;
+            while(!c.ReactionFinished && Time.realtimeSinceStartup<deadline) {
+                var p=c.firstPerson;
+                if(p.Phase==DeliveryPresentationPhase.Placing && !sawPlace) {sawPlace=true;Assert.IsTrue(p.stage1Art.playerHands.place.Contains(p.hands.sprite));Capture("Doorstep_Placing_"+turn);}
+                if(p.GroundReleaseTick>=0 && !sawRelease) {sawRelease=true;Assert.Greater(p.GroundReleaseTick,p.GroundContactTick);Capture("Doorstep_Release_"+turn);}
+                if(p.Phase==DeliveryPresentationPhase.LookingUp && !sawLookUp) {sawLookUp=true;Capture("Doorstep_LookUp_"+turn);}
+                if(p.BagGrounded)Assert.Less(p.GroundProjectionError,.01f);
+                Assert.IsFalse(p.npc.gameObject.activeSelf);Assert.IsTrue(p.DoorIsClosed);
+                yield return null;
+            }
+            Assert.IsTrue(c.ReactionFinished);Assert.IsTrue(sawPlace && sawRelease && sawLookUp);
+            Assert.AreEqual(chosenKnock?2:0,c.firstPerson.KnockContacts);Assert.AreEqual(0,c.firstPerson.BellSoundCount);
+            Assert.Less(flow.Session.RemainingSeconds,beforeTime);Assert.AreNotEqual(beforeTeacher,school.Patrol.X);
+            Assert.IsFalse(c.firstPerson.IsOpen);c.AcknowledgeResult();yield return null;
         }
         Assert.AreEqual(27000,flow.Session.ChapterRevenue,"노크 누락 한 건만 30% 감액, 중복 정산 없음");
     }
@@ -671,12 +721,19 @@ public sealed partial class Stage2SchoolTests
         yield return null;
     }
     static void SetSchoolBatch(Stage1Run run,Stage1Batch batch) => typeof(Stage1Run).GetField("<Batch>k__BackingField",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).SetValue(run,batch);
-    static void PlanSchool(Stage1DeliveryController c,string bag,DeliveryOrder order,bool forceHand=false)
+    static void PlanSchool(Stage1DeliveryController c,string bag,DeliveryOrder order,bool forceHand=false,bool? overrideKnock=null)
     {
-        c.SelectBag(bag);
         Assert.IsTrue(c.SelectSchoolMethod(!forceHand && (order.required&DeliveryAction.Door)!=0?1:order.payment==DeliveryPayment.Cash?3:2));
-        Assert.IsTrue(c.ChooseSchoolKnock(forceHand || (order.required&DeliveryAction.Knock)!=0));
+        Assert.IsTrue(c.ChooseSchoolKnock(overrideKnock ?? (forceHand || (order.required&DeliveryAction.Knock)!=0)));
+        c.SelectBag(bag);
         Assert.IsTrue(c.CanConfirmSchoolPlan);
+    }
+    static void ReviewAndConfirmSchoolPlan(Stage1DeliveryController c)
+    {
+        int bags=c.RemainingBags,completed=GameFlowController.Instance.Session.CompletedOrders;
+        c.OpenConfirmation();Assert.IsTrue(c.IsSchoolReviewOpen);Assert.IsTrue(c.IsSchoolFirstPersonOpen);
+        Assert.AreEqual(bags,c.RemainingBags);Assert.AreEqual(completed,GameFlowController.Instance.Session.CompletedOrders);
+        c.Confirm();
     }
     [UnityTearDown]public IEnumerator Cleanup()
     {

@@ -12,6 +12,31 @@ using Object=UnityEngine.Object;
 
 public sealed partial class Stage2SchoolTests
 {
+    [UnityTest]public IEnumerator SchoolReviewKeepsPatrolAndCanCancelBeforeDelivery()
+    {
+        if(!Application.isPlaying)EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        yield return new EnterPlayMode();yield return ReviewBeforeDelivery();yield return new ExitPlayMode();
+    }
+    static IEnumerator ReviewBeforeDelivery()
+    {
+        yield return LoadSchool();var run=Stage1Run.Instance;var flow=GameFlowController.Instance;
+        var school=Object.FindFirstObjectByType<SchoolDeliveryController>();var c=school.delivery;
+        SetSchoolBatch(run,PaymentBatch(true));var order=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[0]);int room=int.Parse(order.destinationId);
+        SetSafeSchoolPatrol(school,c.doors[room-101].position.x);
+        school.enabled=false;c.player.position=new Vector3(c.doors[room-101].position.x,c.player.position.y,0);
+        Assert.IsTrue(run.TryReceiveCookedBag(new Bag{id="review",contents=order.expected},run.AttemptToken));yield return null;
+        school.enabled=true;c.OpenInteraction();c.Confirm();Assert.AreEqual(0,flow.Session.CompletedOrders);
+        PlanSchool(c,"review",order);c.OpenConfirmation();Assert.IsTrue(c.IsSchoolReviewOpen);
+        double time=flow.Session.RemainingSeconds;float x=school.Patrol.X;
+        yield return new WaitForSeconds(.2f);Assert.Less(flow.Session.RemainingSeconds,time);Assert.AreNotEqual(x,school.Patrol.X);
+        Assert.IsTrue(school.ApproachLight.Visible);Assert.IsFalse(c.IsSchoolStudentOpen);
+        Assert.AreEqual(DeliveryAction.None,run.Batch.Calls(0));c.Close();
+        Assert.IsFalse(c.IsSchoolFirstPersonOpen);Assert.AreEqual(1,run.Batch.Delivery.BagCount);Assert.AreEqual(0,flow.Session.CompletedOrders);
+        yield return null;c.OpenInteraction();PlanSchool(c,"review",order);c.OpenConfirmation();
+        PutTeacherNear(school,.3f);yield return null;yield return null;
+        Assert.IsTrue(run.Ended);Assert.AreEqual(0,flow.Session.CompletedOrders);Assert.IsFalse(c.firstPerson.IsOpen);
+        c.Confirm();Assert.AreEqual(0,flow.Session.CompletedOrders,"발각 뒤 남은 확인 콜백은 무시");
+    }
     [Test]public void TeacherWarningUsesStraightDistanceWithoutChangingPatrol()
     {
         foreach(int direction in new[]{-1,1}) {
@@ -48,8 +73,8 @@ public sealed partial class Stage2SchoolTests
         SetSafeSchoolPatrol(school,c.doors[room-101].position.x);
         Assert.IsTrue(run.TryReceiveCookedBag(new Bag{id=bag,contents=order.expected},run.AttemptToken));
         school.enabled=false;c.player.position=new Vector3(c.doors[room-101].position.x,c.player.position.y,0);yield return null;
-        school.enabled=true;c.OpenInteraction();PlanSchool(c,bag,order);Assert.IsTrue(c.ChooseSchoolKnock(knock));
-        Assert.IsFalse(school.ApproachLight.Visible);c.OpenConfirmation();
+        school.enabled=true;c.OpenInteraction();PlanSchool(c,bag,order,overrideKnock:knock);
+        Assert.IsFalse(school.ApproachLight.Visible);ReviewAndConfirmSchoolPlan(c);
         Assert.IsTrue(c.firstPerson.IsOpen);Assert.IsTrue(c.firstPerson.door.gameObject.activeSelf);Assert.IsTrue(c.firstPerson.DoorIsClosed);
         Assert.IsFalse(c.firstPerson.npc.gameObject.activeSelf);Assert.AreEqual(DeliveryCustomerState.Emerging,c.CustomerState);
         Assert.AreEqual(c.firstPerson.stage1Art.background,c.firstPerson.composition.Find("ApartmentEntrance").GetComponent<Image>().sprite);
@@ -62,12 +87,13 @@ public sealed partial class Stage2SchoolTests
         yield return WaitSchoolStudent(c);Assert.AreEqual(2,c.firstPerson.KnockContacts);Assert.IsTrue(c.firstPerson.npc.gameObject.activeInHierarchy);
         var light=school.ApproachLight;Assert.IsTrue(light.Visible);Assert.IsTrue(c.CanEditSchoolCash);
         // 실제 제품 경고등의 경계값. 별도의 테스트 화면은 만들지 않는다.
-        foreach(var pair in new[]{(5.001f,0),(5f,1),(3.001f,1),(3f,2),(0f,2),(float.PositiveInfinity,0)}) {
+        foreach(var pair in new[]{(7.001f,0),(7f,1),(5.001f,1),(5f,2),(0f,2),(float.PositiveInfinity,0)}) {
             light.Refresh(true,pair.Item1);Assert.AreEqual(pair.Item2,light.Level);
+            Assert.AreEqual(pair.Item2==2?"5초 이내!":pair.Item2==1?"7초 이내":"경고 없음",light.transform.Find("Warning").GetComponent<Text>().text);
         }
-        PutTeacherAtSeconds(school,4.6f);yield return null;yield return null;
+        PutTeacherAtSeconds(school,6.6f);yield return null;yield return null;
         Assert.AreEqual(1,light.Level,"선생님이 반대쪽으로 걸어도 거리로 경고");Capture("DoorWarning_Yellow");
-        PutTeacherAtSeconds(school,2.6f);yield return null;yield return null;
+        PutTeacherAtSeconds(school,4.6f);yield return null;yield return null;
         Assert.AreEqual(2,light.Level);Assert.IsFalse(run.Ended);Assert.IsFalse(school.warning.gameObject.activeSelf);
         Capture("DoorWarning_Red");Capture("DoorWarning_RedSmall",960,540);yield return null;
         var root=(RectTransform)c.view.transform;var bounds=DeliveryUiLayout.Bounds(light.Panel,root);
@@ -76,7 +102,7 @@ public sealed partial class Stage2SchoolTests
         Assert.IsFalse(bounds.Overlaps(DeliveryUiLayout.Bounds((RectTransform)run.hud.ordersPanel.transform,root)));
         Assert.Greater(bounds.center.x,0);Assert.Greater(bounds.center.y,0);
         foreach(var graphic in light.GetComponentsInChildren<Graphic>())Assert.IsFalse(graphic.raycastTarget);
-        PutTeacherAtSeconds(school,6f);yield return null;yield return null;Assert.AreEqual(0,light.Level);Assert.IsTrue(light.Visible);
+        PutTeacherAtSeconds(school,8f);yield return null;yield return null;Assert.AreEqual(0,light.Level);Assert.IsTrue(light.Visible);
         c.Close();yield return null;Assert.IsFalse(light.Visible);Assert.AreEqual(1,run.Batch.Delivery.BagCount);Assert.AreEqual(0,GameFlowController.Instance.Session.CompletedOrders);
         yield return null;school.HideInClassroom();yield return null;Assert.IsTrue(school.IsHidden);Assert.IsFalse(light.Visible);
     }

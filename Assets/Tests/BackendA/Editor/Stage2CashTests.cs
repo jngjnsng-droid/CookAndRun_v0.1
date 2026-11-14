@@ -113,7 +113,7 @@ public sealed partial class Stage2SchoolTests
         SetSafeSchoolPatrol(school,c.doors[room-101].position.x);
         Assert.IsTrue(run.TryReceiveCookedBag(new Bag{id="student-safe",contents=order.expected},run.AttemptToken));
         school.enabled=false;c.player.position=new Vector3(c.doors[room-101].position.x,c.player.position.y,0);
-        yield return null;c.OpenInteraction();PlanSchool(c,"student-safe",order);c.OpenConfirmation();school.enabled=true;
+        yield return null;c.OpenInteraction();PlanSchool(c,"student-safe",order);ReviewAndConfirmSchoolPlan(c);school.enabled=true;
         yield return WaitSchoolStudent(c);Assert.IsTrue(c.IsSchoolStudentOpen);Assert.IsFalse(c.ProtectsFromSchoolDetection);
         var payment=Object.FindFirstObjectByType<SchoolPaymentView>();Assert.IsTrue(c.CanEditSchoolCash);
         float x=school.Patrol.X;double seconds=flow.Session.RemainingSeconds;
@@ -144,12 +144,15 @@ public sealed partial class Stage2SchoolTests
         run.SetBagNote("cash-bag",order.destinationId);
         school.enabled=false;c.player.position=new Vector3(c.doors[room-101].position.x,c.player.position.y,0);
         yield return null;c.OpenInteraction();school.enabled=true;yield return null;yield return null;
-        Assert.IsFalse(c.firstPerson.IsOpen);Assert.IsTrue(c.view.window.activeSelf);
+        Assert.IsTrue(c.firstPerson.IsOpen);Assert.IsFalse(c.firstPerson.npc.gameObject.activeSelf);Assert.IsFalse(c.view.window.activeSelf);
         Assert.IsFalse(c.ChooseSchoolPayment(!cash));Assert.AreEqual(prior,flow.Session.CompletedOrders);
-        ClickVisible(c.view.slots.Single(s=>s.BagId=="cash-bag").button);yield return null;
         ClickVisible(c.view.transform.Find(cash?"SchoolDeliveryMethods/SchoolHand":"SchoolDeliveryMethods/SchoolQuiet").GetComponent<Button>());yield return null;
         ClickVisible(c.view.transform.Find("SchoolDeliveryMethods/SchoolKnock").GetComponent<Button>());yield return null;
-        Capture("Cash_"+mode+"_BagPlan");ClickVisible(c.view.primary);yield return WaitSchoolStudent(c);
+        ClickVisible(c.view.slots.Single(s=>s.BagId=="cash-bag").button);yield return null;
+        Capture("Cash_"+mode+"_BagPlan");ClickVisible(c.view.primary);Assert.IsTrue(c.IsSchoolReviewOpen);yield return null;
+        StringAssert.Contains(cash?"현금 받고 전달":"선결제 전달",c.view.confirmationPlan.text);
+        Assert.LessOrEqual(c.view.confirmationPlan.preferredHeight,c.view.confirmationPlan.rectTransform.rect.height+1,"확인창의 결제 방식이 잘리지 않음");
+        ClickVisible(c.view.primary);yield return WaitSchoolStudent(c);
         Assert.AreEqual(DeliveryCustomerState.Available,c.CustomerState);Assert.IsTrue(c.firstPerson.IsOpen);
         Assert.IsTrue(c.firstPerson.npc.gameObject.activeInHierarchy);Assert.IsTrue(c.firstPerson.stage1Art.customers[order.awkwardKorean?3:index].poses.Contains(c.firstPerson.npc.sprite));
         var payment=Object.FindFirstObjectByType<SchoolPaymentView>();Capture("Cash_"+mode+"_StudentChoice");
@@ -175,7 +178,7 @@ public sealed partial class Stage2SchoolTests
                 Assert.AreEqual(DeliveryAction.Knock,run.Batch.Calls(index));Assert.AreEqual(order.cashReceived,run.Batch.Delivery.ReadOrder(order.orderId).cashReceived);
                 yield return null;yield return null;
                 Assert.IsTrue(c.CanStartInteraction,$"재진입: 종료={run.Ended} 잠금={c.SchoolInputBlocked} 주문창={run.hud.ordersPanel.activeSelf} 모달={c.IsModalOpen} 위치={c.player.position} 문={c.doors[room-101].position} 선생님={school.Patrol.X}");
-                c.OpenInteraction();PlanSchool(c,"cash-bag",order);c.OpenConfirmation();yield return null;yield return null;Assert.IsTrue(c.IsSchoolClassroomOpen);
+                c.OpenInteraction();PlanSchool(c,"cash-bag",order);ReviewAndConfirmSchoolPlan(c);yield return null;yield return null;Assert.IsTrue(c.IsSchoolClassroomOpen);
                 yield return Until(()=>payment.IsOpen);Assert.IsTrue(c.CanEditSchoolCash);
             }
             int target=order.cashReceived-order.displayPrice+(mode==1?1000:0);

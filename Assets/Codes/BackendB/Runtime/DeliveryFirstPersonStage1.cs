@@ -11,6 +11,10 @@ namespace CookAndRun.Delivery
         int stage1Customer;
         bool stage1Failed;
         float stage1IdleTime;
+        Vector2 stage1GroundPoint;
+        /// <summary>학교 Controller가 Start에 설정하는 표시 옵션. true면 튜토리얼의 내려놓기 손 포즈와 접지 순서를 사용한다.
+        /// 기존 아파트는 false다. 주문·봉투 소비·정산·순찰에는 영향을 주지 않는다.</summary>
+        public bool UseTutorialDoorstepPlacement {get;set;}
         Stage1DeliveryArt.Customer Stage1Customer => stage1Art.customers[stage1Customer];
         /// <summary>프론트/B: 현관 진입 전에 실제 고객 인덱스(할머니0/남성1/여성2)를 설정한다.
         /// 고객 없는 현관은 -1. 잘못된 값은 NPC를 숨기며 선택 영수증/주문은 변경하지 않는다.</summary>
@@ -19,12 +23,13 @@ namespace CookAndRun.Delivery
         /// <summary>검증/프론트 읽기: 현재 표시 인물. 실제 현관 기준이며 선택 영수증과 무관하다.</summary>
         public int Stage1CustomerIndex => stage1Customer;
 
-        void OpenStage1(bool available)
+        void OpenStage1(bool available,bool resetCall=true)
         {
             overlay.SetActive(true);BagGrounded=false;GroundContactTick=GroundReleaseTick=-1;
+            lookPitch=0;GroundTransferError=0;
             Phase=DeliveryPresentationPhase.Choosing;EnvelopeOwnedByNpc=false;TransferContinuityError=0;
             DoorHandleContacted=false;ExitFullyOccluded=false;stage1Failed=false;stage1IdleTime=0;
-            KnockContacts=0;BellSoundCount=0;BellPressTick=BellSoundTick=-1;
+            if(resetCall){KnockContacts=0;BellSoundCount=0;BellPressTick=BellSoundTick=-1;}
             noticeBubble.gameObject.SetActive(false);notice.gameObject.SetActive(false);speechTail.gameObject.SetActive(false);
             hands.gameObject.SetActive(false);rightHand.gameObject.SetActive(false);envelope.gameObject.SetActive(false);
             envelope.transform.SetParent(composition,false);envelope.rectTransform.localScale=Vector3.one;
@@ -68,8 +73,10 @@ namespace CookAndRun.Delivery
         void LayoutStage1()
         {
             var area=((RectTransform)overlay.transform).rect;
-            composition.localScale=Vector3.one*Mathf.Min(area.width/1280f,area.height/720f);
-            composition.anchoredPosition=Vector2.zero;
+            float scale=Mathf.Min(area.width/1280f,area.height/720f),down=UseTutorialDoorstepPlacement?lookPitch/14f:0;
+            // 학교 원화를 그대로 두고 시선만 아래로 옮긴다. 문/봉투는 같은 좌표계여서 접지 후 미끄러지지 않는다.
+            composition.localScale=Vector3.one*scale*(1+.25f*down);
+            composition.anchoredPosition=Vector2.up*(80*down*scale);
             LayoutSpeech();
         }
         void TickStage1()
@@ -79,7 +86,13 @@ namespace CookAndRun.Delivery
             }
             LayoutStage1();
         }
-        IEnumerator CallStage1(DeliveryAction action)
+        /// <summary>학교 문 앞 놓기 표시 담당. 승인된 노크 요청 뒤 두 번 두드리되 학생이나 문을 열지 않는다.
+        /// 호출 이력·소비·판정은 Controller가 관리하며 이 코루틴은 소리/손 동작만 재생한다.</summary>
+        public IEnumerator KnockAtClosedDoor()
+        {
+            if(stage1Art!=null)yield return CallStage1(DeliveryAction.Knock,false);
+        }
+        IEnumerator CallStage1(DeliveryAction action,bool openDoor=true)
         {
             Phase=DeliveryPresentationPhase.Calling;var m=stage1Art.playerHands;
             if(action==DeliveryAction.Bell) {
@@ -101,7 +114,7 @@ namespace CookAndRun.Delivery
             }
             hands.gameObject.SetActive(false);yield return Animate(.16f,t=>{});
             // Stage1 Controller는 주문 없는 호수에도 기존 주민 외형을 지정한다.
-            if(HasStage1Customer) {
+            if(openDoor && HasStage1Customer) {
                 npc.gameObject.SetActive(true);Stage1Pose(0);
                 for(int i=1;i<=7;i++){Stage1Door(i);yield return Animate(.10f,t=>{});}
             }
@@ -116,9 +129,12 @@ namespace CookAndRun.Delivery
         IEnumerator DeliverStage1(DeliveryResult result,string response)
         {
             bool atDoor=(result.Actions&DeliveryAction.Door)!=0;
-            OpenStage1(!atDoor);Phase=DeliveryPresentationPhase.Offering;stage1Failed=!result.Success;
+            OpenStage1(!atDoor,false);Phase=DeliveryPresentationPhase.Offering;stage1Failed=!result.Success;
             Sound(deliverySound,SoundCue.Handoff);var m=stage1Art.playerHands;
+            if(atDoor && UseTutorialDoorstepPlacement)yield return PlaceAtSchoolDoor();
+            else {
             Rect bag=atDoor?new Rect(stage1Art.doorway.xMax+12,-284,142,152):Stage1BagBounds();
+            if(atDoor)stage1GroundPoint=bag.center;
             var er=envelope.rectTransform;envelope.sprite=stage1Art.bag;er.pivot=Vector2.one*.5f;
             er.sizeDelta=bag.size;er.localScale=Vector3.one;envelope.gameObject.SetActive(true);
             Vector2 target=bag.center,from=new Vector2(0,-410);
@@ -140,12 +156,39 @@ namespace CookAndRun.Delivery
             }
             hands.gameObject.SetActive(false);
             if(!atDoor){Stage1Pose(4);yield return Animate(.12f,t=>{});Stage1Pose(result.Success?5:6);}
+            }
             Phase=DeliveryPresentationPhase.Reacting;
             notice.text=DeliveryReadableStyle.DisplayText((atDoor?"":response+"\n")+(result.Success?"배달 완료":"배달 완료 · 요청 확인")+"\n"+string.Join("\n",result.Reasons));
             noticeBubble.gameObject.SetActive(true);yield return Animate(Mathf.Max(1.6f,ReactionAudio(result)),t=>LayoutSpeech());
             noticeBubble.gameObject.SetActive(false);notice.gameObject.SetActive(false);speechTail.gameObject.SetActive(false);
             if(!atDoor)yield return CloseStage1Door();
             Phase=DeliveryPresentationPhase.Finished;
+        }
+        IEnumerator PlaceAtSchoolDoor()
+        {
+            var m=stage1Art.playerHands;var er=envelope.rectTransform;
+            npc.gameObject.SetActive(false);envelope.gameObject.SetActive(true);Phase=DeliveryPresentationPhase.Placing;
+            stage1GroundPoint=new Vector2(stage1Art.doorway.xMax+83,stage1Art.doorway.yMin);
+            Vector2 from=new Vector2(30,-290),contact=Vector2.zero,release=Vector2.zero;bool retracting=false;
+            yield return Timeline(2.12f,t=>{
+                int pose=t<.18f?0:t<.46f?1:t<.81f?2:t<1.24f?3:t<1.40f?4:t<1.72f?5:t<1.94f?6:7;
+                if(!BagGrounded) {
+                    float u=Mathf.SmoothStep(0,1,t/1.05f),height=Mathf.Lerp(222,152,u);
+                    lookPitch=14*u;LayoutStage1();
+                    int bagFrame=Mathf.Min(3,pose);var sprite=m.bagViews[bagFrame];var bounds=m.bagOpaque[bagFrame];
+                    envelope.sprite=sprite;er.pivot=new Vector2(bounds.center.x,bounds.yMin)/sprite.rect.size;
+                    er.sizeDelta=sprite.rect.size*(height/bounds.height);er.localScale=Vector3.one;
+                    er.anchoredPosition=Vector2.Lerp(from,stage1GroundPoint,u);
+                    contact=er.anchoredPosition+Vector2.up*(height*.8f);
+                    if(t>=1.05f){BagGrounded=true;GroundContactTick=Time.frameCount;Phase=DeliveryPresentationPhase.GroundContact;}
+                }
+                if(t>=1.40f && GroundReleaseTick<0){GroundReleaseTick=Time.frameCount;Phase=DeliveryPresentationPhase.Releasing;}
+                Vector2 anchor=contact;
+                if(t>=1.56f){if(!retracting){release=anchor;retracting=true;}Phase=DeliveryPresentationPhase.Retracting;anchor=Vector2.Lerp(release,release+Vector2.down*430,Mathf.SmoothStep(0,1,(t-1.56f)/.56f));}
+                Stage1Hand(m.place,pose,m.placeGripPixels[pose],m.placeScale/(1+.25f*lookPitch/14f),anchor);
+            });
+            hands.gameObject.SetActive(false);Phase=DeliveryPresentationPhase.LookingUp;
+            yield return Timeline(.65f,t=>{lookPitch=14*(1-Mathf.SmoothStep(0,1,t/.65f));LayoutStage1();});
         }
         IEnumerator CloseStage1Door()
         {

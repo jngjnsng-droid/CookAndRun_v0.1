@@ -107,7 +107,7 @@ namespace CookAndRun.Delivery
             float arrowBase=edge-Patrol.Direction*.27f;
             rangeBorder.SetPositions(new[]{new Vector3(Patrol.X,-2.08f,0),new Vector3(edge,-2.08f,0),new Vector3(arrowBase,-1.91f,0),new Vector3(edge,-2.08f,0),new Vector3(arrowBase,-2.25f,0)});
             rangeBorder.startColor=rangeBorder.endColor=near?new Color(1,.22f,.05f):new Color(1,.48f,.08f);
-            warning.gameObject.SetActive(near && CanAct && !delivery.IsSchoolStudentOpen);
+            warning.gameObject.SetActive(near && CanAct && !delivery.IsSchoolFirstPersonOpen);
             hiddenMarker.gameObject.SetActive(IsHidden);
             if(IsHidden) {
                 var root=(RectTransform)hiddenMarker.canvas.transform;
@@ -169,7 +169,7 @@ namespace CookAndRun.Delivery
         {
             if(ApproachLight!=null) {
                 bool visible=run!=null && !run.Ended && Flow.Instance!=null && !Flow.Instance.IsEndingPending && !BriefingOpen && !IsHidden &&
-                    delivery.IsSchoolStudentOpen && delivery.firstPerson.Phase!=DeliveryPresentationPhase.Finished;
+                    delivery.IsSchoolFirstPersonOpen && delivery.firstPerson.Phase!=DeliveryPresentationPhase.Finished;
                 ApproachLight.Refresh(visible,Patrol!=null?Patrol.SecondsToReach(delivery.player.position.x):float.PositiveInfinity);
             }
             if(run==null || run.Ended || Flow.Instance.IsEndingPending)return;

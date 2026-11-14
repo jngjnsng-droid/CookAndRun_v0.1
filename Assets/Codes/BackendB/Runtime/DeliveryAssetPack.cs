@@ -19,6 +19,9 @@ namespace CookAndRun.Delivery
         }
         public ButtonArt knock, bell, doorstepInside, hand, doorstepOutside, prompt, receipt, listItem, back, close;
         public ButtonArt review, confirm, reselect, details, reaction, returning;
+        /// <summary>학교 표시 담당: 튜토리얼 원화 기반의 방식 3개·노크 O/X 일반/강조/눌림 Sprite.
+        /// 메뉴 전환 때 적용하며 글자·키캡·아이콘은 원화에 포함되어 별도 UI를 겹치지 않는다. 입력/정산은 Controller가 담당한다.</summary>
+        public ButtonArt schoolDoorstep, schoolPrepaid, schoolCash, schoolKnockYes, schoolKnockNo;
         public Sprite listPanel, receiptPanel, bagPanel, bag, envelope, selection, check, contentsPanel, confirmPanel, resultPanel;
     }
 }

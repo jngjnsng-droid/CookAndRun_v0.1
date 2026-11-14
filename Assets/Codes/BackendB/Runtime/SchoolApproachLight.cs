@@ -3,13 +3,13 @@ using UnityEngine.UI;
 
 namespace CookAndRun.Delivery
 {
-    /// <summary>학교 1인칭 응대 전용 경고등. 컨트롤러가 현재 예상 접근 시간만 전달하며 판정/순찰/시계는 변경하지 않는다.</summary>
+    /// <summary>학교 문 앞 1인칭 화면 전용 경고등. F 진입부터 선택/확인/응대/내려놓기 동안 표시하며 판정/순찰/시계는 변경하지 않는다.</summary>
     public sealed class SchoolApproachLight : MonoBehaviour
     {
         RectTransform panel;
         Image lamp;
         Text caption;
-        /// <summary>표시/검증 담당 읽기: 0 꺼짐, 1 노랑(5초 이내), 2 빨강(3초 이내). 숨겨진 때는 0이다.</summary>
+        /// <summary>표시/검증 담당 읽기: 0 꺼짐, 1 노랑(7초 이내), 2 빨강(5초 이내). 숨겨진 때는 0이다.</summary>
         public int Level {get;private set;}
         public bool Visible => panel!=null && panel.gameObject.activeSelf;
         public RectTransform Panel => panel;
@@ -28,14 +28,14 @@ namespace CookAndRun.Delivery
             foreach(var graphic in GetComponentsInChildren<Graphic>())graphic.raycastTarget=false;
             Refresh(false,float.PositiveInfinity);
         }
-        /// <summary>학교 순찰 담당이 매 프레임 호출. visible은 학생 응대 중 여부, seconds는 거리/속도 기준 초다.
-        /// 5초 이하 노랑, 3초 이하 빨강이며 5초를 넘으면 꺼진다. 시간/정산 변경이나 이벤트 구독은 없다.</summary>
+        /// <summary>학교 순찰 담당이 매 프레임 호출. visible은 문 앞 1인칭 화면 여부, seconds는 거리/속도 기준 초다.
+        /// 7초 이하 노랑, 5초 이하 빨강이며 7초를 넘으면 꺼진다. 시간/정산 변경이나 이벤트 구독은 없다.</summary>
         public void Refresh(bool visible,float seconds)
         {
             gameObject.SetActive(visible);
-            Level=!visible || float.IsNaN(seconds) || seconds>5?0:seconds<=3?2:1;
+            Level=!visible || float.IsNaN(seconds) || seconds>7?0:seconds<=5?2:1;
             lamp.color=Level==2?new Color(1,.12f,.06f):Level==1?new Color(1,.78f,.03f):new Color(.35f,.32f,.25f);
-            caption.text=Level==2?"3초 이내!":Level==1?"5초 이내":"경고 없음";
+            caption.text=Level==2?"5초 이내!":Level==1?"7초 이내":"경고 없음";
             caption.color=Level==2?new Color(.72f,.10f,.04f):new Color(.25f,.14f,.05f);
             if(!visible)return;
             var area=((RectTransform)transform.parent).rect;float scale=Mathf.Min(1,area.width/1280f,area.height/720f);
