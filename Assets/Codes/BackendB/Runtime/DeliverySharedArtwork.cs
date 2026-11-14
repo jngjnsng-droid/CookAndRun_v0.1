@@ -42,12 +42,17 @@ namespace CookAndRun.Delivery
         internal static void DoorPrompt(GameObject target)
         {
             foreach(Transform child in target.transform)child.gameObject.SetActive(false);
-            Panel(target);((RectTransform)target.transform).sizeDelta=new Vector2(354,60);
+            // Stage1과 같은 F 안내 원화를 340×64로 보존하고, C 안내는 아래 별도 줄에 둔다.
+            var background=target.GetComponent<Image>();
+            var interactionArtwork=background.sprite;
+            background.enabled=false;background.raycastTarget=false;
+            ((RectTransform)target.transform).sizeDelta=new Vector2(340,108);
+            Picture(target.transform,"InteractionArtwork",interactionArtwork,new Vector2(0,22),new Vector2(340,64));
+            var hideRow=Picture(target.transform,"HideRow",null,new Vector2(0,-34),new Vector2(134,40));
+            Panel(hideRow.gameObject);hideRow.raycastTarget=false;hideRow.gameObject.SetActive(true);
             var art=SchoolGuideArt.Load();
-            Picture(target.transform,"DeliveryKey",art.keyF,new Vector2(-143,0),new Vector2(38,40));
-            Picture(target.transform,"HideKey",art.KeyC,new Vector2(65,0),new Vector2(40,38));
-            Label(target.transform,"DeliveryCaption","배달 가방",new Vector2(-54,0),new Vector2(126,44),23);
-            Label(target.transform,"HideCaption","숨기",new Vector2(123,0),new Vector2(70,44),23);
+            Picture(target.transform,"HideKey",art.KeyC,new Vector2(-37,-34),new Vector2(30,30));
+            Label(target.transform,"HideCaption","숨기",new Vector2(21,-34),new Vector2(70,34),22);
         }
         internal static Text Label(Transform parent,string name,string value,Vector2 position,Vector2 size,int font)
         {

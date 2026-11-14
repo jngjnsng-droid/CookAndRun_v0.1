@@ -769,6 +769,7 @@ namespace CookAndRun.Delivery
             if (prompt.activeSelf) {
                 if(!controller.CanStartInteraction)prompt.SetActive(false);
                 Vector2 p = WorldPoint(controller.InteractionTarget.position + Vector3.up * 1.2f);
+                if(SchoolDelivery)p.y+=24; // C 안내 줄을 추가해도 기존 안내 하단이 캐릭터 머리를 가리지 않는다.
                 var promptRect=(RectTransform)prompt.transform;
                 var obstacles=DeliveryUiLayout.HudObstacles((RectTransform)transform,promptRect);
                 SetCenter(promptRect,DeliveryUiLayout.Place(area,promptRect.rect.size,p,obstacles,true));
