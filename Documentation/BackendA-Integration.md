@@ -972,6 +972,11 @@ B 정산 확정 후 기존 `PublishStage1Settlement()`를 호출하면 챕터 2�
 - 대소문자 충돌 방지를 위해 오프닝/엔딩 원본 `Sprites/stage3`를 `Sprites/Stage3/Cinematics`로 옮겼다. PNG와 Sprite GUID를 보존하고 에디터 설정 코드 경로를 수정했다. 기존 `Sprites/Stage3/Delivery`는 유지한다.
 - 자동화 검증: `Assets/Tests/BackendA/Editor/MergedStageJourneyTests.cs`에 세 단계별 3건/감액/중복/시간 종료, 실제 준비 씬·오프닝·전용 배달 씬·클리어 확인·엔딩 스킵·선택 복귀 검사를 추가했다. 기존 엔딩 검사는 새 진행 계약에 맞춰 선행 조건과 종료 화면을 갱신했다. Unity 6000.0.65f1 별도 프로젝트에서 관련 테스트 **53개가 최종 통과**했다(최초 50개 실행 후 실패 항목 및 기존 엔딩 회귀 검사를 재실행한 합집합). 주문 수/강제 실패, 실제 1·2·3 씬 흐름, 엔딩 스킵, 상점 구매·저장·조리 효과, 5개 해상도의 상점 배치를 포함한다. 전체 저장소 테스트와 장시간 수동 플레이를 수행한 것은 아니다. 원본 XML은 로컬 `UserSettings/StageMergeValidation/{final,focused,verified,ending2}.xml`에 보관하며 앞선 실패 기록도 덮어쓰지 않는다.
 - 오프닝 브랜치에서 말풍선 PNG가 Resources 밖으로 이동한 점도 반영했다. `Stage3DeliveryArt.tugSpeechBubble`에 같은 원본을 연결해 주택가 조우가 삭제된 Resources 경로를 조회하지 않도록 했다. 새 이미지는 만들지 않았다.
-- 기존 엔딩의 `RevealResult` 페이드 콜백 안에서는 선택 화면 진입이 잠겨 있으므로 A가 페이드 종료를 기다린 뒤 현재 RunId를 다시 확인하고 복귀한다. 성공 이미지는 확인 대기 중에만 표시하여 엔딩 뒤 재표시하지 않는다.
+- 엔딩의 `RevealResult` 완료 콜백에서 A가 `IsReturningFromEnding`을 켠다. 공통 전환은 검정 가림을 유지한 채 전환 소유권을 해제하고, A는 현재 RunId를 다시 확인해 선택 화면으로 복귀한다. 이 복귀에서는 로딩 캐릭터·문구·출발음을 생략하고 선택 화면 준비 뒤에만 페이드인한다. 성공 이미지는 확인 대기 중에만 표시한다.
+- 전환 프론트는 `GameFlowController.IsReturningFromEnding` 또는 `GameplayLoadingBridge.IsReturningFromEnding`을 읽는다. A의 `Changed`를 OnEnable에서 구독하고 OnDisable에서 해제하며 새 화면에서는 현재 값을 즉시 읽는다. 시간·재화·해금은 화면에서 추가 변경하지 않는다.
+- 기존 `Stage1HUD.ToggleOrders()`는 E키로 요청사항을 접고 펼치는 표시 요청이다. 인자/단위는 없고 준비 전·일시정지·로딩·종료·비활성 Canvas·문자 입력 중에는 false를 반환한다. 현관에서 접은 요청사항은 자동 갱신으로 다시 열리지 않으며 현관을 나가면 진입 전 표시 상태로 돌아간다. 조회는 영업 시간을 멈추지 않는다.
+- 배달 중 요청사항 표시 자체는 이동·F키 문 열기·가게 복귀·학교 행동 선택·도둑 조우를 막지 않는다. 실제 대화/결과/일시정지 등 다른 상태의 기존 입력 제한은 유지한다. 새로운 화면/프리팹 없이 기존 UI를 사용한다.
 
 - 통합한 15개 씬/연출 설정의 GUID 참조 누락이 없고, Git 추적 파일의 대소문자 충돌과 충돌 마커가 없음을 확인했다. 열려 있는 사용자 Unity 프로젝트 및 기존 텍스처 meta 변경 2건은 검증용 프로필과 분리해 보존했다.
+
+- 추가 검증(엔딩 복귀/요청사항): 별도 Unity 프로젝트에서 `MergedStageJourneyTests` 10개와 `OrderShortcutTests` 1개가 최종 통과했다. 1·2·3 엔딩 스킵 이후 매 프레임 주방 가림/로딩 연출 생략, E키 표시 전환, 현관 접힘 유지, 열린 요청사항과 이동/F 상호작용 병행, 일시정지 입력 거절, 주방 전환을 확인했다. 테스트 초기화 오류를 보정해 단축키 검사를 재실행했으며 XML은 로컬 `UserSettings/StageMergeValidation/{refinement,shortcut}.xml`에 보관한다.

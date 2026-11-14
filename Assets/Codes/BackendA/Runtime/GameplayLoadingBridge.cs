@@ -30,6 +30,9 @@ namespace CookAndRun.Progression
 
         /// <summary>프론트/B 매 프레임 또는 새 화면에서 읽는 공통 엔딩 잠금. 구독 불필요, 시간/재화 변경 없음.</summary>
         public static bool IsEndingPending => GameFlowController.Instance!=null && GameFlowController.Instance.IsEndingPending;
+        /// <summary>전환 프론트가 매 프레임 읽는 엔딩 후 선택 복귀 상태. true 동안 주방과 로딩 그림을 드러내지 않는다.
+        /// 읽기 전용이며 구독 불필요. 완료/상태 변경은 A가 처리한다.</summary>
+        public static bool IsReturningFromEnding => GameFlowController.Instance!=null && GameFlowController.Instance.IsReturningFromEnding;
         /// <summary>2번 프론트 예약 조회. 새 화면에서 즉시 읽으며 구독/해제 불필요.</summary>
         public static bool IsStage2EndingPending => GameFlowController.Instance!=null && GameFlowController.Instance.IsStage2EndingPending;
         /// <summary>학교 엔딩 프론트 Update에서 읽기: 마지막 학생 수령/문 닫힘이 끝난 엔딩 예약만 true. 상태/시간/재화는 변경하지 않는다.</summary>

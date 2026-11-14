@@ -182,7 +182,7 @@ namespace CookAndRun.Delivery
             if(BlocksNavigation || transitioning) {
                 delivery.SchoolInputBlocked=true;delivery.view.SetPrompt(false);
                 if(run.hud.navigation!=null)run.hud.navigation.SetActive(false);
-                run.hud.orders.gameObject.SetActive(false);run.hud.CloseOrders();
+                run.hud.orders.gameObject.SetActive(false);
             }
         }
         void Cleanup()

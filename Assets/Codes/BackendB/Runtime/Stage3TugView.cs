@@ -236,7 +236,7 @@ namespace CookAndRun.Delivery
                 flow.TickStage3Exit(token,Time.deltaTime);
                 DrawThiefRun(run.Tug.ExitDirection,0,false);thief.enabled=run.Tug.IsExiting;
             }
-            if(!showing && !run.Tug.Encountered && flow.CanAcceptActions && !delivery.IsModalOpen && !run.hud.ordersPanel.activeSelf) {
+            if(!showing && !run.Tug.Encountered && flow.CanAcceptActions && !delivery.IsModalOpen) {
                 float x=delivery.player.position.x;
                 bool passed=Mathf.Min(previousX,x)<=plazaX+.75f && Mathf.Max(previousX,x)>=plazaX-.75f;
                 previousX=x;

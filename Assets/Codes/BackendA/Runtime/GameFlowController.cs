@@ -952,7 +952,7 @@ namespace CookAndRun.Progression
             if(Session.State==SessionState.Playing && !Session.TryFinishEarly())return false;
             if(Session.LastResult==null || !Session.LastResult.Passed)return false;
             IsStage2EndingPending=false;RecordStageClear(2);
-            ActiveOrderId=null;Phase=OrderPhase.AwaitingOrder;Publish();StartCoroutine(ReturnAfterEnding(runId));return true;
+            ActiveOrderId=null;Phase=OrderPhase.AwaitingOrder;IsReturningFromEnding=true;Publish();StartCoroutine(ReturnAfterEnding(runId));return true;
         }
         /// <summary>3번 엔딩 예약 여부. Changed를 OnEnable 구독/OnDisable 해제하며 시간·돈은 직접 바꾸지 않는다.</summary>
         public bool IsStage3EndingPending { get; private set; }
@@ -980,7 +980,7 @@ namespace CookAndRun.Progression
             if(Session.State==SessionState.Playing && !Session.TryFinishEarly())return false;
             if(Session.LastResult==null || !Session.LastResult.Passed)return false;
             IsStage3EndingPending=false;RecordStageClear(3);
-            ActiveOrderId=null;Phase=OrderPhase.AwaitingOrder;Publish();StartCoroutine(ReturnAfterEnding(runId));return true;
+            ActiveOrderId=null;Phase=OrderPhase.AwaitingOrder;IsReturningFromEnding=true;Publish();StartCoroutine(ReturnAfterEnding(runId));return true;
         }
         /// <summary>엔딩 담당이 암전 뒤 현재 RunId(단위 없음)로 주방 복귀 요청. true는 로딩 시작.
         /// 이전 회차/중복 로딩/주방 누락은 false. 일반 입력은 계속 차단한다.</summary>
@@ -997,15 +997,20 @@ namespace CookAndRun.Progression
             if(!IsStage1EndingPending || Session.RunId!=runId || IsSwitchingScene || Session.LoadingDepth>0 || Session.LastResult?.Passed!=true)return false;
             IsStageClearPending=false;IsStage1EndingPending=false;IsStage2EndingPending=false;IsStage3EndingPending=false;IsGenericEndingPending=false;
             if(Session.LastResult.Passed)RecordStageClear(Session.LastResult.ChapterNumber);
-            ActiveOrderId=null;Phase=OrderPhase.AwaitingOrder;Publish();StartCoroutine(ReturnAfterEnding(runId));return true;
+            ActiveOrderId=null;Phase=OrderPhase.AwaitingOrder;IsReturningFromEnding=true;Publish();StartCoroutine(ReturnAfterEnding(runId));return true;
         }
-        // 기존 엔딩 프론트의 RevealResult 콜백은 페이드 소유권을 아직 가지고 있다.
-        // 그 소유권이 해제된 뒤 이동해 중첩 로딩/복귀 거절을 방지한다.
+        /// <summary>전환 프론트 읽기: 엔딩 종료부터 선택 화면 준비 완료까지 검정 가림을 유지한다.
+        /// Changed를 OnEnable 구독/OnDisable 해제하고 새 화면에서 현재 값을 읽는다. 시간/재화는 변경하지 않는다.</summary>
+        public bool IsReturningFromEnding { get; private set; }
         private IEnumerator ReturnAfterEnding(int runId)
         {
-            while(IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive)yield return null;
-            if(Session.RunId==runId && HasRun && !IsEndingPending && Session.LastResult?.Passed==true)
-                ReturnToStageSelection();
+            try
+            {
+                while(IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive)yield return null;
+                if(Session.RunId==runId && HasRun && !IsEndingPending && Session.LastResult?.Passed==true && ReturnToStageSelection())
+                    while(IsSwitchingScene)yield return null;
+            }
+            finally { IsReturningFromEnding=false;Publish(); }
         }
         /// <summary>B 줄다리기 담당: 게이지 0에서 현재 회차 토큰을 전달한다. 3번 Playing의 최초 실패만 true.
         /// 수익과 무관하게 기존 LastResult/ChapterEnded로 실패를 확정한다. UI는 OnEnable 구독/OnDisable 해제하고 재진입 시 Session.LastResult를 읽는다.

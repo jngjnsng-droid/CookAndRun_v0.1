@@ -106,9 +106,9 @@ namespace CookAndRun.Delivery
         bool InCustomerRange => firstPerson!=null ? InDoorRange : InRange(customer, interactionRadius);
         bool CanOpenMenu => InDoorRange && (customerState == DeliveryCustomerState.Inside || customerState == DeliveryCustomerState.Available);
         /// <summary>프론트/B가 매 프레임 읽는 F 안내/메뉴 진입 가능 여부. NPC 표시와 무관하게 문 반경을 검사하며
-        /// 영수증·가방·전체 주문·일시정지·로딩·등장·완료 중은 false다. 시간/판정 상태를 변경하지 않는다.</summary>
+        /// 영수증·가방·일시정지·로딩·등장·완료 중은 false다. 시간/판정 상태를 변경하지 않는다.</summary>
         public bool CanStartInteraction => view!=null && stage==0 && !ReceiptOpen && !view.window.activeSelf &&
-            CanOpenMenu && CanAct && LastResult==null && (run==null || run.hud==null || !run.hud.ordersPanel.activeSelf);
+            CanOpenMenu && CanAct && LastResult==null;
         bool CanDeliver => CanAct && LastResult == null && (method == DeliveryAction.Door ? InDoorRange && (customerState == DeliveryCustomerState.Inside || (AllowsDoorAfterCall && customerState==DeliveryCustomerState.Available)) : method == DeliveryAction.Hand && customerState == DeliveryCustomerState.Available && InCustomerRange);
         bool CanAct { get { var flow=Flow.Instance; return isActiveAndEnabled && !returning && Time.timeScale>0 && (run==null || (run.AttemptToken==sessionAttemptToken && run.TutorialDeliveryGeneration==deliveryGeneration && run.Batch.Delivery==session)) && (flow==null || !flow.HasRun || flow.CanAcceptActions); } }
         void Awake() { Initialize(); }

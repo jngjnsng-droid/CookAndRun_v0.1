@@ -45,6 +45,8 @@ namespace CookAndRun.Delivery
             SceneManager.GetActiveScene().name == "Kitchen" && !AssemblyOpen;
         Stage1OrderBoard orderBoard;
         bool automaticDestinationView;
+        bool destinationOrdersCollapsed, ordersBeforeDestination;
+        string previousDestination;
         Stage1DeliveryController delivery;
         RectTransform timerRoot;
         /// <summary>표시 배치 담당이 매 프레임 읽는 기존 타이머 영역(Canvas 단위). 초기화 전 null이며 시간 변경 요청이 아니다.</summary>
@@ -84,11 +86,16 @@ namespace CookAndRun.Delivery
             string id=delivery!=null?delivery.ActiveDestinationId:
                 tutorial!=null && (tutorial.InteractionStage==1 || tutorial.InteractionStage==2 || tutorial.InteractionStage==4)?tutorial.data.order.destinationId:null;
             bool previous=automaticDestinationView;automaticDestinationView=apartment && id!=null;
+            if(automaticDestinationView && (!previous || previousDestination!=id)) {
+                if(!previous)ordersBeforeDestination=ordersPanel.activeSelf;
+                destinationOrdersCollapsed=false;
+            }
+            previousDestination=id;
             bool exists=orderBoard.SetDestinationMode(automaticDestinationView,id);
             ordersClose.gameObject.SetActive(!automaticDestinationView);
             var residential=DeliveryUiLayout.ResidentialFirstPerson;
             bool residentSpeaking=residential!=null && residential.Phase==DeliveryPresentationPhase.Reacting;
-            if(automaticDestinationView || previous)ordersPanel.SetActive(automaticDestinationView && exists && !residentSpeaking && Flow.Instance.Session.State==SessionState.Playing && !Flow.Instance.Session.IsPaused);
+            if(automaticDestinationView || previous)ordersPanel.SetActive((automaticDestinationView?exists && !residentSpeaking && !destinationOrdersCollapsed:ordersBeforeDestination) && Flow.Instance.Session.State==SessionState.Playing && !Flow.Instance.Session.IsPaused);
             if(ordersPanel.activeSelf)orderBoard.Refresh();
         }
         /// <summary>화면 표시 담당: 해상도/Free Aspect 변경 시 상단·하단 여백과 모달 배율만 갱신한다.
@@ -345,15 +352,28 @@ namespace CookAndRun.Delivery
             menu.GetComponentInChildren<Text>(true).text=run.IsTutorial?"메인 메뉴":"스테이지 선택";ordersClose.onClick.AddListener(CloseOrders);
         }
         /// <summary>씬 전환/닫기 버튼에서 호출. 주문 조회는 시간을 멈추지 않으며 이전 정지 토큰도 해제한다.</summary>
-        public void CloseOrders() {if(ordersPanel.activeSelf && Flow.Instance!=null && Flow.Instance.Session.State==SessionState.Playing)GameAudio.Play(SoundCue.Cancel);ordersPanel.SetActive(false);if(Flow.Instance!=null)Flow.Instance.SetBusinessClockSuspended(this,false);}
+        public void CloseOrders() {destinationOrdersCollapsed=automaticDestinationView;if(ordersPanel.activeSelf && Flow.Instance!=null && Flow.Instance.Session.State==SessionState.Playing)GameAudio.Play(SoundCue.Cancel);ordersPanel.SetActive(false);if(Flow.Instance!=null)Flow.Instance.SetBusinessClockSuspended(this,false);}
         /// <summary>오프닝/주문 버튼에서 호출. 현재 묶음의 도착 안내를 확인 처리하고 기존 주문창을 연다.
         /// 주문·정산 상태는 바꾸지 않으며 조회 중 영업 시간은 흐른다.</summary>
         public void OpenOrders() {
+            destinationOrdersCollapsed=false;
             if(!ordersPanel.activeSelf)GameAudio.Play(SoundCue.OrderPaper);
             ordersPanel.SetActive(true);
             // 오프닝에서 이미 알린 첫 주문이나 직접 열어 확인한 주문은 다시 도착 알림을 내지 않는다.
             announcedBatch=run?.Batch;announcedBatchNumber=run?.Batch?.BatchNumber ?? -1;
             unreadOrders=false;orderArrivalVisible=false;
+        }
+        /// <summary>주문 버튼/E키 담당: 현재 요청사항 표시만 전환한다. 재화·시간·배달 상태는 변경하지 않는다.
+        /// 준비 전/정지/로딩/종료/비활성 화면/문자 입력 중은 false로 유지한다. 인자·단위 없음.</summary>
+        public bool ToggleOrders()
+        {
+            var f=Flow.Instance;var canvas=GetComponent<Canvas>();
+            var selected=UnityEngine.EventSystems.EventSystem.current?.currentSelectedGameObject;
+            if(run?.Batch==null || f==null || !f.CanAcceptActions || f.IsSystemMenuOpen ||
+                GameplayLoadingBridge.IsTransitionActive || canvas==null || !canvas.enabled ||
+                (selected!=null && selected.GetComponentInParent<UnityEngine.UI.InputField>()!=null))return false;
+            if(ordersPanel.activeSelf)CloseOrders();else OpenOrders();
+            return true;
         }
         void Update()
         {
@@ -376,7 +396,8 @@ namespace CookAndRun.Delivery
             var f=Flow.Instance;var s=f.Session;
             bool playing=s.State==SessionState.Playing;
             if(!playing)CloseOrders();
-            if(playing && !automaticDestinationView && ordersPanel.activeSelf && !s.IsPaused && UnityEngine.InputSystem.Keyboard.current!=null &&
+            if(UnityEngine.InputSystem.Keyboard.current?.eKey.wasPressedThisFrame==true)ToggleOrders();
+            if(playing && ordersPanel.activeSelf && !s.IsPaused && UnityEngine.InputSystem.Keyboard.current!=null &&
                 UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame && !f.PauseShortcutConsumedThisFrame) {
                 f.ConsumePauseShortcut();CloseOrders();
             }
@@ -415,7 +436,7 @@ namespace CookAndRun.Delivery
             bool tutorialModal=tutorial!=null && (tutorial.ReceiptOpen || tutorial.view.window.activeSelf || tutorial.LastResult!=null || (tutorial.firstPerson!=null && tutorial.firstPerson.IsOpen));
             orders.gameObject.SetActive(playing && !automaticDestinationView && !s.IsPaused && (run.IsTutorial && !apartment || !ordersPanel.activeSelf) && !tutorialModal &&
                 (delivery==null || !delivery.IsModalOpen));
-            if(navigation!=null)navigation.SetActive(playing && !s.IsPaused && (run.IsTutorial || !ordersPanel.activeSelf) && !tutorialModal && (delivery==null || !delivery.IsModalOpen));
+            if(navigation!=null)navigation.SetActive(playing && !s.IsPaused && (apartment || run.IsTutorial || !ordersPanel.activeSelf) && !tutorialModal && (delivery==null || !delivery.IsModalOpen));
             UpdateOrderArrival(playing && f.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive &&
                 canvas!=null && canvas.enabled && orders.gameObject.activeSelf && (kitchen || apartment));
             if(s.LastResult!=null) {

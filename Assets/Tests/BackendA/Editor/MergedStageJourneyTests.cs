@@ -7,6 +7,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 using Flow = CookAndRun.Progression.GameFlowController;
 using Object = UnityEngine.Object;
 
@@ -112,7 +113,21 @@ public sealed class MergedStageJourneyTests
         yield return Until(()=>GameObject.Find("Stage"+stage+"EndingCanvas")!=null);
         Debug.Log("Merged ending skip: "+stage);
         ending.GetMethod("Skip").Invoke(Object.FindFirstObjectByType(ending),null);
-        yield return Until(()=>SceneManager.GetActiveScene().name=="Stage_Select" && !flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
+        bool observedReturn=false;float returnDeadline=Time.realtimeSinceStartup+35;
+        while(SceneManager.GetActiveScene().name!="Stage_Select" || flow.IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive)
+        {
+            Assert.Less(Time.realtimeSinceStartup,returnDeadline);
+            if(flow.IsReturningFromEnding)
+            {
+                observedReturn=true;
+                var loading=GameObject.Find("LoadingCanvas");Assert.IsNotNull(loading);
+                if(SceneManager.GetActiveScene().name!="Stage_Select")Assert.AreEqual(1,loading.GetComponent<CanvasGroup>().alpha,.001f,"주방은 검정 아래에 유지");
+                Assert.AreEqual(0,loading.transform.Find("LoadingCharacter").GetComponent<Image>().color.a);
+                Assert.IsFalse(loading.transform.Find("LoadingStatus").gameObject.activeSelf,"엔딩 복귀에는 로딩 문구 없음");
+            }
+            yield return null;
+        }
+        Assert.IsTrue(observedReturn);
         Assert.AreEqual(1,ended);Assert.AreEqual(wallet,flow.Session.Wallet);
         Assert.IsTrue(flow.IsStageCleared(stage));Assert.IsFalse(flow.IsEndingPending);
         Assert.IsFalse(flow.IsStageUnlocked(4));Assert.IsFalse(flow.IsStageUnlocked(5));

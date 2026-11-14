@@ -77,7 +77,7 @@ namespace CookAndRun.Delivery
         /// <summary>프론트/B 읽기: 가까운 문에서 F 안내와 메뉴 진입이 공유하는 조건. NPC가 안에 있어도 동작하며
         /// 다른 창·일시정지·로딩·등장·결과 중은 false다. 반경은 Inspector의 doorInteractionRadius(월드 단위)다.</summary>
         public bool CanStartInteraction => stage==0 && CanAct && !view.IsReceiptOpen && !view.window.activeSelf && !emerging &&
-            !run.hud.ordersPanel.activeSelf && Vector2.Distance(player.position,TargetDoor.position)<=doorInteractionRadius;
+            Vector2.Distance(player.position,TargetDoor.position)<=doorInteractionRadius;
         bool CanDeliver => CanAct && !run.Batch.Delivery.IsCompleted(Order.orderId) && InRange && !emerging && (method==DeliveryAction.Door?
             CustomerState==DeliveryCustomerState.Inside:method==DeliveryAction.Hand && CustomerState==DeliveryCustomerState.Available);
         public TutorialDeliveryData PresentationData => presentation;
@@ -388,7 +388,7 @@ namespace CookAndRun.Delivery
             if(run==null)return;
             if(run.Ended || Flow.Instance.IsEndingPending && !finishingSchoolDelivery) {AbortForEnd();return;}
             LayoutOrderContext();
-            bool modal=!run.Ended && (SchoolInputBlocked || IsModalOpen || run.hud.ordersPanel.activeSelf);
+            bool modal=!run.Ended && (SchoolInputBlocked || IsModalOpen);
             if(modal && run.hud.navigation!=null)run.hud.navigation.SetActive(false);
             // 자동 요청사항은 조회 표시다. NPC 전달·반응·결과 확인 중에는 영업 시간 진행.
             // 학교는 방법/봉투 선택·전달 확인 중에도 시계와 순찰이 흐른다. 플레이어 입력 잠금과 분리한다.
