@@ -772,3 +772,21 @@ NPC가 문을 닫을 때 `handleGrip`의 복제 손을 표시하지 않는다. `
 
 - 결과 요약/상세 버튼은 ColorTint와 빈 공용 버튼 스프라이트를 사용한다. 이전 스킨의 상세결과 글자가 hover/pressed에 중복되지 않도록 SpriteState를 해제한다.
 - 모자 벗기기는 1.15초이며 첫 0.18초 잡은 자세 뒤 분리한다. 비니가 그려진 포즈와 별도 비니는 같은 프레임에 전환하고, 이동 호/발걸음/손 내림에 완만한 가감속을 적용한다.
+
+### 2026-11-14 Stage3 시작 규칙 안내
+- Stage3RuleBriefing은 BeforeSceneLoad에서 씬 로드 콜백을 중복 없이 등록한다. 실제 Stage1Run.StageNumber와 A의 ChapterNumber가 3인 회차의 첫 Kitchen 진입에서 STAGE 3 / 경쟁사의 견제 이름 배너를 먼저 3초 표시한 뒤 두 안내 페이지를 연속 표시한다. 첫 페이지는 조립 순서 확인·순서대로 쌓기·배달 조건 기억, 다음 페이지는 조건 블러·외운 방법으로 전달·전달 전 확인을 설명한다. 배달 씬 진입에는 안내를 생성하지 않는다.
+- 안내는 기존 원화/글꼴/픽셀 프레임과 DeliveryConditionBlur를 재사용한다. 블러 예시도 실제 배달 조건과 같은 렌더 경로다. 도둑 관련 설명이나 그림을 안내에 추가하지 않는다.
+- 표시 담당은 GameplayLoadingBridge.Begin으로 자신의 회차 토큰을 보관한다. 실제 씬 전환/페이드와 다른 로딩 토큰이 끝난 뒤 카드를 표시한다. 확인 중에는 A가 제한시간과 조작을 보류하며, 화면은 시간·재화·주문을 직접 변경하지 않는다.
+- BeginButton은 카드 생성 뒤에 읽고 Confirm 한 경로로 연결한다. 첫 Confirm은 잠금을 유지한 채 배달 안내로 넘기며, 마지막 Confirm은 자기 토큰을 한 번 해제하고 게임 플레이를 시작한다. 주문창은 닫아 두며 기존 주문 버튼으로 사용자가 직접 연다. 이름 배너부터 두 페이지 끝까지 조작/시간을 재개하지 않는다. 같은 Run/AttemptToken의 전체 안내 완료 여부를 보존하고 주방·배달 왕복 시 반복하지 않는다. 새 회차에는 이름부터 다시 안내한다.
+- Stage1HUD.PresentStage3Introduction은 안내 담당이 자신의 A 잠금을 유지한 채 호출하는 표시 전용 코루틴이다. 상단 중앙의 장식 배너만 실시간 3초 표시하고 종료/취소 때 배너 나이를 완료로 정리한다. Stage3IntroductionVisible/Stage3RuleBriefing.IsShowingTitle로 현재 이름 표시 상태를 읽는다. 안내가 끝난 뒤 같은 회차에서 자동 배너를 반복하지 않으며 A의 제한시간/재화는 직접 변경하지 않는다.
+- 표시 상태는 IsVisible/IsKitchen을 읽는다. 별도의 외부 이벤트 구독은 없으며 OnDisable/OnDestroy에서 자기 잠금만 해제한다. 이전 회차 토큰은 기존 A의 End 계약으로 무시하고, 확인 전에 파괴한 안내는 확인 완료로 기록하지 않는다.
+- Unity 6000.0.65f1 분리 검증 3/3 통과(UserSettings/Stage3RuleBriefingVerifiedTests.xml). 두 안내의 실제 진입·시간/조작 보류·확인 후 복구·동일 회차 왕복·재도전/파괴 해제와 기존 배너/현관 배달을 확인했다. 1280×720 실제 렌더는 UserSettings/Stage3BriefingValidation/UserSettings/Stage3RuleBriefing의 Kitchen.png 및 Delivery.png에 보관한다.
+
+- 통합 진입 안내 검증 3/3 통과(UserSettings/Stage3CombinedBriefingTests.xml). 첫 주방에서 두 페이지를 연속 확인하고 두 페이지 사이 시간/입력 잠금을 유지하며, 첫 배달 진입과 왕복 시 안내가 재표시되지 않음을 확인했다.
+
+- 이름 우선 시작 흐름 검증 3/3 통과(UserSettings/Stage3TitleFirstTests.xml). 이름 → 주방 안내 → 배달 안내 순서, 시작 전 시간/조작 보류, 안내 후 주문창 닫힘과 직접 주문 버튼으로 열기, 왕복/재도전 및 기존 배달 표시를 확인했다. 이름 화면은 Stage3RuleBriefing/Title.png에 보관한다.
+
+- 실제 배너 Canvas 렌더를 포함한 최종 검사 3/3 통과(UserSettings/Stage3TitleFirstVisibleTests.xml). 안내 잠금 중에도 이름 배너 HUD를 표시하도록 조정했고, Title.png에서 요청창이 닫힌 STAGE 3 / 경쟁사의 견제 및 03:00 표시를 확인했다.
+
+- 이름 전용 화면은 기존 프레임 원화/글꼴에 좌우 다이아몬드와 가로선 장식을 배치한다. Stage3TitleCanvas만 활성 렌더하고 주문 버튼·타이머·이동 버튼·인벤토리 등 다른 Canvas의 enabled 상태를 보관해 숨긴다. 이름 표시 종료/취소/파괴 시 원래 Canvas 상태를 복원한다. 조리/음식 보유 데이터는 변경하지 않는다.
+- 이름 전용 화면 전체 검사 3/3 통과(UserSettings/Stage3CleanTitleTests.xml), 배너 배치 최종 검사 통과(UserSettings/Stage3CleanTitleFrameTests.xml). 활성 렌더 Canvas가 Stage3TitleCanvas 하나인지, 약 3초 표시와 인벤토리 복원·다음 안내 진행·수동 주문 확인을 검사했다. Title.png에서 주인공/배경/장식 배너만 보이는 결과를 확인했다.

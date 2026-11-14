@@ -63,7 +63,7 @@ public sealed class Stage3DeliveryTests
         flow=GameFlowController.EnsureExists();
         yield return TutorialTestActions.AcceptStageIntroduction();
         Assert.IsTrue(flow.TrySelectStage(3));
-        yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && flow.CanAcceptActions);
+        yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && Stage1Run.Instance!=null && Stage1Run.Instance.hud.Stage3IntroductionVisible);
         yield return null;
         var run=Stage1Run.Instance;
         var hud=run.hud;
@@ -79,13 +79,15 @@ public sealed class Stage3DeliveryTests
         StringAssert.DoesNotContain("수익",title.text);
         Assert.IsFalse(money.gameObject.activeInHierarchy);
         Assert.IsFalse(counterTimer.gameObject.activeInHierarchy);
-        Assert.IsTrue(hud.TimerRect.gameObject.activeInHierarchy);
-        hud.OpenOrders();yield return null;
-        Assert.IsTrue(hud.ordersPanel.activeInHierarchy);
-        Assert.IsTrue(hud.TimerRect.gameObject.activeInHierarchy);
+        Assert.IsFalse(hud.GetComponent<Canvas>().enabled,"이름 표시 중 일반 HUD를 숨긴다.");
+        Assert.IsFalse(hud.ordersPanel.activeInHierarchy,"스테이지 이름 표시 중에는 주문창을 자동으로 열지 않는다.");
+        Assert.IsTrue(Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Any(c=>c.name=="Stage3TitleCanvas" && c.isActiveAndEnabled));
         CaptureKitchen("Introduction");
-        hud.CloseOrders();
-        yield return Until(()=>!banner.gameObject.activeInHierarchy);
+        yield return Until(()=>flow.CanAcceptActions);
+        Assert.IsFalse(banner.gameObject.activeInHierarchy,"이름과 두 안내가 끝나면 게임 플레이를 시작한다.");
+        Assert.IsFalse(hud.ordersPanel.activeInHierarchy);
+        hud.orders.onClick.Invoke();yield return null;
+        Assert.IsTrue(hud.ordersPanel.activeInHierarchy);hud.CloseOrders();
         Assert.AreEqual(-12,hud.TimerRect.anchoredPosition.y);
         CaptureKitchen("TimerAndRequests");
         Assert.IsTrue(flow.LoadGameplayScene(run.DeliveryScene));
@@ -99,7 +101,7 @@ public sealed class Stage3DeliveryTests
         Assert.IsFalse(money.gameObject.activeInHierarchy);
         Assert.IsTrue(flow.TryFailStage3(run.AttemptToken));
         run.Retry();
-        yield return Until(()=>flow.CanAcceptActions && banner.gameObject.activeInHierarchy);
+        yield return Until(()=>banner.gameObject.activeInHierarchy);
         StringAssert.Contains("경쟁사의 견제",title.text);
     }
     static void CaptureKitchen(string name)
@@ -227,5 +229,14 @@ public sealed class Stage3DeliveryTests
         Assert.IsTrue(flow.ReturnToStageSelection());yield return Until(()=>SceneManager.GetActiveScene().name=="Stage_Select" && !flow.IsSwitchingScene);
     }
     static IEnumerator Load(string scene){var op=SceneManager.LoadSceneAsync(scene);while(!op.isDone)yield return null;}
-    static IEnumerator Until(Func<bool> ready){float end=Time.realtimeSinceStartup+40;while(!ready() && Time.realtimeSinceStartup<end)yield return null;Assert.IsTrue(ready(),"3스테이지 연결 대기 시간 초과");}
+    static IEnumerator Until(Func<bool> ready)
+    {
+        float end=Time.realtimeSinceStartup+40;
+        while(!ready() && Time.realtimeSinceStartup<end) {
+            var guide=Object.FindFirstObjectByType<Stage3RuleBriefing>();
+            if(guide!=null && guide.IsVisible)guide.BeginButton.onClick.Invoke();
+            yield return null;
+        }
+        Assert.IsTrue(ready(),"3스테이지 연결 대기 시간 초과");
+    }
 }
