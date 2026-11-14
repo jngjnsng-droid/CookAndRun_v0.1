@@ -18,6 +18,7 @@ namespace CookAndRun.Delivery
         // 프론트 연결: Stage1DeliveryController.customers와 같은 할머니/남성/여성 순서.
         public Customer[] customers;
         public Sprite background, bag;
+        public Sprite classroomInterior;
         public Sprite[] doors;
         public Rect[] doorOpaque;
         public Vector2[] doorHinges;

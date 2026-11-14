@@ -173,6 +173,14 @@ namespace CookAndRun.Progression
         public static int Begin() => GameFlowController.EnsureExists().BeginLoading();
         /// <summary>이전 회차의 완료 콜백은 새 회차의 로딩을 해제하지 않는다.</summary>
         public static void End(int token) {if(GameFlowController.Instance!=null)GameFlowController.Instance.EndLoading(token);}
+        /// <summary>학교 포장 담당이 열 때 요청. 입력만 잠그고 시간은 계속 흐른다. 실패 -1, 성공은 닫기 때 쓸 회차 토큰이다.</summary>
+        public static int BeginSchoolPacking(UnityEngine.Object owner) => GameFlowController.EnsureExists().BeginSchoolPacking(owner);
+        /// <summary>학교 포장 담당 매 프레임 조회. 이전 회차/종료/해제라면 false이므로 창을 닫는다. 조회만 하며 구독 불필요.</summary>
+        public static bool OwnsSchoolPacking(UnityEngine.Object owner,int token) => GameFlowController.Instance!=null && GameFlowController.Instance.OwnsSchoolPacking(owner,token);
+        /// <summary>학교 포장 선택/메모/확정 담당이 직전에 읽는 입력 허용 여부. 일시정지/실제 로딩/종료는 false다.</summary>
+        public static bool CanUseSchoolPacking(UnityEngine.Object owner,int token) => GameFlowController.Instance!=null && GameFlowController.Instance.CanUseSchoolPacking(owner,token);
+        /// <summary>학교 포장 닫기/OnDisable에서 자기 owner·token만 해제한다. 시간/재화/실제 로딩은 변경하지 않는다.</summary>
+        public static void EndSchoolPacking(UnityEngine.Object owner,int token) {if(GameFlowController.Instance!=null)GameFlowController.Instance.EndSchoolPacking(owner,token);}
         /// <summary>자신의 로딩 토큰을 보유한 포장 UI만 읽는다. 월드 정지 중 창 내부 선택은 허용하지만,
         /// 실제 씬 전환·중첩 로딩·일시정지·정산 중에는 false다. 토큰 소유 확인은 호출자가 담당한다.</summary>
         public static bool CanUseOwnedOverlay(int runToken) => GameFlowController.Instance!=null &&
@@ -193,9 +201,10 @@ namespace CookAndRun.Progression
         }
         /// <summary>포장 창을 ESC로 닫을 때 호출. 같은 입력으로 일시정지까지 열리는 것을 막는다.</summary>
         public static void ConsumePauseShortcut() {GameFlowController.Instance?.ConsumePauseShortcut();}
-        /// <summary>조리 입력 담당이 읽는 전체 씬 로딩/포장/1번 시작·엔딩 연출 잠금 상태. 화면에서 직접 수정하지 않는다.</summary>
+        /// <summary>조리 입력 담당이 읽는 전체 씬 로딩/포장/시작·엔딩 연출 입력 잠금 상태. 학교 포장은 입력만 막고 시계는 유지한다.
+        /// 실제 씬 로딩 여부는 IsSceneLoading을 읽는다. 화면에서 직접 수정하지 않는다.</summary>
         public static bool IsLoading => GameFlowController.Instance!=null &&
-            (GameFlowController.Instance.IsSwitchingScene || GameFlowController.Instance.Session.LoadingDepth>0 ||
+            (GameFlowController.Instance.IsSwitchingScene || GameFlowController.Instance.Session.LoadingDepth>0 || GameFlowController.Instance.IsSchoolPackingOpen ||
              GameFlowController.Instance.IsStage1OpeningPending || IsStage2OpeningPending || IsEndingPending);
     }
 }

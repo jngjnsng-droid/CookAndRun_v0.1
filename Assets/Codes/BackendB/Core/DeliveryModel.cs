@@ -36,6 +36,8 @@ namespace CookAndRun.Delivery
         public string orderId;
         public int displayPrice;
         public string requestText;
+        /// <summary>학교 주문 생성 담당: 서툰 한국어로 작성한 교환학생 주문 여부. 원문 표시/학생 외형에만 쓰며 음식 판정은 expected를 읽는다.</summary>
+        public bool awkwardKorean;
         public Meal expected = new Meal();
         public DeliveryAction required;
         public DeliveryAction forbidden;
@@ -179,7 +181,7 @@ namespace CookAndRun.Delivery
         internal static Meal Copy(Meal meal) => new Meal { foods = CopyAmounts(meal.foods), burgers = meal.burgers.Select(b => new Burger { ingredients = CopyAmounts(b.ingredients) }).ToList() };
         internal static Bag Copy(Bag bag) => new Bag { id = bag.id, contents = Copy(bag.contents) };
         internal static DeliveryOrder Copy(DeliveryOrder o) => new DeliveryOrder { orderId = o.orderId, customerId = o.customerId, destinationId = o.destinationId,
-            displayPrice = o.displayPrice, requestText = o.requestText, required = o.required, forbidden = o.forbidden, expected = Copy(o.expected),payment=o.payment,cashReceived=o.cashReceived };
+            displayPrice = o.displayPrice, requestText = o.requestText,awkwardKorean=o.awkwardKorean, required = o.required, forbidden = o.forbidden, expected = Copy(o.expected),payment=o.payment,cashReceived=o.cashReceived };
     }
     public static class DeliveryJudge
     {

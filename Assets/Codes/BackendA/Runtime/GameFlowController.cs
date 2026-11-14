@@ -33,7 +33,35 @@ namespace CookAndRun.Progression
         /// <summary>씬 전환 중 여부. 프론트는 전환 중 중복 클릭을 막고 원하는 로딩 연출을 표시한다.</summary>
         public bool IsSwitchingScene { get; private set; }
         /// <summary>조리/배달 입력 허용 여부. 상점/결과 버튼은 이 값 대신 Session.State를 확인한다.</summary>
-        public bool CanAcceptActions => HasRun && Session.CanAcceptActions && !IsSwitchingScene && !IsStage1OpeningPending && !IsStage2OpeningPending && !IsEndingPending;
+        public bool CanAcceptActions => HasRun && Session.CanAcceptActions && !IsSwitchingScene && !IsStage1OpeningPending && !IsStage2OpeningPending && !IsEndingPending && !IsSchoolPackingOpen;
+
+        private UnityEngine.Object schoolPackingOwner;
+        private int schoolPackingToken;
+        /// <summary>학교 포장 담당/입력 담당 읽기: 포장이 소유한 월드 입력 잠금이다. 영업 시계/조리 시간/로딩 깊이는 변경하지 않는다.
+        /// Changed를 OnEnable 구독/OnDisable 해제하고 새 화면에서는 현재 값을 즉시 읽는다.</summary>
+        public bool IsSchoolPackingOpen => schoolPackingOwner!=null && HasRun && Session.RunId==schoolPackingToken && Session.ChapterNumber==2;
+        /// <summary>학교 포장창 열기 직전에 호출. owner는 창 컨트롤러, 반환값은 닫기/OnDisable에 돌려줄 회차 토큰(단위 없음).
+        /// 종료/일시정지/로딩/이미 열린 창/학교 밖이면 -1이며 무변경. 시간은 A의 기존 시계만 차감한다.</summary>
+        public int BeginSchoolPacking(UnityEngine.Object owner)
+        {
+            if(owner==null || !CanAcceptActions || !Stage1Mode || Session.ChapterNumber!=2 || SceneManager.GetActiveScene().name!="Kitchen")return -1;
+            schoolPackingOwner=owner;schoolPackingToken=Session.RunId;Publish();return schoolPackingToken;
+        }
+        /// <summary>학교 포장 담당이 매 프레임 읽는 현재 진행 회차의 소유 여부. false면 창을 닫고 늦은 입력을 버린다.
+        /// 일시정지/실제 로딩 중에는 소유를 유지하되 CanUseSchoolPacking은 false다. 별도 이벤트 구독 없이 조회 가능.</summary>
+        public bool OwnsSchoolPacking(UnityEngine.Object owner,int token) => owner!=null && IsSchoolPackingOpen &&
+            schoolPackingOwner==owner && schoolPackingToken==token && Session.State==SessionState.Playing && !IsEndingPending;
+        /// <summary>학교 포장 선택/메모/확정 직전에 조회. 소유자와 회차가 맞아도 일시정지/로딩/시간 종료는 false다.
+        /// 조회는 음식·재화·시간을 변경하지 않는다.</summary>
+        public bool CanUseSchoolPacking(UnityEngine.Object owner,int token) => OwnsSchoolPacking(owner,token) && Session.CanAcceptActions &&
+            !IsSwitchingScene && !IsStage1OpeningPending && !IsStage2OpeningPending && !IsSystemMenuOpen;
+        /// <summary>학교 포장창 닫기/시간 종료/OnDisable에서 시작 때 받은 owner·token으로 한 번 호출한다.
+        /// 다른 소유자/이전 창의 중복 해제는 false·무변경. 실제 로딩이나 다른 화면의 잠금을 해제하지 않는다.</summary>
+        public bool EndSchoolPacking(UnityEngine.Object owner,int token)
+        {
+            if(owner==null || schoolPackingOwner!=owner || schoolPackingToken!=token)return false;
+            schoolPackingOwner=null;Publish();return true;
+        }
 
         /// <summary>프론트/B 읽기: 선택 화면 1번에서 예약한 시작 연출이 끝나기 전에는 true다.
         /// 입력/영업 시계만 차단하며 로딩 깊이나 Time.timeScale은 변경하지 않는다.

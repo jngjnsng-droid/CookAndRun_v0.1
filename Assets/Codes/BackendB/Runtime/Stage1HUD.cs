@@ -131,7 +131,7 @@ namespace CookAndRun.Delivery
             float panelTop=requestTop+requestHeight+8;
             if(compact && timerRoot!=null && timerRoot.gameObject.activeInHierarchy)
                 panelTop=Mathf.Max(panelTop,root.rect.yMax-InHudSpace(timerRoot,root).yMin+8);
-            bool schoolAssembly=assembly && run!=null && run.IsSchool;
+            bool schoolAssembly=assembly && run!=null;
             if(schoolAssembly && CookAndRun.Cooking.BurgerAssemblyHud.Active!=null)
                 panelTop=Mathf.Max(panelTop,root.rect.yMax-InHudSpace(CookAndRun.Cooking.BurgerAssemblyHud.Active.ToolbarBottom,root).yMin+8);
             orderRect.anchoredPosition=new Vector2(compact?16:-16,-panelTop);

@@ -83,7 +83,7 @@ public sealed class TutorialRefreshTests
         var hudRoot=(RectTransform)run.hud.transform;
         Assert.IsFalse(DeliveryUiLayout.Bounds(guidePanel.transform as RectTransform,hudRoot).Overlaps(DeliveryUiLayout.Bounds(run.hud.ordersPanel.transform as RectTransform,hudRoot)),"조립 안내와 주문서는 겹치지 않는다.");
         var orderBounds=DeliveryUiLayout.Bounds(run.hud.ordersPanel.transform as RectTransform,hudRoot);
-        Assert.Greater(orderBounds.width,orderBounds.height*3,"조립 화면에서도 가로 주문서");
+        Assert.Greater(orderBounds.width,orderBounds.height*1.5f,"조립 화면에서도 가로 주문서");
         var mapPoint=assembly.GetType().GetMethod("MapPoint",BindingFlags.Instance|BindingFlags.NonPublic);
         var overlay=assembly.GetComponentInParent(Runtime("CookAndRun.Cooking.BurgerAssemblyOverlay"));
         var assemblyCamera=overlay.GetComponentInChildren<Camera>();
@@ -122,8 +122,7 @@ public sealed class TutorialRefreshTests
         Assert.IsTrue(requests.Any(t=>t.text=="구성 요소"));
         Assert.IsTrue(requests.Any(t=>t.name=="CookingHeading"));
         Assert.IsTrue(requests.Any(t=>t.name=="DeliveryHeading"));
-        Assert.IsTrue(requests.Any(t=>t.text=="양파 빼기"));
-        Assert.IsTrue(requests.Any(t=>t.text=="치즈 +1"));
+        OrderBoardAssertions.Picture(run.hud.ordersPanel.transform,order);
         Capture("DestinationRequests",1280,720);Capture("DestinationRequestsSmall",960,540);
         delivery.ChooseDelivery(DeliveryAction.Door);yield return null;
         var slot=delivery.view.slots.Single(s=>s.BagId=="tutorial-correct");

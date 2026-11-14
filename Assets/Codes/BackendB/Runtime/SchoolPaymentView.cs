@@ -22,9 +22,10 @@ namespace CookAndRun.Delivery
             details=Label(transform,"Details",22,new Vector2(0,88),new Vector2(316,74));
             message=Label(transform,"Message",17,new Vector2(0,-172),new Vector2(318,60));
             choices=Group("PaymentChoices");cash=Group("CashInput");
-            Button(choices.transform,"Prepaid","1  바로 건네주기",new Vector2(0,20),new Vector2(308,56),()=>owner.ChooseSchoolPayment(false));
-            Button(choices.transform,"Cash","2  현금 결제",new Vector2(0,-48),new Vector2(308,56),()=>owner.ChooseSchoolPayment(true));
-            Button(choices.transform,"Close","닫기",new Vector2(0,-105),new Vector2(308,40),owner.Close);
+            var ui=Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork");
+            PaymentButton("Prepaid","F  봉투 건네기",20,ui?.Food("bag"),owner.Confirm);
+            Button(choices.transform,"Back","봉투 다시 선택",new Vector2(0,-54),new Vector2(308,40),owner.OpenBag);
+            Button(choices.transform,"Close","응대 취소",new Vector2(0,-119),new Vector2(308,40),owner.Close);
             total=Label(cash.transform,"ChangeGiven",23,new Vector2(0,31),new Vector2(320,42));
             int[] amounts={1000,5000,10000};
             for(int i=0;i<3;i++) {int amount=amounts[i];Button(cash.transform,"Add"+amount,$"+{amount:N0}원",new Vector2((i-1)*108,-17),new Vector2(104,46),()=>owner.AddSchoolChange(amount));}
@@ -36,7 +37,7 @@ namespace CookAndRun.Delivery
         public void ShowChoice()
         {
             gameObject.SetActive(true);transform.SetAsLastSibling();choices.SetActive(true);cash.SetActive(false);
-            heading.text="학생에게 직접 전달";details.text="주문의 결제 방식을 확인하세요.";message.text="노크한 기록은 창을 닫아도 남아요.";
+            heading.text="선결제 전달";details.text="선택한 봉투를\n학생에게 건네주세요.";message.text="시간과 선생님 순찰은 계속돼요.\n오른쪽 위 경고등을 확인하세요.";
         }
         public void ShowCash(DeliveryOrder order,int change)
         {
@@ -61,6 +62,14 @@ namespace CookAndRun.Delivery
         {
             var go=new GameObject(name,typeof(RectTransform));go.transform.SetParent(transform,false);
             var r=(RectTransform)go.transform;r.anchorMin=r.anchorMax=r.pivot=Vector2.one*.5f;r.sizeDelta=panel.sizeDelta;return go;
+        }
+        void PaymentButton(string name,string caption,float y,Sprite icon,System.Action action)
+        {
+            var b=DeliveryReadableStyle.CreateButton(choices.transform,name,caption);
+            Place((RectTransform)b.transform,new Vector2(0,y),new Vector2(308,66));
+            var label=b.GetComponentInChildren<Text>();Place(label.rectTransform,new Vector2(26,0),new Vector2(226,56));label.fontSize=23;
+            SchoolIllustratedGuide.Picture(b.transform,"Icon",icon,new Vector2(-112,0),new Vector2(48,48));
+            b.onClick.AddListener(()=>action());
         }
         static Text Label(Transform parent,string name,int size,Vector2 position,Vector2 dimensions)
         {

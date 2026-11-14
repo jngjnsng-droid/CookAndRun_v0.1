@@ -13,9 +13,8 @@ namespace CookAndRun.Cooking
         private static PackingState shared;
         private static PackingController openPacking;
         /// <summary>튀김 시간 담당이 읽는다. 포장 창만 열린 경우 true이며 실제 로딩/일시정지는 false다.
-        /// 플레이어 입력과 영업 타이머 잠금은 그대로 유지한다.</summary>
-        public static bool AllowsBackgroundCooking => openPacking != null && openPacking.IsOpen &&
-            openPacking.holdsLoading && GameplayLoadingBridge.CanUseOwnedOverlay(openPacking.loadingId);
+        /// 학교 포장은 플레이어 입력만 막고 영업 시간도 흐른다. 기존 단계의 포장 시계 정책은 유지한다.</summary>
+        public static bool AllowsBackgroundCooking => openPacking != null && openPacking.CanUseOpenPacking;
         private readonly HashSet<int> selected = new HashSet<int>();
         private KitchenPattyInventory inventory;
         private PlayerMovement player;
@@ -36,6 +35,9 @@ namespace CookAndRun.Cooking
         private GameFlowController flow;
         private int loadingId;
         private bool holdsLoading;
+        private bool holdsSchoolInput;
+        private bool CanUseOpenPacking => IsOpen && isActiveAndEnabled && (holdsSchoolInput ?
+            GameplayLoadingBridge.CanUseSchoolPacking(this,loadingId) : holdsLoading && GameplayLoadingBridge.CanUseOwnedOverlay(loadingId));
         /// <summary>프론트/B 표시 담당이 읽는 현재 대기 음식/봉투. 직접 변경 대신 이 컨트롤러의 요청 함수를 사용한다. 씬 왕복에는 보존하고 Play 재시작 시 초기화한다.</summary>
         public PackingState State => shared;
         /// <summary>표시 담당: 포장대 보관분과 배달 가방의 남은 봉투 합계(개).</summary>
@@ -47,7 +49,7 @@ namespace CookAndRun.Cooking
         /// <summary>열린 학교 포장창에서 반 이름을 고른다. 잘못된 반/닫힌 창/일시정지는 false이며 기존 메모를 보존한다.</summary>
         public bool SelectBagNote(int room) {
             var run=CookAndRun.Delivery.Stage1Run.Instance;
-            if(!IsOpen || !holdsLoading || !GameplayLoadingBridge.CanUseOwnedOverlay(loadingId) || run==null || !run.IsSchool || (room!=0 && (room<101 || room>105)))return false;
+            if(!CanUseOpenPacking || run==null || !run.IsSchool || (room!=0 && (room<101 || room>105)))return false;
             BagNoteRoom=room;NotifyChanged();return true;
         }
         /// <summary>프론트/B 담당: OnEnable에서 구독, OnDisable에서 해제. 이동/선택/포장 후 발생한다. 새 화면에서는 State와 IsSelected를 먼저 읽는다. 이벤트에서 음식을 재차 차감하지 않는다.</summary>
@@ -127,6 +129,7 @@ namespace CookAndRun.Cooking
         private void Update()
         {
             if (view == null) return;
+            if (IsOpen && holdsSchoolInput && !GameplayLoadingBridge.OwnsSchoolPacking(this,loadingId)) SetOpen(false);
             if (GameplayLoadingBridge.IsSystemMenuOpen) return;
             if (Input.GetKeyDown(KeyCode.C)) SetOpen(!IsOpen);
             else if (IsOpen && Input.GetKeyDown(KeyCode.Escape) && !GameplayLoadingBridge.PauseShortcutConsumedThisFrame) {GameplayLoadingBridge.ConsumePauseShortcut();SetOpen(false);}
@@ -148,13 +151,22 @@ namespace CookAndRun.Cooking
             return moved;
         }
         /// <summary>프론트/C 입력 담당이 포장 창을 열거나 닫는다. true는 열기, false는 닫기. 포장대 범위 밖/로딩/다른 안내/일시정지 중 열기는 false.
-        /// 닫기/중단 때 자신이 획득한 입력 잠금만 해제한다. 음식 선택은 창을 닫아도 유지한다.</summary>
+        /// 학교에서는 입력만 잠그고 시계/조리는 계속 진행한다. 닫기/중단 때 자기 잠금만 해제하며 음식 선택은 유지한다.</summary>
         public bool SetOpen(bool open)
         {
             if (view == null || open == IsOpen) return false;
             if (open && (!CanAct() || !IsNearTable())) return false;
+            if(open && CookAndRun.Delivery.Stage1Run.Instance?.IsSchool==true) {
+                loadingId=GameplayLoadingBridge.BeginSchoolPacking(this);
+                if(loadingId<0)return false;
+                holdsSchoolInput=true;
+            }
             IsOpen = open;
-            if (open) { GameAudio.Play(SoundCue.BagOpen); loadingId = flow.BeginLoading(); holdsLoading = true; openPacking = this; }
+            if (open) {
+                GameAudio.Play(SoundCue.BagOpen);
+                if(!holdsSchoolInput){loadingId = flow.BeginLoading(); holdsLoading = true;}
+                openPacking = this;
+            }
             else { ReleaseLoading(); GameAudio.Play(SoundCue.Cancel); }
             view.SetOpen(open); NotifyChanged(); return true;
         }
@@ -163,7 +175,7 @@ namespace CookAndRun.Cooking
         /// <summary>열린 포장 창의 음식 클릭 담당이 선택/해제를 요청한다. 잘못된 번호/닫힌 창은 false, 변경 성공은 true다.</summary>
         public bool ToggleSelection(int index)
         {
-            if (!IsOpen || !holdsLoading || !GameplayLoadingBridge.CanUseOwnedOverlay(loadingId) || index < 0 || index >= shared.Count) return false;
+            if (!CanUseOpenPacking || index < 0 || index >= shared.Count) return false;
             if (!selected.Add(index)) selected.Remove(index);
             NotifyChanged(); return true;
         }
@@ -171,7 +183,7 @@ namespace CookAndRun.Cooking
         /// 성공 시 선택 음식만 종이봉투 하나로 저장하고 선택을 비운다. 실제 주문/재화/시간 판정은 변경하지 않는다.</summary>
         public bool TryPackSelected()
         {
-            if (!IsOpen || !holdsLoading || !GameplayLoadingBridge.CanUseOwnedOverlay(loadingId)) return false;
+            if (!CanUseOpenPacking) return false;
             if (TotalBagCount >= shared.BagCapacity) {GameAudio.Play(SoundCue.Rejected);view.ShowMessage("배달 가방이 가득 찼어요. 먼저 배달을 완료해 주세요.");return false;}
             var snapshot=view.CapturePacking();
             if (!shared.TryPack(new SortedSet<int>(selected), out var bag))
@@ -186,7 +198,12 @@ namespace CookAndRun.Cooking
             if (Changed == null) return;
             foreach (Action listener in Changed.GetInvocationList()) try { listener(); } catch (Exception error) { Debug.LogException(error, this); }
         }
-        private void ReleaseLoading() { if (openPacking == this) openPacking = null; if (holdsLoading && flow != null) flow.EndLoading(loadingId); holdsLoading = false; }
+        private void ReleaseLoading() {
+            if (openPacking == this) openPacking = null;
+            if (holdsSchoolInput) GameplayLoadingBridge.EndSchoolPacking(this,loadingId);
+            if (holdsLoading && flow != null) flow.EndLoading(loadingId);
+            holdsSchoolInput=false;holdsLoading=false;
+        }
         private void OnDisable()
         {
             GrillInteractionInput.Unregister(this); ReleaseLoading(); IsOpen = false;

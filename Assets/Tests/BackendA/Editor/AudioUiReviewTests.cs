@@ -337,7 +337,7 @@ public sealed class AudioUiReviewTests
         Assert.IsNotNull(content.Find("Item_patty"));Assert.IsNotNull(content.Find("Item_cheese"));Assert.IsNotNull(content.Find("Item_tomato"));
         Assert.IsNull(content.Find("Item_lettuce"));Assert.AreEqual(0,run.SelectedOrder,"query tabs do not silently select a delivery");
         Assert.IsNotNull(content.Find("CookingHeading"));Assert.IsNotNull(content.Find("DeliveryHeading"));
-        StringAssert.Contains("양상추 빼기",content.Find("Cooking0_lettuceCaption").GetComponent<Text>().text);
+        OrderBoardAssertions.Picture(board.transform,batch.Delivery.ReadOrder(batch.OrderIds[index]));
         AtSize("Order105Summary",1280,720,()=>{});
         AtSize("Order105SummarySmall",960,540,()=>{});
         AtSize("Order105",1280,720,()=>{

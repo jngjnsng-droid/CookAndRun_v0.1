@@ -229,7 +229,7 @@ namespace CookAndRun.Presentation
                 if(observedBag!=null && view.tooltip.activeInHierarchy)selectedBagSeenFor+=Time.deltaTime;
                 bool contents=observedBag!=null;
                 keyName=contents?(selectedBagSeenFor<2?"bag-contents":"bag-review"):"bag";
-                text=contents?"왼쪽 위 주문과 봉투의 변경 재료를 비교해요.":"포장한 봉투를 선택하세요.";
+                text=contents?"주문서의 전체 재료와 봉투의 변경 재료를 비교해요.":"포장한 봉투를 선택하세요.";
                 hint=contents?"봉투에는 기본 버거에서 빼거나 추가한 재료만 표시돼요.":"봉투에 마우스를 올려 변경 재료를 보고 선택하세요.";
                 uiTarget=contents?(selectedBagSeenFor<2?view.contents.scroll.viewport:view.primary.transform as RectTransform):null;
                 if(contents && selectedBagSeenFor<2)focusArea=FocusArea.Ingredients;
@@ -243,7 +243,7 @@ namespace CookAndRun.Presentation
                     var action=TutorialDeliveryGuidePlan.NextAction(delivery.data.order,delivery.PerformedActions(delivery.data.order.orderId),available);
                     keyName="action-"+action;
                     text=action==DeliveryAction.Hand?"직접 전달을 선택하세요.":DeliveryJudge.ActionName(action)+"를 선택하세요.";
-                    hint="왼쪽 위 주문 요청을 확인하고 전달 방법을 선택하세요.";
+                    hint="오른쪽 배달 요청에서 초록은 할 행동, 빨강은 금지 행동이에요.";
                     int index=action==DeliveryAction.Bell?0:action==DeliveryAction.Knock?1:action==DeliveryAction.Door?2:3;
                     uiTarget=view.actionButtons[index].transform as RectTransform;
                 }
@@ -269,7 +269,7 @@ namespace CookAndRun.Presentation
                 case TutorialGuideStep.ReadOrder:
                     title="먼저, 주문을 확인해요";
                     body=ordersOpen?"":
-                        "왼쪽 위 주문 요청사항을 눌러 펼쳐 보세요. 조리 중에도 다시 확인할 수 있어요.";
+                        "주문 요청사항을 펼쳐 보세요. 왼쪽 그림 옆 숫자는 넣을 수량, 오른쪽은 배달 방법이에요.";
                     Target(ordersOpen?run.hud.ordersClose:run.hud?.orders,ordersOpen?"":"주문 요청사항을 펼쳐 주세요.");break;
                 case TutorialGuideStep.Move:title="이동해 볼까요?";image=moveCard;body="A / D 또는 ← / → 를 눌러 걸어 보세요.";break;
                 case TutorialGuideStep.Run:title="이번에는 달려 봐요";image=runCard;body="이동 키를 누른 채 왼쪽 Shift를 눌러 보세요.";break;

@@ -328,8 +328,114 @@ MonoBehaviour:
       y: 90.77
       width: 72.22
       height: 71.99
+  - id: student-exchange
+    poses:
+    - {fileID: 344062807, guid: 3d195f286ab065547a87059e4c213e45, type: 3}
+    - {fileID: -106270528, guid: 3d195f286ab065547a87059e4c213e45, type: 3}
+    - {fileID: 741848597, guid: 3d195f286ab065547a87059e4c213e45, type: 3}
+    - {fileID: -253674610, guid: 3d195f286ab065547a87059e4c213e45, type: 3}
+    - {fileID: -601782508, guid: 3d195f286ab065547a87059e4c213e45, type: 3}
+    - {fileID: 20101146, guid: 3d195f286ab065547a87059e4c213e45, type: 3}
+    - {fileID: 1395281232, guid: 3d195f286ab065547a87059e4c213e45, type: 3}
+    - {fileID: 272903807, guid: 3d195f286ab065547a87059e4c213e45, type: 3}
+    - {fileID: 1195665838, guid: 3d195f286ab065547a87059e4c213e45, type: 3}
+    - {fileID: 92973304, guid: 3d195f286ab065547a87059e4c213e45, type: 3}
+    - {fileID: -356440298, guid: 3d195f286ab065547a87059e4c213e45, type: 3}
+    - {fileID: 162196477, guid: 3d195f286ab065547a87059e4c213e45, type: 3}
+    - {fileID: -1188245236, guid: 3d195f286ab065547a87059e4c213e45, type: 3}
+    - {fileID: -100242148, guid: 3d195f286ab065547a87059e4c213e45, type: 3}
+    - {fileID: -746394259, guid: 3d195f286ab065547a87059e4c213e45, type: 3}
+    - {fileID: -2039533482, guid: 3d195f286ab065547a87059e4c213e45, type: 3}
+    opaque:
+    - serializedVersion: 2
+      x: 99
+      y: 11
+      width: 117
+      height: 287
+    - serializedVersion: 2
+      x: 99
+      y: 11
+      width: 117
+      height: 287
+    - serializedVersion: 2
+      x: 71
+      y: 11
+      width: 144
+      height: 287
+    - serializedVersion: 2
+      x: 98
+      y: 11
+      width: 118
+      height: 287
+    - serializedVersion: 2
+      x: 98
+      y: 12
+      width: 118
+      height: 286
+    - serializedVersion: 2
+      x: 99
+      y: 12
+      width: 117
+      height: 286
+    - serializedVersion: 2
+      x: 98
+      y: 12
+      width: 117
+      height: 286
+    - serializedVersion: 2
+      x: 98
+      y: 12
+      width: 128
+      height: 286
+    - serializedVersion: 2
+      x: 82
+      y: 11
+      width: 183
+      height: 286
+    - serializedVersion: 2
+      x: 78
+      y: 11
+      width: 179
+      height: 286
+    - serializedVersion: 2
+      x: 74
+      y: 11
+      width: 144
+      height: 286
+    - serializedVersion: 2
+      x: 74
+      y: 11
+      width: 136
+      height: 286
+    - serializedVersion: 2
+      x: 80
+      y: 12
+      width: 191
+      height: 285
+    - serializedVersion: 2
+      x: 79
+      y: 12
+      width: 178
+      height: 284
+    - serializedVersion: 2
+      x: 74
+      y: 12
+      width: 141
+      height: 284
+    - serializedVersion: 2
+      x: 73
+      y: 12
+      width: 139
+      height: 283
+    receivedBag:
+      serializedVersion: 2
+      x: 125.6
+      y: 90.77
+      width: 72.22
+      height: 71.99
   background: {fileID: 21300000, guid: 18da7ce022c6e9c42aadb85a16e7a71f, type: 3}
   bag: {fileID: 21300000, guid: 082154c67902c1146aec9b5ee78de6a3, type: 2}
+  classroomInterior: {fileID: 21300000, guid: d94cc3fdb4519904aab65b6ad1204e05, type: 3}
   doors:
   - {fileID: -2097832800, guid: a2033450ea0de9d42a573c319d30ad3c, type: 3}
   - {fileID: 805841878, guid: a2033450ea0de9d42a573c319d30ad3c, type: 3}

@@ -13,7 +13,7 @@ namespace CookAndRun.Delivery.Editor
     {
         const string Root="Assets/Sprites/Stage2/SchoolV1/";
         const float OriginalWidth=28,Width=44,Spacing=7.5f;
-        internal const float CameraHalfHeight=4.2f;
+        internal const float CameraHalfHeight=5.4f;
         static readonly float[] OriginalCenters={.079f,.29f,.5f,.71f,.92f};
         [MenuItem("CookAndRun/Stage2/Expand Existing School Corridor")]
         public static void ApplyExpandedCorridor()

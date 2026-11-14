@@ -1,0 +1,14 @@
+{
+  "tool": "built-in image_gen",
+  "date": "2026-11-13",
+  "student": {
+    "file": "student_exchange_black_16.png",
+    "prompt": "Use case: precise-object-edit. Unity 2D game asset: new 4x4 evenly spaced sprite sheet of sixteen poses on a genuinely transparent alpha background. Edit the supplied sheet to replace the boy's identity in every cell with a Black teenage exchange student: rich dark-brown skin, short neat tightly-curled black hair, expressive eyebrows and bright friendly eyes. Keep the same navy vest, white shirt, black trousers, shoes, front-facing chibi body proportions, pixel-art outlines and paper bag. Give him a lighthearted goofy personality through playful wide-eyed expressions, raised eyebrows, slightly crooked necktie and cheerful grin, NOT exaggerated racial features. Keep hands anatomically coherent exactly two arms, two hands per pose, bag between hands when held. Preserve reference row-major poses 0-15 and exact 4-column 4-row equal cell layout: 0 neutral front empty hands; 1 blink; 2 palm reaching; 3 receiving paper bag; 4 holding bag; 5 delighted holding bag; 6 grumpy holding bag; 7 bag tucked under arm; 8 free hand reaching sideways; 9 grasping; 10 pulling; 11 sideways walking; 12-15 corresponding final four annoyed variants. Bag stays tan. Same character size/baseline in every cell and substantial transparent margins; no cut-off head/feet/hands, no cell border, no writing, no colored matte, no red fringe. Crisp game-ready pixel art. 2048 square.",
+    "reference": "Assets/Sprites/Stage2/SchoolV1/student_boy_16.png"
+  },
+  "classroom": {
+    "file": "classroom_interior_v2.png",
+    "prompt": "Use case: stylized-concept. Game background for an EXISTING warm pixel-art Korean school cooking delivery game. Reference image is STYLE ONLY: same amber afternoon light, cream walls with muted sage lower half, warm wooden objects and crisp pixel clusters. Create a new wide 16:9 interior classroom view from just inside the entrance looking toward the classroom, NOT a close-up door. No characters. A clear large central empty foreground floor area reserved for a front-facing student sprite receiving a paper bag. Several tidy wooden school desks and chairs arranged toward left and right rear, green chalkboard and simple clock on rear wall, tall sunlit windows on the left, a cabinet and books at back. Camera eye height of chibi game characters, slight perspective, room feels welcoming and unmistakably INSIDE a classroom. Center foreground remains completely unobstructed and uncluttered from waist height to floor for customer and hand animation. No foreground door, no UI, no text, no watermark. Pixel art 2D illustrated background, warm colors consistent with reference. Full-bleed opaque 16:9.",
+    "reference": "Assets/Sprites/Stage2/SchoolV1/classroom_hide_view.png"
+  }
+}

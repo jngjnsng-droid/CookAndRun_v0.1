@@ -31,7 +31,12 @@ namespace CookAndRun.Delivery
             npc.rectTransform.localScale=Vector3.one;npc.rectTransform.anchoredPosition=stage1Art.npcFoot;
             npc.gameObject.SetActive(available && HasStage1Customer);
             if(HasStage1Customer)Stage1Pose(0);
-            Stage1Door(available && HasStage1Customer?7:0);LayoutStage1();
+            // 학교도 기존 현관 연출을 사용한다. 학생은 문 뒤에서 나오고 문짝에 가려진 채 복귀한다.
+            composition.Find("ApartmentEntrance").GetComponent<UnityEngine.UI.Image>().sprite=stage1Art.background;
+            var clip=(RectTransform)composition.Find("DoorwayNpcClip");clip.sizeDelta=stage1Art.doorway.size;clip.anchoredPosition=stage1Art.doorway.center;
+            ((RectTransform)clip.Find("ActorCoordinates")).anchoredPosition=-stage1Art.doorway.center;
+            door.gameObject.SetActive(true);Stage1Door(available && HasStage1Customer?7:0);
+            LayoutStage1();
         }
         void Stage1Pose(int index)
         {
@@ -86,7 +91,7 @@ namespace CookAndRun.Delivery
                     if(f==2){BellPressTick=BellSoundTick=Time.frameCount;BellSoundCount++;Sound(bellSound,SoundCue.Bell);}
                     yield return Animate(f==2?.16f:.24f,t=>Stage1Hand(pack.bellHands,pose,pack.bellFingertips[pose],pack.bellHandScale,Vector2.Lerp(from,to,t)));
                 }
-            } else {
+            } else if(action==DeliveryAction.Knock) {
                 var hit=new Vector2(-75,8);float[] y={-440,-120,-18,0,-25,0,-110,-500};
                 for(int f=0;f<8;f++) {
                     int pose=f;Vector2 from=hit+Vector2.up*(f==0?-540:y[f-1]),to=hit+Vector2.up*y[f];
