@@ -980,3 +980,10 @@ B 정산 확정 후 기존 `PublishStage1Settlement()`를 호출하면 챕터 2�
 - 통합한 15개 씬/연출 설정의 GUID 참조 누락이 없고, Git 추적 파일의 대소문자 충돌과 충돌 마커가 없음을 확인했다. 열려 있는 사용자 Unity 프로젝트 및 기존 텍스처 meta 변경 2건은 검증용 프로필과 분리해 보존했다.
 
 - 추가 검증(엔딩 복귀/요청사항): 별도 Unity 프로젝트에서 `MergedStageJourneyTests` 10개와 `OrderShortcutTests` 1개가 최종 통과했다. 1·2·3 엔딩 스킵 이후 매 프레임 주방 가림/로딩 연출 생략, E키 표시 전환, 현관 접힘 유지, 열린 요청사항과 이동/F 상호작용 병행, 일시정지 입력 거절, 주방 전환을 확인했다. 테스트 초기화 오류를 보정해 단축키 검사를 재실행했으며 XML은 로컬 `UserSettings/StageMergeValidation/{refinement,shortcut}.xml`에 보관한다.
+
+## 튜토리얼 요청사항·조립 안내 보완
+
+- 첫 주문 확인 안내에 E키로 접기/펼치기가 가능하다는 문구를 추가했다. `Stage1HUD.ToggleOrders()`는 오프닝 주문 확인 준비가 끝난 경우 기존 주문 버튼의 확인 경로를 실행한다. 준비 전에는 false이며 별도 주문/시간/재화를 변경하지 않는다.
+- 튜토리얼 조립에서 요청사항이 닫혀 있으면 먼저 펼치도록 안내하고, 기본 햄버거에는 모든 재료가 하나씩 들어가며 주문에 따라 빼거나 더한다는 설명을 표시한다. 펼친 뒤에는 실제 주문 기반 `TutorialBurgerPlan`의 다음 재료를 기존 노란 테두리와 안내 화살표로 강조한다. 다시 접으면 요청 확인 안내로 돌아가며 조립한 재료는 보존한다.
+- 표시 담당은 `BurgerAssemblyController.TutorialNeedsOrderReview`를 매 프레임 읽는다. 구독할 이벤트는 없으며 새 화면도 현재 값을 읽는다. 본편의 자유 조립과 주문/재료 판정은 유지하며 새 UI·씬·에셋은 만들지 않았다.
+- 검증: Unity 6000.0.65f1 복제 프로젝트에서 조립 안내/첫 주문 단축키 경로 검사와 기존 E키·배달 상호작용 회귀 검사 2개가 통과했다. 주문 버튼 준비 시 interactable을 갱신해 초기 비활성이 남지 않도록 수정했다. 결과는 로컬 `UserSettings/StageMergeValidation/tutorial-review-pass.xml`에 보관한다.

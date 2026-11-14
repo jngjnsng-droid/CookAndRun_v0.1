@@ -269,7 +269,7 @@ namespace CookAndRun.Presentation
                 case TutorialGuideStep.ReadOrder:
                     title="먼저, 주문을 확인해요";
                     body=ordersOpen?"":
-                        "왼쪽 위 주문 요청사항을 눌러 펼쳐 보세요. 조리 중에도 다시 확인할 수 있어요.";
+                        "왼쪽 위 주문 요청사항을 눌러 펼쳐 보세요.\nE키를 사용해서도 접었다 폈다가 가능해요!";
                     Target(ordersOpen?run.hud.ordersClose:run.hud?.orders,ordersOpen?"":"주문 요청사항을 펼쳐 주세요.");break;
                 case TutorialGuideStep.Move:title="이동해 볼까요?";image=moveCard;body="A / D 또는 ← / → 를 눌러 걸어 보세요.";break;
                 case TutorialGuideStep.Run:title="이번에는 달려 봐요";image=runCard;body="이동 키를 누른 채 왼쪽 Shift를 눌러 보세요.";break;
@@ -311,11 +311,15 @@ namespace CookAndRun.Presentation
                             image=DeliveryArtAssetsInstanceBurger();title="햄버거 준비 완료!";
                             body="뒤로 가기 또는 ESC로 나가세요.";
                             Target(assemblyController.TutorialBackButton,"뒤로 가기를 눌러 주방으로 돌아가세요.");
+                        } else if(!ordersOpen) {
+                            title="먼저, 주문 요청사항을 확인해요";
+                            body="기본 햄버거에는 모든 재료가 하나씩 들어가요.\n주문에 따라 재료를 빼거나 더해요.\n왼쪽 위 요청사항을 클릭하거나 E키로 펼쳐 주세요.";
+                            Target(run.hud?.orders,"요청사항을 펼친 채 노란 하이라이트를 따라 만들어요.");
                         } else {
                             var next=assemblyController.NextTutorialIngredientIndex==9&&assemblyController.LayerCount==0?BurgerIngredient.BottomBun:(BurgerIngredient)assemblyController.NextTutorialIngredientIndex;
                             image=assemblyController.TutorialRecipeReady?DeliveryArtAssetsInstanceBurger():assemblyController.IngredientArtwork(next);
                             title=assemblyController.TutorialRecipeReady?"햄버거 완성!":TutorialBurgerPlan.IngredientObjectName(next)+" 올리기";
-                            body=assemblyController.TutorialRecipeReady?"햄버거 완성하기 버튼을 눌러 주세요.":"F · 올리기    Backspace · 되돌리기";
+                            body=assemblyController.TutorialRecipeReady?"햄버거 완성하기 버튼을 눌러 주세요.":"요청사항과 노란 테두리를 확인해요.\nF · 올리기    Backspace · 되돌리기";
                             if(assemblyController.TutorialRecipeReady)Target(assemblyController.TutorialFinishButton,"햄버거 완성하기 버튼을 눌러 주세요.");
                             else Target(assemblyController.TutorialTargetPosition,TutorialBurgerPlan.IngredientObjectName(assemblyController.NextTutorialIngredientIndex==9&&assemblyController.LayerCount==0?BurgerIngredient.BottomBun:(BurgerIngredient)assemblyController.NextTutorialIngredientIndex)+" 올리세요.");
                         }
@@ -323,7 +327,7 @@ namespace CookAndRun.Presentation
                     else
                     {
                         image=assembly;var station=Object.FindFirstObjectByType<BurgerCookingStation>();
-                        if(station!=null){body=station.IsTutorialInRange?"기본은 모든 재료! 주문대로 빼고 더해요.\nF · 조립 시작":"햄버거 조립대로 이동하세요.";Target(station.TutorialTargetPosition,body);promptToHide=station.TutorialPrompt;}
+                        if(station!=null){body=station.IsTutorialInRange?"기본 햄버거에는 모든 재료가 하나씩 들어가요.\n주문대로 빼고 더해요.\nF · 조립 시작":"햄버거 조립대로 이동하세요.";Target(station.TutorialTargetPosition,body);promptToHide=station.TutorialPrompt;}
                     }break;
                 case TutorialGuideStep.DepositFoods:
                     title="음식을 포장대로 옮겨요";image=deposit;
@@ -355,10 +359,10 @@ namespace CookAndRun.Presentation
                 rect.sizeDelta=new Vector2(520,160);instruction.rectTransform.sizeDelta=new Vector2(484,94);
             }
             if(assemblyController!=null && step==TutorialGuideStep.AssembleBurger) {
-                rect.sizeDelta=new Vector2(450,205);
+                rect.sizeDelta=new Vector2(450,image!=null?235:205);
                 progress.rectTransform.sizeDelta=new Vector2(426,progress.rectTransform.sizeDelta.y);
                 card.rectTransform.anchoredPosition=new Vector2(0,assemblyController.TutorialRecipeReady?-72:-102);card.rectTransform.sizeDelta=new Vector2(100,80);
-                instruction.rectTransform.anchoredPosition=new Vector2(0,-163);instruction.rectTransform.sizeDelta=new Vector2(426,34);instruction.fontSize=20;
+                instruction.rectTransform.anchoredPosition=new Vector2(0,image!=null?-163:-52);instruction.rectTransform.sizeDelta=new Vector2(426,image!=null?64:145);instruction.fontSize=20;
             }
         }
         static Sprite DeliveryArtAssetsInstanceBurger(){var assets=Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork");return assets!=null?assets.Food("burger"):null;}

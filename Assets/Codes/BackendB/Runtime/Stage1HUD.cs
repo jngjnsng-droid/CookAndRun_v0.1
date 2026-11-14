@@ -372,6 +372,10 @@ namespace CookAndRun.Delivery
             if(run?.Batch==null || f==null || !f.CanAcceptActions || f.IsSystemMenuOpen ||
                 GameplayLoadingBridge.IsTransitionActive || canvas==null || !canvas.enabled ||
                 (selected!=null && selected.GetComponentInParent<UnityEngine.UI.InputField>()!=null))return false;
+            if(OpeningOrderPending) {
+                if(!OpeningOrderReady || !orders.interactable)return false;
+                orders.onClick.Invoke();return true;
+            }
             if(ordersPanel.activeSelf)CloseOrders();else OpenOrders();
             return true;
         }
@@ -384,10 +388,12 @@ namespace CookAndRun.Delivery
                 bool ready=OpeningOrderReady && run!=null;
                 if(canvas!=null)canvas.enabled=ready;
                 orders.gameObject.SetActive(ready);
+                orders.interactable=ready && Flow.Instance!=null && Flow.Instance.CanAcceptActions && !Flow.Instance.IsSystemMenuOpen;
                 if(timerRoot!=null)timerRoot.gameObject.SetActive(false);
                 if(statusGroup!=null)statusGroup.gameObject.SetActive(false);
                 if(navigation!=null)navigation.SetActive(false);
                 ordersPanel.SetActive(false);
+                if(ready && UnityEngine.InputSystem.Keyboard.current?.eKey.wasPressedThisFrame==true)ToggleOrders();
                 return;
             }
             RefreshVisibility();

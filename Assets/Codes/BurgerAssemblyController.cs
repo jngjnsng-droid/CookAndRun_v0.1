@@ -31,6 +31,10 @@ namespace CookAndRun.Cooking
         private float feedbackUntil;
         /// <summary>튜토리얼 표시 담당 읽기: 실제 주문 기반 안내 사용 여부. 본편에서는 false로 자유 조립을 유지한다.</summary>
         public bool HasTutorialPlan => tutorialPlan != null;
+        /// <summary>안내 담당이 매 프레임 읽는 요청사항 확인 대기 여부. 튜토리얼에서만 닫힌 주문창을 먼저 안내한다.
+        /// 표시 조회이며 조립/시간/재화를 변경하지 않는다. 새 화면도 현재 값을 읽고 별도 이벤트 구독은 필요 없다.</summary>
+        public bool TutorialNeedsOrderReview => tutorialPlan != null && !TutorialExitReady &&
+            (Stage1Run.Instance?.hud==null || !Stage1Run.Instance.hud.ordersPanel.activeSelf);
         /// <summary>표시 담당이 읽는 다음 재료 번호(0~9). 모두 올렸거나 일반 조립이면 -1이다.</summary>
         public int NextTutorialIngredientIndex => tutorialPlan != null && recipeLayers.Count < tutorialPlan.Layers.Count ?
             (tutorialPlan.Layers[recipeLayers.Count] == BurgerIngredient.BottomBun ? 9 : (int)tutorialPlan.Layers[recipeLayers.Count]) : -1;
@@ -59,6 +63,7 @@ namespace CookAndRun.Cooking
             {
                 if(tutorialPlan==null)return "";
                 if(TutorialExitReady)return "햄버거를 보관했어요.\n뒤로 가기 또는 ESC로 조립 화면을 나가세요.";
+                if(TutorialNeedsOrderReview)return "먼저 주문 요청사항을 클릭하거나 E키로 펼쳐 주세요.\n기본 햄버거에는 모든 재료가 하나씩 들어가요.";
                 if(Time.unscaledTime<feedbackUntil)return tutorialFeedback;
                 if(TutorialRecipeReady)return "주문에 맞게 다 올렸어요.\n햄버거 완성하기 버튼을 눌러 주세요.";
                 var ingredient=tutorialPlan.Layers[recipeLayers.Count];
@@ -540,7 +545,7 @@ namespace CookAndRun.Cooking
         private void RefreshHighlight()
         {
             if (highlightPaths == null) return;
-            int index=tutorialPlan==null?selectedIngredientIndex:NextTutorialIngredientIndex;
+            int index=TutorialNeedsOrderReview?-1:tutorialPlan==null?selectedIngredientIndex:NextTutorialIngredientIndex;
             if(highlightRoot!=null)highlightRoot.gameObject.SetActive(index>=0);
             if(index<0)return;
             Vector3[] path = highlightPaths[index];

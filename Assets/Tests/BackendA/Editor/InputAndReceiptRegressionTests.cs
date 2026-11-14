@@ -26,19 +26,51 @@ public sealed class InputAndReceiptRegressionTests
         Assert.IsTrue(condition(),"씬/입력 준비 시간 초과");
     }
     static IEnumerator Load(string name) {var op=SceneManager.LoadSceneAsync(name);while(!op.isDone)yield return null;}
-    static IEnumerator StartTutorial()
+    static IEnumerator StartTutorial(bool useShortcut=false)
     {
         GameplayLoadingBridge.SceneLoader=Load;
         var flow=GameFlowController.EnsureExists();Assert.IsTrue(flow.StartTutorialGame());yield return TutorialTestActions.AcceptBriefing();
         yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && flow.CanAcceptActions);
         var opening=Find("CookAndRun.Opening.KitchenOpening");
-        ((Button)Read(opening,"OrderReceiptButton")).onClick.Invoke();Stage1Run.Instance.hud.ordersClose.onClick.Invoke();
+        if(useShortcut) {
+            yield return Until(()=>Stage1HUD.OpeningOrderReady && Stage1Run.Instance.hud.GetComponent<Canvas>().enabled);
+            Assert.IsTrue(Stage1Run.Instance.hud.ToggleOrders());
+            Assert.IsTrue((bool)Read(opening,"IsOrderChecked"));
+        } else ((Button)Read(opening,"OrderReceiptButton")).onClick.Invoke();
+        Stage1Run.Instance.hud.ordersClose.onClick.Invoke();
         yield return Until(()=>flow.TutorialGuide.Step==TutorialGuideStep.Move);
     }
     static void KeyPress(Component target,Keyboard keyboard,Key key)
     {
         InputSystem.QueueStateEvent(keyboard,new KeyboardState(key));InputSystem.Update();target.SendMessage("Update");
         InputSystem.QueueStateEvent(keyboard,new KeyboardState());InputSystem.Update();
+    }
+    [UnityTest] public IEnumerator AssemblyGuidesOrderReviewBeforeHighlightingIngredients()
+    {
+        yield return new EnterPlayMode();yield return OrderReviewJourney();yield return new ExitPlayMode();
+    }
+    static IEnumerator OrderReviewJourney()
+    {
+        yield return StartTutorial(true);
+        Assert.IsTrue((bool)Runtime("CookAndRun.Cooking.BurgerAssemblyOverlay").GetMethod("TryOpen").Invoke(null,null));
+        yield return null;yield return null;
+        var assembly=Find("CookAndRun.Cooking.BurgerAssemblyController");
+        var hud=Stage1Run.Instance.hud;hud.CloseOrders();yield return null;yield return null;
+        var guide=Find("CookAndRun.Presentation.GuidedKitchenTutorial");
+        var highlight=assembly.transform.Find("SelectionHighlight");Assert.IsNotNull(highlight);
+        Assert.IsTrue((bool)Read(assembly,"TutorialNeedsOrderReview"));Assert.IsFalse(highlight.gameObject.activeSelf);
+        var text=string.Join("\n",guide.GetComponentsInChildren<Text>().Select(t=>t.text));
+        StringAssert.Contains("모든 재료가 하나씩",text);StringAssert.Contains("E키",text);
+        Assert.IsTrue(hud.ToggleOrders());yield return null;yield return null;
+        Assert.IsFalse((bool)Read(assembly,"TutorialNeedsOrderReview"));Assert.IsTrue(highlight.gameObject.activeSelf);
+        Assert.IsTrue((bool)Call(assembly,"TryPlaceSelectedIngredient"));yield return null;
+        Assert.AreEqual(1,Read(assembly,"LayerCount"));Assert.IsTrue(hud.ordersPanel.activeSelf);
+        Assert.IsTrue(highlight.gameObject.activeSelf);
+        text=string.Join("\n",guide.GetComponentsInChildren<Text>().Select(t=>t.text));
+        StringAssert.Contains("노란 테두리",text);
+        Assert.IsTrue(hud.ToggleOrders());yield return null;yield return null;
+        Assert.IsTrue((bool)Read(assembly,"TutorialNeedsOrderReview"));Assert.IsFalse(highlight.gameObject.activeSelf);
+        Assert.AreEqual(1,Read(assembly,"LayerCount"),"접기는 조립한 재료를 변경하지 않는다");
     }
     [UnityTest] public IEnumerator TutorialBurgerCanBeAssembledUndoneAndFinishedWithKeyboard()
     {
