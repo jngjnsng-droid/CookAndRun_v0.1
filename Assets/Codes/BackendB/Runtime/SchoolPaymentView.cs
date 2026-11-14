@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 
 namespace CookAndRun.Delivery
@@ -17,10 +17,10 @@ namespace CookAndRun.Delivery
             owner=controller;panel=(RectTransform)transform;
             panel.anchorMin=panel.anchorMax=panel.pivot=Vector2.one*.5f;
             panel.sizeDelta=new Vector2(358,420);
-            gameObject.AddComponent<Image>();DeliveryReadableStyle.FramePanel(gameObject);
+            gameObject.AddComponent<Image>();DeliverySharedArtwork.Panel(gameObject);
             heading=Label(transform,"Heading",26,new Vector2(0,153),new Vector2(320,42));
             details=Label(transform,"Details",22,new Vector2(0,88),new Vector2(316,74));
-            message=Label(transform,"Message",17,new Vector2(0,-172),new Vector2(318,60));
+            message=Label(transform,"Message",17,new Vector2(0,-160),new Vector2(318,50));
             choices=Group("PaymentChoices");cash=Group("CashInput");
             var ui=Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork");
             PaymentButton("Prepaid","F  봉투 건네기",20,ui?.Food("bag"),owner.Confirm);
@@ -32,6 +32,8 @@ namespace CookAndRun.Delivery
             Button(cash.transform,"Reset","다시 계산",new Vector2(-81,-67),new Vector2(156,40),()=>owner.AddSchoolChange(0));
             Button(cash.transform,"Back","봉투 다시 선택",new Vector2(81,-67),new Vector2(156,40),owner.OpenBag);
             Button(cash.transform,"Confirm","거스름돈 주고 전달",new Vector2(0,-112),new Vector2(320,44),owner.Confirm);
+            SchoolIllustratedGuide.Picture(transform,"CashIcon",SchoolGuideArt.Load().cash,new Vector2(-128,153),new Vector2(40,36));
+            heading.rectTransform.anchoredPosition=new Vector2(20,153);heading.rectTransform.sizeDelta=new Vector2(250,42);
             Hide();
         }
         public void ShowChoice()
@@ -67,8 +69,7 @@ namespace CookAndRun.Delivery
         {
             var b=DeliveryReadableStyle.CreateButton(choices.transform,name,caption);
             Place((RectTransform)b.transform,new Vector2(0,y),new Vector2(308,66));
-            var label=b.GetComponentInChildren<Text>();Place(label.rectTransform,new Vector2(26,0),new Vector2(226,56));label.fontSize=23;
-            SchoolIllustratedGuide.Picture(b.transform,"Icon",icon,new Vector2(-112,0),new Vector2(48,48));
+            DeliverySharedArtwork.Action(b,"봉투 건네기",icon,SchoolGuideArt.Load().keyF);
             b.onClick.AddListener(()=>action());
         }
         static Text Label(Transform parent,string name,int size,Vector2 position,Vector2 dimensions)
@@ -80,6 +81,8 @@ namespace CookAndRun.Delivery
         static void Button(Transform parent,string name,string caption,Vector2 position,Vector2 dimensions,System.Action action)
         {
             var b=DeliveryReadableStyle.CreateButton(parent,name,caption);Place((RectTransform)b.transform,position,dimensions);b.onClick.AddListener(()=>action());
+            DeliverySharedArtwork.Button(b,name=="Confirm");
+            var label=b.GetComponentInChildren<Text>();label.fontSize=dimensions.x<120?16:dimensions.x<170?18:20;
         }
         static void Place(RectTransform r,Vector2 position,Vector2 dimensions)
         {r.anchorMin=r.anchorMax=r.pivot=Vector2.one*.5f;r.anchoredPosition=position;r.sizeDelta=dimensions;}

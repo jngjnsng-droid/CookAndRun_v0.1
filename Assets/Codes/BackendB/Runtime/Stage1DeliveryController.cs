@@ -104,7 +104,7 @@ namespace CookAndRun.Delivery
                 var settlement=Flow.Instance?.Session.SettledOrders.FirstOrDefault(s=>s.Outcome.OrderId==lastResult?.OrderId);
                 if(settlement==null)return "정산 내역을 확인 중입니다.";
                 string loss=settlement.Outcome.ChangeLoss>0?$"\n거스름돈 손실 -{settlement.Outcome.ChangeLoss:N0}원":"";
-                return $"받은 금액 {settlement.NetReward:N0}원\n기본 보상 {settlement.Outcome.BaseReward:N0}원\n감액 {settlement.AppliedPenaltyPercent}% (-{settlement.DiscountAmount:N0}원){loss}";
+                return $"기본 보상 {settlement.Outcome.BaseReward:N0}원\n감액 {settlement.AppliedPenaltyPercent}% (-{settlement.DiscountAmount:N0}원){loss}\n<b>정산 금액 {settlement.NetReward:N0}원</b>";
             }
         }
         public Transform Customer => OrderCustomerIndex>=0?customers[OrderCustomerIndex].transform:TargetDoor;
@@ -390,10 +390,8 @@ namespace CookAndRun.Delivery
             if(run.Ended)yield break;
             finishedReaction=true;view.AllowResultAcknowledge();
             view.primary.onClick.RemoveAllListeners();view.primary.onClick.AddListener(AcknowledgeResult);
-            view.primaryLabel.gameObject.SetActive(true);view.primaryLabel.text=IsSchoolDelivery?"응대 마치기":"확인 · 다음 배달";
-            // 다른 동작이 인쇄된 버튼 대신 기존 빈 배경을 사용한다.
-            view.primary.transition=Selectable.Transition.ColorTint;view.primary.image.sprite=plainButton;
-            view.primary.image.overrideSprite=null;
+            view.primaryLabel.gameObject.SetActive(true);view.primaryLabel.text="확인 · 다음 배달";
+            DeliverySharedArtwork.Button(view.primary);
             presentationRoutine=null;
         }
         /// <summary>한 건의 결과 확인. 나머지 고객을 계속 배달하며, 세 주문 처리 후 새 묶음을 받는다.</summary>

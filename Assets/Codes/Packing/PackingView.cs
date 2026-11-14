@@ -232,6 +232,7 @@ namespace CookAndRun.Cooking
                 var button=CookAndRun.Delivery.DeliveryReadableStyle.CreateButton(root,"BagNote"+i,i==0?"없음":"1-"+i);
                 var r=(RectTransform)button.transform;r.anchorMin=r.anchorMax=Vector2.one*.5f;r.pivot=Vector2.one*.5f;
                 r.anchoredPosition=new Vector2(-819+i%3*154,-215-i/3*54);r.sizeDelta=new Vector2(142,44);
+                CookAndRun.Delivery.DeliverySharedArtwork.Button(button);
                 button.onClick.AddListener(()=>owner.SelectBagNote(room));noteButtons.Add(button);
             }
             foreach(var slot in bagSlots) {

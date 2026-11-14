@@ -16,6 +16,9 @@ MonoBehaviour:
   teacher: {fileID: -1610997334, guid: 5b6760250fe545145b22637d89ae6929, type: 3}
   door: {fileID: -2097832800, guid: a2033450ea0de9d42a573c319d30ad3c, type: 3}
   cash: {fileID: 8600209305857290166}
+  keyF: {fileID: 5058154214294617265, guid: 267a1ecf991b7304fb72baf7f2807d97, type: 3}
+  knock: {fileID: -4475770164243942933, guid: 015976c2f78eba64ea47d9da8a55dd3b, type: 3}
+  leave: {fileID: 7377352904300525988, guid: bfcba550cf85ffc43ac913912ba9fe60, type: 3}
 --- !u!213 &8600209305857290166
 Sprite:
   m_ObjectHideFlags: 0

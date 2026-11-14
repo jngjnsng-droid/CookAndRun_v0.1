@@ -19,12 +19,13 @@ namespace CookAndRun.Delivery
         public GameObject choicePanel,hidePanel,briefingPanel;
         public Button deliverButton,hideButton,cancelButton,exitButton;
         public Text choiceTitle,hint,hiddenStatus,warning,hiddenMarker;
+        Text revenueLabel;
         public Button briefingButton;
         public LineRenderer rangeBorder;
         [Header("학교 조정값 · 월드 단위/초")]
         public float patrolLeft=-11f,patrolRight=11f,patrolStart=8f,speed=1.4f,detectionRange=2.5f;
         [Tooltip("초 단위 초기 조정값. 순찰 중 이 간격마다 좌/우를 추첨하며 같은 방향이면 계속 걷는다.")]
-        public float directionMinSeconds=4f,directionMaxSeconds=7f;
+        public float directionMinSeconds=5f,directionMaxSeconds=8f;
         public SchoolPatrol Patrol {get;private set;}
         /// <summary>HUD/입력 담당 읽기: 교실 안 은신 여부. 타이머는 멈추지 않고 선생님의 감지만 제외한다.</summary>
         public bool IsHidden {get;private set;}
@@ -75,8 +76,8 @@ namespace CookAndRun.Delivery
             if(!stopped)walkTime+=Time.deltaTime;
             UpdateTeacher();
             hint.gameObject.SetActive(CanAct && !sheltered && !Choosing && !delivery.IsModalOpen);
-            if(hint.gameObject.activeSelf)hint.text=$"학교 · 수익 {Flow.Instance.Session.ChapterRevenue:N0} / 30,000원\n"+
-                (delivery.CanStartInteraction?"F  배달 가방     C  숨기":"A/D 걷기 · 문 앞에서 C로 숨기");
+            if(hint.gameObject.activeSelf)hint.text=$"학교 · 수익 {Flow.Instance.Session.ChapterRevenue:N0} / 30,000원";
+            if(revenueLabel!=null)revenueLabel.text=hint.text;
             if(IsHidden)hiddenStatus.text=SchoolOrderWording.Destination((101+doorIndex).ToString())+" · 숨어 있어요\n선생님이 지나가면 C로 나오세요";
             if(!CanAct)return;
             var k=Keyboard.current;if(k==null)return;
@@ -200,16 +201,22 @@ namespace CookAndRun.Delivery
             var light=new GameObject("SchoolApproachLight",typeof(RectTransform),typeof(SchoolApproachLight));
             light.transform.SetParent(delivery.view.transform,false);ApproachLight=light.GetComponent<SchoolApproachLight>();ApproachLight.Initialize();
             rangeBorder.positionCount=5;rangeBorder.loop=false;rangeBorder.widthMultiplier=.045f;
-            hint.rectTransform.sizeDelta=new Vector2(1040,68);
-            hint.rectTransform.anchoredPosition=new Vector2(0,-252);
+            hint.rectTransform.sizeDelta=new Vector2(420,44);
+            hint.rectTransform.anchoredPosition=new Vector2(0,-282);
+            var hintBoard=new GameObject("SchoolRevenuePanel",typeof(RectTransform),typeof(Image)).GetComponent<RectTransform>();
+            hintBoard.SetParent(hint.transform,false);DeliverySharedArtwork.Place(hintBoard,Vector2.zero,new Vector2(456,54));DeliverySharedArtwork.Panel(hintBoard.gameObject);
+            revenueLabel=DeliverySharedArtwork.Label(hintBoard,"Revenue","",Vector2.zero,new Vector2(420,44),21);revenueLabel.alignment=TextAnchor.MiddleCenter;
+            // 기존 Text는 상태/표시값을 유지하고 그림 위의 라벨이 이를 읽는다.
+            hint.color=Color.clear;
             // 행동 선택과 은신 중에도 선생님이 지나는 바닥을 가리지 않는다.
             ((RectTransform)choicePanel.transform).anchoredPosition=new Vector2(0,118);
             ((RectTransform)hidePanel.transform).anchoredPosition=new Vector2(0,180);
             ((RectTransform)hidePanel.transform).sizeDelta=new Vector2(620,118);
             hiddenStatus.rectTransform.sizeDelta=new Vector2(590,56);hiddenStatus.rectTransform.anchoredPosition=new Vector2(0,25);hiddenStatus.fontSize=18;
             ((RectTransform)exitButton.transform).anchoredPosition=new Vector2(0,-31);
+            ((RectTransform)exitButton.transform).sizeDelta=new Vector2(290,42);
+            DeliverySharedArtwork.Panel(hidePanel);DeliverySharedArtwork.Action(exitButton,"복도로 나오기",null,SchoolGuideArt.Load().KeyC);
             hiddenMarker.text="문 뒤에 숨어 있어요";hiddenMarker.fontSize=18;
-            exitButton.GetComponentInChildren<Text>().text="C  복도로 나오기";
             SchoolIllustratedGuide.Build((RectTransform)briefingPanel.transform,false,briefingButton);
         }
     }

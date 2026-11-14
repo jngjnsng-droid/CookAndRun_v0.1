@@ -1,0 +1,61 @@
+using UnityEngine;
+using UnityEngine.UI;
+namespace CookAndRun.Delivery
+{
+    // 표시 전용: 공용 원화의 SpriteSwap·9-slice를 재사용한다. 입력/판정/시간을 변경하지 않는다.
+    public static class DeliverySharedArtwork
+    {
+        internal static void Panel(GameObject target)
+        {
+            HideFrame(target.transform,"CasualFrame");
+            var image=target.GetComponent<Image>()??target.AddComponent<Image>();
+            image.enabled=true;image.color=Color.white;image.sprite=Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork").tooltip;
+            image.overrideSprite=null;image.type=Image.Type.Sliced;image.preserveAspect=false;
+            image.pixelsPerUnitMultiplier=5;
+        }
+        /// <summary>프론트 표시 담당: 생성된 버튼에 기존 공용 원화를 적용한다. 클릭 콜백·활성 상태는 유지하며 null 대상은 호출하지 않는다.</summary>
+        public static void Button(Button button,bool gold=false)
+        {
+            var ui=Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork");
+            HideFrame(button.transform,"PixelFrame");
+            var image=button.GetComponent<Image>();image.enabled=true;image.color=Color.white;
+            image.sprite=gold?ui.button:ui.tooltip;image.overrideSprite=null;image.type=Image.Type.Sliced;image.preserveAspect=false;image.pixelsPerUnitMultiplier=5;
+            button.targetGraphic=image;button.transition=Selectable.Transition.SpriteSwap;
+            button.spriteState=new SpriteState {highlightedSprite=gold?ui.highlightedButton:ui.confirmation,
+                selectedSprite=gold?ui.highlightedButton:ui.confirmation,pressedSprite=gold?ui.pressedButton:ui.result,disabledSprite=image.sprite};
+            var label=button.GetComponentInChildren<Text>(true);if(label!=null){label.gameObject.SetActive(true);DeliveryReadableStyle.TextStyle(label,20);}
+        }
+        internal static void Action(Button button,string caption,Sprite icon,Sprite key,bool compact=false)
+        {
+            Button(button);var r=(RectTransform)button.transform;float w=r.sizeDelta.x;
+            var label=button.GetComponentInChildren<Text>(true);label.text=caption;label.alignment=TextAnchor.MiddleCenter;
+            Place(label.rectTransform,new Vector2(compact?20:0,0),new Vector2(w-(compact?60:100),r.sizeDelta.y-8));label.fontSize=compact?21:23;
+            Picture(button.transform,"ActionIcon",icon,new Vector2(w*.5f-28,0),new Vector2(40,36),!compact);
+            Picture(button.transform,"NumberKeycap",key,new Vector2(-w*.5f+27,0),new Vector2(36,38),true);
+        }
+        internal static Image Picture(Transform parent,string name,Sprite sprite,Vector2 position,Vector2 size,bool visible=true)
+        {
+            var child=parent.Find(name);var image=child!=null?child.GetComponent<Image>():new GameObject(name,typeof(RectTransform),typeof(Image)).GetComponent<Image>();
+            image.transform.SetParent(parent,false);image.sprite=sprite;image.color=Color.white;image.preserveAspect=true;image.raycastTarget=false;
+            Place(image.rectTransform,position,size);image.gameObject.SetActive(visible&&sprite!=null);return image;
+        }
+        internal static void DoorPrompt(GameObject target)
+        {
+            foreach(Transform child in target.transform)child.gameObject.SetActive(false);
+            Panel(target);((RectTransform)target.transform).sizeDelta=new Vector2(354,60);
+            var art=SchoolGuideArt.Load();
+            Picture(target.transform,"DeliveryKey",art.keyF,new Vector2(-143,0),new Vector2(38,40));
+            Picture(target.transform,"HideKey",art.KeyC,new Vector2(65,0),new Vector2(40,38));
+            Label(target.transform,"DeliveryCaption","배달 가방",new Vector2(-54,0),new Vector2(126,44),23);
+            Label(target.transform,"HideCaption","숨기",new Vector2(123,0),new Vector2(70,44),23);
+        }
+        internal static Text Label(Transform parent,string name,string value,Vector2 position,Vector2 size,int font)
+        {
+            var text=new GameObject(name,typeof(RectTransform),typeof(Text)).GetComponent<Text>();text.transform.SetParent(parent,false);
+            DeliveryReadableStyle.TextStyle(text,font);text.text=value;text.alignment=TextAnchor.MiddleLeft;text.raycastTarget=false;Place(text.rectTransform,position,size);return text;
+        }
+        internal static void Place(RectTransform r,Vector2 position,Vector2 size)
+        {r.anchorMin=r.anchorMax=r.pivot=Vector2.one*.5f;r.anchoredPosition=position;r.sizeDelta=size;}
+        static void HideFrame(Transform parent,string name){var frame=parent.Find(name);if(frame!=null)frame.gameObject.SetActive(false);}
+    }
+}

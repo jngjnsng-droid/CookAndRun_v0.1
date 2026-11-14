@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Linq;
 using System.Reflection;
@@ -129,6 +129,7 @@ public sealed class TutorialDeliveryRetryTests
         c.ChooseDelivery(DeliveryAction.Door);c.SelectBag("packed-checkpoint");c.OpenConfirmation();c.Confirm();
         Assert.IsTrue(c.LastResult.Success);yield return Until(()=>c.ReactionFinished);c.AcknowledgeResult();
         yield return null;
+        c.view.resultDetails.onClick.Invoke();
         StringAssert.Contains("음식 — 성공",c.view.body.text);StringAssert.Contains("배달 조건 — 성공",c.view.body.text);
         Assert.AreEqual(wallet,flow.Session.Wallet);Assert.AreEqual(0,flow.Session.CompletedOrders);Assert.AreEqual(0,flow.Session.ChapterRevenue);
         c.ReturnToShop();yield return Until(()=>SceneManager.GetActiveScene().name=="Stage_Select" && !flow.IsSwitchingScene);Assert.IsTrue(flow.TutorialCleared);

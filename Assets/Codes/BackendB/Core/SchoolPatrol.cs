@@ -18,7 +18,7 @@ namespace CookAndRun.Delivery
         /// seed는 재현용이며 생략하면 회차별 난수를 사용한다. 잘못된 범위/간격은 예외로 거절한다.
         /// 같은 인스턴스를 씬 왕복에 보존해 이동 방향·남은 추첨 시간을 재설정하지 않는다.</summary>
         public SchoolPatrol(float left, float right, float start, int direction, float speed, float range,
-            float decisionMinSeconds=4f,float decisionMaxSeconds=7f,int? seed=null)
+            float decisionMinSeconds=5f,float decisionMaxSeconds=8f,int? seed=null)
         {
             if (float.IsNaN(left+right+start+speed+range) || float.IsInfinity(left+right+start+speed+range) ||
                 left>=right || speed<=0 || range<=0 || float.IsNaN(decisionMinSeconds+decisionMaxSeconds) ||

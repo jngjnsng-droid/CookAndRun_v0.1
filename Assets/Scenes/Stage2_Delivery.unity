@@ -10213,8 +10213,8 @@ MonoBehaviour:
   patrolStart: 8
   speed: 1.4
   detectionRange: 2.5
-  directionMinSeconds: 4
-  directionMaxSeconds: 7
+  directionMinSeconds: 5
+  directionMaxSeconds: 8
 --- !u!4 &1827241654
 Transform:
   m_ObjectHideFlags: 0

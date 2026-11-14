@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Linq;
 using System.Reflection;
@@ -156,6 +156,10 @@ public sealed partial class Stage2SchoolTests
         if(!cash)ClickVisible(payment.transform.Find("PaymentChoices/Prepaid").GetComponent<Button>());
         if(cash) {
             Assert.IsTrue(payment.IsOpen);Assert.IsTrue(c.CanEditSchoolCash);Assert.IsTrue(c.firstPerson.IsOpen);
+            foreach(var button in payment.GetComponentsInChildren<Button>()) {
+                var label=button.GetComponentInChildren<Text>();
+                Assert.LessOrEqual(label.preferredHeight,label.rectTransform.rect.height+1,button.name+" 금액·단위가 버튼 안에 표시됨");
+            }
             float teacher=school.Patrol.X;double clock=flow.Session.RemainingSeconds;
             yield return new WaitForSeconds(.2f);Assert.AreNotEqual(teacher,school.Patrol.X,"현금 결제 중에도 선생님 순찰");Assert.Less(flow.Session.RemainingSeconds,clock);
             flow.SetPaused(true);clock=flow.Session.RemainingSeconds;Assert.IsFalse(c.AddSchoolChange(1000));c.Confirm();
@@ -197,6 +201,20 @@ public sealed partial class Stage2SchoolTests
         Assert.AreEqual(c.firstPerson.stage1Art.customers[order.awkwardKorean?3:index].poses[mode==1?6:5],c.firstPerson.npc.sprite);
         yield return Until(()=>c.ReactionFinished);Assert.IsFalse(c.firstPerson.IsOpen);Assert.IsTrue(c.firstPerson.DoorIsClosed);Assert.IsTrue(c.firstPerson.ExitFullyOccluded);Assert.IsFalse(payment.IsOpen);
         Assert.AreEqual(prior+1,flow.Session.CompletedOrders);Assert.IsFalse(flow.Stage2DeliveryPresentationHeld);Capture("Cash_"+mode+"_Settlement");
+        if(mode!=4) {
+            long wallet=flow.Session.Wallet;int bags=run.Batch.Delivery.BagCount;int settled=flow.Session.CompletedOrders;
+            var summary=c.view.body.transform.Find("ResultSummary");Assert.IsTrue(summary.gameObject.activeSelf);
+            Assert.IsTrue(c.view.resultDetails.gameObject.activeSelf);
+            StringAssert.Contains("정산 금액",summary.Find("Settlement").GetComponent<Text>().text);
+            Assert.AreEqual("배달 조건 — "+(mode==1?"실패":"성공"),summary.Find("DeliveryStatus").GetComponent<Text>().text);
+            ClickVisible(c.view.resultDetails);yield return null;
+            Assert.IsFalse(summary.gameObject.activeSelf);StringAssert.Contains("음식 — 성공",c.view.body.text);
+            if(mode==1)StringAssert.Contains("현금 결제 — 실패",c.view.body.text);
+            Capture("Result_Detail_"+mode);Capture("Result_Detail_Small_"+mode,960,540);
+            ClickVisible(c.view.resultDetails);yield return null;Assert.IsTrue(summary.gameObject.activeSelf);
+            Capture("Result_Summary_"+mode);Capture("Result_Summary_Small_"+mode,960,540);
+            Assert.AreEqual(wallet,flow.Session.Wallet);Assert.AreEqual(bags,run.Batch.Delivery.BagCount);Assert.AreEqual(settled,flow.Session.CompletedOrders);
+        }
         if(mode==4) {
             yield return Until(()=>GameObject.Find("Stage2EndingCanvas")!=null);
             var ending=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CookAndRun.Opening.Stage2Ending")).First(t=>t!=null);

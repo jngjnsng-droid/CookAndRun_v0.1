@@ -19,7 +19,7 @@ namespace CookAndRun.Delivery
             panel=(RectTransform)transform;
             panel.anchorMin=panel.anchorMax=panel.pivot=Vector2.one;
             panel.sizeDelta=new Vector2(252,80);
-            gameObject.AddComponent<Image>();DeliveryReadableStyle.FramePanel(gameObject);
+            gameObject.AddComponent<Image>();DeliverySharedArtwork.Panel(gameObject);
             var group=gameObject.AddComponent<CanvasGroup>();group.blocksRaycasts=false;group.interactable=false;
             var rim=Node("LampRim",new Vector2(-83,0),new Vector2(54,54)).gameObject.AddComponent<Image>();rim.color=new Color(.20f,.09f,.04f);
             lamp=Node("Lamp",new Vector2(-83,0),new Vector2(42,42)).gameObject.AddComponent<Image>();

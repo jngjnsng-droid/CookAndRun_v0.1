@@ -11,6 +11,7 @@ namespace CookAndRun.Delivery
             var text=new StringBuilder();
             Section(text,"음식",result?.FoodReasons,"주문한 음식·재료·수량을 준비했습니다.");
             text.Append("\n\n");Section(text,"배달 조건",result?.DeliveryReasons,"요청한 호출·전달 방식을 지켰습니다.");
+            if(result?.PaymentReasons.Count>0){text.Append("\n\n");Section(text,"현금 결제",result.PaymentReasons,"");}
             return text.ToString();
         }
         static void Section(StringBuilder text,string heading,IReadOnlyList<string> reasons,string success)

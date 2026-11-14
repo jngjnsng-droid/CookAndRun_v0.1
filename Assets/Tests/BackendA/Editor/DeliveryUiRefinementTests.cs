@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Linq;
 using System.Reflection;
@@ -294,10 +294,11 @@ public sealed class DeliveryUiRefinementTests
         foreach(var size in new[]{new Vector2Int(960,540),new Vector2Int(1280,720)})using(new LayoutSize(size.x,size.y)) {
             c.view.ShowReaction(ManyReasons(),"확인해 주세요.",false);c.view.ShowDeliveryOutcome(ManyReasons(),"주문에 맞게 음식을 다시 준비해 주세요.");
             yield return null;yield return null;Canvas.ForceUpdateCanvases();
+            Assert.IsTrue(c.view.resultDetails.gameObject.activeSelf);c.view.resultDetails.onClick.Invoke();
             StringAssert.Contains("음식 — 실패",c.view.body.text);StringAssert.Contains("배달 조건 — 성공",c.view.body.text);Assert.AreEqual("배달 결과",c.view.title.text);
             Assert.IsFalse(c.view.title.gameObject.activeSelf,"에셋의 결과 제목과 중복하지 않음");
             Assert.AreSame(c.view.assetPack.resultPanel,c.view.window.GetComponent<Image>().sprite);Assert.AreSame(c.view.art.button,c.view.primary.image.sprite);
-            InArt(c.view.resultScroll.transform as RectTransform,c.view.window.GetComponent<Image>(),new Rect(164,310,826,625));
+            InArt(c.view.resultScroll.transform as RectTransform,c.view.window.GetComponent<Image>(),new Rect(145,315,862,590));
             c.view.primaryLabel.text="주방에서 다시 준비하기";
             Assert.LessOrEqual(c.view.primaryLabel.preferredHeight,c.view.primaryLabel.rectTransform.rect.height+1);
             var root=(RectTransform)c.view.transform;Inside(DeliveryUiLayout.Bounds(c.view.window.transform as RectTransform,root),root.rect);

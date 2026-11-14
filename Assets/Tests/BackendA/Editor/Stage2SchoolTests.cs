@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Linq;
 using CookAndRun.Delivery;
@@ -85,8 +85,8 @@ public sealed partial class Stage2SchoolTests
     {
         var traces=new System.Collections.Generic.HashSet<string>();int interiorTurns=0;
         for(int seed=0;seed<20;seed++) {
-            var p=new SchoolPatrol(-21,21,8,-1,1.4f,2.5f,4,7,seed);
-            p.Tick(3.9f,0,0,true,false);Assert.AreEqual(-1,p.Direction,"최소 간격 전에는 임의 반전하지 않는다.");
+            var p=new SchoolPatrol(-21,21,8,-1,1.4f,2.5f,seed:seed);
+            p.Tick(4.9f,0,0,true,false);Assert.AreEqual(-1,p.Direction,"최소 간격 전에는 임의 반전하지 않는다.");
             var trace=new System.Text.StringBuilder();
             for(int i=0;i<900;i++) {
                 int direction=p.Direction;p.Tick(.1f,0,0,true,false);
@@ -100,8 +100,8 @@ public sealed partial class Stage2SchoolTests
     }
     [Test]public void PatrolPausePreservesDecisionsAndFramePartitionDoesNotChangeRoute()
     {
-        var a=new SchoolPatrol(-21,21,8,-1,1.4f,2.5f,4,7,123);
-        var b=new SchoolPatrol(-21,21,8,-1,1.4f,2.5f,4,7,123);
+        var a=new SchoolPatrol(-21,21,8,-1,1.4f,2.5f,seed:123);
+        var b=new SchoolPatrol(-21,21,8,-1,1.4f,2.5f,seed:123);
         b.Tick(40,0,0,true,true);Assert.AreEqual(8,b.X);
         a.Tick(60,0,0,true,false);for(int i=0;i<600;i++)b.Tick(.1f,0,0,true,false);
         Assert.AreEqual(a.Direction,b.Direction);Assert.AreEqual(a.X,b.X,.003f);
@@ -134,7 +134,7 @@ public sealed partial class Stage2SchoolTests
             Assert.Greater(school.patrolRight,c.doors[4].position.x+school.detectionRange);
             Assert.AreEqual(5.4f,Camera.main.orthographicSize);Assert.AreEqual(1.4f,school.speed);
             Assert.GreaterOrEqual(art.bounds.size.y,10.8f);
-            Assert.AreEqual(4,school.directionMinSeconds);Assert.AreEqual(7,school.directionMaxSeconds);
+            Assert.AreEqual(5,school.directionMinSeconds);Assert.AreEqual(8,school.directionMaxSeconds);
         } finally {
             if(previous.Any(s=>s.isLoaded && s.isActive))EditorSceneManager.RestoreSceneManagerSetup(previous);
             else EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
@@ -171,7 +171,7 @@ public sealed partial class Stage2SchoolTests
     {
         // 봉투/정산 검증은 반대쪽 끝에서 순찰을 시작한다. 접근/발각은 별도 실제 경계 통과 테스트에서 검증한다.
         float start=deliveryX>=0?-20:20;
-        var patrol=new SchoolPatrol(-21,21,start,start<0?-1:1,school.speed,school.detectionRange,4,7,9);
+        var patrol=new SchoolPatrol(-21,21,start,start<0?-1:1,school.speed,school.detectionRange,school.directionMinSeconds,school.directionMaxSeconds,9);
         typeof(SchoolDeliveryController).GetProperty(nameof(SchoolDeliveryController.Patrol)).SetValue(school,patrol);
         Stage1Run.Instance.SchoolPatrol=patrol;
     }
@@ -630,6 +630,8 @@ public sealed partial class Stage2SchoolTests
     static IEnumerator DoorstepChoices()
     {
         yield return LoadSchool();var run=Stage1Run.Instance;var school=Object.FindFirstObjectByType<SchoolDeliveryController>();var c=school.delivery;var flow=GameFlowController.Instance;
+        yield return Resources.UnloadUnusedAssets();
+        Assert.IsNotNull(c.view.prompt.transform.Find("HideKey").GetComponent<UnityEngine.UI.Image>().sprite,"씬 정리 후에도 C 키캡 원화 유지");
         for(int turn=0;turn<3;turn++) {
             bool requestedKnock=turn!=0,chosenKnock=turn==1;Stage1Batch batch=null;DeliveryOrder order=null;
             for(int seed=0;seed<500;seed++) {
