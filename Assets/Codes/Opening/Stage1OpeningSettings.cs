@@ -30,12 +30,12 @@ namespace CookAndRun.Opening
         [Tooltip("도장이 내려와 종이에 닿기까지의 시간(초). 전체 연출 길이와 별도로 조절한다.")]
         [Min(.01f)] public float stampDescentSeconds = .12f;
         public Vector2 invoiceSize = new Vector2(480, 510);
-        [Header("시간 (초) — 도장 뒤 캐릭터 10초 + 배너 3초 + 페이드 1초")]
+        [Header("시간 (초) — 도장 뒤 캐릭터 10초 + 배너 3초")]
         [Min(.01f)] public float openingHoldSeconds = 1.2f;
         public float[] frameSeconds = { .5f, .5f, .5f, .5f, .6f, .6f, .6f, .6f, .8f, .8f, .8f, .8f };
         [Min(.01f)] public float returnCameraSeconds = 1.2f;
         [Min(0)] public float bannerHoldSeconds = 3;
-        [Min(.01f)] public float bannerFadeSeconds = 1;
+        [Min(0)] public float bannerFadeSeconds = 0;
         [Header("월드 구도 (기존 플레이어 키에 대한 배율)")]
         [Min(.1f)] public float characterCameraHeight = .9f;
         [Min(1)] public float overviewPadding = 1.03f;

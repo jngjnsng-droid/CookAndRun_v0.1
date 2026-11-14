@@ -550,3 +550,13 @@ NPC가 문을 닫을 때 `handleGrip`의 복제 손을 표시하지 않는다. `
 - 최종 분리 Unity 검사 3/3 통과(UserSettings/Stage1HandoffVerifiedTests.xml). 실제 플레이 프레임으로 인계 중 손/봉투 위치와 손 원화 유지, 3초 이내 주민 반응, 결과창 대사 제거, 바닥 봉투 고정/전경 정렬, 세 전달 방식 및 튜토리얼 회귀를 검증했다. 인계 중간/바닥/월드 복귀 캡처는 Stage1VideoFormat 아래에 보관한다.
 
 - 2026-11-14 21:04 녹화의 102호 인계를 기준으로 봉투/손 원화 교체를 제거했다. 관련 전체 검사 4/4 통과(UserSettings/Stage1ContinuousHandoffTests.xml), 최종 다섯 주민 프레임 검사 통과(UserSettings/Stage1ContinuousHandoffFinalVerifiedTests.xml). 각 손 원화·불투명도 유지, 가변 프레임 시간에 맞춘 연속 이동, 인계 봉투 텍스처 일치 및 실제 네 모서리 오차 0.01픽셀 미만을 확인했다. ContinuousHandoff102/ContinuousReleaseMid102 등 인계/회수 캡처는 Stage1VideoFormat 아래에 보관한다.
+
+### 1스테이지 이름 화면 정리 (2026-11-14)
+
+- 기존 월세 도입 뒤 상단 중앙의 기존 STAGE 1 배너를 3초 표시한다. 추가 1초 페이드는 제거했다.
+- 이름 표시 중에는 오프닝 Canvas 외 모든 Canvas를 숨겨 배경·주인공·이름 배너만 보인다. 매 프레임 늦게 생성되거나 켜지는 Canvas도 숨긴다.
+- 정상 종료와 연출 중단 모두 Canvas의 기존 활성 상태를 복구한다. 인벤토리는 기존 오프닝 복구 경로를 유지하며, 입력·시간·첫 주문 생성은 기존 CompleteStage1Opening 연결을 따른다.
+- 주문 요청사항은 자동으로 열지 않고 기존 주문 요청사항 버튼으로 확인한다. 씬·프리팹·캐릭터·배너 원본 에셋은 보존했다.
+- 검증: 별도 Unity 6000.0.65f1 프로젝트에서 Stage1OpeningTests 2/2 통과. 이름 화면의 단일 Canvas·3초 유지·180초 보존, 이후 UI/조작 복구·첫 주문 중복 방지·수동 요청 조회·재진입/중단을 확인했다. 결과: UserSettings/Stage1PresentationValidation/UserSettings/TitleFinalTests.xml. 실제 렌더 확인: 같은 폴더의 Stage1Title.png.
+- 직접 실행 경로 수정: Stage1_Start에서 StartStage1Session(target)을 최초 호출할 때도 IsStage1OpeningPending을 예약한다. Stage1Entry는 기존 ContinueStage1OpeningToKitchen을 호출하며, B는 Stage1OpeningCompleting 구독으로 연출 종료 후 첫 주문을 만든다. Kitchen/배달 왕복과 기존 세션의 재호출에서는 재예약하지 않는다. 선택 화면 경로와 동일한 연출·잠금·해제 계약을 사용한다.
+- 직접 실행 수정 검증: Stage1OpeningTests 3/3 통과. Stage1_Start 직접 실행과 Stage_Select 선택 모두 주방 오프닝·단일 Canvas 이름 화면·180초 보존·첫 주문 생성·수동 요청 조회를 확인했다. 결과: UserSettings/Stage1PresentationValidation/UserSettings/DirectTitleTests.xml.

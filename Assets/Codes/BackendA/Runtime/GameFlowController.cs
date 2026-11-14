@@ -35,7 +35,7 @@ namespace CookAndRun.Progression
         /// <summary>조리/배달 입력 허용 여부. 상점/결과 버튼은 이 값 대신 Session.State를 확인한다.</summary>
         public bool CanAcceptActions => HasRun && Session.CanAcceptActions && !IsSwitchingScene && !IsStage1OpeningPending;
 
-        /// <summary>프론트/B 읽기: 선택 화면 1번에서 예약한 시작 연출이 끝나기 전에는 true다.
+        /// <summary>프론트/B 읽기: 선택 화면 1번 또는 Stage1_Start 직접 실행으로 예약한 시작 연출이 끝나기 전에는 true다.
         /// 입력/영업 시계만 차단하며 로딩 깊이나 Time.timeScale은 변경하지 않는다.
         /// Changed를 OnEnable에서 구독/OnDisable에서 해제하고 구독 직후 이 값을 읽는다.</summary>
         public bool IsStage1OpeningPending { get; private set; }
@@ -570,12 +570,15 @@ namespace CookAndRun.Progression
         }
 
         /// <summary>STAGE1 세션 담당이 최초 진입 시 한 번 호출. STAGE1은 180초로 시작하며 기존 타이머를 재사용한다.
+        /// target은 목표 금액(원). Stage1_Start 직접 실행도 시작 연출을 예약한다. B는 예약 중 첫 주문 생성을 기다린다.
+        /// true면 새 세션 시작, 전환 중/기존 본편/음수 목표면 false로 상태를 보존한다.
         /// 재도전도 같은 규칙을 사용하고, 요리·배달 씬 왕복은 시간을 초기화하지 않는다.</summary>
         public bool StartStage1Session(long target)
         {
             if(IsSwitchingScene || Stage1Mode || target<0)return false;
             Session=new GameSession(Session.Wallet,true,new[]{new ChapterRules(1,180,target),new ChapterRules(2,300,target),new ChapterRules(3,300,target)});
             Stage1Mode=true;publishedStage1Orders=0;HasRun=true;Phase=OrderPhase.AwaitingOrder;ActiveOrderId=null;clockHolders.Clear();
+            if (SceneManager.GetActiveScene().name == "Stage1_Start") IsStage1OpeningPending = true;
             Session.StartChapter();skipClockThroughFrame=Time.frameCount;Publish();return true;
         }
         /// <summary>STAGE1 UI 소유자가 OnDisable에서 false로 반드시 해제. 중첩 창은 소유자별로 독립 유지한다.</summary>

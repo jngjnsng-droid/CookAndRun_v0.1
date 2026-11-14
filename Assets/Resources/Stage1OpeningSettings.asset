@@ -61,7 +61,7 @@ MonoBehaviour:
   - 0.8
   returnCameraSeconds: 1.2
   bannerHoldSeconds: 3
-  bannerFadeSeconds: 1
+  bannerFadeSeconds: 0
   characterCameraHeight: 0.9
   overviewPadding: 1.03
   bannerSize: {x: 760, y: 190}

@@ -35,6 +35,8 @@ namespace CookAndRun.Opening
         AudioSource audioSource;
         Sprite bubbleSprite;
         readonly Dictionary<Canvas, bool> inventoryCanvases = new Dictionary<Canvas, bool>();
+        readonly Dictionary<Canvas, bool> titleCanvases = new Dictionary<Canvas, bool>();
+        bool showingTitle;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Register()
@@ -177,10 +179,37 @@ namespace CookAndRun.Opening
                 view.orthographicSize = Mathf.Lerp(wideSize, cameraSize, eased);
             });
             RestoreActor(); // 같은 발 위치/몸체 크기에서 실제 플레이어로 전환한다. 입력 잠금은 배너 종료까지 유지.
+            showingTitle = true;
+            HideTitleUI();
             banner.gameObject.SetActive(true); bannerGroup.alpha = 1;
             yield return Animate(settings.bannerHoldSeconds, null);
             yield return Animate(settings.bannerFadeSeconds, t => bannerGroup.alpha = 1 - t);
             banner.gameObject.SetActive(false);
+            RestoreTitleUI();
+        }
+
+        void LateUpdate()
+        {
+            // HUD가 같은 프레임에 다시 켜지거나 새 Canvas가 생겨도 이름 화면은 유지한다.
+            if (showingTitle) HideTitleUI();
+        }
+
+        void HideTitleUI()
+        {
+            var titleCanvas = banner.GetComponentInParent<Canvas>();
+            foreach (var canvas in FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (canvas == titleCanvas) continue;
+                if (!titleCanvases.ContainsKey(canvas)) titleCanvases.Add(canvas, canvas.enabled);
+                canvas.enabled = false;
+            }
+        }
+
+        void RestoreTitleUI()
+        {
+            showingTitle = false;
+            foreach (var pair in titleCanvases) if (pair.Key != null) pair.Key.enabled = pair.Value;
+            titleCanvases.Clear();
         }
 
         IEnumerator StampInvoice()
@@ -313,6 +342,7 @@ namespace CookAndRun.Opening
         {
             if (!captured) return;
             captured = false;
+            RestoreTitleUI();
             RestoreActor();
             if (movement != null) movement.enabled = movementEnabled;
             if (body != null) body.simulated = bodySimulated;

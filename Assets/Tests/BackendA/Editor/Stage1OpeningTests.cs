@@ -42,6 +42,7 @@ public sealed class Stage1OpeningTests
         float total=Field<float>(settings,"openingHoldSeconds")+Field<float[]>(settings,"frameSeconds").Sum()+Field<float>(settings,"returnCameraSeconds");
         Assert.AreEqual(10,total,.001f);
         Assert.AreEqual(3, Field<float>(settings, "bannerHoldSeconds"));
+        Assert.AreEqual(0, Field<float>(settings, "bannerFadeSeconds"));
         Assert.AreEqual(2.4f,Field<float>(settings,"stampSeconds"),.001f);
         Assert.AreEqual(.97f,Field<float>(settings,"characterScale"),.001f);
         Assert.AreEqual(1f,Field<float>(settings,"stampWaitSeconds")+Field<float>(settings,"stampDescentSeconds"),.001f);
@@ -50,7 +51,36 @@ public sealed class Stage1OpeningTests
     }
 
     [UnityTest]
-    public IEnumerator SelectionOneLocksUntilBannerFadesAndStartsExactlyOneBatch()
+    public IEnumerator DirectStageOneStartAlsoShowsCleanTitleBeforeGameplay()
+    {
+        yield return new EnterPlayMode();
+        yield return DirectOpeningJourney();
+        yield return new ExitPlayMode();
+    }
+    static IEnumerator DirectOpeningJourney()
+    {
+        Application.runInBackground = true;
+        var loading = SceneManager.LoadSceneAsync("Stage1_Start");
+        while (!loading.isDone) yield return null;
+        yield return Until(() => GameObject.Find("RentChef") != null);
+        var flow = GameFlowController.Instance;
+        Assert.IsTrue(flow.IsStage1OpeningPending, "준비 씬 직접 실행도 연출을 예약한다.");
+        Assert.IsFalse(flow.CanAcceptActions);
+        Assert.AreEqual(0, Stage1Run.Instance.Batch.OrderIds.Length);
+        yield return Until(() => GameObject.Find("Stage1Banner") != null);
+        Assert.AreEqual("Stage1OpeningCanvas", Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None)
+            .Single(c => c.enabled && c.gameObject.activeInHierarchy).name);
+        Assert.AreEqual(180, flow.Session.RemainingSeconds, .01f);
+        yield return Until(() => !flow.IsStage1OpeningPending);
+        yield return null;
+        Assert.IsTrue(flow.CanAcceptActions);
+        Assert.AreEqual(3, Stage1Run.Instance.Batch.OrderIds.Length);
+        Assert.IsFalse(Stage1Run.Instance.hud.ordersPanel.activeSelf);
+        Assert.IsTrue(Stage1Run.Instance.hud.GetComponent<Canvas>().enabled);
+    }
+
+    [UnityTest]
+    public IEnumerator SelectionOneShowsOnlyTitleForThreeSecondsAndStartsExactlyOneBatch()
     {
         yield return new EnterPlayMode();
         yield return OpeningJourney();
@@ -115,17 +145,22 @@ public sealed class Stage1OpeningTests
         Assert.AreEqual(new Vector2(.5f,1),banner.rectTransform.pivot);
         Assert.AreEqual(new Vector2(760,190),banner.rectTransform.sizeDelta);
         Assert.AreEqual(new Vector2(0,-56),banner.rectTransform.anchoredPosition);
+        Assert.AreEqual("Stage1OpeningCanvas", Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None)
+            .Single(c => c.enabled && c.gameObject.activeInHierarchy).name);
+        Assert.IsTrue(player.GetComponent<SpriteRenderer>().enabled);
+        Assert.IsFalse(GameObject.Find("RentChef").GetComponent<SpriteRenderer>().enabled);
         Assert.AreEqual(remaining, flow.Session.RemainingSeconds, .01f);
         double bannerAt = Time.realtimeSinceStartupAsDouble;
         while (Time.realtimeSinceStartupAsDouble - bannerAt < 2.8)
         {
             Assert.AreEqual(1, group.alpha); Assert.IsFalse(flow.CanAcceptActions);
             Assert.AreEqual(remaining, flow.Session.RemainingSeconds, .01f);
+            Assert.AreEqual(1, Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None)
+                .Count(c => c.enabled && c.gameObject.activeInHierarchy));
             yield return null;
         }
-        yield return Until(() => group == null || group.alpha < .95f);
-        Assert.IsTrue(flow.IsStage1OpeningPending);
         yield return Until(() => !flow.IsStage1OpeningPending);
+        Assert.That(Time.realtimeSinceStartupAsDouble - bannerAt, Is.InRange(2.9, 3.3));
         Assert.IsTrue(flow.CanAcceptActions);
         Assert.AreEqual(3, run.Batch.OrderIds.Length); Assert.AreEqual(1, run.Batch.BatchNumber);
         Assert.IsFalse(flow.CompleteStage1Opening(run.AttemptToken));
@@ -139,12 +174,13 @@ public sealed class Stage1OpeningTests
         Assert.AreEqual("중앙 타이머",run.hud.TimerRect.name);
         Assert.IsTrue(run.hud.TimerRect.gameObject.activeSelf);
         Assert.AreEqual(new Vector2(0,1),((RectTransform)run.hud.orders.transform).anchorMin);
+        Assert.IsFalse(run.hud.ordersPanel.activeSelf, "요청사항은 버튼으로 직접 연다.");
         run.hud.OpenOrders();yield return null;
-        Assert.AreEqual(276,((RectTransform)run.hud.ordersPanel.transform).rect.width,.1f);
+        Assert.AreEqual(Stage1OrderBoard.PanelWidth,((RectTransform)run.hud.ordersPanel.transform).rect.width,.1f);
         Assert.AreEqual(3,run.hud.ordersPanel.transform.Find("Orders").childCount);
-        Assert.AreEqual(run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[0]).destinationId+"호 · 배달 대기",run.hud.ordersPanel.transform.Find("OrderViewport/Details/Destination").GetComponent<Text>().text);
+        Assert.AreEqual("배달지: "+run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[0]).destinationId+"호",run.hud.ordersPanel.transform.Find("OrderViewport/Details/Destination").GetComponent<Text>().text);
         run.hud.ordersPanel.transform.Find("Orders/Order1").GetComponent<Button>().onClick.Invoke();yield return null;
-        Assert.AreEqual(run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[1]).destinationId+"호 · 배달 대기",run.hud.ordersPanel.transform.Find("OrderViewport/Details/Destination").GetComponent<Text>().text);
+        Assert.AreEqual("배달지: "+run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[1]).destinationId+"호",run.hud.ordersPanel.transform.Find("OrderViewport/Details/Destination").GetComponent<Text>().text);
         run.hud.CloseOrders();
         yield return new WaitForSecondsRealtime(.15f);
         Assert.Less(flow.Session.RemainingSeconds, remaining);
