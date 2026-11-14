@@ -5,6 +5,60 @@ using UnityEngine.UI;
 using Object=UnityEngine.Object;
 namespace CookAndRun.Delivery.Editor {
     public static class Stage1PresentationSetup {
+        /// <summary>프론트 편집 연결: 기존 배달 BGM을 두 Stage1 배달 씬에 한 소스만 반복 재생하도록 저장한다. 게임 상태는 변경하지 않는다.</summary>
+        public static void ConnectDeliveryMusic()
+        {
+            var clip=AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Sprites/Audio/BGM/DeliveryBGM.mp3");
+            if(clip==null)throw new System.InvalidOperationException("기존 배달 BGM 누락");
+            foreach(var name in new[]{"Stage1_Delivery","Stage1_Delivery_Practice"}) {
+                var scene=EditorSceneManager.OpenScene("Assets/Scenes/"+name+".unity");
+                var go=GameObject.Find("BGMPlayer");
+                if(go==null)go=new GameObject("BGMPlayer");
+                var source=go.GetComponent<AudioSource>();if(source==null)source=go.AddComponent<AudioSource>();
+                source.clip=clip;source.playOnAwake=true;source.loop=true;source.spatialBlend=0;source.volume=.2f;
+                EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);
+            }
+        }
+        /// <summary>편집 도구 담당 호출. 기존 튜토리얼의 지도 UI를 아파트 지도/주인공/주문에 연결하고 두 Stage1 씬에 저장한다.</summary>
+        public static void ConnectMinimap()
+        {
+            foreach(var name in new[]{"Stage1_Delivery","Stage1_Delivery_Practice"}) {
+                var scene=EditorSceneManager.OpenScene("Assets/Scenes/"+name+".unity");
+                var controller=Object.FindFirstObjectByType<Stage1DeliveryController>();
+                var minimap=Object.FindFirstObjectByType<DeliveryMinimap>();
+                if(minimap==null) {
+                    var tutorial=EditorSceneManager.OpenScene("Assets/Scenes/Tutorial_delivery.unity",OpenSceneMode.Additive);
+                    DeliveryMinimap template=null;
+                    foreach(var root in tutorial.GetRootGameObjects()) {
+                        template=root.GetComponentInChildren<DeliveryMinimap>(true);
+                        if(template!=null)break;
+                    }
+                    minimap=Object.Instantiate(template,controller.view.transform,false);
+                    minimap.name="Stage1Minimap";
+                    minimap.gameObject.SetActive(false);
+                    EditorSceneManager.CloseScene(tutorial,true);
+                }
+                minimap.delivery=null;minimap.apartment=controller;
+                minimap.mapSource=Object.FindFirstObjectByType<Stage1CameraFollow>().map;
+                minimap.player=controller.player;minimap.destination=controller.doors[0];
+                minimap.canvas=controller.view.GetComponent<Canvas>();minimap.deliveryWindow=null;
+                minimap.mapDisplaySize=new Vector2(220,73);
+                minimap.panel.sizeDelta=new Vector2(236,134);
+                minimap.panel.anchorMin=minimap.panel.anchorMax=minimap.panel.pivot=Vector2.one;
+                minimap.panel.anchoredPosition=new Vector2(-16,-16);
+                var inset=(RectTransform)minimap.panel.Find("CreamInset");inset.sizeDelta=new Vector2(228,126);
+                inset.Find("Title").gameObject.SetActive(false);
+                minimap.mapImage.rectTransform.anchoredPosition=new Vector2(0,16);
+                var playerLegend=inset.Find("PlayerLegend").GetComponent<Text>();
+                playerLegend.rectTransform.anchoredPosition=new Vector2(-65,-47);playerLegend.fontSize=14;
+                minimap.destinationLegend.rectTransform.anchoredPosition=new Vector2(48,-47);
+                minimap.destinationLegend.rectTransform.sizeDelta=new Vector2(124,28);minimap.destinationLegend.fontSize=14;
+                controller.view.minimapHud=minimap.panel;
+                DeliveryReadableStyle.FramePanel(minimap.panel.gameObject);minimap.gameObject.SetActive(true);minimap.Refresh();
+                EditorUtility.SetDirty(controller.view);PrefabUtility.RecordPrefabInstancePropertyModifications(controller.view);
+                EditorSceneManager.MarkSceneDirty(scene);EditorSceneManager.SaveScene(scene);
+            }
+        }
         static Image Image(string name,Transform parent,Sprite sprite,Vector2 position,Vector2 size)
         {
             var go=new GameObject(name,typeof(RectTransform),typeof(CanvasRenderer),typeof(Image));go.transform.SetParent(parent,false);

@@ -48,7 +48,7 @@ namespace CookAndRun.Delivery
             bool automatic=delivery!=null && delivery.firstPerson!=null && delivery.firstPerson.IsOpen;
             bool exists=orderBoard.SetDestinationMode(automatic,automatic?delivery.InteractionAddress:null);
             if(automatic) {
-                ordersPanel.SetActive(exists && !delivery.view.window.activeSelf);
+                ordersPanel.SetActive(exists && delivery.ShowCurrentOrderRequests && !Flow.Instance.Session.IsPaused);
                 ordersClose.gameObject.SetActive(false);
             } else if(automaticDestinationView) {
                 ordersPanel.SetActive(false);ordersClose.gameObject.SetActive(true);
@@ -84,6 +84,7 @@ namespace CookAndRun.Delivery
         public void RefreshResponsiveLayout()
         {
             UpdateDestinationView();
+            if(timerRoot!=null)timerRoot.gameObject.SetActive(!UseCounterPanels && !automaticDestinationView);
             var root=(RectTransform)transform;
             float width=root.rect.width,height=root.rect.height;
             if(width<1 || height<1)return;
@@ -145,11 +146,11 @@ namespace CookAndRun.Delivery
             orderRect.anchorMin=orderRect.anchorMax=orderRect.pivot=new Vector2(compact?0:1,1);
             float panelTop=compact?Mathf.Max(requestTop+requestHeight+8,width<900?88f:0f):requestTop+requestHeight+8;
             if(automaticDestinationView)panelTop=12;
-            if(automaticDestinationView && timerRoot!=null)
+            else if(run!=null && !run.IsTutorial && timerRoot!=null)
                 panelTop=Mathf.Max(panelTop,root.rect.yMax-InHudSpace(timerRoot,root).yMin+8);
             orderRect.anchoredPosition=new Vector2(compact?16:-16,-panelTop);
-            float compactHeight=automaticDestinationView?Stage1OrderBoard.ResidentialPanelHeight:run!=null && !run.IsTutorial?350:234;
-            float compactWidth=automaticDestinationView?Stage1OrderBoard.ResidentialPanelWidth:276;
+            float compactHeight=automaticDestinationView?Stage1OrderBoard.ResidentialPanelHeight:run!=null && !run.IsTutorial?Stage1OrderBoard.PanelHeight:234;
+            float compactWidth=automaticDestinationView?Stage1OrderBoard.ResidentialPanelWidth:run!=null && !run.IsTutorial?Stage1OrderBoard.PanelWidth:276;
             orderRect.sizeDelta=compact?new Vector2(compactWidth,compactHeight):new Vector2(760,610);
             if(compact)ordersPanel.transform.localScale=Vector3.one*Mathf.Min(1,(width-32)/compactWidth,(height+orderRect.anchoredPosition.y-12)/compactHeight);
             else FitPanel(ordersPanel,760,610,width,height);
@@ -316,12 +317,12 @@ namespace CookAndRun.Delivery
                 return;
             }
             RefreshVisibility();
-            if(timerRoot!=null)timerRoot.gameObject.SetActive(!UseCounterPanels);
+            if(timerRoot!=null)timerRoot.gameObject.SetActive(!UseCounterPanels && !automaticDestinationView);
             if(run==null || run.Batch==null)return;
             var f=Flow.Instance;var s=f.Session;
             bool playing=s.State==SessionState.Playing;
             if(!playing)CloseOrders();
-            if(playing && ordersPanel.activeSelf && !s.IsPaused && UnityEngine.InputSystem.Keyboard.current!=null &&
+            if(playing && ordersPanel.activeSelf && !automaticDestinationView && !s.IsPaused && UnityEngine.InputSystem.Keyboard.current!=null &&
                 UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame && !f.PauseShortcutConsumedThisFrame) {
                 f.ConsumePauseShortcut();CloseOrders();
             }
@@ -351,8 +352,9 @@ namespace CookAndRun.Delivery
             orders.gameObject.SetActive(playing && !tutorialDelivery && !s.IsPaused && (run.IsTutorial || !ordersPanel.activeSelf) && !tutorialModal &&
                 (delivery==null || !delivery.IsModalOpen));
             if(navigation!=null)navigation.SetActive(playing && !s.IsPaused && (run.IsTutorial || !ordersPanel.activeSelf) && !tutorialModal && (delivery==null || !delivery.IsModalOpen));
-            UpdateOrderArrival(playing && f.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive &&
-                canvas!=null && canvas.enabled && orders.gameObject.activeSelf && (kitchen || apartment));
+            if(kitchen)UpdateOrderArrival(playing && f.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive &&
+                canvas!=null && canvas.enabled && orders.gameObject.activeSelf);
+            else if(orderNotice!=null)orderNotice.gameObject.SetActive(false);
             if(s.LastResult!=null) {
                 var r=s.LastResult;resultImage.sprite=r.Passed?passed:failed;
                 targetValue.text=$"{r.RevenueTarget:N0}원";revenueValue.text=$"{r.NetRevenue:N0}원";completedValue.text=$"{r.CompletedOrders}건";

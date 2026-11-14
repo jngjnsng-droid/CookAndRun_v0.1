@@ -12,12 +12,23 @@ namespace CookAndRun.Delivery
         bool stage1Failed;
         float stage1IdleTime;
         Stage1DeliveryArt.Customer Stage1Customer => stage1Art.customers[stage1Customer];
-        /// <summary>프론트/B: 현관 진입 전에 실제 고객 인덱스(할머니0/남성1/여성2)를 설정한다.
-        /// 고객 없는 현관은 -1. 잘못된 값은 NPC를 숨기며 선택 영수증/주문은 변경하지 않는다.</summary>
+        /// <summary>프론트/B: 현관 진입 전에 101~105호에 해당하는 고정 주민 인덱스(0~4)를 설정한다.
+        /// 잘못된 값은 NPC를 숨기며 주문·정산은 변경하지 않는다.</summary>
         public void SelectStage1Customer(int index) { stage1Customer=index; }
         bool HasStage1Customer => stage1Art!=null && stage1Customer>=0 && stage1Customer<stage1Art.customers.Length;
         /// <summary>검증/프론트 읽기: 현재 표시 인물. 실제 현관 기준이며 선택 영수증과 무관하다.</summary>
         public int Stage1CustomerIndex => stage1Customer;
+        /// <summary>현관 Controller가 배달 후 주민 반응을 표시할 때 호출한다. 빈 문장은 숨긴다. 등장/대기 중에는 숨김을 유지하며 주문/시간/판정은 변경하지 않는다.</summary>
+        public void ShowStage1ResidentHint(string line)
+        {
+            if(stage1Art==null)return;
+            bool visible=!string.IsNullOrWhiteSpace(line);
+            noticeBubble.gameObject.SetActive(visible);notice.gameObject.SetActive(visible);speechTail.gameObject.SetActive(visible);
+            if(!visible)return;
+            DeliveryReadableStyle.TextStyle(notice,20);notice.text=line;
+            notice.resizeTextForBestFit=false;notice.horizontalOverflow=HorizontalWrapMode.Wrap;
+            notice.verticalOverflow=VerticalWrapMode.Truncate;LayoutSpeech();
+        }
 
         void OpenStage1(bool available)
         {
@@ -27,6 +38,7 @@ namespace CookAndRun.Delivery
             KnockContacts=0;BellSoundCount=0;BellPressTick=BellSoundTick=-1;
             noticeBubble.gameObject.SetActive(false);notice.gameObject.SetActive(false);speechTail.gameObject.SetActive(false);
             hands.gameObject.SetActive(false);rightHand.gameObject.SetActive(false);envelope.gameObject.SetActive(false);
+            rightHand.transform.SetParent(composition,false);npc.color=Color.white;
             envelope.transform.SetParent(composition,false);envelope.rectTransform.localScale=Vector3.one;
             npc.rectTransform.localScale=Vector3.one;npc.rectTransform.anchoredPosition=stage1Art.npcFoot;
             npc.gameObject.SetActive(available && HasStage1Customer);
@@ -58,6 +70,27 @@ namespace CookAndRun.Delivery
             v3HandFrame=index;var s=frames[index];hands.sprite=s;hands.gameObject.SetActive(true);
             var r=hands.rectTransform;r.pivot=s.pivot/s.rect.size;r.sizeDelta=s.rect.size*scale;
             r.anchoredPosition=target-(contact-s.pivot)*scale;r.localScale=Vector3.one;
+        }
+        // 인접 원화는 동일한 손 접점으로 정렬해 짧게 전환한다. 팔/소매를 변형하지 않는다.
+        void Stage1HandTransition(Sprite[] frames,Vector2[] grips,int previous,int next,float scale,Vector2 target,float blend)
+        {
+            Stage1Hand(frames,next,grips[next],scale,target);
+            float mix=Mathf.SmoothStep(0,1,blend);
+            hands.color=new Color(1,1,1,mix);
+            rightHand.gameObject.SetActive(mix<1);
+            if(mix>=1)return;
+            var sprite=frames[previous];var r=rightHand.rectTransform;
+            rightHand.sprite=sprite;rightHand.color=new Color(1,1,1,1-mix);
+            r.pivot=sprite.pivot/sprite.rect.size;r.sizeDelta=sprite.rect.size*scale;
+            r.anchoredPosition=target-(grips[previous]-sprite.pivot)*scale;r.localScale=Vector3.one;
+        }
+        void Stage1Envelope(Rect footprint)
+        {
+            var opaque=stage1Art.bagOpaque;
+            if(opaque.width<=0 || opaque.height<=0)opaque=new Rect(Vector2.zero,envelope.sprite.rect.size);
+            var scale=footprint.size/opaque.size;
+            envelope.rectTransform.sizeDelta=envelope.sprite.rect.size*scale;
+            envelope.rectTransform.anchoredPosition=footprint.center+(envelope.sprite.rect.size*.5f-opaque.center)*scale;
         }
         void LayoutStage1()
         {
@@ -116,31 +149,51 @@ namespace CookAndRun.Delivery
             bool atDoor=(result.Actions&DeliveryAction.Door)!=0;
             OpenStage1(!atDoor);Phase=DeliveryPresentationPhase.Offering;stage1Failed=!result.Success;
             Sound(deliverySound,SoundCue.Handoff);var m=stage1Art.playerHands;
-            Rect bag=atDoor?new Rect(stage1Art.doorway.xMax-10.25f,-308,106.5f,114):Stage1BagBounds();
-            var er=envelope.rectTransform;envelope.sprite=stage1Art.bag;er.pivot=Vector2.one*.5f;
-            er.sizeDelta=bag.size;er.localScale=Vector3.one;envelope.gameObject.SetActive(true);
-            Vector2 target=bag.center,from=new Vector2(0,-410);
-            for(int f=0;f<4;f++) {
-                int pose=f;Vector2 start=Vector2.Lerp(from,target,f/4f),end=Vector2.Lerp(from,target,(f+1)/4f);
-                if(!atDoor)Stage1Pose(f<2?0:2);
-                yield return Animate(.20f,t=>{er.anchoredPosition=Vector2.Lerp(start,end,t);Stage1Hand(m.handoff,pose,m.handGripPixels[pose],m.handoffScale,er.anchoredPosition);});
-            }
+            Rect bag=atDoor?new Rect(stage1Art.doorway.xMax+18,-326,106.5f,114):Stage1BagBounds();
+            var er=envelope.rectTransform;
+            envelope.sprite=stage1Art.bag!=null?stage1Art.bag:Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork").Food("bag");
+            envelope.color=Color.white;envelope.preserveAspect=false;er.pivot=Vector2.one*.5f;
+            er.localScale=Vector3.one;envelope.gameObject.SetActive(true);
+            // 현관/벽 이미지보다 앞에서 봉투를 그리고 손만 그 위에 지지한다.
+            er.SetAsLastSibling();hands.transform.SetAsLastSibling();rightHand.transform.SetAsLastSibling();
+            var frames=atDoor?m.place:m.handoff;var grips=atDoor?m.placeGripPixels:m.handGripPixels;
+            float handScale=atDoor?m.placeScale:m.handoffScale;
+            Vector2 target=bag.center,from=new Vector2(0,-420);
+            // 한 경로로 들어 올린 뒤 전진/내려놓는다. 프레임마다 가감속을 다시 시작하지 않는다.
+            Vector2 lift=atDoor?new Vector2(target.x*.6f,-155):new Vector2(target.x*.4f,-190);
+            yield return Animate(1.04f,progress=>{
+                if(!atDoor)Stage1Pose(progress<.55f?0:2);
+                Vector2 point=Vector2.Lerp(Vector2.Lerp(from,lift,progress),Vector2.Lerp(lift,target,progress),progress);
+                Stage1Envelope(new Rect(point-bag.size*.5f,bag.size));
+                // 잡고 있는 동안은 같은 원화를 같은 접점으로 이동한다. 프레임별 손목/소매 위치가 튀지 않는다.
+                Stage1Hand(frames,3,grips[3],handScale,point);
+            });
+            rightHand.gameObject.SetActive(false);hands.color=Color.white;
             if(!atDoor) {
                 Phase=DeliveryPresentationPhase.Receiving;Stage1Pose(3);EnvelopeOwnedByNpc=true;
-                // 그려진 봉투로 소유권 표시를 넘기는 이 프레임에 별도 봉투를 숨긴다. 소비/정산은 Controller에서 이미 끝났다.
-                envelope.gameObject.SetActive(false);SharedSupportSeconds=.16f;
-                yield return Animate(.16f,t=>{});
-            } else {Phase=DeliveryPresentationPhase.GroundContact;BagGrounded=true;GroundContactTick=Time.frameCount;ShowPlacedBagShadow(new Vector2(bag.center.x,bag.yMin),bag.width);}
-            Phase=DeliveryPresentationPhase.Retracting;
-            for(int f=4;f<8;f++) {
-                int pose=f;Vector2 start=target+Vector2.down*((f-4)*110),end=target+Vector2.down*((f-3)*110);
-                yield return Animate(.14f,t=>Stage1Hand(m.handoff,pose,m.handGripPixels[pose],m.handoffScale,Vector2.Lerp(start,end,t)));
+                // 수령 원화의 봉투와 별도 봉투의 실제 불투명 영역을 맞춘 뒤 소유권을 부드럽게 넘긴다.
+                SharedSupportSeconds=.28f;
+                yield return Animate(.28f,t=>envelope.color=new Color(1,1,1,1-t));
+                envelope.gameObject.SetActive(false);envelope.color=Color.white;
+            } else {
+                Phase=DeliveryPresentationPhase.GroundContact;BagGrounded=true;GroundContactTick=Time.frameCount;
+                ShowPlacedBagShadow(new Vector2(bag.center.x,bag.yMin),bag.width);
+                // 봉투를 먼저 접지시키고 잠시 지지한 뒤 손만 놓는다.
+                yield return Animate(.22f,t=>{});GroundReleaseTick=Time.frameCount;
             }
-            hands.gameObject.SetActive(false);
+            Phase=DeliveryPresentationPhase.Retracting;
+            // 봉투는 받는 사람/바닥에 고정하고, 손가락을 편 뒤 팔을 회수한다.
+            yield return Animate(.24f,t=>Stage1HandTransition(frames,grips,3,5,handScale,target,t));
+            rightHand.gameObject.SetActive(false);hands.color=Color.white;
+            yield return Animate(.72f,progress=>{
+                Vector2 point=target+new Vector2(atDoor?50:0,-440)*progress*progress;
+                Stage1Hand(frames,5,grips[5],handScale,point);
+            });
+            hands.gameObject.SetActive(false);rightHand.gameObject.SetActive(false);hands.color=Color.white;
             if(!atDoor){Stage1Pose(4);yield return Animate(.12f,t=>{});Stage1Pose(result.Success?5:6);}
             Phase=DeliveryPresentationPhase.Reacting;
-            notice.text=DeliveryReadableStyle.DisplayText((atDoor?"":response+"\n")+(result.Success?"배달 완료":"배달 완료 · 요청 확인")+"\n"+string.Join("\n",result.Reasons));
-            noticeBubble.gameObject.SetActive(true);yield return Animate(Mathf.Max(1.6f,ReactionAudio(result)),t=>LayoutSpeech());
+            ShowStage1ResidentHint(response);
+            yield return Animate(Mathf.Max(Mathf.Clamp(response.Length*.045f,2.1f,2.6f),ReactionAudio(result)),t=>LayoutSpeech());
             noticeBubble.gameObject.SetActive(false);notice.gameObject.SetActive(false);speechTail.gameObject.SetActive(false);
             if(!atDoor)yield return CloseStage1Door();
             Phase=DeliveryPresentationPhase.Finished;

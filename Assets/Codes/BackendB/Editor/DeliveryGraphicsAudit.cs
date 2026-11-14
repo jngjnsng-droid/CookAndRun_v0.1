@@ -91,6 +91,7 @@ namespace CookAndRun.Delivery.Editor
                     if(scalers[i]!=null){scalers[i].enabled=false;if(scalers[i].uiScaleMode==CanvasScaler.ScaleMode.ScaleWithScreenSize)canvas.scaleFactor=Mathf.Sqrt(width/scalers[i].referenceResolution.x*height/scalers[i].referenceResolution.y);}
                 }
                 Canvas.ForceUpdateCanvases();
+                foreach(var presentation in Object.FindObjectsByType<DeliveryFirstPersonPresentation>(FindObjectsSortMode.None))presentation.SendMessage("LateUpdate");
                 foreach(var map in Object.FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))map.Refresh();
                 foreach(var hud in Object.FindObjectsByType<Stage1HUD>(FindObjectsSortMode.None))hud.RefreshResponsiveLayout();
                 Canvas.ForceUpdateCanvases();

@@ -89,6 +89,7 @@ namespace CookAndRun.Delivery
             DeliveryReadableStyle.TextStyle(confirmationPlan,19,true);
             DeliveryReadableStyle.TextStyle(contentsTitle,16,true);
             controller = owner; close.onClick.AddListener(controller.Close);
+            if(owner is Stage1DeliveryController)SetReceiptButton(false);
             if(assetPack!=null && assetPack.prompt!=null && assetPack.prompt.normal!=null) {
                 var image=prompt.GetComponent<Image>();image.enabled=true;image.color=Color.white;image.sprite=assetPack.prompt.normal;image.overrideSprite=null;
                 image.type=Image.Type.Simple;image.preserveAspect=true;
@@ -213,7 +214,7 @@ namespace CookAndRun.Delivery
             resultDetails.gameObject.SetActive(false);
             handoffIcon.gameObject.SetActive(false); skip.gameObject.SetActive(false);
         }
-        public void SetReceiptButton(bool value) { receiptButton.gameObject.SetActive(value); }
+        public void SetReceiptButton(bool value) { receiptButton.gameObject.SetActive(value && !(controller is Stage1DeliveryController)); }
         /// <summary>배달 Controller 표시 연결. true 요청이어도 현재 문 거리/창/등장 조건을 재검사한다.
         /// 실제 F 메뉴도 같은 CanStartInteraction을 사용하며 시간이나 입력 상태는 변경하지 않는다.</summary>
         public void SetPrompt(bool value) { prompt.SetActive(value && (controller==null || controller.CanStartInteraction)); }
@@ -500,6 +501,10 @@ namespace CookAndRun.Delivery
         public void SetPortraitFrame(Sprite sprite) { if (portraitReaction) customerPortrait.sprite = sprite; }
         public void ShowCustomerResponse(string response)
         {
+            // Stage1 주민 대사는 현관 말풍선에서 이미 재생했다. 결과창에는 판정/정산만 남긴다.
+            if(controller is Stage1DeliveryController) {
+                speechText.text="";speech.gameObject.SetActive(false);return;
+            }
             speechText.text=DeliveryReadableStyle.DisplayText(response);speech.gameObject.SetActive(true);
             // 긴 대사를 읽을 수 있도록 장식 띠 대신 여백 있는 말풍선으로 표시한다.
             var image=speech.GetComponent<Image>();image.sprite=null;image.color=new Color(1,.97f,.86f);
@@ -692,6 +697,11 @@ namespace CookAndRun.Delivery
             var tr = tooltip.GetComponent<RectTransform>();
             tr.sizeDelta = assetPack!=null?new Vector2(350,350*assetPack.contentsPanel.rect.height/assetPack.contentsPanel.rect.width):new Vector2(245,390);
             tr.localScale = Vector3.one * Mathf.Min(1,(area.height-32)/tr.rect.height);
+            var requestPanel=Stage1Run.Instance?.hud?.ordersPanel?.transform as RectTransform;
+            if(firstPerson!=null && firstPerson.stage1Art!=null && firstPerson.IsOpen && DeliveryUiLayout.Visible(requestPanel)) {
+                float available=DeliveryUiLayout.Bounds(requestPanel,(RectTransform)transform).yMin-area.yMin-24;
+                tr.localScale=Vector3.one*Mathf.Min(tr.localScale.x,Mathf.Max(120,available)/tr.rect.height);
+            }
             if(assetPack!=null && tooltip.activeSelf) {
                 DeliveryAssetLayout.Place(contentsTitle.rectTransform,tooltip.GetComponent<Image>(),new Rect(128,278,805,72));
                 DeliveryReadableStyle.TextStyle(contentsTitle,18,true);contentsTitle.alignment=TextAnchor.MiddleCenter;

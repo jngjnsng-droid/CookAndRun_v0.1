@@ -14,6 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   customers:
   - id: grandmother
+    displayName: "101\uD638 \uD560\uBA38\uB2C8"
+    voice: 1
+    greetingLine: "\uC544\uAC00, \uBC30\uB2EC \uC654\uAD6C\uB098. \uACE0\uB9D9\uB2E4!"
+    noOrderLine: "\uC624\uB298\uC740 \uC8FC\uBB38 \uC548 \uD588\uB2E8\uB2E4. \uB2E4\uB978
+      \uC9D1\uC778\uC9C0 \uD655\uC778\uD574 \uBCF4\uB834."
+    completedLine: "\uC544\uAE4C \uC798 \uBC1B\uC558\uB2E8\uB2E4. \uC870\uC2EC\uD574\uC11C
+      \uB2E4\uB2C8\uB834!"
+    successLine: "\uACE0\uB9D9\uAD6C\uB098. \uB530\uB73B\uD560 \uB54C \uB9DB\uC788\uAC8C
+      \uBA39\uC744\uAC8C."
+    failureLine: "\uC544\uC774\uACE0, \uBD80\uD0C1\uD55C \uC8FC\uBB38\uACFC \uB2E4\uB974\uAD6C\uB098.
+      \uB2E4\uC74C\uC5D4 \uAF2D \uD655\uC778\uD574 \uC8FC\uB834."
     poses:
     - {fileID: 2116582335, guid: 124204f9b59a5d1468dcb7ca4b48bef7, type: 3}
     - {fileID: -825439838, guid: 124204f9b59a5d1468dcb7ca4b48bef7, type: 3}
@@ -119,6 +130,17 @@ MonoBehaviour:
       width: 84.36
       height: 84.17
   - id: man
+    displayName: "102\uD638 \uD68C\uC0AC\uC6D0"
+    voice: 2
+    greetingLine: "\uC810\uC2EC\uC2DC\uAC04\uC5D0 \uB531 \uB9DE\uCDB0 \uC624\uC168\uB124\uC694!"
+    noOrderLine: "\uC9C0\uAE08 \uD68C\uC758 \uC911\uC774\uC5D0\uC694. \uC624\uB298\uC740
+      \uC8FC\uBB38\uD55C \uC74C\uC2DD\uC774 \uC5C6\uC2B5\uB2C8\uB2E4."
+    completedLine: "\uC870\uAE08 \uC804\uC5D0 \uC798 \uBC1B\uC558\uC2B5\uB2C8\uB2E4.
+      \uC218\uACE0\uD558\uC138\uC694!"
+    successLine: "\uB355\uBD84\uC5D0 \uB4E0\uB4E0\uD558\uAC8C \uBA39\uACE0 \uC624\uD6C4
+      \uC5C5\uBB34\uB3C4 \uD798\uB0B4\uACA0\uC2B5\uB2C8\uB2E4!"
+    failureLine: "\uC810\uC2EC\uC2DC\uAC04\uC774 \uC9E7\uC544\uC11C\uC694. \uC694\uCCAD\uD55C
+      \uB0B4\uC6A9\uC744 \uD655\uC778\uD574 \uC8FC\uC138\uC694."
     poses:
     - {fileID: 1185470636, guid: 78953831c5d3841439dac7aaf68c8fb3, type: 3}
     - {fileID: -14894468, guid: 78953831c5d3841439dac7aaf68c8fb3, type: 3}
@@ -224,6 +246,17 @@ MonoBehaviour:
       width: 84.36
       height: 84.17
   - id: woman
+    displayName: "103\uD638 \uB514\uC790\uC774\uB108"
+    voice: 1
+    greetingLine: "\uB9C8\uAC10 \uC911\uC774\uB77C \uAE30\uB2E4\uB9AC\uACE0 \uC788\uC5C8\uC5B4\uC694.
+      \uAC10\uC0AC\uD569\uB2C8\uB2E4!"
+    noOrderLine: "\uC624\uB298\uC740 \uC791\uC5C5\uC5D0 \uC9D1\uC911\uD558\uB290\uB77C
+      \uC8FC\uBB38\uC744 \uC548 \uD588\uC5B4\uC694."
+    completedLine: "\uC798 \uBC1B\uC558\uC5B4\uC694. \uB9C8\uAC10 \uC804\uC5D0 \uBA39\uC73C\uB824\uACE0\uC694!"
+    successLine: "\uB531 \uC6D0\uD558\uB358 \uC8FC\uBB38\uC774\uC5D0\uC694. \uBA39\uACE0
+      \uB098\uC11C \uB9C8\uAC10\uB3C4 \uD798\uB0BC\uAC8C\uC694!"
+    failureLine: "\uBA54\uBAA8\uD574 \uB454 \uC694\uCCAD\uACFC \uB2EC\uB77C\uC694.
+      \uD55C \uBC88 \uB354 \uD655\uC778\uD574 \uC8FC\uC2E4\uB798\uC694?"
     poses:
     - {fileID: -41887457, guid: b4d0763c534493243bae386fe0efa17f, type: 3}
     - {fileID: -1642996429, guid: b4d0763c534493243bae386fe0efa17f, type: 3}
@@ -328,8 +361,248 @@ MonoBehaviour:
       y: 106.32
       width: 84.36
       height: 84.17
+  - id: athlete
+    displayName: "104\uD638 \uC6B4\uB3D9\uD558\uB294 \uCCAD\uB144"
+    voice: 2
+    greetingLine: "\uB9C9 \uC6B4\uB3D9 \uB05D\uB0AC\uC5B4\uC694. \uBC30\uACE0\uD504\uB358
+      \uCC38\uC778\uB370 \uC798 \uC624\uC168\uC5B4\uC694!"
+    noOrderLine: "\uC6B4\uB3D9 \uB098\uAC00\uB824\uB358 \uCC38\uC774\uC5D0\uC694.
+      \uC624\uB298 \uC8FC\uBB38\uC740 \uC548 \uD588\uC5B4\uC694."
+    completedLine: "\uC544\uAE4C \uC798 \uBC1B\uC558\uC5B4\uC694. \uC6B4\uB3D9 \uD6C4
+      \uD55C \uB07C\uB85C \uB531\uC774\uB124\uC694!"
+    successLine: "\uC6B4\uB3D9 \uD6C4\uC5D0 \uBA39\uC73C\uB2C8 \uB354 \uB9DB\uC788\uACA0\uC5B4\uC694.
+      \uACE0\uB9D9\uC2B5\uB2C8\uB2E4!"
+    failureLine: "\uC6B4\uB3D9 \uB05D\uB098\uACE0 \uAE30\uB2E4\uB838\uB294\uB370,
+      \uC694\uCCAD\uD55C \uB0B4\uC6A9\uACFC \uB2EC\uB77C\uC694."
+    poses:
+    - {fileID: 10911728, guid: 2b4452a835794f8d88f83f7f09061152, type: 3}
+    - {fileID: -1768581625, guid: 2b4452a835794f8d88f83f7f09061152, type: 3}
+    - {fileID: 1597388176, guid: 2b4452a835794f8d88f83f7f09061152, type: 3}
+    - {fileID: 61826385, guid: 2b4452a835794f8d88f83f7f09061152, type: 3}
+    - {fileID: -889136351, guid: 2b4452a835794f8d88f83f7f09061152, type: 3}
+    - {fileID: -1691436117, guid: 2b4452a835794f8d88f83f7f09061152, type: 3}
+    - {fileID: 943135635, guid: 2b4452a835794f8d88f83f7f09061152, type: 3}
+    - {fileID: -1451381904, guid: 2b4452a835794f8d88f83f7f09061152, type: 3}
+    - {fileID: -94825497, guid: 2b4452a835794f8d88f83f7f09061152, type: 3}
+    - {fileID: 2077320499, guid: 2b4452a835794f8d88f83f7f09061152, type: 3}
+    - {fileID: 1909594541, guid: 2b4452a835794f8d88f83f7f09061152, type: 3}
+    - {fileID: -313984569, guid: 2b4452a835794f8d88f83f7f09061152, type: 3}
+    - {fileID: -1846696002, guid: 2b4452a835794f8d88f83f7f09061152, type: 3}
+    - {fileID: -503266448, guid: 2b4452a835794f8d88f83f7f09061152, type: 3}
+    - {fileID: 2127859991, guid: 2b4452a835794f8d88f83f7f09061152, type: 3}
+    - {fileID: -1824435434, guid: 2b4452a835794f8d88f83f7f09061152, type: 3}
+    opaque:
+    - serializedVersion: 2
+      x: 62
+      y: 14
+      width: 175
+      height: 318
+    - serializedVersion: 2
+      x: 57
+      y: 14
+      width: 176
+      height: 318
+    - serializedVersion: 2
+      x: 52
+      y: 14
+      width: 176
+      height: 318
+    - serializedVersion: 2
+      x: 48
+      y: 14
+      width: 176
+      height: 318
+    - serializedVersion: 2
+      x: 62
+      y: 14
+      width: 176
+      height: 316
+    - serializedVersion: 2
+      x: 57
+      y: 14
+      width: 177
+      height: 317
+    - serializedVersion: 2
+      x: 51
+      y: 14
+      width: 178
+      height: 317
+    - serializedVersion: 2
+      x: 47
+      y: 14
+      width: 178
+      height: 317
+    - serializedVersion: 2
+      x: 55
+      y: 20
+      width: 193
+      height: 311
+    - serializedVersion: 2
+      x: 52
+      y: 20
+      width: 187
+      height: 311
+    - serializedVersion: 2
+      x: 48
+      y: 20
+      width: 174
+      height: 311
+    - serializedVersion: 2
+      x: 44
+      y: 20
+      width: 176
+      height: 312
+    - serializedVersion: 2
+      x: 55
+      y: 19
+      width: 192
+      height: 312
+    - serializedVersion: 2
+      x: 52
+      y: 19
+      width: 187
+      height: 311
+    - serializedVersion: 2
+      x: 48
+      y: 19
+      width: 175
+      height: 310
+    - serializedVersion: 2
+      x: 44
+      y: 19
+      width: 177
+      height: 312
+    receivedBag:
+      serializedVersion: 2
+      x: 97
+      y: 85
+      width: 74
+      height: 66
+  - id: student
+    displayName: "105\uD638 \uB300\uD559\uC0DD"
+    voice: 1
+    greetingLine: "\uC2DC\uD5D8\uACF5\uBD80\uD558\uB2E4\uAC00 \uBC30\uACE0\uD320\uB294\uB370,
+      \uB9C8\uCE68 \uC624\uC168\uB124\uC694!"
+    noOrderLine: "\uC2DC\uD5D8\uACF5\uBD80 \uC911\uC774\uB77C\uC694. \uC624\uB298\uC740
+      \uC8FC\uBB38\uD558\uC9C0 \uC54A\uC558\uC5B4\uC694."
+    completedLine: "\uC544\uAE4C \uBC1B\uC740 \uC74C\uC2DD \uBA39\uACE0 \uB2E4\uC2DC
+      \uACF5\uBD80\uD558\uB824\uACE0\uC694. \uACE0\uB9C8\uC6CC\uC694!"
+    successLine: "\uC694\uCCAD\uB300\uB85C \uC654\uB124\uC694! \uBA39\uACE0 \uACF5\uBD80\uC5D0
+      \uC9D1\uC911\uD560 \uC218 \uC788\uACA0\uC5B4\uC694."
+    failureLine: "\uACF5\uBD80\uD558\uB2E4 \uC801\uC5B4 \uB454 \uC694\uCCAD\uC778\uB370,
+      \uC81C\uB300\uB85C \uD655\uC778\uD574 \uC8FC\uC138\uC694."
+    poses:
+    - {fileID: 298177964, guid: d527fa6d554b44019070c9686c509249, type: 3}
+    - {fileID: -1015250453, guid: d527fa6d554b44019070c9686c509249, type: 3}
+    - {fileID: -1171121349, guid: d527fa6d554b44019070c9686c509249, type: 3}
+    - {fileID: -937774537, guid: d527fa6d554b44019070c9686c509249, type: 3}
+    - {fileID: 1212052659, guid: d527fa6d554b44019070c9686c509249, type: 3}
+    - {fileID: -68952316, guid: d527fa6d554b44019070c9686c509249, type: 3}
+    - {fileID: 427034099, guid: d527fa6d554b44019070c9686c509249, type: 3}
+    - {fileID: -1945683091, guid: d527fa6d554b44019070c9686c509249, type: 3}
+    - {fileID: 372414977, guid: d527fa6d554b44019070c9686c509249, type: 3}
+    - {fileID: 1897399511, guid: d527fa6d554b44019070c9686c509249, type: 3}
+    - {fileID: 1744120041, guid: d527fa6d554b44019070c9686c509249, type: 3}
+    - {fileID: -462453521, guid: d527fa6d554b44019070c9686c509249, type: 3}
+    - {fileID: -2120826726, guid: d527fa6d554b44019070c9686c509249, type: 3}
+    - {fileID: -377852421, guid: d527fa6d554b44019070c9686c509249, type: 3}
+    - {fileID: 26544056, guid: d527fa6d554b44019070c9686c509249, type: 3}
+    - {fileID: 476219693, guid: d527fa6d554b44019070c9686c509249, type: 3}
+    opaque:
+    - serializedVersion: 2
+      x: 45
+      y: 1
+      width: 207
+      height: 333
+    - serializedVersion: 2
+      x: 30
+      y: 1
+      width: 208
+      height: 333
+    - serializedVersion: 2
+      x: 14
+      y: 1
+      width: 208
+      height: 333
+    - serializedVersion: 2
+      x: 0
+      y: 1
+      width: 208
+      height: 333
+    - serializedVersion: 2
+      x: 45
+      y: 1
+      width: 207
+      height: 331
+    - serializedVersion: 2
+      x: 31
+      y: 1
+      width: 207
+      height: 331
+    - serializedVersion: 2
+      x: 15
+      y: 1
+      width: 207
+      height: 331
+    - serializedVersion: 2
+      x: 0
+      y: 1
+      width: 207
+      height: 331
+    - serializedVersion: 2
+      x: 45
+      y: 11
+      width: 213
+      height: 321
+    - serializedVersion: 2
+      x: 30
+      y: 11
+      width: 210
+      height: 321
+    - serializedVersion: 2
+      x: 15
+      y: 11
+      width: 186
+      height: 321
+    - serializedVersion: 2
+      x: 0
+      y: 11
+      width: 187
+      height: 321
+    - serializedVersion: 2
+      x: 45
+      y: 13
+      width: 213
+      height: 322
+    - serializedVersion: 2
+      x: 30
+      y: 13
+      width: 211
+      height: 321
+    - serializedVersion: 2
+      x: 15
+      y: 13
+      width: 187
+      height: 322
+    - serializedVersion: 2
+      x: 0
+      y: 13
+      width: 187
+      height: 321
+    receivedBag:
+      serializedVersion: 2
+      x: 70
+      y: 72
+      width: 68
+      height: 65
   background: {fileID: 21300000, guid: dd52e9327e986aa4e989c8381d56b508, type: 3}
   bag: {fileID: 21300000, guid: 082154c67902c1146aec9b5ee78de6a3, type: 2}
+  bagOpaque:
+    serializedVersion: 2
+    x: 6
+    y: 0
+    width: 60
+    height: 66
   doors:
   - {fileID: 1982072049, guid: b9fb7639287213a40a8956285d140eca, type: 3}
   - {fileID: -1905779784, guid: b9fb7639287213a40a8956285d140eca, type: 3}

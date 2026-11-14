@@ -13,6 +13,8 @@ namespace CookAndRun.Delivery
         public Transform player;
         public Transform destination;
         public TutorialDeliveryController delivery;
+        /// <summary>1번 현관 씬 연결 담당이 지정한다. 현재 주문의 목적지/완료 여부를 읽으며 구독이나 정산 변경은 하지 않는다. 튜토리얼은 null이다.</summary>
+        public Stage1DeliveryController apartment;
         [Tooltip("Sprite 사각형 내부의 표시 범위(0~1). 원본의 투명 여백을 제외할 때 수정. 원본 PNG/Importer는 변경하지 않습니다.")]
         public Rect normalizedRegion = new Rect(0, 0, 1, 1);
         [Tooltip("표시할 위치의 로컬 오프셋. 기본은 실제 Transform 원점이며 크기/애니메이션에 흔들리지 않습니다.")]
@@ -60,6 +62,7 @@ namespace CookAndRun.Delivery
         /// <summary>프론트/테스트: 현재 Transform/LastResult를 읽어 표시를 동기화. 수량·시간·돈 변경 없음.</summary>
         public void Refresh()
         {
+            if(apartment!=null)destination=apartment.MinimapDestination;
             RefreshVisibility();
             if (mapSource == null || mapSource.sprite == null || mapImage == null || playerMarker == null || destinationMarker == null ||
                 normalizedRegion.width <= 0 || normalizedRegion.height <= 0 || normalizedRegion.xMin < 0 || normalizedRegion.yMin < 0 ||
@@ -89,7 +92,7 @@ namespace CookAndRun.Delivery
             mapRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, width / ratio);
             UpdateMarker(playerMarker, player, playerOffset);
             UpdateMarker(destinationMarker, destination, destinationOffset);
-            completed = delivery != null && delivery.LastResult != null;
+            completed = apartment!=null?apartment.MinimapDestinationCompleted:delivery != null && delivery.LastResult != null;
             if (destinationColor != null) destinationColor.color = completed ? completedColor : pendingColor;
             if (destinationSymbol != null) destinationSymbol.text = completed ? "✓" : "!";
             if (destinationLegend != null) destinationLegend.text = completed ? "◆ 배달 완료" : "◆ 배달 대상";

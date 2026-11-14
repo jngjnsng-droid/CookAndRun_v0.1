@@ -48,6 +48,7 @@ public sealed class DeliveryInteractionLayoutTests
                 if(scalers[i]!=null) {scalers[i].enabled=false;if(scalers[i].uiScaleMode==CanvasScaler.ScaleMode.ScaleWithScreenSize)roots[i].scaleFactor=Mathf.Sqrt(width/scalers[i].referenceResolution.x*height/scalers[i].referenceResolution.y);}
             }
             Canvas.ForceUpdateCanvases();
+            foreach(var presentation in Object.FindObjectsByType<DeliveryFirstPersonPresentation>(FindObjectsSortMode.None))presentation.SendMessage("LateUpdate");
             foreach(var minimap in Object.FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))minimap.Refresh();
             foreach(var hud in Object.FindObjectsByType<Stage1HUD>(FindObjectsSortMode.None))hud.RefreshResponsiveLayout();
             Canvas.ForceUpdateCanvases();view.SendMessage("LateUpdate");Canvas.ForceUpdateCanvases();
@@ -143,10 +144,7 @@ public sealed class DeliveryInteractionLayoutTests
         Assert.IsFalse(c.selectedReceiptLabel.gameObject.activeSelf,"호수 안내 배너는 숨긴다");
         var banner=v.transform.Find("선택 주문 배경");
         Assert.IsTrue(banner==null || !banner.gameObject.activeSelf);
-        c.OpenTravelReceipt();c.SelectReceipt(1);
-        StringAssert.Contains(run.Batch.Rooms[1]+"호",c.receiptLabels[1].text);
-        Assert.IsFalse(c.selectedReceiptLabel.gameObject.activeSelf,"영수증 선택으로 배너를 복원하지 않는다");
-        v.CloseReceipts();c.OpenTravelReceipt();c.SelectReceipt(0);v.CloseReceipts();
+        Assert.IsFalse(v.receiptButton.gameObject.activeSelf);
         Assert.AreEqual(.75f,c.doorInteractionRadius,.001);TestContext.WriteLine("Apartment player bounds="+c.player.GetComponent<DeliveryCharacterPresentation>().display.bounds.size);
         c.player.position=c.doors[run.Batch.Rooms[0]-101].position+Vector3.right*(c.doorInteractionRadius+.05f);yield return null;
         Assert.IsFalse(c.CanStartInteraction);Assert.IsFalse(v.prompt.activeSelf);c.OpenInteraction();Assert.IsFalse(v.actionArea.activeSelf);
@@ -155,7 +153,7 @@ public sealed class DeliveryInteractionLayoutTests
         f.SetPaused(true);yield return null;Assert.IsFalse(v.prompt.activeSelf);Assert.IsFalse(c.CanStartInteraction);f.SetPaused(false);
         int loading=f.BeginLoading();yield return null;Assert.IsFalse(v.prompt.activeSelf);f.EndLoading(loading);
         for(int index=0;index<2;index++) {
-            c.OpenTravelReceipt();c.SelectReceipt(index);v.CloseReceipts();
+            run.hud.CloseOrders();
             var order=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[index]);
             c.player.position=c.doors[run.Batch.Rooms[index]-101].position;yield return null;c.OpenInteraction();
             yield return null;
@@ -165,7 +163,7 @@ public sealed class DeliveryInteractionLayoutTests
             Assert.IsNotNull(requests.Find("DeliveryHeading"));Assert.IsNull(requests.Find("CookingHeading"));
             Assert.IsTrue(requests.GetComponentsInChildren<Text>().Any(t=>t.name.StartsWith("DeliveryRule_")),"1번 배달 조건은 읽을 수 있다.");
             StringAssert.Contains(order.destinationId,requests.Find("Destination").GetComponent<Text>().text);
-            Capture(v,"Stage1EntranceSummary"+index,1280,720,()=>Assert.IsFalse(Bounds((RectTransform)run.hud.ordersPanel.transform).Overlaps(Bounds(run.hud.TimerRect))));
+            Capture(v,"Stage1EntranceSummary"+index,1280,720,()=>Assert.IsFalse(run.hud.TimerRect.gameObject.activeSelf));
             bool success=index==0;
             if(success && (order.required&DeliveryAction.Hand)!=0) {
                 Assert.IsTrue(c.ActivateInteractionSlot((order.required&DeliveryAction.Bell)!=0?2:1));yield return null;
@@ -187,11 +185,10 @@ public sealed class DeliveryInteractionLayoutTests
             Capture(v,success?"Stage1ResultDetailsSuccess":"Stage1ResultDetailsFailure",1280,720);
             v.resultDetails.onClick.Invoke();v.resultDetails.OnPointerExit(pointer);
             var fixedPosition=((RectTransform)run.hud.status.transform.parent).anchoredPosition;
-            Capture(v,success?"Stage1SuccessSpeech":"Stage1FailureSpeech",1280,900,()=>ValidateSpeech(v));
-            string response=v.speechText.text;
-            v.ShowCustomerResponse(string.Join("\n",Enumerable.Repeat(response,5)));
+            Capture(v,success?"Stage1SuccessNoSpeech":"Stage1FailureNoSpeech",1280,900,()=>Assert.IsFalse(v.speech.gameObject.activeSelf));
+            v.ShowCustomerResponse("결과 창에는 주민 대사를 다시 표시하지 않는다.");
             foreach(var size in new[]{new Vector2Int(1920,1080),new Vector2Int(720,1280)})
-                Capture(v,(success?"SuccessLong":"FailureLong")+size.x+"x"+size.y,size.x,size.y,()=>ValidateSpeech(v));
+                Capture(v,(success?"SuccessNoSpeech":"FailureNoSpeech")+size.x+"x"+size.y,size.x,size.y,()=>Assert.IsFalse(v.speech.gameObject.activeSelf));
             Canvas.ForceUpdateCanvases();run.hud.RefreshResponsiveLayout();Canvas.ForceUpdateCanvases();v.SendMessage("LateUpdate");
             Assert.AreEqual(fixedPosition,((RectTransform)run.hud.status.transform.parent).anchoredPosition,"대사 길이에 따라 타이머 위치를 옮기지 않음");
             double time=f.Session.RemainingSeconds;yield return new WaitForSecondsRealtime(.2f);

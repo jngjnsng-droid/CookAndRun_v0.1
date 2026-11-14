@@ -20,12 +20,18 @@ namespace CookAndRun.Delivery
         /// <summary>프론트 음성 연결: customers와 같은 순서. 기존 씬은 할머니/남성 회사원/여성 주민이다. 성별은 판정과 무관하다.</summary>
         public NpcVoice[] customerVoices = { NpcVoice.Female, NpcVoice.Male, NpcVoice.Female };
         /// <summary>실제 현관의 NPC 음성(읽기 전용). 선택 영수증과 무관하며 NPC가 없거나 연결이 누락되면 None이다.</summary>
-        public NpcVoice CurrentCustomerVoice => run != null && run.Batch != null && CustomerIndex >= 0 && customerVoices != null && CustomerIndex < customerVoices.Length ? customerVoices[CustomerIndex] : NpcVoice.None;
+        public NpcVoice CurrentCustomerVoice => Resident!=null?Resident.voice:
+            run != null && run.Batch != null && CustomerIndex >= 0 && customerVoices != null && CustomerIndex < customerVoices.Length ? customerVoices[CustomerIndex] : NpcVoice.None;
         public TutorialDeliveryView view;
         /// <summary>현관 표시 담당 연결. F 진입/호출/전달 때 재생하고 종료 때 닫는다. 주문·정산은 Controller에서 한 번만 처리한다.</summary>
         public DeliveryFirstPersonPresentation firstPerson;
         /// <summary>HUD 조회용 현재 현관 호수. firstPerson.IsOpen일 때 주문 요청창의 배달지 검색에 사용한다.</summary>
         public string InteractionAddress => targetRoom.ToString();
+        /// <summary>미니맵 담당이 매 프레임 읽는 현재 선택 주문의 문 위치. Run 준비 전/잘못된 호수는 null이다. 주문 상태는 변경하지 않는다.</summary>
+        public Transform MinimapDestination => run?.Batch!=null && run.SelectedOrder>=0 && run.Batch.OrderIds.Length>run.SelectedOrder &&
+            int.TryParse(Order.destinationId,out int room) && room>=101 && room<=105?doors[room-101]:null;
+        /// <summary>미니맵 완료 표시 담당 읽기. 유효 주문의 최종 처리 여부이며 성공/실패 판정과 별도로 표시한다.</summary>
+        public bool MinimapDestinationCompleted => run?.Batch!=null && run.SelectedOrder>=0 && run.Batch.OrderIds.Length>run.SelectedOrder && run.Batch.Delivery.IsCompleted(Order.orderId);
         public Button[] receiptEntries;
         public Text[] receiptLabels;
         public Text selectedReceiptLabel;
@@ -40,10 +46,15 @@ namespace CookAndRun.Delivery
         string selectedBag;
         DeliveryAction method;
         bool emerging,locked,oldMovement,finishedReaction;
-        Coroutine presentationRoutine;
+        Coroutine presentationRoutine,emergenceRoutine;
         Transform TargetDoor => doors[targetRoom-101];
         DeliveryOrder Order => run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[run.SelectedOrder]);
         int CustomerIndex => System.Array.IndexOf(run.Batch.Rooms,targetRoom);
+        int ResidentIndex => targetRoom-101;
+        Stage1DeliveryArt.Customer Resident => firstPerson!=null && firstPerson.stage1Art!=null && ResidentIndex>=0 && ResidentIndex<firstPerson.stage1Art.customers.Length?firstPerson.stage1Art.customers[ResidentIndex]:null;
+        bool HasPendingDelivery => run!=null && run.Batch!=null && CustomerIndex>=0 && !run.Batch.Delivery.IsCompleted(run.Batch.OrderIds[CustomerIndex]);
+        /// <summary>현관 HUD가 읽는 현재 주문 표시 여부. 가방 선택·확인·전달 연출까지 유지하고, 배달 없는 집/화면 종료에서는 false다.</summary>
+        public bool ShowCurrentOrderRequests => HasPendingDelivery || (stage==5 && CustomerIndex>=0 && firstPerson!=null && firstPerson.IsOpen && lastResult!=null && lastResult.OrderId==run.Batch.OrderIds[CustomerIndex]);
         bool InRange {get {var point=run!=null && CustomerIndex>=0 && (firstPerson==null || !firstPerson.IsOpen) && run.Batch.Outside[targetRoom-101]?Customer:TargetDoor;
             return Mathf.Abs(player.position.x-point.position.x)<=interactionRadius && Mathf.Abs(player.position.y-point.position.y)<1.5f;}}
         /// <summary>HUD가 읽는 모달 표시 상태. 버튼 겹침을 막는 표시 정보이며 판정에는 사용하지 않는다.</summary>
@@ -82,38 +93,34 @@ namespace CookAndRun.Delivery
             presentation=Instantiate(run.recipeSource);presentation.usePracticeBags=false;
             if(firstPerson!=null)view.firstPerson=firstPerson;
             UpdateSelected();view.Bind(this);view.Hide();
-            for(int i=0;i<3;i++) {
-                int index=i;receiptEntries[i].onClick.RemoveAllListeners();
-                receiptEntries[i].onClick.AddListener(()=>SelectReceipt(index));
-            }
+            foreach(var entry in receiptEntries){entry.onClick.RemoveAllListeners();entry.gameObject.SetActive(false);}
             if(run.ReturnPositionX.HasValue)player.position=new Vector3(run.ReturnPositionX.Value,player.position.y,player.position.z);
+            // 월드 복귀 뒤에도 문/벽 장식보다 앞에서 바닥 봉투를 유지한다. 크기와 에셋은 보존한다.
+            var map=Camera.main!=null?Camera.main.GetComponent<Stage1CameraFollow>()?.map:null;
+            foreach(var bag in doorBags) {
+                if(map!=null)bag.sortingLayerID=map.sortingLayerID;
+                bag.sortingOrder=Mathf.Max(30,map!=null?map.sortingOrder+1:30);
+                bag.maskInteraction=SpriteMaskInteraction.None;
+                bag.transform.position+=Vector3.down*.12f;
+            }
             RefreshWorld();
         }
         void UpdateSelected()
         {
             presentation.order=Order;presentation.destinationDisplayName=Order.destinationId+"호";
-            presentation.customerDisplayName=new[]{"할머니","회사원","주민"}[run.SelectedOrder];
+            presentation.customerDisplayName=Resident!=null?Resident.displayName:new[]{"할머니","회사원","주민"}[run.SelectedOrder];
             if(selectedReceiptLabel!=null)selectedReceiptLabel.text=$"전달할 주문: {Order.destinationId}호 · 영수증에서 변경";
         }
-        /// <summary>영수증 목록에서 전달할 주문 선택. 실제로 서 있는 호수는 바꾸지 않으며 오배달도 판정한다.</summary>
+        /// <summary>이전 씬 콜백 호환용. 현재는 현관 호수로 주문을 자동 선택하므로 이 함수는 상태를 변경하지 않는다.</summary>
         public void SelectReceipt(int index)
         {
-            if(!CanAct || !view.IsReceiptOpen || index<0 || index>=3 || stage==5)return;
-            stage=0;selectedBag=null;method=DeliveryAction.None;view.Hide();
-            run.SelectedOrder=index;UpdateSelected();OpenTravelReceipt();
-            view.ShowReceiptDetail(Order,Order.destinationId+"호 · 현재 선택 주문");
+            // 이전 씬 연결 호환. 실제 전달 주문은 현관 진입 시 호수로 선택한다.
         }
-        /// <summary>상단 영수증 버튼. 세 주문의 실제 상세와 완료 여부를 표시한다. 조회 중에도 영업 시간은 흐른다.</summary>
+        /// <summary>이전 영수증 버튼 연결 호환. HUD의 가로 요청사항 주문서를 열며 조회 중에도 영업 시간은 흐른다.</summary>
         public void OpenTravelReceipt()
         {
             if(!CanAct || stage==5)return;
-            view.OpenReceiptList(Order,run.Batch.Delivery.IsCompleted(Order.orderId));
-            for(int i=0;i<3;i++) {
-                var o=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[i]);
-                receiptEntries[i].gameObject.SetActive(true);
-                receiptLabels[i].text=$"{o.destinationId}호 · {(run.Batch.Delivery.IsCompleted(o.orderId)?"완료":"선택하여 확인")}";
-            }
-            view.receiptCount.text=$"주문 3 · 미완료 {run.Batch.OrderIds.Count(id=>!run.Batch.Delivery.IsCompleted(id))}";
+            run.hud.OpenOrders();
         }
         void RefreshWorld()
         {
@@ -121,7 +128,7 @@ namespace CookAndRun.Delivery
                 lastBatch=run.Batch.BatchNumber;
                 for(int i=0;i<3;i++)customers[i].transform.position=new Vector3(doors[run.Batch.Rooms[i]-101].position.x+.9f,customers[i].transform.position.y,0);
             }
-            for(int i=0;i<3;i++)customers[i].enabled=run.Batch.Outside[run.Batch.Rooms[i]-101] && (!run.Batch.Delivery.IsCompleted(run.Batch.OrderIds[i]) || stage==5 && i==CustomerIndex);
+            for(int i=0;i<3;i++)customers[i].enabled=firstPerson==null && run.Batch.Outside[run.Batch.Rooms[i]-101] && !run.Batch.Delivery.IsCompleted(run.Batch.OrderIds[i]);
             for(int i=0;i<5;i++)doorBags[i].enabled=run.Batch.LeftBags[i];
         }
         void Update()
@@ -165,12 +172,16 @@ namespace CookAndRun.Delivery
             }
             stage=1;view.ShowInteractionMenu(CustomerState);
             if(firstPerson!=null && !firstPerson.IsOpen) {
-                firstPerson.SelectStage1Customer(CustomerIndex);
+                firstPerson.SelectStage1Customer(ResidentIndex);
                 firstPerson.Open(CustomerState==DeliveryCustomerState.Available);
             }
-            if(CustomerIndex>=0 && run.Batch.Delivery.IsCompleted(run.Batch.OrderIds[CustomerIndex])) {
-                view.actionButtons[0].gameObject.SetActive(false);view.actionButtons[1].gameObject.SetActive(false);
-            }
+            ApplyResidentMenu();
+        }
+        void ApplyResidentMenu()
+        {
+            if(firstPerson==null)return;
+            // 모든 현관은 같은 메뉴를 사용하며 주민은 말없이 기다린다.
+            firstPerson.ShowStage1ResidentHint("");
         }
         /// <summary>마우스/숫자키 공통. 고객 등장 후 2/3과 같은 프레임 중복 요청은 거부한다.</summary>
         public bool ActivateInteractionSlot(int slot)
@@ -179,26 +190,33 @@ namespace CookAndRun.Delivery
             if(CustomerState==DeliveryCustomerState.Available) {if(slot!=1)return false;ChooseDelivery(DeliveryAction.Hand);}
             else if(slot==3)ChooseDelivery(DeliveryAction.Door);
             else if(slot==1||slot==2) {
-                if(CustomerIndex>=0 && run.Batch.Delivery.IsCompleted(run.Batch.OrderIds[CustomerIndex]))return false;
                 if(!run.Batch.Call(run.SelectedOrder,targetRoom,slot==1?DeliveryAction.Knock:DeliveryAction.Bell))return false;
-                if(firstPerson==null)GameAudio.Play(slot==1?SoundCue.Knock:SoundCue.Bell);
-                stage=0;view.Hide();
-                if(CustomerIndex>=0) {run.Batch.Outside[targetRoom-101]=true;emerging=true;StartCoroutine(Emerge(CustomerIndex,slot==1?DeliveryAction.Knock:DeliveryAction.Bell));}
+                var action=slot==1?DeliveryAction.Knock:DeliveryAction.Bell;
+                if(firstPerson!=null) {
+                    emerging=true;view.Hide();emergenceRoutine=StartCoroutine(EmergeFirstPerson(action));
+                } else {
+                    GameAudio.Play(slot==1?SoundCue.Knock:SoundCue.Bell);
+                    stage=0;view.Hide();
+                    if(CustomerIndex>=0) {run.Batch.Outside[targetRoom-101]=true;emerging=true;emergenceRoutine=StartCoroutine(Emerge(CustomerIndex,action));}
+                }
             } else return false;
             menuFrame=Time.frameCount;return true;
         }
         IEnumerator Emerge(int index,DeliveryAction action)
         {
-            if(firstPerson!=null) {
-                yield return firstPerson.Call(action);
-                emerging=false;stage=1;view.ShowInteractionMenu(CustomerState);yield break;
-            }
             var npc=customers[index];var destination=npc.transform.position;
             float t=0;
             while(t<.4f && !run.Ended) {
                 t+=Time.deltaTime;npc.enabled=true;npc.transform.position=destination+Vector3.up*(1-Mathf.Clamp01(t/.4f))*.2f;yield return null;
             }
-            npc.transform.position=destination;emerging=false;
+            npc.transform.position=destination;emerging=false;emergenceRoutine=null;
+        }
+        IEnumerator EmergeFirstPerson(DeliveryAction action)
+        {
+            yield return firstPerson.Call(action);
+            if(run.Ended)yield break;
+            run.Batch.Outside[targetRoom-101]=true;
+            emerging=false;emergenceRoutine=null;stage=1;view.ShowInteractionMenu(CustomerState);ApplyResidentMenu();
         }
         /// <summary>문 앞은 집 안 상태, 직접 전달은 나온 고객 상태에서만 선택. 거부 시 봉투/주문 변경 없음.</summary>
         public void ChooseDelivery(DeliveryAction value)
@@ -210,7 +228,8 @@ namespace CookAndRun.Delivery
         public void OpenBag()
         {
             if(!CanDeliver || view.IsReceiptOpen || (stage!=1&&stage!=2&&stage!=4))return;
-            stage=2;view.ShowBags(run.Batch.Delivery,Order,run.Batch.Calls(run.SelectedOrder)|method);
+            if(firstPerson!=null)firstPerson.ShowStage1ResidentHint("");
+            stage=2;view.ShowBags(run.Batch.Delivery,Order,run.Batch.CallsAt(targetRoom)|method);
         }
         /// <summary>가방 선택 콜백. 버전을 보관해 오래된 확인 요청을 거부한다.</summary>
         public void SelectBag(string id)
@@ -222,7 +241,7 @@ namespace CookAndRun.Delivery
         {
             if(stage!=2 || !CanDeliver || view.IsReceiptOpen || selectedBag==null)return;
             var bag=run.Batch.Delivery.ReadBag(selectedBag);if(bag==null)return;
-            stage=4;view.ShowConfirmation(bag,run.Batch.Calls(run.SelectedOrder)|method);
+            stage=4;view.ShowConfirmation(bag,run.Batch.CallsAt(targetRoom)|method);
             view.confirmationDestination.text=$"주문 {Order.destinationId}호 / 현재 {targetRoom}호";
         }
         /// <summary>최종 전달 확정. 오배달도 감액 후 완료하고 봉투 하나만 소비. 종료/재선택/중복/이전 시도는 무소비.</summary>
@@ -231,7 +250,7 @@ namespace CookAndRun.Delivery
             if(stage!=4 || !CanDeliver || view.IsReceiptOpen)return;
             int token=run.AttemptToken;
             string extra=Order.destinationId!=targetRoom.ToString()?"배달 호수가 다릅니다. 100% 감액됩니다.":null;
-            if(!run.Batch.Delivery.TryDeliverAccepted(Order.orderId,selectedBag,run.Batch.Calls(run.SelectedOrder)|method,
+            if(!run.Batch.Delivery.TryDeliverAccepted(Order.orderId,selectedBag,run.Batch.CallsAt(targetRoom)|method,
                 selectedRevision,true,r=>run.Settle(r,targetRoom,token),extra,out var result,out var rejection)) {view.SetMessage(rejection);return;}
             lastResult=result;stage=5;finishedReaction=false;
             if(method==DeliveryAction.Door && doorBags!=null)run.Batch.LeftBags[targetRoom-101]=true;
@@ -241,15 +260,16 @@ namespace CookAndRun.Delivery
         IEnumerator Present(DeliveryResult result)
         {
             if(firstPerson!=null) {
-                yield return firstPerson.Deliver(result,GameAudio.ReactionLine(result.Success),CurrentCustomerVoice);
+                yield return firstPerson.Deliver(result,ResidentReply(result.Success),CurrentCustomerVoice);
                 firstPerson.Close();
+                run.Batch.Outside[targetRoom-101]=false;
             } else yield return view.AnimateHandoff(TargetDoor);
             if(run.Ended)yield break;
-            string response=GameAudio.ReactionLine(result.Success);
+            string response=ResidentReply(result.Success);
             float audioSeconds=firstPerson==null?GameAudio.PlayDelivery(result,result.Success,CurrentCustomerVoice,this):0;
             view.customerPortrait.sprite=CustomerIndex>=0?customers[CustomerIndex].sprite:null;
-            view.ShowReaction(result,response,CustomerState!=DeliveryCustomerState.Available);view.ShowCustomerResponse(response);
-            yield return new WaitForSeconds(Mathf.Max(1.2f,audioSeconds));
+            view.ShowReaction(result,response,CustomerState!=DeliveryCustomerState.Available);
+            if(firstPerson==null)yield return new WaitForSeconds(Mathf.Max(1.2f,audioSeconds));
             if(run.Ended)yield break;
             finishedReaction=true;view.AllowResultAcknowledge();
             view.primary.onClick.RemoveAllListeners();view.primary.onClick.AddListener(AcknowledgeResult);
@@ -258,6 +278,11 @@ namespace CookAndRun.Delivery
             view.primary.transition=Selectable.Transition.ColorTint;view.primary.image.sprite=plainButton;
             view.primary.image.overrideSprite=null;
             presentationRoutine=null;
+        }
+        string ResidentReply(bool success)
+        {
+            string line=Resident!=null?(CustomerIndex<0?Resident.noOrderLine:success?Resident.successLine:Resident.failureLine):null;
+            return string.IsNullOrWhiteSpace(line)?(success?"배달 고마워요. 잘 먹을게요!":"요청사항을 다시 확인해 주세요."):line;
         }
         /// <summary>한 건의 결과 확인. 나머지 고객을 계속 배달하며, 세 주문 처리 후 새 묶음을 받는다.</summary>
         public void AcknowledgeResult()
@@ -274,7 +299,16 @@ namespace CookAndRun.Delivery
         }
         public void ReturnToShop() {if(CanAct)run.Travel("Kitchen");}
         /// <summary>ESC/닫기. 결과 처리 중에는 무시하고 실제 호출 기록은 보존한다.</summary>
-        public void Close() {if(stage==5 || emerging)return;if(stage!=0)GameAudio.Play(SoundCue.Cancel);stage=0;selectedBag=null;method=DeliveryAction.None;view.Hide();if(firstPerson!=null)firstPerson.Close();}
+        public void Close()
+        {
+            if(stage==5)return;
+            if(emergenceRoutine!=null){StopCoroutine(emergenceRoutine);emergenceRoutine=null;}
+            emerging=false;
+            if(stage!=0)GameAudio.Play(SoundCue.Cancel);
+            if(firstPerson!=null)run.Batch.Outside[targetRoom-101]=false;
+            stage=0;selectedBag=null;method=DeliveryAction.None;view.Hide();
+            if(firstPerson!=null)firstPerson.Close();
+        }
         void LateUpdate()
         {
             if(run==null)return;
@@ -283,7 +317,7 @@ namespace CookAndRun.Delivery
             if(modal && run.hud.navigation!=null)run.hud.navigation.SetActive(false);
             // 영수증/전체 주문과 NPC 전달·반응·결과 확인 중에는 영업 시간 진행.
             // stage 5의 이동 잠금은 유지하고, 가방 선택/전달 확인 창의 기존 정지만 보존한다.
-            bool holdClock=stage!=5 && !view.IsReceiptOpen && !run.hud.ordersPanel.activeSelf && view.window.activeSelf;
+            bool holdClock=stage!=5 && !view.IsReceiptOpen && view.window.activeSelf;
             Flow.Instance.SetBusinessClockSuspended(this,holdClock);
             if(modal && !locked) {
                 locked=true;oldMovement=playerMovement.enabled;playerMovement.enabled=false;
@@ -292,6 +326,7 @@ namespace CookAndRun.Delivery
         }
         void AbortForEnd()
         {
+            if(emergenceRoutine!=null){StopCoroutine(emergenceRoutine);emergenceRoutine=null;}emerging=false;
             if(firstPerson!=null)firstPerson.Close();
             if(presentationRoutine!=null) {StopCoroutine(presentationRoutine);presentationRoutine=null;}
             stage=0;view.Hide();view.SetReceiptButton(false);

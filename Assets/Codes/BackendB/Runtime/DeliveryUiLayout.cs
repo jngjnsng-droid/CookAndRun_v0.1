@@ -78,7 +78,11 @@ namespace CookAndRun.Delivery
         public static List<Rect> HudObstacles(RectTransform root,RectTransform exclude=null,bool includeGuide=false)
         {
             var result=new List<Rect>();
-            foreach(var hud in Object.FindObjectsByType<Stage1HUD>(FindObjectsSortMode.None))Reserve(result,hud.TimerRect,root);
+            foreach(var hud in Object.FindObjectsByType<Stage1HUD>(FindObjectsSortMode.None)) {
+                Reserve(result,hud.TimerRect,root);
+                var orders=hud.ordersPanel.transform as RectTransform;
+                if(orders!=exclude)Reserve(result,orders,root);
+            }
             foreach(var map in Object.FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))Reserve(result,map.panel,root);
             foreach(var view in Object.FindObjectsByType<TutorialDeliveryView>(FindObjectsSortMode.None)) {
                 foreach(var rect in new[]{view.receiptButton.transform as RectTransform,view.minimapHud,view.receiptPanel.transform as RectTransform,
