@@ -76,7 +76,7 @@ namespace CookAndRun.Delivery
             if(!stopped)walkTime+=Time.deltaTime;
             UpdateTeacher();
             hint.gameObject.SetActive(CanAct && !sheltered && !Choosing && !delivery.IsModalOpen);
-            if(hint.gameObject.activeSelf)hint.text=$"학교 · 수익 {Flow.Instance.Session.ChapterRevenue:N0} / 30,000원";
+            if(hint.gameObject.activeSelf)hint.text=$"학교 · 배달 {Flow.Instance.Session.CompletedOrders} / 3건";
             if(revenueLabel!=null)revenueLabel.text=hint.text;
             if(IsHidden)hiddenStatus.text=SchoolOrderWording.Destination((101+doorIndex).ToString())+" · 숨어 있어요\n선생님이 지나가면 C로 나오세요";
             if(!CanAct)return;

@@ -381,6 +381,8 @@ public sealed partial class Stage2SchoolTests
     }
     [UnityTest]public IEnumerator SelectionKitchenSchoolClearAndSavedUnlockKeepExistingProgress()
     {
+        // Flow가 생성되기 전에 기존 Stage1 클리어 저장값을 준비한다.
+        new PlayerProgressStore().Save(0,2,new System.Collections.Generic.Dictionary<string,int>());
         if(!Application.isPlaying)EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         yield return new EnterPlayMode();
         yield return ClearJourney();
@@ -389,7 +391,6 @@ public sealed partial class Stage2SchoolTests
     static IEnumerator ClearJourney()
     {
         var flow=GameFlowController.EnsureExists();
-        Assert.IsTrue(flow.StartStage1Session(0));TutorialTestActions.FinishStage1Ending();
         Assert.IsTrue(flow.IsStageCleared(1));Assert.IsFalse(flow.IsStageCleared(0));
         Assert.IsTrue(flow.ReturnToStageSelection());
         yield return Until(()=>SceneManager.GetActiveScene().name=="Stage_Select" && !flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
@@ -416,14 +417,15 @@ public sealed partial class Stage2SchoolTests
             flow.PublishStage1Settlement();
         }
         Assert.AreEqual(30000,flow.Session.ChapterRevenue);Assert.AreEqual(wallet+30000,flow.Session.Wallet);
-        Assert.IsTrue(flow.IsStage2EndingPending);Assert.IsFalse(flow.IsStageCleared(2));
+        Assert.IsTrue(flow.IsStageClearPending);Assert.IsFalse(flow.IsStage2EndingPending);Assert.IsFalse(flow.IsStageCleared(2));
+        Assert.IsTrue(flow.ConfirmStageClear(run.AttemptToken));
         yield return Until(()=>GameObject.Find("Stage2EndingCanvas")!=null);
         var endingType=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CookAndRun.Opening.Stage2Ending")).First(t=>t!=null);
         endingType.GetMethod("Skip").Invoke(Object.FindFirstObjectByType(endingType),null);
         yield return Until(()=>!flow.IsStage2EndingPending && !flow.IsSwitchingScene);
         Assert.IsTrue(flow.Session.LastResult.Passed);Assert.AreEqual(2,flow.Session.LastResult.ChapterNumber);
         Assert.IsTrue(flow.IsStageCleared(1));Assert.IsTrue(flow.IsStageCleared(2));Assert.IsFalse(flow.IsStageCleared(0));Assert.IsTrue(flow.IsStageUnlocked(3));
-        Assert.IsTrue(flow.ReturnToStageSelection());
+        // Test 엔딩은 선택 화면으로 자동 복귀한다. 중복 전환을 요청하지 않는다.
         yield return Until(()=>SceneManager.GetActiveScene().name=="Stage_Select" && !flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
         yield return null;Capture("10_Stage2Clear");
         var saved=new PlayerProgressStore().Load(-1,0);Assert.AreEqual(6,saved.ClearedStages);Assert.AreEqual(wallet+30000,saved.Wallet);
@@ -710,10 +712,13 @@ public sealed partial class Stage2SchoolTests
             }
             Assert.IsTrue(c.ReactionFinished);Assert.IsTrue(sawPlace && sawRelease && sawLookUp);
             Assert.AreEqual(chosenKnock?2:0,c.firstPerson.KnockContacts);Assert.AreEqual(0,c.firstPerson.BellSoundCount);
-            Assert.Less(flow.Session.RemainingSeconds,beforeTime);Assert.AreNotEqual(beforeTeacher,school.Patrol.X);
+            if(turn<2){Assert.Less(flow.Session.RemainingSeconds,beforeTime);Assert.AreNotEqual(beforeTeacher,school.Patrol.X);}
+            else {Assert.IsTrue(flow.IsStageClearPending);Assert.AreEqual(beforeTime,flow.Session.RemainingSeconds);Assert.AreEqual(beforeTeacher,school.Patrol.X);}
             Assert.IsFalse(c.firstPerson.IsOpen);c.AcknowledgeResult();yield return null;
         }
         Assert.AreEqual(27000,flow.Session.ChapterRevenue,"노크 누락 한 건만 30% 감액, 중복 정산 없음");
+        Assert.IsTrue(flow.IsStageClearPending,"목표 수익 미달이어도 세 건 정산이면 Test의 클리어 확인");
+        Assert.IsTrue(flow.Session.LastResult.Passed);Assert.IsFalse(flow.IsStage2EndingPending);
     }
     static IEnumerator WaitSchoolStudent(Stage1DeliveryController c)
     {

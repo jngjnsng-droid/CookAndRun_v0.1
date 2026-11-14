@@ -198,8 +198,10 @@ public sealed partial class Stage2SchoolTests
         Assert.AreEqual(mode!=1,c.LastResult.Success);Assert.AreEqual(mode==1?30:0,c.LastResult.PaymentPenaltyPercent);
         yield return Until(()=>c.firstPerson.Phase==DeliveryPresentationPhase.Reacting);Capture("Cash_"+mode+"_Reaction");
         if(mode==4) {
-            Assert.IsTrue(flow.IsStage2EndingPending);Assert.IsTrue(flow.Stage2DeliveryPresentationHeld);Assert.IsFalse(GameplayLoadingBridge.CanPlayStage2Ending);
-            Assert.IsNull(GameObject.Find("Stage2EndingCanvas"));Assert.Greater(flow.Session.RemainingSeconds,0);Assert.IsFalse(run.Ended);Assert.IsFalse(flow.CanAcceptActions);
+            Assert.IsTrue(flow.IsStageClearPending);Assert.IsFalse(flow.IsStage2EndingPending);Assert.IsTrue(flow.Stage2DeliveryPresentationHeld);Assert.IsFalse(GameplayLoadingBridge.CanPlayStage2Ending);
+            Assert.IsNull(GameObject.Find("Stage2EndingCanvas"));Assert.AreEqual(0,flow.Session.RemainingSeconds,"Test 클리어 확정은 시계를 종료한다");Assert.IsTrue(run.Ended);Assert.IsFalse(flow.CanAcceptActions);
+            Assert.IsFalse(flow.ConfirmStageClear(run.AttemptToken),"마지막 학생 연출 동안 클리어 확인 금지");
+            Assert.IsFalse(run.hud.resultPanel.activeSelf,"마지막 전달 연출을 클리어 화면이 가리지 않음");
         }
         Assert.AreEqual(c.firstPerson.stage1Art.customers[order.awkwardKorean?3:index].poses[mode==1?6:5],c.firstPerson.npc.sprite);
         yield return Until(()=>c.ReactionFinished);Assert.IsFalse(c.firstPerson.IsOpen);Assert.IsTrue(c.firstPerson.DoorIsClosed);Assert.IsTrue(c.firstPerson.ExitFullyOccluded);Assert.IsFalse(payment.IsOpen);
@@ -219,6 +221,7 @@ public sealed partial class Stage2SchoolTests
             Assert.AreEqual(wallet,flow.Session.Wallet);Assert.AreEqual(bags,run.Batch.Delivery.BagCount);Assert.AreEqual(settled,flow.Session.CompletedOrders);
         }
         if(mode==4) {
+            Assert.IsTrue(flow.IsStageClearPending);Assert.IsTrue(flow.ConfirmStageClear(run.AttemptToken));
             yield return Until(()=>GameObject.Find("Stage2EndingCanvas")!=null);
             var ending=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CookAndRun.Opening.Stage2Ending")).First(t=>t!=null);
             ending.GetMethod("Skip").Invoke(Object.FindFirstObjectByType(ending),null);
