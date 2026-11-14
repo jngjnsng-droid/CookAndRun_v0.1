@@ -21,6 +21,9 @@ public sealed class StageSelectionScreen : MonoBehaviour
     /// <summary>프론트: 준비 씬의 돌아가기 버튼 OnClick. 인자/반환값 없음, 전환 중이면 현재 화면 유지.</summary>
     public void ReturnToSelection() => Flow.EnsureExists().ReturnToStageSelection();
 
+    /// <summary>프론트: 기존 상점 버튼 OnClick. 관리자에 진입을 요청하며 재화/구매를 직접 변경하지 않는다.</summary>
+    public void OpenStore() => Flow.EnsureExists().OpenStore();
+
     /// <summary>프론트: 선택 화면의 뒤로 버튼 OnClick. 인자/반환값 없음, 시작했던 메인 메뉴로 이동한다.</summary>
     public void ReturnToMenu() => Flow.EnsureExists().ReturnToMenu();
 }

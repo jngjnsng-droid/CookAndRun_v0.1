@@ -18,7 +18,7 @@ public sealed class StageSelectionTests
     [SetUp] public void PrepareSavedProfile()=>TutorialTestActions.BeginSavedProfile(nameof(StageSelectionTests),63);
     [TearDown] public void RestoreSavedProfile()=>TutorialTestActions.EndSavedProfile(nameof(StageSelectionTests));
     [Test]
-    public void SelectionHasFiveWiredStagesQuestionAndUnwiredShop()
+    public void SelectionHasFiveWiredStagesQuestionAndWiredShop()
     {
         var previous = EditorSceneManager.GetSceneManagerSetup();
         try
@@ -33,8 +33,9 @@ public sealed class StageSelectionTests
                 Assert.AreEqual("SelectStage", button.onClick.GetPersistentMethodName(0));
             }
             var shop = buttons.Single(b => b.name == "ShopButton");
-            Assert.IsFalse(shop.interactable);
-            Assert.AreEqual(0, shop.onClick.GetPersistentEventCount());
+            Assert.IsTrue(shop.interactable);
+            Assert.AreEqual(1, shop.onClick.GetPersistentEventCount());
+            Assert.AreEqual("OpenStore", shop.onClick.GetPersistentMethodName(0));
             Assert.IsNotNull(GameObject.Find("FinalStageQuestion").GetComponent<Image>().sprite);
             foreach (string name in new[] { "Stage_Select", "Stage1_Start", "Stage2_Start", "Stage3_Start", "Stage4_Start", "Stage5_Start" })
                 Assert.IsTrue(EditorBuildSettings.scenes.Any(s => s.enabled && s.path == "Assets/Scenes/" + name + ".unity"));

@@ -20,6 +20,7 @@ namespace CookAndRun.Progression
         private readonly List<OrderSettlement> settledOrders = new List<OrderSettlement>();
         private readonly HashSet<string> settledOrderIds = new HashSet<string>(StringComparer.Ordinal);
         private readonly Dictionary<string, int> purchases = new Dictionary<string, int>(StringComparer.Ordinal);
+        private readonly Dictionary<string,int> appliedLevels = new Dictionary<string,int>(StringComparer.Ordinal);
         private readonly ReadOnlyCollection<OrderSettlement> readOnlyOrders;
         private long chapterStartWallet;
         private long baseRewardTotal;
@@ -63,7 +64,7 @@ namespace CookAndRun.Progression
 
         /// <summary>A 저장 담당이 읽는 상품 ID별 현재 구매 단계의 읽기 전용 뷰. 변경은 GameFlowController.TryBuy를 사용한다.</summary>
         public IReadOnlyDictionary<string,int> PurchaseLevels => new ReadOnlyDictionary<string,int>(purchases);
-        public GameSession(long initialWallet = 0, bool allowNegativeWallet = true, ChapterRules[] rules = null, IReadOnlyDictionary<string,int> ownedItems = null)
+        public GameSession(long initialWallet = 0, bool allowNegativeWallet = true, ChapterRules[] rules = null, IReadOnlyDictionary<string,int> ownedItems = null, IReadOnlyDictionary<string,int> selectedLevels = null)
         {
             if (!allowNegativeWallet && initialWallet < 0) throw new ArgumentOutOfRangeException(nameof(initialWallet));
             var sourceRules = rules ?? ChapterRules.CreateDefaults();
@@ -79,6 +80,9 @@ namespace CookAndRun.Progression
             readOnlyOrders = settledOrders.AsReadOnly();
             ResetRun();
             if(ownedItems!=null)foreach(var item in ownedItems)if(!string.IsNullOrWhiteSpace(item.Key)&&item.Value>0)purchases[item.Key]=item.Value;
+            foreach (var item in purchases)
+                appliedLevels[item.Key] = selectedLevels != null && selectedLevels.TryGetValue(item.Key, out int selected)
+                    ? Math.Max(1, Math.Min(item.Value, selected)) : item.Value;
         }
 
         /// <summary>A 관리자 전용: 새 Ready 회차에서 기존 규칙의 챕터 번호로 시작한다.
@@ -218,6 +222,14 @@ namespace CookAndRun.Progression
             return true;
         }
 
+        /// <summary>A 상점 진입 담당 호출. 준비 상태·로딩 완료에서만 상점으로 전환하며 재화·구매 내역은 유지한다.</summary>
+        public bool TryOpenShop()
+        {
+            if (State != SessionState.Ready || LoadingDepth > 0 || IsPaused) return false;
+            State = SessionState.Shop;
+            return true;
+        }
+
         /// <summary>A 내부 구매 계산. 프론트는 등록 상품 검증과 알림을 수행하는 관리자 TryBuy(id)를 호출한다.</summary>
         public bool TryPurchase(ShopOffer offer)
         {
@@ -226,6 +238,7 @@ namespace CookAndRun.Progression
             if (level >= offer.MaxLevel) return false;
             Wallet -= offer.Price;
             purchases[offer.Id] = level + 1;
+            if (level == 0) appliedLevels[offer.Id] = 1;
             return true;
         }
 
@@ -235,6 +248,16 @@ namespace CookAndRun.Progression
             return id != null && purchases.TryGetValue(id, out int level) ? level : 0;
         }
 
+        /// <summary>A 저장 담당이 읽는 적용 단계 사전. 프론트는 관리자 TrySetAppliedLevel을 사용한다.</summary>
+        public IReadOnlyDictionary<string,int> AppliedLevels => new ReadOnlyDictionary<string,int>(appliedLevels);
+        /// <summary>조리/표시 담당이 읽는 적용 단계. 미보유는 0, 구형 저장에서 선택이 없으면 보유 단계를 반환한다.</summary>
+        public int GetAppliedLevel(string id) => id != null && appliedLevels.TryGetValue(id, out int selected) ? selected : GetPurchaseLevel(id);
+        /// <summary>A 내부 적용 단계 요청. 1~보유 단계만 허용하고 동일 값은 false, 구매/재화는 변경하지 않는다.</summary>
+        public bool TrySetAppliedLevel(string id, int level)
+        {
+            if (string.IsNullOrEmpty(id) || level < 1 || level > GetPurchaseLevel(id) || level == GetAppliedLevel(id)) return false;
+            appliedLevels[id] = level; return true;
+        }
         /// <summary>A 내부 전체 초기화. 재시작 버튼에서는 관리자 StartNewGame을 호출한다.</summary>
         public void ResetRun()
         {
@@ -244,7 +267,7 @@ namespace CookAndRun.Progression
             ChapterNumber = rules[0].ChapterNumber;
             Wallet = initialWallet;
             LoadingDepth = 0;
-            purchases.Clear();
+            purchases.Clear(); appliedLevels.Clear();
             ClearChapter();
             State = SessionState.Ready;
         }

@@ -170,7 +170,7 @@ namespace CookAndRun.Progression
         private int clearedStageMask;
         private const string ClearedStagesKey = "CookAndRun.ClearedStages";
         readonly PlayerProgressStore progressStore=new PlayerProgressStore();
-        void SaveProgress() { if(Session!=null && !IsDeliveryPractice)progressStore.Save(Session.Wallet,clearedStageMask,Session.PurchaseLevels); }
+        void SaveProgress() { if(Session!=null && !IsDeliveryPractice)progressStore.Save(Session.Wallet,clearedStageMask,Session.PurchaseLevels,Session.AppliedLevels); }
         /// <summary>프론트 읽기: 전용 배달 연습 회차 여부. 연습 정산/클리어는 영구 저장하지 않는다. 종료는 ReturnToStageSelection을 요청한다.</summary>
         public bool IsDeliveryPractice {get;private set;}
         GameSession beforePractice;
@@ -180,7 +180,7 @@ namespace CookAndRun.Progression
             Session=beforePractice;beforePractice=null;IsDeliveryPractice=false;
             HasRun=false;Stage1Mode=false;clockHolders.Clear();
         }
-        GameSession FreshSession(ChapterRules[] rules) => new GameSession(Session.Wallet,Settings.allowNegativeWallet,rules,Session.PurchaseLevels);
+        GameSession FreshSession(ChapterRules[] rules) => new GameSession(Session.Wallet,Settings.allowNegativeWallet,rules,Session.PurchaseLevels,Session.AppliedLevels);
         /// <summary>선택 프론트가 0~5번 단계의 해금 여부를 읽는다. 0번/클리어한 단계/바로 이전 단계 클리어면 true.
         /// 범위 오류는 false. StageClearsChanged를 활성화 때 구독하고 비활성화 때 해제한 뒤 새 화면에서는 즉시 읽는다.</summary>
         public bool IsStageUnlocked(int stageNumber) => stageNumber>=0 && stageNumber<=5 &&
@@ -326,8 +326,9 @@ namespace CookAndRun.Progression
                 ownsSettings = true;
             }
             var saved=progressStore.Load(Settings.initialWallet,PlayerPrefs.GetInt(ClearedStagesKey,0));
+            if (saved.HasLevelCorrections) progressStore.Save(saved.Wallet, saved.ClearedStages, saved.Purchases, saved.AppliedLevels);
             clearedStageMask=saved.ClearedStages;
-            Session=new GameSession(Settings.allowNegativeWallet?saved.Wallet:Math.Max(0,saved.Wallet),Settings.allowNegativeWallet,Settings.BuildRules(),saved.Purchases);
+            Session=new GameSession(Settings.allowNegativeWallet?saved.Wallet:Math.Max(0,saved.Wallet),Settings.allowNegativeWallet,Settings.BuildRules(),saved.Purchases,saved.AppliedLevels);
             SceneManager.sceneLoaded += OnSceneLoaded;
         }
 
@@ -346,6 +347,8 @@ namespace CookAndRun.Progression
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             if(IsDeliveryPractice && scene.name!="Stage3_Delivery_Practice")RestoreDeliveryPractice();
+            if (scene.name == "Store" && !HasRun && Session.State == SessionState.Ready)
+                StartCoroutine(PrepareDirectStore());
             // Kitchen을 에디터에서 직접 실행해도 동일한 CH 1 초기화 경로를 사용한다.
             if (scene.name == "Kitchen" && !IsSwitchingScene && !HasRun)
             {
@@ -510,6 +513,25 @@ namespace CookAndRun.Progression
             Publish();
             StartCoroutine(LoadSceneRoutine("Stage_Select", false));
             return true;
+        }
+
+        /// <summary>프론트 상점 버튼 요청. Stage_Select에서만 Store로 이동한다. 소개/영업/정지/전환 중은 false다.
+        /// 보유금과 구매는 보존하고 상점 상태만 준비한다. UI가 별도로 Session이나 저장값을 수정하지 않는다.</summary>
+        public bool OpenStore()
+        {
+            if (HasRun || IsSystemMenuOpen || StageIntroductionPending || IsSwitchingScene || Session.LoadingDepth > 0 ||
+                GameplayLoadingBridge.IsTransitionActive || SceneManager.GetActiveScene().name != "Stage_Select" || !CanLoad("Store")) return false;
+            Session = FreshSession(Settings.BuildRules());
+            if (!Session.TryOpenShop()) return false;
+            Publish();
+            StartCoroutine(LoadSceneRoutine("Store", false));
+            return true;
+        }
+        IEnumerator PrepareDirectStore()
+        {
+            // Store를 에디터에서 직접 열어도 기존 로딩 토큰을 버리지 않고 완료를 기다린다.
+            while (SceneManager.GetActiveScene().name == "Store" && (IsSwitchingScene || Session.LoadingDepth > 0)) yield return null;
+            if (SceneManager.GetActiveScene().name == "Store" && !HasRun && Session.TryOpenShop()) Publish();
         }
 
         /// <summary>프론트: Stage_Select의 0~5번 버튼이 번호(정수, 단위 없음)를 전달한다.
@@ -708,6 +730,16 @@ namespace CookAndRun.Progression
             return true;
         }
 
+        /// <summary>상점 레벨 선택 UI가 영구 상품 ID와 적용할 단계(1~보유 최대)를 전달한다.
+        /// 네 강화 상품만 허용하며 변경 성공 시 저장/Changed를 발행한다. 실패/동일 값은 false, 재화·구매 이벤트는 변경하지 않는다.</summary>
+        public bool TrySetAppliedLevel(string itemId, int level)
+        {
+            if (IsSwitchingScene || IsSystemMenuOpen || Session.IsPaused || Session.LoadingDepth > 0 || Session.State != SessionState.Shop ||
+                !ProgressionSettings.IsUpgradeable(itemId) || level > ProgressionSettings.MaxUpgradeLevel) return false;
+            if (!Session.TrySetAppliedLevel(itemId, level)) return false;
+            SaveProgress(); Publish(); return true;
+        }
+
         /// <summary>
         /// 프론트 구매 버튼에서 Settings.shopItems에 등록된 고유 id를 전달한다(표시 이름/배열 번호가 아님).
         /// true일 때만 구매 완료를 표시한다. false이면 상태/잔액/최대 단계/상품 설정을 확인하며 실패 사유 코드는 아직 제공하지 않는다.
@@ -716,7 +748,7 @@ namespace CookAndRun.Progression
         /// </summary>
         public bool TryBuy(string itemId)
         {
-            if (IsSwitchingScene || Session.State != SessionState.Shop) return false;
+            if (IsSwitchingScene || IsSystemMenuOpen || Session.IsPaused || Session.State != SessionState.Shop) return false;
             var items = Settings.shopItems;
             if (items == null) return false;
             foreach (var item in items)

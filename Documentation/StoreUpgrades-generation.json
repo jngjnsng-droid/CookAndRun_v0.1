@@ -1,0 +1,28 @@
+{
+  "assets": [
+    {
+      "tool": "built-in image_gen.imagegen",
+      "mode": "generate",
+      "output": "Assets/Sprites/Store/MerchantSpeechBubble.png",
+      "prompt": "Use case: ui-mockup, production sprite asset. Create ONE EMPTY speech balloon for a warm pixel-art cooking shop game. Wide 3:1 PNG canvas, 1536x512. Transparent background outside balloon. Centered ivory parchment fill, gently rounded rectangular body with crisp stepped dark-brown outline, subtle golden rim and warm red tiny corner accents matching a cozy red-apron merchant's wood-and-brass shop. Small downward-pointing speech tail at bottom center toward the speaker. The balloon body occupies nearly all canvas width, upper 82% height; clear generous flat pale interior for two lines of Korean Unity text added later, no written characters or icons. Sharp pixel clusters and restrained texture with high readability, no heavy outer frame, no interior shading that competes with text, no glow, no drop-shadow outside alpha. Preserve real transparency, no checkerboard or fake backdrop. Asset only, no scene, no character, no lettering, no UI mockup board.",
+      "transparent_background": true,
+      "application": "상점 주인 대사 배경, 투명 PNG. 글자는 별도 Unity Text로 표시하며 입력을 가로막지 않는다."
+    },
+    {
+      "tool": "built-in image_gen.imagegen",
+      "mode": "generate",
+      "output": "Assets/Sprites/Store/SpatulaUpgrade.png",
+      "prompt": "Use case: stylized-concept, production inventory sprite. Create one cooking spatula upgrade icon for a warm detailed pixel-art 2D burger kitchen game. Square 1024x1024 transparent PNG. A sturdy silver steel slotted burger turner, broad rectangular blade with four long slots, slight used-metal highlights, short dark red wooden handle with brass rivets and a small gold ferrule. Diagonal orientation from lower-left red handle to upper-right blade; readable solid silhouette occupies 80% of canvas, centered, full tool visible. Match crisp stepped dark brown outlines, warm golden lighting and handcrafted colorful pixel clusters, cozy wood/red/cream/metal shop aesthetic. One spatula only, no duplicates, no upgrade stars or level badges, no text, no symbols, no background, no platform, no checkerboard. Genuine transparent background, no exterior drop shadow.",
+      "transparent_background": true,
+      "application": "기존 Store 상품 목록의 뒤집개 5단계 강화 이미지."
+    }
+  ],
+  "validation": {
+    "editor": "6000.0.65f1",
+    "tests_passed": 11,
+    "viewports_checked": 5,
+    "actual_transparent_pngs": true,
+    "play_restart_purchase_restore_verified": true,
+    "standalone_exe_app_not_run": true
+  }
+}

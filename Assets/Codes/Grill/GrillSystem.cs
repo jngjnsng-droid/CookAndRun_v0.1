@@ -20,6 +20,7 @@ namespace CookAndRun.Cooking
             [SerializeField] private PattyState state;
             [SerializeField] private float elapsedSeconds;
             [NonSerialized] public GrillSlotState model = new GrillSlotState();
+            [NonSerialized] public float activeCookSeconds;
 
             public void RefreshDebug()
             {
@@ -64,6 +65,8 @@ namespace CookAndRun.Cooking
         [Header("실제 인벤토리 아님: 실행 중 임시 보관 개수")]
         [SerializeField] private int temporaryCookedPattyCount;
         private GameFlowController flow;
+        private KitchenCookingConfig cookingConfig;
+        private float NextCookSeconds => cookingConfig != null ? cookingConfig.PattyCookSeconds(GameplayLoadingBridge.ShopSession.GetAppliedLevel(ProgressionSettings.SpatulaId)) : cookSeconds;
         private GameRuleUI[] ruleWindows;
         private int selectedSlotIndex = -1;
         private bool inputBlocked;
@@ -90,7 +93,15 @@ namespace CookAndRun.Cooking
             ((Vector2)(player.position-TutorialSlot.interactionPoint.position)).sqrMagnitude<=interactionDistance*interactionDistance;
 
         /// <summary>튜토리얼 표시 담당이 실제 패티 조리/완성 후 탐 시간(초)을 읽는다. 설정·슬롯 상태를 변경하지 않는다.</summary>
-        public double CookSeconds => cookSeconds;
+        public double CookSeconds
+        {
+            get
+            {
+                var slot = TutorialSlot;
+                return slot != null && slot.model.State != PattyState.Empty && slot.activeCookSeconds > 0
+                    ? slot.activeCookSeconds : NextCookSeconds;
+            }
+        }
         /// <summary>튜토리얼 표시 담당이 읽는 패티 완성 후 타기까지의 시간(초). 설정·슬롯 상태를 변경하지 않는다.</summary>
         public double BurnAfterSeconds => burnAfterSeconds;
         /// <summary>프론트 표시용 임시 보관 개수(개). 실제 인벤토리가 연결되면 증가하지 않는다.</summary>
@@ -131,6 +142,9 @@ namespace CookAndRun.Cooking
         {
             pattyReceiver = inventory;
             usesReceiver = inventory != null;
+            cookingConfig = config;
+            cookSeconds = config.cookSeconds;
+            burnAfterSeconds = config.PattyBurnAfterSeconds(GameplayLoadingBridge.ShopSession.GetAppliedLevel(ProgressionSettings.PattyBurnGuardId));
             if (slots == null) return;
             foreach (Slot slot in slots)
             {
@@ -214,9 +228,12 @@ namespace CookAndRun.Cooking
             foreach (Slot slot in slots)
             {
                 var before = slot.model.State;
+                if (before == PattyState.Empty) slot.activeCookSeconds = 0;
+                else if (slot.activeCookSeconds <= 0) slot.activeCookSeconds = NextCookSeconds;
+                float duration = slot.activeCookSeconds > 0 ? slot.activeCookSeconds : NextCookSeconds;
                 if(Time.timeScale>0 && slot.model.State==PattyState.Cooking && GameplayLoadingBridge.ConsumeTutorialCookingSkip(false))
-                    slot.model.Tick(System.Math.Max(0,cookSeconds-slot.model.ElapsedSeconds),cookSeconds,burnAfterSeconds);
-                else slot.model.Tick(Time.deltaTime,cookSeconds,burnAfterSeconds);
+                    slot.model.Tick(System.Math.Max(0,duration-slot.model.ElapsedSeconds),duration,burnAfterSeconds);
+                else slot.model.Tick(Time.deltaTime,duration,burnAfterSeconds);
                 if (before == PattyState.Cooking && slot.model.State == PattyState.Cooked)
                     GameAudio.PlayThrottled(SoundCue.CookingReady, .2f);
             }
@@ -236,6 +253,7 @@ namespace CookAndRun.Cooking
             var model = slots[index].model;
             var previousState = model.State;
             bool wasEmpty = previousState == PattyState.Empty;
+            if (wasEmpty) slots[index].activeCookSeconds = NextCookSeconds;
             bool changed = model.TryInteract(TryStoreCookedPatty);
             if (changed && wasEmpty && model.State == PattyState.Cooking) GameAudio.Play(SoundCue.GrillStart);
             if (changed && previousState == PattyState.Cooked) GameAudio.Play(SoundCue.FoodPickup);
@@ -287,13 +305,13 @@ namespace CookAndRun.Cooking
             foreach (Slot slot in slots)
             {
                 slot.RefreshDebug();
-                if (slot.visual != null) slot.visual.Refresh(slot.model.State, slot.model.ElapsedSeconds, cookSeconds, burnAfterSeconds);
+                if (slot.visual != null) slot.visual.Refresh(slot.model.State, slot.model.ElapsedSeconds, slot.activeCookSeconds > 0 ? slot.activeCookSeconds : NextCookSeconds, burnAfterSeconds);
                 if (slot.pattyRenderer == null) continue;
                 Sprite sprite = null;
                 switch (slot.model.State)
                 {
                     case PattyState.Cooking:
-                        sprite = slot.model.ElapsedSeconds >= cookSeconds * 0.5 ? halfCookedPatty : rawPatty;
+                        sprite = slot.model.ElapsedSeconds >= (slot.activeCookSeconds > 0 ? slot.activeCookSeconds : NextCookSeconds) * 0.5 ? halfCookedPatty : rawPatty;
                         break;
                     case PattyState.Cooked: sprite = cookedPatty; break;
                     case PattyState.Burnt: sprite = burntPatty; break;

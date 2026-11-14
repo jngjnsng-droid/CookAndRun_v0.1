@@ -1,0 +1,715 @@
+fileFormatVersion: 2
+guid: 9e2f75a54ce471d489988134d9b5a1af
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3757511252594220689
+    second: PattyBurnGuard_0
+  - first:
+      213: 1677617461058564462
+    second: PattyBurnGuard_1
+  - first:
+      213: -8252203050681319395
+    second: PattyBurnGuard_2
+  - first:
+      213: 6690374897220258508
+    second: PattyBurnGuard_3
+  - first:
+      213: 8839633154876522377
+    second: PattyBurnGuard_4
+  - first:
+      213: -8637112769664204855
+    second: PattyBurnGuard_5
+  - first:
+      213: 3008893256195378834
+    second: PattyBurnGuard_6
+  - first:
+      213: 5576694236790828820
+    second: PattyBurnGuard_7
+  - first:
+      213: 2301774424357127558
+    second: PattyBurnGuard_8
+  - first:
+      213: 8604772772220227538
+    second: PattyBurnGuard_9
+  - first:
+      213: 7102531494737328748
+    second: PattyBurnGuard_10
+  - first:
+      213: 8257363943588416191
+    second: PattyBurnGuard_11
+  - first:
+      213: -6658339423515317618
+    second: PattyBurnGuard_12
+  - first:
+      213: -8069775832442107958
+    second: PattyBurnGuard_13
+  - first:
+      213: -12181402027132993
+    second: PattyBurnGuard_14
+  - first:
+      213: 1949815836849189042
+    second: PattyBurnGuard_15
+  - first:
+      213: 4504529610194004861
+    second: PattyBurnGuard_16
+  - first:
+      213: -5989719150236996955
+    second: PattyBurnGuard_17
+  - first:
+      213: 5350379438144164801
+    second: PattyBurnGuard_18
+  - first:
+      213: 4281531374534173321
+    second: PattyBurnGuard_19
+  - first:
+      213: -3189306692282501643
+    second: PattyBurnGuard_20
+  - first:
+      213: 5741582106248364349
+    second: PattyBurnGuard_21
+  - first:
+      213: 5120171377179728995
+    second: PattyBurnGuard_22
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: PattyBurnGuard_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1247
+        height: 1232
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19e596a739c552430800000000000000
+      internalID: 3757511252594220689
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PattyBurnGuard_1
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 1047
+        width: 10
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6173634138184710800000000000000
+      internalID: 1677617461058564462
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PattyBurnGuard_2
+      rect:
+        serializedVersion: 2
+        x: 1117
+        y: 1036
+        width: 16
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d10ceb52c094a7d80800000000000000
+      internalID: -8252203050681319395
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PattyBurnGuard_3
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 919
+        width: 29
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cca010b958cf8dc50800000000000000
+      internalID: 6690374897220258508
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PattyBurnGuard_4
+      rect:
+        serializedVersion: 2
+        x: 1172
+        y: 937
+        width: 17
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98f3e2d158facaa70800000000000000
+      internalID: 8839633154876522377
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PattyBurnGuard_5
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 803
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9cfbc2782bfc22880800000000000000
+      internalID: -8637112769664204855
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PattyBurnGuard_6
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 801
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29e0896897cb1c920800000000000000
+      internalID: 3008893256195378834
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PattyBurnGuard_7
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 728
+        width: 15
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41fa2ec9cd5646d40800000000000000
+      internalID: 5576694236790828820
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PattyBurnGuard_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 656
+        width: 5
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 685c2e4c4ab81ff10800000000000000
+      internalID: 2301774424357127558
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PattyBurnGuard_9
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 407
+        width: 5
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2dfc32d0f3b4a6770800000000000000
+      internalID: 8604772772220227538
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PattyBurnGuard_10
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 172
+        width: 17
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c6ab7dd73c2419260800000000000000
+      internalID: 7102531494737328748
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PattyBurnGuard_11
+      rect:
+        serializedVersion: 2
+        x: 1213
+        y: 174
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fbac4bed1cc089270800000000000000
+      internalID: 8257363943588416191
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PattyBurnGuard_12
+      rect:
+        serializedVersion: 2
+        x: 1220
+        y: 178
+        width: 9
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8ae36b5293d893a0800000000000000
+      internalID: -6658339423515317618
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PattyBurnGuard_13
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 128
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac7814ac2a5620090800000000000000
+      internalID: -8069775832442107958
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PattyBurnGuard_14
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 98
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb77e435419b4dff0800000000000000
+      internalID: -12181402027132993
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PattyBurnGuard_15
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 91
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b0b3dc4c232f0b10800000000000000
+      internalID: 1949815836849189042
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PattyBurnGuard_16
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 82
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7ba7df70dd438e30800000000000000
+      internalID: 4504529610194004861
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PattyBurnGuard_17
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 71
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5aae4c1fa2e30eca0800000000000000
+      internalID: -5989719150236996955
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PattyBurnGuard_18
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 49
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c3132060cd504a40800000000000000
+      internalID: 5350379438144164801
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PattyBurnGuard_19
+      rect:
+        serializedVersion: 2
+        x: 739
+        y: 39
+        width: 16
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 982acc1c91e0b6b30800000000000000
+      internalID: 4281531374534173321
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PattyBurnGuard_20
+      rect:
+        serializedVersion: 2
+        x: 86
+        y: 33
+        width: 16
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f5b9b6067e4db3d0800000000000000
+      internalID: -3189306692282501643
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PattyBurnGuard_21
+      rect:
+        serializedVersion: 2
+        x: 127
+        y: 17
+        width: 33
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d314ca361823eaf40800000000000000
+      internalID: 5741582106248364349
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PattyBurnGuard_22
+      rect:
+        serializedVersion: 2
+        x: 804
+        y: 7
+        width: 13
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 36c9bed5db08e0740800000000000000
+      internalID: 5120171377179728995
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      PattyBurnGuard_0: 3757511252594220689
+      PattyBurnGuard_1: 1677617461058564462
+      PattyBurnGuard_10: 7102531494737328748
+      PattyBurnGuard_11: 8257363943588416191
+      PattyBurnGuard_12: -6658339423515317618
+      PattyBurnGuard_13: -8069775832442107958
+      PattyBurnGuard_14: -12181402027132993
+      PattyBurnGuard_15: 1949815836849189042
+      PattyBurnGuard_16: 4504529610194004861
+      PattyBurnGuard_17: -5989719150236996955
+      PattyBurnGuard_18: 5350379438144164801
+      PattyBurnGuard_19: 4281531374534173321
+      PattyBurnGuard_2: -8252203050681319395
+      PattyBurnGuard_20: -3189306692282501643
+      PattyBurnGuard_21: 5741582106248364349
+      PattyBurnGuard_22: 5120171377179728995
+      PattyBurnGuard_3: 6690374897220258508
+      PattyBurnGuard_4: 8839633154876522377
+      PattyBurnGuard_5: -8637112769664204855
+      PattyBurnGuard_6: 3008893256195378834
+      PattyBurnGuard_7: 5576694236790828820
+      PattyBurnGuard_8: 2301774424357127558
+      PattyBurnGuard_9: 8604772772220227538
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

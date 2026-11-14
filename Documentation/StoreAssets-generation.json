@@ -1,0 +1,21 @@
+{
+  "tool": "built-in image_gen.imagegen",
+  "destination": "Assets/Sprites/Store",
+  "assets": [
+    {
+      "file": "Assets/Sprites/Store/StoreFrame.png",
+      "prompt": "Use case: ui-mockup. Asset type: production 2D Unity shop panel background, landscape 1536x1024 PNG. Create ONE large blank shop UI frame for a cozy Korean pixel-art burger cooking game. Thick stepped dark chocolate pixel outlines, layered amber gold bevel border, warm cream parchment interior with subtle pixel texture. Small red and cream striped awning trims the TOP EDGE, restrained brass rivets and oak corner pieces. The center 85% must be a completely uninterrupted blank light cream area for runtime title, wallet, and two product cards. No internal boxes, no icons, no lettering, no buttons, no food, no characters. Entire outer rectangular frame fully visible with small transparent exterior margin. Hand-placed crisp pixel clusters, same warm red cabinetry/cream ceramic/gold UI palette as a retro burger kitchen game, not vector and not photorealistic. Front orthographic view, balanced symmetrical layout. True transparent background OUTSIDE the frame, opaque cream inside.",
+      "transparent_background": true
+    },
+    {
+      "file": "Assets/Sprites/Store/FryerBooster.png",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent-background game item sprite, 1024x1024. A compact cooking-speed upgrade machine for a cozy pixel-art burger kitchen: stainless steel deep fryer with ONE wire basket of golden French fries, small brass timer dial, extra red-accented heater booster module on its side, a few crisp steam puffs. Rounded practical steel body, warm red front panel, amber indicator lamp, dark chocolate thick pixel outline, restrained ivory highlights and warm brown shadows. Front view with a slight top-down perspective matching 2D retro kitchen appliances. Chunky consistent pixel clusters, hand-painted pixel-art shading, readable silhouette, isolated and centered fully within image with 10% padding. No words, no numbers, no logos, no surroundings, no border or card, no fake checkerboard. Actual transparent background. One machine only.",
+      "transparent_background": true
+    },
+    {
+      "file": "Assets/Sprites/Store/AutomaticPattyMachine.png",
+      "prompt": "Use case: stylized-concept. Asset type: one transparent-background game item sprite, 1024x1024. A compact automatic burger-patty cooking and transfer machine for a cozy pixel-art kitchen game. A stainless steel griddle unit with warm red front cabinetry, small brass controls and amber status lamp, a simple mechanical spatula arm lifting ONE browned grilled patty onto a short integrated side conveyor that ends in a shallow metal serving tray. Two raw patties on a small upper input rack, one cooking patty on the griddle and one cooked patty at output. Immediately communicates automatic cooking then tray transfer. Front view slightly top down, dark chocolate stepped pixel outlines, cream highlights, warm brown grill marks. Crisp chunky hand-painted pixel clusters matching a retro burger game, not vector, not glossy 3D. ONE integrated appliance, centered fully visible with 10% transparent padding. No text, no logo, no scenery, no card, no checkerboard. True transparent background.",
+      "transparent_background": true
+    }
+  ]
+}

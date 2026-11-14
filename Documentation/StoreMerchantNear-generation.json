@@ -1,0 +1,15 @@
+{
+  "tool": "built-in image_gen.imagegen",
+  "mode": "edit",
+  "input": "Assets/Sprites/Store/StoreInterior_Height.png",
+  "output": "Assets/Sprites/Store/StoreInterior_MerchantNear.png",
+  "prompt": "Use case: precise-object-edit / identity-preserve. Asset: a complete opaque PNG background for a Unity 2D pixel-art shop. Image 1 is the edit target. Edit ONLY the central shopkeeper and the immediate contact shadows necessary to make him feel closer to the player. Make his face and upper body noticeably larger and nearer, roughly 15-20% where space allows, with a natural slight lean toward the FRONT edge of the existing counter. Preserve his exact identity: same friendly face and smile, eyes, hairstyle and gray side streaks, cream rolled-sleeve shirt, green vest, red apron with gold buttons, and same two hands resting on the worktop. Bring the face and upper body forward through believable proportions, slightly broader shoulders, nearer forearms/hands and subtle foreshortening rather than zooming the whole image. Keep all hair, elbows and hands inside the canvas, with clear space below the hanging lamp; fit the enlarged silhouette within the central bay without touching or hiding the fryer, grill, cabinets or merchandise. Maintain correct occlusion: merchant's lower body remains BEHIND the existing counter; forearms and hands rest ON its gray worktop near the front edge with small natural contact shadows. Do not draw the torso over the red counter front. Keep the EXISTING counter dimensions, front-panel height, width, position and design completely unchanged. Preserve the open lower counter-front/floor area for runtime product and description UI; no new props or character parts below the worktop. Preserve all remaining pixels as closely as possible: full room architecture, side merchandise and their scale/positions, cabinetry, hanging lights, warm colors, floor, existing perspective, lighting and crisp detailed pixel-art style. SAME original 2172x724 3:1 composition and aspect ratio; no camera zoom, stretching, overall repositioning or cropping. No UI, text, labels, logo, watermarks, black padding or transparency. Deliver a single complete PNG with both the unchanged shop environment and the closer enlarged merchant.",
+  "transparent_background": false,
+  "application": "Store foreground uses the previously approved closer shopkeeper PNG. Existing upper/lower background extensions, UI transforms, controls and purchase/cooking logic remain unchanged.",
+  "validation": {
+    "editor": "6000.0.65f1",
+    "tests_passed": 7,
+    "viewports_checked": 5,
+    "runtime_logic_and_ui_layout_unchanged": true
+  }
+}

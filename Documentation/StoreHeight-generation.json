@@ -1,0 +1,15 @@
+{
+  "tool": "built-in image_gen.imagegen",
+  "mode": "edit",
+  "input": "Assets/Sprites/Store/StoreInterior_Close.png",
+  "output": "Assets/Sprites/Store/StoreInterior_Height.png",
+  "prompt": "Use case: precise-object-edit. Edit the referenced 3:1 pixel-art shop foreground. CHANGE FURNITURE HEIGHT, NOT WIDTH. Preserve the current enlarged shopkeeper's exact face, size, outfit, hands and location, the large displayed merchandise, overall room width, central counter width, warm palette and crisp pixel style. The counter front under the shopkeeper is too short compared with the size of his body. Keep the existing gray countertop at the SAME y position, x center and same width. Extend the counter FRONT DOWNWARD so its height is believable for the shopkeeper's waist-to-feet/lower body: about 1.5-1.7 times its current front height, with the bottom approximately at y=89-91% of the canvas instead of the current y=78%. Keep its gray worktop, red inset panels, golden corner brackets and wood construction; redraw its panel proportions and supports naturally at this taller height, do not merely stretch pixels. Both hands still rest naturally on the unchanged tabletop. Do NOT make a narrow desk or reduce the counter width. Adjust the lower wooden cabinets/display bases behind the fryer and grill, and the side display stands, to the same believable human-scale proportions: taller, properly supported lower cabinets from the existing display surface down to a consistent floor line near the new counter base. Keep the machines and upper displayed goods at their current sizes and heights, fully visible, without overlap or floating shelves. Preserve the same stock and architecture; repaint surrounding wooden floor and contact shadows naturally around the taller bases. Keep the top and bottom image-edge colors/textures compatible with the input for seamless joins to the existing ceiling/floor extensions. Keep the existing runtime button location x=50%, y=67.5% from the top clear on the counter front. Same full-width 3:1 canvas, no camera zoom, no cropping, no added characters or objects, no UI, text, logos or black padding. The key improvement is a counter and display-cabinet HEIGHT matched to the merchant's lower-body proportions.",
+  "transparent_background": false,
+  "application": "Store foreground: increase counter-front and display-cabinet height to match the enlarged merchant. Preserve furniture width, countertop height, merchant, machines, background extensions, UI layout and purchase/cooking behavior.",
+  "validation": {
+    "editor": "6000.0.65f1",
+    "tests_passed": 7,
+    "viewports_checked": 5,
+    "runtime_logic_and_ui_layout_unchanged": true
+  }
+}

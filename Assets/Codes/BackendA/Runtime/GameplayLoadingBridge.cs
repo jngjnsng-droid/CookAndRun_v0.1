@@ -73,6 +73,20 @@ namespace CookAndRun.Progression
         /// <summary>이어하기 버튼 담당 호출. 인자 없음. true면 현재 회차 재개 또는 저장 해금 선택 화면/미완료 튜토리얼 로드.
         /// false면 저장 없음/전환 중/씬 누락이므로 메뉴 유지. 화면에서 재화·시간을 추가 변경하지 않는다.</summary>
         public static bool ContinueSavedGame() => GameFlowController.EnsureExists().ContinueSavedGame();
+        /// <summary>상점/조리 프론트의 읽기 전용 조회 창구. 현재 잔액·구매 단계만 읽으며 변경은 TryBuy로 요청한다.</summary>
+        public static GameSession ShopSession => GameFlowController.EnsureExists().Session;
+        /// <summary>상점 표시용 등록 상품 목록. 가격(원)·ID를 읽으며 플레이 중 수정하지 않는다.</summary>
+        public static System.Collections.Generic.IReadOnlyList<ShopItemDefinition> ShopOffers => GameFlowController.EnsureExists().Settings.shopItems;
+        /// <summary>상점 표시 담당이 OnEnable에서 구독하고 OnDisable에서 해제. 구독 직후 ShopSession을 읽는다.</summary>
+        public static event Action ShopChanged
+        {
+            add { GameFlowController.EnsureExists().Changed += value; }
+            remove { if (GameFlowController.Instance != null) GameFlowController.Instance.Changed -= value; }
+        }
+        /// <summary>상품 버튼 담당이 영구 ID로 구매를 요청한다. 성공 때만 true, 저장·잔액 처리를 화면에서 중복하지 않는다.</summary>
+        public static bool TryBuy(string id) => GameFlowController.EnsureExists().TryBuy(id);
+        /// <summary>상점 도구 선택 UI 요청. ID/1~보유 단계를 전달하며 성공 때만 true. 별도 비용 차감 없이 저장·ShopChanged로 갱신한다.</summary>
+        public static bool TrySetAppliedLevel(string id, int level) => GameFlowController.EnsureExists().TrySetAppliedLevel(id, level);
 
         /// <summary>선택 화면 프론트가 번호(0~5, 단위 없음)로 클리어 여부만 읽는다. 범위 오류는 false.
         /// 재선택/주문/재화/시간을 변경하지 않으며 표시용으로 사용한다.</summary>
