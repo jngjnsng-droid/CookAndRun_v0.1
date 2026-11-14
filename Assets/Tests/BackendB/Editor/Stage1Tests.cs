@@ -109,7 +109,7 @@ public sealed class Stage1DeliveryTests
         Assert.IsTrue(s.StartChapter());Assert.IsFalse(s.TrySettleOrder(new OrderOutcome(old,1,"late",8000)));
         s.TrySettleOrder(new OrderOutcome(s.RunId,1,"new",20000));Assert.IsTrue(s.TryFinishEarly());Assert.IsFalse(s.TryFinishEarly());Assert.IsTrue(s.LastResult.Passed);
     }
-    [UnityTest] public IEnumerator ThreeCustomersShareBagsAndIncomeAndClearOnlyByButton()
+    [UnityTest] public IEnumerator ThreeCustomersShareBagsAndIncomeAndStartEndingAutomatically()
     {
         yield return new EnterPlayMode();
         yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Stage1_Delivery_Practice.unity",new LoadSceneParameters(LoadSceneMode.Single));yield return null;yield return null;
@@ -146,15 +146,17 @@ public sealed class Stage1DeliveryTests
             if(i==0)Capture("DeliveryConfirmation");
             c.view.primary.onClick.Invoke();c.Confirm();Assert.NotNull(c.LastResult);Assert.IsTrue(c.LastResult.Success,string.Join(";",c.LastResult.Reasons));
             Assert.AreEqual((i+1)*8000,f.Session.ChapterRevenue);Assert.AreEqual(i+1,f.Session.CompletedOrders);
+            if(i==2)break; // 마지막 정산은 결과 확인 버튼 없이 엔딩으로 연결한다.
             float until=Time.realtimeSinceStartup+20;while(!c.ReactionFinished&&Time.realtimeSinceStartup<until)yield return null;
             Assert.IsTrue(c.ReactionFinished,"수령·반응·문 닫기 후 결과 확인을 허용한다.");
             if(i==0)Capture("DeliveryResult");c.AcknowledgeResult();
             if(i<2)Assert.IsFalse(run.Batch.Outside[run.Batch.Rooms[i]-101],"완료 고객을 숨긴 뒤 직접 전달 상태가 남지 않음");
             yield return null;
         }
-        Assert.AreEqual(2,run.Batch.BatchNumber);Assert.AreEqual(3,run.Batch.Delivery.BagCount);
-        Assert.AreEqual(SessionState.Playing,f.Session.State);Assert.IsTrue(run.hud.clear.interactable);
-        Assert.IsTrue(run.Clear());yield return null;
+        Assert.AreEqual(1,run.Batch.BatchNumber);
+        Assert.IsTrue(f.IsStage1EndingPending);Assert.IsFalse(run.NextBatch());
+        Assert.IsFalse(run.hud.clear.gameObject.activeSelf);
+        Assert.IsTrue(f.CompleteStage1Ending(f.Session.RunId));yield return null;
         Assert.IsTrue(f.Session.LastResult.Passed);Assert.AreEqual(2,run.UnlockedStage);Assert.AreEqual(0,run.Batch.Delivery.BagCount);
         Capture("StagePassed");
         yield return new ExitPlayMode();
@@ -266,7 +268,11 @@ public sealed class Stage1DeliveryTests
             c.OpenInteraction();Assert.IsTrue(view.actionArea.activeSelf,"Deliver의 기존 현관 메뉴 진입을 유지");
             Assert.IsFalse(view.speech.gameObject.activeSelf);c.Close();
         }
-        c.player.position=c.doors[run.Batch.Rooms[run.SelectedOrder]-101].position;yield return null;
+        // 마지막으로 둘러본 105호가 이미 완료한 주문일 수 있다. 남은 봉투 검증은 실제 미완료 배달지에서 진행한다.
+        int pending=0;
+        while(pending<run.Batch.OrderIds.Length && run.Batch.Delivery.IsCompleted(run.Batch.OrderIds[pending]))pending++;
+        Assert.Less(pending,run.Batch.OrderIds.Length);
+        c.player.position=c.doors[run.Batch.Rooms[pending]-101].position;yield return null;
         c.OpenInteraction();c.ChooseDelivery(DeliveryAction.Door);yield return null;
         Assert.IsTrue(view.bagArea.activeInHierarchy);Assert.AreEqual("남은 봉투 2",view.count.text);
         Assert.IsFalse(view.customerPortrait.gameObject.activeSelf,"가방에 이전 고객 초상화를 겹치지 않음");

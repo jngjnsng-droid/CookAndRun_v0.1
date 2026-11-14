@@ -1,0 +1,223 @@
+fileFormatVersion: 2
+guid: 2f74bb706ca1a43b5af83b84ce7c654b
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -944032814706515058
+    second: "\u1111\u1175\u11A8\u1109\u1166\u11AF \u110B\u1161\u1110\u1173 \u1105\u1175\u1107\u1172
+      \u110F\u1161\u1103\u1173 3\u110C\u1169\u11BC-2_0"
+  - first:
+      213: -5858274769091920036
+    second: "\u1111\u1175\u11A8\u1109\u1166\u11AF \u110B\u1161\u1110\u1173 \u1105\u1175\u1107\u1172
+      \u110F\u1161\u1103\u1173 3\u110C\u1169\u11BC-2_1"
+  - first:
+      213: 3028575998846460458
+    second: "\u1111\u1175\u11A8\u1109\u1166\u11AF \u110B\u1161\u1110\u1173 \u1105\u1175\u1107\u1172
+      \u110F\u1161\u1103\u1173 3\u110C\u1169\u11BC-2_2"
+  - first:
+      213: -4851026465124630396
+    second: "\u1111\u1175\u11A8\u1109\u1166\u11AF \u110B\u1161\u1110\u1173 \u1105\u1175\u1107\u1172
+      \u110F\u1161\u1103\u1173 3\u110C\u1169\u11BC-2_3"
+  - first:
+      213: -8367936016175916259
+    second: "\u1111\u1175\u11A8\u1109\u1166\u11AF \u110B\u1161\u1110\u1173 \u1105\u1175\u1107\u1172
+      \u110F\u1161\u1103\u1173 3\u110C\u1169\u11BC-2_4"
+  - first:
+      213: 7679716026753731977
+    second: "\u1111\u1175\u11A8\u1109\u1166\u11AF \u110B\u1161\u1110\u1173 \u1105\u1175\u1107\u1172
+      \u110F\u1161\u1103\u1173 3\u110C\u1169\u11BC-2_5"
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Review_01_Panda
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 878
+        width: 1007
+        height: 378
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fc754439b0125c9c097666b538fd5313
+      internalID: -542739173
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Review_02_Sparrow
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 457
+        width: 1007
+        height: 380
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9fc8379f819d429d66b6bef5c9e168f
+      internalID: 1458748082
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Review_03_Quokka
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 38
+        width: 1007
+        height: 380
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ba454b529882e24baf48bab6405f599
+      internalID: -2069020272
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID: 3aeb88cb06e5047a29031b920da1fef5
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Review_01_Panda: -542739173
+      Review_02_Sparrow: 1458748082
+      Review_03_Quokka: -2069020272
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

@@ -14,6 +14,7 @@ namespace CookAndRun.Presentation
         private LoadingAnimation config;
         private CanvasGroup group;
         private Image character;
+        private Text loadingLabel;
         private Sprite[] frames;
         private Material characterMaterial;
         private bool busy;
@@ -45,7 +46,9 @@ namespace CookAndRun.Presentation
         private IEnumerator Run(string sceneName)
         {
             busy = true;
-            bool skip = sceneName == "Making_Burger" || SceneManager.GetActiveScene().name == "Making_Burger";
+            // 엔딩은 자체 암전 아래 주방을 준비하므로 오토바이 로딩 연출을 겹치지 않는다.
+            bool skip = (GameplayLoadingBridge.IsEndingPending && sceneName == "Kitchen") ||
+                sceneName == "Making_Burger" || SceneManager.GetActiveScene().name == "Making_Burger";
             bool startingTutorial = sceneName == "Stage1_Start";
             GameplayLoadingBridge.RunReset += RenewLoading;
             RenewLoading();
@@ -59,21 +62,26 @@ namespace CookAndRun.Presentation
                 float revealFade = startingTutorial ? 3f : sceneName == "Kitchen" ? 2f : fade;
                 if (!skip)
                 {
+                    loadingLabel.gameObject.SetActive(true);
+                    loadingLabel.text=sceneName=="Stage2_Delivery"?"학교로 이동 중…":sceneName=="Kitchen" || sceneName.EndsWith("_Start")?"주방 준비 중…":"불러오는 중…";
                     group.blocksRaycasts = true;
                     if (startingTutorial)
                     {
                         // 시작 메뉴를 2초 동안 검게 덮고 새 씬 준비가 끝나면 오토바이를 표시한다.
                         character.color = Color.clear;
                         yield return Fade(0, 1, 2f, true);
+                        character.color = Color.white;
                     }
-                    else { group.alpha = 1; character.color = Color.clear; }
+                    else { group.alpha = 1; character.color = Color.white; }
+                    // 비동기 로드를 시작하기 전에 실제 로딩 화면을 한 프레임 그린다.
+                    yield return null;
                 }
                 var operation = SceneManager.LoadSceneAsync(sceneName);
                 if (operation == null) throw new InvalidOperationException("씬 로드 요청 실패: " + sceneName);
                 while (!operation.isDone) yield return null;
                 // Stage1_Start는 공유 Run/HUD를 준비하는 중간 씬이다. 화면을 열지 않고
                 // 같은 로딩 아래에서 주방까지 이동한다. 영속 Entry는 목적지를 확인해 재전환하지 않는다.
-                if (sceneName == "Stage1_Start")
+                if (sceneName == "Stage1_Start" || sceneName == "Stage2_Start")
                 {
                     sceneName = "Kitchen";
                     operation = SceneManager.LoadSceneAsync(sceneName);
@@ -106,6 +114,7 @@ namespace CookAndRun.Presentation
                             yield return null;
                         }
                         character.color = new Color(1, 1, 1, 0);
+                        loadingLabel.gameObject.SetActive(false);
                         // 완전한 검정 프레임을 표시한 뒤 주방을 서서히 밝힌다.
                         yield return null;
                         IsKitchenRevealActive = true;
@@ -160,6 +169,11 @@ namespace CookAndRun.Presentation
             character = actor.GetComponent<Image>();
             character.preserveAspect = true;
             character.raycastTarget = false;
+            var labelObject=new GameObject("LoadingStatus",typeof(RectTransform),typeof(Text));
+            labelObject.transform.SetParent(canvasObject.transform,false);
+            var labelRect=(RectTransform)labelObject.transform;labelRect.sizeDelta=new Vector2(900,70);labelRect.anchoredPosition=new Vector2(0,-230);
+            loadingLabel=labelObject.GetComponent<Text>();loadingLabel.font=CookAndRun.Delivery.DeliveryReadableStyle.GameFont;
+            loadingLabel.fontSize=32;loadingLabel.alignment=TextAnchor.MiddleCenter;loadingLabel.color=Color.white;loadingLabel.raycastTarget=false;
             var silhouetteShader = Resources.Load<Shader>("LoadingSilhouette");
             if (silhouetteShader != null)
             {

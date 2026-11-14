@@ -73,7 +73,7 @@ public sealed class StageSelectionAppearanceTests
         Assert.IsTrue(flow.StartStage1Session(8000));
         Assert.IsFalse(flow.TryClearStage1());Assert.IsFalse(flow.IsStageCleared(1));
         Assert.IsTrue(flow.TrySettleStage1Order(new OrderOutcome(flow.Session.RunId,1,"selection-clear-style",8000)));
-        Assert.IsTrue(flow.TryClearStage1());
+        TutorialTestActions.FinishStage1Ending();
         Assert.IsTrue(flow.IsStageCleared(1));Assert.IsFalse(flow.IsStageCleared(2));
         Assert.AreEqual(2,PlayerPrefs.GetInt(Key)&2);
         yield return new WaitForSecondsRealtime(.16f);

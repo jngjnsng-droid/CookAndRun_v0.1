@@ -81,6 +81,15 @@ namespace CookAndRun.Progression
             if(ownedItems!=null)foreach(var item in ownedItems)if(!string.IsNullOrWhiteSpace(item.Key)&&item.Value>0)purchases[item.Key]=item.Value;
         }
 
+        /// <summary>A 관리자 전용: 새 Ready 회차에서 기존 규칙의 챕터 번호로 시작한다.
+        /// 범위/상태/로딩 오류는 false, 보상이나 이전 챕터 클리어를 만들지 않는다. 화면은 GameFlowController를 사용한다.</summary>
+        public bool StartSelectedChapter(int chapterNumber)
+        {
+            int index=chapterNumber-rules[0].ChapterNumber;
+            if(State!=SessionState.Ready || LoadingDepth>0 || index<0 || index>=rules.Length)return false;
+            ChapterNumber=chapterNumber;ClearChapter();return StartChapter();
+        }
+
         /// <summary>A 내부 준비→영업 전환. 실제 시작 요청은 관리자 StartPreparedChapter를 사용한다.</summary>
         public bool StartChapter()
         {
@@ -89,6 +98,23 @@ namespace CookAndRun.Progression
             chapterStartWallet = Wallet;
             State = SessionState.Playing;
             return true;
+        }
+
+        /// <summary>A 내부 선택 단계 준비. Ready 상태에서 등록된 챕터만 선택하며 재화/구매는 보존한다.
+        /// 프론트는 GameFlowController의 스테이지 시작 요청을 사용한다.</summary>
+        public bool PrepareSelectedChapter(int chapterNumber)
+        {
+            if (State != SessionState.Ready || LoadingDepth != 0 || chapterNumber < rules[0].ChapterNumber ||
+                chapterNumber > rules[rules.Length - 1].ChapterNumber) return false;
+            ChapterNumber = chapterNumber; ClearChapter(); return true;
+        }
+
+        /// <summary>A 내부 강제 실패. 발각 등 종료 사유를 확정하며 이미 정산한 재화는 보존한다.
+        /// 프론트/B는 회차를 검증하는 GameFlowController.ReportSchoolDetection을 사용한다.</summary>
+        public bool TryFailChapter(string reason)
+        {
+            if (!CanAcceptActions || string.IsNullOrWhiteSpace(reason)) return false;
+            FinishChapter(reason); return true;
         }
 
         /// <summary>
@@ -264,7 +290,7 @@ namespace CookAndRun.Progression
         public bool TryForceFailure()
         {
             if (State != SessionState.Playing) return false;
-            FinishChapter(true); return true;
+            FinishChapter("배달 가방을 빼앗겼어요."); return true;
         }
         /// <summary>A 내부: Playing 3번 최초 조우만 수락. held는 진입 순간 F 유지 여부다. B는 관리자를 사용한다.</summary>
         public bool TryBeginStage3Tug(bool held) => ChapterNumber==3 && CanAcceptActions && Stage3Tug.Begin(held);
@@ -292,12 +318,12 @@ namespace CookAndRun.Progression
         /// <summary>A 내부 스토리 연결: Playing 3번 회차의 승리 뒤 정체 공개를 한 번 수락한다.
         /// B는 GameFlowController.TryRevealStage3Spy를 사용한다. 정지/로딩/미승리/중복은 false이며 재화·주문은 변경하지 않는다.</summary>
         public bool TryRevealStage3Spy() => State==SessionState.Playing && ChapterNumber==3 && !IsPaused && LoadingDepth==0 && Stage3Tug.RevealIdentity();
-        private void FinishChapter(bool forcedFailure = false)
+        private void FinishChapter(string failureReason = null)
         {
             RemainingSeconds = 0;
             IsPaused = false;
             LastResult = new ChapterResult(RunId, CurrentRules, baseRewardTotal, discountTotal,
-                changeLossTotal, ChapterRevenue, Wallet, AccurateOrders, settledOrders, forcedFailure);
+                changeLossTotal, ChapterRevenue, Wallet, AccurateOrders, settledOrders, failureReason);
             State = SessionState.Result;
         }
     }

@@ -14,6 +14,7 @@ namespace CookAndRun.Presentation
         RectTransform content;
         Image character;
         Button retry, selection;
+        Text failureReason;
         Sprite[] frames;
         float age;
         bool visible;
@@ -37,13 +38,25 @@ namespace CookAndRun.Presentation
                 if (show && EventSystem.current != null) EventSystem.current.SetSelectedGameObject(retry.gameObject);
             }
             if (!show) return;
+            string reason=FailureSummary(GameplayLoadingBridge.StageResult,GameplayLoadingBridge.StageTimeExpired);
+            failureReason.text=reason??"";failureReason.gameObject.SetActive(!string.IsNullOrEmpty(reason));
             bool ready = !GameplayLoadingBridge.IsLoading && !GameplayLoadingBridge.IsTransitionActive;
             retry.interactable = selection.interactable = ready;
             age += Time.unscaledDeltaTime;
             if (frames != null && frames.Length > 0)
                 character.sprite = frames[Mathf.FloorToInt(age * 6f) % frames.Length];
             var root = (RectTransform)view.transform;
-            content.localScale = Vector3.one * Mathf.Min(1, (root.rect.width - 40) / 600f, (root.rect.height - 40) / 560f);
+            content.localScale = Vector3.one * Mathf.Min(1, (root.rect.width - 40) / 600f, (root.rect.height - 40) / (string.IsNullOrEmpty(reason)?560f:740f));
+        }
+
+        static string FailureSummary(ChapterResult result,bool expired)
+        {
+            if(result==null || result.Passed)return "";
+            string reason=result.FailureReason??(expired?"시간이 끝났어요!":"목표를 달성하지 못했어요.");
+            string text=reason+$"\n수익 {result.NetRevenue:N0} / 목표 {result.RevenueTarget:N0}원";
+            if(result.NetRevenue<result.RevenueTarget)text+=$"\n목표까지 {result.RevenueTarget-result.NetRevenue:N0}원 부족해요.";
+            if(result.AccuracyPercent<result.MinimumAccuracyPercent)text+=$"\n정확도 {result.AccuracyPercent:0.#}% / 목표 {result.MinimumAccuracyPercent}%";
+            return text;
         }
 
         void Build()
@@ -62,6 +75,9 @@ namespace CookAndRun.Presentation
             black.rectTransform.anchorMin = Vector2.zero; black.rectTransform.anchorMax = Vector2.one;
             black.rectTransform.offsetMin = black.rectTransform.offsetMax = Vector2.zero;
             content = Node("Content", view.transform, Vector2.zero, new Vector2(600, 560));
+            failureReason=Node("FailureReason",content,new Vector2(0,303),new Vector2(580,142)).gameObject.AddComponent<Text>();
+            failureReason.font=DeliveryReadableStyle.GameFont;failureReason.fontSize=25;failureReason.color=Color.white;
+            failureReason.alignment=TextAnchor.MiddleCenter;failureReason.raycastTarget=false;
             character = Node("Character", content, Vector2.zero, new Vector2(480, 480)).gameObject.AddComponent<Image>();
             character.raycastTarget = false; character.preserveAspect = true;
             var config = Resources.Load<LoadingAnimation>("StageFailureAnimation");

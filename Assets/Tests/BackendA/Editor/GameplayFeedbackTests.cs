@@ -153,7 +153,7 @@ public sealed class GameplayFeedbackTests
         session=flow.Session;session.AdvanceTime(session.RemainingSeconds-30);Call(feedback,"LateUpdate");
         Assert.AreEqual(Time.frameCount,Played(SoundCue.TimeWarning),"new attempt resets warning latch");
         Assert.IsTrue(flow.TrySettleStage1Order(new CookAndRun.Progression.OrderOutcome(session.RunId,session.ChapterNumber,"feedback-clear",session.CurrentRules.RevenueTarget)));
-        flow.PublishStage1Settlement();Assert.IsTrue(flow.TryClearStage1());
+        flow.PublishStage1Settlement();TutorialTestActions.FinishStage1Ending();
         yield return null;yield return null;Capture("StageClear");
         Assert.IsTrue(session.LastResult.Passed);
         Assert.IsTrue(Object.FindFirstObjectByType<GameFeedback>().GetComponentsInChildren<Image>().Any(i=>i.sprite==Stage1Run.Instance.hud.passed),"clear stamp reuses actual passed artwork");

@@ -1,0 +1,7 @@
+{
+  "output": "school_open_entry_no_bell.png",
+  "reference": "school_open_entry.png",
+  "tool": "image_gen",
+  "transparent_background": false,
+  "prompt": "Remove ONLY the small gray doorbell/intercom panel on the wall immediately to the right of the central wooden door frame. Fill its exact area seamlessly with the existing cream painted plaster wall texture and matching sunlight. Preserve every other part of the image exactly: the open central doorway, classroom desks, chalkboard, windows, wood, composition, pixel illustration style, dimensions, perspective and colors. No new objects, no text. The school classroom has no doorbell."
+}

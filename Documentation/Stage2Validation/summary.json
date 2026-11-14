@@ -1,0 +1,142 @@
+{
+  "unity": "6000.0.65f1",
+  "profile": "CookAndRun_Stage2Validation_20261110",
+  "audio": "muted",
+  "passed": 33,
+  "failed": 0,
+  "scope": "Unity EditMode and EnterPlayMode integration tests; no standalone player build",
+  "tests": [
+    {
+      "name": "Stage1DeliveryTests.AutomaticRequestsKeepClockAndEscapeIndependentOfBagModal",
+      "result": "Passed"
+    },
+    {
+      "name": "Stage1DeliveryTests.BatchesHaveStableUniqueRoomsAndOnlySatisfiableRequests",
+      "result": "Passed"
+    },
+    {
+      "name": "Stage1DeliveryTests.DeliveryReactionIsClearedBeforeOtherDoorsAndRemainingBags",
+      "result": "Passed"
+    },
+    {
+      "name": "Stage1DeliveryTests.EachBatchHasOneStandardAndTwoRandomQuantityOrdersWithoutChangingBuns",
+      "result": "Passed"
+    },
+    {
+      "name": "Stage1DeliveryTests.EarlyClearAndRetryRestoreStageEntryWalletWithFreshToken",
+      "result": "Passed"
+    },
+    {
+      "name": "Stage1DeliveryTests.HudRemainsInsideWideShortAndPortraitGameViews",
+      "result": "Passed"
+    },
+    {
+      "name": "Stage1DeliveryTests.ModalClockSceneRoundTripDeadlineAndRetryAreIndependent",
+      "result": "Passed"
+    },
+    {
+      "name": "Stage1DeliveryTests.PenaltiesUseHighestRateAndWrongDeliveryStillCompletes",
+      "result": "Passed"
+    },
+    {
+      "name": "Stage1DeliveryTests.ProductionEntryStartsOneThreeMinuteClockBeforeKitchen",
+      "result": "Passed"
+    },
+    {
+      "name": "Stage1DeliveryTests.SettlementRefusalAndReentrantCallbackNeverConsumeOrDoublePay",
+      "result": "Passed"
+    },
+    {
+      "name": "Stage1DeliveryTests.ThreeCustomersShareBagsAndIncomeAndClearOnlyByButton",
+      "result": "Passed"
+    },
+    {
+      "name": "Stage1DeliveryTests.WrongRoomAndFoodCompleteOnceWithoutRecreatingConsumedBag",
+      "result": "Passed"
+    },
+    {
+      "name": "Stage1CustomerInteractionTests.AllThreeNpcsReceiveReactAndCloseWithTheCorrectEmotion",
+      "result": "Passed"
+    },
+    {
+      "name": "Stage1CustomerInteractionTests.DoorsAutomaticallyShowOnlyTheirOrdersAndNeverReceipts",
+      "result": "Passed"
+    },
+    {
+      "name": "Stage1CustomerInteractionTests.DoorstepBagIsLargerBesideTheDoorAndPersistsInCorridor",
+      "result": "Passed"
+    },
+    {
+      "name": "Stage1CustomerInteractionTests.EveryCustomerHasAllPosesAndBothScenesUseTheSavedArt",
+      "result": "Passed"
+    },
+    {
+      "name": "Stage1CustomerInteractionTests.EveryDoorStartsWithThreeChoicesAndWrongRoomResidentAcceptsHandoff",
+      "result": "Passed"
+    },
+    {
+      "name": "Stage1CustomerInteractionTests.PauseAndDisableStopTheCallWithoutLeavingInputLocked",
+      "result": "Passed"
+    },
+    {
+      "name": "Stage1CustomerInteractionTests.RealOrdersConsumeAndSettleOnceThenReturnToTheNextDelivery",
+      "result": "Passed"
+    },
+    {
+      "name": "Stage1FoodJudgementTests.ActualPackedRecipesSatisfyAllGeneratedOrdersWithoutDiscount",
+      "result": "Passed"
+    },
+    {
+      "name": "Stage1FoodJudgementTests.StandardOrderAcceptsEveryKitchenIngredientOnceAndRejectsTheOldPartialBurger",
+      "result": "Passed"
+    },
+    {
+      "name": "Stage1FoodJudgementTests.WrongRecipeDrinkOrAddressIsDistinguishedFromDeliveryActionMistakes",
+      "result": "Passed"
+    },
+    {
+      "name": "Stage2SchoolTests.ForcedFailureOverridesTargetAndRetryPreservesWalletAtStage2",
+      "result": "Passed"
+    },
+    {
+      "name": "Stage2SchoolTests.HiddenWindowRunsPatrolAndClockThenCaughtFailureAndRetry",
+      "result": "Passed"
+    },
+    {
+      "name": "Stage2SchoolTests.PatrolDetectsFrontAndFastCrossingButHiddenAndInteractionAreSafe",
+      "result": "Passed"
+    },
+    {
+      "name": "Stage2SchoolTests.SchoolDeliveryUsesStudentPosesAndSingleSettlement",
+      "result": "Passed"
+    },
+    {
+      "name": "Stage2SchoolTests.SchoolOrdersRespectQuantitiesAndExactContentsWithoutChangingStage1",
+      "result": "Passed"
+    },
+    {
+      "name": "Stage2SchoolTests.SelectionKitchenSchoolClearAndSavedUnlockKeepExistingProgress",
+      "result": "Passed"
+    },
+    {
+      "name": "StageFailureScreenTests.FailureViewUsesSixFixedCellsBlackBackdropAndTwoActions",
+      "result": "Passed"
+    },
+    {
+      "name": "StageSelectionAppearanceTests.ButtonsHaveUniformVisibleSizeAndAlignedCaptionsWithoutChangingClicks",
+      "result": "Passed"
+    },
+    {
+      "name": "StageSelectionAppearanceTests.ClearDimsButAllowsReplayAndHoverDarkensBothStates",
+      "result": "Passed"
+    },
+    {
+      "name": "StageSelectionTests.SelectionHasFiveWiredStagesQuestionAndUnwiredShop",
+      "result": "Passed"
+    },
+    {
+      "name": "StartGameChoiceTests.MenuSeparatesFreshAndContinueAndOnlyConfirmedFreshResetsProgress",
+      "result": "Passed"
+    }
+  ]
+}

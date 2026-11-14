@@ -82,20 +82,32 @@ public sealed class StageSelectionTests
         for(int stage=0;stage<=5;stage++)record.Invoke(flow,new object[]{stage});
         yield return TutorialTestActions.AcceptStageIntroduction();
         long wallet = flow.Session.Wallet;
+        // 위의 "처음부터" 검증은 해금 저장을 지운다. 이후 재방문 검사는 별도의 전체 해금 프로필로 준비한다.
+        new PlayerProgressStore().Save(wallet,63,flow.Session.PurchaseLevels);
+        PlayerPrefs.SetInt("CookAndRun.ClearedStages",63);
+        Object.Destroy(flow.gameObject);yield return null;
+        flow=GameFlowController.EnsureExists();
         for (int pass = 0; pass < 2; pass++)
         {
             for (int stage = 2; stage <= 5; stage++)
             {
                 Assert.IsTrue(flow.TrySelectStage(stage));
                 Assert.IsFalse(flow.TrySelectStage(stage), "연타는 한 번만 이동한다.");
-                if(stage==3) {
-                    yield return Ready("Kitchen");yield return Until(()=>flow.CanAcceptActions);
-                    Assert.IsTrue(flow.HasRun);Assert.AreEqual(3,flow.Session.ChapterNumber);
-                    Assert.AreEqual(wallet,flow.Session.Wallet);
-                    Assert.IsTrue(flow.ReturnToStageSelection());yield return Ready("Stage_Select");continue;
+                if(stage==2)
+                {
+                    yield return Ready("Kitchen");
+                    yield return Until(()=>GameObject.Find("WakeChef")!=null);
+                    Assert.IsTrue(flow.IsStage2OpeningPending);Assert.AreEqual(2,flow.Session.ChapterNumber);
+                    var wake=GameObject.Find("Stage2Opening").GetComponents<MonoBehaviour>().Single(b=>b.GetType().Name=="Stage2Opening");
+                    wake.GetType().GetMethod("Skip").Invoke(wake,null);
+                    yield return Until(()=>flow.CanAcceptActions);
+                    Assert.IsTrue(flow.HasRun);Assert.AreEqual(1,CookAndRun.Delivery.Stage1Run.Instance.Batch.BatchNumber);
                 }
-                yield return Ready("Stage" + stage + "_Start");
-                Assert.IsFalse(flow.HasRun); Assert.IsFalse(flow.Stage1Mode);
+                else
+                {
+                    yield return Ready("Stage" + stage + "_Start");
+                    Assert.IsFalse(flow.HasRun);Assert.IsFalse(flow.Stage1Mode);
+                }
                 Assert.AreEqual(wallet, flow.Session.Wallet);
                 Assert.IsTrue(flow.ReturnToStageSelection()); yield return Ready("Stage_Select");
             }

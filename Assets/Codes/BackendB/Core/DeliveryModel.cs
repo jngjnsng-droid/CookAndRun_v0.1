@@ -5,6 +5,7 @@ using System.Linq;
 namespace CookAndRun.Delivery
 {
     [Flags] public enum DeliveryAction { None = 0, Bell = 1, Knock = 2, Door = 4, Hand = 8 }
+    public enum DeliveryPayment { Prepaid = 0, Cash = 1 }
     [Serializable] public sealed class Amount
     {
         public string id;
@@ -41,6 +42,9 @@ namespace CookAndRun.Delivery
         public Meal expected = new Meal();
         public DeliveryAction required;
         public DeliveryAction forbidden;
+        /// <summary>주문 생성 담당: 기본값은 선결제. 현금 주문은 노크/직접 전달용이며 cashReceived는 주문 생성 때 확정한 원 단위 받은 돈이다.</summary>
+        public DeliveryPayment payment;
+        public int cashReceived;
     }
     public sealed class DeliveryResult
     {
@@ -56,12 +60,16 @@ namespace CookAndRun.Delivery
         public IReadOnlyList<string> DeliveryReasons { get; }
         /// <summary>프론트/B 결과 분기용 읽기: 전달 직전 실제 음식·버거 재료·수량 비교 결과. 실패 문구와 무관하며 보상은 변경하지 않는다.</summary>
         public bool FoodMatches { get; }
+        /// <summary>결과/A 연결 담당 읽기: 현금 오결제는 30%, 정상/선결제는 0%. 음식/행동 감액과 기존 최대비율 규칙으로 합친다.</summary>
+        public int PaymentPenaltyPercent { get; }
+        public IReadOnlyList<string> PaymentReasons { get; }
         public bool Success => Reasons.Count == 0;
-        internal DeliveryResult(DeliveryOrder order, string bagId, DeliveryAction actions, List<string> reasons, List<string> foodReasons, List<string> deliveryReasons)
+        internal DeliveryResult(DeliveryOrder order, string bagId, DeliveryAction actions, List<string> reasons, List<string> foodReasons, List<string> deliveryReasons, List<string> paymentReasons)
         {
             OrderId = order.orderId; CustomerId = order.customerId; DestinationId = order.destinationId;
             BagId = bagId; Actions = actions; Reasons = reasons.AsReadOnly();
             FoodReasons=foodReasons.AsReadOnly();DeliveryReasons=deliveryReasons.AsReadOnly();FoodMatches=foodReasons.Count==0;
+            PaymentReasons=paymentReasons.AsReadOnly();PaymentPenaltyPercent=paymentReasons.Count==0?0:30;
         }
     }
     /// <summary>UI/씬/재화에 의존하지 않는 봉투 보관 및 전달. 외부 데이터는 복사해 보관한다.</summary>
@@ -85,7 +93,9 @@ namespace CookAndRun.Delivery
             if (committing || order == null || string.IsNullOrWhiteSpace(order.orderId) || string.IsNullOrWhiteSpace(order.customerId) ||
                 string.IsNullOrWhiteSpace(order.destinationId) || !ValidMeal(order.expected) || orders.ContainsKey(order.orderId) ||
                 !ValidMask(order.required | order.forbidden) || (order.required & order.forbidden) != 0 ||
-                (order.required & (DeliveryAction.Door | DeliveryAction.Hand)) == (DeliveryAction.Door | DeliveryAction.Hand)) return false;
+                (order.required & (DeliveryAction.Door | DeliveryAction.Hand)) == (DeliveryAction.Door | DeliveryAction.Hand) ||
+                (order.payment!=DeliveryPayment.Prepaid && order.payment!=DeliveryPayment.Cash) ||
+                (order.payment==DeliveryPayment.Cash && ((order.required&DeliveryAction.Hand)==0 || order.cashReceived<10000 || order.cashReceived>50000 || order.cashReceived%1000!=0 || order.displayPrice<0 || order.displayPrice>order.cashReceived))) return false;
             orders.Add(order.orderId, Copy(order)); revision++; return true;
         }
         public bool AddBag(Bag bag)
@@ -126,9 +136,11 @@ namespace CookAndRun.Delivery
         {
             return TryDeliverAccepted(orderId,bagId,plan,expectedRevision,canInteract,null,null,out result,out rejection);
         }
-        /// <summary>정산 담당 콜백이 true일 때만 봉투/완료를 함께 확정. false·오래된 입력·재진입은 소비하지 않는다.</summary>
+        /// <summary>정산 담당 콜백이 true일 때만 봉투/완료를 함께 확정. false·오래된 입력·재진입은 소비하지 않는다.
+        /// 현금 직접 전달은 changeGiven(거슬러 준 원, 0~50,000의 천원 단위)이 필수다. 부족/초과 모두 30% 사유로 확정한다.
+        /// 현금 주문을 문 앞에 놓으면 기존 직접 전달 요청 위반으로 판정한다. 이 메서드는 돈을 직접 변경하지 않는다.</summary>
         public bool TryDeliverAccepted(string orderId,string bagId,DeliveryAction plan,int expectedRevision,bool canInteract,
-            Func<DeliveryResult,bool> accept,string extraReason,out DeliveryResult result,out string rejection)
+            Func<DeliveryResult,bool> accept,string extraReason,out DeliveryResult result,out string rejection,int? changeGiven=null)
         {
             result = null;
             rejection = "";
@@ -140,11 +152,20 @@ namespace CookAndRun.Delivery
             else if (!ValidPlan(plan)) rejection = "문 앞에 두기 또는 직접 전달 중 하나를 선택하세요.";
             if (rejection.Length != 0) return false;
             var order = orders[orderId];
+            bool cashHand=order.payment==DeliveryPayment.Cash && (plan&DeliveryAction.Hand)!=0;
+            if(cashHand && !changeGiven.HasValue)rejection="현금 결제를 먼저 확인해 주세요.";
+            else if(changeGiven.HasValue && (!cashHand || changeGiven<0 || changeGiven>50000 || changeGiven%1000!=0))rejection="유효한 거스름돈을 선택해 주세요.";
+            if(rejection.Length!=0)return false;
             var foodReasons=DeliveryJudge.CompareFood(order.expected,bags[bagId].contents);
             var deliveryReasons=DeliveryJudge.CompareRequests(order,plan);
             if(!string.IsNullOrEmpty(extraReason))deliveryReasons.Add(extraReason);
-            var reasons=foodReasons.Concat(deliveryReasons).ToList();
-            result = new DeliveryResult(order, bagId, plan, reasons, foodReasons, deliveryReasons);
+            var paymentReasons=new List<string>();
+            if(cashHand) {
+                if(changeGiven.Value!=order.cashReceived-order.displayPrice)
+                    paymentReasons.Add($"거스름돈 오류 · 정답 {order.cashReceived-order.displayPrice:N0}원 / 전달 {changeGiven.Value:N0}원 · 30% 감액됩니다.");
+            }
+            var reasons=foodReasons.Concat(deliveryReasons).Concat(paymentReasons).ToList();
+            result = new DeliveryResult(order, bagId, plan, reasons, foodReasons, deliveryReasons, paymentReasons);
             committing=true;
             try {if(accept!=null && !accept(result)) {result=null;rejection="종료되었거나 정산이 거부되었습니다.";return false;}}
             finally {committing=false;}
@@ -169,7 +190,7 @@ namespace CookAndRun.Delivery
         internal static Meal Copy(Meal meal) => new Meal { foods = CopyAmounts(meal.foods), burgers = meal.burgers.Select(b => new Burger { ingredients = CopyAmounts(b.ingredients),layers=b.layers==null?new List<string>():new List<string>(b.layers) }).ToList() };
         internal static Bag Copy(Bag bag) => new Bag { id = bag.id, contents = Copy(bag.contents) };
         internal static DeliveryOrder Copy(DeliveryOrder o) => new DeliveryOrder { orderId = o.orderId, customerId = o.customerId, destinationId = o.destinationId,
-            displayPrice = o.displayPrice, requestText = o.requestText, required = o.required, forbidden = o.forbidden, expected = Copy(o.expected) };
+            displayPrice = o.displayPrice, requestText = o.requestText, required = o.required, forbidden = o.forbidden, expected = Copy(o.expected),payment=o.payment,cashReceived=o.cashReceived };
     }
     public static class DeliveryJudge
     {

@@ -35,7 +35,7 @@ namespace CookAndRun.Delivery
         public RectTransform HeaderRect => UseCounterPanels ? statusGroup : timerRoot;
         public bool HasStagePanel => stagePanel != null;
         // 3번도 주방/배달/조립에서 중앙 타이머와 주문 요청 표시를 공통으로 사용한다.
-        bool UseCounterPanels => HasCounterPanels && run != null && !run.IsTutorial && Flow.Instance != null && Flow.Instance.Session.ChapterNumber > 1 && run.StageNumber!=3;
+        bool UseCounterPanels => HasCounterPanels && run != null && !run.IsTutorial && !run.IsSchool && Flow.Instance != null && Flow.Instance.Session.ChapterNumber > 1 && run.StageNumber!=3;
         bool AssemblyOpen => CookAndRun.Cooking.BurgerAssemblyHud.Active != null || SceneManager.GetActiveScene().name=="Making_Burger";
         Stage1Run run;
         int introductionAttempt = -1;
@@ -66,7 +66,7 @@ namespace CookAndRun.Delivery
             string scene=SceneManager.GetActiveScene().name;
             // 초기화 전과 시작 중간 씬에서는 HUD를 숨긴다. 오프닝 중에는 기존 로딩 잠금을 따른다.
             if(canvas!=null)canvas.enabled=run!=null && run.Batch!=null && flow!=null &&
-                !flow.IsSwitchingScene && !flow.IsStage1OpeningPending && flow.Session.LoadingDepth==0 && scene!="MainPlay" && scene!="Stage1_Start";
+                !flow.IsSwitchingScene && !flow.IsStage1OpeningPending && !flow.IsStage2OpeningPending && !flow.IsEndingPending && flow.Session.LoadingDepth==0 && scene!="MainPlay" && scene!="Stage1_Start" && scene!="Stage2_Start";
         }
         void LateUpdate() {
             SyncDestinationOrders();
@@ -148,7 +148,7 @@ namespace CookAndRun.Delivery
                     if(kitchenInventory!=null)bottom=Mathf.Max(bottom,InHudSpace(kitchenInventory,root).yMax+height*.5f+12);
                 }
                 nav.anchoredPosition=new Vector2(0,bottom);nav.sizeDelta=new Vector2(0,56);
-                var buttons=assembly?Array.Empty<Button>():run!=null && run.IsTutorial?new[]{travel}:new[]{travel,clear};
+                var buttons=assembly?Array.Empty<Button>():run!=null && run.IsTutorial?new[]{travel}:new[]{travel};
                 float buttonWidth=Mathf.Min(260,(width-56)/3);
                 for(int i=0;i<buttons.Length;i++) {
                     var rect=(RectTransform)buttons[i].transform;
@@ -158,11 +158,22 @@ namespace CookAndRun.Delivery
                 }
             }
             var orderRect=(RectTransform)ordersPanel.transform;
+            if(orderBoard!=null)orderBoard.SetAssemblyMode(assembly);
             orderRect.anchorMin=orderRect.anchorMax=orderRect.pivot=new Vector2(compact?0:1,1);
             float panelTop=requestTop+requestHeight+8;
             if(DeliveryUiLayout.ResidentialFirstPerson!=null)panelTop=16;
             if(compact && DeliveryUiLayout.Visible(timerRoot))
                 panelTop=Mathf.Max(panelTop,root.rect.yMax-InHudSpace(timerRoot,root).yMin+8);
+            if(run!=null && run.IsSchool) {
+            bool schoolAssembly=assembly && run!=null && run.IsSchool;
+            if(schoolAssembly && CookAndRun.Cooking.BurgerAssemblyHud.Active!=null)
+                panelTop=Mathf.Max(panelTop,root.rect.yMax-InHudSpace(CookAndRun.Cooking.BurgerAssemblyHud.Active.ToolbarBottom,root).yMin+8);
+            orderRect.anchoredPosition=new Vector2(compact?16:-16,-panelTop);
+            var panelSize=orderBoard!=null?orderBoard.PanelSize:new Vector2(Stage1OrderBoard.PanelWidth,Stage1OrderBoard.HeightFor(run));
+            orderRect.sizeDelta=compact?panelSize:new Vector2(760,610);
+            if(compact)ordersPanel.transform.localScale=Vector3.one*Mathf.Max(.1f,Mathf.Min(1,
+                (width-32)/panelSize.x,((schoolAssembly?height*.43f:height)-panelTop-12)/panelSize.y));
+            } else {
             if(run!=null && run.StageNumber==3 && assembly)panelTop=12;
             orderRect.anchoredPosition=new Vector2(compact?16:-16,-panelTop);
             float panelWidth=automaticDestinationView?Stage1OrderBoard.ResidentialPanelWidth:Stage1OrderBoard.PanelWidth;
@@ -173,6 +184,7 @@ namespace CookAndRun.Delivery
             orderRect.sizeDelta=compact?new Vector2(panelWidth,orderHeight):new Vector2(760,610);
             if(compact)ordersPanel.transform.localScale=Vector3.one*Mathf.Max(.1f,Mathf.Min(1,
                 (width-32)/panelWidth,(height-panelTop-12)/orderHeight));
+            }
             else FitPanel(ordersPanel,760,610,width,height);
             FitPanel(resultPanel,610,620,width,height);FitPanel(pausePanel,440,220,width,height);
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
@@ -327,7 +339,7 @@ namespace CookAndRun.Delivery
             orderBoard=ordersPanel.AddComponent<Stage1OrderBoard>();orderBoard.Initialize(run,ordersText,ordersClose);
             BindDisplayFlow();
             travel.onClick.AddListener(()=>run.Travel(SceneManager.GetActiveScene().name=="Kitchen"?run.DeliveryScene:"Kitchen"));
-            clear.onClick.AddListener(()=>run.Clear());orders.onClick.AddListener(()=> { if(ordersPanel.activeSelf) CloseOrders(); else OpenOrders(); });
+            clear.gameObject.SetActive(false);orders.onClick.AddListener(()=> { if(ordersPanel.activeSelf) CloseOrders(); else OpenOrders(); });
             retry.onClick.AddListener(run.Retry);resume.onClick.AddListener(()=>Flow.Instance.SetPaused(false));
             menu.onClick.AddListener(()=> { if(run.IsTutorial) Flow.Instance.ReturnToMenu(); else Flow.Instance.ReturnToStageSelection(); });
             menu.GetComponentInChildren<Text>(true).text=run.IsTutorial?"메인 메뉴":"스테이지 선택";ordersClose.onClick.AddListener(CloseOrders);
@@ -392,13 +404,13 @@ namespace CookAndRun.Delivery
             travelLabel.text=run.stageData!=null && run.practiceMode?"연습 종료 · 스테이지 선택":apartment?"가게로 돌아가기":"배달 시작";
             bool assembly=AssemblyOpen;
             travel.gameObject.SetActive(!assembly);
-            clear.gameObject.SetActive(!assembly && !run.IsTutorial);
+            clear.gameObject.SetActive(false);
             bool encounterBusy=delivery!=null && (delivery.GetComponent<Stage3TugView>()?.IsShowing??false);
             travel.interactable=playing && f.CanAcceptActions && !encounterBusy && (apartment || kitchen);
-            clear.interactable=!run.IsTutorial && playing && f.CanAcceptActions && !encounterBusy && s.ChapterRevenue>=s.CurrentRules.RevenueTarget;
+            clear.interactable=false;
             orders.interactable=playing && f.CanAcceptActions && !encounterBusy;
             pausePanel.SetActive(playing && s.IsPaused && !f.IsSystemMenuOpen);
-            resultPanel.SetActive(s.State==SessionState.Result);
+            resultPanel.SetActive(s.State==SessionState.Result && !f.IsEndingPending);
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
             bool tutorialModal=tutorial!=null && (tutorial.ReceiptOpen || tutorial.view.window.activeSelf || tutorial.LastResult!=null || (tutorial.firstPerson!=null && tutorial.firstPerson.IsOpen));
             orders.gameObject.SetActive(playing && !automaticDestinationView && !s.IsPaused && (run.IsTutorial && !apartment || !ordersPanel.activeSelf) && !tutorialModal &&
@@ -442,7 +454,7 @@ namespace CookAndRun.Delivery
             // 포장/선택/왕복은 주문 묶음을 바꾸지 않는다. 로딩·일시정지·모달 중 도착은 표시 가능한 때까지 보류한다.
             if(visible && (announcedBatch!=run.Batch || announcedBatchNumber!=run.Batch.BatchNumber)) {
                 announcedBatch=run.Batch;announcedBatchNumber=run.Batch.BatchNumber;unreadOrders=true;arrivalAge=0;
-                GameAudio.Play(SoundCue.OrderArrived);
+                if(!(Flow.Instance.Session.ChapterNumber==2 && run.Batch.BatchNumber==1))GameAudio.Play(SoundCue.OrderArrived);
             }
             orderArrivalVisible=visible && unreadOrders && !ordersPanel.activeSelf;
             if(orderArrivalVisible)arrivalAge+=Time.unscaledDeltaTime;

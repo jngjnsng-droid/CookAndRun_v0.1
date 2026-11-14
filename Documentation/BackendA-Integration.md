@@ -63,6 +63,70 @@ Changed 구독은 OnEnable, 해제는 OnDisable에서 한다. 새 화면은 이�
 - `Stage3BasicOrders.asset`의 기본 주문 대상은 10/12/16번지의 3건이다. 12-2/14번지도 주민 프로필과 상호작용 지점을 갖지만 주문 대상/완료 조건과는 별개다. 기존 지원 음식·요청만 사용하며 비건 기준·새 조리 규칙·추격/쟁탈 규칙은 정하지 않았다.
 - `Stage1Run.stageData`는 새 회차 전에 연결하고 왕복 중 변경하지 않는다. `Address(slot)`은 내부 0~4 슬롯을 실제 문자열 주소로 바꾸며 범위 밖은 빈 문자열이다. `DestinationLabel(address)`는 표시만 한다. 기존 튜토리얼/아파트는 stageData가 null이므로 종전 연결을 유지한다.
 - `Changed`는 OnEnable 구독/OnDisable 해제한다. 새 화면은 이벤트 재실행 없이 Batch/Session을 즉시 읽는다. 호출 기록은 창 닫기/왕복으로 지우지 않으며, 실제 포장 인계와 최종 전달은 기존 회차 토큰/Revision 검증을 따른다. 상세 표시 연결은 [Stage3-Delivery-Integration.md](Stage3-Delivery-Integration.md)를 참조한다.
+## 2026-11-12 학교 상호작용 중 순찰 유지
+
+- 최신 사용자 선택이 아래 ‘배달·결제 중 순찰 정지’를 대체한다. `SchoolDeliveryController`는 모달이 열렸다는 이유로 순찰을 정지하지 않는다. 후속 요청으로 속도는 원래 값인 1.4 단위/초로 되돌렸으며 방향 추첨도 계속된다. 명시적 일시정지·로딩·단계 종료/성공 엔딩 예약은 기존 A 잠금으로 정지한다.
+- 발각은 **복도에 있을 때만** 적용한다. 복도의 F 행동 선택, 문 앞 배달 방법/봉투 선택, 자동 연출이 끝난 결과 확인 중에도 기존 경계를 판정한다. 이때 기존 접근 경고를 숨기지 않는다.
+- `Stage1DeliveryController.ProtectsFromSchoolDetection`은 학생 등장, 학생을 만나는 1인칭 화면(응대·봉투 선택·현금 계산 포함), 자동 전달 연출에서만 true다. 표시 담당이 상태를 읽는 속성이며 별도 이벤트 구독 없이 매 프레임 현재 값을 조회한다. 창을 닫아 복도로 돌아오면 보호가 끝난다. 숨기 수락/은신 보호는 별도로 유지한다.
+- 보호는 순찰/시계를 멈추지 않는다. 발각 요청은 기존 `ReportSchoolDetection`을 거치며 실패 이후 확인/현금 버튼은 추가 정산하지 않는다. 이미 확정된 주문 보상은 기존 실패 정책대로 보존한다. 목표 달성으로 성공 엔딩을 예약한 뒤의 마지막 학생 반응은 다시 실패로 바꾸지 않는다.
+- 검증: 격리 Unity에서 관련 10개 테스트 통과. 복도 봉투 선택 중 발각·경고, 학생 등장/현금 계산 중 이동과 보호, 문 앞 전달 연출 보호와 결과 확인 시 보호 해제, 일시정지, 발각/마감 뒤 늦은 정산 차단, 은신 및 마지막 현금 배달 엔딩을 확인했다. 무음 실행 결과는 `UserSettings/Stage2ExperienceReview/interaction-patrol1.xml`이다.
+
+## 2026-11-12 학교 학생 직접 전달 · 현금 결제
+
+- 최신 사용자 요청이 아래 ‘문 앞 놓기만 사용’ 기록을 대체한다. 학교의 세 주문에는 조용히 놓기 / 노크 후 놓기 / 노크 후 학생에게 직접 전달을 하나씩 배치한다. 직접 전달 주문은 생성 시 선결제 또는 현금 결제로 지정한다. 벨은 생성/입력하지 않는다. 음식 조합·일반 문장 2건/서툰 한국어 1건 정책은 유지한다.
+- `DeliveryOrder.payment`는 기본값 `Prepaid`이며 기존 Tutorial/Stage1 에셋은 그대로 선결제다. 현금의 `cashReceived`는 생성 시 **10,000~50,000원(양끝 포함), 1,000원 단위**로 확정하고 조회/취소/주방 왕복에 재추첨하지 않는다. 주문 금액/기본 보상은 기존 10,000원이다.
+- 학교 `SelectSchoolMethod(3)`은 실제 노크를 기록한 뒤 기존 `SchoolDeliveryArt`의 세 학생과 공용 1인칭 문 열기/수령/반응/문 닫기를 재사용한다. 1/2는 종전처럼 최종 놓기 전까지 계획만 바꾼다. 학생을 실제 부른 이력은 취소로 삭제하지 않는다.
+- 학생 앞에서 `ChooseSchoolPayment(false/true)`로 바로 건네주기/현금 결제를 고른다. 주문과 다른 결제 방식은 안내 후 무변경이다. 현금은 봉투 선택 뒤 `AddSchoolChange(1000/5000/10000)`으로 조합하고 0으로 초기화한다. 취소·봉투 재선택은 소비/정산하지 않는다.
+- `TryDeliverAccepted(..., changeGiven)`의 마지막 인자는 현금 직접 전달에서만 필수인 거스름돈(원)이다. 미입력/음수/천원 단위 아님/50,000원 초과/선결제에 현금 입력은 거부한다. 과소·과다 지급 모두 `PaymentPenaltyPercent=30`, `PaymentReasons`로 오류를 확정한다. 화면은 정답을 미리 표시하지 않으며 확정 결과에 정답/전달액을 표시한다.
+- `Stage1Run.Settle`은 `CASH_CHANGE` 30%를 기존 `DELIVERY_REQUEST`와 함께 A에 넘긴다. A의 **위반 중 최대 감액률** 정책을 유지하며 금액 차이를 `ChangeLoss`로 다시 차감하지 않는다. 다른 오류가 없으면 7,000원이다. 문 앞에 잘못 놓은 현금 주문은 기존 직접 전달 방식 위반으로 판정한다.
+- 학교 결제·학생 등장·일반 전달 반응 중 시간과 순찰은 계속된다. 발각 보호는 위 최신 ‘복도에서만 발각’ 정책을 따른다. ESC 일시정지는 기존 정책을 따른다. 시간 종료/이전 토큰/중복 클릭은 늦은 정산을 수락하지 않는다. 새 UI는 B 표시 코드 `SchoolPaymentView`에 있고 A는 Canvas/버튼/에셋을 만들지 않는다.
+- 마지막 학생 전달로 목표를 달성한 경우 `SetStage2DeliveryPresentation(owner, runId, true)`를 봉투 소비 직후와 `PublishStage1Settlement` 사이에 호출한다. 성공 예약·게임 입력/영업 시계 잠금은 즉시 적용하되 수령 연출의 scaled 시간만 진행한다. 문 닫힘 완료/중단/OnDisable에서 같은 소유자·토큰으로 false를 호출한다. 엔딩 프론트는 `GameplayLoadingBridge.CanPlayStage2Ending`이 true가 된 뒤 시작하며, 결과/재화는 다시 쓰지 않는다. Changed는 활성화 시 구독/비활성화 시 해제하고 새 화면은 현재 보류 상태를 읽는다.
+- 검증: 관련 고유 36개 항목의 최신 결과가 통과했다(학교 29개, 기존 Stage1 시계/정산 5개, 학교 엔딩 스킵 1개, 튜토리얼 흐름 1개). 현금 범위 41종, 정상/과소/과다 거스름돈, 무효 입력/중복 소비 방지, 취소 후 재진입, 결제 중 마감, 세 학생 등장·수령·감정, 마지막 반응 후 자동 엔딩을 포함한다. 격리 프로젝트에서 무음으로 실행했으며 로컬 결과는 `UserSettings/Stage2ExperienceReview/cash-summary.json`이다.
+
+## 2026-11-12 Stage2 주문 읽기·포장·배달 경험 수정
+
+- 후속 수정: 숨기 수락 후 문을 열고 들어가는 연출 중에도 순찰 이동·방향 추첨이 계속된다. `transitioning`은 입력/은신 보호에만 사용하며 순찰 정지 조건에서 제외한다. 경계 밖에서 수락된 숨기 보호, ESC 일시정지, 실제 배달 모달의 순찰 정지 정책은 유지한다.
+- 사용자 확정: 학교 주문은 배달지와 원문 중심으로 표시한다. 주방·조립·포장·현관 주문창의 음식/재료/행동 정답 요약을 제거한다. 공통 기본 레시피 도움말과 실제 봉투 내용은 유지한다. 튜토리얼/Stage1 주문 표시는 유지한다.
+- 학교 오프닝 뒤 `SchoolCookingBriefing`, 학교 첫 도착 때 기존 도착 안내를 각각 확인한다. 각 안내가 `GameplayLoadingBridge.Begin/End`로 자기 토큰만 관리한다. `Stage1Run.SchoolCookingBriefingSeen`/`SchoolBriefingSeen`은 회차별 기록으로, 주방 왕복 시 보존하고 재도전 때 초기화한다. 설명은 시간/재화를 직접 수정하지 않는다.
+- 포장 화면의 `Stage1OrderBoard`는 조회용 `ViewedOrderIndex`를 공유한다. `PackingController.SelectBagNote(0 또는 101~105)`는 열린 포장창에서 다음 봉투의 수동 메모를 고른다. `Stage1Run.SetBagNote/ReadBagNote`는 실제 봉투 ID를 사용하고 씬 왕복에 보존, 새 회차에 삭제한다. 메모는 음식 정답이나 정산 대상에 영향을 주지 않는다.
+- 학교의 배달 방법과 봉투 선택은 한 화면이다. `SelectSchoolMethod(1=노크 후 놓기, 2=조용히 놓기)`는 선택만 바꾸며 호출 이력을 기록하지 않는다. `OpenConfirmation/Confirm`에서 유효한 방법·봉투·현재 회차/시간을 검사한 뒤 `TryDeliverAccepted`가 기존 A 정산 수락과 봉투 소비를 한 번 처리한다. 노크음은 이때만 난다. 취소한 노크 선택은 감액하지 않는다. Tutorial/Stage1의 실제 노크/벨 호출 이력은 유지한다.
+- 학교의 F 행동 선택에서는 시간/순찰/발각이 계속되고, 배달 선택부터는 선생님만 멈춘다. 은신 중에는 시간과 순찰이 계속된다. 바닥의 빨간 선/화살표는 기존 정확한 감지 길이를 표시하며 모델 범위를 바꾸지 않는다. 문짝/캐릭터 사본의 숨기 연출도 실제 좌표를 바꾸지 않는다.
+- 확정 정산 UI는 받은 금액·감액·사유를 먼저 표시한다. 공통 실패 화면은 `GameplayLoadingBridge.StageResult`(진행 중 null)와 `StageTimeExpired`를 매 프레임 읽어 확정 수익·목표·부족액과 사유를 표시한다. 구독/해제 없이 새 화면에서도 읽을 수 있으며 재정산하지 않는다.
+- 180초·목표 30,000원·주문당 10,000원·감자튀김 1개·기존 감액률은 유지한다. 보너스/팁/목표 하향은 추가하지 않는다.
+- 검증: 격리 Unity 프로젝트에서 `Stage2SchoolTests` 15개, `Stage2OpeningTests.DirectEntrySkipAndReentryRestoreState`, `AudioUiReviewTests.Room105WithoutLettuceUsesItsDisplayedRecipeAndSettlesWithoutDiscount`, `TutorialRefreshTests.BriefingGatesClockAndDeliveryShowsAutomaticRequestsAndBagChanges`를 통과했다. 최종 UI 변경 관련 항목을 다시 실행했고 1280×720/960×540 캡처로 배치도 확인했다. 로컬 상세 기록은 `UserSettings/Stage2ExperienceReview/summary.json`이다.
+
+## 2026-11-11 학교 배달 시계·복도·주문·순찰 수정
+
+- 최신 사용자 요청이 아래 학교 초기 규칙보다 우선한다. 학교에서는 배달 방법/봉투 선택/전달 확인/전달 연출/결과 확인 중에도 영업 시간이 흐른다. `Stage1DeliveryController`는 학교일 때 자신의 시계 보류를 해제한다. Stage1/튜토리얼 정책은 유지한다.
+- 실제 배달 모달 동안 선생님은 계속 정지한다. 시간 진행과 순찰 정지는 별개다. 첫 도착 안내·ESC 일시정지·씬 로딩·오프닝/엔딩의 기존 A 잠금은 유지한다. 시간 종료가 먼저면 A가 실패를 확정하고 뒤늦은 확인은 정산하지 않는다.
+- 학교 주문의 감자튀김은 항상 1개다. 음료 총 1~2개/종류 혼합과 일반 문장 2건·서툰 한국어 1건, 버거/배달 요청 다양성은 보존한다. 원문·수량 표시는 확정된 주문을 읽으므로 프론트가 별도 수량을 바꾸지 않는다.
+- 사용자 후속 답변으로 복도 폭 44·교실 간격 7.5·양끝 여유 공간 확장과 4~7초마다 좌/우를 추첨하는 방식을 승인했다. 순찰 경계는 확장 복도에 맞춘 -21~21이며 같은 방향 추첨 시 계속 걷고 벽에서는 안쪽으로 돌아선다. 원화의 문/게시판 크기는 유지한다.
+- `SchoolPatrol`은 진행 시간만 추첨 시계에 반영하고 정지 중에는 난수/남은 간격을 보존한다. `Stage1Run.SchoolPatrol`을 왕복 때 재사용하고 재도전 때만 새 인스턴스를 만든다. 화면은 순찰·감지 결과로 기존 `ReportSchoolDetection(runId)`를 요청하며 A의 시간·재화를 직접 변경하지 않는다.
+
+## 2026-11-11 stage_op_ed → stage2 병합
+
+- 사용자 선택에 따라 **자동 엔딩**과 `stage_op_ed`의 새 선택 지도 원화를 사용한다. 아래 과거 기록보다 이 절이 우선한다. 2번 학교/3번 주택가와 학교의 주문·은신·발각 실패 규칙은 유지한다.
+- `TrySelectStage(2)` → `StartStage2Opening()` → 학교 설정이 있는 `Stage2_Start` → `Kitchen` 순서다. 준비 씬 직접 Play도 같은 오프닝을 사용한다. `Stage1_Start`의 아파트 주문 설정으로 학교 Run을 대체하지 않는다.
+- 학교는 180초, 목표 30,000원, 주문당 10,000원이다. 오프닝 동안 입력/시계/조리를 잠그고, `Stage2OpeningCompleting`에서 B가 학교 주문 3건을 한 번만 준비한다. B는 준비 시 구독하고 파괴 때 해제하며, 재연결 화면은 현재 Batch를 읽는다.
+- 정산이 봉투 소비까지 확정된 뒤 `PublishStage1Settlement()`를 한 번 호출한다. Stage1은 3건 이상과 목표 수익, Stage2는 현재 목표 수익·정확도 충족 시 해당 엔딩을 예약한다. 수동 클리어 버튼은 숨긴다. 학교에서 감액 없이 3건을 완료하면 30,000원으로 엔딩이 시작한다.
+- 프론트/B는 `IsEndingPending` 동안 입력/다음 묶음/학교 선택·은신 표시를 정리한다. `Changed`를 OnEnable에서 구독하고 OnDisable에서 해제하며, 새 화면은 현재 플래그를 즉시 읽는다. A가 시계를 잠그므로 프론트는 시간·재화를 추가 변경하지 않는다.
+- 엔딩 완료/스킵은 시작 시 저장한 RunId로 `CompleteStage1Ending` 또는 `CompleteStage2Ending`을 요청한다. 이전 토큰/중복 완료는 false다. 성공 결과·클리어 저장·해금·`ChapterEnded`는 완료 후 한 번만 처리하고, 추가 보상은 지급하지 않는다. 발각 실패는 엔딩을 거치지 않고 기존 재도전 화면으로 간다.
+- Windows에서 충돌하는 `Sprites/Stage2`와 `Sprites/stage2`는 `Sprites/Stage2/SchoolV1`과 `Sprites/Stage2/Cinematics`로 분리했다. 두 브랜치 원화와 GUID를 보존하고 에디터 재연결 경로도 수정했다.
+- 최신 병합 검증 기록은 [StageOpEd-Merge.md](StageOpEd-Merge.md)를 따른다.
+
+## 2026-11-10 Stage2 학교 연결
+
+- 최신 플레이 피드백: F의 배달/숨기 선택창에서는 시계·순찰·감지를 멈추지 않는다. 실제 배달 모달 진입 후 순찰 정지, 봉투 선택/확인 시계 정지는 기존 배달 Controller의 소유 토큰을 유지한다. 숨기면 3인칭 복도 화면에서 시간/순찰이 계속 흐른다.
+- 학교 도착 안내는 `GameplayLoadingBridge.Begin/End`로 소유한 잠금만 해제한다. `Stage1Run.SchoolBriefingSeen`은 회차별 표시 기록이며 재도전 시 초기화, 주방 왕복 시 보존한다. UI가 남은 시간을 직접 쓰지 않는다.
+- 학교 주문은 일반 문장 2건/서툰 한국어 1건, 기본·추가·제외 버거, 음료 1개·동종 2개·혼합 2개를 섞는다. 벨/직접 전달은 생성하지 않는다. 노크 후 문 앞/노크 없이 문 앞 두 조건은 기존 호출 이력·음식 판정·단일 정산을 사용한다. 내부 101~105 ID는 유지하고 표시만 1학년 1~5반이다.
+
+- [학교 확정 규칙·연결·에셋](Stage2-School.md). `StartStage2Session(target)`은 2번/180초를 준비한다. `Stage1Mode`는 기존 호출 호환을 유지한 본편 공유 연결 플래그이며, 실제 단계는 `Session.ChapterNumber`로 읽는다.
+- 프론트/B의 실제 경계 진입은 `ReportSchoolDetection(runId)`로 요청한다. 현재 2번 회차만 수락하며 정지/로딩/종료/다른 회차는 false다. A가 전체 실패와 `FailureReason`을 확정하므로 프론트에서 재화·시간·주문을 중복 변경하지 않는다.
+- 결과 화면은 OnEnable에서 `ChapterEnded`/`Changed`를 구독하고 OnDisable에서 해제한다. 새 화면은 `Session.LastResult`를 즉시 읽고, `FailureReason`이 있으면 표시한다. 수익 목표를 이미 채워도 발각은 실패다.
+- 기존 공통 실패 화면은 `GameplayLoadingBridge.StageFailureReason`으로 현재 확정 사유를 읽는다. 발각이면 “선생님에게 들켰어요!”를 표시하고 일반 실패에는 추가 문구를 표시하지 않는다. 처음부터/이어하기와 재도전·스테이지 선택 버튼은 기존 stage2 동작을 보존한다.
+- 재도전은 기존 `RetryStage1` 호환 경로로 현재 2번을 재준비한다. 보유금/구매를 보존하고 시도별 수익·주문·시간을 초기화한다. B는 새 토큰에서 주문·봉투·순찰을 새로 준비한다.
+- 숨기와 행동 선택은 영업 시계 정지를 요청하지 않는다. 기존 배달 모달의 시간 정책은 유지한다.
+- 2번 성공만 2번 클리어를 기록한다. 튜토리얼/Stage1 완료와 구분하며 기존 실제 플레이 저장값은 초기화하지 않는다.
 
 ## 2026-11-09 튜토리얼 햄버거 완성 후 나가기 안내
 
@@ -111,7 +175,7 @@ Changed 구독은 OnEnable, 해제는 OnDisable에서 한다. 새 화면은 이�
 ## 2026-11-09 본편 클리어 기록·조립 화면 정렬 보완
 
 - 선택 화면 담당은 `GameFlowController.IsStageCleared(stageNumber)`로 0~5번의 완료 여부를 읽는다. `Changed`를 OnEnable에서 구독하고 즉시 현재 값을 읽으며 OnDisable에서 해제한다. 범위 밖/미완료는 false다. `TutorialCleared`는 0번 조회의 호환 프로퍼티다.
-- 기존 성공 판정을 기록한다. 튜토리얼은 반응 확인 후 완료 요청이 수락됐을 때, 본편은 `TryClearStage1` 성공 또는 시간 종료의 `LastResult.Passed`일 때 기록한다. 기록을 먼저 갱신하고 결과/상태 이벤트를 발행하므로 새 선택 화면도 현재 값을 즉시 표시한다. 목표 미달·실패로 새 클리어를 기록하지 않는다. 시간·수익 목표나 클리어 조건은 변경하지 않는다.
+- 기존 성공 판정을 기록한다. 튜토리얼은 반응 확인 후 완료 요청이 수락됐을 때, 본편은 `CompleteStage1Ending` 성공 또는 시간 종료의 `LastResult.Passed`일 때 기록한다. 기록을 먼저 갱신하고 결과/상태 이벤트를 발행하므로 새 선택 화면도 현재 값을 즉시 표시한다. 목표 미달·실패로 새 클리어를 기록하지 않는다. 시간·수익 목표는 기존 값을 사용한다. 본편 자동 클리어 조건은 아래 2026-11-11 엔딩 연결을 따른다.
 - 기존 튜토리얼과 같은 실행 중 메모리 보관 방식이다. 메뉴 왕복·같은 스테이지 재플레이에도 유지하며 앱 종료 뒤 디스크 저장은 추가하지 않았다. `StageSelectionScreen`은 기존 리본 에셋을 해당 숫자 위에 표시하고 클릭을 통과시킨다. 2~5번 콘텐츠/해금 규칙은 추가하지 않는다.
 - `BurgerAssemblyHud`가 주문/헤더 아래의 초안·되돌리기·완성·뒤로 버튼과 입력 안내 위치를 함께 관리한다. 넓은 화면은 가운데 정렬한 한 줄, 좁은 화면은 초안과 행동 버튼을 두 줄로 배치한다. F/마우스 안내는 그 아래 별도 줄이다. `BurgerIngredientPrompt`는 이 HUD가 있으면 표시 여부만 관리하고 렌더 직전에 위치를 덮어쓰지 않는다. 기존 스프라이트·마우스/F 조립 경로를 유지한다.
 - 시작 메뉴와 누락 효과음의 연결은 [Audio-Integration.md](Audio-Integration.md)의 2026-11-09 항목을 따른다.
@@ -158,7 +222,7 @@ STAGE1은 `Stage1_Start` 진입 → 기존 Kitchen → `Stage1_Delivery` 왕복�
 
 - STAGE1 UI는 `SetBusinessClockSuspended(owner, true/false)`로 영업 시계만 중첩 정지한다. OnDisable에서 반드시 해제하며 돈/시간을 화면에서 직접 변경하지 않는다.
 - 실제 주문 판정은 `Stage1Run.Settle`이 `TrySettleStage1Order`에 전달한다. 봉투/완료까지 확정한 뒤 `PublishStage1Settlement`를 호출해 정산 이벤트를 발행한다. 금액을 두 번 더하지 않는다.
-- 수동 클리어는 `TryClearStage1`, 실패한 같은 스테이지 재도전은 `RetryStage1`이다. 재도전은 이미 번 보유금을 유지하고 해당 시도의 수익/완료 건수만 초기화한다. 회차 토큰을 바꿔 이전 콜백을 거부한다.
+- 세 건 이상 정산·목표 달성 시 `PublishStage1Settlement`가 `TryClearStage1`로 엔딩을 자동 예약하고, 연출 완료는 `CompleteStage1Ending`으로 요청한다. 실패한 같은 스테이지 재도전은 `RetryStage1`이다. 재도전은 이미 번 보유금을 유지하고 해당 시도의 수익/완료 건수만 초기화한다. 회차 토큰을 바꿔 이전 콜백을 거부한다.
 - 기존 별도 동명 GameFlowController의 페이드 로딩은 `GameplayLoadingBridge`를 통해 A의 로딩 토큰에도 연결한다. 기존 조리 기능은 보존한다.
 - STAGE1의 결과/상점은 영업 시간 밖이며 개별 영수증·가방·확인·배달 결과도 타이머가 멈춘다. 기존 단건 모드의 시간 정책을 전역으로 바꾸지 않는다.
 - [실행·설정·실제 포장 API와 남은 연결](Stage1/README_KO.md)
@@ -605,7 +669,7 @@ NPC가 문을 닫을 때 `handleGrip`의 복제 손을 표시하지 않는다. `
 - 검정 로딩 아래에서 카메라를 준비하고 페이드가 끝난 후 애니메이션을 시작한다. 카메라 구도는 튜토리얼 `KitchenOpening`과 같은 실제 플레이어 bounds 중심 + 월드 Y 0.4, 몸체 키 × 0.9(최소 orthographicSize 1.3)를 사용한다. 걱정/한숨 동안 고정하고 결심 중 주방 전체 Bounds를 보여 주도록 천천히 넓힌 뒤 원래 플레이 구도로 복귀한다. 고지서는 같은 고정 카메라 위의 연출 UI로 표시하고, 종이→인물 전환 때 카메라 위치/확대는 바꾸지 않는다. CinemachineBrain/Animator/이동/물리/보관함 Canvas의 원래 상태를 완료·취소 때 복구하며 플레이어 Transform은 변경하지 않는다.
 - 도장 다음 캐릭터 애니메이션은 **10초**다: 인물 도입 1.2초 → 읽기 2초(각 0.5초) → 한숨 2.4초(각 0.6초) → 결심/주방 전체 구도 3.2초(각 0.8초) → 플레이 카메라 복귀 1.2초. 이어서 Stage 1 이미지 **3초 유지 + 1초 페이드아웃** 후 첫 주문/조작/영업 시계를 시작한다. 시작에 고지서/도장 **2.6초**를 추가했으므로 로딩을 제외한 전체는 약 **16.6초**(도장 2.6 + 캐릭터 10 + 배너 3 + 페이드 1)다.
 - 대사는 튜토리얼의 `Resources/Opening/SpeechBubble`과 같은 분할 영역/위치/크기 및 기존 `Cafe24Ssurround-v2.0` 글꼴로 표시한다. 기존 `DeliveryReadableStyle.DisplayText`의 말줄임표 처리도 유지한다. 새 아틀라스의 글씨 있는 말풍선은 사용하지 않으며 배너에는 원본 글씨만 표시한다. 도장에는 기존 `21-knock-tap`, 결심에는 기존 `06-burger-ready` 음원을 선택 연결했다. 참조를 제거해도 연출은 끝까지 재생한다.
-- `Stage1HUD`는 실제 0번/1번에서 같은 중앙 5자리 픽셀 타이머, 왼쪽 위 작은 주문 요청사항 버튼, 공용 프레임/글꼴/빨간 X의 주문창을 사용한다. 1번에서 별도 재화·시간·스테이지 패널은 표시하지 않는다. 0번은 종전 경과 시간, 1번은 종전 **180초 제한의 남은 시간**을 같은 형식으로 표시하며 시간 규칙은 변경하지 않는다. 배달/클리어 버튼의 기존 기능과 주문 도착 안내는 유지한다.
+- `Stage1HUD`는 실제 0번/1번에서 같은 중앙 5자리 픽셀 타이머, 왼쪽 위 작은 주문 요청사항 버튼, 공용 프레임/글꼴/빨간 X의 주문창을 사용한다. 1번에서 별도 재화·시간·스테이지 패널은 표시하지 않는다. 0번은 종전 경과 시간, 1번은 종전 **180초 제한의 남은 시간**을 같은 형식으로 표시하며 시간 규칙은 변경하지 않는다. 배달 버튼과 주문 도착 안내는 유지한다. 클리어 버튼은 2026-11-11 자동 엔딩 연결로 숨기고 클릭 연결을 제거했다.
 - 튜토리얼 주문창은 기존 276×234 요약을 유지한다. 본편은 같은 스타일의 276×350 주문창에 실제 세 고객 탭을 추가하고 260×258 영역에서 스크롤한다. 음식 아이콘/수량과 벨·노크 금지/필수/직접 전달/문 앞 놓기 요청을 기존 작은 요청 행으로 표시하고, 실제 선택 주문의 햄버거 재료·개수를 이어 표시한다. 탭은 조회 선택만 바꾸며 실제 배달 대상/주문·음식/재화/시간은 변경하지 않는다. 세 주문의 차이가 작은 요약에서 누락되지 않도록 실제 요청 비트와 expected 재료를 읽는다.
 - A의 `CanAcceptActions`, `IsClockSuspended`, `GameplayLoadingBridge.IsLoading`으로 연출 중 이동/달리기/F/보관함/주문/배달과 영업 시계를 차단한다. Time.timeScale을 연출 때문에 0으로 설정하지 않는다. 프론트 완료/취소는 `GameplayLoadingBridge.CompleteStage1Opening(RunId)`를 통해 A에 요청한다. A가 `Stage1OpeningCompleting`으로 B의 첫 묶음 준비를 알린 뒤 잠금을 해제한다. B는 세션 준비 시 구독/OnDestroy 해제하며 이전 회차·중복/재진입 완료는 무시한다. 새 화면은 이벤트를 재실행하지 말고 현재 예약/Batch/Session을 읽는다. 공통 Changed 구독은 OnEnable/해제는 OnDisable을 유지하고 화면에서 재화/시간을 직접 변경하지 않는다.
 - `Resources/Stage1OpeningSettings.asset`에서 12개 프레임 유지 시간(초), 도입/복귀 시간, 카메라 배율, 배너 3초/페이드 1초, 기존 말풍선·글꼴·배너·선택 음원을 조절한다. 기본 참조는 저장돼 있어 추가 Inspector 연결이 필요 없다. 새 PNG 두 장은 `Assets/Sprites/stage1/Ani/월세 고지서를 든 햄버거 캐릭터.png`(1448×1086)와 `RentProps.png`(1536×1024)다. 확인한 원본을 바이트 그대로 복사했으며 캐릭터 12개 발 피벗과 불규칙 소품 15개 분할/Point/무압축/밉맵 없음/PPU 100을 저장했다. 공유 에셋 PPU는 변경하지 않는다. `CookAndRun → Stage 1 → Connect Opening Assets`는 재분할/참조 연결용이며 기존 조절 시간·대사를 초기화하지 않는다.
@@ -624,7 +688,7 @@ NPC가 문을 닫을 때 `handleGrip`의 복제 손을 표시하지 않는다. `
 
 - `Stage_Select`의 기존 여섯 번호 버튼/이름표를 보존하고, 클릭 영역을 모두 154×154로 통일했다. 원본 Sprite마다 다른 투명 여백과 가로세로 비율을 실제 불투명 외곽 기준으로 보정하는 `Artwork` 자식 Image를 사용한다. 보이는 번호 테두리 높이는 154, 이름표 너비는 244 기준 UI 단위이며 원본 비율은 유지한다. 공유 아틀라스의 분할/PPU/픽셀은 변경하지 않았다. 번호는 기존 지도 원형 지점의 정규화 X(0.078/0.25115/0.419/0.585/0.757/0.9215), Y 0.41에, 이름표는 같은 X/Y 0.265에 정렬한다. 기존 지도 스크롤의 높이 배율을 그대로 따른다.
 - 기존 Button의 OnClick → SelectStage(0~5), Interactable과 지도/화살표/상점 동작은 유지한다. 기존 이미지의 전체 Rect 대신 보이는 중심만 맞추므로 클릭 영역과 실제 그림의 크기가 일관된다. `StageSelectionButtonStyle`은 번호와 이름표를 함께 어둡게 표시한다. 미클리어 기본 밝기 1, 클리어 0.56, 마우스/키보드 강조는 현재 밝기 × 0.76, 누름은 × 0.6이며 전환은 unscaled 0.12초다. 어두운 표시는 비활성화가 아니며 클리어 단계도 반복 선택할 수 있다. 튜토리얼 클리어 리본은 번호 위로 옮겨 이름표와 겹치지 않게 했다.
-- 실제 성공만 A가 기록한다. 튜토리얼은 기존 성공 반응 확인 후 `CompleteTutorialStage`가 수락될 때, 본편은 `TryClearStage1`의 성공 결과 또는 제한 시간 종료의 Passed 결과일 때 기록한다. 실패/목표 미달/단순 선택/재시작은 기록하지 않는다. 기록은 PlayerPrefs의 `CookAndRun.ClearedStages` 비트 마스크로 저장하며 새 게임/선택 화면 왕복/앱 재실행에 유지한다. 2~5번은 여전히 내용 없는 준비 씬이며 임의로 클리어 처리하지 않는다. 선택 해금은 아래 2026-11-09의 순차 규칙을 따른다.
+- 실제 성공만 A가 기록한다. 튜토리얼은 기존 성공 반응 확인 후 `CompleteTutorialStage`가 수락될 때, 본편은 `CompleteStage1Ending`의 성공 결과 또는 제한 시간 종료의 Passed 결과일 때 기록한다. 실패/목표 미달/단순 선택/재시작은 기록하지 않는다. 기록은 PlayerPrefs의 `CookAndRun.ClearedStages` 비트 마스크로 저장하며 새 게임/선택 화면 왕복/앱 재실행에 유지한다. 2~5번은 여전히 내용 없는 준비 씬이며 임의로 클리어 처리하지 않는다. 선택 해금은 아래 2026-11-09의 순차 규칙을 따른다.
 - 프론트는 `GameFlowController.IsStageCleared(int stageNumber)` 또는 동명 `GameplayLoadingBridge` 조회로 0~5의 상태만 읽는다. 범위 오류는 false다. 표시 컴포넌트는 `StageClearsChanged`를 OnEnable에서 구독/OnDisable에서 해제하고 구독 직후 현재 값을 읽는다. 이벤트는 실제 새 성공 기록이 추가될 때만 발생하며 프론트가 진행/재화/시간을 변경하거나 클리어를 직접 요청하지 않는다. 기존 `TutorialCleared`는 같은 저장 기록의 0번을 읽어 기존 리본 연결을 유지한다.
 - 저장된 씬에는 각 버튼의 `StageSelectionButtonStyle`에 번호·Button·Artwork·이름표를 연결했다. 추가 Inspector 연결은 없다. 부분 편집 도구 `CookAndRun → Stage Selection → Align Buttons And Clear Feedback`는 기존 선택 씬만 수정하며, 기존 전체 선택 화면 생성 도구도 마지막에 같은 정렬을 적용한다. 런타임 GameFlow 오브젝트를 씬에 저장하지 않는다.
 - 검증은 `Assets/Tests/BackendA/Editor/StageSelectionAppearanceTests.cs`에서 실제 씬의 여섯 클릭 영역/보이는 크기/앵커/클릭 연결, 호버/클리어/클리어 호버 색상, 실패 시 미기록, 성공 시 저장, 선택 화면 재연결 후 유지, 어두운 1번 버튼의 실제 재진입을 확인한다. 테스트는 저장값을 백업/복구하며 별도 검증 프로젝트는 다른 productName을 사용해 사용자 게임의 저장 기록과 분리한다.
@@ -772,3 +836,34 @@ NPC가 문을 닫을 때 `handleGrip`의 복제 손을 표시하지 않는다. `
 
 - 결과 요약/상세 버튼은 ColorTint와 빈 공용 버튼 스프라이트를 사용한다. 이전 스킨의 상세결과 글자가 hover/pressed에 중복되지 않도록 SpriteState를 해제한다.
 - 모자 벗기기는 1.15초이며 첫 0.18초 잡은 자세 뒤 분리한다. 비니가 그려진 포즈와 별도 비니는 같은 프레임에 전환하고, 이동 호/발걸음/손 내림에 완만한 가감속을 적용한다.
+
+## 2026-11-11 — 1번 자동 클리어와 주방 엔딩
+
+- B는 기존처럼 봉투 소비/배달 결과 확정 뒤 `PublishStage1Settlement()`를 호출한다. A가 **완료 주문 3건 이상 + 현재 챕터 수익 목표 이상**이면 즉시 `IsStage1EndingPending=true`로 예약한다. 첫 세 주문으로 달성하면 네 번째 주문은 생성하지 않는다. 세 건 후 금액 미달이면 기존 추가 주문/제한 시간 흐름을 유지한다. 현재 기본 목표 20,000원·건당 8,000원은 기존 조정값을 재사용하며 새 기획 확정값이 아니다.
+- `TryClearStage1()`는 이제 버튼용 최종 정산이 아니라 엔딩 예약 요청이다. 예약 이후 `CanAcceptActions=false`, `IsClockSuspended=true`, `Time.timeScale=0`이다. 조리/포장 브리지도 잠긴다. `Session` 값은 읽기 전용으로 사용하고 프론트에서 재화/시간을 추가 변경하지 않는다.
+- 프론트는 `Changed`를 OnEnable에서 구독하고 OnDisable에서 해제하며 구독 직후 `IsStage1EndingPending`을 읽는다. 현재 자동 설치되는 `Stage1Ending`은 브리지 상태를 매 프레임 조회하므로 이벤트 구독이 필요 없다.
+- 실행 경로: `TryDeliverAccepted` → `Stage1Run.Settle` → `PublishStage1Settlement` → `TryClearStage1` → `Stage1Ending` → `ReturnToStage1EndingKitchen(runId)` → 기존 Kitchen → `CompleteStage1Ending(runId)` → 기존 결과창/진행 저장/2번 해금. 연출 종료까지 `Session.State`는 Playing이지만 입력과 시계는 잠긴다. 결과 화면은 엔딩 중 열지 않는다.
+- A의 `ReturnToStage1EndingKitchen`은 현재 회차의 예약 중에만 복귀를 허용한다. 공통 `SceneTransition`은 이 경우 오토바이 표시 없이 로딩만 수행하고 엔딩 자체 페이드를 사용한다.
+- 엔딩 완료/Space 스킵은 같은 `CompleteStage1Ending`으로 합류한다. 이전 회차/중복은 false이며 클리어 기록과 `ChapterEnded`는 한 번만 적용한다. 주문 보상은 이미 정산됐으므로 다시 지급하지 않는다. 일반 성공 결과창의 다음 화면 버튼 흐름은 유지한다.
+- 표시/에셋 담당은 `Assets/Resources/Stage1EndingSettings.asset`에서 12개 캐릭터 Sprite, 휴대폰 두 상태, 알림음, 초 단위 시간, 카메라 여백, 균일 배율, 위치 오프셋, Space 스킵을 조정한다. 씬에 추가 연결할 항목은 없다. 제공 PNG 원본은 수정하지 않고 `.meta`만 분할한다.
+- 상세 에셋 좌표·검증 범위: [Stage1-Ending.md](Stage1-Ending.md). 자동화 검증은 `Assets/Tests/BackendA/Editor/Stage1EndingTests.cs`를 사용하며 테스트 화면은 추가하지 않는다.
+
+## 2스테이지 기상 오프닝 (2026-11-11)
+
+선택 버튼은 기존 `TrySelectStage(2)`만 호출한다. 직접 `Stage2_Start` 진입은 `Stage1Entry`가 `GameFlowController.StartStage2Opening()`으로 A에 요청한다. A는 챕터 2를 새 회차로 준비하고 학교 Run/HUD 준비 씬을 통해 주방으로 연결한다. 학교 전용 주문·보상·은신 규칙은 이 문서 상단과 `Stage2-School.md`를 따른다.
+
+프론트는 `IsStage2OpeningPending / Stage2OpeningToken`을 읽고 종료·스킵 시 `CompleteStage2Opening(token)`을 한 번 요청한다. 오래된 토큰/중복/로딩 중 완료는 false다. 입력·시계·재화는 직접 변경하지 않는다. `Session`은 표시/판정 읽기 용도다. 새 화면은 현재 예약 여부를 즉시 읽으며 정적 조회는 구독이 필요 없다.
+
+B는 Run 준비 시 `Stage2OpeningCompleting`에 구독하고 OnDestroy에서 해제한다. 이벤트 수락 때 아직 빈 묶음인 경우에만 첫 학교 주문 묶음을 준비한다. 화면 재진입은 현재 Batch를 읽으며 주문 생성 이벤트를 다시 실행하지 않는다. 기상 효과음은 연출에서 한 번, 첫 묶음의 HUD 알림음은 생략한다.
+
+기존 `Stage1Mode` 이름은 호환을 위해 유지하며 이제 1·2번의 공유 Run/HUD 경로를 뜻한다. 실제 번호는 `Session.ChapterNumber`로 읽는다. 1번 자동 엔딩 판정은 여전히 챕터 1에만 적용된다. 자세한 연출/Inspector 연결은 [Stage2-Opening.md](Stage2-Opening.md)를 참조한다.
+
+## 2스테이지 엔딩 (2026-11-11)
+
+B 정산 확정 후 기존 `PublishStage1Settlement()`를 호출하면 챕터 2의 기존 목표 금액·정확도를 확인해 `TryClearStage2()`가 엔딩을 예약한다. 1번의 세 주문 조건을 2번에 새로 적용하지 않는다. 시간 종료 성공도 결과 알림/해금을 보류하고 같은 경로를 거친다.
+
+프론트는 `IsStage2EndingPending / Stage2EndingToken`을 즉시 읽어 한 번 재생한다. 암전 뒤 `ReturnToStage2EndingKitchen(token)`, 로딩과 연출 종료/스킵 뒤 `CompleteStage2Ending(token)`을 요청한다. 이전 회차/중복 완료/로딩 중 완료는 false다. 시간·보상·클리어·해금은 프론트에서 추가 변경하지 않는다.
+
+`IsEndingPending`은 1·2번 공통 입력/조리/배달/HUD 잠금이다. 이벤트가 필요하면 A의 `Changed`를 OnEnable 구독/OnDisable 해제하고 구독 직후 현재 값을 읽는다. B 결과 정리는 기존 `ChapterEnded`에 구독/해제하며, 2번은 엔딩 완료 뒤 한 번 발생한다. Session은 표시용 읽기만 사용하고, 시간 종료 때 이미 LastResult가 있어도 엔딩 예약 중에는 결과창을 표시하지 않는다.
+
+세부 연결과 Inspector 항목: [Stage2-Ending.md](Stage2-Ending.md).

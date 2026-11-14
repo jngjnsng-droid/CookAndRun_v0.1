@@ -14,6 +14,8 @@ namespace CookAndRun.Cooking
         [SerializeField] private Text stageValue;
         /// <summary>공용 HUD 표시 담당이 읽는다. 조립 화면이 활성화된 동안에만 현재 화면을 반환한다.</summary>
         public static BurgerAssemblyHud Active { get; private set; }
+        /// <summary>공용 주문창 배치 담당이 읽는 도구막대 하단 기준. 조립 완료/뒤로 버튼 아래에 주문창을 놓는다.</summary>
+        public RectTransform ToolbarBottom => backButtonRect;
 
         private const float Padding = 24, ButtonGap = 12;
         private Canvas canvas;
@@ -109,6 +111,8 @@ namespace CookAndRun.Cooking
 
             // F/마우스 안내도 이 배치가 소유한다. 재료를 바꿀 때 안내가 버튼 사이로 이동하지 않는다.
             if (ingredientPrompt != null && ingredientPrompt.sprite != null) {
+                bool schoolOrder=Stage1Run.Instance!=null && Stage1Run.Instance.IsSchool && sharedHud!=null && sharedHud.ordersPanel.activeSelf;
+                ingredientPrompt.gameObject.SetActive(!schoolOrder);
                 float promptAspect = ingredientPrompt.sprite.rect.width / ingredientPrompt.sprite.rect.height;
                 float promptWidth = Mathf.Min(320, available, rowHeight * promptAspect);
                 Place(ingredientPrompt.rectTransform, new Vector2(promptWidth, promptWidth / promptAspect),

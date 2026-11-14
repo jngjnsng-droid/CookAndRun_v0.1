@@ -160,7 +160,7 @@ public sealed class Stage1OpeningTests
         Assert.IsTrue(flow.ReturnToStageSelection());
         yield return Until(() => SceneManager.GetActiveScene().name == "Stage_Select" && !flow.IsSwitchingScene);
         Assert.IsTrue(flow.TrySelectStage(2));
-        yield return Until(() => SceneManager.GetActiveScene().name == "Stage2_Start" && !flow.IsSwitchingScene);
+        yield return Until(() => SceneManager.GetActiveScene().name == "Kitchen" && !flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive && GameObject.Find("WakeChef") != null);
         Assert.IsFalse(flow.IsStage1OpeningPending); Assert.IsNull(Object.FindFirstObjectByType(OpeningType));
         Assert.IsTrue(flow.ReturnToStageSelection());
         yield return Until(() => SceneManager.GetActiveScene().name == "Stage_Select" && !flow.IsSwitchingScene);

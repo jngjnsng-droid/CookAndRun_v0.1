@@ -1,0 +1,106 @@
+{
+  "branch": "stage2",
+  "base": "f633f01",
+  "unity": "6000.0.65f1",
+  "muted": true,
+  "isolatedPlayerPrefs": true,
+  "total": 15,
+  "passed": 15,
+  "runs": [
+    {
+      "file": "clock-fries.xml",
+      "total": 3,
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "file": "final-tests.xml",
+      "total": 15,
+      "passed": 14,
+      "failed": 1
+    },
+    {
+      "file": "layout-final.xml",
+      "total": 2,
+      "passed": 2,
+      "failed": 0
+    }
+  ],
+  "tests": [
+    {
+      "name": "Stage1DeliveryTests.AutomaticRequestsKeepClockAndEscapeIndependentOfBagModal",
+      "result": "Passed",
+      "run": "final-tests.xml"
+    },
+    {
+      "name": "Stage1DeliveryTests.ModalClockSceneRoundTripDeadlineAndRetryAreIndependent",
+      "result": "Passed",
+      "run": "final-tests.xml"
+    },
+    {
+      "name": "Stage2EndingTests.SkipDuringReturnStillLoadsKitchenAndCommitsOnce",
+      "result": "Passed",
+      "run": "final-tests.xml"
+    },
+    {
+      "name": "Stage2SchoolTests.ChoiceCanBeCaughtAndSchoolAssemblyLeavesControlsClickable",
+      "result": "Passed",
+      "run": "final-tests.xml"
+    },
+    {
+      "name": "Stage2SchoolTests.CorridorEndsHaveWalkableFloorAndStopAtOuterWalls",
+      "result": "Passed",
+      "run": "layout-final.xml"
+    },
+    {
+      "name": "Stage2SchoolTests.DeliveryDeadlineClosesConfirmationWithoutLateSettlement",
+      "result": "Passed",
+      "run": "final-tests.xml"
+    },
+    {
+      "name": "Stage2SchoolTests.ForcedFailureOverridesTargetAndRetryPreservesWalletAtStage2",
+      "result": "Passed",
+      "run": "final-tests.xml"
+    },
+    {
+      "name": "Stage2SchoolTests.HiddenWindowRunsPatrolAndClockThenCaughtFailureAndRetry",
+      "result": "Passed",
+      "run": "final-tests.xml"
+    },
+    {
+      "name": "Stage2SchoolTests.PatrolDetectsFrontAndFastCrossingButHiddenAndInteractionAreSafe",
+      "result": "Passed",
+      "run": "final-tests.xml"
+    },
+    {
+      "name": "Stage2SchoolTests.PatrolPausePreservesDecisionsAndFramePartitionDoesNotChangeRoute",
+      "result": "Passed",
+      "run": "final-tests.xml"
+    },
+    {
+      "name": "Stage2SchoolTests.RandomPatrolTurnsInsideCorridorAndVariesAcrossAttempts",
+      "result": "Passed",
+      "run": "final-tests.xml"
+    },
+    {
+      "name": "Stage2SchoolTests.SchoolDeliveryUsesStudentPosesAndSingleSettlement",
+      "result": "Passed",
+      "run": "final-tests.xml"
+    },
+    {
+      "name": "Stage2SchoolTests.SchoolLayoutHasWideEndSpacesAndAlignedDoorArtwork",
+      "result": "Passed",
+      "run": "layout-final.xml"
+    },
+    {
+      "name": "Stage2SchoolTests.SchoolOrdersRespectQuantitiesAndExactContentsWithoutChangingStage1",
+      "result": "Passed",
+      "run": "final-tests.xml"
+    },
+    {
+      "name": "Stage2SchoolTests.SelectionKitchenSchoolClearAndSavedUnlockKeepExistingProgress",
+      "result": "Passed",
+      "run": "final-tests.xml"
+    }
+  ]
+}

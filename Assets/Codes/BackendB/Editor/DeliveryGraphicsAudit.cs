@@ -79,13 +79,13 @@ namespace CookAndRun.Delivery.Editor
         // 편집/Play 양쪽에서 저장된 씬을 렌더한다. 임시 RenderTexture만 생성하고 씬/Canvas 설정은 복원한다.
         public static void CaptureScene(string path,int width,int height)
         {
-            var camera=Camera.main;var target=new RenderTexture(width,height,24);var oldTarget=camera.targetTexture;var oldActive=RenderTexture.active;
+            var camera=Camera.main;var target=new RenderTexture(width,height,24);var oldTarget=camera.targetTexture;var oldActive=RenderTexture.active;float oldAspect=camera.aspect;
             var canvases=Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Where(c=>c.isRootCanvas&&c.renderMode==RenderMode.ScreenSpaceOverlay).ToArray();
             var cameras=canvases.Select(c=>c.worldCamera).ToArray();var distances=canvases.Select(c=>c.planeDistance).ToArray();
             var scalers=canvases.Select(c=>c.GetComponent<CanvasScaler>()).ToArray();var scales=canvases.Select(c=>c.scaleFactor).ToArray();var scalerEnabled=scalers.Select(s=>s!=null&&s.enabled).ToArray();
             var image=new Texture2D(width,height,TextureFormat.RGB24,false);
             try {
-                camera.targetTexture=target;
+                camera.targetTexture=target;camera.aspect=(float)width/height;
                 for(int i=0;i<canvases.Length;i++) {
                     var canvas=canvases[i];canvas.renderMode=RenderMode.ScreenSpaceCamera;canvas.worldCamera=camera;canvas.planeDistance=1;
                     if(scalers[i]!=null){scalers[i].enabled=false;if(scalers[i].uiScaleMode==CanvasScaler.ScaleMode.ScaleWithScreenSize)canvas.scaleFactor=Mathf.Sqrt(width/scalers[i].referenceResolution.x*height/scalers[i].referenceResolution.y);}
@@ -96,6 +96,9 @@ namespace CookAndRun.Delivery.Editor
                 foreach(var hud in Object.FindObjectsByType<CookAndRun.Cooking.BurgerAssemblyHud>(FindObjectsSortMode.None))hud.SendMessage("LateUpdate");
                 Canvas.ForceUpdateCanvases();
                 foreach(var view in Object.FindObjectsByType<TutorialDeliveryView>(FindObjectsSortMode.None))view.SendMessage("LateUpdate");
+                foreach(var view in Object.FindObjectsByType<DeliveryFirstPersonPresentation>(FindObjectsSortMode.None))view.SendMessage("LateUpdate");
+                foreach(var view in Object.FindObjectsByType<SchoolPaymentView>(FindObjectsSortMode.None))view.SendMessage("LateUpdate");
+                foreach(var school in Object.FindObjectsByType<SchoolDeliveryController>(FindObjectsSortMode.None))if(school.Patrol!=null)school.SendMessage("UpdateTeacher");
                 // 해상도 변경 뒤 안내 카드도 실제 Canvas 크기로 재배치한 후 캡처한다.
                 foreach(var guide in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
                     if(guide.GetType().Name=="GuidedKitchenTutorial" || guide.GetType().Name=="TutorialCookingLesson")guide.SendMessage("LateUpdate");
@@ -105,7 +108,7 @@ namespace CookAndRun.Delivery.Editor
                 Directory.CreateDirectory(Path.GetDirectoryName(path));File.WriteAllBytes(path,image.EncodeToPNG());
             } finally {
                 for(int i=0;i<canvases.Length;i++){canvases[i].renderMode=RenderMode.ScreenSpaceOverlay;canvases[i].worldCamera=cameras[i];canvases[i].planeDistance=distances[i];canvases[i].scaleFactor=scales[i];if(scalers[i]!=null)scalers[i].enabled=scalerEnabled[i];}
-                camera.targetTexture=oldTarget;RenderTexture.active=oldActive;Object.DestroyImmediate(image);Object.DestroyImmediate(target);
+                camera.targetTexture=oldTarget;camera.aspect=oldAspect;RenderTexture.active=oldActive;Object.DestroyImmediate(image);Object.DestroyImmediate(target);
             }
         }
     }

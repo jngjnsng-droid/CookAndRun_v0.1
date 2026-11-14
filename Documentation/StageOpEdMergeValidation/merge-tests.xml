@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="25" result="Failed(Child)" total="25" passed="19" failed="6" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-11 11:55:21Z" end-time="2026-11-11 11:55:56Z" duration="35.7574541">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_Stage2Validation_20261110" fullname="CookAndRun_Stage2Validation_20261110" runstate="Runnable" testcasecount="282" result="Failed" site="Child" start-time="2026-11-11 11:55:21Z" end-time="2026-11-11 11:55:56Z" duration="35.757454" total="25" passed="19" failed="6" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1356" name="CookAndRun.Transition.Tests.dll" fullname="C:/Users/user/OneDrive/바탕 화면/sw-project/CookAndRun_v0.1/UserSettings/AudioValidation2/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="116" result="Failed" site="Child" start-time="2026-11-11 11:55:21Z" end-time="2026-11-11 11:55:56Z" duration="35.660300" total="25" passed="19" failed="6" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="3096" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestFixture" id="1264" name="SceneTransitionTests" fullname="SceneTransitionTests" classname="SceneTransitionTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-11 11:52:12Z" end-time="2026-11-11 11:52:23Z" duration="11.257131" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1266" name="GameStartKeepsMotorcycleOnBlackThroughBootstrapScene" fullname="SceneTransitionTests.GameStartKeepsMotorcycleOnBlackThroughBootstrapScene" methodname="GameStartKeepsMotorcycleOnBlackThroughBootstrapScene" classname="SceneTransitionTests" runstate="Runnable" seed="1708921703" result="Passed" start-time="2026-11-11 11:51:38Z" end-time="2026-11-11 11:52:08Z" duration="30.091331" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1265" name="TransitionUsesSheetAndReleasesLoadingThenSkipsBurger" fullname="SceneTransitionTests.TransitionUsesSheetAndReleasesLoadingThenSkipsBurger" methodname="TransitionUsesSheetAndReleasesLoadingThenSkipsBurger" classname="SceneTransitionTests" runstate="Runnable" seed="999501936" result="Passed" start-time="2026-11-11 11:52:08Z" end-time="2026-11-11 11:52:23Z" duration="15.417866" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1280" name="Stage1EndingTests" fullname="Stage1EndingTests" classname="Stage1EndingTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-11 11:53:09Z" end-time="2026-11-11 11:53:10Z" duration="0.809168" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1281" name="AssetsHaveStableScaleFootPivotsAndMatchingPhoneBounds" fullname="Stage1EndingTests.AssetsHaveStableScaleFootPivotsAndMatchingPhoneBounds" methodname="AssetsHaveStableScaleFootPivotsAndMatchingPhoneBounds" classname="Stage1EndingTests" runstate="Runnable" seed="359495559" result="Passed" start-time="2026-11-11 11:52:23Z" end-time="2026-11-11 11:52:23Z" duration="0.036238" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1283" name="BelowTargetKeepsPlayingAfterThreeOrders" fullname="Stage1EndingTests.BelowTargetKeepsPlayingAfterThreeOrders" methodname="BelowTargetKeepsPlayingAfterThreeOrders" classname="Stage1EndingTests" runstate="Runnable" seed="1880146433" result="Passed" start-time="2026-11-11 11:52:23Z" end-time="2026-11-11 11:52:28Z" duration="4.379944" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1284" name="FullEndingReturnsToKitchenAndShowsReviewWhileClockIsStopped" fullname="Stage1EndingTests.FullEndingReturnsToKitchenAndShowsReviewWhileClockIsStopped" methodname="FullEndingReturnsToKitchenAndShowsReviewWhileClockIsStopped" classname="Stage1EndingTests" runstate="Runnable" seed="770318754" result="Passed" start-time="2026-11-11 11:52:28Z" end-time="2026-11-11 11:52:59Z" duration="30.928920" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1285" name="SkipStillReturnsToKitchenAndCompletesOnce" fullname="Stage1EndingTests.SkipStillReturnsToKitchenAndCompletesOnce" methodname="SkipStillReturnsToKitchenAndCompletesOnce" classname="Stage1EndingTests" runstate="Runnable" seed="598526063" result="Passed" start-time="2026-11-11 11:52:59Z" end-time="2026-11-11 11:53:05Z" duration="6.787093" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1282" name="ThreeSettlementsGateEndingAndCompletionIsExactlyOnce" fullname="Stage1EndingTests.ThreeSettlementsGateEndingAndCompletionIsExactlyOnce" methodname="ThreeSettlementsGateEndingAndCompletionIsExactlyOnce" classname="Stage1EndingTests" runstate="Runnable" seed="242029197" result="Passed" start-time="2026-11-11 11:53:05Z" end-time="2026-11-11 11:53:10Z" duration="4.756535" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1293" name="Stage2EndingTests" fullname="Stage2EndingTests" classname="Stage2EndingTests" runstate="Runnable" testcasecount="7" result="Failed" site="Child" start-time="2026-11-11 11:53:59Z" end-time="2026-11-11 11:54:04Z" duration="4.846394" total="7" passed="1" failed="6" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1299" name="BelowTargetTimeExpiryUsesFailureWithoutEnding" fullname="Stage2EndingTests.BelowTargetTimeExpiryUsesFailureWithoutEnding" methodname="BelowTargetTimeExpiryUsesFailureWithoutEnding" classname="Stage2EndingTests" runstate="Runnable" seed="1125794687" result="Failed" start-time="2026-11-11 11:53:10Z" end-time="2026-11-11 11:53:20Z" duration="10.146426" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <failure>
+            <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+            <stack-trace><![CDATA[at Stage2EndingTests+<StartRun>d__10.MoveNext () [0x0011d] in C:\Users\user\OneDrive\바탕 화면\sw-project\CookAndRun_v0.1\UserSettings\AudioValidation2\Assets\Tests\BackendA\Editor\Stage2EndingTests.cs:53
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@24afccc4ed24\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+        </test-case>
+        <test-case id="1295" name="FullEndingShowsThreeReviewsThenCommitsSuccessOnce" fullname="Stage2EndingTests.FullEndingShowsThreeReviewsThenCommitsSuccessOnce" methodname="FullEndingShowsThreeReviewsThenCommitsSuccessOnce" classname="Stage2EndingTests" runstate="Runnable" seed="108878615" result="Failed" start-time="2026-11-11 11:53:20Z" end-time="2026-11-11 11:53:29Z" duration="8.758507" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <failure>
+            <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+            <stack-trace><![CDATA[at Stage2EndingTests+<StartRun>d__10.MoveNext () [0x0011d] in C:\Users\user\OneDrive\바탕 화면\sw-project\CookAndRun_v0.1\UserSettings\AudioValidation2\Assets\Tests\BackendA\Editor\Stage2EndingTests.cs:53
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@24afccc4ed24\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+        </test-case>
+        <test-case id="1298" name="MissingOptionalPhoneAndSoundsStillCompletes" fullname="Stage2EndingTests.MissingOptionalPhoneAndSoundsStillCompletes" methodname="MissingOptionalPhoneAndSoundsStillCompletes" classname="Stage2EndingTests" runstate="Runnable" seed="1019721045" result="Failed" start-time="2026-11-11 11:53:29Z" end-time="2026-11-11 11:53:38Z" duration="8.942509" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <failure>
+            <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+            <stack-trace><![CDATA[at Stage2EndingTests+<StartRun>d__10.MoveNext () [0x0011d] in C:\Users\user\OneDrive\바탕 화면\sw-project\CookAndRun_v0.1\UserSettings\AudioValidation2\Assets\Tests\BackendA\Editor\Stage2EndingTests.cs:53
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@24afccc4ed24\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+        </test-case>
+        <test-case id="1294" name="OriginalSpritesHaveStablePixelsAndSeparateCards" fullname="Stage2EndingTests.OriginalSpritesHaveStablePixelsAndSeparateCards" methodname="OriginalSpritesHaveStablePixelsAndSeparateCards" classname="Stage2EndingTests" runstate="Runnable" seed="802558210" result="Passed" start-time="2026-11-11 11:53:38Z" end-time="2026-11-11 11:53:38Z" duration="0.021656" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1296" name="SkipDuringReturnStillLoadsKitchenAndCommitsOnce" fullname="Stage2EndingTests.SkipDuringReturnStillLoadsKitchenAndCommitsOnce" methodname="SkipDuringReturnStillLoadsKitchenAndCommitsOnce" classname="Stage2EndingTests" runstate="Runnable" seed="1280276656" result="Failed" start-time="2026-11-11 11:53:38Z" end-time="2026-11-11 11:53:46Z" duration="8.200852" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <failure>
+            <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+            <stack-trace><![CDATA[at Stage2EndingTests+<StartRun>d__10.MoveNext () [0x0011d] in C:\Users\user\OneDrive\바탕 화면\sw-project\CookAndRun_v0.1\UserSettings\AudioValidation2\Assets\Tests\BackendA\Editor\Stage2EndingTests.cs:53
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@24afccc4ed24\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+        </test-case>
+        <test-case id="1297" name="SkipDuringReviewsRestoresCameraAndUi" fullname="Stage2EndingTests.SkipDuringReviewsRestoresCameraAndUi" methodname="SkipDuringReviewsRestoresCameraAndUi" classname="Stage2EndingTests" runstate="Runnable" seed="1316339564" result="Failed" start-time="2026-11-11 11:53:46Z" end-time="2026-11-11 11:53:54Z" duration="8.034952" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <failure>
+            <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+            <stack-trace><![CDATA[at Stage2EndingTests+<StartRun>d__10.MoveNext () [0x0011d] in C:\Users\user\OneDrive\바탕 화면\sw-project\CookAndRun_v0.1\UserSettings\AudioValidation2\Assets\Tests\BackendA\Editor\Stage2EndingTests.cs:53
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@24afccc4ed24\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+        </test-case>
+        <test-case id="1300" name="SuccessfulTimeExpiryDefersResultAndUnlockUntilEnding" fullname="Stage2EndingTests.SuccessfulTimeExpiryDefersResultAndUnlockUntilEnding" methodname="SuccessfulTimeExpiryDefersResultAndUnlockUntilEnding" classname="Stage2EndingTests" runstate="Runnable" seed="1655151025" result="Failed" start-time="2026-11-11 11:53:54Z" end-time="2026-11-11 11:54:04Z" duration="9.204597" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <failure>
+            <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+            <stack-trace><![CDATA[at Stage2EndingTests+<StartRun>d__10.MoveNext () [0x0011d] in C:\Users\user\OneDrive\바탕 화면\sw-project\CookAndRun_v0.1\UserSettings\AudioValidation2\Assets\Tests\BackendA\Editor\Stage2EndingTests.cs:53
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@24afccc4ed24\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1301" name="Stage2OpeningTests" fullname="Stage2OpeningTests" classname="Stage2OpeningTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-11 11:54:22Z" end-time="2026-11-11 11:54:48Z" duration="25.991758" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1305" name="DirectEntrySkipAndReentryRestoreState" fullname="Stage2OpeningTests.DirectEntrySkipAndReentryRestoreState" methodname="DirectEntrySkipAndReentryRestoreState" classname="Stage2OpeningTests" runstate="Runnable" seed="804919072" result="Passed" start-time="2026-11-11 11:54:04Z" end-time="2026-11-11 11:54:18Z" duration="14.599512" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1302" name="ImportedSheetAndBannerUseOriginalPixelsAndUniformScale" fullname="Stage2OpeningTests.ImportedSheetAndBannerUseOriginalPixelsAndUniformScale" methodname="ImportedSheetAndBannerUseOriginalPixelsAndUniformScale" classname="Stage2OpeningTests" runstate="Runnable" seed="1836690835" result="Passed" start-time="2026-11-11 11:54:18Z" end-time="2026-11-11 11:54:18Z" duration="0.018841" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1303" name="SelectingChapterDoesNotInventClearRewards" fullname="Stage2OpeningTests.SelectingChapterDoesNotInventClearRewards" methodname="SelectingChapterDoesNotInventClearRewards" classname="Stage2OpeningTests" runstate="Runnable" seed="673035819" result="Passed" start-time="2026-11-11 11:54:18Z" end-time="2026-11-11 11:54:18Z" duration="0.001160" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1304" name="SelectionPlaysAllPosesAndStartsOneOrderBatch" fullname="Stage2OpeningTests.SelectionPlaysAllPosesAndStartsOneOrderBatch" methodname="SelectionPlaysAllPosesAndStartsOneOrderBatch" classname="Stage2OpeningTests" runstate="Runnable" seed="696608108" result="Passed" start-time="2026-11-11 11:54:18Z" end-time="2026-11-11 11:54:48Z" duration="29.589411" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1306" name="Stage2SchoolTests" fullname="Stage2SchoolTests" classname="Stage2SchoolTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-11 11:55:21Z" end-time="2026-11-11 11:55:56Z" duration="35.638614" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1313" name="ChoiceCanBeCaughtAndSchoolAssemblyLeavesControlsClickable" fullname="Stage2SchoolTests.ChoiceCanBeCaughtAndSchoolAssemblyLeavesControlsClickable" methodname="ChoiceCanBeCaughtAndSchoolAssemblyLeavesControlsClickable" classname="Stage2SchoolTests" runstate="Runnable" seed="1325342525" result="Passed" start-time="2026-11-11 11:54:48Z" end-time="2026-11-11 11:54:58Z" duration="10.613014" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1309" name="ForcedFailureOverridesTargetAndRetryPreservesWalletAtStage2" fullname="Stage2SchoolTests.ForcedFailureOverridesTargetAndRetryPreservesWalletAtStage2" methodname="ForcedFailureOverridesTargetAndRetryPreservesWalletAtStage2" classname="Stage2SchoolTests" runstate="Runnable" seed="1791638869" result="Passed" start-time="2026-11-11 11:54:59Z" end-time="2026-11-11 11:54:59Z" duration="0.034351" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1310" name="HiddenWindowRunsPatrolAndClockThenCaughtFailureAndRetry" fullname="Stage2SchoolTests.HiddenWindowRunsPatrolAndClockThenCaughtFailureAndRetry" methodname="HiddenWindowRunsPatrolAndClockThenCaughtFailureAndRetry" classname="Stage2SchoolTests" runstate="Runnable" seed="1207541248" result="Passed" start-time="2026-11-11 11:54:59Z" end-time="2026-11-11 11:55:11Z" duration="12.001883" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1308" name="PatrolDetectsFrontAndFastCrossingButHiddenAndInteractionAreSafe" fullname="Stage2SchoolTests.PatrolDetectsFrontAndFastCrossingButHiddenAndInteractionAreSafe" methodname="PatrolDetectsFrontAndFastCrossingButHiddenAndInteractionAreSafe" classname="Stage2SchoolTests" runstate="Runnable" seed="1947950948" result="Passed" start-time="2026-11-11 11:55:11Z" end-time="2026-11-11 11:55:11Z" duration="0.014268" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1311" name="SchoolDeliveryUsesStudentPosesAndSingleSettlement" fullname="Stage2SchoolTests.SchoolDeliveryUsesStudentPosesAndSingleSettlement" methodname="SchoolDeliveryUsesStudentPosesAndSingleSettlement" classname="Stage2SchoolTests" runstate="Runnable" seed="307434495" result="Passed" start-time="2026-11-11 11:55:11Z" end-time="2026-11-11 11:55:17Z" duration="6.717722" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1307" name="SchoolOrdersRespectQuantitiesAndExactContentsWithoutChangingStage1" fullname="Stage2SchoolTests.SchoolOrdersRespectQuantitiesAndExactContentsWithoutChangingStage1" methodname="SchoolOrdersRespectQuantitiesAndExactContentsWithoutChangingStage1" classname="Stage2SchoolTests" runstate="Runnable" seed="757377531" result="Passed" start-time="2026-11-11 11:55:17Z" end-time="2026-11-11 11:55:17Z" duration="0.097002" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1312" name="SelectionKitchenSchoolClearAndSavedUnlockKeepExistingProgress" fullname="Stage2SchoolTests.SelectionKitchenSchoolClearAndSavedUnlockKeepExistingProgress" methodname="SelectionKitchenSchoolClearAndSavedUnlockKeepExistingProgress" classname="Stage2SchoolTests" runstate="Runnable" seed="2140265881" result="Passed" start-time="2026-11-11 11:55:17Z" end-time="2026-11-11 11:55:56Z" duration="39.030352" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:/Users/user/AppData/LocalLow/DefaultCompany/CookAndRun_Stage2Validation_20261110\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

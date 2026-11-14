@@ -32,6 +32,9 @@ namespace CookAndRun.Cooking
         private readonly Text[] detailNames=new Text[11],detailCounts=new Text[11];
         private readonly Dictionary<BurgerIngredient,Sprite> ingredientIcons=new Dictionary<BurgerIngredient,Sprite>();
         private int detailRows;
+        private CookAndRun.Delivery.Stage1OrderBoard schoolNote;
+        private readonly List<Text> bagNoteLabels=new List<Text>();
+        private readonly List<Button> noteButtons=new List<Button>();
         private bool detailLayoutDirty=true;
         private Rect lastDetailRoot,lastDetailSlot,lastDetailInventory,lastDetailGuide,lastDetailOrder;
         private int lastDetailRows=-1;
@@ -144,6 +147,7 @@ namespace CookAndRun.Cooking
                 detailNames[i].GetComponent<Outline>().enabled=detailCounts[i].GetComponent<Outline>().enabled=false;
             }
             foodDetailsPanel.gameObject.SetActive(false);
+            if(CookAndRun.Delivery.Stage1Run.Instance?.IsSchool==true)BuildSchoolNote(root,bag,panelRect);
             Subscribe(); Refresh(); SetOpen(false);
         }
         private void OwnIcon(FoodItem kind, Sprite sprite) { icons[kind] = sprite; if (sprite != null && !KitchenFoodSprites.IsSharedBeverage(sprite)) owned.Add(sprite); }
@@ -196,6 +200,45 @@ namespace CookAndRun.Cooking
             summary.text = "배달 가방 " + owner.TotalBagCount + "/" + owner.State.BagCapacity + "  ·  포장 대기 " + owner.State.Count + "개";
             pageLabel.text = (page+1) + " / " + PageCount() + "  ·  선택 " + selectedCount + "개";
             packButton.interactable = selectedCount > 0 && owner.TotalBagCount < owner.State.BagCapacity;
+            if(schoolNote!=null) {
+                var run=CookAndRun.Delivery.Stage1Run.Instance;var delivery=run?.Batch?.Delivery;int carried=delivery?.BagCount??0;
+                for(int i=0;i<bagNoteLabels.Count;i++) {
+                    string id=i<carried?delivery.BagIds[i]:i-carried<owner.State.Bags.Count?owner.State.Bags[i-carried].Id:null;
+                    string note=run.ReadBagNote(id);
+                    bagNoteLabels[i].text=string.IsNullOrEmpty(note)?"":note.Replace("학년 ","-");
+                }
+                for(int i=0;i<noteButtons.Count;i++) {
+                    bool chosen=owner.BagNoteRoom==(i==0?0:100+i);
+                    noteButtons[i].GetComponentInChildren<Text>().text=(chosen?"● ":"")+(i==0?"없음":"1-"+i);
+                }
+            }
+        }
+        void BuildSchoolNote(RectTransform root,RectTransform bag,RectTransform inventory)
+        {
+            bag.anchoredPosition=new Vector2(-90,20);bag.localScale=Vector3.one*.76f;
+            inventory.anchoredPosition=new Vector2(570,0);
+            summary.rectTransform.anchoredPosition=new Vector2(-90,260);summary.rectTransform.sizeDelta=new Vector2(520,60);summary.fontSize=22;
+            bagDetails.rectTransform.anchoredPosition=new Vector2(-90,-350);bagDetails.rectTransform.sizeDelta=new Vector2(520,190);bagDetails.fontSize=20;
+            var memo=Rect("SchoolPackingOrder",root,Vector2.one*.5f,new Vector2(-665,130),new Vector2(460,500));
+            memo.gameObject.AddComponent<Image>();
+            var legacy=Label("Legacy",memo,Vector2.zero,Vector2.one,12);
+            var close=Rect("Close",memo,Vector2.one*.5f,Vector2.zero,Vector2.one);close.gameObject.AddComponent<Image>();
+            var closeButton=close.gameObject.AddComponent<Button>();
+            schoolNote=memo.gameObject.AddComponent<CookAndRun.Delivery.Stage1OrderBoard>();
+            schoolNote.Initialize(CookAndRun.Delivery.Stage1Run.Instance,legacy,closeButton);schoolNote.SetReadingWidth(460);close.gameObject.SetActive(false);
+            Label("NoteHint",root,new Vector2(-665,-155),new Vector2(460,50),23).text="다음 봉투에 붙일 반 메모";
+            for(int i=0;i<6;i++) {
+                int room=i==0?0:100+i;
+                var button=CookAndRun.Delivery.DeliveryReadableStyle.CreateButton(root,"BagNote"+i,i==0?"없음":"1-"+i);
+                var r=(RectTransform)button.transform;r.anchorMin=r.anchorMax=Vector2.one*.5f;r.pivot=Vector2.one*.5f;
+                r.anchoredPosition=new Vector2(-819+i%3*154,-215-i/3*54);r.sizeDelta=new Vector2(142,44);
+                button.onClick.AddListener(()=>owner.SelectBagNote(room));noteButtons.Add(button);
+            }
+            foreach(var slot in bagSlots) {
+                var label=Label("RoomNote",slot.transform,new Vector2(0,-30),new Vector2(108,38),26);
+                label.color=CookAndRun.Delivery.DeliveryReadableStyle.Ink;label.GetComponent<Outline>().effectColor=new Color(1,.96f,.84f);
+                bagNoteLabels.Add(label);
+            }
         }
         /// <summary>오른쪽 포장대 슬롯 hover/focus 담당. 현재 페이지의 실제 버거 기록/음료 종류를 읽기만 한다.</summary>
         public void ShowFoodDetails(int visibleSlot)
@@ -237,7 +280,7 @@ namespace CookAndRun.Cooking
             if(foodDetailsText!=null)foodDetailsText.text="";
             detailRows=0;
         }
-        private void LateUpdate() { if (hoveredSlot >= 0) LayoutFoodDetails(); }
+        private void LateUpdate() { if(schoolNote!=null && owner.IsOpen)schoolNote.Refresh();if (hoveredSlot >= 0) LayoutFoodDetails(); }
         private void LayoutFoodDetails()
         {
             var root = (RectTransform)canvas.transform;
@@ -265,6 +308,7 @@ namespace CookAndRun.Cooking
             var obstacles=DeliveryUiLayout.HudObstacles(root,foodDetailsPanel,true);
             DeliveryUiLayout.Reserve(obstacles,InventoryRect,root,12);
             DeliveryUiLayout.Reserve(obstacles,PackButtonRect,root,16);
+            if(schoolNote!=null)DeliveryUiLayout.Reserve(obstacles,(RectTransform)schoolNote.transform,root,12);
             // 원본 포장대 바깥의 양옆을 우선하되 세로 중심은 실제 선택 슬롯을 따라간다.
             float half=foodDetailsPanel.rect.width*.5f;
             float x=inventory.xMax+half+14;

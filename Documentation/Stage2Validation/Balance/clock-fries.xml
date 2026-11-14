@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Passed" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-11 12:39:37Z" end-time="2026-11-11 12:39:42Z" duration="4.9809633">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_Stage2Validation_20261110" fullname="CookAndRun_Stage2Validation_20261110" runstate="Runnable" testcasecount="283" result="Passed" start-time="2026-11-11 12:39:37Z" end-time="2026-11-11 12:39:42Z" duration="4.980963" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1357" name="CookAndRun.Transition.Tests.dll" fullname="C:/Users/user/OneDrive/바탕 화면/sw-project/CookAndRun_v0.1/UserSettings/AudioValidation2/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="117" result="Passed" start-time="2026-11-11 12:39:37Z" end-time="2026-11-11 12:39:42Z" duration="4.861355" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="65956" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1306" name="Stage2SchoolTests" fullname="Stage2SchoolTests" classname="Stage2SchoolTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-11-11 12:39:37Z" end-time="2026-11-11 12:39:42Z" duration="4.854368" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1312" name="DeliveryDeadlineClosesConfirmationWithoutLateSettlement" fullname="Stage2SchoolTests.DeliveryDeadlineClosesConfirmationWithoutLateSettlement" methodname="DeliveryDeadlineClosesConfirmationWithoutLateSettlement" classname="Stage2SchoolTests" runstate="Runnable" seed="259807413" result="Passed" start-time="2026-11-11 12:39:25Z" end-time="2026-11-11 12:39:33Z" duration="8.542262" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1311" name="SchoolDeliveryUsesStudentPosesAndSingleSettlement" fullname="Stage2SchoolTests.SchoolDeliveryUsesStudentPosesAndSingleSettlement" methodname="SchoolDeliveryUsesStudentPosesAndSingleSettlement" classname="Stage2SchoolTests" runstate="Runnable" seed="184168006" result="Passed" start-time="2026-11-11 12:39:33Z" end-time="2026-11-11 12:39:42Z" duration="8.959595" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1307" name="SchoolOrdersRespectQuantitiesAndExactContentsWithoutChangingStage1" fullname="Stage2SchoolTests.SchoolOrdersRespectQuantitiesAndExactContentsWithoutChangingStage1" methodname="SchoolOrdersRespectQuantitiesAndExactContentsWithoutChangingStage1" classname="Stage2SchoolTests" runstate="Runnable" seed="672614165" result="Passed" start-time="2026-11-11 12:39:42Z" end-time="2026-11-11 12:39:42Z" duration="0.051120" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:/Users/user/AppData/LocalLow/DefaultCompany/CookAndRun_Stage2Validation_20261110\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

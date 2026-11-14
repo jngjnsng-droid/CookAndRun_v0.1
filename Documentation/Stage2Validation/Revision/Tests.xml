@@ -1,0 +1,165 @@
+<?xml version='1.0' encoding='utf-8'?>
+<test-run result="Passed" total="36" passed="36" failed="0" description="Latest result per test across scoped Unity validation runs; not a single run.">
+  <test-case id="1266" name="GameStartKeepsMotorcycleOnBlackThroughBootstrapScene" fullname="SceneTransitionTests.GameStartKeepsMotorcycleOnBlackThroughBootstrapScene" methodname="GameStartKeepsMotorcycleOnBlackThroughBootstrapScene" classname="SceneTransitionTests" runstate="Runnable" seed="643646134" result="Passed" start-time="2026-11-10 14:56:06Z" end-time="2026-11-10 14:56:32Z" duration="26.062050" asserts="0" validation-source="revision-tests.xml">
+    <properties>
+      <property name="_JOINTYPE" value="UnityCombinatorial" />
+    </properties>
+  </test-case>
+  <test-case id="1265" name="TransitionUsesSheetAndReleasesLoadingThenSkipsBurger" fullname="SceneTransitionTests.TransitionUsesSheetAndReleasesLoadingThenSkipsBurger" methodname="TransitionUsesSheetAndReleasesLoadingThenSkipsBurger" classname="SceneTransitionTests" runstate="Runnable" seed="1815864658" result="Passed" start-time="2026-11-10 14:56:32Z" end-time="2026-11-10 14:56:48Z" duration="15.583653" asserts="0" validation-source="revision-tests.xml">
+    <properties>
+      <property name="_JOINTYPE" value="UnityCombinatorial" />
+    </properties>
+  </test-case>
+  <test-case id="1275" name="AllThreeNpcsReceiveReactAndCloseWithTheCorrectEmotion" fullname="Stage1CustomerInteractionTests.AllThreeNpcsReceiveReactAndCloseWithTheCorrectEmotion" methodname="AllThreeNpcsReceiveReactAndCloseWithTheCorrectEmotion" classname="Stage1CustomerInteractionTests" runstate="Runnable" seed="924410357" result="Passed" start-time="2026-11-10 15:00:50Z" end-time="2026-11-10 15:00:59Z" duration="8.586879" asserts="0" validation-source="revision-regression.xml">
+    <properties>
+      <property name="_JOINTYPE" value="UnityCombinatorial" />
+    </properties>
+  </test-case>
+  <test-case id="1273" name="DoorsAutomaticallyShowOnlyTheirOrdersAndNeverReceipts" fullname="Stage1CustomerInteractionTests.DoorsAutomaticallyShowOnlyTheirOrdersAndNeverReceipts" methodname="DoorsAutomaticallyShowOnlyTheirOrdersAndNeverReceipts" classname="Stage1CustomerInteractionTests" runstate="Runnable" seed="1630343217" result="Passed" start-time="2026-11-10 15:00:59Z" end-time="2026-11-10 15:01:04Z" duration="5.691077" asserts="0" validation-source="revision-regression.xml">
+    <properties>
+      <property name="_JOINTYPE" value="UnityCombinatorial" />
+    </properties>
+  </test-case>
+  <test-case id="1279" name="DoorstepBagIsLargerBesideTheDoorAndPersistsInCorridor" fullname="Stage1CustomerInteractionTests.DoorstepBagIsLargerBesideTheDoorAndPersistsInCorridor" methodname="DoorstepBagIsLargerBesideTheDoorAndPersistsInCorridor" classname="Stage1CustomerInteractionTests" runstate="Runnable" seed="673099298" result="Passed" start-time="2026-11-10 15:01:04Z" end-time="2026-11-10 15:01:09Z" duration="4.965729" asserts="0" validation-source="revision-regression.xml">
+    <properties>
+      <property name="_JOINTYPE" value="UnityCombinatorial" />
+    </properties>
+  </test-case>
+  <test-case id="1274" name="EveryCustomerHasAllPosesAndBothScenesUseTheSavedArt" fullname="Stage1CustomerInteractionTests.EveryCustomerHasAllPosesAndBothScenesUseTheSavedArt" methodname="EveryCustomerHasAllPosesAndBothScenesUseTheSavedArt" classname="Stage1CustomerInteractionTests" runstate="Runnable" seed="864979786" result="Passed" start-time="2026-11-10 15:01:09Z" end-time="2026-11-10 15:01:10Z" duration="0.575259" asserts="0" validation-source="revision-regression.xml">
+    <properties />
+  </test-case>
+  <test-case id="1278" name="EveryDoorStartsWithThreeChoicesAndWrongRoomResidentAcceptsHandoff" fullname="Stage1CustomerInteractionTests.EveryDoorStartsWithThreeChoicesAndWrongRoomResidentAcceptsHandoff" methodname="EveryDoorStartsWithThreeChoicesAndWrongRoomResidentAcceptsHandoff" classname="Stage1CustomerInteractionTests" runstate="Runnable" seed="1309276090" result="Passed" start-time="2026-11-10 15:01:10Z" end-time="2026-11-10 15:01:16Z" duration="5.767857" asserts="0" validation-source="revision-regression.xml">
+    <properties>
+      <property name="_JOINTYPE" value="UnityCombinatorial" />
+    </properties>
+  </test-case>
+  <test-case id="1277" name="PauseAndDisableStopTheCallWithoutLeavingInputLocked" fullname="Stage1CustomerInteractionTests.PauseAndDisableStopTheCallWithoutLeavingInputLocked" methodname="PauseAndDisableStopTheCallWithoutLeavingInputLocked" classname="Stage1CustomerInteractionTests" runstate="Runnable" seed="1669725465" result="Passed" start-time="2026-11-10 15:01:16Z" end-time="2026-11-10 15:01:21Z" duration="5.485630" asserts="0" validation-source="revision-regression.xml">
+    <properties>
+      <property name="_JOINTYPE" value="UnityCombinatorial" />
+    </properties>
+  </test-case>
+  <test-case id="1276" name="RealOrdersConsumeAndSettleOnceThenReturnToTheNextDelivery" fullname="Stage1CustomerInteractionTests.RealOrdersConsumeAndSettleOnceThenReturnToTheNextDelivery" methodname="RealOrdersConsumeAndSettleOnceThenReturnToTheNextDelivery" classname="Stage1CustomerInteractionTests" runstate="Runnable" seed="2051240235" result="Passed" start-time="2026-11-10 15:01:21Z" end-time="2026-11-10 15:01:26Z" duration="5.279537" asserts="0" validation-source="revision-regression.xml">
+    <properties>
+      <property name="_JOINTYPE" value="UnityCombinatorial" />
+    </properties>
+  </test-case>
+  <test-case id="1192" name="AutomaticRequestsKeepClockAndEscapeIndependentOfBagModal" fullname="Stage1DeliveryTests.AutomaticRequestsKeepClockAndEscapeIndependentOfBagModal" methodname="AutomaticRequestsKeepClockAndEscapeIndependentOfBagModal" classname="Stage1DeliveryTests" runstate="Runnable" seed="370859446" result="Passed" start-time="2026-11-10 15:04:34Z" end-time="2026-11-10 15:04:41Z" duration="6.589606" asserts="0" validation-source="revision-final.xml">
+    <properties>
+      <property name="_JOINTYPE" value="UnityCombinatorial" />
+    </properties>
+  </test-case>
+  <test-case id="1182" name="BatchesHaveStableUniqueRoomsAndOnlySatisfiableRequests" fullname="Stage1DeliveryTests.BatchesHaveStableUniqueRoomsAndOnlySatisfiableRequests" methodname="BatchesHaveStableUniqueRoomsAndOnlySatisfiableRequests" classname="Stage1DeliveryTests" runstate="Runnable" seed="1317920988" result="Passed" start-time="2026-11-10 15:04:41Z" end-time="2026-11-10 15:04:41Z" duration="0.015478" asserts="0" validation-source="revision-final.xml">
+    <properties />
+  </test-case>
+  <test-case id="1191" name="DeliveryReactionIsClearedBeforeOtherDoorsAndRemainingBags" fullname="Stage1DeliveryTests.DeliveryReactionIsClearedBeforeOtherDoorsAndRemainingBags" methodname="DeliveryReactionIsClearedBeforeOtherDoorsAndRemainingBags" classname="Stage1DeliveryTests" runstate="Runnable" seed="125084562" result="Passed" start-time="2026-11-10 15:07:57Z" end-time="2026-11-10 15:08:06Z" duration="8.843563" asserts="0" validation-source="revision-confirm.xml">
+    <properties>
+      <property name="_JOINTYPE" value="UnityCombinatorial" />
+    </properties>
+  </test-case>
+  <test-case id="1183" name="EachBatchHasOneStandardAndTwoRandomQuantityOrdersWithoutChangingBuns" fullname="Stage1DeliveryTests.EachBatchHasOneStandardAndTwoRandomQuantityOrdersWithoutChangingBuns" methodname="EachBatchHasOneStandardAndTwoRandomQuantityOrdersWithoutChangingBuns" classname="Stage1DeliveryTests" runstate="Runnable" seed="1137720893" result="Passed" start-time="2026-11-10 15:04:45Z" end-time="2026-11-10 15:04:45Z" duration="0.180016" asserts="0" validation-source="revision-final.xml">
+    <properties />
+  </test-case>
+  <test-case id="1186" name="EarlyClearAndRetryRestoreStageEntryWalletWithFreshToken" fullname="Stage1DeliveryTests.EarlyClearAndRetryRestoreStageEntryWalletWithFreshToken" methodname="EarlyClearAndRetryRestoreStageEntryWalletWithFreshToken" classname="Stage1DeliveryTests" runstate="Runnable" seed="759833321" result="Passed" start-time="2026-11-10 15:04:45Z" end-time="2026-11-10 15:04:45Z" duration="0.007832" asserts="0" validation-source="revision-final.xml">
+    <properties />
+  </test-case>
+  <test-case id="1193" name="HudRemainsInsideWideShortAndPortraitGameViews" fullname="Stage1DeliveryTests.HudRemainsInsideWideShortAndPortraitGameViews" methodname="HudRemainsInsideWideShortAndPortraitGameViews" classname="Stage1DeliveryTests" runstate="Runnable" seed="1175318230" result="Passed" start-time="2026-11-10 15:04:45Z" end-time="2026-11-10 15:04:51Z" duration="6.126068" asserts="0" validation-source="revision-final.xml">
+    <properties>
+      <property name="_JOINTYPE" value="UnityCombinatorial" />
+    </properties>
+  </test-case>
+  <test-case id="1188" name="ModalClockSceneRoundTripDeadlineAndRetryAreIndependent" fullname="Stage1DeliveryTests.ModalClockSceneRoundTripDeadlineAndRetryAreIndependent" methodname="ModalClockSceneRoundTripDeadlineAndRetryAreIndependent" classname="Stage1DeliveryTests" runstate="Runnable" seed="1569882577" result="Passed" start-time="2026-11-10 15:04:51Z" end-time="2026-11-10 15:05:09Z" duration="17.789729" asserts="0" validation-source="revision-final.xml">
+    <properties>
+      <property name="_JOINTYPE" value="UnityCombinatorial" />
+    </properties>
+  </test-case>
+  <test-case id="1185" name="PenaltiesUseHighestRateAndWrongDeliveryStillCompletes" fullname="Stage1DeliveryTests.PenaltiesUseHighestRateAndWrongDeliveryStillCompletes" methodname="PenaltiesUseHighestRateAndWrongDeliveryStillCompletes" classname="Stage1DeliveryTests" runstate="Runnable" seed="542871923" result="Passed" start-time="2026-11-10 15:05:09Z" end-time="2026-11-10 15:05:09Z" duration="0.012117" asserts="0" validation-source="revision-final.xml">
+    <properties />
+  </test-case>
+  <test-case id="1190" name="ProductionEntryStartsOneThreeMinuteClockBeforeKitchen" fullname="Stage1DeliveryTests.ProductionEntryStartsOneThreeMinuteClockBeforeKitchen" methodname="ProductionEntryStartsOneThreeMinuteClockBeforeKitchen" classname="Stage1DeliveryTests" runstate="Runnable" seed="1398610039" result="Passed" start-time="2026-11-10 15:05:09Z" end-time="2026-11-10 15:05:18Z" duration="9.242112" asserts="0" validation-source="revision-final.xml">
+    <properties>
+      <property name="_JOINTYPE" value="UnityCombinatorial" />
+    </properties>
+  </test-case>
+  <test-case id="1184" name="SettlementRefusalAndReentrantCallbackNeverConsumeOrDoublePay" fullname="Stage1DeliveryTests.SettlementRefusalAndReentrantCallbackNeverConsumeOrDoublePay" methodname="SettlementRefusalAndReentrantCallbackNeverConsumeOrDoublePay" classname="Stage1DeliveryTests" runstate="Runnable" seed="926243363" result="Passed" start-time="2026-11-10 15:05:18Z" end-time="2026-11-10 15:05:18Z" duration="0.014399" asserts="0" validation-source="revision-final.xml">
+    <properties />
+  </test-case>
+  <test-case id="1187" name="ThreeCustomersShareBagsAndIncomeAndClearOnlyByButton" fullname="Stage1DeliveryTests.ThreeCustomersShareBagsAndIncomeAndClearOnlyByButton" methodname="ThreeCustomersShareBagsAndIncomeAndClearOnlyByButton" classname="Stage1DeliveryTests" runstate="Runnable" seed="616169212" result="Passed" start-time="2026-11-10 15:05:18Z" end-time="2026-11-10 15:05:43Z" duration="24.166589" asserts="0" validation-source="revision-final.xml">
+    <properties>
+      <property name="_JOINTYPE" value="UnityCombinatorial" />
+    </properties>
+  </test-case>
+  <test-case id="1189" name="WrongRoomAndFoodCompleteOnceWithoutRecreatingConsumedBag" fullname="Stage1DeliveryTests.WrongRoomAndFoodCompleteOnceWithoutRecreatingConsumedBag" methodname="WrongRoomAndFoodCompleteOnceWithoutRecreatingConsumedBag" classname="Stage1DeliveryTests" runstate="Runnable" seed="616018592" result="Passed" start-time="2026-11-10 15:05:43Z" end-time="2026-11-10 15:05:52Z" duration="8.907987" asserts="0" validation-source="revision-final.xml">
+    <properties>
+      <property name="_JOINTYPE" value="UnityCombinatorial" />
+    </properties>
+  </test-case>
+  <test-case id="1282" name="ActualPackedRecipesSatisfyAllGeneratedOrdersWithoutDiscount" fullname="Stage1FoodJudgementTests.ActualPackedRecipesSatisfyAllGeneratedOrdersWithoutDiscount" methodname="ActualPackedRecipesSatisfyAllGeneratedOrdersWithoutDiscount" classname="Stage1FoodJudgementTests" runstate="Runnable" seed="18980466" result="Passed" start-time="2026-11-10 15:01:26Z" end-time="2026-11-10 15:01:26Z" duration="0.034260" asserts="0" validation-source="revision-regression.xml">
+    <properties />
+  </test-case>
+  <test-case id="1281" name="StandardOrderAcceptsEveryKitchenIngredientOnceAndRejectsTheOldPartialBurger" fullname="Stage1FoodJudgementTests.StandardOrderAcceptsEveryKitchenIngredientOnceAndRejectsTheOldPartialBurger" methodname="StandardOrderAcceptsEveryKitchenIngredientOnceAndRejectsTheOldPartialBurger" classname="Stage1FoodJudgementTests" runstate="Runnable" seed="1318695801" result="Passed" start-time="2026-11-10 15:01:26Z" end-time="2026-11-10 15:01:26Z" duration="0.012040" asserts="0" validation-source="revision-regression.xml">
+    <properties />
+  </test-case>
+  <test-case id="1283" name="WrongRecipeDrinkOrAddressIsDistinguishedFromDeliveryActionMistakes" fullname="Stage1FoodJudgementTests.WrongRecipeDrinkOrAddressIsDistinguishedFromDeliveryActionMistakes" methodname="WrongRecipeDrinkOrAddressIsDistinguishedFromDeliveryActionMistakes" classname="Stage1FoodJudgementTests" runstate="Runnable" seed="875990524" result="Passed" start-time="2026-11-10 15:01:26Z" end-time="2026-11-10 15:01:26Z" duration="0.001391" asserts="0" validation-source="revision-regression.xml">
+    <properties />
+  </test-case>
+  <test-case id="1294" name="ChoiceCanBeCaughtAndSchoolAssemblyLeavesControlsClickable" fullname="Stage2SchoolTests.ChoiceCanBeCaughtAndSchoolAssemblyLeavesControlsClickable" methodname="ChoiceCanBeCaughtAndSchoolAssemblyLeavesControlsClickable" classname="Stage2SchoolTests" runstate="Runnable" seed="1631161806" result="Passed" start-time="2026-11-10 15:05:52Z" end-time="2026-11-10 15:06:03Z" duration="11.532687" asserts="0" validation-source="revision-final.xml">
+    <properties>
+      <property name="_JOINTYPE" value="UnityCombinatorial" />
+    </properties>
+  </test-case>
+  <test-case id="1290" name="ForcedFailureOverridesTargetAndRetryPreservesWalletAtStage2" fullname="Stage2SchoolTests.ForcedFailureOverridesTargetAndRetryPreservesWalletAtStage2" methodname="ForcedFailureOverridesTargetAndRetryPreservesWalletAtStage2" classname="Stage2SchoolTests" runstate="Runnable" seed="1930529755" result="Passed" start-time="2026-11-10 15:06:03Z" end-time="2026-11-10 15:06:03Z" duration="0.017076" asserts="0" validation-source="revision-final.xml">
+    <properties />
+  </test-case>
+  <test-case id="1291" name="HiddenWindowRunsPatrolAndClockThenCaughtFailureAndRetry" fullname="Stage2SchoolTests.HiddenWindowRunsPatrolAndClockThenCaughtFailureAndRetry" methodname="HiddenWindowRunsPatrolAndClockThenCaughtFailureAndRetry" classname="Stage2SchoolTests" runstate="Runnable" seed="1047313718" result="Passed" start-time="2026-11-10 15:06:03Z" end-time="2026-11-10 15:06:16Z" duration="12.664028" asserts="0" validation-source="revision-final.xml">
+    <properties>
+      <property name="_JOINTYPE" value="UnityCombinatorial" />
+    </properties>
+  </test-case>
+  <test-case id="1289" name="PatrolDetectsFrontAndFastCrossingButHiddenAndInteractionAreSafe" fullname="Stage2SchoolTests.PatrolDetectsFrontAndFastCrossingButHiddenAndInteractionAreSafe" methodname="PatrolDetectsFrontAndFastCrossingButHiddenAndInteractionAreSafe" classname="Stage2SchoolTests" runstate="Runnable" seed="846662186" result="Passed" start-time="2026-11-10 15:06:16Z" end-time="2026-11-10 15:06:16Z" duration="0.014284" asserts="0" validation-source="revision-final.xml">
+    <properties />
+  </test-case>
+  <test-case id="1292" name="SchoolDeliveryUsesStudentPosesAndSingleSettlement" fullname="Stage2SchoolTests.SchoolDeliveryUsesStudentPosesAndSingleSettlement" methodname="SchoolDeliveryUsesStudentPosesAndSingleSettlement" classname="Stage2SchoolTests" runstate="Runnable" seed="1755196513" result="Passed" start-time="2026-11-10 15:09:49Z" end-time="2026-11-10 15:09:55Z" duration="5.785472" asserts="0" validation-source="revision-layout.xml">
+    <properties>
+      <property name="_JOINTYPE" value="UnityCombinatorial" />
+      <property name="retryIteration" value="0" />
+      <property name="repeatIteration" value="0" />
+    </properties>
+    <output>Saving results to: C:/Users/user/AppData/LocalLow/DefaultCompany/CookAndRun_Stage2Validation_20261110\TestResults.xml
+</output>
+  </test-case>
+  <test-case id="1288" name="SchoolOrdersRespectQuantitiesAndExactContentsWithoutChangingStage1" fullname="Stage2SchoolTests.SchoolOrdersRespectQuantitiesAndExactContentsWithoutChangingStage1" methodname="SchoolOrdersRespectQuantitiesAndExactContentsWithoutChangingStage1" classname="Stage2SchoolTests" runstate="Runnable" seed="1871078928" result="Passed" start-time="2026-11-10 15:06:23Z" end-time="2026-11-10 15:06:23Z" duration="0.064021" asserts="0" validation-source="revision-final.xml">
+    <properties />
+  </test-case>
+  <test-case id="1293" name="SelectionKitchenSchoolClearAndSavedUnlockKeepExistingProgress" fullname="Stage2SchoolTests.SelectionKitchenSchoolClearAndSavedUnlockKeepExistingProgress" methodname="SelectionKitchenSchoolClearAndSavedUnlockKeepExistingProgress" classname="Stage2SchoolTests" runstate="Runnable" seed="613584839" result="Passed" start-time="2026-11-10 15:08:06Z" end-time="2026-11-10 15:08:23Z" duration="17.561722" asserts="0" validation-source="revision-confirm.xml">
+    <properties>
+      <property name="_JOINTYPE" value="UnityCombinatorial" />
+      <property name="retryIteration" value="0" />
+      <property name="repeatIteration" value="0" />
+    </properties>
+    <output>Saving results to: C:/Users/user/AppData/LocalLow/DefaultCompany/CookAndRun_Stage2Validation_20261110\TestResults.xml
+</output>
+  </test-case>
+  <test-case id="1296" name="FailureViewUsesSixFixedCellsBlackBackdropAndTwoActions" fullname="StageFailureScreenTests.FailureViewUsesSixFixedCellsBlackBackdropAndTwoActions" methodname="FailureViewUsesSixFixedCellsBlackBackdropAndTwoActions" classname="StageFailureScreenTests" runstate="Runnable" seed="1812068731" result="Passed" start-time="2026-11-10 15:02:11Z" end-time="2026-11-10 15:02:11Z" duration="0.274360" asserts="0" validation-source="revision-regression.xml">
+    <properties />
+  </test-case>
+  <test-case id="1302" name="ButtonsHaveUniformVisibleSizeAndAlignedCaptionsWithoutChangingClicks" fullname="StageSelectionAppearanceTests.ButtonsHaveUniformVisibleSizeAndAlignedCaptionsWithoutChangingClicks" methodname="ButtonsHaveUniformVisibleSizeAndAlignedCaptionsWithoutChangingClicks" classname="StageSelectionAppearanceTests" runstate="Runnable" seed="143891845" result="Passed" start-time="2026-11-10 15:02:11Z" end-time="2026-11-10 15:02:12Z" duration="0.261596" asserts="0" validation-source="revision-regression.xml">
+    <properties />
+  </test-case>
+  <test-case id="1303" name="ClearDimsButAllowsReplayAndHoverDarkensBothStates" fullname="StageSelectionAppearanceTests.ClearDimsButAllowsReplayAndHoverDarkensBothStates" methodname="ClearDimsButAllowsReplayAndHoverDarkensBothStates" classname="StageSelectionAppearanceTests" runstate="Runnable" seed="2033053270" result="Passed" start-time="2026-11-10 15:02:12Z" end-time="2026-11-10 15:02:28Z" duration="16.815911" asserts="0" validation-source="revision-regression.xml">
+    <properties>
+      <property name="_JOINTYPE" value="UnityCombinatorial" />
+    </properties>
+  </test-case>
+  <test-case id="1305" name="SelectionHasFiveWiredStagesQuestionAndUnwiredShop" fullname="StageSelectionTests.SelectionHasFiveWiredStagesQuestionAndUnwiredShop" methodname="SelectionHasFiveWiredStagesQuestionAndUnwiredShop" classname="StageSelectionTests" runstate="Runnable" seed="1779411145" result="Passed" start-time="2026-11-10 15:02:29Z" end-time="2026-11-10 15:02:29Z" duration="0.255330" asserts="0" validation-source="revision-regression.xml">
+    <properties />
+  </test-case>
+  <test-case id="1309" name="MenuSeparatesFreshAndContinueAndOnlyConfirmedFreshResetsProgress" fullname="StartGameChoiceTests.MenuSeparatesFreshAndContinueAndOnlyConfirmedFreshResetsProgress" methodname="MenuSeparatesFreshAndContinueAndOnlyConfirmedFreshResetsProgress" classname="StartGameChoiceTests" runstate="Runnable" seed="272027016" result="Passed" start-time="2026-11-10 15:02:29Z" end-time="2026-11-10 15:02:33Z" duration="4.368013" asserts="0" validation-source="revision-regression.xml">
+    <properties>
+      <property name="_JOINTYPE" value="UnityCombinatorial" />
+      <property name="retryIteration" value="0" />
+      <property name="repeatIteration" value="0" />
+    </properties>
+    <output>Saving results to: C:/Users/user/AppData/LocalLow/DefaultCompany/CookAndRun_Stage2Validation_20261110\TestResults.xml
+</output>
+  </test-case>
+</test-run>

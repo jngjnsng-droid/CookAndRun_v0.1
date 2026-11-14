@@ -9,6 +9,18 @@ using Object=UnityEngine.Object;
 // 기존 회귀 테스트도 실제 사용자의 새 설명 확인 버튼을 거친다. 프로덕션에 자동 넘김을 넣지 않는다.
 internal static class TutorialTestActions
 {
+    // 결과/음향/선택 화면 회귀 테스트용: 주문 세 건을 채우고 연출 완료 콜백만 대신한다.
+    internal static void FinishStage1Ending()
+    {
+        var flow=CookAndRun.Progression.GameFlowController.Instance;
+        while(flow.Session.CompletedOrders<3)
+            Assert.IsTrue(flow.TrySettleStage1Order(new CookAndRun.Progression.OrderOutcome(
+                flow.Session.RunId,1,"ending-regression-"+flow.Session.CompletedOrders,0)));
+        flow.PublishStage1Settlement();
+        Assert.IsTrue(flow.IsStage1EndingPending);
+        Assert.IsTrue(flow.CompleteStage1Ending(flow.Session.RunId));
+    }
+
     // 영구 저장 도입 후 테스트 간 재화/클리어가 누적되지 않도록 원래 프로필을 보존한다.
     internal static void BeginSavedProfile(string scope,int clears=0)
     {
@@ -53,7 +65,7 @@ internal static class TutorialTestActions
     }
     internal static void ClickBriefingIfVisible()
     {
-        var button=(GameObject.Find("ConfirmStageRules")??GameObject.Find("BeginPractice"))?.GetComponent<Button>();
+        var button=(GameObject.Find("ConfirmStageRules")??GameObject.Find("BeginPractice")??GameObject.Find("SchoolCookingUnderstood"))?.GetComponent<Button>();
         if(button!=null && button.isActiveAndEnabled)button.onClick.Invoke();
     }
     internal static IEnumerator AcceptStageRules()

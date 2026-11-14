@@ -50,7 +50,8 @@ namespace CookAndRun.Delivery
             OpeningSound(index>0);doorFrame=index;DoorIsClosed=index==0;
             var s=stage1Art.doors[index];var closed=stage1Art.doorOpaque[0];var opening=stage1Art.doorway;
             door.sprite=s;door.rectTransform.pivot=stage1Art.doorHinges[index]/s.rect.size;
-            door.rectTransform.sizeDelta=Vector2.Scale(s.rect.size,new Vector2(opening.width/closed.width,opening.height/closed.height));
+            door.rectTransform.sizeDelta=Vector2.Scale(s.rect.size,new Vector2(opening.width/closed.width,
+                opening.height/(stage1Art.normalizeDoorHeight?stage1Art.doorOpaque[index].height:closed.height)));
             door.rectTransform.anchoredPosition=new Vector2(opening.xMax,opening.center.y);
         }
         void Stage1Hand(Sprite[] frames,int index,Vector2 contact,float scale,Vector2 target)

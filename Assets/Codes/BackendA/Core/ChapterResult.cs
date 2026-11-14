@@ -22,12 +22,14 @@ namespace CookAndRun.Progression
         public double AccuracyPercent { get; }
         /// <summary>A가 판정한 통과 여부. 금액과 필요한 정확도를 모두 반영하므로 UI에서 재계산하지 않는다.</summary>
         public bool Passed { get; }
+        /// <summary>결과 표시 담당: 발각 등 강제 실패 사유. 일반 시간/수익 판정이면 null이다.</summary>
+        public string FailureReason { get; }
         /// <summary>이번 챕터 완료 주문들의 영수증 사본. 상세 정산 화면에 사용할 수 있다.</summary>
         public IReadOnlyList<OrderSettlement> Orders { get; }
 
         internal ChapterResult(int runId, ChapterRules rules, long baseRewardTotal, long discountTotal,
             long changeLossTotal, long netRevenue, long wallet, int accurateOrders,
-            IList<OrderSettlement> orders, bool forcedFailure = false)
+            IList<OrderSettlement> orders, string failureReason = null)
         {
             RunId = runId;
             ChapterNumber = rules.ChapterNumber;
@@ -47,7 +49,8 @@ namespace CookAndRun.Progression
             bool accuracyPassed = CompletedOrders == 0
                 ? rules.MinimumAccuracyPercent == 0
                 : (long)AccurateOrders * 100 >= (long)CompletedOrders * rules.MinimumAccuracyPercent;
-            Passed = !forcedFailure && NetRevenue >= rules.RevenueTarget && accuracyPassed;
+            FailureReason = failureReason;
+            Passed = string.IsNullOrEmpty(failureReason) && NetRevenue >= rules.RevenueTarget && accuracyPassed;
         }
     }
 }

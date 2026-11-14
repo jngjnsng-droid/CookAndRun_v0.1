@@ -1,0 +1,403 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8038d718db77a2c48b7d2dfb252bb24d, type: 3}
+  m_Name: SchoolDeliveryArt
+  m_EditorClassIdentifier:
+  customers:
+  - id: student-boy
+    poses:
+    - {fileID: 2048680635, guid: b384fd9b5280a844f882ca464f44c4ee, type: 3}
+    - {fileID: -42819623, guid: b384fd9b5280a844f882ca464f44c4ee, type: 3}
+    - {fileID: 284187425, guid: b384fd9b5280a844f882ca464f44c4ee, type: 3}
+    - {fileID: -502242005, guid: b384fd9b5280a844f882ca464f44c4ee, type: 3}
+    - {fileID: -2121494505, guid: b384fd9b5280a844f882ca464f44c4ee, type: 3}
+    - {fileID: -579330731, guid: b384fd9b5280a844f882ca464f44c4ee, type: 3}
+    - {fileID: 369926174, guid: b384fd9b5280a844f882ca464f44c4ee, type: 3}
+    - {fileID: -833702396, guid: b384fd9b5280a844f882ca464f44c4ee, type: 3}
+    - {fileID: 640502556, guid: b384fd9b5280a844f882ca464f44c4ee, type: 3}
+    - {fileID: 526786382, guid: b384fd9b5280a844f882ca464f44c4ee, type: 3}
+    - {fileID: -1370981720, guid: b384fd9b5280a844f882ca464f44c4ee, type: 3}
+    - {fileID: -1824092584, guid: b384fd9b5280a844f882ca464f44c4ee, type: 3}
+    - {fileID: 935915789, guid: b384fd9b5280a844f882ca464f44c4ee, type: 3}
+    - {fileID: 574447146, guid: b384fd9b5280a844f882ca464f44c4ee, type: 3}
+    - {fileID: -55929732, guid: b384fd9b5280a844f882ca464f44c4ee, type: 3}
+    - {fileID: 2001291698, guid: b384fd9b5280a844f882ca464f44c4ee, type: 3}
+    opaque:
+    - serializedVersion: 2
+      x: 94
+      y: 15
+      width: 146
+      height: 288
+    - serializedVersion: 2
+      x: 90
+      y: 15
+      width: 144
+      height: 288
+    - serializedVersion: 2
+      x: 82
+      y: 15
+      width: 147
+      height: 288
+    - serializedVersion: 2
+      x: 80
+      y: 15
+      width: 144
+      height: 288
+    - serializedVersion: 2
+      x: 94
+      y: 16
+      width: 146
+      height: 288
+    - serializedVersion: 2
+      x: 90
+      y: 16
+      width: 145
+      height: 288
+    - serializedVersion: 2
+      x: 83
+      y: 15
+      width: 146
+      height: 289
+    - serializedVersion: 2
+      x: 79
+      y: 15
+      width: 146
+      height: 289
+    - serializedVersion: 2
+      x: 84
+      y: 14
+      width: 193
+      height: 289
+    - serializedVersion: 2
+      x: 78
+      y: 14
+      width: 183
+      height: 289
+    - serializedVersion: 2
+      x: 69
+      y: 14
+      width: 147
+      height: 289
+    - serializedVersion: 2
+      x: 64
+      y: 14
+      width: 145
+      height: 288
+    - serializedVersion: 2
+      x: 83
+      y: 15
+      width: 194
+      height: 287
+    - serializedVersion: 2
+      x: 79
+      y: 15
+      width: 181
+      height: 287
+    - serializedVersion: 2
+      x: 70
+      y: 15
+      width: 146
+      height: 287
+    - serializedVersion: 2
+      x: 64
+      y: 15
+      width: 145
+      height: 285
+    receivedBag:
+      serializedVersion: 2
+      x: 125.6
+      y: 90.77
+      width: 72.22
+      height: 71.99
+  - id: student-girl
+    poses:
+    - {fileID: -2092148134, guid: cbe57821cd4308646a9757f5f8d3d322, type: 3}
+    - {fileID: -1249850763, guid: cbe57821cd4308646a9757f5f8d3d322, type: 3}
+    - {fileID: 1901108934, guid: cbe57821cd4308646a9757f5f8d3d322, type: 3}
+    - {fileID: 2144084914, guid: cbe57821cd4308646a9757f5f8d3d322, type: 3}
+    - {fileID: -1261995992, guid: cbe57821cd4308646a9757f5f8d3d322, type: 3}
+    - {fileID: 534713007, guid: cbe57821cd4308646a9757f5f8d3d322, type: 3}
+    - {fileID: -400492167, guid: cbe57821cd4308646a9757f5f8d3d322, type: 3}
+    - {fileID: -201788796, guid: cbe57821cd4308646a9757f5f8d3d322, type: 3}
+    - {fileID: 438725568, guid: cbe57821cd4308646a9757f5f8d3d322, type: 3}
+    - {fileID: -1476284400, guid: cbe57821cd4308646a9757f5f8d3d322, type: 3}
+    - {fileID: 1302871411, guid: cbe57821cd4308646a9757f5f8d3d322, type: 3}
+    - {fileID: -1305326177, guid: cbe57821cd4308646a9757f5f8d3d322, type: 3}
+    - {fileID: 203236603, guid: cbe57821cd4308646a9757f5f8d3d322, type: 3}
+    - {fileID: -1748652247, guid: cbe57821cd4308646a9757f5f8d3d322, type: 3}
+    - {fileID: 1449209464, guid: cbe57821cd4308646a9757f5f8d3d322, type: 3}
+    - {fileID: 545678423, guid: cbe57821cd4308646a9757f5f8d3d322, type: 3}
+    opaque:
+    - serializedVersion: 2
+      x: 89
+      y: 13
+      width: 144
+      height: 282
+    - serializedVersion: 2
+      x: 90
+      y: 13
+      width: 143
+      height: 282
+    - serializedVersion: 2
+      x: 82
+      y: 13
+      width: 151
+      height: 282
+    - serializedVersion: 2
+      x: 89
+      y: 13
+      width: 144
+      height: 282
+    - serializedVersion: 2
+      x: 89
+      y: 14
+      width: 144
+      height: 280
+    - serializedVersion: 2
+      x: 90
+      y: 14
+      width: 143
+      height: 280
+    - serializedVersion: 2
+      x: 89
+      y: 14
+      width: 144
+      height: 280
+    - serializedVersion: 2
+      x: 89
+      y: 14
+      width: 144
+      height: 280
+    - serializedVersion: 2
+      x: 78
+      y: 14
+      width: 193
+      height: 281
+    - serializedVersion: 2
+      x: 79
+      y: 14
+      width: 179
+      height: 281
+    - serializedVersion: 2
+      x: 78
+      y: 14
+      width: 146
+      height: 281
+    - serializedVersion: 2
+      x: 79
+      y: 14
+      width: 146
+      height: 281
+    - serializedVersion: 2
+      x: 81
+      y: 14
+      width: 190
+      height: 281
+    - serializedVersion: 2
+      x: 82
+      y: 14
+      width: 176
+      height: 281
+    - serializedVersion: 2
+      x: 81
+      y: 14
+      width: 144
+      height: 281
+    - serializedVersion: 2
+      x: 82
+      y: 14
+      width: 143
+      height: 281
+    receivedBag:
+      serializedVersion: 2
+      x: 125.6
+      y: 90.77
+      width: 72.22
+      height: 71.99
+  - id: student-sly
+    poses:
+    - {fileID: -1892999811, guid: ed6a8bf002c02674cb8bc6afa935de97, type: 3}
+    - {fileID: -2016724858, guid: ed6a8bf002c02674cb8bc6afa935de97, type: 3}
+    - {fileID: -1560418805, guid: ed6a8bf002c02674cb8bc6afa935de97, type: 3}
+    - {fileID: -910047518, guid: ed6a8bf002c02674cb8bc6afa935de97, type: 3}
+    - {fileID: 956630528, guid: ed6a8bf002c02674cb8bc6afa935de97, type: 3}
+    - {fileID: 799088028, guid: ed6a8bf002c02674cb8bc6afa935de97, type: 3}
+    - {fileID: -578025927, guid: ed6a8bf002c02674cb8bc6afa935de97, type: 3}
+    - {fileID: -1964412384, guid: ed6a8bf002c02674cb8bc6afa935de97, type: 3}
+    - {fileID: -480194443, guid: ed6a8bf002c02674cb8bc6afa935de97, type: 3}
+    - {fileID: -894302269, guid: ed6a8bf002c02674cb8bc6afa935de97, type: 3}
+    - {fileID: -663990313, guid: ed6a8bf002c02674cb8bc6afa935de97, type: 3}
+    - {fileID: -1247277457, guid: ed6a8bf002c02674cb8bc6afa935de97, type: 3}
+    - {fileID: -1761714569, guid: ed6a8bf002c02674cb8bc6afa935de97, type: 3}
+    - {fileID: 1482045414, guid: ed6a8bf002c02674cb8bc6afa935de97, type: 3}
+    - {fileID: -154248155, guid: ed6a8bf002c02674cb8bc6afa935de97, type: 3}
+    - {fileID: 1302884379, guid: ed6a8bf002c02674cb8bc6afa935de97, type: 3}
+    opaque:
+    - serializedVersion: 2
+      x: 85
+      y: 13
+      width: 156
+      height: 294
+    - serializedVersion: 2
+      x: 85
+      y: 13
+      width: 157
+      height: 294
+    - serializedVersion: 2
+      x: 84
+      y: 13
+      width: 157
+      height: 294
+    - serializedVersion: 2
+      x: 85
+      y: 13
+      width: 157
+      height: 294
+    - serializedVersion: 2
+      x: 85
+      y: 13
+      width: 156
+      height: 293
+    - serializedVersion: 2
+      x: 85
+      y: 13
+      width: 157
+      height: 293
+    - serializedVersion: 2
+      x: 85
+      y: 13
+      width: 156
+      height: 293
+    - serializedVersion: 2
+      x: 85
+      y: 13
+      width: 157
+      height: 293
+    - serializedVersion: 2
+      x: 85
+      y: 12
+      width: 191
+      height: 294
+    - serializedVersion: 2
+      x: 85
+      y: 12
+      width: 184
+      height: 294
+    - serializedVersion: 2
+      x: 84
+      y: 12
+      width: 157
+      height: 294
+    - serializedVersion: 2
+      x: 81
+      y: 12
+      width: 161
+      height: 294
+    - serializedVersion: 2
+      x: 85
+      y: 13
+      width: 191
+      height: 293
+    - serializedVersion: 2
+      x: 85
+      y: 13
+      width: 184
+      height: 293
+    - serializedVersion: 2
+      x: 84
+      y: 13
+      width: 157
+      height: 293
+    - serializedVersion: 2
+      x: 81
+      y: 13
+      width: 161
+      height: 293
+    receivedBag:
+      serializedVersion: 2
+      x: 125.6
+      y: 90.77
+      width: 72.22
+      height: 71.99
+  background: {fileID: 21300000, guid: 18da7ce022c6e9c42aadb85a16e7a71f, type: 3}
+  bag: {fileID: 21300000, guid: 082154c67902c1146aec9b5ee78de6a3, type: 2}
+  doors:
+  - {fileID: -2097832800, guid: a2033450ea0de9d42a573c319d30ad3c, type: 3}
+  - {fileID: 805841878, guid: a2033450ea0de9d42a573c319d30ad3c, type: 3}
+  - {fileID: -7108469, guid: a2033450ea0de9d42a573c319d30ad3c, type: 3}
+  - {fileID: 1955817010, guid: a2033450ea0de9d42a573c319d30ad3c, type: 3}
+  - {fileID: -641138058, guid: a2033450ea0de9d42a573c319d30ad3c, type: 3}
+  - {fileID: 2022675118, guid: a2033450ea0de9d42a573c319d30ad3c, type: 3}
+  - {fileID: 1665437452, guid: a2033450ea0de9d42a573c319d30ad3c, type: 3}
+  - {fileID: 651124700, guid: a2033450ea0de9d42a573c319d30ad3c, type: 3}
+  doorOpaque:
+  - serializedVersion: 2
+    x: 140
+    y: 38
+    width: 168
+    height: 375
+  - serializedVersion: 2
+    x: 141
+    y: 32
+    width: 168
+    height: 387
+  - serializedVersion: 2
+    x: 149
+    y: 26
+    width: 159
+    height: 398
+  - serializedVersion: 2
+    x: 167
+    y: 19
+    width: 142
+    height: 406
+  - serializedVersion: 2
+    x: 184
+    y: 12
+    width: 124
+    height: 412
+  - serializedVersion: 2
+    x: 212
+    y: 11
+    width: 97
+    height: 411
+  - serializedVersion: 2
+    x: 233
+    y: 11
+    width: 75
+    height: 413
+  - serializedVersion: 2
+    x: 261
+    y: 11
+    width: 48
+    height: 411
+  doorHinges:
+  - {x: 308, y: 225.5}
+  - {x: 309, y: 225.5}
+  - {x: 308, y: 225}
+  - {x: 309, y: 222}
+  - {x: 308, y: 218}
+  - {x: 309, y: 216.5}
+  - {x: 308, y: 217.5}
+  - {x: 309, y: 216.5}
+  playerHands: {fileID: 11400000, guid: 830483ce13a974d4fa7ea6a4fb331f91, type: 2}
+  doorway:
+    serializedVersion: 2
+    x: -170
+    y: -284
+    width: 345
+    height: 572
+  bellPoint: {x: 260, y: 13}
+  npcFoot: {x: 0, y: -280}
+  npcHeight: 430
+  normalizeDoorHeight: 1
+  manifest: {fileID: 4900000, guid: 770d3a3d340a0e547974596af4e3eb2d, type: 3}

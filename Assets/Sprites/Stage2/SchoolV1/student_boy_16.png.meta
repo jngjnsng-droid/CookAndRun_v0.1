@@ -1,0 +1,965 @@
+fileFormatVersion: 2
+guid: b384fd9b5280a844f882ca464f44c4ee
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7484579031185961143
+    second: student_boy_16_0
+  - first:
+      213: 5744407258157718428
+    second: student_boy_16_1
+  - first:
+      213: 2660393047922003060
+    second: student_boy_16_2
+  - first:
+      213: 5322479146692844380
+    second: student_boy_16_3
+  - first:
+      213: -5549033187454627849
+    second: student_boy_16_4
+  - first:
+      213: -3428945204487096407
+    second: student_boy_16_5
+  - first:
+      213: -7185131814936122331
+    second: student_boy_16_6
+  - first:
+      213: -7486401412032786450
+    second: student_boy_16_7
+  - first:
+      213: 6920047434935294226
+    second: student_boy_16_8
+  - first:
+      213: -2797995622794134722
+    second: student_boy_16_9
+  - first:
+      213: -7811301737295014999
+    second: student_boy_16_10
+  - first:
+      213: 726577932282896190
+    second: student_boy_16_11
+  - first:
+      213: -8989202121804079144
+    second: student_boy_16_12
+  - first:
+      213: 7916038542839159526
+    second: student_boy_16_13
+  - first:
+      213: -4013870476988746168
+    second: student_boy_16_14
+  - first:
+      213: -6764620670904436712
+    second: student_boy_16_15
+  - first:
+      213: -6059656234340991481
+    second: student_boy_16_16
+  - first:
+      213: 5489265839562977223
+    second: student_boy_16_17
+  - first:
+      213: -4289926159223909991
+    second: student_boy_16_18
+  - first:
+      213: -4725166780634710674
+    second: student_boy_16_19
+  - first:
+      213: 6520933417658009339
+    second: student_boy_16_20
+  - first:
+      213: -7150536262276923592
+    second: student_boy_16_21
+  - first:
+      213: -8243473325973829128
+    second: student_boy_16_22
+  - first:
+      213: 9061811454221524482
+    second: student_boy_16_23
+  - first:
+      213: -6193684897439446792
+    second: student_boy_16_24
+  - first:
+      213: -1133075066647956108
+    second: student_boy_16_25
+  - first:
+      213: 4611845282233169128
+    second: student_boy_16_26
+  - first:
+      213: -2734451322879508437
+    second: student_boy_16_27
+  - first:
+      213: -5873091631633909637
+    second: student_boy_16_28
+  - first:
+      213: 2879279790944540098
+    second: student_boy_16_29
+  - first:
+      213: -5953711648046143572
+    second: student_boy_16_30
+  - first:
+      213: -5832202217090446083
+    second: student_boy_16_31
+  - first:
+      213: -3692560424840136037
+    second: student_boy_16_32
+  - first:
+      213: -3689173503523007343
+    second: student_boy_16_33
+  - first:
+      213: -5125268920537339167
+    second: student_boy_16_34
+  - first:
+      213: -8087147194793775466
+    second: student_boy_16_35
+  - first:
+      213: -1409401838484816460
+    second: student_boy_16_36
+  - first:
+      213: -2411044198646287661
+    second: student_boy_16_37
+  - first:
+      213: -8518089097569057870
+    second: student_boy_16_38
+  - first:
+      213: 6784361489322289985
+    second: student_boy_16_39
+  - first:
+      213: 2370221744597673990
+    second: student_boy_16_40
+  - first:
+      213: 5832389609106718115
+    second: student_boy_16_41
+  - first:
+      213: -2673857104986546002
+    second: student_boy_16_42
+  - first:
+      213: 2055410983809725326
+    second: student_boy_16_43
+  - first:
+      213: 1602456489505106976
+    second: student_boy_16_44
+  - first:
+      213: -5702279559268648189
+    second: student_boy_16_45
+  - first:
+      213: -3733376366197767895
+    second: student_boy_16_46
+  - first:
+      213: 1077741388763317192
+    second: student_boy_16_47
+  - first:
+      213: 2169794994903991250
+    second: student_boy_16_48
+  - first:
+      213: -7459453816673251355
+    second: student_boy_16_49
+  - first:
+      213: 2651803914985981868
+    second: student_boy_16_50
+  - first:
+      213: -4992310407640744411
+    second: student_boy_16_51
+  - first:
+      213: -4637687150560527552
+    second: student_boy_16_52
+  - first:
+      213: 3916743029780842387
+    second: student_boy_16_53
+  - first:
+      213: -216978928247594113
+    second: student_boy_16_54
+  - first:
+      213: -1505790488513995903
+    second: student_boy_16_55
+  - first:
+      213: 5648721847492514809
+    second: student_boy_16_56
+  - first:
+      213: -932609628893491054
+    second: student_boy_16_57
+  - first:
+      213: -2068655152397480827
+    second: student_boy_16_58
+  - first:
+      213: -8599148606078656068
+    second: student_boy_16_59
+  - first:
+      213: 8190399074598637459
+    second: student_boy_16_60
+  - first:
+      213: 740275468463386042
+    second: student_boy_16_61
+  - first:
+      213: -7076327361235729921
+    second: student_boy_16_62
+  - first:
+      213: 4199144577254718616
+    second: student_boy_16_63
+  - first:
+      213: 8889297226066733613
+    second: student_boy_16_64
+  - first:
+      213: 6861283260998918574
+    second: student_boy_16_65
+  - first:
+      213: -3591325043466826899
+    second: student_boy_16_66
+  - first:
+      213: 5440873366648914975
+    second: student_boy_16_67
+  - first:
+      213: -7266204824053661771
+    second: student_boy_16_68
+  - first:
+      213: -2423491110466211415
+    second: student_boy_16_69
+  - first:
+      213: -3650994122448328135
+    second: student_boy_16_70
+  - first:
+      213: -2905648746638775834
+    second: student_boy_16_71
+  - first:
+      213: -7752398049615535353
+    second: student_boy_16_72
+  - first:
+      213: 7177717322665102796
+    second: student_boy_16_73
+  - first:
+      213: 6077468883058387125
+    second: student_boy_16_74
+  - first:
+      213: 5218114399380458831
+    second: student_boy_16_75
+  - first:
+      213: -4449253001914922447
+    second: student_boy_16_76
+  - first:
+      213: 4205342956759346802
+    second: student_boy_16_77
+  - first:
+      213: -5596244543332686129
+    second: student_boy_16_78
+  - first:
+      213: 2278784428253993897
+    second: student_boy_16_79
+  - first:
+      213: -6685981910696110943
+    second: student_boy_16_80
+  - first:
+      213: 6485111902586179676
+    second: student_boy_16_81
+  - first:
+      213: -5497696510576072557
+    second: student_boy_16_82
+  - first:
+      213: -3855611130235534440
+    second: student_boy_16_83
+  - first:
+      213: 469228092650357711
+    second: student_boy_16_84
+  - first:
+      213: 1842865432899301531
+    second: student_boy_16_85
+  - first:
+      213: -3634266280803645342
+    second: student_boy_16_86
+  - first:
+      213: 8069860148112514457
+    second: student_boy_16_87
+  - first:
+      213: -7495317669422797917
+    second: student_boy_16_88
+  - first:
+      213: 990880599054406784
+    second: student_boy_16_89
+  - first:
+      213: 6598193255643273082
+    second: student_boy_16_90
+  - first:
+      213: -3951806282958253087
+    second: student_boy_16_91
+  - first:
+      213: -2723987760261907071
+    second: student_boy_16_92
+  - first:
+      213: -6051855460375725040
+    second: student_boy_16_93
+  - first:
+      213: 3230114406466305594
+    second: student_boy_16_94
+  - first:
+      213: 337753454547664320
+    second: student_boy_16_95
+  - first:
+      213: 6118144519616923539
+    second: student_boy_16_96
+  - first:
+      213: -7180983253048211713
+    second: student_boy_16_97
+  - first:
+      213: 4025230900824723376
+    second: student_boy_16_98
+  - first:
+      213: -6866472662755133114
+    second: student_boy_16_99
+  - first:
+      213: -9040683068911434068
+    second: student_boy_16_100
+  - first:
+      213: 4756728980305919743
+    second: student_boy_16_101
+  - first:
+      213: 2458658542039134526
+    second: student_boy_16_102
+  - first:
+      213: -2715100934056682912
+    second: student_boy_16_103
+  - first:
+      213: 5957857385232630961
+    second: student_boy_16_104
+  - first:
+      213: 3033927505824166435
+    second: student_boy_16_105
+  - first:
+      213: -4597942376366020540
+    second: student_boy_16_106
+  - first:
+      213: 8753039793055841034
+    second: student_boy_16_107
+  - first:
+      213: -3929983865864898445
+    second: student_boy_16_108
+  - first:
+      213: -3365911368393728431
+    second: student_boy_16_109
+  - first:
+      213: -5233404977875492940
+    second: student_boy_16_110
+  - first:
+      213: 6310977741693588186
+    second: student_boy_16_111
+  - first:
+      213: -7601432427362943658
+    second: student_boy_16_112
+  - first:
+      213: -3912696214055105244
+    second: student_boy_16_113
+  - first:
+      213: 26850340383770312
+    second: student_boy_16_114
+  - first:
+      213: 602228546393637188
+    second: student_boy_16_115
+  - first:
+      213: 3805167288712036639
+    second: student_boy_16_116
+  - first:
+      213: 2797849826070647593
+    second: student_boy_16_117
+  - first:
+      213: -2567392142208787256
+    second: student_boy_16_118
+  - first:
+      213: 3301536194854771275
+    second: student_boy_16_119
+  - first:
+      213: -7234032597276459646
+    second: student_boy_16_120
+  - first:
+      213: -6777301162822115863
+    second: student_boy_16_121
+  - first:
+      213: -808218842137646743
+    second: student_boy_16_122
+  - first:
+      213: 2757094922064566436
+    second: student_boy_16_123
+  - first:
+      213: -70241491633740863
+    second: student_boy_16_124
+  - first:
+      213: -2095298358204561883
+    second: student_boy_16_125
+  - first:
+      213: 979010726621013532
+    second: student_boy_16_126
+  - first:
+      213: -7947825736945075132
+    second: student_boy_16_127
+  - first:
+      213: -1421142338545889030
+    second: student_boy_16_128
+  - first:
+      213: -6668641367013307116
+    second: student_boy_16_129
+  - first:
+      213: 6368518549057043567
+    second: student_boy_16_130
+  - first:
+      213: 281721778912981659
+    second: student_boy_16_131
+  - first:
+      213: 6238489838292539929
+    second: student_boy_16_132
+  - first:
+      213: 3921743651921942507
+    second: student_boy_16_133
+  - first:
+      213: 1190523840247239519
+    second: student_boy_16_134
+  - first:
+      213: -8490313203680647444
+    second: student_boy_16_135
+  - first:
+      213: -4392961009312519033
+    second: student_boy_16_136
+  - first:
+      213: 8352118454403807106
+    second: student_boy_16_137
+  - first:
+      213: 5192668355664311435
+    second: student_boy_16_138
+  - first:
+      213: 4020424109033567608
+    second: student_boy_16_139
+  - first:
+      213: 2413923743119079730
+    second: student_boy_16_140
+  - first:
+      213: 4007183796702547143
+    second: student_boy_16_141
+  - first:
+      213: -7741368853025060712
+    second: student_boy_16_142
+  - first:
+      213: -546757698944030304
+    second: student_boy_16_143
+  - first:
+      213: -3412327164564405019
+    second: student_boy_16_144
+  - first:
+      213: 1616842269681349052
+    second: student_boy_16_145
+  - first:
+      213: -1931985627482886686
+    second: student_boy_16_146
+  - first:
+      213: -6303573011893403086
+    second: student_boy_16_147
+  - first:
+      213: -4327760481372016524
+    second: student_boy_16_148
+  - first:
+      213: 8164265103673481931
+    second: student_boy_16_149
+  - first:
+      213: -8710525289672282230
+    second: student_boy_16_150
+  - first:
+      213: 1363380959239253107
+    second: student_boy_16_151
+  - first:
+      213: 1853884330454623196
+    second: student_boy_16_152
+  - first:
+      213: -8938981673159015905
+    second: student_boy_16_153
+  - first:
+      213: -8003528149077359026
+    second: student_boy_16_154
+  - first:
+      213: 7913703549651881545
+    second: student_boy_16_155
+  - first:
+      213: 700000007299049465
+    second: student_boy_16_156
+  - first:
+      213: -2554411374953722196
+    second: student_boy_16_157
+  - first:
+      213: -4454451367655435426
+    second: student_boy_16_158
+  - first:
+      213: 8435238384984047246
+    second: student_boy_16_159
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 1
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: 00_pose
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 941
+        width: 313
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32941d62e4fed304c95c24cce64bf251
+      internalID: 2048680635
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_pose
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 941
+        width: 314
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f01e6c7c774e764ab9706a142fc3ec6
+      internalID: -42819623
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_pose
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 941
+        width: 313
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 497ecc6aff5bd694fbf2391b12b314db
+      internalID: 284187425
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_pose
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 941
+        width: 314
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ddc188735b824545b7305f084eefde8
+      internalID: -502242005
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 04_pose
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 627
+        width: 313
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5d0a812f6bde9b343b7aaaf2ff093eb1
+      internalID: -2121494505
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 05_pose
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 627
+        width: 314
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: efeab0d800d2a2f468d2730fd58f90a4
+      internalID: -579330731
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 06_pose
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 627
+        width: 313
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be6af5bbf31baef41828d6ab3c592883
+      internalID: 369926174
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 07_pose
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 627
+        width: 314
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3197ede0c75a29145bfedbaf671d8ac2
+      internalID: -833702396
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 08_pose
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 314
+        width: 313
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 66482f42efcd7184dac8db1658987714
+      internalID: 640502556
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 09_pose
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 314
+        width: 314
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca4606fca3699d346963e1a063a8c060
+      internalID: 526786382
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 10_pose
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 314
+        width: 313
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 001e7b2254898574fa273908e7995c3c
+      internalID: -1370981720
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 11_pose
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 314
+        width: 314
+        height: 313
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57ef6e12a6ffc2e44878b3ae741723a1
+      internalID: -1824092584
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 12_pose
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 313
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9388af8615efcf7449493c8dd75b8c33
+      internalID: 935915789
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 13_pose
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 0
+        width: 314
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c72855ce67be5904890cbe5584c945f7
+      internalID: 574447146
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 14_pose
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 0
+        width: 313
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d25e3c1b7f703e647b7060a81a6b9a33
+      internalID: -55929732
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 15_pose
+      rect:
+        serializedVersion: 2
+        x: 940
+        y: 0
+        width: 314
+        height: 314
+      alignment: 9
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1985acb67ec543249b48d56adf02ba1f
+      internalID: 2001291698
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID: 066db10b9e896e747bdc802f9058bc1f
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      00_pose: 2048680635
+      01_pose: -42819623
+      02_pose: 284187425
+      03_pose: -502242005
+      04_pose: -2121494505
+      05_pose: -579330731
+      06_pose: 369926174
+      07_pose: -833702396
+      08_pose: 640502556
+      09_pose: 526786382
+      10_pose: -1370981720
+      11_pose: -1824092584
+      12_pose: 935915789
+      13_pose: 574447146
+      14_pose: -55929732
+      15_pose: 2001291698
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

@@ -171,10 +171,18 @@ public sealed class Stage1CustomerInteractionTests
             c.SelectBag(bag);c.OpenConfirmation();int count=c.RemainingBags,settled=f.Session.CompletedOrders;
             c.Confirm();c.Confirm();Assert.NotNull(c.LastResult);Assert.IsTrue(c.LastResult.Success,string.Join(";",c.LastResult.Reasons));
             Assert.AreEqual(count-1,c.RemainingBags);Assert.AreEqual(settled+1,f.Session.CompletedOrders);
+            Assert.AreEqual((i+1)*8000,f.Session.ChapterRevenue);
+            if(i==2)break; // 목표를 채운 마지막 배달은 다음 주문 대신 자동 엔딩으로 이어진다.
             yield return Until(()=>c.ReactionFinished);Assert.IsFalse(c.firstPerson.IsOpen);Assert.IsTrue(c.firstPerson.DoorIsClosed);
-            Assert.AreEqual((i+1)*8000,f.Session.ChapterRevenue);c.AcknowledgeResult();yield return null;
+            c.AcknowledgeResult();yield return null;
         }
-        Assert.AreEqual(2,run.Batch.BatchNumber);Assert.AreEqual(3,f.Session.CompletedOrders);Assert.IsTrue(c.playerMovement.enabled);
+        Assert.AreEqual(1,run.Batch.BatchNumber);Assert.AreEqual(3,f.Session.CompletedOrders);
+        Assert.IsTrue(f.IsStage1EndingPending);Assert.IsFalse(run.NextBatch());
+        long wallet=f.Session.Wallet;
+        Assert.IsTrue(f.CompleteStage1Ending(run.AttemptToken));Assert.IsFalse(f.CompleteStage1Ending(run.AttemptToken));
+        yield return null;
+        Assert.IsTrue(run.Ended);Assert.IsTrue(f.Session.LastResult.Passed);Assert.AreEqual(wallet,f.Session.Wallet);
+        Assert.IsFalse(c.firstPerson.IsOpen);Assert.AreEqual(0,run.Batch.Delivery.BagCount);
     }
     [UnityTest] public IEnumerator PauseAndDisableStopTheCallWithoutLeavingInputLocked()
     {yield return new EnterPlayMode();yield return AbortJourney();yield return new ExitPlayMode();}

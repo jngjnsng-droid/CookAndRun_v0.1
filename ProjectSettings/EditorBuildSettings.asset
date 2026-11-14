@@ -56,6 +56,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Stage3_Delivery_Practice.unity
     guid: 482dcb6add97b8346b8a2ec6e341a10c
+  - enabled: 1
+    path: Assets/Scenes/Stage2_Delivery.unity
+    guid: a108cd7ad9e13ee4685cac0f8c5d3a37
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0
