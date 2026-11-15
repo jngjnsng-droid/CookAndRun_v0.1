@@ -187,7 +187,8 @@ namespace CookAndRun.Delivery
             ordersClose.gameObject.SetActive(!automaticDestinationView);
             var residential=DeliveryUiLayout.ResidentialFirstPerson;
             bool residentSpeaking=residential!=null && residential.Phase==DeliveryPresentationPhase.Reacting;
-            bool showRequests=run.StageNumber==1?delivery!=null && delivery.ShowCurrentOrderRequests:!residentSpeaking;
+            // 튜토리얼도 내부 번호 1을 사용하므로 일반 아파트의 표시 조건과 구분한다.
+            bool showRequests=!run.IsTutorial && run.StageNumber==1?delivery!=null && delivery.ShowCurrentOrderRequests:!residentSpeaking;
             if(automaticDestinationView || previous)ordersPanel.SetActive((automaticDestinationView?exists && showRequests && !destinationOrdersCollapsed:ordersBeforeDestination) && Flow.Instance.Session.State==SessionState.Playing && !Flow.Instance.Session.IsPaused);
             if(ordersPanel.activeSelf)orderBoard.Refresh();
         }
