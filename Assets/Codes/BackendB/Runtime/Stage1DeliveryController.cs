@@ -104,8 +104,8 @@ namespace CookAndRun.Delivery
         /// <summary>이전 화면 연결 호환용. 현재는 교실 입장이 아닌 문 앞 학생 응대 화면 여부를 반환한다.</summary>
         public bool IsSchoolClassroomOpen => IsSchoolStudentOpen;
         bool CanAct => !SchoolInputBlocked && isActiveAndEnabled && run!=null && !run.Ended && Flow.Instance.CanAcceptActions && !(GetComponent<Stage3TugView>()?.IsShowing ?? false);
-        // 3번째 정산은 Test 규칙대로 이미 확정한다. 학교의 마지막 봉투/학생 연출만 마친 뒤 클리어 확인창을 표시한다.
-        bool CompletingSchoolClear => finishingSchoolDelivery && Flow.Instance.IsStageClearPending && Flow.Instance.Session.LastResult?.Passed==true;
+        // 3번째 정산은 이미 확정한다. 학교의 마지막 봉투/학생 연출을 마친 뒤 성공 확인 또는 실패 화면을 표시한다.
+        bool CompletingSchoolResult => finishingSchoolDelivery && Flow.Instance.Stage2ResultPresentationPending;
         /// <summary>프론트/B 읽기: 가까운 문에서 F 안내와 메뉴 진입이 공유하는 조건. NPC가 안에 있어도 동작하며
         /// 다른 창·일시정지·로딩·등장·결과 중은 false다. 반경은 Inspector의 doorInteractionRadius(월드 단위)다.</summary>
         public bool CanStartInteraction => stage==0 && CanAct && !view.IsReceiptOpen && !view.window.activeSelf && !emerging &&
@@ -189,8 +189,8 @@ namespace CookAndRun.Delivery
         void Update()
         {
             if(run==null)return;
-            if(run.Ended && !CompletingSchoolClear || Flow.Instance.IsEndingPending && !finishingSchoolDelivery) {AbortForEnd();return;}
-            if(CompletingSchoolClear)return;
+            if(run.Ended && !CompletingSchoolResult || Flow.Instance.IsEndingPending && !finishingSchoolDelivery) {AbortForEnd();return;}
+            if(CompletingSchoolResult)return;
             RefreshWorld();
             if(stage==0) {
                 targetRoom=101+Enumerable.Range(0,5).OrderBy(i=>Mathf.Abs(player.position.x-doors[i].position.x)).First();
@@ -426,7 +426,7 @@ namespace CookAndRun.Delivery
                 if(IsSchoolDelivery && (result.Actions&DeliveryAction.Door)!=0 && (result.Actions&DeliveryAction.Knock)!=0)
                     yield return firstPerson.KnockAtClosedDoor();
                 yield return firstPerson.Deliver(result,response,CurrentCustomerVoice);
-                if(run.Ended && !CompletingSchoolClear)yield break;
+                if(run.Ended && !CompletingSchoolResult)yield break;
                 firstPerson.Close();
                 run.Batch.Outside[targetRoom-101]=false;
                 ReleaseSchoolPresentation();
@@ -485,9 +485,9 @@ namespace CookAndRun.Delivery
         void LateUpdate()
         {
             if(run==null)return;
-            if(run.Ended && !CompletingSchoolClear || Flow.Instance.IsEndingPending && !finishingSchoolDelivery) {AbortForEnd();return;}
+            if(run.Ended && !CompletingSchoolResult || Flow.Instance.IsEndingPending && !finishingSchoolDelivery) {AbortForEnd();return;}
             LayoutOrderContext();
-            bool modal=CompletingSchoolClear || !run.Ended && (SchoolInputBlocked || IsModalOpen);
+            bool modal=CompletingSchoolResult || !run.Ended && (SchoolInputBlocked || IsModalOpen);
             if(modal && run.hud.navigation!=null)run.hud.navigation.SetActive(false);
             // 자동 요청사항은 조회 표시다. NPC 전달·반응·결과 확인 중에는 영업 시간 진행.
             // 학교는 문 앞 응대/봉투 선택/결제 중에도 시계가 흐른다. 순찰과 플레이어 입력 잠금은 분리한다.

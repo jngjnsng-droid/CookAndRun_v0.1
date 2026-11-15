@@ -11,7 +11,7 @@ namespace CookAndRun.Progression
         public bool HasTimeLimit => DurationSeconds > 0;
         public long RevenueTarget { get; }
         public int MinimumAccuracyPercent { get; }
-        /// <summary>표시 담당 읽기: 완료 주문 목표(건). 0이면 기존 수익·정확도 규칙을 사용한다.</summary>
+        /// <summary>표시 담당 읽기: 정산 후 마감할 주문 수(건). 전부 정확해야 통과하며, 실패 주문도 처리 수에는 포함한다. 0이면 기존 수익·정확도 규칙이다.</summary>
         public int CompletedOrderTarget { get; }
 
         public ChapterRules(int chapterNumber, double durationSeconds, long revenueTarget,

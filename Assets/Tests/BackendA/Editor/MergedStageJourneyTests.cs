@@ -18,13 +18,13 @@ public sealed class MergedStageJourneyTests
     [TearDown] public void Restore() => TutorialTestActions.EndSavedProfile(nameof(MergedStageJourneyTests));
 
     [TestCase(1)] [TestCase(2)] [TestCase(3)]
-    public void ThreeCompletedOrdersPassEvenWithDiscountsAndDuplicateDoesNotCount(int stage)
+    public void ThreeAccurateOrdersPassAndDuplicateDoesNotCount(int stage)
     {
         var session = new GameSession(0, true, Enumerable.Range(1,stage).Select(n=>new ChapterRules(n,180,45000,80,3)).ToArray());
         session.StartSelectedChapter(stage);
         for(int i=0;i<3;i++)
         {
-            var order=new OrderOutcome(session.RunId,stage,"order-"+i,8000,new[]{new OrderViolation("REQUEST",50)});
+            var order=new OrderOutcome(session.RunId,stage,"order-"+i,8000);
             Assert.IsTrue(session.TrySettleOrder(order));
             Assert.IsFalse(session.TrySettleOrder(order));
             if(i<2)Assert.IsFalse(session.TryFinishEarly());
@@ -32,7 +32,29 @@ public sealed class MergedStageJourneyTests
         Assert.IsTrue(session.TryFinishEarly());
         Assert.IsTrue(session.LastResult.Passed);
         Assert.AreEqual(3,session.LastResult.CompletedOrders);
-        Assert.AreEqual(12000,session.Wallet);
+        Assert.AreEqual(3,session.LastResult.AccurateOrders);Assert.AreEqual(24000,session.Wallet);
+    }
+    [TestCase(1)] [TestCase(2)] [TestCase(3)]
+    public void AnyIncorrectOrderFailsAfterThreeSettlementsAndRetryResetsCounts(int stage)
+    {
+        foreach(int position in new[]{0,1,2})foreach(string kind in new[]{"FOOD","REQUEST","CASH","ZERO_PENALTY","CHANGE_LOSS","TIME_PENALTY"}) {
+            var session=new GameSession(0,true,Enumerable.Range(1,stage).Select(n=>new ChapterRules(n,180,1,0,3)).ToArray());
+            Assert.IsTrue(session.StartSelectedChapter(stage));
+            for(int i=0;i<3;i++) {
+                bool wrong=i==position;
+                var violations=wrong && kind!="CHANGE_LOSS" && kind!="TIME_PENALTY"
+                    ?new[]{new OrderViolation(kind,kind=="FOOD"?100:kind=="ZERO_PENALTY"?0:30)}:null;
+                var outcome=new OrderOutcome(session.RunId,stage,"order-"+i,10000,violations,
+                    wrong && kind=="CHANGE_LOSS"?1000:0,wrong && kind=="TIME_PENALTY"?1:0);
+                Assert.IsTrue(session.TrySettleOrder(outcome));Assert.IsFalse(session.TrySettleOrder(outcome));
+                if(i<2)Assert.IsFalse(session.TryFinishEarly());
+            }
+            Assert.IsTrue(session.TryFinishEarly());Assert.IsFalse(session.LastResult.Passed,$"{stage}: {kind}, 주문 {position+1}");
+            Assert.AreEqual(3,session.LastResult.CompletedOrders);Assert.AreEqual(2,session.LastResult.AccurateOrders);
+            Assert.IsFalse(session.TryFinishEarly());long wallet=session.Wallet;int token=session.RunId;
+            Assert.IsTrue(session.RetryChapter(true));Assert.AreNotEqual(token,session.RunId);Assert.AreEqual(wallet,session.Wallet);
+            Assert.AreEqual(0,session.CompletedOrders);Assert.AreEqual(0,session.AccurateOrders);Assert.IsNull(session.LastResult);
+        }
     }
     [TestCase(1)] [TestCase(2)] [TestCase(3)]
     public void TimeoutBeforeThirdOrderFailsEvenAboveOldRevenueTarget(int stage)
@@ -42,6 +64,16 @@ public sealed class MergedStageJourneyTests
         session.TrySettleOrder(new OrderOutcome(session.RunId,stage,"one",100000));
         session.AdvanceTime(180);
         Assert.IsFalse(session.LastResult.Passed);
+    }
+    [Test]public void RevenueAndAccuracyRulesWithoutOrderTargetRemainUnchanged()
+    {
+        var session=new GameSession(0,true,new[]{new ChapterRules(1,180,20000,50)});
+        session.StartSelectedChapter(1);
+        session.TrySettleOrder(new OrderOutcome(session.RunId,1,"correct",15000));
+        session.TrySettleOrder(new OrderOutcome(session.RunId,1,"discounted",15000,new[]{new OrderViolation("REQUEST",30)}));
+        Assert.IsTrue(session.TryFinishEarly());Assert.IsTrue(session.LastResult.Passed);
+        Assert.AreEqual(0,session.LastResult.CompletedOrderTarget);Assert.AreEqual(50,session.LastResult.AccuracyPercent);
+        Assert.AreEqual(25500,session.Wallet);
     }
     [Test] public void ForcedSchoolOrTheftFailureOverridesCount()
     {

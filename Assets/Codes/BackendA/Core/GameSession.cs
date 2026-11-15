@@ -288,7 +288,8 @@ namespace CookAndRun.Progression
             settledOrderIds.Clear();
         }
 
-        /// <summary>A 내부 마감: 설정된 주문 수 또는 기존 수익·정확도 조건을 검증한다. 프론트는 관리자에 요청하며 실패 시 무변경.</summary>
+        /// <summary>A 내부 마감: 주문 수 목표를 처리했거나 기존 수익·정확도 조건을 충족하면 결과를 확정한다.
+        /// true는 마감 수락이며 통과 여부는 LastResult.Passed로 읽는다. 주문 수 모드에서는 오배달이 있으면 실패 결과가 된다. 거부는 false·무변경이다.</summary>
         public bool TryFinishEarly()
         {
             if(ChapterNumber == 0 || !CanAcceptActions) return false;

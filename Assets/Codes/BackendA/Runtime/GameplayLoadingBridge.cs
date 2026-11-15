@@ -63,10 +63,12 @@ namespace CookAndRun.Progression
         public static bool CompleteGenericEnding(int token) => GameFlowController.Instance!=null && GameFlowController.Instance.CompleteGenericEnding(token);
 
         /// <summary>실패 화면 담당이 매 프레임/새 화면 진입 때 읽는 본편 실패 여부. 인자·단위 없음.
-        /// 관리자/회차가 없거나 성공/튜토리얼이면 false. 구독·해제가 필요 없으며 시간·재화를 변경하지 않는다.</summary>
+        /// 관리자/회차가 없거나 성공/튜토리얼이면 false. 학교의 마지막 정산 반응 중에도 false로 기다리고 문 닫힘 뒤 true가 된다.
+        /// 발각 등 강제 실패는 즉시 표시한다. 구독·해제가 필요 없으며 시간·재화를 변경하지 않는다.</summary>
         public static bool IsStageFailure => GameFlowController.Instance != null && GameFlowController.Instance.HasRun &&
             GameFlowController.Instance.Stage1Mode && GameFlowController.Instance.Session.State == SessionState.Result &&
-            GameFlowController.Instance.Session.LastResult != null && !GameFlowController.Instance.Session.LastResult.Passed;
+            GameFlowController.Instance.Session.LastResult != null && !GameFlowController.Instance.Session.LastResult.Passed &&
+            !GameFlowController.Instance.Stage2ResultPresentationPending;
 
         /// <summary>시작 선택 프론트가 열릴 때 읽는 이어하기 가능 여부. 저장/진행 없음은 false, 조회만 하며 이벤트 구독 불필요.</summary>
         public static bool CanContinueGame => GameFlowController.EnsureExists().CanContinueGame;

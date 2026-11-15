@@ -10,6 +10,8 @@ namespace CookAndRun.Progression
         public int ChapterNumber { get; }
         public long RevenueTarget { get; }
         public int MinimumAccuracyPercent { get; }
+        /// <summary>결과 표시 담당 읽기: 정산 후 마감할 주문 수(건). 양수이면 모든 주문이 정확해야 통과한다. 0이면 수익·정확도 기준이다.</summary>
+        public int CompletedOrderTarget { get; }
         public long BaseRewardTotal { get; }
         public long DiscountTotal { get; }
         public long ChangeLossTotal { get; }
@@ -20,7 +22,7 @@ namespace CookAndRun.Progression
         public int CompletedOrders { get; }
         public int AccurateOrders { get; }
         public double AccuracyPercent { get; }
-        /// <summary>A가 판정한 통과 여부. 주문 수 목표가 있으면 완료 건수로, 없으면 기존 수익·정확도로 판정한다. 강제 실패가 우선한다. UI에서 재계산하지 않는다.</summary>
+        /// <summary>A가 판정한 통과 여부. 주문 수 목표가 있으면 목표 건수의 모든 주문이 정확해야 한다. 없으면 기존 수익·정확도 기준이다. 강제 실패가 우선하며 UI에서 재계산하지 않는다.</summary>
         public bool Passed { get; }
         /// <summary>결과 표시 담당: 발각 등 강제 실패 사유. 일반 시간/수익 판정이면 null이다.</summary>
         public string FailureReason { get; }
@@ -35,6 +37,7 @@ namespace CookAndRun.Progression
             ChapterNumber = rules.ChapterNumber;
             RevenueTarget = rules.RevenueTarget;
             MinimumAccuracyPercent = rules.MinimumAccuracyPercent;
+            CompletedOrderTarget = rules.CompletedOrderTarget;
             BaseRewardTotal = baseRewardTotal;
             DiscountTotal = discountTotal;
             ChangeLossTotal = changeLossTotal;
@@ -50,7 +53,9 @@ namespace CookAndRun.Progression
                 ? rules.MinimumAccuracyPercent == 0
                 : (long)AccurateOrders * 100 >= (long)CompletedOrders * rules.MinimumAccuracyPercent;
             FailureReason = failureReason;
-            Passed = string.IsNullOrEmpty(failureReason) && (rules.CompletedOrderTarget > 0 ? CompletedOrders >= rules.CompletedOrderTarget : NetRevenue >= rules.RevenueTarget && accuracyPassed);
+            Passed = string.IsNullOrEmpty(failureReason) && (rules.CompletedOrderTarget > 0
+                ? CompletedOrders >= rules.CompletedOrderTarget && AccurateOrders == CompletedOrders
+                : NetRevenue >= rules.RevenueTarget && accuracyPassed);
         }
     }
 }
