@@ -122,8 +122,9 @@ public sealed class TutorialRefreshTests
         Assert.IsTrue(requests.Any(t=>t.text=="구성 요소"));
         Assert.IsTrue(requests.Any(t=>t.name=="CookingHeading"));
         Assert.IsTrue(requests.Any(t=>t.name=="DeliveryHeading"));
-        Assert.IsTrue(requests.Any(t=>t.text=="양파 빼기"));
-        Assert.IsTrue(requests.Any(t=>t.text=="치즈 +1"));
+        var recipeRows=run.hud.ordersPanel.transform.Find("OrderViewport/Details");
+        Assert.IsNull(recipeRows.Find("Item_onion"),"주문에서 제외된 양파를 전체 구성에 표시하지 않는다.");
+        Assert.AreEqual("치즈 ×2",recipeRows.Find("Item_cheese/NameQuantity").GetComponent<Text>().text,"추가분과 기본분을 합친 실제 수량을 같은 줄에 표시한다.");
         Capture("DestinationRequests",1280,720);Capture("DestinationRequestsSmall",960,540);
         delivery.ChooseDelivery(DeliveryAction.Door);yield return null;
         var slot=delivery.view.slots.Single(s=>s.BagId=="tutorial-correct");
