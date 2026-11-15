@@ -163,7 +163,7 @@ public sealed class Stage2EndingTests
     {
         var flow=Flow.Instance;int token=flow.Session.RunId,ended=0;
         flow.ChapterEnded+=r=>ended++;
-        Assert.IsTrue(flow.TrySettleStage1Order(new OrderOutcome(token,2,"timeout-success",flow.Session.CurrentRules.RevenueTarget)));
+        for(int i=0;i<3;i++)Assert.IsTrue(flow.TrySettleStage1Order(new OrderOutcome(token,2,"timeout-success-"+i,10000)));
         // 정산 알림 전 시간 종료 경로도 성공 결과를 즉시 노출하지 않아야 한다.
         flow.Session.AdvanceTime(flow.Session.RemainingSeconds-.001);
         yield return Until(()=>flow.IsStage2EndingPending);

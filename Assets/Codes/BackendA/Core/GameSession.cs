@@ -261,10 +261,12 @@ namespace CookAndRun.Progression
             settledOrderIds.Clear();
         }
 
-        /// <summary>목표 달성 후 수동 마감. 미달/정지/로딩 중에는 상태를 바꾸지 않는다.</summary>
+        /// <summary>A 내부 마감. 주문 수 목표를 처리했거나 기존 수익 목표를 달성하면 결과를 확정한다.
+        /// true는 마감 수락이며 통과 여부는 LastResult.Passed로 읽는다. 주문 수 모드의 오배달은 실패 결과다. 미달/정지/로딩은 false·무변경이다.</summary>
         public bool TryFinishEarly()
         {
-            if(ChapterNumber == 0 || !CanAcceptActions || ChapterRevenue<CurrentRules.RevenueTarget) return false;
+            if(ChapterNumber == 0 || !CanAcceptActions) return false;
+            if(CurrentRules.CompletedOrderTarget>0 ? CompletedOrders<CurrentRules.CompletedOrderTarget : ChapterRevenue<CurrentRules.RevenueTarget)return false;
             FinishChapter();return true;
         }
         /// <summary>실패한 현재 챕터만 재준비. preserveWallet=true는 이미 정산한 재화를 유지한다. 기본 false는 종전 모델 검증용 진입 잔액 복구다.</summary>

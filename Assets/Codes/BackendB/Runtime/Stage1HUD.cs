@@ -229,7 +229,7 @@ namespace CookAndRun.Delivery
             int seconds=tutorial?(int)session.ElapsedSeconds:(int)Math.Ceiling(session.RemainingSeconds);
             status.text=$"{seconds/60:00}:{seconds%60:00}";
             walletValue.text=$"{session.Wallet:N0}원";
-            stageSummary.text=tutorial?$"STAGE {session.ChapterNumber} · 튜토리얼":$"STAGE {session.ChapterNumber}   수익 {session.ChapterRevenue:N0} / {session.CurrentRules.RevenueTarget:N0}원";
+            stageSummary.text=tutorial?$"STAGE {session.ChapterNumber} · 튜토리얼":$"STAGE {session.ChapterNumber}   성공 {session.AccurateOrders} / 3건 · 처리 {session.CompletedOrders}";
             FitCounterValue(status);FitCounterValue(walletValue);
         }
         Rect InHudSpace(RectTransform target,RectTransform root)
@@ -339,7 +339,7 @@ namespace CookAndRun.Delivery
             clear.interactable=false;
             orders.interactable=playing && f.CanAcceptActions;
             pausePanel.SetActive(playing && s.IsPaused && !f.IsSystemMenuOpen);
-            resultPanel.SetActive(s.State==SessionState.Result && !f.IsEndingPending);
+            resultPanel.SetActive(s.State==SessionState.Result && !f.IsEndingPending && !f.Stage2ResultPresentationPending);
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
             bool tutorialModal=tutorial!=null && (tutorial.ReceiptOpen || tutorial.view.window.activeSelf || tutorial.LastResult!=null || (tutorial.firstPerson!=null && tutorial.firstPerson.IsOpen));
             orders.gameObject.SetActive(playing && !automaticDestinationView && !s.IsPaused && (run.IsTutorial && !apartment || !ordersPanel.activeSelf) && !tutorialModal &&
@@ -349,7 +349,7 @@ namespace CookAndRun.Delivery
                 canvas!=null && canvas.enabled && orders.gameObject.activeSelf && (kitchen || apartment));
             if(s.LastResult!=null) {
                 var r=s.LastResult;resultImage.sprite=r.Passed?passed:failed;
-                targetValue.text=$"{r.RevenueTarget:N0}원";revenueValue.text=$"{r.NetRevenue:N0}원";completedValue.text=$"{r.CompletedOrders}건";
+                targetValue.text=r.CompletedOrderTarget>0?$"{r.CompletedOrderTarget}건 모두 성공":$"{r.RevenueTarget:N0}원";revenueValue.text=$"{r.NetRevenue:N0}원";completedValue.text=$"{r.CompletedOrders}건 (성공 {r.AccurateOrders})";
                 targetValue.rectTransform.anchoredPosition=new Vector2(130,r.Passed?63:84);
                 revenueValue.rectTransform.anchoredPosition=new Vector2(130,r.Passed?-5:15);
                 completedValue.rectTransform.anchoredPosition=new Vector2(130,r.Passed?-76:-55);

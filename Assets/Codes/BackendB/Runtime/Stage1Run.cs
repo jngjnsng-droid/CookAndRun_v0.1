@@ -16,7 +16,7 @@ namespace CookAndRun.Delivery
         public TutorialDeliveryData tutorialSource;
         /// <summary>0번 주문/표시 연결 담당이 읽는 튜토리얼 전용 데이터. 기존 연결이 없을 때만 종전 원본을 사용한다.</summary>
         public TutorialDeliveryData TutorialSource => tutorialSource!=null?tutorialSource:recipeSource;
-        [Tooltip("미확정 조정값. 원 단위이며 세 주문 성공 시 달성 가능한 기존 20,000원 목표를 재사용.")]
+        [Tooltip("원 단위 기존 수익 데이터. 클리어는 실제 주문 세 건 모두 정확하게 배달했을 때만 성립.")]
         public int revenueTarget=20000, orderReward=8000;
         [Tooltip("별도 연습 씬에서만 true. 실제 요리 데이터처럼 사용하지 않는다.")]
         public bool practiceMode;
@@ -163,7 +163,8 @@ namespace CookAndRun.Delivery
             if(result.Passed)UnlockedStage=Math.Max(UnlockedStage,result.ChapterNumber+1);
             NotifyChanged();
         }
-        /// <summary>호환용 자동 클리어 요청. 현재 단계의 목표/정산 조건을 A에서 검증하고 엔딩을 예약한다. 버튼에서는 호출하지 않는다.</summary>
+        /// <summary>호환용 자동 마감 요청. 세 주문 처리 후 마감 수락은 true. 전부 정확하면 엔딩, 오배달이면 실패로 연결한다.
+        /// 미달/종료는 false·무변경이며 통과 여부는 A의 LastResult.Passed를 읽는다. 버튼에서는 호출하지 않는다.</summary>
         public bool Clear() => !Ended && (IsSchool?Flow.Instance.TryClearStage2():Flow.Instance.TryClearStage1());
         /// <summary>현재 본편 단계를 재도전한다. A가 보유 재화를 유지하고 시도 수익/주문/시간을 초기화한다. 이전 콜백은 토큰으로 거부한다.</summary>
         public void Retry()

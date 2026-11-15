@@ -393,8 +393,8 @@ namespace CookAndRun.Progression
         private void ApplyTimeScale()
         {
             // 조리에서 Time.deltaTime/WaitForSeconds를 사용하면 일시정지와 함께 멈춘다.
-            bool finalSchoolDelivery=IsStage2EndingPending && Stage2DeliveryPresentationHeld;
-            Time.timeScale = !IsStage2OpeningPending && (!IsEndingPending || finalSchoolDelivery) && !IsSystemMenuOpen && (!HasRun || (Session.State == SessionState.Playing &&
+            bool finalSchoolDelivery=Stage2ResultPresentationPending || IsStage2EndingPending && Stage2DeliveryPresentationHeld;
+            Time.timeScale = !IsStage2OpeningPending && (!IsEndingPending || finalSchoolDelivery) && !IsSystemMenuOpen && (!HasRun || ((Session.State == SessionState.Playing || finalSchoolDelivery) &&
                 !Session.IsPaused && Session.LoadingDepth == 0 && !IsSwitchingScene)) ? 1f : 0f;
         }
 
@@ -737,22 +737,22 @@ namespace CookAndRun.Progression
             StartCoroutine(LoadSceneRoutine(MenuSceneName, false));
         }
 
-        /// <summary>STAGE1 세션 담당이 최초 진입 시 한 번 호출. STAGE1은 180초로 시작하며 기존 타이머를 재사용한다.
-        /// 재도전도 같은 규칙을 사용하고, 요리·배달 씬 왕복은 시간을 초기화하지 않는다.</summary>
+        /// <summary>STAGE1 세션 담당이 최초 진입 시 한 번 호출. 180초 안에 세 주문 모두 정확해야 통과한다.
+        /// target은 기존 수익 데이터(원)이며 클리어 기준은 아니다. 재도전은 같은 규칙, 주방 왕복은 시간 보존이다. 중복/전환/음수는 false·무변경.</summary>
         public bool StartStage1Session(long target)
         {
             if(IsSwitchingScene || Stage1Mode || target<0)return false;
-            Session=FreshSession(new[]{new ChapterRules(1,180,target),new ChapterRules(2,300,target),new ChapterRules(3,300,target)});
+            Session=FreshSession(new[]{new ChapterRules(1,180,target,0,3),new ChapterRules(2,300,target),new ChapterRules(3,300,target)});
             IsStage1EndingPending=false;IsStage2EndingPending=false;Stage1Mode=true;publishedStage1Orders=0;HasRun=true;Phase=OrderPhase.AwaitingOrder;ActiveOrderId=null;clockHolders.Clear();
             Session.StartChapter();skipClockThroughFrame=Time.frameCount;Publish();return true;
         }
-        /// <summary>학교 시작 담당이 최초 진입에 호출. 목표는 원 단위, 제한 시간은 180초다.
+        /// <summary>학교 시작 담당이 최초 진입에 호출. target은 기존 수익 데이터(원)이며 180초 안에 세 주문 모두 정확해야 통과한다.
         /// Stage1Mode는 기존 공통 조리/배달 연결의 호환 플래그이며 실제 단계는 Session.ChapterNumber=2다.
         /// 중복/전환 중/음수 목표면 false. 씬 왕복에서는 재호출하지 않는다.</summary>
         public bool StartStage2Session(long target)
         {
             if (IsSwitchingScene || Stage1Mode || target < 0) return false;
-            Session = FreshSession(new[] { new ChapterRules(1,180,target), new ChapterRules(2,180,target), new ChapterRules(3,300,target) });
+            Session = FreshSession(new[] { new ChapterRules(1,180,target), new ChapterRules(2,180,target,0,3), new ChapterRules(3,300,target) });
             Session.PrepareSelectedChapter(2);
             Stage1Mode=true;publishedStage1Orders=0;HasRun=true;IsStage1OpeningPending=false;IsStage2OpeningPending=false;
             IsStage1EndingPending=false;IsStage2EndingPending=false;
@@ -792,16 +792,22 @@ namespace CookAndRun.Progression
             if(Session.ChapterNumber==2)TryClearStage2();else TryClearStage1();
             OrderSettled?.Invoke();Publish();
         }
-        /// <summary>엔딩 프론트/B 읽기: 세 주문 이상 정산 및 목표 달성 후 연출 대기 여부.
+        /// <summary>엔딩 프론트/B 읽기: 세 주문 모두 정확히 정산한 뒤 자동 엔딩 대기 여부.
         /// Changed를 OnEnable 구독/OnDisable 해제하고 새 화면은 즉시 이 값을 읽는다. 시간/돈을 직접 바꾸지 않는다.</summary>
         public bool IsStage1EndingPending { get; private set; }
-        /// <summary>B 정산 확정 뒤 자동 호출. 세 주문 이상과 목표 금액을 만족하면 입력/시계를 잠근다.
-        /// 인자 없음. 부족/중복/종료는 false. 보상은 이미 주문 정산에서 지급됐으므로 추가하지 않는다.</summary>
+        /// <summary>B 정산 확정 뒤 자동 호출. 세 주문 처리 후 마감을 수락하면 true. 전부 정확하면 기존 자동 엔딩, 오배달이 있으면 실패·재도전이다.
+        /// 인자 없음. 부족/중복/종료는 false·무변경이며 보상은 추가하지 않는다.</summary>
         public bool TryClearStage1()
         {
-            if(!Stage1Mode || Session.ChapterNumber != 1 || !CanAcceptActions || Session.CompletedOrders < 3 ||
-                Session.ChapterRevenue < Session.CurrentRules.RevenueTarget)return false;
+            if(!Stage1Mode || Session.ChapterNumber != 1 || !CanAcceptActions || Session.CompletedOrders < 3)return false;
+            if(Session.AccurateOrders!=Session.CompletedOrders)return FinishIncorrectDeliveries();
             IsStage1EndingPending=true;Publish();return true;
+        }
+        bool FinishIncorrectDeliveries()
+        {
+            if(!Session.TryFinishEarly())return false;
+            ActiveOrderId=null;Phase=OrderPhase.AwaitingOrder;
+            Publish();ChapterEnded?.Invoke(Session.LastResult);return true;
         }
         /// <summary>프론트/B 읽기: 어느 엔딩이든 입력·주문·HUD를 잠근다. Changed 구독/해제 후 새 화면에서 즉시 읽는다.</summary>
         public bool IsEndingPending => IsStage1EndingPending || IsStage2EndingPending;
@@ -810,9 +816,14 @@ namespace CookAndRun.Progression
         UnityEngine.Object stage2DeliveryPresentationOwner;
         int stage2DeliveryPresentationToken;
         /// <summary>학교 B/엔딩 표시 담당 읽기: 수락한 학생 전달의 표시만 남았는지 여부.
-        /// 목표 달성은 이미 예약되므로 시계/게임 입력은 잠그고 수령 연출만 진행한다. Changed 구독/해제 후 현재 값을 읽는다.</summary>
+        /// 세 건 마감 뒤에는 시계/게임 입력을 잠그고 성공 또는 실패 반응만 끝낸다. Changed 구독/해제 후 현재 값을 읽는다.</summary>
         public bool Stage2DeliveryPresentationHeld => stage2DeliveryPresentationOwner!=null && HasRun &&
             Session.ChapterNumber==2 && Session.RunId==stage2DeliveryPresentationToken;
+        /// <summary>학교 B/실패 화면 읽기: 세 건 정산 후 마지막 학생 반응·문 닫힘을 끝내는 동안 true다. 발각 등 강제 실패는 제외한다.
+        /// Changed를 OnEnable 구독·OnDisable 해제하며 새 화면도 현재 값을 읽는다. 정산·시계는 이미 종료됐으므로 화면에서 다시 변경하지 않는다.</summary>
+        public bool Stage2ResultPresentationPending => Stage2DeliveryPresentationHeld && Session.State==SessionState.Result &&
+            Session.LastResult!=null && Session.LastResult.CompletedOrderTarget>0 &&
+            Session.LastResult.CompletedOrders>=Session.LastResult.CompletedOrderTarget && string.IsNullOrEmpty(Session.LastResult.FailureReason);
         /// <summary>학교 B가 봉투 소비 확정 직후, PublishStage1Settlement 전에 held=true로 호출한다.
         /// 문 닫힘 완료/OnDisable/중단에서 같은 owner와 회차 token으로 false를 한 번 호출한다. 잘못된 회차/소유자는 false·무변경.
         /// 원·초 인자는 없고 재정산하지 않는다. 엔딩 담당은 보류 중 화면 전환하지 않는다.</summary>
@@ -828,13 +839,12 @@ namespace CookAndRun.Progression
             }
             Publish();return true;
         }
-        /// <summary>B 정산 확정 후 호출. 기존 2번 목표 수익/정확도 충족 시 엔딩만 예약한다.
-        /// 인자 없음. 미달/다른 단계/정지/중복은 false, 보상/클리어/해금은 추가하지 않는다.</summary>
+        /// <summary>B 정산 확정 후 호출. 2번 세 건 처리 후 마감 수락은 true. 전부 정확하면 기존 자동 엔딩, 오배달이 있으면 실패·재도전이다.
+        /// 인자 없음. 미달/다른 단계/정지/중복은 false·무변경이며 보상/클리어/해금은 추가하지 않는다.</summary>
         public bool TryClearStage2()
         {
-            if(!Stage1Mode || Session.ChapterNumber!=2 || !CanAcceptActions ||
-                Session.ChapterRevenue<Session.CurrentRules.RevenueTarget ||
-                (long)Session.AccurateOrders*100 < (long)Session.CompletedOrders*Session.CurrentRules.MinimumAccuracyPercent)return false;
+            if(!Stage1Mode || Session.ChapterNumber!=2 || !CanAcceptActions || Session.CompletedOrders<3)return false;
+            if(Session.AccurateOrders!=Session.CompletedOrders)return FinishIncorrectDeliveries();
             IsStage2EndingPending=true;Publish();return true;
         }
         /// <summary>2번 엔딩 암전 후 저장한 RunId로 주방 복귀 요청. 현재 예약만 true, 이전 토큰/로딩/씬 누락은 false.</summary>

@@ -11,9 +11,11 @@ namespace CookAndRun.Progression
         public bool HasTimeLimit => DurationSeconds > 0;
         public long RevenueTarget { get; }
         public int MinimumAccuracyPercent { get; }
+        /// <summary>결과 담당 읽기: 양수이면 이 건수 처리 후 모두 정확할 때만 통과한다. 0은 기존 수익·정확도 기준이다.</summary>
+        public int CompletedOrderTarget { get; }
 
         public ChapterRules(int chapterNumber, double durationSeconds, long revenueTarget,
-            int minimumAccuracyPercent = 0)
+            int minimumAccuracyPercent = 0, int completedOrderTarget = 0)
         {
             if (chapterNumber < 0) throw new ArgumentOutOfRangeException(nameof(chapterNumber));
             if (double.IsNaN(durationSeconds) || double.IsInfinity(durationSeconds) || durationSeconds < 0 ||
@@ -22,11 +24,13 @@ namespace CookAndRun.Progression
             if (revenueTarget < 0) throw new ArgumentOutOfRangeException(nameof(revenueTarget));
             if (minimumAccuracyPercent < 0 || minimumAccuracyPercent > 100)
                 throw new ArgumentOutOfRangeException(nameof(minimumAccuracyPercent));
+            if (completedOrderTarget < 0) throw new ArgumentOutOfRangeException(nameof(completedOrderTarget));
 
             ChapterNumber = chapterNumber;
             DurationSeconds = durationSeconds;
             RevenueTarget = revenueTarget;
             MinimumAccuracyPercent = minimumAccuracyPercent;
+            CompletedOrderTarget = completedOrderTarget;
         }
 
         public static ChapterRules[] CreateDefaults()

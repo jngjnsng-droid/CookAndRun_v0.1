@@ -60,7 +60,7 @@ public sealed class Stage1EndingTests
         Assert.IsTrue(flow.CompleteStage1Ending(token));Assert.IsFalse(flow.CompleteStage1Ending(token));
         Assert.AreEqual(1,ended);Assert.AreEqual(wallet,flow.Session.Wallet);Assert.IsTrue(flow.IsStageCleared(1));
     }
-    [UnityTest] public IEnumerator BelowTargetKeepsPlayingAfterThreeOrders()
+    [UnityTest] public IEnumerator ThreeAccurateOrdersStartEndingRegardlessOfLegacyRevenueTarget()
     {
         yield return new EnterPlayMode();
         yield return SceneManager.LoadSceneAsync("Stage_Select");yield return null;
@@ -70,8 +70,9 @@ public sealed class Stage1EndingTests
             Assert.IsTrue(flow.TrySettleStage1Order(new OrderOutcome(flow.Session.RunId,1,"short-"+i,5000)));
             flow.PublishStage1Settlement();
         }
-        Assert.IsFalse(flow.IsStage1EndingPending);Assert.IsTrue(flow.CanAcceptActions);
+        Assert.IsTrue(flow.IsStage1EndingPending);Assert.IsFalse(flow.CanAcceptActions);
         Assert.IsNull(flow.Session.LastResult);
+        Assert.IsTrue(flow.CompleteStage1Ending(flow.Session.RunId));Assert.IsTrue(flow.Session.LastResult.Passed);
         yield return new ExitPlayMode();
     }
     [UnityTest] public IEnumerator FullEndingReturnsToKitchenAndShowsReviewWhileClockIsStopped()
