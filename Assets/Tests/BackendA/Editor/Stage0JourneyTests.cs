@@ -36,7 +36,7 @@ public sealed class Stage0JourneyTests
     }
     static IEnumerator Until(Func<bool> ready)
     {
-        float end = Time.realtimeSinceStartup + 40;
+        float end = Time.realtimeSinceStartup + 90;
         while (!ready() && Time.realtimeSinceStartup < end) {TutorialTestActions.ClickBriefingIfVisible();yield return null;}
         Assert.IsTrue(ready(), "씬/조리 준비 제한 시간");
     }

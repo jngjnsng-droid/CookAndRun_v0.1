@@ -52,6 +52,7 @@ public sealed class Stage3DeliveryV12Tests
         var run=Stage1Run.Instance;var c=Object.FindFirstObjectByType<Stage1DeliveryController>();var p=c.firstPerson;
         Assert.IsTrue(flow.IsDeliveryPractice);Assert.AreEqual(3,run.Batch.Delivery.BagCount);Assert.AreEqual("Stage3_Delivery_Practice",run.DeliveryScene);
         run.EnsureStarted();Assert.AreEqual(3,run.Batch.Delivery.BagCount,"재진입/초기화 중복 공급 없음");
+        SetDoorFixture(run);yield return TutorialTestActions.FinishStage3Encounter();
         for(int i=0;i<5;i++) {
             c.player.position=c.doors[i].position;c.playerBody.linearVelocity=Vector2.zero;yield return null;c.OpenInteraction();yield return null;yield return null;
             var details=run.hud.ordersPanel.transform.Find("OrderViewport/Details");
@@ -108,6 +109,7 @@ public sealed class Stage3DeliveryV12Tests
         var order=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[2]);
         string bagId=run.Batch.Delivery.BagIds.First(id=>DeliveryJudge.Compare(order,run.Batch.Delivery.ReadBag(id).contents,order.required).Count==0);
         var wrong=run.Batch.Delivery.ReadBag(bagId);wrong.contents.burgers[0].ingredients[0].count++;
+        wrong.contents.burgers[0].layers.Add(wrong.contents.burgers[0].ingredients[0].id);
         Assert.AreNotEqual(wrong.contents.burgers[0].ingredients[0].count,run.Batch.Delivery.ReadOrder(order.orderId).expected.burgers[0].ingredients[0].count,"깊은 복사");
         Assert.IsTrue(run.Batch.Delivery.RemoveBag(bagId));Assert.IsTrue(run.Batch.Delivery.AddBag(wrong));
         c.player.position=c.doors[4].position;yield return null;c.OpenInteraction();yield return null;
@@ -130,8 +132,8 @@ public sealed class Stage3DeliveryV12Tests
         Assert.AreEqual(15,p.DoubleGatePose);Assert.AreEqual(1,run.Batch.Delivery.BagCount);
         Assert.AreEqual(saved,PlayerPrefs.GetString(PlayerProgressStore.DefaultKey),"연습 실패/정산이 저장을 바꾸지 않음");
         Assert.AreEqual(1,run.hud.HeaderRect.GetComponent<CanvasGroup>().alpha);c.AcknowledgeResult();
-        for(int i=0;i<3;i++)Assert.IsTrue(flow.TrySettleStage1Order(new OrderOutcome(run.AttemptToken,3,"practice-save-probe-"+i,8000)));
-        flow.PublishStage1Settlement();Assert.IsTrue(flow.TryClearStage1());
+        for(int i=flow.Session.CompletedOrders;i<3;i++)Assert.IsTrue(flow.TrySettleStage1Order(new OrderOutcome(run.AttemptToken,3,"practice-save-probe-"+i,8000)));
+        flow.PublishStage1Settlement();Assert.IsTrue(flow.IsStageClearPending);
         yield return null;StringAssert.Contains("연습 결과",run.hud.resultText.text);StringAssert.DoesNotContain("해금되었습니다",run.hud.resultText.text);
         Assert.AreEqual(saved,PlayerPrefs.GetString(PlayerProgressStore.DefaultKey),"연습 클리어/보상도 영구 저장 차단");
         WriteReview();
@@ -151,6 +153,7 @@ public sealed class Stage3DeliveryV12Tests
         GameplayLoadingBridge.SceneLoader=Load;yield return Load("Stage3_Delivery_Practice");
         yield return Until(()=>Stage1Run.Instance?.Batch!=null && GameFlowController.Instance.CanAcceptActions);
         var run=Stage1Run.Instance;var c=Object.FindFirstObjectByType<Stage1DeliveryController>();
+        SetDoorFixture(run);yield return TutorialTestActions.FinishStage3Encounter();
         c.player.position=c.doors[4].position;yield return null;c.OpenInteraction();yield return null;
         Assert.IsTrue(c.ActivateInteractionSlot(2));yield return Until(()=>c.CustomerState==DeliveryCustomerState.Available);
         var order=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[2]);string id=run.Batch.Delivery.BagIds.First(b=>DeliveryJudge.Compare(order,run.Batch.Delivery.ReadBag(b).contents,order.required).Count==0);
@@ -173,6 +176,7 @@ public sealed class Stage3DeliveryV12Tests
         review.Clear();GameplayLoadingBridge.SceneLoader=Load;yield return Load("Stage3_Delivery_Practice");
         yield return Until(()=>Stage1Run.Instance?.Batch!=null && GameFlowController.Instance.CanAcceptActions);
         var c=Object.FindFirstObjectByType<Stage1DeliveryController>();var p=c.firstPerson;
+        yield return TutorialTestActions.FinishStage3Encounter();
         for(int pass=0;pass<6;pass++) {
             int i=pass==5?1:pass;bool success=pass==5 || (i!=1 && i!=3);
             var h=p.stage3Art.houses[i];c.player.position=c.doors[i].position;c.playerBody.linearVelocity=Vector2.zero;
@@ -185,10 +189,16 @@ public sealed class Stage3DeliveryV12Tests
                 yield return null;
             }
             seen.Add(7);Assert.AreEqual(8,seen.Count,"모든 열림 키포즈를 실제 재생");yield return null;yield return null;
+            Assert.IsFalse(GameObject.Find("광장 도둑").GetComponent<SpriteRenderer>().enabled,"현관 안에서는 바깥 도둑 원화가 겹치지 않는다.");
             var root=(RectTransform)c.view.transform;var body=OpaqueBounds(p.npc,p.composition);
             Assert.GreaterOrEqual(body.yMin,h.npcOpening.yMin-1);Assert.LessOrEqual(body.yMax,h.npcOpening.yMax+1);
             if(i<4)Assert.Less(body.xMax,OpaqueBounds(p.door,p.composition).xMin+2,"확대된 전신과 열린 문 분리");
-            if(Stage1Run.Instance.hud.ordersPanel.activeSelf)Assert.IsFalse(DeliveryUiLayout.Bounds((RectTransform)Stage1Run.Instance.hud.ordersPanel.transform,root).Overlaps(p.Stage3FaceBounds(root)));
+            if(Stage1Run.Instance.hud.ordersPanel.activeSelf) {
+                var card=DeliveryUiLayout.Bounds((RectTransform)Stage1Run.Instance.hud.ordersPanel.transform,root);
+                var face=p.Stage3FaceBounds(root);
+                if(card.Overlaps(face)){Capture(c.view);WriteReview("OrderFaceOverlap");}
+                Assert.IsFalse(card.Overlaps(face),h.address+" 주문="+card+" 얼굴="+face);
+            }
             if(pass<5)Capture(c.view);
             c.view.Hide();bool finished=false;var captured=new System.Collections.Generic.HashSet<int>();
             p.StartCoroutine(Play(p.Deliver(PresentationResult(success),"등록 확인"),()=>finished=true));
@@ -218,6 +228,16 @@ public sealed class Stage3DeliveryV12Tests
             c.Close();yield return Until(()=>c.CanStartInteraction);
         }
         WriteReview("DoorMotionReview");
+    }
+    static void SetDoorFixture(Stage1Run run)
+    {
+        // 배치/문 애니메이션 검사는 빨간 문·파란 문·양문에 고정한다. 레시피는 최신 원본을 복사한다.
+        var data=run.stageData;var profiles=data.NeighborhoodProfiles();
+        var batch=new Stage1Batch(37,"door-layout-"+run.AttemptToken);
+        Assert.IsTrue(batch.InitializeStage(new[]{profiles[0],profiles[1],profiles[4]},data.addresses));
+        typeof(Stage1Run).GetProperty("Batch").SetValue(run,batch);run.SelectedOrder=0;
+        for(int i=0;i<3;i++)Assert.IsTrue(run.TryReceiveCookedBag(new Bag{id="door-layout-bag-"+i,contents=batch.Delivery.ReadOrder(batch.OrderIds[i]).expected},run.AttemptToken));
+        run.NotifyChanged();
     }
     static IEnumerator Play(IEnumerator routine,Action done){yield return routine;done();}
     static void AssertDoorScale(Image image,float expected)
