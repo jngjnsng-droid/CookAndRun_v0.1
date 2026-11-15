@@ -102,7 +102,12 @@ public sealed class TutorialDeliveryRetryTests
         c.playerBody.simulated=false;c.player.position=c.doorstep.position;yield return null;
         yield return null;StringAssert.Contains("F",((UnityEngine.UI.Text)Field(Guide(),"instruction")).text);
         c.SendMessage("OpenOrder");
-        yield return new WaitForSeconds(1.6f);Assert.IsTrue(c.RequestsRead);c.view.CloseReceipts();yield return null;
+        // stage2 브랜치의 현관 진입은 주문서를 자동으로 열지 않는다. 실제 주문 버튼으로 확인한다.
+        Assert.IsFalse(c.RequestsRead);
+        if(!run.hud.ordersPanel.activeSelf)run.hud.orders.onClick.Invoke();
+        yield return new WaitForSeconds(1.6f);
+        Assert.IsTrue(run.hud.ordersPanel.activeInHierarchy);Assert.IsTrue(c.RequestsRead);
+        run.hud.CloseOrders();yield return null;
         StringAssert.Contains("문 앞에 두기",((UnityEngine.UI.Text)Field(Guide(),"instruction")).text);
         Assert.IsTrue(c.ExecuteCall(DeliveryAction.Bell));
         yield return null;Assert.IsFalse(c.CanShowGuide,"NPC 등장 중 안내 숨김");
