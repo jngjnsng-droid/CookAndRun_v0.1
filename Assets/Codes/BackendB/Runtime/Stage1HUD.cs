@@ -126,7 +126,8 @@ namespace CookAndRun.Delivery
                 }
             }
             var orderRect=(RectTransform)ordersPanel.transform;
-            if(orderBoard!=null)orderBoard.SetAssemblyMode(assembly);
+            // 튜토리얼/아파트는 일반 주방에서도 같은 상단 요약 배치를 사용한다.
+            if(orderBoard!=null)orderBoard.SetAssemblyMode(assembly || kitchen && run!=null && (run.IsTutorial || run.stageNumber==1));
             orderRect.anchorMin=orderRect.anchorMax=orderRect.pivot=new Vector2(compact?0:1,1);
             float panelTop=requestTop+requestHeight+8;
             if(compact && timerRoot!=null && timerRoot.gameObject.activeInHierarchy)

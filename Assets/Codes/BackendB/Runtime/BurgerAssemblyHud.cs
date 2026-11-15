@@ -47,6 +47,8 @@ namespace CookAndRun.Cooking
             if (sharedHud == null) sharedHud = FindFirstObjectByType<Stage1HUD>();
             RefreshStage();
             RefreshLayout();
+            // 도구막대가 갱신된 같은 프레임에 주문창도 맞춰 해상도 전환 시 한 프레임 겹침을 막는다.
+            sharedHud?.RefreshResponsiveLayout();
         }
         private void BindFlow()
         {
@@ -105,8 +107,9 @@ namespace CookAndRun.Cooking
 
             // F/마우스 안내도 이 배치가 소유한다. 재료를 바꿀 때 안내가 버튼 사이로 이동하지 않는다.
             if (ingredientPrompt != null && ingredientPrompt.sprite != null) {
-                bool schoolOrder=Stage1Run.Instance!=null && Stage1Run.Instance.IsSchool && sharedHud!=null && sharedHud.ordersPanel.activeSelf;
-                ingredientPrompt.gameObject.SetActive(!schoolOrder);
+                // 펼친 주문창과 같은 높이의 중복 입력 안내는 접는다. 재료 선택/F 입력은 그대로 동작한다.
+                bool orderOpen=sharedHud!=null && sharedHud.ordersPanel.activeSelf;
+                ingredientPrompt.gameObject.SetActive(!orderOpen);
                 float promptAspect = ingredientPrompt.sprite.rect.width / ingredientPrompt.sprite.rect.height;
                 float promptWidth = Mathf.Min(320, available, rowHeight * promptAspect);
                 Place(ingredientPrompt.rectTransform, new Vector2(promptWidth, promptWidth / promptAspect),
