@@ -47,6 +47,8 @@ namespace CookAndRun.Cooking
             if (sharedHud == null) sharedHud = FindFirstObjectByType<Stage1HUD>();
             RefreshStage();
             RefreshLayout();
+            // 공통 주문창은 도구막대의 최신 위치를 즉시 사용한다. Stage3의 별도 배치는 그대로 둔다.
+            if (Stage1Run.Instance == null || Stage1Run.Instance.StageNumber != 3) sharedHud?.RefreshResponsiveLayout();
         }
         private void BindFlow()
         {
@@ -111,8 +113,9 @@ namespace CookAndRun.Cooking
 
             // F/마우스 안내도 이 배치가 소유한다. 재료를 바꿀 때 안내가 버튼 사이로 이동하지 않는다.
             if (ingredientPrompt != null && ingredientPrompt.sprite != null) {
-                bool schoolOrder=Stage1Run.Instance!=null && Stage1Run.Instance.IsSchool && sharedHud!=null && sharedHud.ordersPanel.activeSelf;
-                ingredientPrompt.gameObject.SetActive(!schoolOrder);
+                // 펼친 주문창과 겹치는 입력 안내만 접으며, Stage3의 별도 배치는 보존한다.
+                bool orderOpen=Stage1Run.Instance!=null && Stage1Run.Instance.StageNumber!=3 && sharedHud!=null && sharedHud.ordersPanel.activeSelf;
+                ingredientPrompt.gameObject.SetActive(!orderOpen);
                 float promptAspect = ingredientPrompt.sprite.rect.width / ingredientPrompt.sprite.rect.height;
                 float promptWidth = Mathf.Min(320, available, rowHeight * promptAspect);
                 Place(ingredientPrompt.rectTransform, new Vector2(promptWidth, promptWidth / promptAspect),

@@ -565,6 +565,7 @@ public sealed class BurgerAssemblyOverlayTests
             Assert.AreEqual(selected, Read(assembly, "SelectedIngredientIndex"));
             Press(assembly, keyboard, Key.F);
             Assert.AreEqual(1, Read(assembly, "LayerCount"));
+            yield return OrderPanelReadabilityTests.CheckAllTabs(hud,assembly);
             Time.timeScale = 0;
             Assert.IsFalse((bool)Call(assembly, "SelectDraft", 1));
             Assert.IsFalse((bool)Call(assembly, "TryPlaceSelectedIngredient"));

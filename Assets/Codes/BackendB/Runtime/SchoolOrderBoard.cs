@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 namespace CookAndRun.Delivery
 {
-    /// <summary>학교 조리·조립·배달·포장 전용 주문 조회 화면. 실제 주문의 음식/버거별 재료와 행동만 읽는다.
+    /// <summary>튜토리얼·아파트·학교 조리·조립·배달·포장의 공통 주문 조회 화면. 실제 주문의 음식/버거별 재료와 행동만 읽는다.
     /// 탭 선택은 조회 대상만 바꾸며 전달 대상·판정·시간·재화를 변경하지 않는다.</summary>
     public sealed class SchoolOrderBoard : MonoBehaviour
     {
@@ -25,7 +25,7 @@ namespace CookAndRun.Delivery
         /// <summary>HUD/포장 표시 담당이 매 프레임 읽는 크기. 교환학생 원문은 기존 세로 응대/가로 조리 배치를 유지한다.</summary>
         public Vector2 PanelSize => readingWidth>0?new Vector2(readingWidth,500):WrittenOrder?
             (destinationMode?new Vector2(330,530):new Vector2(820,assemblyMode?208:244)):
-            new Vector2(assemblyMode?900:destinationMode?560:PanelWidth,assemblyMode?224:PanelHeight);
+            new Vector2(assemblyMode?900:destinationMode?560:PanelWidth,assemblyMode?232:PanelHeight);
         /// <summary>포장 담당이 Initialize 뒤 지정하는 읽기 폭(UI 단위). 0은 일반 HUD 배치. 주문·시계는 그대로다.</summary>
         public void SetReadingWidth(float width) {readingWidth=Mathf.Max(0,width);dirty=true;Refresh();}
         /// <summary>학교 기본 레시피 버튼이 호출한다. 확정 주문을 수정하지 않고 공통 기본 구성/주문을 번갈아 보여준다.</summary>
@@ -123,7 +123,7 @@ namespace CookAndRun.Delivery
                 Label(content,b==0?"CookingHeading":"BurgerTitle_"+b,"햄버거 "+(b+1)+" · 구성 재료",8,y,left-8,22,14);y+=tight?22:24;
                 // 조립대의 왼쪽 통부터: 패티, 양상추, 토마토, 치즈, 양파, 올리브, 소스, 빵.
                 var ingredients=Amounts(order.expected.burgers[b].ingredients).OrderBy(a=>IngredientPosition(a.id)).ToArray();
-                int ingredientColumns=tight?6:readingWidth>0?3:4;float ingredientCell=(left-8)/ingredientColumns;float row=tight?40:50;
+                int ingredientColumns=tight?6:readingWidth>0?3:4;float ingredientCell=(left-8)/ingredientColumns;float row=tight?42:50;
                 for(int i=0;i<ingredients.Length;i++)ItemCard((b==0?"Item_":"Burger"+b+"_")+ingredients[i].id,ingredients[i],8+i%ingredientColumns*ingredientCell,y+i/ingredientColumns*row,ingredientCell-4,row-2);
                 y+=Mathf.Ceil(ingredients.Length/(float)ingredientColumns)*row+(tight?0:8);
             }
@@ -131,6 +131,8 @@ namespace CookAndRun.Delivery
             int action=0;
             if((order.forbidden&DeliveryAction.Bell)!=0)ActionChip("NoBell",0,"벨 금지",true,right,ref action);
             if((order.forbidden&DeliveryAction.Knock)!=0)ActionChip("NoKnock",1,"노크 금지",true,right,ref action);
+            if((order.forbidden&DeliveryAction.Door)!=0)ActionChip("NoDoor",2,"문 앞 금지",true,right,ref action);
+            if((order.forbidden&DeliveryAction.Hand)!=0)ActionChip("NoHand",3,"전달 금지",true,right,ref action);
             if((order.required&DeliveryAction.Bell)!=0)ActionChip("Ring",0,"벨 누르기",false,right,ref action);
             if((order.required&DeliveryAction.Knock)!=0)ActionChip("Knock",1,"노크하기",false,right,ref action);
             if((order.required&DeliveryAction.Door)!=0)ActionChip("AtDoor",2,"문 앞",false,right,ref action);
@@ -157,12 +159,12 @@ namespace CookAndRun.Delivery
         // 이름과 수량을 같은 줄에 붙여 위아래의 다른 재료 수량으로 오해하지 않게 한다.
         void ItemCard(string objectName,Amount item,float x,float y,float width,float height,bool inline=false)
         {
-            bool tight=assemblyMode && readingWidth<=0;float iconSize=tight?18:28;
+            bool tight=assemblyMode && readingWidth<=0;float iconSize=tight?20:28;
             var card=Rect(content,objectName,x,y,width,height);
             var icon=Rect(card,"Icon",inline?0:(width-iconSize)/2,1,iconSize,iconSize).gameObject.AddComponent<Image>();
             icon.sprite=art?.Food(item.id);icon.preserveAspect=true;icon.raycastTarget=false;
-            var label=Label(card,"NameQuantity",Name(item)+" ×"+item.count,inline?26:0,inline?0:iconSize+2,inline?width-26:width,inline?height:height-iconSize-2,tight && inline?14:13);
-            label.alignment=inline?TextAnchor.MiddleLeft:TextAnchor.UpperCenter;label.resizeTextForBestFit=true;label.resizeTextMinSize=tight?12:10;label.resizeTextMaxSize=tight && inline?14:13;
+            var label=Label(card,"NameQuantity",Name(item)+" ×"+item.count,inline?26:0,inline?0:iconSize+2,inline?width-26:width,inline?height:height-iconSize-2,tight?14:13);
+            label.alignment=inline?TextAnchor.MiddleLeft:TextAnchor.UpperCenter;label.resizeTextForBestFit=true;label.resizeTextMinSize=tight?13:10;label.resizeTextMaxSize=tight?14:13;
         }
         void ActionChip(string name,int icon,string caption,bool forbidden,float x,ref int index)
         {Chip(name,ActionIcon(icon),caption,x,28+index*36,forbidden);index++;}
