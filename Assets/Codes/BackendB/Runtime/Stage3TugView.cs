@@ -244,6 +244,8 @@ namespace CookAndRun.Delivery
                 var map=Camera.main.GetComponent<Stage1CameraFollow>().map;
                 if(passed && flow.TryBeginStage3Encounter(token,benchX,x,map.bounds.min.x+.5f,map.bounds.max.x-.5f))BeginEncounterVisual();
             }
+            // 현관 1인칭 배경 위에 바깥 도둑이 겹치지 않게 표시만 숨긴다. 퇴장 이동은 계속 진행한다.
+            if(!showing)thief.enabled=(!run.Tug.Encountered || run.Tug.IsExiting) && !(delivery.firstPerson!=null && delivery.firstPerson.IsOpen);
             if(!showing || ending!=null)return;
             if(!run.Tug.Active && run.Tug.InProgress) {
                 flow.TickStage3Encounter(token,Time.deltaTime,delivery.player.position.x,held);

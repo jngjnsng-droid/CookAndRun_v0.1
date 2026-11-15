@@ -38,6 +38,9 @@ namespace CookAndRun.Delivery
         bool UseCounterPanels => HasCounterPanels && run != null && !run.IsTutorial && !run.IsSchool && Flow.Instance != null && Flow.Instance.Session.ChapterNumber > 1 && run.StageNumber!=3;
         bool AssemblyOpen => CookAndRun.Cooking.BurgerAssemblyHud.Active != null || SceneManager.GetActiveScene().name=="Making_Burger";
         Stage1Run run;
+        float residentialOrderFit=1;
+        string fittedDestination;
+        Vector2 fittedLayoutSize;
         int introductionAttempt = -1;
         float introductionAge;
         const float Stage3TitleSeconds=3;
@@ -187,7 +190,8 @@ namespace CookAndRun.Delivery
             ordersClose.gameObject.SetActive(!automaticDestinationView);
             var residential=DeliveryUiLayout.ResidentialFirstPerson;
             bool residentSpeaking=residential!=null && residential.Phase==DeliveryPresentationPhase.Reacting;
-            // 튜토리얼도 내부 번호 1을 사용하므로 일반 아파트의 표시 조건과 구분한다.
+            // 튜토리얼도 내부 스테이지 번호는 1이다. 아파트 컨트롤러 조건을 적용하면
+            // 튜토리얼 주문 카드가 매 프레임 닫혀 요청 확인 기록까지 누락된다.
             bool showRequests=!run.IsTutorial && run.StageNumber==1?delivery!=null && delivery.ShowCurrentOrderRequests:!residentSpeaking;
             if(automaticDestinationView || previous)ordersPanel.SetActive((automaticDestinationView?exists && showRequests && !destinationOrdersCollapsed:ordersBeforeDestination) && Flow.Instance.Session.State==SessionState.Playing && !Flow.Instance.Session.IsPaused);
             if(ordersPanel.activeSelf)orderBoard.Refresh();
@@ -288,9 +292,27 @@ namespace CookAndRun.Delivery
                 (width-32)/panelWidth,(height-panelTop-12)/orderHeight));
             }
             if(!compact)FitPanel(ordersPanel,760,610,width,height);
+            FitResidentialOrderAwayFromFace(root,orderRect);
             FitPanel(resultPanel,610,620,width,height);FitPanel(pausePanel,440,220,width,height);
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
 
+        }
+        void FitResidentialOrderAwayFromFace(RectTransform root,RectTransform card)
+        {
+            var resident=DeliveryUiLayout.ResidentialFirstPerson;
+            if(resident==null){residentialOrderFit=1;fittedDestination=null;return;}
+            if(fittedDestination!=previousDestination || fittedLayoutSize!=root.rect.size) {
+                fittedDestination=previousDestination;fittedLayoutSize=root.rect.size;residentialOrderFit=1;
+            }
+            if(!resident.npc.gameObject.activeSelf)return;
+            var face=resident.Stage3FaceBounds(root);
+            var corner=root.InverseTransformPoint(card.TransformPoint(card.rect.xMin,card.rect.yMax,0));
+            float leftSpace=face.xMin-corner.x-12,topSpace=corner.y-face.yMax-12;
+            float fit=Mathf.Max(leftSpace/card.rect.width,topSpace/card.rect.height);
+            // 좁은 화면에서도 얼굴을 가리지 않게 왼쪽 위 카드만 맞춘다.
+            // 같은 현관에서는 최소 배율을 유지해 눈 깜빡임마다 카드가 흔들리지 않도록 한다.
+            residentialOrderFit=Mathf.Min(residentialOrderFit,Mathf.Clamp(fit,.1f,1));
+            card.localScale=Vector3.one*Mathf.Min(card.localScale.x,residentialOrderFit);
         }
         void LayoutStage3Introduction(float availableWidth)
         {

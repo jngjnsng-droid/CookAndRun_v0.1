@@ -167,8 +167,8 @@ public sealed class Stage1VideoFormatTests
         foreach(var tab in tabs) {
             tab.onClick.Invoke();yield return null;
             var details=panel.Find("OrderViewport/Details");
-            Assert.IsNotNull(details.Find("CookingHeading"));Assert.IsNotNull(details.Find("DeliveryHeading"));
-            Assert.IsNotNull(details.Find("SpecialRequest"));
+            Assert.IsNotNull(details.Find("ContentsHeading"));Assert.IsNotNull(details.Find("DeliveryHeading"));
+            Assert.IsNotNull(details.Find("Destination"));
         }
         Assert.AreEqual(selected,run.SelectedOrder,"탭은 조회만 변경한다.");
         Capture("Stage1WideRequests");run.hud.ordersClose.onClick.Invoke();yield return null;
@@ -204,7 +204,8 @@ public sealed class Stage1VideoFormatTests
             Assert.IsTrue(Enumerable.Range(0,3).All(i=>run.Batch.Calls(i)==DeliveryAction.None),"다른 집 호출은 원래 주문의 호출 기록을 변경하지 않는다.");
             Assert.IsTrue(c.customers.All(npc=>!npc.enabled));Capture("Stage1ResidentNoOrder"+(house+101));
             if(house>=3) {
-                // 주문 없는 집에서도 손 전달/문 앞 두기를 같은 키로 완료할 수 있어야 한다.
+                // 주문 없는 집도 손 전달/문 앞 두기 선택과 취소가 가능하다.
+                // 오배달 감액은 Stage1FoodJudgementTests에서 검사하며 여기서는 세 정상 전달을 위한 회차를 보존한다.
                 var deliveryOrder=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[run.SelectedOrder]);
                 string wrongBag="wrong-house-"+house;
                 Assert.IsTrue(run.TryReceiveCookedBag(new Bag{id=wrongBag,contents=deliveryOrder.expected},run.AttemptToken));
@@ -215,12 +216,12 @@ public sealed class Stage1VideoFormatTests
                 } else yield return Press(c,run.hud,Key.Digit1);
                 Assert.IsTrue(view.bagArea.activeSelf);Assert.IsFalse(run.hud.ordersPanel.activeSelf);
                 view.slots.First(slot=>slot.BagId==wrongBag).button.onClick.Invoke();
-                view.primary.onClick.Invoke();view.primary.onClick.Invoke();
-                yield return Until(()=>c.ReactionFinished);
-                Assert.IsFalse(c.LastResult.Success);StringAssert.Contains("100% 감액",string.Join(" / ",c.LastResult.Reasons));
-                Assert.IsNull(run.Batch.Delivery.ReadBag(wrongBag));
+                view.primary.onClick.Invoke();
+                Assert.IsNotNull(run.Batch.Delivery.ReadBag(wrongBag));
                 Assert.IsFalse(run.hud.ordersPanel.activeSelf);
-                view.primary.onClick.Invoke();yield return null;
+                c.Close();yield return null;
+                Assert.IsNull(c.LastResult);Assert.AreEqual(0,GameFlowController.Instance.Session.CompletedOrders);
+                Assert.IsTrue(run.Batch.Delivery.RemoveBag(wrongBag));
             }
             if(house<3)yield return Press(c,run.hud,Key.Escape);
             Assert.IsFalse(c.firstPerson.IsOpen);
@@ -254,6 +255,12 @@ public sealed class Stage1VideoFormatTests
             view.primary.onClick.Invoke();yield return null;
             Assert.IsTrue(run.hud.ordersPanel.activeSelf,"전달 확인 중에도 요청창은 유지한다.");
             view.primary.onClick.Invoke();
+            if(i==orders.Length-1) {
+                yield return Until(()=>GameFlowController.Instance.IsStageClearPending);
+                Assert.IsTrue(c.LastResult.Success);Assert.AreEqual(3,GameFlowController.Instance.Session.CompletedOrders);
+                Assert.IsFalse(GameFlowController.Instance.IsEndingPending,"마지막 정산 뒤 클리어 확인을 기다린다.");
+                break;
+            }
             yield return Delay(.5f);Capture("Stage1Offering"+i);
             if((order.required&DeliveryAction.Door)!=0) {
                 yield return Until(()=>c.firstPerson.BagGrounded);
@@ -324,8 +331,9 @@ public sealed class Stage1VideoFormatTests
     // EditMode 진입형 테스트에서도 실제 플레이 프레임으로 기다려 중간 포즈를 촬영한다.
     static IEnumerator Delay(float seconds)
     {
-        float end=Time.time+seconds;
-        while(Time.time<end)yield return null;
+        float end=Time.time+seconds,deadline=Time.realtimeSinceStartup+15;
+        while(Time.time<end && Time.realtimeSinceStartup<deadline)yield return null;
+        Assert.GreaterOrEqual(Time.time,end,"연출 대기 중 게임 시간이 멈추면 검사도 제한 시간 내 실패한다.");
     }
     static IEnumerator Until(Func<bool> ready)
     {

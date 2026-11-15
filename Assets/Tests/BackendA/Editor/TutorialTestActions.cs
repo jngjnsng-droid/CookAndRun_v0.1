@@ -68,6 +68,20 @@ internal static class TutorialTestActions
         var button=(GameObject.Find("ConfirmStageRules")??GameObject.Find("BeginPractice")??GameObject.Find("SchoolCookingUnderstood")??GameObject.Find("Stage3RulesUnderstood"))?.GetComponent<Button>();
         if(button!=null && button.isActiveAndEnabled)button.onClick.Invoke();
     }
+    // 현관 전용 검사는 추격 자체를 재검증하지 않지만 승리 뒤 정체 공개/가방 회수까지 기다린다.
+    // 실제 추격/패배/재도전은 Stage3TugPlayTests가 별도로 검증한다.
+    internal static IEnumerator FinishStage3Encounter()
+    {
+        var run=CookAndRun.Delivery.Stage1Run.Instance;
+        var flow=CookAndRun.Progression.GameFlowController.Instance;
+        Assert.IsTrue(flow.TryBeginStage3Tug(run.AttemptToken,false));
+        for(int i=0;i<10;i++){flow.TickStage3Tug(run.AttemptToken,0,false);flow.TickStage3Tug(run.AttemptToken,0,true);}
+        yield return null;yield return null;
+        var view=UnityEngine.Object.FindFirstObjectByType<CookAndRun.Delivery.Stage3TugView>();
+        float end=Time.realtimeSinceStartup+45;
+        while((!run.Tug.Won || view.IsShowing || !flow.CanAcceptActions) && Time.realtimeSinceStartup<end)yield return null;
+        Assert.IsTrue(run.Tug.Won && !view.IsShowing && flow.CanAcceptActions,"승리 연출 완료 후 현관 입력 허용");
+    }
     internal static IEnumerator AcceptStageRules()
     {
         if(CookAndRun.Progression.GameFlowController.EnsureExists().TutorialGuide.RulesExplained)yield break;

@@ -53,7 +53,7 @@ public sealed class Stage3TugPlayTests
         Time.captureFramerate=0;
     }
     static IEnumerator Load(string scene){var op=SceneManager.LoadSceneAsync(scene);while(!op.isDone)yield return null;}
-    static IEnumerator Until(Func<bool> ready){float end=Time.realtimeSinceStartup+45;while(!ready() && Time.realtimeSinceStartup<end)yield return null;Assert.IsTrue(ready(),"실제 배달 씬 대기 시간 초과");}
+    static IEnumerator Until(Func<bool> ready){float end=Time.realtimeSinceStartup+45;while(!ready() && Time.realtimeSinceStartup<end){TutorialTestActions.ClickBriefingIfVisible();yield return null;}Assert.IsTrue(ready(),"실제 배달 씬 대기 시간 초과");}
     static IEnumerator Catch(Stage1DeliveryController c,Stage1Run run)
     {
         yield return Until(()=>run.Tug.Phase==ThiefEncounterPhase.Surprised);

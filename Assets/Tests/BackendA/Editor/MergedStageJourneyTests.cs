@@ -136,7 +136,7 @@ public sealed class MergedStageJourneyTests
     static IEnumerator Until(Func<bool> ready)
     {
         float deadline=Time.realtimeSinceStartup+35;
-        while(!ready() && Time.realtimeSinceStartup<deadline)yield return null;
+        while(!ready() && Time.realtimeSinceStartup<deadline){TutorialTestActions.ClickBriefingIfVisible();yield return null;}
         Assert.IsTrue(ready(),"통합 흐름 대기 시간 초과: "+SceneManager.GetActiveScene().name);
     }
 }

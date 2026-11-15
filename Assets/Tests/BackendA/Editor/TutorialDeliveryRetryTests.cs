@@ -102,7 +102,10 @@ public sealed class TutorialDeliveryRetryTests
         c.playerBody.simulated=false;c.player.position=c.doorstep.position;yield return null;
         yield return null;StringAssert.Contains("F",((UnityEngine.UI.Text)Field(Guide(),"instruction")).text);
         c.SendMessage("OpenOrder");
-        yield return new WaitForSeconds(1.6f);Assert.IsTrue(c.RequestsRead);c.view.CloseReceipts();yield return null;
+        yield return new WaitForSeconds(1.6f);
+        Assert.IsTrue(run.hud.ordersPanel.activeInHierarchy,"현관 진입 후 튜토리얼 주문 카드를 유지한다.");
+        Assert.IsTrue(c.RequestsRead,"표시된 요청사항을 읽으면 재시도에도 확인 기록을 보존한다.");
+        run.hud.CloseOrders();yield return null;
         StringAssert.Contains("문 앞에 두기",((UnityEngine.UI.Text)Field(Guide(),"instruction")).text);
         Assert.IsTrue(c.ExecuteCall(DeliveryAction.Bell));
         yield return null;Assert.IsFalse(c.CanShowGuide,"NPC 등장 중 안내 숨김");
