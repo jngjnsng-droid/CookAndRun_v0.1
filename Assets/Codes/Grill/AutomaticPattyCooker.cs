@@ -18,7 +18,11 @@ namespace CookAndRun.Cooking
         /// <summary>Kitchen 설치 담당이 설정을 연결한다. 미구매는 생성하지 않고, 재진입 시 기존 작업을 유지한다.</summary>
         public static void Connect(KitchenCookingConfig settings)
         {
-            if (GameplayLoadingBridge.ShopSession.GetPurchaseLevel(ProgressionSettings.AutoPattyMachineId) == 0) return;
+            if (!GameplayLoadingBridge.HasAutomaticPattyMachine)
+            {
+                if (instance != null) { instance.ResetWork(); instance.config = null; }
+                return;
+            }
             if (instance == null) instance = new GameObject("AutomaticPattyCooker").AddComponent<AutomaticPattyCooker>();
             instance.config = settings;
         }
@@ -33,9 +37,14 @@ namespace CookAndRun.Cooking
         void ResetWork() => slot.Reset();
         void Update()
         {
+            // 이전 회차의 기계가 남아 있어도 미구매 세션에는 작업을 넘기지 않는다.
+            if (!GameplayLoadingBridge.HasAutomaticPattyMachine)
+            {
+                ResetWork();
+                return;
+            }
             string scene = SceneManager.GetActiveScene().name;
-            if (config == null || GameplayLoadingBridge.IsSystemMenuOpen || (scene != "Kitchen" && scene != "Making_Burger") ||
-                GameplayLoadingBridge.ShopSession.GetPurchaseLevel(ProgressionSettings.AutoPattyMachineId) == 0) return;
+            if (config == null || GameplayLoadingBridge.IsSystemMenuOpen || (scene != "Kitchen" && scene != "Making_Burger")) return;
             bool packing = PackingController.AllowsBackgroundCooking;
             if (!GameplayLoadingBridge.CanAdvanceBackgroundCooking(packing)) return;
             slot.Tick(packing ? Time.unscaledDeltaTime : Time.deltaTime,

@@ -948,6 +948,12 @@ B 정산 확정 후 기존 `PublishStage1Settlement()`를 호출하면 챕터 2�
 
 `Stage3Ending`은 주인공 마지막 대사 뒤 골목 독백/소등 주방 잠입/암전 소동까지 같은 pending 토큰으로 재생한다. `CompleteStage3Ending(token)` 호출은 이 전체 시퀀스와 정리가 끝난 뒤 한 번만 실행한다. 기존 한 건 배달 판정, 시간/입력 잠금, 결과·보상·4번 해금 API 계약은 바뀌지 않는다. 프론트는 도둑 구간에서 별도 완료/보상 요청을 하지 않는다. 기존 `Skip()`은 전체 남은 연출을 건너뛰고 AudioSource/주방 렌더러/카메라/UI를 복원한 뒤 같은 완료 경로를 사용한다. [에셋/Inspector 연결](Stage3-Ending.md)의 웃음/유리 소리 슬롯은 선택 사항이다.
 
+### 2026-11-15: 미구매 자동 패티 입고 차단
+
+- 자동 패티 기계의 구매 효과는 유지한다. `AutomaticPattyCooker`는 현재 관리자/구매가 없으면 이전 회차의 조리 작업을 즉시 초기화하며 자동 조리를 진행하지 않는다.
+- 조리/입고 담당은 `GameplayLoadingBridge.HasAutomaticPattyMachine`으로 실제 A 관리자의 구매를 읽는다. 조회 자체는 관리자를 생성하지 않는다. `PattyTrayStock.TryAddCookedPatty()`도 이 값을 확인하며 관리자 없음/미구매는 false이고 수량과 Changed 이벤트는 변하지 않는다. 프론트는 자동 입고를 우회하거나 수량을 따로 더하지 않는다.
+- 수동 조리 패티는 기존 `KitchenPattyInventory.MoveAllCookedPattiesTo` 경로로 이동하며 기계 구매를 요구하지 않는다. 구독은 기존 OnEnable/OnDisable, 화면 재진입 시 `Count` 조회를 유지한다.
+
 ### 2026-11-11: Store 상점과 주방 기계 구매
 
 - 실제 씬 이름은 `Stage_Select` / `Store`다. 기존 `ShopButton`은 `StageSelectionScreen.OpenStore()` → A의 `OpenStore()`를 호출한다. 소개 대기/영업/일시정지/로딩/중복 전환 중 진입은 거절한다. 상점 뒤로는 기존 `ReturnToStageSelection()`을 사용한다.

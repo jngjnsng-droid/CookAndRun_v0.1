@@ -404,6 +404,37 @@ public sealed class StoreMachineTests
     }
     [UnityTest] public IEnumerator PurchasedMachinesCookPauseTransferAndResetWithoutLosingOwnership()
     { yield return new EnterPlayMode(); yield return CookingJourney(); yield return new ExitPlayMode(); }
+    [UnityTest] public IEnumerator UnpurchasedStage3RejectsAutomaticOutputAndClearsLeftoverWork()
+    {
+        yield return new EnterPlayMode();
+        GameplayLoadingBridge.SceneLoader = Direct;
+        yield return Direct("Stage3_Start");
+        yield return Until(() => GameObject.Find("Stage3Chef") != null && !GameFlowController.Instance.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
+        Call(Find("CookAndRun.Opening.Stage3Opening"), "Skip");
+        yield return Until(() => { TutorialTestActions.ClickBriefingIfVisible(); return GameFlowController.Instance.CanAcceptActions; });
+        Assert.AreEqual(0, GameFlowController.Instance.Session.GetPurchaseLevel(ProgressionSettings.AutoPattyMachineId));
+        var tray = RuntimeStock;
+        Assert.IsFalse((bool)Call(tray, "TryAddCookedPatty"), "입고 창구에서도 미구매 자동 생성을 거절한다.");
+        Assert.AreEqual(0, Read(tray, "Count"));
+
+        // 이전 회차에서 보존된 기계와 조리 중 작업이 남아 있는 상황을 재현한다.
+        var machine = new GameObject("LeftoverAutomaticPattyCooker").AddComponent(Runtime("CookAndRun.Cooking.AutomaticPattyCooker"));
+        machine.GetType().GetField("config", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(machine, Resources.Load<ScriptableObject>("KitchenCookingConfig"));
+        var work = (AutomaticPattyState)Read(machine, "slot");
+        work.Tick(7.9, 8, 5, () => false);
+        yield return null;
+        Assert.AreEqual(PattyState.Empty, work.State);
+        Assert.AreEqual(0, work.ElapsedSeconds);
+        yield return new WaitForSeconds(8.2f);
+        Assert.AreEqual(0, Read(tray, "Count"), "조리 한 주기가 지나도 미구매 트레이는 늘어나지 않는다.");
+        Assert.AreEqual(0, GameObject.Find("PattyTrayStack").transform.childCount);
+
+        var inventory = Find("CookAndRun.Cooking.KitchenPattyInventory");
+        Assert.IsTrue((bool)Call(inventory, "TryAddCookedPatty"));
+        Assert.AreEqual(1, Call(inventory, "MoveAllCookedPattiesTo", tray), "수동으로 구운 패티 이동은 구매와 무관하게 유지한다.");
+        Assert.AreEqual(1, Read(tray, "Count"));
+        yield return new ExitPlayMode();
+    }
     static IEnumerator CookingJourney()
     {
         GameplayLoadingBridge.SceneLoader = Direct; yield return Load("Stage1_Delivery");

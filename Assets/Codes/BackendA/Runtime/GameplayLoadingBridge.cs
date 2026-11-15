@@ -80,6 +80,10 @@ namespace CookAndRun.Progression
         public static bool ContinueSavedGame() => GameFlowController.EnsureExists().ContinueSavedGame();
         /// <summary>상점/조리 프론트의 읽기 전용 조회 창구. 현재 잔액·구매 단계만 읽으며 변경은 TryBuy로 요청한다.</summary>
         public static GameSession ShopSession => GameFlowController.EnsureExists().Session;
+        /// <summary>B 자동 조리/트레이 담당이 시작·입고 직전에 읽는 패티 기계 구매 여부. 관리자 없음/미구매는 false.
+        /// 조회로 관리자를 생성하거나 저장/수량을 변경하지 않는다. 화면은 OnEnable에 ShopChanged 구독 후 즉시 조회하고 OnDisable에 해제한다.</summary>
+        public static bool HasAutomaticPattyMachine => GameFlowController.Instance != null &&
+            GameFlowController.Instance.Session.GetPurchaseLevel(ProgressionSettings.AutoPattyMachineId) > 0;
         /// <summary>상점 표시용 등록 상품 목록. 가격(원)·ID를 읽으며 플레이 중 수정하지 않는다.</summary>
         public static System.Collections.Generic.IReadOnlyList<ShopItemDefinition> ShopOffers => GameFlowController.EnsureExists().Settings.shopItems;
         /// <summary>상점 표시 담당이 OnEnable에서 구독하고 OnDisable에서 해제. 구독 직후 ShopSession을 읽는다.</summary>
