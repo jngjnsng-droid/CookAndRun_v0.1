@@ -1118,6 +1118,32 @@ namespace CookAndRun.Progression
             clockHolders.Clear();publishedStage1Orders=0;Phase=OrderPhase.AwaitingOrder;ActiveOrderId=null;
             Session.StartChapter();skipClockThroughFrame=Time.frameCount;Publish();return true;
         }
+        /// <summary>ESC 메뉴에서 현재 스테이지를 다시 시작한다. 실패한 회차는 즉시 재도전하고, 진행 중인 회차는 같은 단계 재선택 흐름으로 복귀한다.</summary>
+        public bool RetryCurrentStage()
+        {
+            if (!HasRun || IsSwitchingScene || Session.LoadingDepth > 0 || GameplayLoadingBridge.IsTransitionActive) return false;
+            if (TutorialMode)
+            {
+                if (!ReturnToStageSelection()) return false;
+                StartCoroutine(RetryAfterStageSelection(0));
+                return true;
+            }
+            if (Stage1Mode && Session.State == SessionState.Result && Session.LastResult != null && !Session.LastResult.Passed)
+            {
+                return RetryStage1();
+            }
+            int chapter = Stage1Mode ? Session.ChapterNumber : 0;
+            if (chapter < 1 || chapter > 3) return false;
+            if (!ReturnToStageSelection()) return false;
+            StartCoroutine(RetryAfterStageSelection(chapter));
+            return true;
+        }
+        private IEnumerator RetryAfterStageSelection(int stageNumber)
+        {
+            while (IsSwitchingScene || SceneManager.GetActiveScene().name != "Stage_Select")
+                yield return null;
+            TrySelectStage(stageNumber);
+        }
         private static bool CanLoad(string sceneName)
         {
             if (!string.IsNullOrWhiteSpace(sceneName) && Application.CanStreamedLevelBeLoaded(sceneName)) return true;

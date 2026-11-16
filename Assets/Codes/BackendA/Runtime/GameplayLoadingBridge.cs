@@ -175,6 +175,8 @@ namespace CookAndRun.Progression
         public static bool SetSystemMenuOpen(bool open) => GameFlowController.EnsureExists().SetSystemMenuOpen(open);
         /// <summary>전역 메뉴의 선택/메인 메뉴 버튼 연결. 전환 실패 시 false이며 현재 씬을 유지한다.</summary>
         public static bool ReturnToStageSelection() => GameFlowController.EnsureExists().ReturnToStageSelection();
+        /// <summary>ESC 메뉴에서 현재 스테이지를 다시 시작한다. 진행 중/실패 상태에 맞춰 재도전 또는 재선택 흐름을 사용한다.</summary>
+        public static bool RetryCurrentStage() => GameFlowController.EnsureExists().RetryCurrentStage();
         /// <summary>전역 메뉴 버튼 요청. 인자/반환값 없음, 전환 중이면 관리자가 요청을 무시한다.</summary>
         public static void ReturnToMenu() => GameFlowController.EnsureExists().ReturnToMenu();
         /// <summary>관측 프론트가 실제 수행값(월드 거리/개수)으로 안내 진행을 요청한다. 재화/음식을 수정하지 않는다.</summary>

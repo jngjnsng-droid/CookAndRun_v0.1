@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using CookAndRun.Progression;
 using CookAndRun.Cooking;
 using UnityEngine;
@@ -41,6 +42,65 @@ namespace CookAndRun.Presentation
             fullscreen.SetIsOnWithoutNotify(Screen.fullScreen);
             volume.onValueChanged.AddListener(value => { AudioListener.volume = value; PlayerPrefs.SetFloat("CookAndRun.MasterVolume", value); });
             fullscreen.onValueChanged.AddListener(value => { if (!Application.isEditor) Screen.fullScreen = value; });
+            EnsureMenuChoices();
+        }
+        void EnsureMenuChoices()
+        {
+            if (choices == null) return;
+            var directButtons = new List<Button>();
+            foreach (var button in choices.GetComponentsInChildren<Button>(true))
+            {
+                if (button.transform.parent == choices.transform) directButtons.Add(button);
+            }
+            string[] labels = { "게임 재개", "스테이지 재도전", "스테이지 선택", "환경설정", "메인메뉴", "게임 종료" };
+            System.Action[] actions = { ResumeGame, RetryCurrentStage, SelectStage, OpenSettings, MainMenu, QuitGame };
+            for (int i = 0; i < labels.Length; i++)
+            {
+                Button button = null;
+                foreach (var candidate in directButtons)
+                {
+                    if (candidate.name == "PauseChoice" + i)
+                    {
+                        button = candidate;
+                        break;
+                    }
+                }
+                if (button == null)
+                {
+                    var template = directButtons.Count > 0 ? directButtons[0] : null;
+                    if (template == null) return;
+                    button = Instantiate(template, choices.transform);
+                    button.name = "PauseChoice" + i;
+                    button.transform.SetSiblingIndex(i);
+                    var label = button.GetComponentInChildren<Text>();
+                    if (label != null)
+                    {
+                        label.text = labels[i];
+                    }
+                }
+                var rect = button.GetComponent<RectTransform>();
+                if (rect != null)
+                {
+                    rect.anchorMin = new Vector2(0.5f, 0.5f);
+                    rect.anchorMax = new Vector2(0.5f, 0.5f);
+                    rect.anchoredPosition = new Vector2(0f, 110f - i * 78f);
+                    rect.sizeDelta = new Vector2(444f, 68f);
+                }
+                button.onClick.RemoveAllListeners();
+                button.onClick.AddListener(() => actions[i].Invoke());
+                var buttonText = button.GetComponentInChildren<Text>();
+                if (buttonText != null) buttonText.text = labels[i];
+            }
+            var keep = new List<Transform>();
+            for (int i = 0; i < labels.Length; i++)
+            {
+                var target = choices.transform.Find("PauseChoice" + i);
+                if (target != null) keep.Add(target);
+            }
+            foreach (Transform child in choices.transform)
+            {
+                if (child.name.StartsWith("PauseChoice") && !keep.Contains(child)) DestroyImmediate(child.gameObject);
+            }
         }
         void Loaded(Scene scene, LoadSceneMode mode) { if (GameplayLoadingBridge.IsSystemMenuOpen || opening) ResumeGame(); }
         void Update()
@@ -98,6 +158,13 @@ namespace CookAndRun.Presentation
             if (GameplayLoadingBridge.IsSystemMenuOpen) CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.Cancel);
             operation++; opening = false; panel.SetActive(false);
             GameplayLoadingBridge.SetSystemMenuOpen(false); PlayerPrefs.Save();
+        }
+        /// <summary>프론트 현재 스테이지 재도전 버튼. 실패/진행 중인 스테이지를 다시 시작하고 메뉴와 시간 잠금을 모두 닫는다.</summary>
+        public void RetryCurrentStage()
+        {
+            if (opening || !GameplayLoadingBridge.IsSystemMenuOpen) return;
+            ResumeGame();
+            GameplayLoadingBridge.RetryCurrentStage();
         }
         /// <summary>프론트 스테이지 선택 버튼. 메뉴를 닫고 A의 선택 화면 이동을 요청한다.</summary>
         public void SelectStage() { ResumeGame(); GameplayLoadingBridge.ReturnToStageSelection(); }

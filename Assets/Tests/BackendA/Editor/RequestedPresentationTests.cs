@@ -114,7 +114,7 @@ public sealed class RequestedPresentationTests
         Escape(menu);yield return Until(()=>((GameObject)Get(menu,"panel")).activeSelf);
         Assert.IsTrue(flow.IsSystemMenuOpen);Assert.AreEqual(0,Time.timeScale);
         var choices=(GameObject)Get(menu,"choices");
-        CollectionAssert.AreEquivalent(new[]{"게임 재개","스테이지 선택","환경설정","메인메뉴","게임 종료"},choices.GetComponentsInChildren<Button>().Select(b=>b.GetComponentInChildren<Text>().text).ToArray());
+        CollectionAssert.AreEquivalent(new[]{"게임 재개","스테이지 재도전","스테이지 선택","환경설정","메인메뉴","게임 종료"},choices.GetComponentsInChildren<Button>().Select(b=>b.GetComponentInChildren<Text>().text).ToArray());
         Assert.IsNotNull(Get(menu,"blurMaterial"));
         Capture("PauseMenu");
         Call(menu,"OpenSettings");Assert.IsTrue(((GameObject)Get(menu,"settingsPanel")).activeSelf);
