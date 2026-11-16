@@ -52,6 +52,12 @@ namespace CookAndRun.Presentation
         static string FailureSummary(ChapterResult result,bool expired)
         {
             if(result==null || result.Passed)return "";
+            if(result.CompletedOrderTarget>0) {
+                string cause=result.FailureReason??(result.CompletedOrders>=result.CompletedOrderTarget
+                    ?"정확히 배달하지 못한 주문이 있어요.":expired?"시간이 끝났어요!":"모든 주문을 정확히 완료해야 해요.");
+                return cause+$"\n성공 {result.AccurateOrders} / {result.CompletedOrderTarget}건 · 처리 {result.CompletedOrders}건"+
+                    $"\n주문 {result.CompletedOrderTarget}건 모두 정확해야 클리어해요.\n정산 수익 {result.NetRevenue:N0}원";
+            }
             string reason=result.FailureReason??(expired?"시간이 끝났어요!":"목표를 달성하지 못했어요.");
             string text=reason+$"\n수익 {result.NetRevenue:N0} / 목표 {result.RevenueTarget:N0}원";
             if(result.NetRevenue<result.RevenueTarget)text+=$"\n목표까지 {result.RevenueTarget-result.NetRevenue:N0}원 부족해요.";

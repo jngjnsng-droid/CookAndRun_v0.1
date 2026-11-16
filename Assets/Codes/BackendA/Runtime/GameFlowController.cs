@@ -443,7 +443,7 @@ namespace CookAndRun.Progression
         private void ApplyTimeScale()
         {
             // 조리에서 Time.deltaTime/WaitForSeconds를 사용하면 일시정지와 함께 멈춘다.
-            bool finalSchoolDelivery=(IsStage2EndingPending || IsStageClearPending && Session.LastResult?.Passed==true) && Stage2DeliveryPresentationHeld;
+            bool finalSchoolDelivery=Stage2ResultPresentationPending || IsStage2EndingPending && Stage2DeliveryPresentationHeld;
             Time.timeScale = !IsStage2OpeningPending && !IsStage3OpeningPending && (!IsEndingPending || finalSchoolDelivery) && !IsSystemMenuOpen && (!HasRun || ((Session.State == SessionState.Playing || finalSchoolDelivery) &&
                 !Session.IsPaused && Session.LoadingDepth == 0 && !IsSwitchingScene)) ? 1f : 0f;
         }
@@ -889,13 +889,13 @@ namespace CookAndRun.Progression
 
             OrderSettled?.Invoke();Publish();
         }
-        /// <summary>결과 프론트 읽기: 세 주문 완료 후 배달 맵의 클리어 확인 대기.
+        /// <summary>결과 프론트 읽기: 세 주문 모두 정확히 성공한 뒤 배달 맵의 클리어 확인 대기. 실패 결과는 false다.
         /// Changed를 OnEnable 구독/OnDisable 해제하고 새 화면에서 즉시 읽는다. 재화·시간을 변경하지 않는다.</summary>
         public bool IsStageClearPending { get; private set; }
         bool PrepareStageClear()
         {
             if(IsStageClearPending || !Session.TryFinishEarly())return false;
-            IsStageClearPending=true;
+            IsStageClearPending=Session.LastResult.Passed;
             ActiveOrderId=null;Phase=OrderPhase.AwaitingOrder;
             Publish();ChapterEnded?.Invoke(Session.LastResult);
             return true;
@@ -917,8 +917,8 @@ namespace CookAndRun.Progression
         /// <summary>엔딩 프론트/B 읽기: 주문 세 건 정산 후 연출 대기 여부.
         /// Changed를 OnEnable 구독/OnDisable 해제하고 새 화면은 즉시 이 값을 읽는다. 시간/돈을 직접 바꾸지 않는다.</summary>
         public bool IsStage1EndingPending { get; private set; }
-        /// <summary>B 정산 확정 뒤 자동 호출. 주문 세 건을 정산하면 입력/시계를 잠근다.
-        /// 인자 없음. 부족/중복/종료는 false. 보상은 이미 주문 정산에서 지급됐으므로 추가하지 않는다.</summary>
+        /// <summary>B 정산 확정 뒤 자동 호출. 세 건 처리 후 마감을 수락하면 true이며 전부 정확할 때만 클리어한다.
+        /// 실패는 LastResult.Passed=false로 기존 재도전 화면을 사용한다. 부족/중복/종료는 false·무변경. 보상은 추가하지 않는다.</summary>
         public bool TryClearStage1()
         {
             if(!Stage1Mode || Session.ChapterNumber != 1 || !CanAcceptActions || Session.CompletedOrders < 3)return false;
@@ -942,9 +942,15 @@ namespace CookAndRun.Progression
         UnityEngine.Object stage2DeliveryPresentationOwner;
         int stage2DeliveryPresentationToken;
         /// <summary>학교 B/엔딩 표시 담당 읽기: 수락한 학생 전달의 표시만 남았는지 여부.
-        /// 목표 달성은 이미 예약되므로 시계/게임 입력은 잠그고 수령 연출만 진행한다. Changed 구독/해제 후 현재 값을 읽는다.</summary>
+        /// 세 건 마감 뒤에는 시계/게임 입력을 잠그고 성공 또는 실패 반응만 끝낸다. Changed 구독/해제 후 현재 값을 읽는다.</summary>
         public bool Stage2DeliveryPresentationHeld => stage2DeliveryPresentationOwner!=null && HasRun &&
             Session.ChapterNumber==2 && Session.RunId==stage2DeliveryPresentationToken;
+        /// <summary>학교 B/결과 화면 읽기: 세 건 정산 후 마지막 학생 반응·문 닫힘을 끝내는 동안 true다.
+        /// 성공/오배달 실패 모두 적용하고 발각 등 강제 실패에는 false다. Changed를 OnEnable 구독·OnDisable 해제하며 새 화면도 현재 값을 읽는다.
+        /// 이 동안 결과 화면만 기다린다. 정산·배달 시간은 이미 확정됐으므로 화면에서 다시 변경하지 않는다.</summary>
+        public bool Stage2ResultPresentationPending => Stage2DeliveryPresentationHeld && Session.State==SessionState.Result &&
+            Session.LastResult!=null && Session.LastResult.CompletedOrderTarget>0 &&
+            Session.LastResult.CompletedOrders>=Session.LastResult.CompletedOrderTarget && string.IsNullOrEmpty(Session.LastResult.FailureReason);
         /// <summary>학교 B가 봉투 소비 확정 직후, PublishStage1Settlement 전에 held=true로 호출한다.
         /// 문 닫힘 완료/OnDisable/중단에서 같은 owner와 회차 token으로 false를 한 번 호출한다. 잘못된 회차/소유자는 false·무변경.
         /// 원·초 인자는 없고 재정산하지 않는다. 엔딩 담당은 보류 중 화면 전환하지 않는다.</summary>
@@ -960,7 +966,7 @@ namespace CookAndRun.Progression
             }
             Publish();return true;
         }
-        /// <summary>B 정산 확정 후 호출. 2번 주문 세 건 완료 시 클리어 확인을 준비한다.
+        /// <summary>B 정산 확정 후 호출. 2번 세 건 정산 후 마감 수락은 true. 전부 정확하면 클리어 확인, 오배달이 있으면 실패·재도전이다.
         /// 인자 없음. 미달/다른 단계/정지/중복은 false, 보상/클리어/해금은 추가하지 않는다.</summary>
         public bool TryClearStage2()
         {
@@ -988,7 +994,7 @@ namespace CookAndRun.Progression
         }
         /// <summary>3번 엔딩 예약 여부. Changed를 OnEnable 구독/OnDisable 해제하며 시간·돈은 직접 바꾸지 않는다.</summary>
         public bool IsStage3EndingPending { get; private set; }
-        /// <summary>B 정산 확정 후 호출. 3번 주문 세 건 완료 시 클리어 확인을 준비한다.
+        /// <summary>B 정산 확정 후 호출. 3번 세 건 정산 후 마감 수락은 true. 전부 정확하면 클리어 확인, 오배달이 있으면 실패·재도전이다.
         /// 인자 없음. 미달/다른 단계/정지/중복은 false, 보상/클리어/해금은 추가하지 않는다.</summary>
         public bool TryClearStage3()
         {

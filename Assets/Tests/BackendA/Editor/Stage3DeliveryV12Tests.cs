@@ -133,9 +133,11 @@ public sealed class Stage3DeliveryV12Tests
         Assert.AreEqual(saved,PlayerPrefs.GetString(PlayerProgressStore.DefaultKey),"연습 실패/정산이 저장을 바꾸지 않음");
         Assert.AreEqual(1,run.hud.HeaderRect.GetComponent<CanvasGroup>().alpha);c.AcknowledgeResult();
         for(int i=flow.Session.CompletedOrders;i<3;i++)Assert.IsTrue(flow.TrySettleStage1Order(new OrderOutcome(run.AttemptToken,3,"practice-save-probe-"+i,8000)));
-        flow.PublishStage1Settlement();Assert.IsTrue(flow.IsStageClearPending);
+        flow.PublishStage1Settlement();Assert.IsFalse(flow.IsStageClearPending);
+        Assert.IsFalse(flow.Session.LastResult.Passed,"연습에서도 앞선 오배달을 성공으로 계산하지 않는다.");
+        Assert.AreEqual(2,flow.Session.AccurateOrders);
         yield return null;StringAssert.Contains("연습 결과",run.hud.resultText.text);StringAssert.DoesNotContain("해금되었습니다",run.hud.resultText.text);
-        Assert.AreEqual(saved,PlayerPrefs.GetString(PlayerProgressStore.DefaultKey),"연습 클리어/보상도 영구 저장 차단");
+        Assert.AreEqual(saved,PlayerPrefs.GetString(PlayerProgressStore.DefaultKey),"연습 마감/보상도 영구 저장 차단");
         WriteReview();
         Assert.IsTrue(flow.ReturnToStageSelection());yield return Until(()=>SceneManager.GetActiveScene().name=="Stage_Select" && !flow.IsSwitchingScene);
         Assert.IsFalse(flow.IsDeliveryPractice);Assert.AreEqual(saved,PlayerPrefs.GetString(PlayerProgressStore.DefaultKey));

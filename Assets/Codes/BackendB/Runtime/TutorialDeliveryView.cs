@@ -922,7 +922,7 @@ namespace CookAndRun.Delivery
             message.text=controller is Stage1DeliveryController?(result.Success?"결과를 확인하고 다음 배달을 진행하세요.":"주문 처리가 끝났습니다. 결과를 확인하세요."):"결과를 확인해 주세요.";
             if(controller is Stage1DeliveryController && CookAndRun.Progression.GameFlowController.Instance!=null) {
                 var state=CookAndRun.Progression.GameFlowController.Instance.Session;
-                message.text=$"배달 완료 {state.CompletedOrders} / 3건";
+                message.text=$"처리 {state.CompletedOrders} / 3건 · 성공 {state.AccurateOrders}";
             }
             primaryLabel.text="확인 · 다음 배달";
             RefreshResultContent();primary.interactable=controller.ReactionFinished;

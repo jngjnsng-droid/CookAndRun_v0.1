@@ -104,7 +104,7 @@ namespace CookAndRun.Delivery
                 card.gameObject.AddComponent<Image>().color=new Color(1,.93f,.75f);
                 if(cooking)DrawKitchen(card,i,art);else DrawDelivery(card,i,art);
             }
-            Label(panel,"Reminder",cooking?"재료와 조립 순서, 배달 조건을 주방에서 함께 확인하세요":"주방에서 확인한 배달 조건을 기억해 주세요",new Vector2(0,-231),new Vector2(1140,40),23);
+            Label(panel,"Reminder",cooking?"주문 3건 모두 정확히! 재료·조립 순서·배달 조건을 확인하세요":"주방에서 확인한 배달 조건을 기억해 주세요",new Vector2(0,-231),new Vector2(1140,40),23);
             BeginButton=DeliveryReadableStyle.CreateButton(panel,"Stage3RulesUnderstood",cooking?"다음 · 배달 안내":"알겠어요 · 3스테이지 시작");
             var button=(RectTransform)BeginButton.transform;button.anchorMin=button.anchorMax=button.pivot=Vector2.one*.5f;
             button.anchoredPosition=new Vector2(0,-288);button.sizeDelta=new Vector2(470,58);

@@ -63,10 +63,12 @@ namespace CookAndRun.Progression
         public static bool CompleteGenericEnding(int token) => GameFlowController.Instance!=null && GameFlowController.Instance.CompleteGenericEnding(token);
 
         /// <summary>실패 화면 담당이 매 프레임/새 화면 진입 때 읽는 본편 실패 여부. 인자·단위 없음.
-        /// 관리자/회차가 없거나 성공/튜토리얼이면 false. 구독·해제가 필요 없으며 시간·재화를 변경하지 않는다.</summary>
+        /// 관리자/회차가 없거나 성공/튜토리얼이면 false. 학교의 마지막 정산 반응 중에도 false로 기다리고 문 닫힘 뒤 true가 된다.
+        /// 발각 등 강제 실패는 즉시 표시한다. 구독·해제가 필요 없으며 시간·재화를 변경하지 않는다.</summary>
         public static bool IsStageFailure => GameFlowController.Instance != null && GameFlowController.Instance.HasRun &&
             GameFlowController.Instance.Stage1Mode && GameFlowController.Instance.Session.State == SessionState.Result &&
-            GameFlowController.Instance.Session.LastResult != null && !GameFlowController.Instance.Session.LastResult.Passed;
+            GameFlowController.Instance.Session.LastResult != null && !GameFlowController.Instance.Session.LastResult.Passed &&
+            !GameFlowController.Instance.Stage2ResultPresentationPending;
 
         /// <summary>시작 선택 프론트가 열릴 때 읽는 이어하기 가능 여부. 저장/진행 없음은 false, 조회만 하며 이벤트 구독 불필요.</summary>
         public static bool CanContinueGame => GameFlowController.EnsureExists().CanContinueGame;
@@ -78,6 +80,10 @@ namespace CookAndRun.Progression
         public static bool ContinueSavedGame() => GameFlowController.EnsureExists().ContinueSavedGame();
         /// <summary>상점/조리 프론트의 읽기 전용 조회 창구. 현재 잔액·구매 단계만 읽으며 변경은 TryBuy로 요청한다.</summary>
         public static GameSession ShopSession => GameFlowController.EnsureExists().Session;
+        /// <summary>B 자동 조리/트레이 담당이 시작·입고 직전에 읽는 패티 기계 구매 여부. 관리자 없음/미구매는 false.
+        /// 조회로 관리자를 생성하거나 저장/수량을 변경하지 않는다. 화면은 OnEnable에 ShopChanged 구독 후 즉시 조회하고 OnDisable에 해제한다.</summary>
+        public static bool HasAutomaticPattyMachine => GameFlowController.Instance != null &&
+            GameFlowController.Instance.Session.GetPurchaseLevel(ProgressionSettings.AutoPattyMachineId) > 0;
         /// <summary>상점 표시용 등록 상품 목록. 가격(원)·ID를 읽으며 플레이 중 수정하지 않는다.</summary>
         public static System.Collections.Generic.IReadOnlyList<ShopItemDefinition> ShopOffers => GameFlowController.EnsureExists().Settings.shopItems;
         /// <summary>상점 표시 담당이 OnEnable에서 구독하고 OnDisable에서 해제. 구독 직후 ShopSession을 읽는다.</summary>
