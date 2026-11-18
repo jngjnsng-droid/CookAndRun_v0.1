@@ -1,11 +1,11 @@
 # Stage 4 트레이 방해 표시 에셋
 
 - 제작: 내장 `image_gen` 도구, 실제 알파 투명 PNG. 기존 원본은 덮어쓰지 않았다.
-- `RivalTrayOverturnV1.png`: 새 4프레임 엎기 동작. 1536×1024, 상단 512px만 사용, 384px 너비 4열, 발 기준 y=501(위에서, exclusive). 모든 프레임 동일 크기·발 피벗을 사용하며 프레임마다 확대/축소하지 않는다.
+- `RivalTrayOverturnV1.png`: 보존한 이전 4프레임 엎기 동작. 1536×1024, 상단 512px만 사용, 384px 너비 4열, 발 기준 y=501(위에서, exclusive). 모든 프레임 동일 크기·발 피벗을 사용하며 프레임마다 확대/축소하지 않는다.
 - `EmptyPattyTrayV1.png`: 새 빈 금속 트레이. 기존 배경에 이미 그려진 트레이는 변경하지 않고 엎는 순간에만 회전 표시한다.
 - 재사용: `Resources/Stage3Tug/ThiefRevealedMotionV1.png`의 첫 6개 도주 포즈와 `KitchenCookingConfig.cookedPatty`. 기존 직원의 버거 모자·검은 작업복·짧은 신체 비율을 유지한다.
-- 적용: `KitchenCookingSetup` → `KitchenTraySabotage.Connect`가 Stage 4의 Kitchen에 표시를 연결한다. `Settings.asset`의 접근/엎기/퇴장 시간과 표시 크기를 Inspector에서 조절한다.
-- 사용자 확정 범위: Stage 4에서 트레이 3개 이상일 때 한 회차에 한 번 엎고 퇴장. 이상한 재료·서랍 등장·포박은 이번 구현에서 제외한다.
+- 적용: `KitchenCookingSetup` → `KitchenTraySabotage.Connect`가 Stage 4의 Kitchen에 표시를 연결한다. 현재 문 출입 연출과 설정은 아래 갱신 내용을 따른다.
+- 발동 조건은 Stage 4에서 트레이 3개 이상, 한 회차에 한 번이다. 조립·배달의 별도 방해 기능은 아래 확장 기록을 따른다.
 
 ## 제작 프롬프트
 
@@ -30,3 +30,28 @@ Unity 6000.0.65f1의 별도 프로젝트·프로필에서 관련 자동 검사 1
 - 포박 프롬프트는 기존 트레이 엎기 시트와 같은 직원이 두 발을 모은 코믹한 자세다. 큰 햄버거 모자, 짙은 작업복, 허리의 밝은 밧줄 장식과 난처한 표정으로 상태가 구분되게 요청했다.
 
 `Settings.asset`의 적용 목록과 `DeliveryPursuit.asset`의 적용 목록은 기본 4번이다. 버거마다 첫 정상 재료를 놓을 때 두 종류 중 하나와 1~4번째 정상 재료 사이의 등장 순서를 뽑는다. 먼저 완성하면 저장 전에 삽입한다. 트레이는 3개부터 발동하며 기본 회차당 1회다. 최대 횟수를 2 이상 또는 무제한(0)으로 바꾸면 30초 재발 대기를 사용한다. 배달에서는 가까운 1.15 월드 단위에서 F로 4초 포박할 수 있고, 풀린 뒤 0.9초 동안 다시 잡히지 않는다. 도주 속도는 초당 4 월드 단위다.
+
+
+## 패티 조리대 오른쪽 문 출입 연출 (2026-11-18)
+
+- 새 투명 PNG `RivalWalkV1.png`: 1536×1024, 상단 360px를 256px 너비 6칸으로 사용한다. 모든 칸의 발바닥 기준 y=338, 접지 기준 x=146, 신체 높이 306px다. 짧은 보폭, 낮은 무릎과 반대 팔 동작으로 접근용 걷기를 구분했다.
+- 새 투명 PNG `RivalCabinetMotionV1.png`: 1536×1024, 384×512 크기 4열×2행. 윗줄은 몸을 낮춘 문 출입/일어서기, 아랫줄은 높은 트레이를 향해 손을 뻗어 엎는 4포즈다. 윗줄 발 기준 y=497, 아랫줄 y=467이며 접지점 차이는 스프라이트 피벗으로 보정한다. 프레임마다 배율을 정규화하지 않는다. 문 안쪽의 80% 원근 크기에서 앞으로 걸어 나올 때 부드럽게 기본 크기가 된다.
+- 문은 기존 `Sprites/Backgrounds/verification_restored.png`의 패티 조리대 오른쪽 아래 금속 문을 재사용한다. 원본 2048×682 맵의 아래쪽 기준 Rect(211,166,174,77)만 런타임에 잘라 경첩을 축으로 여닫고, 어두운 내부와 문틀 가림을 별도 표시한다. 원본 배경·Kitchen 씬 파일·닫힌 문 이미지는 수정하지 않았다. 이전 `OpenDrawer.png` 표시는 더 이상 실행하지 않는다.
+- `Settings.asset`: 문 열기 0.45초, 등장 0.9초, 닫기 0.3초, 접근 3/도주 7 월드 단위/초, 걸음 주기 거리 1.25/2.1, 엎기 0.85초. 지정 트레이 앞에서 짧게 발돋움하며 엎고, 같은 바닥 경로를 빠르게 돌아와 문 안으로 완전히 가려진 뒤 사라진다.
+- 주인공의 실제 이동 거리 기반 동작 갱신을 참고했다. 바닥 높이를 기존 충돌체에서 읽고 같은 레이어 규칙의 BoxCast로 벽/기구를 검사한다. 멈추면 프레임 진행과 발소리도 멈춘다. 패티 손실은 기존 `SpillAll()`만 한 번 호출한다. 버거/배달/수동 조리/인벤토리 원본은 변경하지 않았다.
+- 제작 도구: 내장 `image_gen`, 실제 알파 투명 출력. 원본 및 사용하지 않은 시안은 덮어쓰지 않았다. Unity의 기존 Stage 3 도주 스프라이트·빈 트레이·완성 패티는 그대로 재사용한다.
+
+### 최종 제작 프롬프트
+
+**걷기** (기존 경쟁사 직원 시안을 편집 대상으로 사용)
+
+Use case: identity-preserve. Asset type: production Unity 2D six-frame walking sprite atlas, actual alpha transparent PNG. Edit target is the provided six-frame rival employee sheet. Preserve exactly the same orange burger hat, swept charcoal hair, sly face, dark zippered work outfit, thick pixel outlines, warm shading, character size, six equal 256px columns on 1536x1024 canvas. Change only the leg and arm poses into a natural SLOW WALK: short relaxed alternating steps, knees stay LOW, one boot always on the ground in every frame, torso upright, small opposite arm swings. No running poses, high knees, airborne poses or jumping. Six distinct consecutive poses for a smooth looping rightward walk. Use top 360px only. Fixed foot sole baseline y=338 from top, fixed head top y=36 and fixed horizontal root x=128 in each cell; body art height 302px; allow tiny head bob only. Everything below y=360 transparent. No tray, no other props, no ground shadow, no backdrop, no labels or guides. Preserve genuine transparent alpha outside the character.
+
+**문 출입·엎기** (기존 `RivalTrayOverturnV1.png`를 외형·그림체 기준으로 사용)
+
+Use case: identity-preserve. Asset type: Unity 2D rival cabinet exit and high tray flipping character animation sheet. Input is the authoritative rival character identity/style reference, not a pose to repeat. Keep orange burger hat with sesame, slick dark hair, sly face, charcoal work suit, gloves, boots, short big-head body proportions, warm pixel shaded thick dark outlines. Transparent PNG 1536x1024 divided into FOUR columns and TWO rows, each frame 384x512. Every frame same character scale, horizontal foot/root x=192 and soles at y=500 within its row. Right-facing. Top row: 1 very low crouch squeezing from under-counter cabinet, head/hat begins at local y=320, boots baseline500; 2 lower crouch headtop250; 3 almost-standing headtop150; 4 fully standing relaxed headtop80. Keep same HEAD/HAT SIZE across all poses; only joints fold to crouch, no scaling. Bottom row: four clear continuous tray-flip gestures from standing position: 1 look up and raise right hand, 2 both arms reaching diagonally up-right with hands at local (310,85), 3 vigorous shove upward-right hands at (330,40), 4 follow-through hands lowering. Body/face near x192, standing hat top80, planted boots baseline500. The counter tray is ABOVE head height; arms must reach UP, not waist level. Draw character ONLY, no tray, food, cabinet, ground, text, frame lines, shadow, glow or background. All empty pixels actual alpha0, preserve four by two grid and fixed foot roots.
+
+
+### 이번 연출 검증 결과
+
+Unity 6000.0.65f1의 별도 프로젝트/별도 프로필에서 자동 플레이 검사 5개를 통과했다. Stage 4 실제 선택 → Kitchen → 문 열기/등장 → 바닥 이동/장애물 앞 정지 → 트레이 엎기/한 번만 손실 → 더 빠른 도주 → 문 안으로 가려진 뒤 닫기까지 실행했다. 일시정지, Making_Burger 왕복 이어 재생, Stage_Select 이탈 후 이전 작업 미실행, 같은 회차 중복 방지, Stage 1 미발동을 확인했다. 기존 Stage 4 조립·포장·주문 배달·직원 잡기 연계 검사도 통과했다. 실제 씬 카메라의 1280×720 캡처로 문 가림, 바닥 발 위치와 트레이 접촉을 확인했다. 수동 키보드·마우스 플레이와 실행 파일 빌드는 수행하지 않았다. 사용자 저장 데이터를 초기화하지 않았다.
