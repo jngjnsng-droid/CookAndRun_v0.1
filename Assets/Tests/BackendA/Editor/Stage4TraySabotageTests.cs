@@ -50,10 +50,10 @@ public sealed class Stage4TraySabotageTests
         var atlas = (Texture2D)Read(data, "overturnAtlas"); Assert.AreEqual(1536, atlas.width); Assert.AreEqual(1024, atlas.height);
         Assert.AreSame(Resources.Load<Texture2D>("Stage3Tug/ThiefRevealedMotionV1"), Read(data, "escapeAtlas"));
         Assert.IsNotNull(Read(data, "trayLiftAtlas")); Assert.IsNotNull(Read(data, "restoredCountertop"));
-        Assert.IsNotNull(Read(data, "walkingAtlas")); Assert.IsNotNull(Read(data, "cabinetMotionAtlas"));
+        Assert.IsNotNull(Read(data, "walkingAtlas")); Assert.IsNotNull(Read(data, "crawlRiseAtlas"));
         Assert.AreEqual(new Rect(211, 166, 174, 77), Read(data, "doorMapRect"));
         Assert.Greater((float)Read(data, "escapeSpeed"), (float)Read(data, "walkSpeed"));
-        foreach (var name in new[] { "RivalWalkV1", "RivalCabinetMotionV1", "RivalTrayThrowV2" })
+        foreach (var name in new[] { "RivalWalkV1", "RivalProneCrawlRiseV1", "RivalTrayThrowV2" })
         {
             var importer = (UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath("Assets/Resources/Stage4Sabotage/" + name + ".png");
             Assert.IsTrue(importer.DoesSourceTextureHaveAlpha()); Assert.IsTrue(importer.alphaIsTransparency);
@@ -82,15 +82,16 @@ public sealed class Stage4TraySabotageTests
         Assert.IsTrue((bool)Call(inventory, "TryAddItem", FoodItem.CookedPatty));
         Deposit(1); yield return Until(() => (bool)Read(work, "IsPerforming"));
         yield return Until(() => Read(work, "phase").ToString() == "OpeningDoor" && (float)Read(work, "doorOpen") > .1f);
-        Assert.IsFalse(((SpriteRenderer)Read(work, "actor")).enabled, "닫힌 문을 통과하기 전에 먼저 문을 연다.");
+        Assert.IsTrue(((SpriteRenderer)Read(work, "actor")).enabled, "문이 열리는 동안부터 엎드린 모습이 표시된다.");
+        Assert.IsTrue(((SpriteRenderer)Read(work, "actor")).sprite.name.StartsWith("Crawl"));
         Capture("DoorOpening");
         Assert.IsFalse((bool)Read(work, "HasOverturned"));
         Assert.AreEqual(3, Read(Stock, "Count"));
-        yield return Until(() => Read(work, "phase").ToString() == "Emerging" && (float)Read(work, "age") >= .45f, 2);
+        yield return Until(() => Read(work, "phase").ToString() == "Crawling" && (float)Read(work, "age") >= .45f, 2);
         Assert.IsTrue(((SpriteRenderer)Read(work, "actor")).enabled);
         var emerging = (SpriteRenderer)Read(work, "actor");
         Assert.AreEqual(((Vector3)Read(work, "stop")).y, emerging.transform.position.y, .001f);
-        Assert.AreEqual((float)Read(work, "height") / 4.33f, emerging.transform.localScale.x, .001f);
+        Assert.AreEqual((float)Read(work, "height") / 3.95f, emerging.transform.localScale.x, .001f);
         Assert.AreEqual(SpriteMaskInteraction.VisibleInsideMask, emerging.maskInteraction);
         Assert.AreEqual(1f, Read(work, "doorOpen")); Capture("DoorExit");
         flow.SetPaused(true); float age = (float)Read(work, "age");
@@ -175,6 +176,45 @@ public sealed class Stage4TraySabotageTests
         Assert.AreEqual(1, Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).Count(r => r.name == "Stage4PattyTray"));
         Assert.AreEqual(1, Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).Count(r => r.name == "Stage4RestoredCountertop"));
     }
+    [UnityTest] public IEnumerator ProneAppearsWithDoorThenCrawlsAndRisesAtOneGroundAnchor()
+    {
+        yield return new EnterPlayMode(); yield return ProneEntranceJourney(); yield return new ExitPlayMode();
+    }
+    static IEnumerator ProneEntranceJourney()
+    {
+        Application.runInBackground = true; GameplayLoadingBridge.SceneLoader = Direct;
+        yield return Direct("Stage_Select"); yield return Ready("Stage_Select");
+        var flow = GameFlowController.Instance; Assert.IsTrue(flow.TrySelectStage(4)); yield return Ready("Kitchen"); yield return Until(() => flow.CanAcceptActions);
+        var work = Find("CookAndRun.Cooking.KitchenTraySabotage"); Deposit(3);
+        yield return Until(() => Read(work, "phase").ToString() == "OpeningDoor" && (float)Read(work, "doorOpen") > .05f);
+        var actor = (SpriteRenderer)Read(work, "actor"); var ground = ((Vector3)Read(work, "stop")).y;
+        Assert.IsTrue(actor.enabled); Assert.IsTrue(actor.sprite.name.StartsWith("Crawl"));
+        Assert.AreEqual(SpriteMaskInteraction.VisibleInsideMask, actor.maskInteraction);
+        var front = (SpriteRenderer)Read(work, "proneFront"); var leaf = (SpriteRenderer)Read(work, "doorLeaf");
+        Assert.IsTrue(front.enabled); Assert.AreSame(actor.sprite, front.sprite);
+        Assert.Less(actor.sortingOrder, leaf.sortingOrder); Assert.Greater(front.sortingOrder, leaf.sortingOrder);
+        Assert.Greater(front.color.a, 0); Assert.AreEqual(actor.transform.position, front.transform.position);
+        Capture("ProneDuringDoorOpening"); Vector3 scale = actor.transform.localScale; float x = actor.transform.position.x;
+        yield return Until(() => Read(work, "phase").ToString() == "Crawling");
+        Assert.Greater(actor.transform.position.x, x); x = actor.transform.position.x;
+        yield return new WaitForSeconds(.15f); Assert.Greater(actor.transform.position.x, x);
+        Assert.AreEqual(ground, actor.transform.position.y, .001f); Assert.AreEqual(scale, actor.transform.localScale);
+        Capture("BellyCrawl");
+        yield return Until(() => Read(work, "phase").ToString() == "Rising");
+        Vector3 planted = actor.transform.position;
+        for (int i = 0; i < 4; i++)
+        {
+            string pose = "Rise" + i;
+            yield return Until(() => actor.sprite.name == pose, 2);
+            Assert.AreEqual(planted, actor.transform.position); Assert.AreEqual(scale, actor.transform.localScale);
+            Assert.AreEqual(Quaternion.identity, actor.transform.rotation);
+            Assert.AreEqual(ground, actor.transform.position.y, .001f);
+            Assert.AreEqual(3, Read(Stock, "Count")); Capture(pose);
+        }
+        yield return Until(() => Read(work, "phase").ToString() == "Approaching");
+        Assert.IsTrue(actor.sprite.name.StartsWith("Walk")); Assert.AreEqual(ground, actor.transform.position.y, .001f);
+        Assert.IsFalse((bool)Read(work, "HasOverturned"));
+    }
     [UnityTest] public IEnumerator UltrawideEscapeLeavesEntireCameraWithoutDisablingPlayerBoundary()
     {
         yield return new EnterPlayMode(); yield return EscapeAspectJourney(new[] { 4f / 3, 16f / 9, 21f / 9, 32f / 9 }); yield return new ExitPlayMode();
@@ -225,6 +265,7 @@ public sealed class Stage4TraySabotageTests
         yield return Ready("Kitchen"); yield return Until(() => flow.CanAcceptActions);
         var work = Find("CookAndRun.Cooking.KitchenTraySabotage"); var view = Camera.main;
         string path = "UserSettings/Stage4TraySabotageVerification/Sequence"; System.IO.Directory.CreateDirectory(path);
+        foreach (var frame in System.IO.Directory.GetFiles(path, "Frame*.jpg")) System.IO.File.Delete(frame);
         var target = new RenderTexture(768, 432, 24); var pixels = new Texture2D(768, 432, TextureFormat.RGB24, false);
         var previous = view.targetTexture; var active = RenderTexture.active; float oldAspect = view.aspect, oldDelta = Time.captureDeltaTime;
         var frames = new System.Text.StringBuilder("frame,phase,pose,stock,held,flight\n"); int tail = 0; bool complete = false;
@@ -291,6 +332,7 @@ public sealed class Stage4TraySabotageTests
         Assert.IsFalse((bool)Read(work, "IsPerforming")); Assert.AreEqual(0f, Read(work, "doorOpen"));
         Assert.IsFalse(((SpriteRenderer)Read(work, "actor")).enabled);
         Assert.IsFalse(((SpriteRenderer)Read(work, "doorLeaf")).enabled);
+        Assert.IsFalse(((SpriteRenderer)Read(work, "proneFront")).enabled);
         Assert.IsFalse(((SpriteRenderer)Read(work, "movingTray")).enabled);
         Assert.IsFalse(((SpriteRenderer)Read(work, "restoredCountertop")).enabled);
         Assert.IsTrue(flow.TrySelectStage(4)); yield return Ready("Kitchen"); yield return Until(() => flow.CanAcceptActions);

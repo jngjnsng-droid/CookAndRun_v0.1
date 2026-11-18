@@ -12,6 +12,7 @@ namespace CookAndRun.Cooking
         public Texture2D drawerTexture; // 다른 표시에서 참조할 수 있는 기존 에셋을 보존한다.
         public Texture2D walkingAtlas;
         public Texture2D cabinetMotionAtlas;
+        public Texture2D crawlRiseAtlas;
         public Texture2D trayLiftAtlas;
         public Texture2D restoredCountertop;
         [Header("Stage 4 전용 조리대 복원 / 원본 트레이 분리 영역")]
@@ -36,8 +37,11 @@ namespace CookAndRun.Cooking
         [Min(0)] public float cooldownSeconds = 30f;
         [Header("등장 문: Kitchen 원본 2048×682, 아래쪽이 Y=0")]
         public Rect doorMapRect = new Rect(211, 166, 174, 77);
-        [Min(.1f)] public float doorOpenSeconds = .45f;
+        [Min(.1f)] public float doorOpenSeconds = .25f;
+        [Tooltip("기어 나오기의 최소 시간. 실제 거리에 따른 재생 시간이 더 길면 그 시간을 사용한다.")]
         [Min(.1f)] public float emergeSeconds = .9f;
+        [Range(.1f, 1f)] public float crawlSpeedRatio = .65f;
+        [Min(.1f)] public float riseSeconds = 1f;
         [Min(.1f)] public float doorCloseSeconds = .3f;
         [Header("바닥 이동: 초당 월드 거리 / 한 걸음 주기의 월드 거리")]
         [Min(.1f)] public float walkSpeed = 3f;
