@@ -19,8 +19,8 @@ MonoBehaviour:
   farEndPause: 0.5
   pages:
   - id: stages
-    title: "목표를 채우면, 다음 도전이 열려요"
-    body: "각 스테이지에서 주문 3개를 완료하면\n클리어 확인 후 엔딩이 시작돼요. 4·5스테이지는 준비 중이에요!"
+    title: "원하는 스테이지에 도전하세요"
+    body: "튜토리얼과 스테이지 1~4는 원하는 순서로 선택할 수 있어요.\n본편에서는 주문 3건을 정확하게 배달해 보세요."
     buttonLabel: "다음"
     motif: 0
   - id: wallet

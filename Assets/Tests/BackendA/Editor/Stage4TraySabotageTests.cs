@@ -104,19 +104,19 @@ public sealed class Stage4TraySabotageTests
         Deposit(3); yield return Until(() => (bool)Read(work, "HasOverturned"), 8); Assert.AreEqual(0, Read(Stock, "Count"));
         Assert.AreEqual(1, Object.FindObjectsByType(Runtime("CookAndRun.Cooking.KitchenTraySabotage"), FindObjectsSortMode.None).Length);
     }
-    [UnityTest] public IEnumerator LockedStage4IsRejectedAndStage1TrayCannotBeSpilled()
+    [UnityTest] public IEnumerator Stage1TrayCannotBeSpilledEvenWithStage4Available()
     {
         yield return new EnterPlayMode(); yield return OtherStageJourney(); yield return new ExitPlayMode();
     }
     static IEnumerator OtherStageJourney()
     {
-        new PlayerProgressStore().Save(0, 7, new System.Collections.Generic.Dictionary<string, int>());
-        PlayerPrefs.SetInt("CookAndRun.ClearedStages", 7); PlayerPrefs.Save();
+        new PlayerProgressStore().Save(0, 0, new System.Collections.Generic.Dictionary<string, int>());
+        PlayerPrefs.SetInt("CookAndRun.ClearedStages", 0); PlayerPrefs.Save();
         if (GameFlowController.Instance != null) Object.DestroyImmediate(GameFlowController.Instance.gameObject);
         GameFlowController.EnsureExists();
         Application.runInBackground = true; GameplayLoadingBridge.SceneLoader = Direct;
         yield return Direct("Stage_Select"); yield return Ready("Stage_Select");
-        var flow = GameFlowController.Instance; Assert.IsFalse(flow.IsStageUnlocked(4)); Assert.IsFalse(flow.TrySelectStage(4));
+        var flow = GameFlowController.Instance; Assert.IsTrue(flow.IsStageUnlocked(4)); Assert.IsFalse(flow.IsStageCleared(3));
         Assert.IsTrue(flow.TrySelectStage(1)); yield return Ready("Kitchen");
         yield return Until(() => { TutorialTestActions.ClickBriefingIfVisible(); return flow.CanAcceptActions; });
         Deposit(4); yield return new WaitForSeconds(5.5f); Assert.AreEqual(4, Read(Stock, "Count"));

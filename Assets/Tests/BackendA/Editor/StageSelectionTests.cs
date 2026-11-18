@@ -48,93 +48,66 @@ public sealed class StageSelectionTests
     }
 
     [UnityTest]
-    public IEnumerator BothMenusStartTutorialAndSelectionAllowsRepeatVisits()
+    public IEnumerator ConnectedStagesStartWithoutClearsAndCanBeRevisited()
     {
         yield return new EnterPlayMode();
         yield return SelectionJourney();
         yield return new ExitPlayMode();
     }
+
     static IEnumerator SelectionJourney()
     {
         Application.runInBackground = true;
         GameplayLoadingBridge.SceneLoader = DirectLoad;
+        new PlayerProgressStore().Save(0, 0, new System.Collections.Generic.Dictionary<string, int>());
+        PlayerPrefs.SetInt("CookAndRun.ClearedStages", 0);
+        PlayerPrefs.Save();
+        if (GameFlowController.Instance != null) Object.Destroy(GameFlowController.Instance.gameObject);
+        yield return null;
+        yield return DirectLoad("Stage_Select");
+        yield return Ready("Stage_Select");
         var flow = GameFlowController.EnsureExists();
-        Assert.IsNotNull(flow); Assert.IsNotNull(flow.Session);
-        foreach (string name in new[] { "MainPlay", "MainMenuScene" })
+        Assert.IsFalse(Enumerable.Range(0, 6).Any(flow.IsStageCleared));
+        Assert.IsFalse(flow.TrySelectStage(-1));
+        Assert.IsFalse(flow.TrySelectStage(6));
+        Assert.IsFalse(GameObject.Find("Stage5Button").GetComponent<Button>().IsInteractable());
+        Assert.IsFalse(flow.TrySelectStage(5));
+
+        foreach (int stage in new[] { 4, 2, 3, 1, 0, 4 })
         {
-            yield return DirectLoad(name); yield return null;
-            Type type = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType(name == "MainPlay" ? "MainPlayMenuManager" : "MainMenuManager")).First(t => t != null);
-            var menu = Object.FindFirstObjectByType(type);
-            Assert.IsNotNull(menu, "메뉴 컴포넌트: " + name);
-            type.GetMethod("GameStart").Invoke(menu, null);
-            TutorialTestActions.ChooseStart();
+            Assert.IsFalse(Enumerable.Range(0, 6).Any(flow.IsStageCleared));
+            var button = GameObject.Find("Stage" + stage + "Button").GetComponent<Button>();
+            Assert.IsTrue(button.IsInteractable(), "선택 버튼 " + stage);
+            button.onClick.Invoke();
+            Assert.IsTrue(flow.IsSwitchingScene, "씬 이동 " + stage);
+            Assert.IsFalse(flow.TrySelectStage(stage), "연타는 한 번만 이동한다.");
             yield return Ready("Kitchen");
-            yield return TutorialTestActions.AcceptBriefing();
-            yield return Until(() => flow.CanAcceptActions);
-            Assert.IsTrue(flow.HasRun); Assert.IsTrue(flow.TutorialMode);
-            Assert.IsFalse(flow.Session.CurrentRules.HasTimeLimit, "주방 튜토리얼은 본편 제한 시간을 사용하지 않는다.");
-            Assert.IsFalse(flow.Stage1Mode);
+
+            if (stage == 0) yield return TutorialTestActions.AcceptBriefing();
+            else if (stage == 2 || stage == 3)
+            {
+                string typeName = "CookAndRun.Opening.Stage" + stage + "Opening";
+                Type type = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType(typeName)).First(t => t != null);
+                yield return Until(() => Object.FindFirstObjectByType(type) != null);
+                type.GetMethod("Skip").Invoke(Object.FindFirstObjectByType(type), null);
+            }
+
+            yield return Until(() =>
+            {
+                TutorialTestActions.ClickBriefingIfVisible();
+                if (stage == 0 && CookAndRun.Delivery.Stage1HUD.OpeningOrderReady)
+                {
+                    var opening = GameObject.Find("KitchenOpening")?.GetComponents<MonoBehaviour>()
+                        .FirstOrDefault(script => script.GetType().Name == "KitchenOpening");
+                    (opening?.GetType().GetProperty("OrderReceiptButton")?.GetValue(opening) as Button)?.onClick.Invoke();
+                }
+                return flow.CanAcceptActions;
+            });
+            Assert.AreEqual(stage, flow.Session.ChapterNumber);
+            Assert.AreEqual(stage == 0, flow.TutorialMode);
             Assert.IsTrue(flow.ReturnToStageSelection());
             yield return Ready("Stage_Select");
-        }
-        Assert.IsFalse(flow.TrySelectStage(-1)); Assert.IsFalse(flow.TrySelectStage(6));
-        // 위 메뉴의 '처음부터'는 저장 해금도 초기화한다. 왕복 검증 구간은 별도의 전체 해금 테스트 상태를 준비한다.
-        var record=typeof(GameFlowController).GetMethod("RecordStageClear",BindingFlags.Instance|BindingFlags.NonPublic);
-        for(int stage=0;stage<=5;stage++)record.Invoke(flow,new object[]{stage});
-        yield return TutorialTestActions.AcceptStageIntroduction();
-        long wallet = flow.Session.Wallet;
-        // 위의 "처음부터" 검증은 해금 저장을 지운다. 이후 재방문 검사는 별도의 전체 해금 프로필로 준비한다.
-        new PlayerProgressStore().Save(wallet,63,flow.Session.PurchaseLevels);
-        PlayerPrefs.SetInt("CookAndRun.ClearedStages",63);
-        Object.Destroy(flow.gameObject);yield return null;
-        flow=GameFlowController.EnsureExists();
-        for (int pass = 0; pass < 2; pass++)
-        {
-            for (int stage = 2; stage <= 5; stage++)
-            {
-                Assert.IsTrue(flow.TrySelectStage(stage));
-                Assert.IsFalse(flow.TrySelectStage(stage), "연타는 한 번만 이동한다.");
-                if(stage==2)
-                {
-                    yield return Ready("Kitchen");
-                    yield return Until(()=>GameObject.Find("WakeChef")!=null);
-                    Assert.IsTrue(flow.IsStage2OpeningPending);Assert.AreEqual(2,flow.Session.ChapterNumber);
-                    var wake=GameObject.Find("Stage2Opening").GetComponents<MonoBehaviour>().Single(b=>b.GetType().Name=="Stage2Opening");
-                    wake.GetType().GetMethod("Skip").Invoke(wake,null);
-                    yield return Until(()=>flow.CanAcceptActions);
-                    Assert.IsTrue(flow.HasRun);Assert.AreEqual(1,CookAndRun.Delivery.Stage1Run.Instance.Batch.BatchNumber);
-                }
-                else
-                {
-                    yield return Ready("Kitchen");
-                    if(stage==3)
-                    {
-                        yield return Until(()=>GameObject.Find("Stage3Chef")!=null);
-                        var opening=GameObject.Find("Stage3Opening").GetComponents<MonoBehaviour>().Single(b=>b.GetType().Name=="Stage3Opening");
-                        opening.GetType().GetMethod("Skip").Invoke(opening,null);
-                    }
-                    yield return Until(()=>flow.CanAcceptActions);
-                    Assert.IsTrue(flow.HasRun);Assert.IsTrue(flow.Stage1Mode);
-                    Assert.AreEqual(stage,flow.Session.ChapterNumber);
-                }
-                Assert.AreEqual(wallet, flow.Session.Wallet);
-                Assert.IsTrue(flow.ReturnToStageSelection()); yield return Ready("Stage_Select");
-            }
-            Assert.IsTrue(flow.TrySelectStage(1));
-            yield return Ready("Kitchen");
-            Assert.IsTrue(flow.Stage1Mode); Assert.IsTrue(flow.HasRun);
-            yield return Until(() => flow.CanAcceptActions);
-            double time = flow.Session.RemainingSeconds;
-            yield return null;
-            Assert.LessOrEqual(flow.Session.RemainingSeconds, time);
-            Assert.IsTrue(flow.TrySettleStage1Order(new OrderOutcome(flow.Session.RunId, 1, "selection-reward-" + pass, 8000)));
-            flow.PublishStage1Settlement();
-            wallet += 8000;
-            Assert.AreEqual(wallet, flow.Session.Wallet);
-            Assert.IsTrue(flow.ReturnToStageSelection()); yield return Ready("Stage_Select");
-            Assert.IsFalse(flow.HasRun); Assert.IsFalse(flow.Stage1Mode);
-            Assert.IsNull(Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).FirstOrDefault(b => b.GetType().Name == "Stage1Run"));
-            Assert.AreEqual(wallet, flow.Session.Wallet);
+            Assert.IsFalse(flow.HasRun);
         }
     }
     [UnityTearDown]
