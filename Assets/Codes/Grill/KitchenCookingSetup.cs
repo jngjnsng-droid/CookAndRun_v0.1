@@ -54,6 +54,7 @@ namespace CookAndRun.Cooking
             SceneManager.MoveGameObjectToScene(container, scene);
             var inventory = container.AddComponent<KitchenPattyInventory>();
             AutomaticPattyCooker.Connect(config);
+            KitchenTraySabotage.Connect(character.transform, background, config);
             var hud = new GameObject("InventoryHUD", typeof(RectTransform));
             hud.transform.SetParent(container.transform, false);
             hud.AddComponent<KitchenInventoryView>().Initialize(inventory, config);

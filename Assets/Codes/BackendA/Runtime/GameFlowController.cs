@@ -211,9 +211,9 @@ namespace CookAndRun.Progression
             HasRun=false;Stage1Mode=false;clockHolders.Clear();
         }
         GameSession FreshSession(ChapterRules[] rules) => new GameSession(Session.Wallet,Settings.allowNegativeWallet,rules.Select(r => r.ChapterNumber>=1 && r.ChapterNumber<=3 ? new ChapterRules(r.ChapterNumber,180,r.RevenueTarget,r.MinimumAccuracyPercent,3) : r).ToArray(),Session.PurchaseLevels,Session.AppliedLevels);
-        /// <summary>선택 프론트가 단계의 해금 여부를 읽는다. 구현된 0~3번만 허용하며 4·5번은 항상 false다.
+        /// <summary>선택 프론트가 단계의 해금 여부를 읽는다. 구현된 0~4번만 허용하며 5번은 항상 false다.
         /// 범위 오류는 false. StageClearsChanged를 활성화 때 구독하고 비활성화 때 해제한 뒤 새 화면에서는 즉시 읽는다.</summary>
-        public bool IsStageUnlocked(int stageNumber) => stageNumber>=0 && stageNumber<=3 &&
+        public bool IsStageUnlocked(int stageNumber) => stageNumber>=0 && stageNumber<=4 &&
             (stageNumber==0 || IsStageCleared(stageNumber) || IsStageCleared(stageNumber-1));
         /// <summary>선택 화면 담당: OnEnable 구독/OnDisable 해제. 실제 성공으로 클리어 기록이 추가되면 호출한다.
         /// 새 화면은 이벤트 재실행 대신 IsStageCleared(0~5)를 즉시 읽는다. 재화/시간/해금은 변경하지 않는다.</summary>
@@ -565,7 +565,7 @@ namespace CookAndRun.Progression
         }
 
         /// <summary>프론트: Stage_Select의 0~5번 버튼이 번호(정수, 단위 없음)를 전달한다.
-        /// 이전 스테이지 클리어로 해금하며, 클리어한 단계는 다시 선택 가능하다. 0은 주방 튜토리얼 재시작(재화 보존), 1·2·3은 각각 오프닝과 전용 배달 맵으로 연결하고 미구현 4·5는 거절한다.
+        /// 이전 스테이지 클리어로 해금하며, 클리어한 단계는 다시 선택 가능하다. 0은 주방 튜토리얼 재시작(재화 보존), 1·2·3은 각각 오프닝과 전용 배달 맵으로 연결하고 4는 기존 주방 조리로 바로 진입하고 미구현 5는 거절한다.
         /// true면 로딩 시작, 잠금/소개 대기/범위 오류/다른 화면/전환 중/씬 누락이면 false이며 현재 상태를 유지한다.
         /// 스테이지 1의 시간/주문 시작은 기존 Stage1Entry가 처리하므로 버튼에서 중복 시작하지 않는다.</summary>
         public bool TrySelectStage(int stageNumber)
@@ -574,6 +574,14 @@ namespace CookAndRun.Progression
                 GameplayLoadingBridge.IsTransitionActive || SceneManager.GetActiveScene().name != "Stage_Select") return false;
             if (stageNumber == 0) return StartTutorialGame(true);
             if (stageNumber == 2) return StartStage2Opening();
+            if (stageNumber == 4)
+            {
+                if (!CanLoad("Kitchen")) return false;
+                ResetRun();
+                Session.PrepareSelectedChapter(4);
+                StartCoroutine(LoadSceneRoutine("Kitchen", true));
+                return true;
+            }
             if (stageNumber >= 3) return StartStage3Opening(stageNumber);
             string sceneName = "Stage" + stageNumber + "_Start";
             if (!CanLoad(sceneName)) return false;

@@ -1,4 +1,4 @@
-﻿# 백엔드 A 작동 코드 연결 안내
+# 백엔드 A 작동 코드 연결 안내
 
 ## 2026-11-15 발표용 주문창 배치 개선
 
@@ -1038,3 +1038,11 @@ Stage2만 `stage2`의 학교 주문·포장 시계·C 즉시 은신·F부터 1�
 사용자 선택에 따라 Stage2 클리어는 Test처럼 수익과 무관하게 주문 3건 정산 후 클리어 확인을 거친다. 세 번째 정산은 A가 한 번 확정하고, `Stage2DeliveryPresentationHeld`가 풀릴 때까지 학교의 마지막 전달 연출만 재생한다. 보상·시간·주문은 재차 변경하지 않고 확인 버튼도 이 동안 거절한다. 이후 `ConfirmStageClear(runId)`로 기존 학교 엔딩에 연결한다. `Changed`는 OnEnable 구독/OnDisable 해제하며 새 화면은 현재 Session/클리어 예약/연출 소유 상태를 즉시 읽는다.
 
 학교 포장은 `BeginSchoolPacking(owner)`가 발급한 회차 토큰으로 입력만 잠그며 시계/조리는 계속된다. `CanUseSchoolPacking`은 선택/메모/확정 전에 조회하고 `EndSchoolPacking(owner,token)`은 닫기/OnDisable에 해제한다. 이전 회차/종료/다른 소유자는 거부하며 실제 상태 변경은 GameFlowController를 통한다.
+
+
+## Stage 4 주방 트레이 방해 (2026-11-18)
+
+- 선택 화면은 기존 Stage 3 클리어 후 Stage 4를 해금한다. 기존 `TrySelectStage(4)` 버튼 연결로 `Kitchen`에 직접 진입하며 구매·재화는 보존한다. Stage 5는 계속 비활성이다. Stage 4의 새 배달·주문·엔딩은 이번 범위에 추가하지 않았다.
+- `KitchenCookingSetup`이 `KitchenTraySabotage.Connect`로 기존 플레이어·배경·조리 설정을 연결한다. 본편 4번 + Kitchen + 진행 가능한 시간에만 동작한다. 트레이 3개 미만에서는 대기하고, 3개 이상이면 직원 접근 → 엎기 → 퇴장을 한 회차에 한 번 재생한다. 튜토리얼·1~3번은 발동하지 않는다.
+- 엎기 순간 `PattyTrayStock.SpillAll()`이 현재 트레이 패티만 제거하고 `Changed`로 기존 표시를 갱신한다. 인벤토리·조립 중 재료·이후 입고는 변경하지 않는다. 조립 씬에서는 표시·진행을 멈추며 주방 복귀 시 같은 작업을 이어 쓴다. `Stage_Select`/새 회차는 일회성 작업을 초기화한다. 일시정지·로딩·다른 입력 차단에서는 진행하지 않는다.
+- `Resources/Stage4Sabotage/Settings.asset`에서 접근 2.2초·엎기 0.85초·퇴장 1.8초·패티 흩어짐 0.8초와 표시 크기를 조절한다. 원본 Stage 3 도주와 기존 패티 이미지는 수정하지 않고 재사용한다. 이상한 재료·서랍 등장·포박은 사용자 확인에 따라 제외했다.

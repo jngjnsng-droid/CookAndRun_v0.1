@@ -178,7 +178,7 @@ public sealed class Stage3EndingTests
             }
         }
         yield return Until(()=>SceneManager.GetActiveScene().name=="Stage_Select" && !flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
-        Assert.AreEqual(1,ended);Assert.IsTrue(flow.IsStageCleared(3));Assert.IsFalse(flow.IsStageUnlocked(4));
+        Assert.AreEqual(1,ended);Assert.IsTrue(flow.IsStageCleared(3));Assert.IsTrue(flow.IsStageUnlocked(4));
         Assert.AreEqual(wallet,flow.Session.Wallet);Assert.IsFalse(flow.CompleteStage3Ending(token));
         Assert.IsNull(GameObject.Find("Stage3ThiefSequence"));Assert.IsNull(GameObject.Find("Stage3EndingCanvas"));
         if(mode==0)Capture("Result");

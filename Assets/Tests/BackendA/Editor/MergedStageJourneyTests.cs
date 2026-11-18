@@ -111,7 +111,7 @@ public sealed class MergedStageJourneyTests
         Assert.AreEqual("Stage"+stage+"_Delivery",run.DeliveryScene);
         Assert.AreEqual(stage==2,run.IsSchool);Assert.AreEqual(stage==3,run.stageData!=null);
         Assert.AreEqual(3,run.Batch.OrderIds.Length,"오프닝 후 첫 주문 묶음");
-        Assert.IsFalse(flow.IsStageUnlocked(4));Assert.IsFalse(flow.IsStageUnlocked(5));
+        Assert.IsTrue(flow.IsStageUnlocked(4));Assert.IsFalse(flow.IsStageUnlocked(5));
         if(stage>1)
         {
             Assert.IsTrue(flow.LoadGameplayScene(run.DeliveryScene));
@@ -162,7 +162,7 @@ public sealed class MergedStageJourneyTests
         Assert.IsTrue(observedReturn);
         Assert.AreEqual(1,ended);Assert.AreEqual(wallet,flow.Session.Wallet);
         Assert.IsTrue(flow.IsStageCleared(stage));Assert.IsFalse(flow.IsEndingPending);
-        Assert.IsFalse(flow.IsStageUnlocked(4));Assert.IsFalse(flow.IsStageUnlocked(5));
+        Assert.IsTrue(flow.IsStageUnlocked(4));Assert.IsFalse(flow.IsStageUnlocked(5));
     }
     static Type CinematicType(string name)=>AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CookAndRun.Opening."+name)).First(t=>t!=null);
     static IEnumerator Until(Func<bool> ready)
