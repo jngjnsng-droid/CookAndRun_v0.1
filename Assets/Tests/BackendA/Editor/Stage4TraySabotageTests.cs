@@ -49,11 +49,11 @@ public sealed class Stage4TraySabotageTests
         var data = Resources.Load<ScriptableObject>("Stage4Sabotage/Settings"); Assert.IsNotNull(data);
         var atlas = (Texture2D)Read(data, "overturnAtlas"); Assert.AreEqual(1536, atlas.width); Assert.AreEqual(1024, atlas.height);
         Assert.AreSame(Resources.Load<Texture2D>("Stage3Tug/ThiefRevealedMotionV1"), Read(data, "escapeAtlas"));
-        Assert.IsNotNull(Read(data, "emptyTray"));
+        Assert.IsNotNull(Read(data, "trayLiftAtlas")); Assert.IsNotNull(Read(data, "restoredCountertop"));
         Assert.IsNotNull(Read(data, "walkingAtlas")); Assert.IsNotNull(Read(data, "cabinetMotionAtlas"));
         Assert.AreEqual(new Rect(211, 166, 174, 77), Read(data, "doorMapRect"));
         Assert.Greater((float)Read(data, "escapeSpeed"), (float)Read(data, "walkSpeed"));
-        foreach (var name in new[] { "RivalWalkV1", "RivalCabinetMotionV1", "EmptyPattyTrayV1" })
+        foreach (var name in new[] { "RivalWalkV1", "RivalCabinetMotionV1", "RivalTrayLiftV1" })
         {
             var importer = (UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath("Assets/Resources/Stage4Sabotage/" + name + ".png");
             Assert.IsTrue(importer.DoesSourceTextureHaveAlpha()); Assert.IsTrue(importer.alphaIsTransparency);
@@ -73,6 +73,10 @@ public sealed class Stage4TraySabotageTests
         yield return Ready("Kitchen"); yield return Until(() => flow.CanAcceptActions);
         Assert.AreEqual(4, flow.Session.ChapterNumber); Assert.IsNull(GameObject.Find("KitchenOpening"));
         var work = Find("CookAndRun.Cooking.KitchenTraySabotage"); Assert.IsNotNull(work);
+        Assert.AreSame(UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/Backgrounds/verification_restored.png"),
+            ((SpriteRenderer)Read(work, "map")).sprite.texture, "공용 배경 원본은 교체하지 않는다.");
+        Assert.IsTrue(((SpriteRenderer)Read(work, "restoredCountertop")).enabled);
+        Assert.IsTrue(((SpriteRenderer)Read(work, "movingTray")).enabled); Capture("SeparatedTrayAtRest");
         Deposit(2); yield return new WaitForSeconds(.2f); Assert.IsFalse((bool)Read(work, "IsPerforming"));
         var inventory = Find("CookAndRun.Cooking.KitchenPattyInventory");
         Assert.IsTrue((bool)Call(inventory, "TryAddItem", FoodItem.CookedPatty));
@@ -113,8 +117,25 @@ public sealed class Stage4TraySabotageTests
         float walkStartX = actor.transform.position.x, walkStartTime = Time.time;
         yield return new WaitForSeconds(.1f);
         Assert.AreEqual((float)Read(settings, "walkSpeed"), (actor.transform.position.x - walkStartX) / (Time.time - walkStartTime), .15f);
+        yield return Until(() => (bool)Read(work, "trayHeld") && (int)Read(work, "carryFrame") == 2, 8);
+        Assert.AreEqual(3, Read(Stock, "Count")); AssertGripAndPattyPose(work);
+        var pose = (Transform)Read(work, "trayPose");
+        Assert.Greater(Vector3.Distance(pose.position, (Vector3)Read(work, "trayCenter")), .05f);
+        Capture("HoldingTray"); Deposit(6); Assert.AreEqual(9, Read(Stock, "Count"));
+        Assert.AreEqual(9, GameObject.Find("PattyTrayStack").transform.childCount);
+        Assert.IsTrue(flow.LoadGameplayScene("Making_Burger")); yield return Ready("Making_Burger");
+        Assert.IsFalse(((SpriteRenderer)Read(work, "movingTray")).enabled);
+        Assert.AreEqual(9, Read(Stock, "Count"));
+        Assert.IsTrue(flow.LoadGameplayScene("Kitchen")); yield return Ready("Kitchen");
+        AssertGripAndPattyPose(work); Assert.AreEqual(9, Read(Stock, "Count"));
+        yield return Until(() => (int)Read(work, "carryFrame") == 4);
+        Assert.IsFalse((bool)Read(work, "HasOverturned")); AssertGripAndPattyPose(work); Capture("TiltingWithNinePatties");
+        flow.SetPaused(true); Vector3 heldPosition = pose.position; Quaternion heldRotation = pose.rotation;
+        yield return new WaitForSecondsRealtime(.2f);
+        Assert.AreEqual(heldPosition, pose.position); Assert.AreEqual(heldRotation, pose.rotation); Assert.AreEqual(9, Read(Stock, "Count"));
+        flow.SetPaused(false);
         yield return Until(() => (bool)Read(work, "HasOverturned"), 8);
-        Assert.AreEqual(0, Read(Stock, "Count")); yield return null;
+        Assert.AreEqual(0, Read(Stock, "Count")); AssertDetachedAtTrayPositions(work, 9); yield return null;
         Assert.AreEqual(0, GameObject.Find("PattyTrayStack").transform.childCount);
         Assert.AreEqual(1, Read(Find("CookAndRun.Cooking.KitchenPattyInventory"), "CookedPattyCount"));
         Capture("Overturned"); Deposit(3);
@@ -123,13 +144,12 @@ public sealed class Stage4TraySabotageTests
         float escapeStartX = actor.transform.position.x, escapeStartTime = Time.time;
         yield return new WaitForSeconds(.1f);
         Assert.AreEqual((float)Read(settings, "escapeSpeed"), (escapeStartX - actor.transform.position.x) / (Time.time - escapeStartTime), .25f);
-        yield return Until(() => Read(work, "phase").ToString() == "EnteringDoor");
-        Capture("ReturningThroughDoor");
-        yield return Until(() => Read(work, "phase").ToString() == "ClosingDoor");
-        Assert.IsFalse(actor.enabled, "문 안으로 완전히 들어간 뒤 사라진다.");
         yield return Until(() => !(bool)Read(work, "IsPerforming"), 8);
-        Assert.AreEqual(0f, Read(work, "doorOpen"));
-        Assert.IsFalse(((SpriteRenderer)Read(work, "doorInterior")).enabled); Capture("DoorClosed");
+        Assert.Less(Camera.main.WorldToViewportPoint(new Vector3(actor.bounds.max.x, actor.bounds.center.y, 0)).x, 0,
+            "왼쪽 화면에서 몸 전체가 벗어난 뒤에만 직원을 숨긴다.");
+        Assert.IsFalse(actor.enabled); Assert.AreEqual(0f, Read(work, "doorOpen"));
+        Assert.AreEqual((Vector3)Read(work, "trayCenter"), pose.position); Assert.Less(Quaternion.Angle(Quaternion.identity, pose.rotation), .01f);
+        Assert.IsTrue(((SpriteRenderer)Read(work, "movingTray")).enabled); Capture("LeftExitTrayRestored");
         yield return new WaitForSeconds(.3f); Assert.AreEqual(3, Read(Stock, "Count"));
         Assert.IsTrue(flow.LoadGameplayScene("Making_Burger")); yield return Ready("Making_Burger");
         Assert.IsTrue(flow.LoadGameplayScene("Kitchen")); yield return Ready("Kitchen");
@@ -139,6 +159,32 @@ public sealed class Stage4TraySabotageTests
         Assert.IsTrue(flow.TrySelectStage(4)); yield return Ready("Kitchen"); yield return Until(() => flow.CanAcceptActions);
         Deposit(3); yield return Until(() => (bool)Read(work, "HasOverturned"), 8); Assert.AreEqual(0, Read(Stock, "Count"));
         Assert.AreEqual(1, Object.FindObjectsByType(Runtime("CookAndRun.Cooking.KitchenTraySabotage"), FindObjectsSortMode.None).Length);
+        Assert.AreEqual(1, Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).Count(r => r.name == "Stage4PattyTray"));
+        Assert.AreEqual(1, Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).Count(r => r.name == "Stage4RestoredCountertop"));
+    }
+    static void AssertGripAndPattyPose(object work)
+    {
+        var actor = (SpriteRenderer)Read(work, "actor"); var pose = (Transform)Read(work, "trayPose");
+        Vector3 palm = actor.transform.TransformPoint((Vector3)Call(work, "HandLocalPosition", (int)Read(work, "carryFrame")));
+        Assert.Less(Vector3.Distance(palm, pose.TransformPoint((Vector3)Read(work, "trayGripOffset"))), .002f);
+        var stack = GameObject.Find("PattyTrayStack").transform;
+        Assert.Less(Vector3.Distance(pose.position, stack.position), .002f);
+        Assert.Less(Quaternion.Angle(pose.rotation, stack.rotation), .01f);
+        Assert.IsTrue(((SpriteRenderer)Read(work, "movingTray")).enabled);
+    }
+    static void AssertDetachedAtTrayPositions(object work, int count)
+    {
+        var list = (System.Collections.IList)Read(work, "fallingPatties"); Assert.AreEqual(count, list.Count);
+        var pose = (Transform)Read(work, "trayPose"); var config = Read(work, "cooking");
+        Vector2 center = (Vector2)Read(config, "pattyTrayCenter");
+        float spacing = (float)Read(config, "pattyTrayColumnSpacing"), layer = (float)Read(config, "pattyTrayLayerHeight");
+        for (int i = 0; i < count; i++)
+        {
+            Vector2 pixels = center + new Vector2((i % 2 == 0 ? -.5f : .5f) * spacing, (i / 2) * layer);
+            Vector3 local = (Vector3)Call(work, "MapPoint", pixels) - (Vector3)Read(work, "trayCenter");
+            Assert.Less(Vector3.Distance(pose.TransformPoint(local), (Vector3)Read(list[i], "start")), .003f,
+                "모든 패티는 기울어진 트레이 위의 실제 위치에서 날아간다.");
+        }
     }
     [UnityTest] public IEnumerator LeavingStageDuringApproachClearsDoorActorAndPendingStockLoss()
     {
@@ -157,6 +203,8 @@ public sealed class Stage4TraySabotageTests
         Assert.IsFalse((bool)Read(work, "IsPerforming")); Assert.AreEqual(0f, Read(work, "doorOpen"));
         Assert.IsFalse(((SpriteRenderer)Read(work, "actor")).enabled);
         Assert.IsFalse(((SpriteRenderer)Read(work, "doorLeaf")).enabled);
+        Assert.IsFalse(((SpriteRenderer)Read(work, "movingTray")).enabled);
+        Assert.IsFalse(((SpriteRenderer)Read(work, "restoredCountertop")).enabled);
         Assert.IsTrue(flow.TrySelectStage(4)); yield return Ready("Kitchen"); yield return Until(() => flow.CanAcceptActions);
         Deposit(2); yield return new WaitForSeconds(4);
         Assert.AreEqual(2, Read(Stock, "Count")); Assert.IsFalse((bool)Read(work, "HasOverturned"));
@@ -179,6 +227,7 @@ public sealed class Stage4TraySabotageTests
         Deposit(4); yield return new WaitForSeconds(5.5f); Assert.AreEqual(4, Read(Stock, "Count"));
         var work = Find("CookAndRun.Cooking.KitchenTraySabotage");
         Assert.IsTrue(work == null || !(bool)Read(work, "IsPerforming"));
+        Assert.IsNull(GameObject.Find("Stage4PattyTray")); Assert.IsNull(GameObject.Find("Stage4RestoredCountertop"));
     }
     static void Capture(string name)
     {

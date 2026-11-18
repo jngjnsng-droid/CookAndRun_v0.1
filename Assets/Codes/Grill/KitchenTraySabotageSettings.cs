@@ -12,6 +12,18 @@ namespace CookAndRun.Cooking
         public Texture2D drawerTexture; // 다른 표시에서 참조할 수 있는 기존 에셋을 보존한다.
         public Texture2D walkingAtlas;
         public Texture2D cabinetMotionAtlas;
+        public Texture2D trayLiftAtlas;
+        public Texture2D restoredCountertop;
+        [Header("Stage 4 전용 조리대 복원 / 원본 트레이 분리 영역")]
+        public Rect countertopMapRect = new Rect(614, 278, 156, 65);
+        public Rect trayMapRect = new Rect(617, 282, 148, 54);
+        [Header("들기 동작: 각 프레임의 손 접점(왼쪽 위 원점, 픽셀)")]
+        public Vector2[] trayHandPixels = {
+            new Vector2(280, 235), new Vector2(232, 160), new Vector2(235, 128), new Vector2(211, 112),
+            new Vector2(196, 91), new Vector2(204, 112), new Vector2(218, 120), new Vector2(163, 356)
+        };
+        [Range(30, 120)] public float spillAngle = 70f;
+        [Min(.1f)] public float trayReturnSeconds = .45f;
         public Texture2D oddIngredients;
         [Header("버거 재료 방해")]
         public int[] burgerStages = { 4 };
@@ -36,7 +48,7 @@ namespace CookAndRun.Cooking
         public bool AffectsBurger(int stage) => stage > 0 && System.Array.IndexOf(burgerStages, stage) >= 0;
         /// <summary>Kitchen 표시 담당: 현재 챕터 번호가 트레이 방해 적용 목록에 있는지 읽는다.</summary>
         public bool AffectsTray(int stage) => stage > 0 && System.Array.IndexOf(trayStages, stage) >= 0;
-        [Min(.1f)] public float overturnSeconds = .85f;
+        [Min(.1f)] public float overturnSeconds = 1.6f;
         [Min(.1f)] public float scatteredPattySeconds = .8f;
         [Range(.5f, 1.5f)] public float characterHeightScale = 1f;
     }

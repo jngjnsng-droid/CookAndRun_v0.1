@@ -55,3 +55,27 @@ Use case: identity-preserve. Asset type: Unity 2D rival cabinet exit and high tr
 ### 이번 연출 검증 결과
 
 Unity 6000.0.65f1의 별도 프로젝트/별도 프로필에서 자동 플레이 검사 5개를 통과했다. Stage 4 실제 선택 → Kitchen → 문 열기/등장 → 바닥 이동/장애물 앞 정지 → 트레이 엎기/한 번만 손실 → 더 빠른 도주 → 문 안으로 가려진 뒤 닫기까지 실행했다. 일시정지, Making_Burger 왕복 이어 재생, Stage_Select 이탈 후 이전 작업 미실행, 같은 회차 중복 방지, Stage 1 미발동을 확인했다. 기존 Stage 4 조립·포장·주문 배달·직원 잡기 연계 검사도 통과했다. 실제 씬 카메라의 1280×720 캡처로 문 가림, 바닥 발 위치와 트레이 접촉을 확인했다. 수동 키보드·마우스 플레이와 실행 파일 빌드는 수행하지 않았다. 사용자 저장 데이터를 초기화하지 않았다.
+
+
+## 독립 트레이를 직접 들고 엎은 뒤 왼쪽으로 도주 (2026-11-18)
+
+- `KitchenCountertopRestoredV1.png`: 내장 image_gen으로 기존 배경에서 패티 트레이만 제거한 별도 복원본이다. 이 이미지의 원본 맵 Rect(614,278,156,65) 영역만 Stage 4의 배경 패치로 표시한다. 그 밖의 배경 픽셀과 다른 스테이지의 공용 배경은 변경하지 않는다.
+- 기존 배경의 트레이는 Rect(617,282,148,54)와 테두리 다각형을 사용한 `Stage4IndependentPattyTray` 스프라이트 오브젝트로 재사용한다. `Stage4PattyTrayPose`가 위치와 회전을 관리하고, 기존 저장소 수량으로 만든 패티도 같은 자세를 따라간다. 새 트레이 그림으로 외형을 바꾸지 않는다.
+- `RivalTrayLiftV1.png`: 내장 image_gen으로 제작한 실제 알파 투명 8프레임 시트, 1536×1024 / 384×512의 4열×2행이다. 손 뻗기 → 잡기 → 들어 올리기 → 기울이기 → 놓기 → 도주 준비를 표시한다. 윗줄 발 기준 y=494, 아랫줄 y=479, 공통 뿌리 x=188로 보정했다. 손 접점은 Settings의 픽셀 좌표로 연결하며 손 앞부분만 별도 표시하여 트레이 테두리를 잡은 가림 관계를 유지한다.
+- `Settings.asset`: 동작 1.6초, 패티 분리 각도 70도, 빈 트레이 복귀 0.45초. 접근 3 / 도주 7 월드 단위/초와 기존 발동 조건(Stage 4, 트레이 3개 이상, 회차당 한 번)은 유지한다.
+- 트레이가 기울기 전에는 실제 패티 표시가 함께 움직인다. 충분히 기울면 전부 실제 위치에서 낙하하며 기존 `SpillAll()`로 트레이 수량만 한 번 비운다. 8개 표시 제한은 없고 새로 입고된 재고는 추가 차감하지 않는다. 도주는 왼쪽 카메라 경계 밖까지 같은 바닥·충돌 규칙을 사용한다.
+
+### 제작 프롬프트: 조리대 복원
+
+Use case: precise-object-edit. Edit target: the supplied 2048x682 Unity 2D kitchen background. Create a Stage 4 background variant. Remove ONLY the single EMPTY shallow silver rectangular patty serving tray immediately RIGHT of the two-basket fryer and LEFT of the lettuce container, at original pixels x=616..768, y=344..403 counted from TOP LEFT. Restore a continuous brushed stainless-steel countertop in that small location, matching the existing neighboring work surface, perspective, warm lighting and pixel texture. Keep the fryer, its baskets, the lettuce, all doors, handles, wall tiles, refrigerator, lights, cabinets, floor and every other pixel composition unchanged. Do NOT remove other ingredient containers. This is NOT a sink: after removal the tray location must be a flat solid steel countertop, with no basin, no inset, no rim, no tray-shaped outline and no dark cavity. No new objects, characters, labels or text. Match original very wide 2048x682 canvas and framing exactly, do not crop, zoom or rearrange anything. Output opaque PNG.
+
+### 제작 프롬프트: 직원 들기 동작의 최종 편집
+
+Edit target: the supplied 8-frame rival employee sprite atlas. Preserve character identity, clothes, burger hat, pixel art style and 4x2 grid on 1536x1024 transparent PNG. Correct ONLY pose framing and arm reach. The previous arms were at face height; they MUST reach ABOVE THE TOP OF THE BURGER HAT to grip a high countertop tray. Make each character's normal standing body occupy local y=200 through y=496, hat top y=200, soles y=496, root x=160, same size in ALL eight cells. Leave the upper 200px for raised hands. Frames1,2,3,4,5: BOTH ARMS EXTENDED UPWARD OVERHEAD, hands above the hat at local y=80..140, leaning slightly toward the right. Each gripping palm clearly visible at x=260..300, above the burger hat; not in front of the face. Frame0 reaching diagonally up-right toward that same overhead position. Frame1 catches high tray at palm(290,130); frame2 lift higher palm(290,90); frame3 palm(280,70); frame4 tilt wrists palm(270,70); frame5 tip wrists downward palm(270,90). Frame6 opens fingers and releases overhead at palm(280,140); frame7 lowers arms and looks left ready to run. The tray is NOT drawn; hands curl around its invisible near rim. Keep feet fixed at baseline and exact same head/body size across all frames. Do not draw any tray, food or other objects. Absolute transparent alpha outside characters; remove any haze, glow, gray backdrop or shadows. No lettering, no grid.
+
+
+### 프레임 기준과 적용 검증
+
+최종 들기 PNG는 1536×1024의 4열×2행이며 셀은 384×512다. 실제 발바닥 피벗은 x=188, 윗줄 y=494/아랫줄 y=479(각 셀의 위쪽 원점)로 맞췄다. 손 접점은 최종 이미지에서 측정한 `Settings.trayHandPixels` 값이다. 같은 PNG에서 손 부분만 앞쪽 레이어로 다시 표시해 트레이 가장자리와 손의 가림 관계를 맞춘다.
+
+Unity 6000.0.65f1 별도 프로젝트·별도 프로필에서 관련 검사 8개를 통과했다. Stage 4 선택 → 문 등장 → 접근/장애물 앞 정지 → 트레이 잡기/들기 → 9개 패티와 함께 45도로 기울기 → 임계 각도에서 실제 위치·회전으로 9개 낙하/재고 한 번만 손실 → 왼쪽 화면 밖 퇴장을 자동 플레이로 실행했다. 트레이를 들던 중 일시정지와 Making_Burger 왕복, 이후 입고된 패티 보존, 재시작 시 표시 단일 생성, Stage 1의 기존 배경/표시, 기존 조립·포장·주문 배달·경쟁 직원 잡기 연계 및 트레이 상태 검사를 확인했다. 실제 씬 카메라의 1280×720 캡처로 손 접점, 비워진 조리대와 패티의 동반 회전·낙하를 확인했다. 수동 키보드·마우스 조작 플레이와 실행 파일 빌드는 수행하지 않았다. 사용자 저장 데이터를 초기화하지 않았다.
