@@ -20,7 +20,7 @@ MonoBehaviour:
   walkingAtlas: {fileID: 2800000, guid: 11033550aba14b3fb86d12c32d4f635e, type: 3}
   cabinetMotionAtlas: {fileID: 2800000, guid: db93ce5114144152ae38ed34096721a2, type: 3}
   restoredCountertop: {fileID: 2800000, guid: fe3fda5e15194c1d990b7b7e563fe803, type: 3}
-  trayLiftAtlas: {fileID: 2800000, guid: 5fb00b48c6f84e4c87a8a11f7a839917, type: 3}
+  trayLiftAtlas: {fileID: 2800000, guid: e22e6916fbd24c6b86105e105dfe5f6d, type: 3}
   countertopMapRect:
     serializedVersion: 2
     x: 614
@@ -34,15 +34,15 @@ MonoBehaviour:
     width: 148
     height: 54
   trayHandPixels:
-  - {x: 280, y: 235}
-  - {x: 232, y: 160}
-  - {x: 235, y: 128}
-  - {x: 211, y: 112}
-  - {x: 196, y: 91}
-  - {x: 204, y: 112}
-  - {x: 218, y: 120}
-  - {x: 163, y: 356}
-  trayReturnSeconds: 0.45
+  - {x: 263, y: 333}
+  - {x: 232, y: 198}
+  - {x: 212, y: 151}
+  - {x: 216, y: 162}
+  - {x: 202, y: 114}
+  - {x: 204, y: 122}
+  - {x: 220, y: 128}
+  - {x: 163, y: 355}
+  trayReturnSeconds: 0.9
   spillAngle: 70
   burgerStages: 04000000
   latestIngredientInsertion: 4

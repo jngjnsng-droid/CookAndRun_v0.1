@@ -79,3 +79,21 @@ Edit target: the supplied 8-frame rival employee sprite atlas. Preserve characte
 최종 들기 PNG는 1536×1024의 4열×2행이며 셀은 384×512다. 실제 발바닥 피벗은 x=188, 윗줄 y=494/아랫줄 y=479(각 셀의 위쪽 원점)로 맞췄다. 손 접점은 최종 이미지에서 측정한 `Settings.trayHandPixels` 값이다. 같은 PNG에서 손 부분만 앞쪽 레이어로 다시 표시해 트레이 가장자리와 손의 가림 관계를 맞춘다.
 
 Unity 6000.0.65f1 별도 프로젝트·별도 프로필에서 관련 검사 8개를 통과했다. Stage 4 선택 → 문 등장 → 접근/장애물 앞 정지 → 트레이 잡기/들기 → 9개 패티와 함께 45도로 기울기 → 임계 각도에서 실제 위치·회전으로 9개 낙하/재고 한 번만 손실 → 왼쪽 화면 밖 퇴장을 자동 플레이로 실행했다. 트레이를 들던 중 일시정지와 Making_Burger 왕복, 이후 입고된 패티 보존, 재시작 시 표시 단일 생성, Stage 1의 기존 배경/표시, 기존 조립·포장·주문 배달·경쟁 직원 잡기 연계 및 트레이 상태 검사를 확인했다. 실제 씬 카메라의 1280×720 캡처로 손 접점, 비워진 조리대와 패티의 동반 회전·낙하를 확인했다. 수동 키보드·마우스 조작 플레이와 실행 파일 빌드는 수행하지 않았다. 사용자 저장 데이터를 초기화하지 않았다.
+
+
+## 사진 동작 참고 · 투척 후 독립 비행 · 화면 비율별 퇴장 보완
+
+- 새 투명 PNG `RivalTrayThrowV2.png`를 내장 image_gen으로 제작했다. 사용자 사진은 넓게 버틴 자세, 힘껏 들어 올린 뒤 손을 펼치는 동작만 참고했다. 기존 버거 모자/검은 작업복/직원 외형과 게임의 픽셀 색감은 유지했다. 이전 V1 이미지는 보존한다.
+- 1536×1024, 384×512 크기 4열×2행. 모든 포즈의 발 피벗 x=188/y=482(셀 위쪽 원점), 기준 신체 높이 353px. 손 접점은 최종 시트에서 측정한 `Settings.trayHandPixels`다. 준비 → 잡기 → 들어 올리기 → 반동 → 기울여 밀기 → 손 펴기 → 마무리 → 왼쪽 전환 순서다.
+- 등장 첫 프레임부터 문 안쪽과 앞쪽 공간을 합친 SpriteMask로 가린다. 도중에 마스크를 끄거나 캐릭터를 80%에서 확대하지 않는다. 발 높이는 걷는 바닥과 같고 모든 구간의 신체 높이를 작업대 손 접점 기준으로 동일하게 맞춘다.
+- 손에서 놓는 5번 포즈에서만 `SpillAll()`을 실행한다. 기존 패티는 그때의 실제 위치/회전에서 위로 날아가고, 트레이는 독립된 초기 속도·중력·각속도로 0.9초 비행하여 조리대에 착지한다. 비행 중 이후 입고된 패티는 조리대의 고정 표시 루트에 연결하여 투척에 끼어들지 않게 한다.
+- 왼쪽 고정 지도 목표점 대신 카메라의 현재 경계와 전체 SpriteRenderer Bounds로 목표/완료를 판정한다. 직원 퇴장 때만 투명 `SideConfider1`을 제외하며, 실제 장애물과 플레이어 경계 자체는 유지한다. 시간 제한에 따른 중간 제거는 하지 않는다.
+- 최종 관련 검사 10항목을 통과했다. 실제 연속 캡처 영상/화면과 범위·확인 방법은 `Documentation/Verification/Stage4RivalThrow/Verification.md`에 보관했다.
+
+### 새 동작 제작 프롬프트 (내장 image_gen)
+
+Use case: identity-preserve. Asset type: production Unity 2D eight-pose tray THROW sprite atlas, actual transparent PNG. Image with cat throwing table is ACTION REFERENCE ONLY: wide planted stance, forceful overhead upward flip and open hands at release; NEVER draw a cat or copy photo style. Existing rival employee sprite sheet is authoritative character identity and art style: keep orange sesame burger hat, swept charcoal hair, sly face, charcoal work suit, gloves and boots, short large-headed cooking-game proportions, warm coarse pixel shading and bold dark outlines. New atlas 1536x1024 with exactly four equal384px columns and two512px rows, eight consecutive frames. SAME character size throughout, boot baseline local y=493, body root x=188, normal standing hat top aroundy=125; do not scale poses. Face right until final recovery looks left. Frames left-to-right: 0 brief anticipation with bent knees and arms ready; 1 both hands curl to GRIP an invisible tray near head height to right; 2 LIFT tray higher overhead; 3 cock body backward preparing upward flip; 4 forceful overhead forward/upward push with braced wide legs, wrists tilt; 5 THROW RELEASE: both arms drive upward and fingers SPREAD OPEN above burger hat, like reference cat, no clenched grip; 6 open-hand follow-through with weight shift; 7 lower arms and turn body/eyes left ready to RUN. Frame1..4 near gloved palm clearly visible for attaching a separate tray. Hands and arms must change clearly between frames, not repeat same raised pose. Feet stationary on baseline except natural knee bend; no jumping, no airborne character. Draw CHARACTER ONLY: no tray, no food, no table, no floor, no shadows, no glow, no backdrop, no text or guides. All outside pixels alpha zero.
+
+### 잡기/들기 손 위치 보완 프롬프트
+
+Edit ONLY frames 1 and 2 of this transparent 4-column x2-row 1536x1024 rival employee atlas (numbered0..7 reading order). Keep frames0,3,4,5,6,7 and the character identity, feet, head size, palette and framing unchanged. Frame1 (top row SECOND cell) must GRIP a high counter tray with both fists ABOVE FACE at local y=160, near fist x=245: arms up like top row FOURTH cell, not arms horizontal. Frame2 (top row THIRD cell) must LIFT higher: both fists local y=125, near fist x=240, above hat brow. Keep boots exactly on existing baseline and body same size. Same chunky pixel-style hands with fingers curled around an invisible tray. No tray or food drawn. Preserve final open-palm overhead throwing pose inspired by the cat reference. True transparent background, no shadow or glow, no labels or cell lines.

@@ -19,11 +19,12 @@ namespace CookAndRun.Cooking
         public Rect trayMapRect = new Rect(617, 282, 148, 54);
         [Header("들기 동작: 각 프레임의 손 접점(왼쪽 위 원점, 픽셀)")]
         public Vector2[] trayHandPixels = {
-            new Vector2(280, 235), new Vector2(232, 160), new Vector2(235, 128), new Vector2(211, 112),
-            new Vector2(196, 91), new Vector2(204, 112), new Vector2(218, 120), new Vector2(163, 356)
+            new Vector2(263, 333), new Vector2(232, 198), new Vector2(212, 151), new Vector2(216, 162),
+            new Vector2(202, 114), new Vector2(204, 122), new Vector2(220, 128), new Vector2(163, 355)
         };
         [Range(30, 120)] public float spillAngle = 70f;
-        [Min(.1f)] public float trayReturnSeconds = .45f;
+        [Tooltip("손을 놓은 뒤 독립 포물선으로 조리대에 착지하기까지의 시간(초)")]
+        [Min(.1f)] public float trayReturnSeconds = .9f;
         public Texture2D oddIngredients;
         [Header("버거 재료 방해")]
         public int[] burgerStages = { 4 };
