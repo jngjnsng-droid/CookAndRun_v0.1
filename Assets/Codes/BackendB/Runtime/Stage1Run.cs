@@ -15,7 +15,7 @@ namespace CookAndRun.Delivery
         /// <summary>B 시작 씬 담당이 새 회차 전에 연결. null은 기존 아파트/튜토리얼 유지. 주방 왕복 중 바꾸지 않는다.</summary>
         public DeliveryStageData stageData;
         /// <summary>프론트 읽기: 현재 배달 스테이지 번호. 시간/정산 변경 요청은 Flow를 사용한다.</summary>
-        public int StageNumber => stageData!=null?stageData.stageNumber:stageNumber;
+        public int StageNumber => stageNumber == 4 || stageData == null ? stageNumber : stageData.stageNumber;
         /// <summary>프론트/B 읽기: 내부 다섯 집 슬롯을 실제 주소로 변환한다. 범위 밖은 빈 문자열.</summary>
         public string Address(int slot) => slot<0 || slot>=5?"":stageData!=null?stageData.addresses[slot]:(101+slot).ToString();
         /// <summary>화면 읽기: 실제 주소에 스테이지별 표시 단위를 붙인다. 주문/판정에는 원래 주소를 사용한다.</summary>
@@ -86,6 +86,21 @@ namespace CookAndRun.Delivery
         readonly System.Collections.Generic.HashSet<string> receivedBagIds=new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
         /// <summary>UI는 OnEnable에서 구독, OnDisable에서 해제한다. 구독 직후 Batch/Session을 읽고 금액을 별도 가산하지 않는다.</summary>
         public event Action Changed;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void RegisterStage4Run()
+        {
+            GameplayLoadingBridge.RunReset -= CreateStage4Run;
+            GameplayLoadingBridge.RunReset += CreateStage4Run;
+        }
+
+        static void CreateStage4Run()
+        {
+            if (Instance != null || !GameplayLoadingBridge.HasBusinessRun || GameplayLoadingBridge.CurrentChapterNumber != 4) return;
+            var template = Resources.Load<Stage1Run>("Stage4Sabotage/Stage4Run");
+            if (template != null) Instantiate(template);
+            else Debug.LogError("Stage 4 주문·배달 프리팹이 없습니다.");
+        }
+
         void Awake()
         {
             if(Instance!=null && Instance!=this) {Destroy(gameObject);return;}
@@ -112,7 +127,8 @@ namespace CookAndRun.Delivery
             if(stageData!=null)revenueTarget=stageData.revenueTarget;
             if(SceneManager.GetActiveScene().name=="Stage3_Start" && !f.IsStage3OpeningPending && !practiceMode)return;
             if(SceneManager.GetActiveScene().name=="Stage2_Start" && !f.IsStage2OpeningPending)return;
-            if(!f.TutorialMode && !f.IsStage2OpeningPending && !f.IsStage3OpeningPending && !(stageNumber==2?f.StartStage2Session(revenueTarget):f.StartDeliveryStageSession(StageNumber,revenueTarget,stageData!=null && practiceMode)))return;
+            bool preparedStage4 = StageNumber == 4 && f.Stage1Mode && f.Session.ChapterNumber == 4;
+            if(!preparedStage4 && !f.TutorialMode && !f.IsStage2OpeningPending && !f.IsStage3OpeningPending && !(stageNumber==2?f.StartStage2Session(revenueTarget):f.StartDeliveryStageSession(StageNumber,revenueTarget,stageData!=null && practiceMode)))return;
             started=true;f.ChapterEnded+=OnEnded;f.Stage1OpeningCompleting+=PrepareOpeningOrders;f.Stage2OpeningCompleting+=PrepareOpeningOrders;f.Stage3OpeningCompleting+=PrepareOpeningOrders;
             FreshAttempt();
         }

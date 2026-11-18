@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7f7fc0945db4765a0c2a43f28b5b857, type: 3}
+  m_Name: DeliveryPursuit
+  m_EditorClassIdentifier:
+  stages: 04000000
+  escapeAtlas: {fileID: 2800000, guid: e7237d164c2d4feca542805e1907006f, type: 3}
+  boundTexture: {fileID: 2800000, guid: 9e1d6ef1d24d4fd0950f443086de7676, type: 3}
+  catchDistance: 1.15
+  boundSeconds: 4
+  recaptureDelay: 0.9
+  fleeSpeed: 4
+  spawnDistance: 4.5

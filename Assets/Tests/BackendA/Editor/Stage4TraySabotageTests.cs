@@ -74,6 +74,12 @@ public sealed class Stage4TraySabotageTests
         var inventory = Find("CookAndRun.Cooking.KitchenPattyInventory");
         Assert.IsTrue((bool)Call(inventory, "TryAddItem", FoodItem.CookedPatty));
         Deposit(1); yield return Until(() => (bool)Read(work, "IsPerforming"));
+        yield return Until(() => ((SpriteRenderer)Read(work, "drawer")).enabled);
+        Assert.IsFalse((bool)Read(work, "HasOverturned"));
+        Assert.AreEqual(3, Read(Stock, "Count"));
+        yield return Until(() => Read(work, "phase").ToString() == "Emerging" && (float)Read(work, "age") >= .45f, 2);
+        Assert.IsTrue(((SpriteRenderer)Read(work, "actor")).enabled);
+        Capture("Drawer");
         flow.SetPaused(true); float age = (float)Read(work, "age");
         yield return new WaitForSecondsRealtime(.2f); Assert.AreEqual(age, Read(work, "age")); Assert.AreEqual(3, Read(Stock, "Count"));
         flow.SetPaused(false);

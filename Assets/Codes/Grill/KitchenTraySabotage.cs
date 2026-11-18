@@ -8,7 +8,7 @@ namespace CookAndRun.Cooking
     /// <summary>Stage 4 Kitchen의 단일 방해 작업. 회차마다 한 번만 트레이를 엎고, 주방 왕복에는 진행을 유지한다.</summary>
     public sealed class KitchenTraySabotage : MonoBehaviour
     {
-        enum Phase { Waiting, Approaching, Overturning, Escaping, Finished }
+        enum Phase { Waiting, Emerging, Approaching, Overturning, Escaping, Cooldown, Finished }
         sealed class FallingPatty
         {
             public SpriteRenderer renderer;
@@ -18,22 +18,25 @@ namespace CookAndRun.Cooking
         readonly List<FallingPatty> fallingPatties = new List<FallingPatty>();
         KitchenTraySabotageSettings settings;
         KitchenCookingConfig cooking;
-        SpriteRenderer map, actor, movingTray;
+        SpriteRenderer map, actor, movingTray, drawer;
+        Sprite drawerSprite;
         Transform player;
         Sprite[] overturnFrames, runFrames;
         Phase phase;
         int runToken = -1;
         float age, fallingAge, height;
-        bool spilled;
-        Vector3 trayCenter, stop, entrance;
+        bool spilledThisEvent;
+        int spillsThisAttempt;
+        Vector3 trayCenter, stop, entrance, drawerPoint;
+        float counterLip;
         Material material;
         SpriteMask counterMask;
         Sprite counterMaskSprite;
 
         /// <summary>표시/검증 담당이 읽는 현재 회차의 실제 엎기 완료 여부. 조회만 하며 주방 왕복으로 초기화하지 않는다.</summary>
-        public bool HasOverturned => spilled;
+        public bool HasOverturned => spillsThisAttempt > 0;
         /// <summary>표시/검증 담당이 읽는 접근·엎기·퇴장 재생 여부. 게임 진행이나 입력 잠금을 만들지 않는다.</summary>
-        public bool IsPerforming => phase != Phase.Waiting && phase != Phase.Finished;
+        public bool IsPerforming => phase >= Phase.Emerging && phase <= Phase.Escaping;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatic() { instance = null; }
@@ -42,9 +45,9 @@ namespace CookAndRun.Cooking
         /// 같은 회차 재진입은 기존 작업을 이어 쓰며 재화·조리·트레이 수량을 초기화하지 않는다.</summary>
         public static void Connect(Transform character, SpriteRenderer background, KitchenCookingConfig config)
         {
-            if (instance == null && (!GameplayLoadingBridge.HasBusinessRun || GameplayLoadingBridge.CurrentChapterNumber != 4)) return;
             var data = Resources.Load<KitchenTraySabotageSettings>("Stage4Sabotage/Settings");
-            if (data == null || data.overturnAtlas == null || data.escapeAtlas == null || data.emptyTray == null) return;
+            if (!GameplayLoadingBridge.HasBusinessRun || data == null || !data.AffectsTray(GameplayLoadingBridge.CurrentChapterNumber) ||
+                data.overturnAtlas == null || data.escapeAtlas == null || data.emptyTray == null || data.drawerTexture == null) return;
             if (instance == null) instance = new GameObject("Stage4TraySabotage").AddComponent<KitchenTraySabotage>();
             instance.Configure(character, background, config, data);
         }
@@ -67,6 +70,9 @@ namespace CookAndRun.Cooking
                 overturnFrames = Slice(settings.overturnAtlas, 4, 512, new Vector2(232f / 384f, 11f / 512f), "Overturn");
                 runFrames = Slice(settings.escapeAtlas, 6, 300, new Vector2(.5f, 11f / 300f), "Escape");
                 movingTray.sprite = settings.emptyTray;
+                drawer = Renderer("RivalOpenDrawer");
+                drawerSprite = Sprite.Create(settings.drawerTexture, new Rect(198, 216, 1378, 438), Vector2.one * .5f);
+                drawer.sprite = drawerSprite;
                 // 직원은 카운터 뒤에 서며 아래쪽 몸통은 기존 카운터에 가려진다.
                 counterMask = new GameObject("CounterOcclusion").AddComponent<SpriteMask>();
                 counterMask.transform.SetParent(transform, false);
@@ -82,18 +88,29 @@ namespace CookAndRun.Cooking
             stop = trayCenter + new Vector3(height * .45f, -height * .28f, 0);
             entrance = new Vector3(Mathf.Max(map.bounds.max.x, stop.x + height * 3) + height, stop.y, 0);
             actor.sortingLayerID = movingTray.sortingLayerID = body != null ? body.sortingLayerID : map.sortingLayerID;
+            drawer.sortingLayerID = actor.sortingLayerID;
             actor.sortingOrder = (body != null ? body.sortingOrder : map.sortingOrder) + 3;
             movingTray.sortingOrder = actor.sortingOrder + 1;
             counterMask.backSortingLayerID = counterMask.frontSortingLayerID = actor.sortingLayerID;
             counterMask.backSortingOrder = actor.sortingOrder - 1; counterMask.frontSortingOrder = actor.sortingOrder + 1;
-            float maskHeight = map.bounds.size.y * 2;
-            counterMask.transform.position = new Vector3(map.bounds.center.x, trayCenter.y - height * .06f + maskHeight * .5f, 0);
-            counterMask.transform.localScale = new Vector3(map.bounds.size.x * 3, maskHeight, 1);
+            counterLip = trayCenter.y - height * .06f;
+            drawerPoint = trayCenter + new Vector3(height * 2.55f, -height * .48f, 0);
+            drawer.sortingOrder = actor.sortingOrder + 1;
+            SetOcclusion(counterLip);
+            drawer.transform.position = drawerPoint;
+            drawer.transform.localScale = Vector3.one * (height * .78f / drawerSprite.bounds.size.x);
             movingTray.transform.position = trayCenter;
             float width = map.bounds.size.x * config.pattyTrayColumnSpacing * 2.5f / 2048;
             movingTray.transform.localScale = Vector3.one * (width / settings.emptyTray.bounds.size.x);
             EnsureAttempt(); SetVisible(false);
         }
+        void SetOcclusion(float lip)
+        {
+            float maskHeight = map.bounds.size.y * 2;
+            counterMask.transform.position = new Vector3(map.bounds.center.x, lip + maskHeight * .5f, 0);
+            counterMask.transform.localScale = new Vector3(map.bounds.size.x * 3, maskHeight, 1);
+        }
+
         SpriteRenderer Renderer(string name)
         {
             var renderer = new GameObject(name).AddComponent<SpriteRenderer>();
@@ -118,30 +135,69 @@ namespace CookAndRun.Cooking
         }
         void ResetAttempt()
         {
-            phase = Phase.Waiting; age = 0; spilled = false; runToken = -1;
+            phase = Phase.Waiting; age = 0; spilledThisEvent = false; spillsThisAttempt = 0; runToken = -1;
             ClearFallingPatties(); SetVisible(false);
         }
         void SceneLoaded(Scene scene, LoadSceneMode mode)
         {
             if (scene.name == "Stage_Select") ResetAttempt();
-            if (scene.name != "Kitchen") SetVisible(false);
+            if (scene.name == "Kitchen") return;
+            if (scene.name != "Making_Burger" && IsPerforming)
+            {
+                EndEvent();
+                ClearFallingPatties();
+            }
+            SetVisible(false);
         }
         void Update()
         {
             bool inKitchen = SceneManager.GetActiveScene().name == "Kitchen";
-            if (!inKitchen || BurgerAssemblyOverlay.BlocksKitchenInput || map == null || settings == null || !GameplayLoadingBridge.HasBusinessRun || GameplayLoadingBridge.CurrentChapterNumber != 4)
+            if (!inKitchen || BurgerAssemblyOverlay.BlocksKitchenInput || map == null || settings == null || !GameplayLoadingBridge.HasBusinessRun || !settings.AffectsTray(GameplayLoadingBridge.CurrentChapterNumber))
             { SetVisible(false); return; }
             EnsureAttempt();
+            if (GameplayLoadingBridge.ShopSession.State == SessionState.Result || GameplayLoadingBridge.IsEndingPending)
+            {
+                phase = Phase.Finished;
+                ClearFallingPatties();
+                SetVisible(false);
+                return;
+            }
             bool canAdvance = Time.timeScale > 0 && !GameplayLoadingBridge.IsLoading && !GameplayLoadingBridge.IsSystemMenuOpen &&
                 !GameplayLoadingBridge.IsTransitionActive && GameplayLoadingBridge.CanAdvanceBackgroundCooking(false);
             SetVisible(true);
             if (!canAdvance) return;
-            if (phase == Phase.Waiting && PattyTrayStock.Instance.Count >= 3) { phase = Phase.Approaching; age = 0; }
             float delta = Time.deltaTime;
-            if (phase == Phase.Approaching)
+            if (phase == Phase.Cooldown)
+            {
+                age += delta;
+                if (age >= settings.cooldownSeconds) phase = Phase.Waiting;
+            }
+            if (phase == Phase.Waiting && PattyTrayStock.Instance.Count >= Mathf.Max(1, settings.requiredPatties))
+            {
+                phase = Phase.Emerging;
+                spilledThisEvent = false;
+                age = 0;
+            }
+            Vector3 drawerExit = new Vector3(drawerPoint.x, stop.y, 0);
+            if (phase == Phase.Emerging)
+            {
+                age += delta;
+                float t = Mathf.Clamp01(age / Mathf.Max(.1f, settings.drawerSeconds));
+                float open = Mathf.SmoothStep(0, 1, Mathf.Clamp01(t * 4));
+                drawer.enabled = true;
+                drawer.transform.position = drawerPoint + Vector3.up * height * (.12f * (1 - open));
+                float rise = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.14f, .84f, t));
+                SetOcclusion(Mathf.Lerp(drawerPoint.y, counterLip, rise));
+                ShowActor(overturnFrames[0], 4.26f, Vector3.Lerp(drawerExit - Vector3.up * height * 1.25f, drawerExit, rise), false);
+                if (t >= 1) { phase = Phase.Approaching; age = 0; }
+            }
+            else if (phase == Phase.Approaching)
             {
                 age += delta; float t = Mathf.Clamp01(age / settings.approachSeconds);
-                ShowRun(Vector3.Lerp(entrance, stop, t), true);
+                if (drawer.enabled)
+                    drawer.transform.position = drawerPoint + Vector3.up * height * (.12f * Mathf.Clamp01(age / .42f));
+                SetOcclusion(counterLip);
+                ShowRun(Vector3.Lerp(drawerExit, stop, t), true);
                 if (t >= 1) { phase = Phase.Overturning; age = 0; }
             }
             else if (phase == Phase.Overturning)
@@ -151,10 +207,12 @@ namespace CookAndRun.Cooking
                 actor.transform.position = stop; actor.transform.localScale = Vector3.one * (height / 4.26f);
                 movingTray.enabled = true;
                 movingTray.transform.rotation = Quaternion.Euler(0, 0, Mathf.Sin(Mathf.Clamp01((t - .35f) / .65f) * Mathf.PI) * 125);
-                if (!spilled && t >= .5f)
+                if (!spilledThisEvent && t >= .5f)
                 {
                     // 수량 변경 알림보다 먼저 표시하여 같은 회차에서 중복 실행되지 않게 한다.
-                    spilled = true; Scatter(PattyTrayStock.Instance.SpillAll());
+                    spilledThisEvent = true;
+                    int removed = PattyTrayStock.Instance.SpillAll();
+                    if (removed > 0) { spillsThisAttempt++; Scatter(removed); }
                     CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.TrayPlace);
                 }
                 if (t >= 1) { movingTray.enabled = false; phase = Phase.Escaping; age = 0; }
@@ -163,15 +221,33 @@ namespace CookAndRun.Cooking
             {
                 age += delta; float t = Mathf.Clamp01(age / settings.escapeSeconds);
                 ShowRun(Vector3.Lerp(stop, entrance, t), false);
-                if (t >= 1) { phase = Phase.Finished; actor.enabled = false; }
+                if (t >= 1)
+                {
+                    EndEvent();
+                    actor.enabled = false;
+                }
             }
             TickFallingPatties(delta);
         }
+        void EndEvent()
+        {
+            phase = settings.limitPerAttempt > 0 && spillsThisAttempt >= settings.limitPerAttempt ? Phase.Finished : Phase.Cooldown;
+            age = 0;
+        }
+
         void ShowRun(Vector3 position, bool faceLeft)
         {
+            ShowActor(runFrames[(int)(age * 8) % runFrames.Length], 2.62f, position, faceLeft);
+        }
+
+        void ShowActor(Sprite pose, float sourceHeight, Vector3 position, bool faceLeft)
+        {
             counterMask.enabled = true;
-            actor.enabled = true; actor.sprite = runFrames[(int)(age * 8) % runFrames.Length]; actor.flipX = faceLeft;
-            actor.transform.position = position; actor.transform.localScale = Vector3.one * (height / 2.62f);
+            actor.enabled = true;
+            actor.sprite = pose;
+            actor.flipX = faceLeft;
+            actor.transform.position = position;
+            actor.transform.localScale = Vector3.one * (height / sourceHeight);
         }
         void Scatter(int count)
         {
@@ -202,6 +278,7 @@ namespace CookAndRun.Cooking
         {
             if (actor != null) actor.enabled = visible && IsPerforming;
             if (counterMask != null) counterMask.enabled = visible && IsPerforming;
+            if (drawer != null) drawer.enabled = visible && (phase == Phase.Emerging || phase == Phase.Approaching && age < .42f);
             if (movingTray != null) movingTray.enabled = visible && phase == Phase.Overturning;
             foreach (var patty in fallingPatties) if (patty.renderer != null) patty.renderer.enabled = visible;
         }
@@ -216,6 +293,7 @@ namespace CookAndRun.Cooking
             if (overturnFrames != null) foreach (var sprite in overturnFrames) Destroy(sprite);
             if (runFrames != null) foreach (var sprite in runFrames) Destroy(sprite);
             if (material != null) Destroy(material);
+            if (drawerSprite != null) Destroy(drawerSprite);
             if (counterMaskSprite != null) Destroy(counterMaskSprite);
             if (instance == this) instance = null;
         }

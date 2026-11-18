@@ -103,6 +103,8 @@ namespace CookAndRun.Delivery
         public bool IsSchoolFirstPersonOpen => IsSchoolDelivery && isActiveAndEnabled && firstPerson!=null && firstPerson.IsOpen;
         /// <summary>이전 화면 연결 호환용. 현재는 교실 입장이 아닌 문 앞 학생 응대 화면 여부를 반환한다.</summary>
         public bool IsSchoolClassroomOpen => IsSchoolStudentOpen;
+        RivalDeliveryPursuit rival;
+        internal bool CanUseRivalInteraction => CanAct && stage == 0 && !IsModalOpen && !(run.hud?.ordersPanel.activeSelf ?? false);
         bool CanAct => !SchoolInputBlocked && isActiveAndEnabled && run!=null && !run.Ended && Flow.Instance.CanAcceptActions && !(GetComponent<Stage3TugView>()?.IsShowing ?? false);
         // 3번째 정산은 이미 확정한다. 학교의 마지막 봉투/학생 연출을 마친 뒤 성공 확인 또는 실패 화면을 표시한다.
         bool CompletingSchoolResult => finishingSchoolDelivery && Flow.Instance.Stage2ResultPresentationPending;
@@ -159,6 +161,7 @@ namespace CookAndRun.Delivery
             }
             RefreshWorld();
             if(run.StageNumber==3)gameObject.AddComponent<Stage3TugView>();
+            rival = RivalDeliveryPursuit.Connect(this, run, map);
         }
         void UpdateSelected()
         {
@@ -205,6 +208,7 @@ namespace CookAndRun.Delivery
             }
             if(IsSchoolDelivery && stage==3 && CanAct && menuFrame!=Time.frameCount &&
                 (k.fKey.wasPressedThisFrame || k.digit1Key.wasPressedThisFrame || k.numpad1Key.wasPressedThisFrame))Confirm();
+            if (k.fKey.wasPressedThisFrame && rival != null && rival.TryCapture()) return;
             if(acceptDoorKey && stage==0 && !view.IsReceiptOpen && k.fKey.wasPressedThisFrame) {OpenInteraction();return;}
             if((stage==1 || IsSchoolDelivery && stage==2) && !view.IsReceiptOpen && CanAct) {
                 view.SetMenuKeyboardState(k.digit1Key.isPressed||k.numpad1Key.isPressed?1:k.digit2Key.isPressed||k.numpad2Key.isPressed?2:k.digit3Key.isPressed||k.numpad3Key.isPressed?3:0);

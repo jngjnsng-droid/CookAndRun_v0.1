@@ -216,7 +216,7 @@ namespace CookAndRun.Delivery
             var reasons = new List<string>();
             CompareAmounts(expected.foods, actual.foods, "음식 · ", reasons);
             // 동일 레시피를 먼저 소거하므로 버거/재료 배열 순서와 무관하다.
-            var unmatched = actual.burgers.ToList();
+            var unmatched = actual.burgers.Select(WithoutSabotageLayers).ToList();
             var missing = new List<Burger>();
             foreach (var burger in expected.burgers.OrderByDescending(b=>b.layers?.Count??0))
             {
@@ -234,6 +234,19 @@ namespace CookAndRun.Delivery
             }
             return reasons;
         }
+        // 자동 방해 층은 실제 봉투에 보존하되 주문의 정상 재료와 쌓는 순서만 비교한다.
+        static Burger WithoutSabotageLayers(Burger actual)
+        {
+            if (!actual.ingredients.Any(item => IsSabotageId(item.id))) return actual;
+            return new Burger
+            {
+                ingredients = actual.ingredients.Where(item => !IsSabotageId(item.id)).ToList(),
+                layers = actual.layers?.Where(id => !IsSabotageId(id)).ToList()
+            };
+        }
+
+        static bool IsSabotageId(string id) => id == "spiraljelly" || id == "starcrisp";
+
         public static List<string> Compare(DeliveryOrder order, Meal actual, DeliveryAction plan)
         {
             var reasons = CompareFood(order.expected,actual);

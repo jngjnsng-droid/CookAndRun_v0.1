@@ -5,7 +5,7 @@ using System.Collections.ObjectModel;
 namespace CookAndRun.Cooking
 {
     /// <summary>조립 재료 종류. 0~9는 조립 화면의 왼쪽부터 재료 번호이며 밑번은 별도로 보관한다.</summary>
-    public enum BurgerIngredient { Patty, Lettuce, Tomato, Cheese, Onion, Olives, Ketchup, Mustard, Mayonnaise, TopBun, BottomBun }
+    public enum BurgerIngredient { Patty, Lettuce, Tomato, Cheese, Onion, Olives, Ketchup, Mustard, Mayonnaise, TopBun, BottomBun, SpiralJelly, StarCrisp }
 
     /// <summary>완성 버거 하나의 변경 불가능한 재료 기록. Unity 오브젝트나 씬을 참조하지 않는다.</summary>
     public sealed class BurgerRecipe
@@ -25,7 +25,7 @@ namespace CookAndRun.Cooking
             var copy = new List<BurgerIngredient>();
             foreach (var ingredient in ingredientOrder)
             {
-                if (ingredient < BurgerIngredient.Patty || ingredient > BurgerIngredient.BottomBun)
+                if (ingredient < BurgerIngredient.Patty || ingredient > BurgerIngredient.StarCrisp)
                     throw new ArgumentOutOfRangeException(nameof(ingredientOrder));
                 copy.Add(ingredient);
             }
@@ -43,6 +43,10 @@ namespace CookAndRun.Cooking
             return count;
         }
 
+        /// <summary>조립 담당: 입력이 아닌 방해로 자동 추가된 두 재료를 구분한다.</summary>
+        public static bool IsSabotage(BurgerIngredient ingredient) =>
+            ingredient == BurgerIngredient.SpiralJelly || ingredient == BurgerIngredient.StarCrisp;
+
         /// <summary>상세 표시 담당이 재료의 한국어 이름을 읽는다. 미지원 종류는 알 수 없는 재료로 표시한다.</summary>
         public static string GetIngredientName(BurgerIngredient ingredient)
         {
@@ -59,6 +63,8 @@ namespace CookAndRun.Cooking
                 case BurgerIngredient.Mayonnaise: return "마요네즈";
                 case BurgerIngredient.TopBun: return "윗번";
                 case BurgerIngredient.BottomBun: return "밑번";
+                case BurgerIngredient.SpiralJelly: return "소용돌이 젤리";
+                case BurgerIngredient.StarCrisp: return "별 모양 크리스프";
                 default: return "알 수 없는 재료";
             }
         }

@@ -431,7 +431,11 @@ namespace CookAndRun.Progression
                 { IsStage2EndingPending=true;Publish();return; }
                 if(Session.ChapterNumber==3 && Session.LastResult!=null && Session.LastResult.Passed)
                 { IsStage3EndingPending=true;Publish();return; }
-                if (Session.LastResult != null && Session.LastResult.Passed) RecordStageClear(Session.LastResult.ChapterNumber);
+                if (Session.LastResult?.Passed == true)
+                {
+                    if (Session.ChapterNumber == 4) IsStageClearPending = true;
+                    else RecordStageClear(Session.LastResult.ChapterNumber);
+                }
                 ActiveOrderId = null; // 미완료 주문은 정산하지 않는다.
                 Phase = OrderPhase.AwaitingOrder;
                 ApplyTimeScale();
@@ -450,12 +454,14 @@ namespace CookAndRun.Progression
 
         private void Publish() { ApplyTimeScale(); Changed?.Invoke(); }
 
-        private void ResetRun()
+        private void ResetRun(int chapter = 1)
         {
             IsStage1OpeningPending = false;
             IsStage2OpeningPending = false; IsStage3OpeningPending = false;
             Session=FreshSession(Settings.BuildRules());
-            IsStageClearPending=false;IsStage1EndingPending=false;IsStage2EndingPending=false;IsStage3EndingPending=false;IsGenericEndingPending=false;Stage1Mode=false;clockHolders.Clear();
+            Session.PrepareSelectedChapter(chapter);
+            IsStageClearPending=false;IsStage1EndingPending=false;IsStage2EndingPending=false;IsStage3EndingPending=false;IsGenericEndingPending=false;Stage1Mode=chapter==4;clockHolders.Clear();
+            publishedStage1Orders = 0;
             HasRun = true;
             ActiveOrderId = null;
             Phase = OrderPhase.AwaitingOrder;
@@ -577,8 +583,7 @@ namespace CookAndRun.Progression
             if (stageNumber == 4)
             {
                 if (!CanLoad("Kitchen")) return false;
-                ResetRun();
-                Session.PrepareSelectedChapter(4);
+                ResetRun(4);
                 StartCoroutine(LoadSceneRoutine("Kitchen", true));
                 return true;
             }
@@ -894,6 +899,7 @@ namespace CookAndRun.Progression
             if(Session.ChapterNumber==2)TryClearStage2();
             else if(Session.ChapterNumber==1)TryClearStage1();
             else if(Session.ChapterNumber==3)TryClearStage3();
+            else if(Session.ChapterNumber==4 && Session.CompletedOrders>=3)PrepareStageClear();
 
             OrderSettled?.Invoke();Publish();
         }
@@ -914,7 +920,12 @@ namespace CookAndRun.Progression
         {
             if(!IsStageClearPending || Stage2DeliveryPresentationHeld || Session.RunId!=runId || IsSwitchingScene || Session.LoadingDepth>0 ||
                 GameplayLoadingBridge.IsTransitionActive || Session.LastResult?.Passed!=true ||
-                SceneManager.GetActiveScene().name!="Stage"+Session.ChapterNumber+"_Delivery"+(IsDeliveryPractice?"_Practice":""))return false;
+                SceneManager.GetActiveScene().name!=ResultDeliveryScene())return false;
+            if(Session.ChapterNumber==4)
+            {
+                RecordStageClear(4);
+                return ReturnToStageSelection();
+            }
             IsStageClearPending=false;
             if(IsDeliveryPractice)return ReturnToStageSelection();
             if(Session.ChapterNumber==1)IsStage1EndingPending=true;
@@ -922,6 +933,10 @@ namespace CookAndRun.Progression
             else if(Session.ChapterNumber==3)IsStage3EndingPending=true;
             Publish();return true;
         }
+        // 4번 배달은 기존 주택가 씬을 공유한다.
+        string ResultDeliveryScene() => "Stage" + (Session.ChapterNumber == 4 ? 3 : Session.ChapterNumber)
+            + "_Delivery" + (IsDeliveryPractice ? "_Practice" : "");
+
         /// <summary>엔딩 프론트/B 읽기: 주문 세 건 정산 후 연출 대기 여부.
         /// Changed를 OnEnable 구독/OnDisable 해제하고 새 화면은 즉시 이 값을 읽는다. 시간/돈을 직접 바꾸지 않는다.</summary>
         public bool IsStage1EndingPending { get; private set; }
