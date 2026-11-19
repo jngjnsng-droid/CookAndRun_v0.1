@@ -381,12 +381,13 @@ namespace CookAndRun.Cooking
             int frame = (int)(distance / Mathf.Max(.1f, height * .55f) * crawlFrames.Length) % crawlFrames.Length;
             ShowActor(crawlFrames[frame], CrawlBodyHeight, position, false);
             actor.enabled = phase != Phase.OpeningDoor || doorOpen > .01f;
-            actor.maskInteraction = SpriteMaskInteraction.VisibleInsideMask;
+            // 등장 전 구간은 몸 전체를 배경 앞에 표시하고, 부분 표시용 마스크는 사용하지 않는다.
+            actor.maskInteraction = SpriteMaskInteraction.None;
             float reveal = phase == Phase.OpeningDoor ? Mathf.InverseLerp(.01f, .15f, doorOpen) : 1;
             actor.color = new Color(1, 1, 1, reveal);
             proneFront.sprite = actor.sprite; proneFront.flipX = actor.flipX; proneFront.color = actor.color;
-            proneFront.enabled = actor.enabled;
-            doorLeaf.sortingOrder = actor.sortingOrder + 1;
+            proneFront.enabled = false;
+            doorLeaf.sortingOrder = actor.sortingOrder - 1;
         }
         void ShowRise(float progress)
         {
@@ -540,12 +541,12 @@ namespace CookAndRun.Cooking
         void SetVisible(bool visible)
         {
             if (actor != null) actor.enabled = visible && IsPerforming && (phase != Phase.OpeningDoor || doorOpen > .01f);
-            bool showingCrawl = phase == Phase.OpeningDoor || phase == Phase.Crawling;
-            if (proneFront != null) proneFront.enabled = visible && showingCrawl && actor != null && actor.enabled;
-            if (frontExitMask != null) frontExitMask.enabled = visible && showingCrawl;
+            bool showingEntrance = phase == Phase.OpeningDoor || phase == Phase.Crawling || phase == Phase.Rising;
+            if (proneFront != null) proneFront.enabled = false;
+            if (frontExitMask != null) frontExitMask.enabled = false;
             if (restoredCountertop != null) restoredCountertop.enabled = visible;
             if (grippingHand != null) grippingHand.enabled = visible && phase == Phase.Overturning && carryFrame >= 1 && carryFrame <= 4;
-            if (doorMask != null) doorMask.enabled = visible && IsPerforming;
+            if (doorMask != null) doorMask.enabled = visible && IsPerforming && !showingEntrance;
             bool showDoor = visible && IsPerforming && (doorOpen > 0 || phase == Phase.OpeningDoor);
             if (doorLeaf != null) doorLeaf.enabled = showDoor;
             if (doorInterior != null) doorInterior.enabled = showDoor;

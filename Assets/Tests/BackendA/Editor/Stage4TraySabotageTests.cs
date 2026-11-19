@@ -92,7 +92,7 @@ public sealed class Stage4TraySabotageTests
         var emerging = (SpriteRenderer)Read(work, "actor");
         Assert.AreEqual(((Vector3)Read(work, "stop")).y, emerging.transform.position.y, .001f);
         Assert.AreEqual((float)Read(work, "height") / 3.95f, emerging.transform.localScale.x, .001f);
-        Assert.AreEqual(SpriteMaskInteraction.VisibleInsideMask, emerging.maskInteraction);
+        Assert.AreEqual(SpriteMaskInteraction.None, emerging.maskInteraction);
         Assert.AreEqual(1f, Read(work, "doorOpen")); Capture("DoorExit");
         flow.SetPaused(true); float age = (float)Read(work, "age");
         yield return new WaitForSecondsRealtime(.2f); Assert.AreEqual(age, Read(work, "age")); Assert.AreEqual(3, Read(Stock, "Count"));
@@ -189,11 +189,8 @@ public sealed class Stage4TraySabotageTests
         yield return Until(() => Read(work, "phase").ToString() == "OpeningDoor" && (float)Read(work, "doorOpen") > .05f);
         var actor = (SpriteRenderer)Read(work, "actor"); var ground = ((Vector3)Read(work, "stop")).y;
         Assert.IsTrue(actor.enabled); Assert.IsTrue(actor.sprite.name.StartsWith("Crawl"));
-        Assert.AreEqual(SpriteMaskInteraction.VisibleInsideMask, actor.maskInteraction);
-        var front = (SpriteRenderer)Read(work, "proneFront"); var leaf = (SpriteRenderer)Read(work, "doorLeaf");
-        Assert.IsTrue(front.enabled); Assert.AreSame(actor.sprite, front.sprite);
-        Assert.Less(actor.sortingOrder, leaf.sortingOrder); Assert.Greater(front.sortingOrder, leaf.sortingOrder);
-        Assert.Greater(front.color.a, 0); Assert.AreEqual(actor.transform.position, front.transform.position);
+        AssertEntranceDrawingOrder(work);
+        Assert.Greater(actor.color.a, 0);
         Capture("ProneDuringDoorOpening"); Vector3 scale = actor.transform.localScale; float x = actor.transform.position.x;
         yield return Until(() => Read(work, "phase").ToString() == "Crawling");
         Assert.Greater(actor.transform.position.x, x); x = actor.transform.position.x;
@@ -214,6 +211,42 @@ public sealed class Stage4TraySabotageTests
         yield return Until(() => Read(work, "phase").ToString() == "Approaching");
         Assert.IsTrue(actor.sprite.name.StartsWith("Walk")); Assert.AreEqual(ground, actor.transform.position.y, .001f);
         Assert.IsFalse((bool)Read(work, "HasOverturned"));
+    }
+    [UnityTest] public IEnumerator EntranceKeepsWholeSpriteAheadOfBackgroundForEveryPose()
+    {
+        yield return new EnterPlayMode(); yield return EntranceOrderJourney(); yield return new ExitPlayMode();
+    }
+    static IEnumerator EntranceOrderJourney()
+    {
+        Application.runInBackground = true; GameplayLoadingBridge.SceneLoader = Direct;
+        yield return Direct("Stage_Select"); yield return Ready("Stage_Select");
+        var flow = GameFlowController.Instance; Assert.IsTrue(flow.TrySelectStage(4)); yield return Ready("Kitchen"); yield return Until(() => flow.CanAcceptActions);
+        var work = Find("CookAndRun.Cooking.KitchenTraySabotage"); Deposit(3);
+        yield return Until(() => Read(work, "phase").ToString() == "OpeningDoor" && (float)Read(work, "doorOpen") > .05f);
+        Assert.IsTrue(Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Any(c => c.isActiveAndEnabled && c.renderMode == RenderMode.ScreenSpaceOverlay));
+        var poses = new System.Collections.Generic.HashSet<string>();
+        float end = Time.realtimeSinceStartup + 8;
+        while (Read(work, "phase").ToString() != "Approaching" && Time.realtimeSinceStartup < end)
+        {
+            AssertEntranceDrawingOrder(work);
+            poses.Add(((SpriteRenderer)Read(work, "actor")).sprite.name);
+            yield return null;
+        }
+        Assert.AreEqual("Approaching", Read(work, "phase").ToString());
+        for (int i = 0; i < 4; i++) { Assert.IsTrue(poses.Contains("Crawl" + i)); Assert.IsTrue(poses.Contains("Rise" + i)); }
+        Assert.IsFalse((bool)Read(work, "HasOverturned")); Assert.AreEqual(3, Read(Stock, "Count"));
+    }
+    static void AssertEntranceDrawingOrder(object work)
+    {
+        var actor = (SpriteRenderer)Read(work, "actor"); var background = (SpriteRenderer)Read(work, "map");
+        Assert.IsTrue(actor.enabled); Assert.AreEqual(background.sortingLayerID, actor.sortingLayerID);
+        Assert.Greater(actor.sortingOrder, background.sortingOrder);
+        Assert.Greater(actor.sortingOrder, ((SpriteRenderer)Read(work, "restoredCountertop")).sortingOrder);
+        Assert.Greater(actor.sortingOrder, ((SpriteRenderer)Read(work, "doorLeaf")).sortingOrder);
+        Assert.AreEqual(SpriteMaskInteraction.None, actor.maskInteraction);
+        Assert.IsFalse(((SpriteRenderer)Read(work, "proneFront")).enabled);
+        Assert.IsFalse(((SpriteMask)Read(work, "doorMask")).enabled); Assert.IsFalse(((SpriteMask)Read(work, "frontExitMask")).enabled);
+        Assert.Greater(GameObject.Find("PattyTrayPrompt").GetComponent<SpriteRenderer>().sortingOrder, actor.sortingOrder);
     }
     [UnityTest] public IEnumerator UltrawideEscapeLeavesEntireCameraWithoutDisablingPlayerBoundary()
     {
