@@ -17,13 +17,12 @@ MonoBehaviour:
   emptyTray: {fileID: 21300000, guid: 592621c45183435595be88f4eb462733, type: 3}
   drawerTexture: {fileID: 2800000, guid: 0432f0ff7b264c38b87400a3fa29bf24, type: 3}
   oddIngredients: {fileID: 2800000, guid: a72c5cd854164e90b2b028163d8a8552, type: 3}
-  crawlRiseAtlas: {fileID: 2800000, guid: c493e90f8ee1439491482b98a142ca03, type: 3}
-  crawlSpeedRatio: 0.65
-  riseSeconds: 1
-  walkingAtlas: {fileID: 2800000, guid: 11033550aba14b3fb86d12c32d4f635e, type: 3}
+  crawlRiseAtlas: {fileID: 2800000, guid: 18062c4a633244f6af66487267f334cc, type: 3}
+  crawlSpeedRatio: 0.9
+  riseSeconds: 0.3
   cabinetMotionAtlas: {fileID: 2800000, guid: db93ce5114144152ae38ed34096721a2, type: 3}
   restoredCountertop: {fileID: 2800000, guid: fe3fda5e15194c1d990b7b7e563fe803, type: 3}
-  trayLiftAtlas: {fileID: 2800000, guid: e22e6916fbd24c6b86105e105dfe5f6d, type: 3}
+  trayLiftAtlas: {fileID: 2800000, guid: 29524270c9b0437b8c3e4a60b468b7e8, type: 3}
   countertopMapRect:
     serializedVersion: 2
     x: 614
@@ -37,18 +36,25 @@ MonoBehaviour:
     width: 148
     height: 54
   trayHandPixels:
-  - {x: 263, y: 333}
-  - {x: 232, y: 198}
-  - {x: 212, y: 151}
-  - {x: 216, y: 162}
-  - {x: 202, y: 114}
-  - {x: 204, y: 122}
-  - {x: 220, y: 128}
-  - {x: 163, y: 355}
+  - {x: 224, y: 256}
+  - {x: 248, y: 234}
+  - {x: 298, y: 195}
+  - {x: 279, y: 156}
+  - {x: 279, y: 155}
+  - {x: 262, y: 109}
+  - {x: 254, y: 74}
+  - {x: 289, y: 86}
+  - {x: 289, y: 89}
+  - {x: 307, y: 146}
+  - {x: 252, y: 226}
+  - {x: 94, y: 225}
   trayReturnSeconds: 0.9
   spillAngle: 70
   burgerStages: 04000000
   latestIngredientInsertion: 4
+  toyCar: {fileID: -1989346244029894738, guid: b9403eca1132454a9b8f740c442bcef2, type: 3}
+  kimchi: {fileID: -1989346244029894738, guid: 64b0c774340d4d0fb0e9268abbc1a2fb, type: 3}
+  doenjang: {fileID: -1989346244029894738, guid: 279d25473394447ab979e8825a6dcda4, type: 3}
   trayStages: 04000000
   requiredPatties: 3
   limitPerAttempt: 1
@@ -59,13 +65,15 @@ MonoBehaviour:
     y: 166
     width: 174
     height: 77
-  doorOpenSeconds: 0.25
-  emergeSeconds: 0.9
-  doorCloseSeconds: 0.3
-  walkSpeed: 3
-  escapeSpeed: 7
-  walkingStride: 1.25
+  doorOpenSeconds: 0.15
+  emergeSeconds: 0.3
+  doorCloseSeconds: 0.12
+  approachSpeed: 6.5
+  approachSeconds: 0.05
+  escapeSeconds: 0.2
+  approachStride: 1.6
   runningStride: 2.1
-  overturnSeconds: 1.6
+  overturnSeconds: 0.05
   scatteredPattySeconds: 0.8
+  glassHoldSeconds: 0.61
   characterHeightScale: 1

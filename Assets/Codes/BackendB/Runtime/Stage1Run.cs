@@ -142,7 +142,10 @@ namespace CookAndRun.Delivery
             TutorialDeliveryGeneration++;TutorialRequestsRead=false;tutorialCheckpoint=null;retryingTutorial=false;
             if(IsTutorial)Batch.InitializeTutorial(TutorialSource.order);
             else if(stageData!=null) {
-                if(!Batch.InitializeNeighborhood(stageData.NeighborhoodProfiles(),stageData.addresses))throw new InvalidOperationException("3스테이지 기본 주문 데이터 오류");
+                bool initialized = StageNumber == 4
+                    ? Batch.InitializeStage4(stageData.orders, stageData.addresses)
+                    : Batch.InitializeNeighborhood(stageData.NeighborhoodProfiles(), stageData.addresses);
+                if (!initialized) throw new InvalidOperationException($"스테이지 {StageNumber} 주문 데이터 오류");
                 if(practiceMode)SupplyPracticeBags();
                 NotifyChanged();
             }

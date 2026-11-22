@@ -2317,7 +2317,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   recipeSource: {fileID: 11400000, guid: 361d4a4e6f6a26d489996ad4149bc001, type: 2}
-  stageData: {fileID: 11400000, guid: d9f0219b204845e4fa14e4c62f08ce83, type: 2}
+  stageData: {fileID: 11400000, guid: f4afe033290f48b5bb8160ccea56a538, type: 2}
   tutorialSource: {fileID: 0}
   revenueTarget: 20000
   orderReward: 8000

@@ -570,7 +570,7 @@ namespace CookAndRun.Progression
         }
 
         /// <summary>프론트: Stage_Select의 0~5번 버튼이 번호(정수, 단위 없음)를 전달한다.
-        /// 클리어 기록과 관계없이 0~4번을 선택한다. 0은 주방 튜토리얼, 1·2·3은 기존 오프닝과 배달 맵, 4는 주방 조리로 연결한다. 미구현 5번은 거절한다.
+        /// 클리어 기록과 관계없이 0~4번을 선택한다. 0은 주방 튜토리얼, 1·2·3은 기존 오프닝과 배달 맵, 4는 한 번의 공통 로딩에서 Stage4_Start를 거쳐 주방 조리로 연결한다. 미구현 5번은 거절한다.
         /// true면 로딩 시작, 잠금/소개 대기/범위 오류/다른 화면/전환 중/씬 누락이면 false이며 현재 상태를 유지한다.
         /// 스테이지 1의 시간/주문 시작은 기존 Stage1Entry가 처리하므로 버튼에서 중복 시작하지 않는다.</summary>
         public bool TrySelectStage(int stageNumber)
@@ -581,9 +581,9 @@ namespace CookAndRun.Progression
             if (stageNumber == 2) return StartStage2Opening();
             if (stageNumber == 4)
             {
-                if (!CanLoad("Kitchen")) return false;
+                if (!CanLoad("Stage4_Start") || !CanLoad("Kitchen")) return false;
                 ResetRun(4);
-                StartCoroutine(LoadSceneRoutine("Kitchen", true));
+                StartCoroutine(LoadSceneRoutine("Stage4_Start", true));
                 return true;
             }
             if (stageNumber >= 3) return StartStage3Opening(stageNumber);
@@ -591,6 +591,20 @@ namespace CookAndRun.Progression
             if (!CanLoad(sceneName)) return false;
             IsStage1OpeningPending = stageNumber == 1;
             StartCoroutine(LoadSceneRoutine(sceneName, false));
+            return true;
+        }
+
+        /// <summary>공통 로더 없이 Stage4_Start에 도착했을 때 자동 진입 담당이 한 번 호출한다.
+        /// 인자 없음. 선택 화면에서 준비한 4번 회차·구매·주문 정보를 유지하며 Kitchen 로딩 후 시계를 시작한다.
+        /// 에디터에서 준비 씬을 직접 실행한 경우에만 4번 회차를 새로 준비한다.
+        /// true면 전환 시작. 다른 씬/다른 회차/이미 시작/로딩/중복 요청은 false이며 상태를 바꾸지 않는다.</summary>
+        public bool ContinueStage4StartToKitchen()
+        {
+            if (SceneManager.GetActiveScene().name != "Stage4_Start" || IsSwitchingScene || Session.LoadingDepth > 0 ||
+                GameplayLoadingBridge.IsTransitionActive || (HasRun && (Session.ChapterNumber != 4 || Session.State != SessionState.Ready)) ||
+                !CanLoad("Kitchen")) return false;
+            if (!HasRun) ResetRun(4);
+            StartCoroutine(LoadSceneRoutine("Kitchen", true));
             return true;
         }
 
@@ -1161,7 +1175,8 @@ namespace CookAndRun.Progression
                 IsSwitchingScene = false;
                 EndLoading();
             }
-            if (startChapter) yield return StartWhenReady();
+            // 공통 로더가 없는 경우 Stage4_Start의 자동 진입이 주방 로드를 이어받는다.
+            if (startChapter && SceneManager.GetActiveScene().name == "Kitchen") yield return StartWhenReady();
         }
     }
 }

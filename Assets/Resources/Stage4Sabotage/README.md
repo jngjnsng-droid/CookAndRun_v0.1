@@ -1,5 +1,14 @@
 # Stage 4 트레이 방해 표시 에셋
 
+## 현재 연결된 스프라이트
+
+- Assets/Sprites/Stage4/Kitchen — 조리대 복원 패치, 경쟁사 직원 등장·기상, 트레이 엎기 이미지
+- Assets/Sprites/Stage4/Ingredients — 장난감 자동차, 김치, 된장 이미지와 이전 재료 표시용 아틀라스
+- Assets/Sprites/Stage4/Delivery — 경쟁사 직원 포박 이미지
+- 주방과 배달의 달리기는 공용 Resources/Stage3Tug/ThiefRevealedMotionV1.png를 참조한다. Settings와 DeliveryPursuit는 그림을 Unity 에셋 참조로 연결한다.
+
+## 제작 및 적용 기록
+
 - 제작: 내장 `image_gen` 도구, 실제 알파 투명 PNG. 기존 원본은 덮어쓰지 않았다.
 - `RivalTrayOverturnV1.png`: 보존한 이전 4프레임 엎기 동작. 1536×1024, 상단 512px만 사용, 384px 너비 4열, 발 기준 y=501(위에서, exclusive). 모든 프레임 동일 크기·발 피벗을 사용하며 프레임마다 확대/축소하지 않는다.
 - `EmptyPattyTrayV1.png`: 새 빈 금속 트레이. 기존 배경에 이미 그려진 트레이는 변경하지 않고 엎는 순간에만 회전 표시한다.

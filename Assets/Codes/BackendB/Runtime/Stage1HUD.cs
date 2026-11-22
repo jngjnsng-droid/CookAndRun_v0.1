@@ -34,8 +34,11 @@ namespace CookAndRun.Delivery
         /// <summary>조립 화면 표시 담당이 읽는 공용 헤더와 스테이지 이미지 연결 여부.</summary>
         public RectTransform HeaderRect => UseCounterPanels ? statusGroup : timerRoot;
         public bool HasStagePanel => stagePanel != null;
-        // 3번도 주방/배달/조립에서 중앙 타이머와 주문 요청 표시를 공통으로 사용한다.
-        bool UseCounterPanels => HasCounterPanels && run != null && !run.IsTutorial && !run.IsSchool && Flow.Instance != null && Flow.Instance.Session.ChapterNumber > 1 && run.StageNumber!=3;
+        // 4번 주방과 조립은 3번의 중앙 타이머와 주문 창을 공유한다.
+        bool UsesStage4CookingLayout => run != null && run.StageNumber == 4 &&
+            (SceneManager.GetActiveScene().name == "Kitchen" || AssemblyOpen);
+        bool UseCounterPanels => HasCounterPanels && run != null && !run.IsTutorial && !run.IsSchool &&
+            Flow.Instance != null && Flow.Instance.Session.ChapterNumber > 1 && run.StageNumber != 3 && !UsesStage4CookingLayout;
         bool AssemblyOpen => CookAndRun.Cooking.BurgerAssemblyHud.Active != null || SceneManager.GetActiveScene().name=="Making_Burger";
         Stage1Run run;
         float residentialOrderFit=1;
@@ -207,6 +210,7 @@ namespace CookAndRun.Delivery
             var top=HasCounterPanels?statusGroup:(RectTransform)status.transform.parent;
             bool kitchen=SceneManager.GetActiveScene().name=="Kitchen";
             bool assembly=AssemblyOpen;
+            bool stage4OrderBesideTools = UsesStage4CookingLayout && assembly && ordersPanel.activeInHierarchy;
             top.anchorMin=new Vector2(0,1);top.anchorMax=new Vector2(1,1);top.pivot=new Vector2(.5f,1);
             top.anchoredPosition=new Vector2(0,-12);top.sizeDelta=new Vector2(-32,84);
             bool introduction = Stage3IntroductionVisible;
@@ -223,6 +227,7 @@ namespace CookAndRun.Delivery
             if(timerRoot!=null) {
                 timerRoot.anchorMin=timerRoot.anchorMax=timerRoot.pivot=new Vector2(.5f,1);
                 timerRoot.anchoredPosition=new Vector2(0,introduction ? -190 : -12);
+                if (run != null && run.StageNumber == 4) timerRoot.localScale = Vector3.one;
             }
             var requestRect=(RectTransform)orders.transform;
             bool compact=run!=null;
@@ -281,16 +286,29 @@ namespace CookAndRun.Delivery
             if(compact)ordersPanel.transform.localScale=Vector3.one*Mathf.Max(.1f,Mathf.Min(1,
                 (width-32)/panelSize.x,((schoolAssembly?height*.43f:height)-panelTop-12)/panelSize.y));
             } else {
-            if(run!=null && run.StageNumber==3 && assembly)panelTop=12;
+            if(run!=null && (run.StageNumber==3 || UsesStage4CookingLayout) && assembly)panelTop=12;
             orderRect.anchoredPosition=new Vector2(compact?16:-16,-panelTop);
             float panelWidth=automaticDestinationView?Stage1OrderBoard.ResidentialPanelWidth:Stage1OrderBoard.PanelWidth;
-            bool expandedOrders=run!=null && (run.StageNumber==1 || run.StageNumber==3);
+            bool expandedOrders=run!=null && (run.StageNumber==1 || run.StageNumber==3 || UsesStage4CookingLayout);
             orderBoard?.SetKitchenLayout(expandedOrders);
             float orderHeight=expandedOrders?Stage1OrderBoard.KitchenPanelHeight:Stage1OrderBoard.PanelHeight;
             if(automaticDestinationView)orderHeight=Stage1OrderBoard.ResidentialPanelHeight;
             orderRect.sizeDelta=compact?new Vector2(panelWidth,orderHeight):new Vector2(760,610);
+            // 4번 조립의 주문 원문을 가리지 않도록 좁은 화면에도 오른쪽 도구 공간을 확보한다.
+            float horizontalInset = stage4OrderBesideTools ? 224 : 32;
             if(compact)ordersPanel.transform.localScale=Vector3.one*Mathf.Max(.1f,Mathf.Min(1,
-                (width-32)/panelWidth,(height-panelTop-12)/orderHeight));
+                (width-horizontalInset)/panelWidth,(height-panelTop-12)/orderHeight));
+            if (stage4OrderBesideTools && timerRoot != null)
+            {
+                float left = InHudSpace(orderRect, root).xMax + 12;
+                float right = root.rect.xMax - 16;
+                float available = right - left;
+                if (available > 0)
+                {
+                    timerRoot.anchoredPosition = new Vector2((left + right) * .5f - root.rect.center.x, -12);
+                    timerRoot.localScale = Vector3.one * Mathf.Min(1, available / timerRoot.rect.width);
+                }
+            }
             }
             if(!compact)FitPanel(ordersPanel,760,610,width,height);
             FitResidentialOrderAwayFromFace(root,orderRect);

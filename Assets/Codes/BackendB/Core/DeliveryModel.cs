@@ -41,6 +41,8 @@ namespace CookAndRun.Delivery
         public string requestText;
         /// <summary>학교 주문 생성 담당: 서툰 한국어로 작성한 교환학생 주문 여부. 원문 표시/학생 외형에만 쓰며 음식 판정은 expected를 읽는다.</summary>
         public bool awkwardKorean;
+        /// <summary>햄버거의 모든 층을 밑에서 위까지 비교하고 방해 재료도 실제 재료로 계산한다.</summary>
+        public bool strictBurgerRecipe;
         public Meal expected = new Meal();
         public DeliveryAction required;
         public DeliveryAction forbidden;
@@ -94,6 +96,7 @@ namespace CookAndRun.Delivery
         {
             if (committing || order == null || string.IsNullOrWhiteSpace(order.orderId) || string.IsNullOrWhiteSpace(order.customerId) ||
                 string.IsNullOrWhiteSpace(order.destinationId) || !ValidMeal(order.expected) || orders.ContainsKey(order.orderId) ||
+                (order.strictBurgerRecipe && order.expected.burgers.Any(b => b.layers == null || b.layers.Count == 0)) ||
                 !ValidMask(order.required | order.forbidden) || (order.required & order.forbidden) != 0 ||
                 (order.required & (DeliveryAction.Door | DeliveryAction.Hand)) == (DeliveryAction.Door | DeliveryAction.Hand) ||
                 (order.payment!=DeliveryPayment.Prepaid && order.payment!=DeliveryPayment.Cash) ||
@@ -158,7 +161,7 @@ namespace CookAndRun.Delivery
             if(cashHand && !changeGiven.HasValue)rejection="현금 결제를 먼저 확인해 주세요.";
             else if(changeGiven.HasValue && (!cashHand || changeGiven<0 || changeGiven>50000 || changeGiven%1000!=0))rejection="유효한 거스름돈을 선택해 주세요.";
             if(rejection.Length!=0)return false;
-            var foodReasons=DeliveryJudge.CompareFood(order.expected,bags[bagId].contents);
+            var foodReasons=DeliveryJudge.CompareFood(order,bags[bagId].contents);
             var deliveryReasons=DeliveryJudge.CompareRequests(order,plan);
             if(!string.IsNullOrEmpty(extraReason))deliveryReasons.Add(extraReason);
             var paymentReasons=new List<string>();
@@ -192,7 +195,7 @@ namespace CookAndRun.Delivery
         internal static Meal Copy(Meal meal) => new Meal { foods = CopyAmounts(meal.foods), burgers = meal.burgers.Select(b => new Burger { ingredients = CopyAmounts(b.ingredients),layers=b.layers==null?new List<string>():new List<string>(b.layers) }).ToList() };
         internal static Bag Copy(Bag bag) => new Bag { id = bag.id, contents = Copy(bag.contents) };
         internal static DeliveryOrder Copy(DeliveryOrder o) => new DeliveryOrder { orderId = o.orderId, customerId = o.customerId, destinationId = o.destinationId,
-            displayPrice = o.displayPrice, requestText = o.requestText,awkwardKorean=o.awkwardKorean, required = o.required, forbidden = o.forbidden, expected = Copy(o.expected),payment=o.payment,cashReceived=o.cashReceived };
+            displayPrice = o.displayPrice, requestText = o.requestText,awkwardKorean=o.awkwardKorean, strictBurgerRecipe=o.strictBurgerRecipe, required = o.required, forbidden = o.forbidden, expected = Copy(o.expected),payment=o.payment,cashReceived=o.cashReceived };
     }
     public static class DeliveryJudge
     {
@@ -211,45 +214,58 @@ namespace CookAndRun.Delivery
             }
         }
         /// <summary>B 판정/검증 담당: 실제 음식과 주문 구성을 비교한다. 수량 단위는 개. 상태 변경 없이 차이 목록을 반환한다.</summary>
-        public static List<string> CompareFood(Meal expected, Meal actual)
+        public static List<string> CompareFood(Meal expected, Meal actual) => CompareFood(expected, actual, false);
+
+        /// <summary>주문에 설정된 층 비교 규칙에 따라 실제 음식의 차이를 반환한다.</summary>
+        public static List<string> CompareFood(DeliveryOrder order, Meal actual) => CompareFood(order.expected, actual, order.strictBurgerRecipe);
+
+        static List<string> CompareFood(Meal expected, Meal actual, bool strictBurgerRecipe)
         {
             var reasons = new List<string>();
             CompareAmounts(expected.foods, actual.foods, "음식 · ", reasons);
             // 동일 레시피를 먼저 소거하므로 버거/재료 배열 순서와 무관하다.
-            var unmatched = actual.burgers.Select(WithoutSabotageLayers).ToList();
+            var unmatched = new List<Burger>(actual.burgers);
             var missing = new List<Burger>();
-            foreach (var burger in expected.burgers.OrderByDescending(b=>b.layers?.Count??0))
+            foreach (var burger in expected.burgers.OrderByDescending(b => b.ingredients.Any(item => IsSabotageId(item.id)))
+                .ThenByDescending(b => b.layers?.Count ?? 0))
             {
-                int i = unmatched.FindIndex(b => Signature(b) == Signature(burger) &&
-                    (burger.layers==null || burger.layers.Count==0 || b.layers!=null && burger.layers.SequenceEqual(b.layers)));
+                string signature = Signature(burger);
+                int i = unmatched.FindIndex(received =>
+                {
+                    var compared = strictBurgerRecipe ? received : WithoutUnrequestedSabotage(received, burger);
+                    return Signature(compared) == signature &&
+                        (burger.layers == null || burger.layers.Count == 0 || compared.layers != null && burger.layers.SequenceEqual(compared.layers));
+                });
                 if (i >= 0) unmatched.RemoveAt(i); else missing.Add(burger);
             }
             missing = missing.OrderBy(Signature, StringComparer.Ordinal).ToList();
             unmatched = unmatched.OrderBy(Signature, StringComparer.Ordinal).ToList();
             for (int i = 0; i < Math.Min(missing.Count, unmatched.Count); i++) {
-                CompareAmounts(missing[i].ingredients, unmatched[i].ingredients, $"불일치 햄버거 {i + 1} 재료 · ", reasons);
+                var compared = strictBurgerRecipe ? unmatched[i] : WithoutUnrequestedSabotage(unmatched[i], missing[i]);
+                CompareAmounts(missing[i].ingredients, compared.ingredients, $"불일치 햄버거 {i + 1} 재료 · ", reasons);
                 if(missing[i].layers!=null && missing[i].layers.Count>0 &&
-                    (unmatched[i].layers==null || !missing[i].layers.SequenceEqual(unmatched[i].layers)))
+                    (compared.layers==null || !missing[i].layers.SequenceEqual(compared.layers)))
                     reasons.Add($"불일치 햄버거 {i+1} 쌓는 순서 · 아래부터 {LayerDescription(missing[i])} 순서여야 합니다.");
             }
             return reasons;
         }
-        // 자동 방해 층은 실제 봉투에 보존하되 주문의 정상 재료와 쌓는 순서만 비교한다.
-        static Burger WithoutSabotageLayers(Burger actual)
+        // 주문이 요구한 방해 재료는 정상 재료와 같은 수량·순서로 판정한다.
+        static Burger WithoutUnrequestedSabotage(Burger actual, Burger expected)
         {
-            if (!actual.ingredients.Any(item => IsSabotageId(item.id))) return actual;
+            bool IsUnrequested(string id) => IsSabotageId(id) && !expected.ingredients.Any(item => item.id == id);
+            if (!actual.ingredients.Any(item => IsUnrequested(item.id))) return actual;
             return new Burger
             {
-                ingredients = actual.ingredients.Where(item => !IsSabotageId(item.id)).ToList(),
-                layers = actual.layers?.Where(id => !IsSabotageId(id)).ToList()
+                ingredients = actual.ingredients.Where(item => !IsUnrequested(item.id)).ToList(),
+                layers = actual.layers?.Where(id => !IsUnrequested(id)).ToList()
             };
         }
 
-        static bool IsSabotageId(string id) => id == "spiraljelly" || id == "starcrisp";
+        static bool IsSabotageId(string id) => id is "spiraljelly" or "starcrisp" or "toycar" or "kimchi" or "gummybear" or "minidonut" or "doenjang";
 
         public static List<string> Compare(DeliveryOrder order, Meal actual, DeliveryAction plan)
         {
-            var reasons = CompareFood(order.expected,actual);
+            var reasons = CompareFood(order,actual);
             reasons.AddRange(CompareRequests(order,plan));return reasons;
         }
         /// <summary>결과 표시/판정 담당: 실제 행동 비트와 필수·금지 요청만 비교한다. 음식/게임 상태를 변경하지 않고 위반 목록을 반환한다.</summary>

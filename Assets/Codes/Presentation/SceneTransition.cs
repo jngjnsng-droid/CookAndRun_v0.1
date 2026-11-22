@@ -117,9 +117,8 @@ namespace CookAndRun.Presentation
                 var operation = SceneManager.LoadSceneAsync(sceneName);
                 if (operation == null) throw new InvalidOperationException("씬 로드 요청 실패: " + sceneName);
                 while (!operation.isDone) yield return null;
-                // Stage1_Start는 공유 Run/HUD를 준비하는 중간 씬이다. 화면을 열지 않고
-                // 같은 로딩 아래에서 주방까지 이동한다. 영속 Entry는 목적지를 확인해 재전환하지 않는다.
-                if (sceneName == "Stage1_Start" || sceneName == "Stage2_Start")
+                // 시작 씬을 거쳐 주방까지 같은 로딩 화면을 유지한다.
+                if (sceneName == "Stage1_Start" || sceneName == "Stage2_Start" || sceneName == "Stage4_Start")
                 {
                     sceneName = "Kitchen";
                     operation = SceneManager.LoadSceneAsync(sceneName);

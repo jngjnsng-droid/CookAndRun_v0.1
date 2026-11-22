@@ -46,6 +46,19 @@ namespace CookAndRun.Delivery
             return true;
         }
 
+        /// <summary>Stage 4 회차 시작 담당: 주문 유형별 고정 배달지 ID로 후보를 묶어 각 유형에서 한 건을 뽑고 표시 순서를 섞는다.
+        /// candidates는 세 유형의 원본 주문, addresses는 지도의 다섯 주소다. 확정 주문은 이 회차 세션에 저장한다. 잘못된 입력이나 재호출은 false다.</summary>
+        public bool InitializeStage4(DeliveryOrder[] candidates, string[] addresses)
+        {
+            if (OrderIds.Length != 0 || candidates == null || candidates.Any(order => order == null)) return false;
+            var groups = candidates.GroupBy(order => order.destinationId).ToArray();
+            if (groups.Length != 3) return false;
+
+            var selected = groups.Select(group => group.ElementAt(random.Next(group.Count()))).ToArray();
+            Shuffle(selected);
+            return InitializeStage(selected, addresses);
+        }
+
         /// <summary>B 회차 시작 담당: 다섯 집 원본에서 왼쪽 1~2건, 오른쪽 2~1건을 중복 없이 한 번 추첨한다.
         /// 주문 ID/내용은 이후 주방·포장·배달이 같은 Delivery에서 읽는다. 재호출/원본 누락은 false, 기존 회차는 유지한다.</summary>
         public bool InitializeNeighborhood(DeliveryOrder[] profiles, string[] addresses)
@@ -103,8 +116,13 @@ namespace CookAndRun.Delivery
             }
             return true;
         }
-        void Shuffle(int[] values) {
-            for(int i=values.Length-1;i>0;i--) {int j=random.Next(i+1),v=values[i];values[i]=values[j];values[j]=v;}
+        void Shuffle<T>(T[] values)
+        {
+            for (int i = values.Length - 1; i > 0; i--)
+            {
+                int j = random.Next(i + 1);
+                (values[i], values[j]) = (values[j], values[i]);
+            }
         }
         // 한 묶음에 기본/추가/제외를 하나씩 배치한다. 빵과 최소 패티는 보존한다.
         void SchoolBurger(Meal meal,int profile) {
