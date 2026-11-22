@@ -63,7 +63,8 @@ namespace CookAndRun.Cooking
         }
         private static void SceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (scene.name != "Kitchen") return;
+            if (!CookAndRun.Progression.GameplayLoadingBridge.IsKitchenScene(scene.name)) return;
+            if (CookAndRun.Progression.GameplayLoadingBridge.IsStage5KitchenScene(scene.name)) CookAndRun.Stage5.Stage5KitchenPresentation.Prepare(scene);
             foreach (var root in scene.GetRootGameObjects()) if (root.GetComponentInChildren<PackingController>(true) != null) return;
             var rootObject = new GameObject("PackingStation"); SceneManager.MoveGameObjectToScene(rootObject, scene);
             rootObject.AddComponent<PackingController>();
@@ -90,6 +91,7 @@ namespace CookAndRun.Cooking
             { Debug.LogError("PackingStation: 포장 설정/플레이어/인벤토리/배경 연결을 확인하세요."); enabled = false; return; }
             if (shared == null) shared = new PackingState(settings.bagCapacity);
             flow = GameFlowController.EnsureExists(); windows = FindObjectsByType<GameRuleUI>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (CookAndRun.Progression.GameplayLoadingBridge.IsStage5KitchenScene(gameObject.scene.name)) { settings = UnityEngine.Object.Instantiate(settings); settings.tablePoint = new Vector2(1515, 310); gameObject.AddComponent<CookAndRun.Stage5.Stage5OwnedConfig>().asset = settings; }
             Bounds bounds = background.sprite.bounds;
             table = background.transform.TransformPoint(new Vector3(bounds.min.x + bounds.size.x * settings.tablePoint.x / 2048,
                 bounds.min.y + bounds.size.y * settings.tablePoint.y / 682, 0));
@@ -110,6 +112,7 @@ namespace CookAndRun.Cooking
             Mathf.Abs(player.transform.position.x - table.x) <= settings.interactionDistance;
         private bool CanAct()
         {
+            if (player != null && !CookAndRun.Stage5.Stage5KitchenPresentation.CanUseKitchenAt(player.transform.position)) return false;
             if (BurgerAssemblyOverlay.BlocksKitchenInput || !isActiveAndEnabled || settings == null || player == null || inventory == null || Time.timeScale <= 0) return false;
             if (flow != null && flow.IsLoading) return false;
             if (windows != null) foreach (var window in windows) if (window != null && window.IsOpen) return false;

@@ -14,7 +14,7 @@ namespace CookAndRun.Cooking
         }
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (scene.name != "Kitchen") return;
+            if (!CookAndRun.Progression.GameplayLoadingBridge.IsKitchenScene(scene.name)) return;
             var config = Resources.Load<KitchenCookingConfig>("KitchenCookingConfig");
             if (config == null)
             {
@@ -30,6 +30,7 @@ namespace CookAndRun.Cooking
         /// </summary>
         public static GameObject Build(Scene scene, KitchenCookingConfig config)
         {
+            if (CookAndRun.Progression.GameplayLoadingBridge.IsStage5KitchenScene(scene.name)) CookAndRun.Stage5.Stage5KitchenPresentation.Prepare(scene);
             PlayerMovement character = null;
             SpriteRenderer background = null;
             GrillSystem existingGrill = null;
@@ -50,7 +51,15 @@ namespace CookAndRun.Cooking
                 Debug.LogError("KitchenCookingSetup: Kitchen 배경/Player 또는 필수 이미지 연결을 확인하세요.");
                 return null;
             }
+            if (CookAndRun.Progression.GameplayLoadingBridge.IsStage5KitchenScene(scene.name))
+            {
+                config = Object.Instantiate(config);
+                config.pattyTrayCenter = new Vector2(696, 290);
+                config.pattyHeight = .425f;
+                config.fryerMapRects = new[] { new Rect(408, 284, 96, 112), new Rect(512, 284, 96, 112) };
+            }
             var container = new GameObject("KitchenCooking");
+            if (CookAndRun.Progression.GameplayLoadingBridge.IsStage5KitchenScene(scene.name)) container.AddComponent<CookAndRun.Stage5.Stage5OwnedConfig>().asset = config;
             SceneManager.MoveGameObjectToScene(container, scene);
             var inventory = container.AddComponent<KitchenPattyInventory>();
             var hud = new GameObject("InventoryHUD", typeof(RectTransform));

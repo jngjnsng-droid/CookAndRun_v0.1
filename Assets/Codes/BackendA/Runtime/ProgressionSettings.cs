@@ -21,6 +21,9 @@ namespace CookAndRun.Progression
         public int[] chapterTargets = { 20000, 30000, 45000, 60000, 80000 };
         /// <summary>CH 5의 추가 통과 조건. 화면에 반올림한 값으로 재판정하지 않는다.</summary>
         [Range(0, 100)] public int finalAccuracyPercent = 80;
+        [Header("5번 사장 페이스 — 임시 연출 수치, 승패 조건 아님")]
+        [Min(.1f)] public float stage5RivalCookingSeconds = 108;
+        [Min(.1f)] public float stage5RivalDeliverySeconds = 72;
         // 실제 가격이 미정이므로 기본 목록은 비워 둔다. 가격이 정해지면 여기에 등록한다.
         public ShopItemDefinition[] shopItems = Array.Empty<ShopItemDefinition>();
 

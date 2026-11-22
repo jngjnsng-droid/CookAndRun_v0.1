@@ -94,6 +94,14 @@ public sealed class StageSelectionTests
                     Assert.AreEqual(wallet,flow.Session.Wallet);
                     Assert.IsTrue(flow.ReturnToStageSelection());yield return Ready("Stage_Select");continue;
                 }
+                if (stage == 5)
+                {
+                    yield return Ready("Stage5_Start");
+                    yield return Until(() => flow.CanAcceptActions);
+                    Assert.IsTrue(flow.Stage5Mode); Assert.AreEqual(5, flow.Session.ChapterNumber);
+                    Assert.AreEqual(wallet, flow.Session.Wallet);
+                    Assert.IsTrue(flow.ReturnToStageSelection()); yield return Ready("Stage_Select"); continue;
+                }
                 yield return Ready("Stage" + stage + "_Start");
                 Assert.IsFalse(flow.HasRun); Assert.IsFalse(flow.Stage1Mode);
                 Assert.AreEqual(wallet, flow.Session.Wallet);
@@ -134,8 +142,13 @@ public sealed class StageSelectionTests
     static IEnumerator Until(Func<bool> condition)
     {
         float end = Time.realtimeSinceStartup + 35;
-        while (!condition() && Time.realtimeSinceStartup < end) yield return null;
-        Assert.IsTrue(condition(), "씬 전환/플레이 준비 시간 초과");
+        while (!condition() && Time.realtimeSinceStartup < end)
+        {
+            var guide = Object.FindFirstObjectByType<CookAndRun.Delivery.Stage3RuleBriefing>();
+            if (guide != null && guide.IsVisible) guide.BeginButton.onClick.Invoke();
+            yield return null;
+        }
+        Assert.IsTrue(condition(), $"씬 전환/플레이 준비 시간 초과: {SceneManager.GetActiveScene().name}, 챕터={GameFlowController.Instance?.Session.ChapterNumber}, 로딩={GameFlowController.Instance?.Session.LoadingDepth}, 전환={GameFlowController.Instance?.IsSwitchingScene}, 조작={GameFlowController.Instance?.CanAcceptActions}");
     }
 
     static Type CookingType(string name) => AppDomain.CurrentDomain.GetAssemblies()

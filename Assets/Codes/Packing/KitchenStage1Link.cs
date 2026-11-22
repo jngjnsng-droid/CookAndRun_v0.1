@@ -28,7 +28,7 @@ namespace CookAndRun.Cooking
                 lastAttempt=-1;
                 return;
             }
-            if(scene.name!="Kitchen" || Stage1Run.Instance==null)return;
+            if(!CookAndRun.Progression.GameplayLoadingBridge.IsKitchenScene(scene.name) || Stage1Run.Instance==null)return;
             var go=new GameObject("KitchenStage1Link");SceneManager.MoveGameObjectToScene(go,scene);
             go.AddComponent<KitchenStage1Link>();
         }

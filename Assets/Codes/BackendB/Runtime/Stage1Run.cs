@@ -15,7 +15,9 @@ namespace CookAndRun.Delivery
         /// <summary>B 시작 씬 담당이 새 회차 전에 연결. null은 기존 아파트/튜토리얼 유지. 주방 왕복 중 바꾸지 않는다.</summary>
         public DeliveryStageData stageData;
         /// <summary>프론트 읽기: 현재 배달 스테이지 번호. 시간/정산 변경 요청은 Flow를 사용한다.</summary>
-        public int StageNumber => stageData!=null?stageData.stageNumber:1;
+        public int StageNumber => Flow.Instance != null && Flow.Instance.Stage5Mode ? 5 : stageData!=null?stageData.stageNumber:1;
+        /// <summary>프론트/B 이동 담당: 현재 회차의 복귀 주방 이름. 씬 왕복에 새 회차를 만들지 않는다.</summary>
+        public string KitchenScene => StageNumber == 5 ? "Stage5_Kitchen" : "Kitchen";
         /// <summary>프론트/B 읽기: 내부 다섯 집 슬롯을 실제 주소로 변환한다. 범위 밖은 빈 문자열.</summary>
         public string Address(int slot) => slot<0 || slot>=5?"":stageData!=null?stageData.addresses[slot]:(101+slot).ToString();
         /// <summary>화면 읽기: 실제 주소에 스테이지별 표시 단위를 붙인다. 주문/판정에는 원래 주소를 사용한다.</summary>
@@ -88,7 +90,7 @@ namespace CookAndRun.Delivery
             var f=Flow.EnsureExists();
             if(f.IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive)return;
             if(stageData!=null)revenueTarget=stageData.revenueTarget;
-            if(!f.TutorialMode && !f.StartDeliveryStageSession(StageNumber,revenueTarget,stageData!=null && practiceMode))return;
+            if(!f.TutorialMode && !f.Stage5Mode && !f.StartDeliveryStageSession(StageNumber,revenueTarget,stageData!=null && practiceMode))return;
             started=true;f.ChapterEnded+=OnEnded;f.Stage1OpeningCompleting+=PrepareOpeningOrders;
             FreshAttempt();
         }
@@ -159,18 +161,18 @@ namespace CookAndRun.Delivery
         public void Retry()
         {
             if(!Ended || !Flow.Instance.RetryStage1())return;
-            FreshAttempt();Flow.Instance.LoadGameplayScene(practiceMode?DeliveryScene:"Kitchen");
+            FreshAttempt();Flow.Instance.LoadGameplayScene(practiceMode?DeliveryScene:KitchenScene);
         }
         /// <summary>저장된 이동 버튼 연결. 씬 왕복에서 주문·가방·시간은 보존하며 로딩만 타이머에서 제외한다.</summary>
         public bool Travel(string scene)
         {
             if(Ended || !Flow.Instance.CanAcceptActions)return false;
             if(stageData!=null && practiceMode && scene!=DeliveryScene)return Flow.Instance.ReturnToStageSelection();
-            if(SceneManager.GetActiveScene().name=="Kitchen" && scene!="Kitchen" && scene!="Making_Burger" && scene!=DeliveryScene)return false;
-            if(scene==DeliveryScene && SceneManager.GetActiveScene().name=="Kitchen" && !practiceMode) {
+            if(CookAndRun.Progression.GameFlowController.IsKitchenScene(SceneManager.GetActiveScene().name) && !Flow.IsKitchenScene(scene) && scene!="Making_Burger" && scene!=DeliveryScene)return false;
+            if(scene==DeliveryScene && CookAndRun.Progression.GameFlowController.IsKitchenScene(SceneManager.GetActiveScene().name) && !practiceMode) {
                 if(PrepareDeparture==null || !PrepareDeparture() || Batch.Delivery.BagCount==0)return false;
             }
-            return Flow.Instance.LoadGameplayScene(scene);
+            return Flow.Instance.LoadGameplayScene(scene == "Kitchen" ? KitchenScene : scene);
         }
         /// <summary>튜토리얼 B가 유효 호출 직후 요청한다. 단위는 행동 비트이며, 본편/잘못된 행동은 무시한다.</summary>
         public void RecordTutorialCall(DeliveryAction action)

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="17" result="Passed" total="17" passed="17" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-22 10:54:28Z" end-time="2026-11-22 10:54:54Z" duration="25.3131678">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="305" result="Passed" start-time="2026-11-22 10:54:28Z" end-time="2026-11-22 10:54:54Z" duration="25.313168" total="17" passed="17" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1011" name="CookAndRun.BackendA.Integration.Tests.dll" fullname="C:/Users/김재우/Documents/GitHub/CookAndRun_v0.1/.utmp/Stage5RecoveryValidation/Library/ScriptAssemblies/CookAndRun.BackendA.Integration.Tests.dll" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-22 10:52:39Z" end-time="2026-11-22 10:52:39Z" duration="0.055315" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="19884" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1002" name="KitchenDeliveryIntegrationTests" fullname="KitchenDeliveryIntegrationTests" classname="KitchenDeliveryIntegrationTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-22 10:52:39Z" end-time="2026-11-22 10:52:39Z" duration="0.053907" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="ParameterizedMethod" id="1007" name="AcceptedDeliveryConsumesOnlySelectedOriginalBagOnce" fullname="KitchenDeliveryIntegrationTests.AcceptedDeliveryConsumesOnlySelectedOriginalBagOnce" classname="KitchenDeliveryIntegrationTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-22 10:52:39Z" end-time="2026-11-22 10:52:39Z" duration="0.043151" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1005" name="AcceptedDeliveryConsumesOnlySelectedOriginalBagOnce(False)" fullname="KitchenDeliveryIntegrationTests.AcceptedDeliveryConsumesOnlySelectedOriginalBagOnce(False)" methodname="AcceptedDeliveryConsumesOnlySelectedOriginalBagOnce" classname="KitchenDeliveryIntegrationTests" runstate="Runnable" seed="62014839" result="Passed" start-time="2026-11-22 10:52:39Z" end-time="2026-11-22 10:52:39Z" duration="0.034754" asserts="0">
+            <properties />
+          </test-case>
+          <test-case id="1006" name="AcceptedDeliveryConsumesOnlySelectedOriginalBagOnce(True)" fullname="KitchenDeliveryIntegrationTests.AcceptedDeliveryConsumesOnlySelectedOriginalBagOnce(True)" methodname="AcceptedDeliveryConsumesOnlySelectedOriginalBagOnce" classname="KitchenDeliveryIntegrationTests" runstate="Runnable" seed="1684051969" result="Passed" start-time="2026-11-22 10:52:39Z" end-time="2026-11-22 10:52:39Z" duration="0.001344" asserts="0">
+            <properties />
+          </test-case>
+        </test-suite>
+        <test-case id="1004" name="ConvertedMealIsIndependentFromOriginal" fullname="KitchenDeliveryIntegrationTests.ConvertedMealIsIndependentFromOriginal" methodname="ConvertedMealIsIndependentFromOriginal" classname="KitchenDeliveryIntegrationTests" runstate="Runnable" seed="782782296" result="Passed" start-time="2026-11-22 10:52:39Z" end-time="2026-11-22 10:52:39Z" duration="0.000391" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1003" name="ConvertsActualBagWithIdentityAndIndividualRecipe" fullname="KitchenDeliveryIntegrationTests.ConvertsActualBagWithIdentityAndIndividualRecipe" methodname="ConvertsActualBagWithIdentityAndIndividualRecipe" classname="KitchenDeliveryIntegrationTests" runstate="Runnable" seed="2025571332" result="Passed" start-time="2026-11-22 10:52:39Z" end-time="2026-11-22 10:52:39Z" duration="0.000791" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1009" name="DistinguishesAllDrinkVariants" fullname="KitchenDeliveryIntegrationTests.DistinguishesAllDrinkVariants" methodname="DistinguishesAllDrinkVariants" classname="KitchenDeliveryIntegrationTests" runstate="Runnable" seed="726061978" result="Passed" start-time="2026-11-22 10:52:39Z" end-time="2026-11-22 10:52:39Z" duration="0.000676" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1010" name="MultipleBurgersPreserveSeparateRecipesAndRepeatedLayers" fullname="KitchenDeliveryIntegrationTests.MultipleBurgersPreserveSeparateRecipesAndRepeatedLayers" methodname="MultipleBurgersPreserveSeparateRecipesAndRepeatedLayers" classname="KitchenDeliveryIntegrationTests" runstate="Runnable" seed="1618802144" result="Passed" start-time="2026-11-22 10:52:39Z" end-time="2026-11-22 10:52:39Z" duration="0.000637" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1008" name="RejectedDeliveryPreservesOriginalAndSession" fullname="KitchenDeliveryIntegrationTests.RejectedDeliveryPreservesOriginalAndSession" methodname="RejectedDeliveryPreservesOriginalAndSession" classname="KitchenDeliveryIntegrationTests" runstate="Runnable" seed="204567738" result="Passed" start-time="2026-11-22 10:52:39Z" end-time="2026-11-22 10:52:39Z" duration="0.000268" asserts="0">
+          <properties />
+        </test-case>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1388" name="CookAndRun.Transition.Tests.dll" fullname="C:/Users/김재우/Documents/GitHub/CookAndRun_v0.1/.utmp/Stage5RecoveryValidation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="139" result="Passed" start-time="2026-11-22 10:54:28Z" end-time="2026-11-22 10:54:54Z" duration="25.189927" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="19884" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1214" name="BurgerAssemblyOverlayTests" fullname="BurgerAssemblyOverlayTests" classname="BurgerAssemblyOverlayTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-22 10:53:41Z" end-time="2026-11-22 10:54:00Z" duration="18.790232" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1215" name="AssemblyKeepsKitchenCookingAndCancelDoesNotConsumePatties" fullname="BurgerAssemblyOverlayTests.AssemblyKeepsKitchenCookingAndCancelDoesNotConsumePatties" methodname="AssemblyKeepsKitchenCookingAndCancelDoesNotConsumePatties" classname="BurgerAssemblyOverlayTests" runstate="Runnable" seed="1385313311" result="Passed" start-time="2026-11-22 10:52:39Z" end-time="2026-11-22 10:53:06Z" duration="26.602380" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1216" name="NumberKeysPreserveThreeBurgerLayoutsAndSaveOnlySelectedDraft" fullname="BurgerAssemblyOverlayTests.NumberKeysPreserveThreeBurgerLayoutsAndSaveOnlySelectedDraft" methodname="NumberKeysPreserveThreeBurgerLayoutsAndSaveOnlySelectedDraft" classname="BurgerAssemblyOverlayTests" runstate="Runnable" seed="935135628" result="Passed" start-time="2026-11-22 10:53:06Z" end-time="2026-11-22 10:53:29Z" duration="23.303358" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1218" name="OpenOrderRequestsAllowAssemblyAndKeepUIClicksBlocked" fullname="BurgerAssemblyOverlayTests.OpenOrderRequestsAllowAssemblyAndKeepUIClicksBlocked" methodname="OpenOrderRequestsAllowAssemblyAndKeepUIClicksBlocked" classname="BurgerAssemblyOverlayTests" runstate="Runnable" seed="746217543" result="Passed" start-time="2026-11-22 10:53:29Z" end-time="2026-11-22 10:53:38Z" duration="8.500892" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1217" name="TopBunSaveFailuresKeepDraftUntilInventoryAndStockAllowCommit" fullname="BurgerAssemblyOverlayTests.TopBunSaveFailuresKeepDraftUntilInventoryAndStockAllowCommit" methodname="TopBunSaveFailuresKeepDraftUntilInventoryAndStockAllowCommit" classname="BurgerAssemblyOverlayTests" runstate="Runnable" seed="488351422" result="Passed" start-time="2026-11-22 10:53:38Z" end-time="2026-11-22 10:54:00Z" duration="21.841646" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1339" name="Stage5DuelTests" fullname="Stage5DuelTests" classname="Stage5DuelTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-11-22 10:54:28Z" end-time="2026-11-22 10:54:54Z" duration="25.180715" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1340" name="BothSavedScenesAlreadyContainTheDuelKitchen" fullname="Stage5DuelTests.BothSavedScenesAlreadyContainTheDuelKitchen" methodname="BothSavedScenesAlreadyContainTheDuelKitchen" classname="Stage5DuelTests" runstate="Runnable" seed="613757770" result="Passed" start-time="2026-11-22 10:54:00Z" end-time="2026-11-22 10:54:01Z" duration="1.228068" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1341" name="DirectKitchenAndSelectionStartUseTheSameSavedDuel" fullname="Stage5DuelTests.DirectKitchenAndSelectionStartUseTheSameSavedDuel" methodname="DirectKitchenAndSelectionStartUseTheSameSavedDuel" classname="Stage5DuelTests" runstate="Runnable" seed="208670891" result="Passed" start-time="2026-11-22 10:54:01Z" end-time="2026-11-22 10:54:24Z" duration="23.466630" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1344" name="OtherChaptersNeverShowRivalAndSelectionPreservesWallet" fullname="Stage5DuelTests.OtherChaptersNeverShowRivalAndSelectionPreservesWallet" methodname="OtherChaptersNeverShowRivalAndSelectionPreservesWallet" classname="Stage5DuelTests" runstate="Runnable" seed="1907645794" result="Passed" start-time="2026-11-22 10:54:24Z" end-time="2026-11-22 10:54:24Z" duration="0.002581" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1343" name="RivalTimingIsConfigurableAndCompletionDoesNotDecideWinner" fullname="Stage5DuelTests.RivalTimingIsConfigurableAndCompletionDoesNotDecideWinner" methodname="RivalTimingIsConfigurableAndCompletionDoesNotDecideWinner" classname="Stage5DuelTests" runstate="Runnable" seed="154677337" result="Passed" start-time="2026-11-22 10:54:24Z" end-time="2026-11-22 10:54:24Z" duration="0.001925" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1342" name="RivalUsesOnlyActiveBusinessTimeAndResetsOnRetry" fullname="Stage5DuelTests.RivalUsesOnlyActiveBusinessTimeAndResetsOnRetry" methodname="RivalUsesOnlyActiveBusinessTimeAndResetsOnRetry" classname="Stage5DuelTests" runstate="Runnable" seed="69734649" result="Passed" start-time="2026-11-22 10:54:24Z" end-time="2026-11-22 10:54:24Z" duration="0.001282" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1345" name="Stage5KeepsKitchenAndDeliveryInOneAttempt" fullname="Stage5DuelTests.Stage5KeepsKitchenAndDeliveryInOneAttempt" methodname="Stage5KeepsKitchenAndDeliveryInOneAttempt" classname="Stage5DuelTests" runstate="Runnable" seed="768014254" result="Passed" start-time="2026-11-22 10:54:24Z" end-time="2026-11-22 10:54:54Z" duration="29.219167" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:/Users/김재우/AppData/LocalLow/DefaultCompany/CookAndRun_0_1\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
