@@ -224,9 +224,9 @@ namespace CookAndRun.Progression
         public static int Begin() => GameFlowController.EnsureExists().BeginLoading();
         /// <summary>이전 회차의 완료 콜백은 새 회차의 로딩을 해제하지 않는다.</summary>
         public static void End(int token) {if(GameFlowController.Instance!=null)GameFlowController.Instance.EndLoading(token);}
-        /// <summary>학교 포장 담당이 열 때 요청. 입력만 잠그고 시간은 계속 흐른다. 실패 -1, 성공은 닫기 때 쓸 회차 토큰이다.</summary>
+        /// <summary>학교·결승 포장 담당이 열 때 요청. 입력만 잠그고 시간은 계속 흐른다. 실패 -1, 성공은 닫기 때 쓸 회차 토큰이다.</summary>
         public static int BeginSchoolPacking(UnityEngine.Object owner) => GameFlowController.EnsureExists().BeginSchoolPacking(owner);
-        /// <summary>학교 포장 담당 매 프레임 조회. 이전 회차/종료/해제라면 false이므로 창을 닫는다. 조회만 하며 구독 불필요.</summary>
+        /// <summary>학교·결승 포장 담당 매 프레임 조회. 이전 회차/종료/해제라면 false이므로 창을 닫는다. 조회만 하며 구독 불필요.</summary>
         public static bool OwnsSchoolPacking(UnityEngine.Object owner,int token) => GameFlowController.Instance!=null && GameFlowController.Instance.OwnsSchoolPacking(owner,token);
         /// <summary>학교 포장 선택/메모/확정 담당이 직전에 읽는 입력 허용 여부. 일시정지/실제 로딩/종료는 false다.</summary>
         public static bool CanUseSchoolPacking(UnityEngine.Object owner,int token) => GameFlowController.Instance!=null && GameFlowController.Instance.CanUseSchoolPacking(owner,token);

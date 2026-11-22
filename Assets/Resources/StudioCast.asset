@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3c47153fe794f779505baf51ccd15bb, type: 3}
+  m_Name: StudioCast
+  m_EditorClassIdentifier:
+  boss: {fileID: 21300000, guid: 878dd7a33dec40bc92ab79120e6c0850, type: 3}
+  secretaryTripIdle: {fileID: 21300000, guid: ee62e8e61cc645d58f5bc5eb1f0dbf54, type: 3}
+  secretaryTrip: {fileID: 21300000, guid: 27df09b7d9d745e7a122fee1f6bd401a, type: 3}
+  secretaryIdol: {fileID: 21300000, guid: 02fe0d4a74204494a810745c0b89e577, type: 3}
+  secretaryKickIdle: {fileID: 21300000, guid: 6bf6daed29fe455d8b22d37bd6f85fb2, type: 3}
+  secretaryKick: {fileID: 21300000, guid: 5e99d15d7e7c4cc4b54aa1b92b43e76f, type: 3}
+  guests:
+  - idle: {fileID: 21300000, guid: a98bc39b676f48d29e1387d5356bd1b5, type: 3}
+    reach: {fileID: 21300000, guid: 8b48b3a5444544f2925c13d4c9e0e446, type: 3}
+    happy: {fileID: 21300000, guid: 450dba8dadd34db98f3a1b2f366de036, type: 3}
+    displeased: {fileID: 21300000, guid: 27db4e3e8e614782a81e5ce30244b8bc, type: 3}
+  - idle: {fileID: 21300000, guid: 27c8cca3b097448b9bacb5283c04eecf, type: 3}
+    reach: {fileID: 21300000, guid: 133680f21f1f446992fa6171fccb4237, type: 3}
+    happy: {fileID: 21300000, guid: 20ae4d5505d34f31b341687c349d9da9, type: 3}
+    displeased: {fileID: 21300000, guid: 889c85ecf6f54fa5b852f8764005ef42, type: 3}
+  - idle: {fileID: 21300000, guid: 95d5d406656940c2b79ff9aecb81da24, type: 3}
+    reach: {fileID: 21300000, guid: 1262f35d553f49b5a3dc97dd26697d4b, type: 3}
+    happy: {fileID: 21300000, guid: 37ab01389eea4b5683e32d9a006dc51d, type: 3}
+    displeased: {fileID: 21300000, guid: 62f1ca427cea41cb91428334948afb53, type: 3}

@@ -21,6 +21,9 @@ namespace CookAndRun.Progression
         public int[] chapterTargets = { 20000, 30000, 45000, 60000, 80000 };
         /// <summary>이전 기획의 CH 5 정확도. 통계 호환용이며 현재 통과 조건이 아니다.</summary>
         [Range(0, 100)] public int finalAccuracyPercent = 80;
+        /// <summary>결승 설정 담당. 사장의 조리와 배달 시간(각각 영업 초). 합계가 결승 게이지의 100% 시각이다.</summary>
+        [Min(.1f)] public float stage5RivalCookingSeconds = 108;
+        [Min(.1f)] public float stage5RivalDeliverySeconds = 72;
         /// <summary>B 조리/상점 프론트가 GetPurchaseLevel로 조회하는 영구 상품 ID. 저장 호환성을 위해 변경하지 않는다.</summary>
         public const string FryerSpeedMachineId = "kitchen.fryer-speed.v1";
         public const string AutoPattyMachineId = "kitchen.auto-patty.v1";
@@ -50,7 +53,8 @@ namespace CookAndRun.Progression
                 throw new InvalidOperationException("챕터 목표 금액은 CH 1~5의 다섯 개가 필요합니다.");
             var rules = new ChapterRules[5];
             for (int i = 0; i < rules.Length; i++)
-                rules[i] = new ChapterRules(i + 1, chapterDuration, chapterTargets[i], i == 4 ? finalAccuracyPercent : 0, i < 3 ? 3 : 0);
+                rules[i] = new ChapterRules(i + 1, chapterDuration, chapterTargets[i], i == 4 ? finalAccuracyPercent : 0,
+                    i == 4 ? Stage5DeliveryRace.RoomCount : i < 3 ? 3 : 0);
             return rules;
         }
     }

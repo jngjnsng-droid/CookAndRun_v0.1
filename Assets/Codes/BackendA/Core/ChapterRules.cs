@@ -41,7 +41,7 @@ namespace CookAndRun.Progression
                 new ChapterRules(2, 180, 30000),
                 new ChapterRules(3, 180, 45000),
                 new ChapterRules(4, 180, 60000),
-                new ChapterRules(5, 180, 80000, 80)
+                new ChapterRules(5, 180, 80000, 80, Stage5DeliveryRace.RoomCount)
             };
         }
     }

@@ -21,7 +21,8 @@ namespace CookAndRun.Delivery
         string batchKey,destinationId;
         bool dirty=true,destinationMode,assemblyMode,recipeHelp;
         float readingWidth;
-        bool WrittenOrder => run!=null && run.IsSchool && (recipeHelp || displayedOrder?.awkwardKorean==true);
+        bool UsesWrittenRequests => run!=null && (run.IsSchool || run.IsStudio);
+        bool WrittenOrder => UsesWrittenRequests && (recipeHelp || displayedOrder?.awkwardKorean==true);
         /// <summary>HUD/포장 표시 담당이 매 프레임 읽는 크기. 교환학생 원문은 기존 세로 응대/가로 조리 배치를 유지한다.</summary>
         public Vector2 PanelSize => readingWidth>0?new Vector2(readingWidth,500):WrittenOrder?
             (destinationMode?new Vector2(330,530):new Vector2(820,assemblyMode?208:244)):
@@ -50,7 +51,7 @@ namespace CookAndRun.Delivery
             content=Rect(viewport,"Details",0,0,PanelWidth-16,PanelHeight-52);scroll.viewport=viewport;scroll.content=content;
             footer=Label(transform,"ScrollHint","아래로 스크롤하여 나머지 재료를 확인하세요",12,PanelHeight-22,PanelWidth-24,18,12);
             footer.gameObject.SetActive(false);
-            if(run!=null && run.IsSchool) {
+            if(UsesWrittenRequests) {
                 recipeButton=DeliveryReadableStyle.CreateButton(transform,"BasicRecipeHelp","기본 레시피");
                 recipeButton.onClick.AddListener(ToggleRecipeHelp);
             }
@@ -70,9 +71,9 @@ namespace CookAndRun.Delivery
         {
             if(run?.Batch==null)return;
             var session=run.Batch.Delivery;var ids=run.Batch.OrderIds;var key=string.Join("|",ids);
-            if(run.IsSchool && !destinationMode && selected!=run.ViewedOrderIndex){selected=run.ViewedOrderIndex;dirty=true;}
+            if(UsesWrittenRequests && !destinationMode && selected!=run.ViewedOrderIndex){selected=run.ViewedOrderIndex;dirty=true;}
             if(revision==session.Revision && batchKey==key && !dirty)return;
-            if(batchKey!=key){selected=run.IsSchool?run.ViewedOrderIndex:0;recipeHelp=false;}
+            if(batchKey!=key){selected=UsesWrittenRequests?run.ViewedOrderIndex:0;recipeHelp=false;}
             if(destinationMode)selected=System.Array.FindIndex(ids,id=>session.ReadOrder(id).destinationId==destinationId);
             revision=session.Revision;batchKey=key;dirty=false;Clear(content);
             if(ids.Length==0 || destinationMode && selected<0){displayedOrder=null;return;}
@@ -81,7 +82,7 @@ namespace CookAndRun.Delivery
                 Clear(tabs);
                 for(int i=0;i<ids.Length;i++) {
                     int index=i;var order=session.ReadOrder(ids[i]);
-                    string destination=run.IsSchool?order.destinationId.Substring(0,1)+"-"+int.Parse(order.destinationId.Substring(1)):order.destinationId+"호";
+                    string destination=run.IsSchool?order.destinationId.Substring(0,1)+"-"+int.Parse(order.destinationId.Substring(1)):run.DestinationLabel(order.destinationId);
                     var button=DeliveryReadableStyle.CreateButton(tabs,"Order"+i,(selected==i?"● ":"")+destination+(session.IsCompleted(ids[i])?" 완료":""));
                     Place((RectTransform)button.transform,i*87,0,82,30);
                     var text=button.GetComponentInChildren<Text>();DeliveryReadableStyle.TextStyle(text,13);
@@ -111,7 +112,7 @@ namespace CookAndRun.Delivery
         {
             bool tight=assemblyMode && readingWidth<=0;
             float width=PanelSize.x-16,left=Mathf.Floor(width*(tight?.68f:.64f)),right=left+16;
-            string destination=run.IsTutorial?run.TutorialSource.DestinationLabel:run.IsSchool?SchoolOrderWording.Destination(order.destinationId):order.destinationId+"호";
+            string destination=run.IsTutorial?run.TutorialSource.DestinationLabel:run.DestinationLabel(order.destinationId);
             Label(content,"Destination","배달지: "+destination+(run.Batch.Delivery.IsCompleted(order.orderId)?" · 완료":""),8,0,left-8,24,16);
             Label(content,"ContentsHeading","구성 요소",8,tight?22:26,left-8,tight?20:22,tight?14:16);
             var foods=Amounts(order.expected.foods);
@@ -138,7 +139,7 @@ namespace CookAndRun.Delivery
             if((order.required&DeliveryAction.Door)!=0)ActionChip("AtDoor",2,"문 앞",false,right,ref action);
             if((order.required&DeliveryAction.Hand)!=0)ActionChip("HandOver",3,"직접 전달",false,right,ref action);
             float deliveryBottom=28+action*36;
-            if(run.IsSchool) {
+            if(UsesWrittenRequests) {
                 if((order.required&DeliveryAction.Door)==0) {
                     Chip("SchoolPayment",order.payment==DeliveryPayment.Cash?SchoolGuideArt.Load()?.cash:art?.Food("bag"),order.payment==DeliveryPayment.Cash?"현금 결제":"선결제",right,deliveryBottom,false);deliveryBottom+=36;
                 }
@@ -178,7 +179,7 @@ namespace CookAndRun.Delivery
         void SchoolWrittenOrder(DeliveryOrder order)
         {
             float width=PanelSize.x-32;
-            var heading=Label(content,"Destination",recipeHelp?"기본 햄버거 레시피":SchoolOrderWording.Destination(order.destinationId)+" · 주문",8,0,width,30,readingWidth>0?22:18);
+            var heading=Label(content,"Destination",recipeHelp?"기본 햄버거 레시피":run.DestinationLabel(order.destinationId)+" · 주문",8,0,width,30,readingWidth>0?22:18);
             if(run.Batch.Delivery.IsCompleted(order.orderId) && !recipeHelp)heading.text+=" · 배달 완료";
             string text=recipeHelp?"빵은 아래·위 2개입니다.\n패티, 치즈, 양상추, 토마토, 양파, 올리브는 각각 1개입니다.\n케첩, 머스터드, 마요네즈는 각각 1번 넣습니다.\n\n추가하거나 뺄 재료는 손님의 주문 문장을 읽어 주세요.":order.requestText;
             var original=Label(content,recipeHelp?"BasicRecipe":"SchoolOriginalRequest",text,8,38,width,400,readingWidth>0?26:assemblyMode?22:20);

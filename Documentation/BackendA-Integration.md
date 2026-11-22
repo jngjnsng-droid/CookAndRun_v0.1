@@ -1038,3 +1038,14 @@ Stage2만 `stage2`의 학교 주문·포장 시계·C 즉시 은신·F부터 1�
 사용자 선택에 따라 Stage2 클리어는 Test처럼 수익과 무관하게 주문 3건 정산 후 클리어 확인을 거친다. 세 번째 정산은 A가 한 번 확정하고, `Stage2DeliveryPresentationHeld`가 풀릴 때까지 학교의 마지막 전달 연출만 재생한다. 보상·시간·주문은 재차 변경하지 않고 확인 버튼도 이 동안 거절한다. 이후 `ConfirmStageClear(runId)`로 기존 학교 엔딩에 연결한다. `Changed`는 OnEnable 구독/OnDisable 해제하며 새 화면은 현재 Session/클리어 예약/연출 소유 상태를 즉시 읽는다.
 
 학교 포장은 `BeginSchoolPacking(owner)`가 발급한 회차 토큰으로 입력만 잠그며 시계/조리는 계속된다. `CanUseSchoolPacking`은 선택/메모/확정 전에 조회하고 `EndSchoolPacking(owner,token)`은 닫기/OnDisable에 해제한다. 이전 회차/종료/다른 소유자는 거부하며 실제 상태 변경은 GameFlowController를 통한다.
+
+## 2026-11-22 스테이지 5 결승
+
+스테이지 선택에서 4번 또는 5번 클리어 기록이 있으면 결승에 들어갈 수 있다. 에디터에서는 `Stage5_Start`를 직접 실행할 수 있다. 현재 결승은 공유 준비 씬의 Run/HUD를 사용해 `Kitchen`으로 이동한다. 주방·조립·배달 사이에서 같은 회차와 주문을 사용한다.
+
+- **영업 시계와 사장 게이지**. `GameFlowController.Session.StudioRace`는 결승 회차에서 생성된다. 주방·조립·복도의 게이지는 `Session.RivalProgress01`(0~1)을 표시한다. 현재 사장의 조리 108초와 배달 72초를 합한 180초가 100%다. 영업 시계가 먼저 마감 시각에 이르면 같은 프레임의 마지막 배달도 접수하지 않는다. 실제 로딩·일시정지·시작 안내는 시계를 멈추고, 주문 조회·포장·미니게임·방해 회복·대면 결제 중에는 계속 진행한다.
+- **포장**. 학교와 결승은 포장창을 열 때 `BeginSchoolPacking(owner)`를 호출한다. 반환된 회차 토큰으로 `CanUseSchoolPacking`을 확인하고 닫기·비활성화 때 `EndSchoolPacking(owner, token)`으로 해제한다. 월드 입력만 잠기며 결승 게이지와 조리 시간은 계속 흐른다.
+- 결승 대기실의 봉투 버튼은 가방을 열 때 `DeliverySession.PackedBagIds`를 읽어 주방에서 포장한 순서대로 표시한다. 남은 봉투는 주방에 다녀와도 상대 순서를 유지하며, 화면은 선택한 봉투 ID로 내용 조회와 정산을 요청한다.
+- **세 방의 방해**. B는 각 방 앞 구간에 진입할 때 `RecordStudioEncounter(runId, roomNumber)`를 한 번 요청한다. 대기실 번호는 방문 순서대로 1~3이다. 수락한 미니게임은 `ResolveStudioEncounter(runId, roomNumber, succeeded)`에 회피·방어 성공 여부를 보낸다. 다리 걸기와 뒤차기에 실패하면 `Recovering` 동안 3초간 회복하며, 가방을 빼앗기면 즉시 패배한다. UI는 `RecoverySecondsRemaining`(영업 초)을 읽는다. 정지·종료·이미 처리한 방·이전 회차 명령은 false이며 중복 차감은 없다.
+- **배달 정산**. 세 주문 모두 대면 전달이다. B는 주문에 지정된 결제와 실제 봉투를 판정하여 `Stage1Run.Settle`을 통해 `TrySettleStudioOrder(roomNumber, outcome)`을 호출한다. 현재 방의 방해 처리가 끝나야 수락한다. 수락하면 B가 주문 완료·봉투 소비를 확정한 뒤 기존 `PublishStage1Settlement()`를 호출한다. 실제 배달이 틀리면 해당 한 건의 정산을 남기고 즉시 패배한다. 세 방을 모두 정확하게 배달하면 마지막 봉투 확정 직후 승리·5번 클리어 저장이 이뤄진다. 결과창은 `Session.LastResult.Passed`와 `FailureReason`을 읽는다.
+- **화면 연결**. `Changed`, `OrderSettled`, `ChapterEnded`는 OnEnable에서 구독하고 OnDisable에서 해제한다. 새 화면은 즉시 `Session.StudioRace`, `Session.LastResult`를 읽어 그린다. 회복·정산·클리어 저장은 A가 처리하므로 화면이 사장 진행도, 시간, 보상을 직접 바꾸지 않는다. 일시정지 메뉴에서 다시 시작하거나 실패 후 재도전하면 새 RunId와 주문 묶음으로 첫 주방부터 진행한다. 에디터에서 직접 연 결승도 재도전할 수 있으며, 스테이지 선택으로 나가면 기존 세이브의 잠금 조건을 적용한다.

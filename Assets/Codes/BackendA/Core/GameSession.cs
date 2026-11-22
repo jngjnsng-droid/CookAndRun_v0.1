@@ -35,6 +35,25 @@ namespace CookAndRun.Progression
         public double RemainingSeconds { get; private set; }
         /// <summary>표시 담당: 현재 스테이지에서 실제 진행된 영업 시간(초). 정지/로딩은 제외하며 제한 없는 0번에서도 같은 A 시계로 누적한다.</summary>
         public double ElapsedSeconds { get; private set; }
+        /// <summary>결승 HUD/B 담당 읽기. 현재 회차의 방·방해·회복 상태. 다른 스테이지에서는 null이다. 상태 변경은 GameFlowController에 요청한다.</summary>
+        public Stage5DeliveryRace StudioRace { get; private set; }
+        /// <summary>결승 HUD 담당 읽기. 현재 영업 시간으로 계산한 사장 게이지(0~1). Changed 구독 후 표시만 갱신한다.</summary>
+        public double RivalProgress01 => StudioRace == null ? 0 : Math.Min(1, ElapsedSeconds / (RivalCookingSeconds + RivalDeliverySeconds));
+        /// <summary>결승 HUD 담당 읽기. 사장이 주방에서 보내는 영업 시간(초).</summary>
+        public double RivalCookingSeconds { get; private set; } = 108;
+        /// <summary>결승 HUD 담당 읽기. 사장이 배달하는 영업 시간(초). 두 구간의 합이 100% 도달 시각이다.</summary>
+        public double RivalDeliverySeconds { get; private set; } = 72;
+
+        /// <summary>A가 결승 회차 시작 전 주방/배달 소요 시간(초)을 설정한다. 준비 상태와 유한한 양수만 허용하고 실패 시 false를 반환한다.</summary>
+        public bool ConfigureRivalTiming(double cookingSeconds, double deliverySeconds)
+        {
+            if (State != SessionState.Ready || !(cookingSeconds > 0) || !(deliverySeconds > 0) ||
+                double.IsInfinity(cookingSeconds + deliverySeconds)) return false;
+            RivalCookingSeconds = cookingSeconds;
+            RivalDeliverySeconds = deliverySeconds;
+            if (ChapterNumber == 5) StudioRace = new Stage5DeliveryRace(cookingSeconds + deliverySeconds);
+            return true;
+        }
         /// <summary>현재 보유금(원). 상점에서 사용하며 음수가 될 수 있다.</summary>
         public long Wallet { get; private set; }
         /// <summary>이번 챕터의 정산 수익(원). 통과 기준이며 상점 구매로 줄어들지 않는다.</summary>
@@ -132,6 +151,19 @@ namespace CookAndRun.Progression
                 throw new ArgumentOutOfRangeException(nameof(deltaSeconds));
             if (State != SessionState.Playing) return;
             if (Stage3Tug.InProgress) return;
+            if (StudioRace != null)
+            {
+                if (IsPaused || LoadingDepth > 0) return;
+                double remainingRace = RivalCookingSeconds + RivalDeliverySeconds - ElapsedSeconds;
+                deltaSeconds = Math.Min(remainingRace, deltaSeconds);
+                if (CurrentRules.HasTimeLimit) deltaSeconds = Math.Min(RemainingSeconds, deltaSeconds);
+                ElapsedSeconds += deltaSeconds;
+                if (CurrentRules.HasTimeLimit) RemainingSeconds = Math.Max(0, RemainingSeconds - deltaSeconds);
+                StudioRace.AdvanceTo(ElapsedSeconds);
+                if (StudioRace.Phase == Stage5RacePhase.RivalFinished) FinishChapter("경쟁사 사장이 먼저 배달을 마쳤어요!");
+                else if (CurrentRules.HasTimeLimit && RemainingSeconds <= 0) FinishChapter("배달 시간이 끝났어요!");
+                return;
+            }
             if (!CurrentRules.HasTimeLimit)
             {
                 if (!IsPaused && LoadingDepth == 0) ElapsedSeconds += deltaSeconds;
@@ -168,6 +200,36 @@ namespace CookAndRun.Progression
 
         /// <summary>A 내부 정산. B는 주문 단계 검사까지 수행하는 관리자 TryCompleteOrder로 결과를 전달한다.</summary>
         public bool TrySettleOrder(OrderOutcome outcome)
+        {
+            return StudioRace == null && TryCommitOrder(outcome);
+        }
+
+        /// <summary>A 내부. 현재 회차의 방 직전 트리거로 조우를 시작한다. 방 번호는 1~3이며 중복·이전 회차·정지 중에는 false다.</summary>
+        public bool TryBeginStudioEncounter(int runId, int roomNumber) =>
+            CanAcceptActions && runId == RunId && StudioRace != null && StudioRace.TryBeginEncounter(roomNumber, ElapsedSeconds);
+
+        /// <summary>A 내부. 현재 방의 방해 성공 여부를 한 번 반영한다. 가방 탈취 실패이면 즉시 챕터를 마감한다.</summary>
+        public bool TryResolveStudioEncounter(int runId, int roomNumber, bool succeeded)
+        {
+            if (!CanAcceptActions || runId != RunId || StudioRace == null ||
+                !StudioRace.TryResolveEncounter(roomNumber, succeeded, ElapsedSeconds)) return false;
+            if (StudioRace.Phase == Stage5RacePhase.BagLost) FinishChapter("배달 가방을 빼앗겼어요!");
+            return true;
+        }
+
+        /// <summary>A 내부. 선택한 방(1~3)의 주문을 검증하고 정산한다. 세 번째 방이 정확하면 즉시 마감한다.</summary>
+        public bool TrySettleStudioOrder(int roomNumber, OrderOutcome outcome)
+        {
+            if (StudioRace == null || StudioRace.RoomNumber != roomNumber ||
+                StudioRace.Phase != Stage5RacePhase.AwaitingDelivery || !TryCommitOrder(outcome)) return false;
+            bool accurate = settledOrders[settledOrders.Count - 1].IsAccurate;
+            StudioRace.TryDeliver(roomNumber, accurate, ElapsedSeconds);
+            if (StudioRace.Phase == Stage5RacePhase.Won) FinishChapter();
+            else if (!accurate) FinishChapter("대기실 주문과 다르게 배달했어요!");
+            return true;
+        }
+
+        private bool TryCommitOrder(OrderOutcome outcome)
         {
             if (ChapterNumber == 0 || outcome == null || !CanAcceptActions || outcome.RunId != RunId ||
                 outcome.ChapterNumber != ChapterNumber || settledOrderIds.Contains(outcome.OrderId)) return false;
@@ -275,6 +337,7 @@ namespace CookAndRun.Progression
         private void ClearChapter()
         {
             Stage3Tug=new NeighborhoodTugState();
+            StudioRace = ChapterNumber == 5 ? new Stage5DeliveryRace(RivalCookingSeconds + RivalDeliverySeconds) : null;
             RemainingSeconds = CurrentRules.DurationSeconds;
             ElapsedSeconds = 0;
             ChapterRevenue = 0;
@@ -292,7 +355,7 @@ namespace CookAndRun.Progression
         /// true는 마감 수락이며 통과 여부는 LastResult.Passed로 읽는다. 주문 수 모드에서는 오배달이 있으면 실패 결과가 된다. 거부는 false·무변경이다.</summary>
         public bool TryFinishEarly()
         {
-            if(ChapterNumber == 0 || !CanAcceptActions) return false;
+            if(ChapterNumber == 0 || StudioRace != null || !CanAcceptActions) return false;
             if(CurrentRules.CompletedOrderTarget > 0) { if(CompletedOrders < CurrentRules.CompletedOrderTarget)return false; }
             else if(ChapterRevenue < CurrentRules.RevenueTarget || AccuracyPercent < CurrentRules.MinimumAccuracyPercent)return false;
             FinishChapter();return true;
@@ -341,7 +404,8 @@ namespace CookAndRun.Progression
             RemainingSeconds = 0;
             IsPaused = false;
             LastResult = new ChapterResult(RunId, CurrentRules, baseRewardTotal, discountTotal,
-                changeLossTotal, ChapterRevenue, Wallet, AccurateOrders, settledOrders, failureReason);
+                changeLossTotal, ChapterRevenue, Wallet, AccurateOrders, settledOrders, failureReason,
+                StudioRace == null ? (bool?)null : StudioRace.Phase == Stage5RacePhase.Won);
             State = SessionState.Result;
         }
     }

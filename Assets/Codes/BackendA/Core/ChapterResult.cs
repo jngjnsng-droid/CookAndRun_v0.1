@@ -31,13 +31,13 @@ namespace CookAndRun.Progression
 
         internal ChapterResult(int runId, ChapterRules rules, long baseRewardTotal, long discountTotal,
             long changeLossTotal, long netRevenue, long wallet, int accurateOrders,
-            IList<OrderSettlement> orders, string failureReason = null)
+            IList<OrderSettlement> orders, string failureReason = null, bool? studioWon = null)
         {
             RunId = runId;
             ChapterNumber = rules.ChapterNumber;
             RevenueTarget = rules.RevenueTarget;
             MinimumAccuracyPercent = rules.MinimumAccuracyPercent;
-            CompletedOrderTarget = rules.CompletedOrderTarget;
+            CompletedOrderTarget = studioWon.HasValue ? Stage5DeliveryRace.RoomCount : rules.CompletedOrderTarget;
             BaseRewardTotal = baseRewardTotal;
             DiscountTotal = discountTotal;
             ChangeLossTotal = changeLossTotal;
@@ -53,9 +53,9 @@ namespace CookAndRun.Progression
                 ? rules.MinimumAccuracyPercent == 0
                 : (long)AccurateOrders * 100 >= (long)CompletedOrders * rules.MinimumAccuracyPercent;
             FailureReason = failureReason;
-            Passed = string.IsNullOrEmpty(failureReason) && (rules.CompletedOrderTarget > 0
+            Passed = string.IsNullOrEmpty(failureReason) && (studioWon ?? (rules.CompletedOrderTarget > 0
                 ? CompletedOrders >= rules.CompletedOrderTarget && AccurateOrders == CompletedOrders
-                : NetRevenue >= rules.RevenueTarget && accuracyPassed);
+                : NetRevenue >= rules.RevenueTarget && accuracyPassed));
         }
     }
 }

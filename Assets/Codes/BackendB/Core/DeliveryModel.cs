@@ -78,6 +78,7 @@ namespace CookAndRun.Delivery
     public sealed class DeliverySession
     {
         readonly Dictionary<string, Bag> bags = new Dictionary<string, Bag>(StringComparer.Ordinal);
+        readonly List<string> packingOrder = new List<string>();
         readonly Dictionary<string, DeliveryOrder> orders = new Dictionary<string, DeliveryOrder>(StringComparer.Ordinal);
         readonly Dictionary<string, DeliveryResult> results = new Dictionary<string, DeliveryResult>(StringComparer.Ordinal);
         bool committing;
@@ -85,6 +86,8 @@ namespace CookAndRun.Delivery
         public int Revision => revision;
         public int BagCount => bags.Count;
         public string[] BagIds => bags.Keys.OrderBy(x => x, StringComparer.Ordinal).ToArray();
+        /// <summary>결승 포장대·대기실이 가방을 열 때 읽는다. 아직 들고 있는 봉투의 ID를 주방 인계 순서대로 복사해 반환한다.</summary>
+        public string[] PackedBagIds => packingOrder.ToArray();
         public bool IsCompleted(string orderId) => orderId != null && results.ContainsKey(orderId);
         public DeliveryResult GetResult(string orderId) => results.TryGetValue(orderId, out var result) ? result : null;
         public Bag ReadBag(string id) => id != null && bags.TryGetValue(id, out var bag) ? Copy(bag) : null;
@@ -103,12 +106,12 @@ namespace CookAndRun.Delivery
         public bool AddBag(Bag bag)
         {
             if (committing || bag == null || string.IsNullOrWhiteSpace(bag.id) || !ValidMeal(bag.contents) || bags.ContainsKey(bag.id)) return false;
-            bags.Add(bag.id, Copy(bag)); revision++; return true;
+            bags.Add(bag.id, Copy(bag)); packingOrder.Add(bag.id); revision++; return true;
         }
         public bool RemoveBag(string id)
         {
             if (committing || id == null || !bags.Remove(id)) return false;
-            revision++; return true;
+            packingOrder.Remove(id); revision++; return true;
         }
         /// <summary>0번 재조리 연결: 실패한 단일 주문만 다시 연다. 소비한 봉투는 복원하지 않고 나머지 봉투와 A 시간은 유지한다.
         /// 성공/미판정/처리 중 주문은 false. 본편의 완료·정산은 이 함수를 호출하지 않는다.</summary>
@@ -124,7 +127,7 @@ namespace CookAndRun.Delivery
                 GetResult(order.orderId).BagId!=bag.id || bags.ContainsKey(bag.id))return false;
             committing=true;
             try { if(accept==null || !accept())return false;
-                bags.Add(bag.id,Copy(bag));orders[order.orderId]=Copy(order);results.Remove(order.orderId);revision++;return true;
+                bags.Add(bag.id,Copy(bag));packingOrder.Add(bag.id);orders[order.orderId]=Copy(order);results.Remove(order.orderId);revision++;return true;
             } finally {committing=false;}
         }
         public static bool ValidPlan(DeliveryAction plan)
@@ -140,9 +143,10 @@ namespace CookAndRun.Delivery
         }
         /// <summary>정산 담당 콜백이 true일 때만 봉투/완료를 함께 확정. false·오래된 입력·재진입은 소비하지 않는다.
         /// 현금 직접 전달은 changeGiven(거슬러 준 원, 0~50,000의 천원 단위)이 필수다. 부족/초과 모두 30% 사유로 확정한다.
-        /// 현금 주문을 문 앞에 놓으면 기존 직접 전달 요청 위반으로 판정한다. 이 메서드는 돈을 직접 변경하지 않는다.</summary>
+        /// 현금 주문을 문 앞에 놓으면 기존 직접 전달 요청 위반으로 판정한다. 스튜디오는 최종 확인한 결제 방식을 chosenPayment에 전달한다.
+        /// 주문과 다른 방식은 거스름돈 입력 없이 결제 오류로 확정한다. 기존 화면은 생략한다. 이 메서드는 돈을 직접 변경하지 않는다.</summary>
         public bool TryDeliverAccepted(string orderId,string bagId,DeliveryAction plan,int expectedRevision,bool canInteract,
-            Func<DeliveryResult,bool> accept,string extraReason,out DeliveryResult result,out string rejection,int? changeGiven=null)
+            Func<DeliveryResult,bool> accept,string extraReason,out DeliveryResult result,out string rejection,int? changeGiven=null,DeliveryPayment? chosenPayment=null)
         {
             result = null;
             rejection = "";
@@ -155,14 +159,19 @@ namespace CookAndRun.Delivery
             if (rejection.Length != 0) return false;
             var order = orders[orderId];
             bool cashHand=order.payment==DeliveryPayment.Cash && (plan&DeliveryAction.Hand)!=0;
-            if(cashHand && !changeGiven.HasValue)rejection="현금 결제를 먼저 확인해 주세요.";
-            else if(changeGiven.HasValue && (!cashHand || changeGiven<0 || changeGiven>50000 || changeGiven%1000!=0))rejection="유효한 거스름돈을 선택해 주세요.";
+            bool wrongMethod=chosenPayment.HasValue && chosenPayment.Value!=order.payment;
+            if(chosenPayment.HasValue && ((plan&DeliveryAction.Hand)==0 ||
+                (chosenPayment!=DeliveryPayment.Cash && chosenPayment!=DeliveryPayment.Prepaid)))rejection="유효한 직접 전달 결제 방식을 선택해 주세요.";
+            else if(cashHand && !wrongMethod && !changeGiven.HasValue)rejection="현금 결제를 먼저 확인해 주세요.";
+            else if(changeGiven.HasValue && (wrongMethod || !cashHand || changeGiven<0 || changeGiven>50000 || changeGiven%1000!=0))rejection="유효한 거스름돈을 선택해 주세요.";
             if(rejection.Length!=0)return false;
             var foodReasons=DeliveryJudge.CompareFood(order.expected,bags[bagId].contents);
             var deliveryReasons=DeliveryJudge.CompareRequests(order,plan);
             if(!string.IsNullOrEmpty(extraReason))deliveryReasons.Add(extraReason);
             var paymentReasons=new List<string>();
-            if(cashHand) {
+            if(wrongMethod)
+                paymentReasons.Add(order.payment==DeliveryPayment.Cash?"결제 방식 오류 · 현금 주문을 선결제로 전달했습니다.":"결제 방식 오류 · 선결제 주문을 현금으로 전달했습니다.");
+            else if(cashHand) {
                 if(changeGiven.Value!=order.cashReceived-order.displayPrice)
                     paymentReasons.Add($"거스름돈 오류 · 정답 {order.cashReceived-order.displayPrice:N0}원 / 전달 {changeGiven.Value:N0}원 · 30% 감액됩니다.");
             }
@@ -172,7 +181,7 @@ namespace CookAndRun.Delivery
             try {if(accept!=null && !accept(result)) {result=null;rejection="종료되었거나 정산이 거부되었습니다.";return false;}}
             finally {committing=false;}
             // 이벤트 호출 전에 상태를 원자적으로 확정. 오배달도 한 번 소비한다.
-            bags.Remove(bagId); results.Add(orderId, result); revision++;
+            bags.Remove(bagId); packingOrder.Remove(bagId); results.Add(orderId, result); revision++;
             return true;
         }
         internal static bool ValidMeal(Meal meal) => meal != null && ValidAmounts(meal.foods) && meal.burgers != null &&

@@ -64,9 +64,12 @@ namespace CookAndRun.Cooking
             stagePanel.enabled = stageValue.enabled = visible;
             if (!visible) return;
             var session = flow.Session;
-            stageValue.text = session.CurrentRules.HasTimeLimit
-                ? $"STAGE {session.ChapterNumber}   수익 {session.ChapterRevenue:N0} / {session.CurrentRules.RevenueTarget:N0}원"
-                : $"STAGE {session.ChapterNumber} · 튜토리얼";
+            if (session.StudioRace != null)
+                stageValue.text = $"STAGE 5   대기실 배달 {session.StudioRace.CompletedRooms} / {CookAndRun.Progression.Stage5DeliveryRace.RoomCount}";
+            else
+                stageValue.text = session.CurrentRules.HasTimeLimit
+                    ? $"STAGE {session.ChapterNumber}   수익 {session.ChapterRevenue:N0} / {session.CurrentRules.RevenueTarget:N0}원"
+                    : $"STAGE {session.ChapterNumber} · 튜토리얼";
             FitStageText();
         }
         private void RefreshLayout()

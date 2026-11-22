@@ -40,6 +40,7 @@ namespace CookAndRun.Delivery
         [Tooltip("문 기준 F 안내/메뉴 진입 반경(월드 단위). NPC 직접 전달의 interactionRadius와 별도이며 안내와 F가 같은 값을 사용한다.")]
         [Min(.1f)] public float doorInteractionRadius=.75f;
         Stage1Run run;
+        StudioDeliveryHall studioHall;
         TutorialDeliveryData presentation;
         DeliveryResult lastResult;
         int targetRoom=101,stage,selectedRevision,lastBatch=-1,menuFrame=-1;
@@ -91,7 +92,7 @@ namespace CookAndRun.Delivery
         bool InRange {get {var point=run!=null && OrderCustomerIndex>=0 && (firstPerson==null || !firstPerson.IsOpen) && run.Batch.Outside[targetRoom-101]?Customer:TargetDoor;
             return Mathf.Abs(player.position.x-point.position.x)<=interactionRadius && Mathf.Abs(player.position.y-point.position.y)<1.5f;}}
         /// <summary>HUD가 읽는 모달 표시 상태. 버튼 겹침을 막는 표시 정보이며 판정에는 사용하지 않는다.</summary>
-        public bool IsModalOpen => view.IsReceiptOpen || view.window.activeSelf || stage==5 || (paymentView!=null && paymentView.IsOpen) || (IsSchoolDelivery && stage==1) || emerging || (firstPerson!=null && firstPerson.IsOpen);
+        public bool IsModalOpen => studioHall!=null ? studioHall.IsBusy : view.IsReceiptOpen || view.window.activeSelf || stage==5 || (paymentView!=null && paymentView.IsOpen) || (IsSchoolDelivery && stage==1) || emerging || (firstPerson!=null && firstPerson.IsOpen);
         /// <summary>구버전 순찰 연결 호환용. 학교는 1인칭·자동 연출을 포함한 모든 시점에서 발각되므로 항상 false다.
         /// C 은신만 SchoolDeliveryController.IsHidden으로 별도 보호한다.</summary>
         public bool ProtectsFromSchoolDetection => false;
@@ -144,6 +145,20 @@ namespace CookAndRun.Delivery
         void Start()
         {
             run=Stage1Run.Instance;run.EnsureStarted();
+            if(run.IsStudio)
+            {
+                view.Hide();
+                view.SetReceiptButton(false);
+                foreach (var entry in receiptEntries) entry.gameObject.SetActive(false);
+                selectedReceiptLabel.gameObject.SetActive(false);
+                var oldReceiptBackground=view.transform.Find("선택 주문 배경");
+                if(oldReceiptBackground!=null)oldReceiptBackground.gameObject.SetActive(false);
+                foreach (var resident in customers) resident.enabled=false;
+                foreach (var bag in doorBags) bag.enabled=false;
+                studioHall=gameObject.AddComponent<StudioDeliveryHall>();
+                studioHall.Initialize(this,run);
+                return;
+            }
             if(firstPerson!=null)firstPerson.UseTutorialDoorstepPlacement=run.IsSchool;
             presentation=Instantiate(run.recipeSource);presentation.usePracticeBags=false;
             UpdateSelected();view.Bind(this);view.Hide();
@@ -188,7 +203,7 @@ namespace CookAndRun.Delivery
         }
         void Update()
         {
-            if(run==null)return;
+            if(run==null || studioHall!=null)return;
             if(run.Ended && !CompletingSchoolResult || Flow.Instance.IsEndingPending && !finishingSchoolDelivery) {AbortForEnd();return;}
             if(CompletingSchoolResult)return;
             RefreshWorld();
@@ -217,6 +232,7 @@ namespace CookAndRun.Delivery
         /// 좌우 순서는 자유이며 완료 상태만 기존 말풍선에 표시한다. 배달 없는 집은 별도 안내를 띄우지 않는다. 호출 이력·봉투·정산은 변경하지 않는다.</summary>
         public void OpenInteraction()
         {
+            if(studioHall!=null){studioHall.OpenDoor();return;}
             if(stage==0)targetRoom=101+Enumerable.Range(0,5).OrderBy(i=>Mathf.Abs(player.position.x-doors[i].position.x)).First();
             if(!CanStartInteraction)return;
             int matching=System.Array.FindIndex(run.Batch.OrderIds,id=>run.Batch.Delivery.ReadOrder(id).destinationId==TargetAddress);
@@ -484,7 +500,7 @@ namespace CookAndRun.Delivery
         }
         void LateUpdate()
         {
-            if(run==null)return;
+            if(run==null || studioHall!=null)return;
             if(run.Ended && !CompletingSchoolResult || Flow.Instance.IsEndingPending && !finishingSchoolDelivery) {AbortForEnd();return;}
             LayoutOrderContext();
             bool modal=CompletingSchoolResult || !run.Ended && (SchoolInputBlocked || IsModalOpen);

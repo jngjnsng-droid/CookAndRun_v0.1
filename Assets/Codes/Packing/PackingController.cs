@@ -160,12 +160,13 @@ namespace CookAndRun.Cooking
             return moved;
         }
         /// <summary>프론트/C 입력 담당이 포장 창을 열거나 닫는다. true는 열기, false는 닫기. 포장대 범위 밖/로딩/다른 안내/일시정지 중 열기는 false.
-        /// 학교에서는 입력만 잠그고 시계/조리는 계속 진행한다. 닫기/중단 때 자기 잠금만 해제하며 음식 선택은 유지한다.</summary>
+        /// 학교와 스튜디오 결승에서는 입력만 잠그고 시계/조리는 계속 진행한다. 닫기/중단 때 자기 잠금만 해제하며 음식 선택은 유지한다.</summary>
         public bool SetOpen(bool open)
         {
             if (view == null || open == IsOpen) return false;
             if (open && (!CanAct() || !IsNearTable())) return false;
-            if(open && CookAndRun.Delivery.Stage1Run.Instance?.IsSchool==true) {
+            var run=CookAndRun.Delivery.Stage1Run.Instance;
+            if(open && run!=null && (run.IsSchool || run.IsStudio)) {
                 loadingId=GameplayLoadingBridge.BeginSchoolPacking(this);
                 if(loadingId<0)return false;
                 holdsSchoolInput=true;
