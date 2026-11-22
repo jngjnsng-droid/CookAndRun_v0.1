@@ -18,7 +18,9 @@ namespace CookAndRun.Cooking
         public static FryerSlotState ConnectSlot(int index, KitchenCookingConfig config)
         {
             if (instance == null) instance = new GameObject("FryerCookingRuntime").AddComponent<FryerCookingRuntime>();
-            instance.config = config;
+            // 5번의 배치 에셋 파괴 후에도 조립/배달의 조리 설정은 유지한다.
+            instance.config = GameplayLoadingBridge.IsStage5KitchenScene(SceneManager.GetActiveScene().name)
+                ? Resources.Load<KitchenCookingConfig>("KitchenCookingConfig") ?? config : config;
             float seconds = config.FryerCookSeconds(GameplayLoadingBridge.ShopSession.GetAppliedLevel(ProgressionSettings.FryerSpeedMachineId));
             if (instance.slots == null) instance.slots = new[] {
                 new FryerSlotState(seconds / 1.5f, config.FryerBurnAfterSeconds(GameplayLoadingBridge.ShopSession.GetAppliedLevel(ProgressionSettings.FryBurnGuardId))),
@@ -71,7 +73,7 @@ namespace CookAndRun.Cooking
             if (!GameplayLoadingBridge.HasBusinessRun)
             {
                 string scene = SceneManager.GetActiveScene().name;
-                if (scene != "Kitchen" && scene != "Making_Burger") return;
+                if (!GameplayLoadingBridge.IsKitchenScene(scene) && scene != "Making_Burger") return;
             }
             float delta = packing ? Time.unscaledDeltaTime : Time.deltaTime;
             foreach (var slot in slots) {
@@ -80,7 +82,7 @@ namespace CookAndRun.Cooking
                     slot.Tick(System.Math.Max(0,slot.CookSeconds-slot.ElapsedSeconds));
                 else slot.Tick(delta);
                 string scene = SceneManager.GetActiveScene().name;
-                if (before == PattyState.Cooking && slot.State == PattyState.Cooked && (scene == "Kitchen" || scene == "Making_Burger"))
+                if (before == PattyState.Cooking && slot.State == PattyState.Cooked && (GameplayLoadingBridge.IsKitchenScene(scene) || scene == "Making_Burger"))
                     CookAndRun.Audio.GameAudio.PlayThrottled(CookAndRun.Audio.SoundCue.CookingReady, .2f);
             }
             if (automaticSlot != null && !GameplayLoadingBridge.IsSystemMenuOpen && GameplayLoadingBridge.ShopSession.GetPurchaseLevel(ProgressionSettings.AutoFryMachineId) > 0)

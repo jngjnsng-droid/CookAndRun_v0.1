@@ -43,6 +43,9 @@ namespace CookAndRun.Progression
             new ShopItemDefinition { id = AutoFryMachineId, displayName = "감자튀김 자동 조리·포장대 이송 기계", effectDescription = "감자튀김을 자동 조리해 완성 즉시 포장대로 옮깁니다.", price = 0, maxLevel = 1 },
             new ShopItemDefinition { id = FryBurnGuardId, displayName = "감자튀김 탐 방지 시간 연장 장치", effectDescription = "레벨마다 완성 후 탐 유예가 1초 늘어납니다. 최대 3레벨.", price = 0, maxLevel = MaxUpgradeLevel }
         };
+        [Header("5번 사장 페이스 — 임시 연출 수치, 승패 조건 아님")]
+        [Min(.1f)] public float stage5RivalCookingSeconds = 108;
+        [Min(.1f)] public float stage5RivalDeliverySeconds = 72;
 
         public ChapterRules[] BuildRules()
         {

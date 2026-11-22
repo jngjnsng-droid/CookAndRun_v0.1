@@ -265,6 +265,7 @@ namespace CookAndRun.Cooking
 
         private bool CanInteract()
         {
+            if (player != null && !CookAndRun.Stage5.Stage5KitchenPresentation.CanUseKitchenAt(player.position)) return false;
             if (!isActiveAndEnabled || player == null || inputBlocked || BurgerAssemblyOverlay.BlocksKitchenInput || Time.timeScale <= 0f ||
                 flow == null || flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions) ||
                 Input.GetKeyDown(KeyCode.Escape)) return false;

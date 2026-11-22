@@ -62,6 +62,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Store.unity
     guid: 7ddfe34a4c65e464c907242b6ebbeb55
+  - enabled: 1
+    path: Assets/Scenes/Stage5_Kitchen.unity
+    guid: b1dfe6ffaf934206bcb7cfba6fc82a26
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

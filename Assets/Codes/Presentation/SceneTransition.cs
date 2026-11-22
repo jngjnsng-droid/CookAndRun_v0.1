@@ -96,7 +96,7 @@ namespace CookAndRun.Presentation
                 float started = Time.realtimeSinceStartup;
                 animationStart = started;
                 float fade = config == null ? 0.6f : Mathf.Max(0.01f, config.fadeSeconds);
-                float revealFade = startingTutorial ? 3f : sceneName == "Kitchen" ? 2f : fade;
+                float revealFade = startingTutorial ? 3f : CookAndRun.Progression.GameplayLoadingBridge.IsKitchenScene(sceneName) ? 2f : fade;
                 if(endingReturn) {group.alpha=1;group.blocksRaycasts=true;character.color=Color.clear;loadingLabel.gameObject.SetActive(false);}
                 if (!skip && !endingReturn)
                 {
@@ -141,7 +141,7 @@ namespace CookAndRun.Presentation
                     // 로딩이 빨라도 오토바이가 적어도 한 번은 움직이게 한다.
                     float visibleSeconds = startingTutorial ? Mathf.Max(1f, departureSeconds) : departureSeconds;
                     while (Time.realtimeSinceStartup - animationStart < visibleSeconds) yield return null;
-                    if (sceneName == "Kitchen")
+                    if (CookAndRun.Progression.GameplayLoadingBridge.IsKitchenScene(sceneName))
                     {
                         // 오토바이만 먼저 지운다. 검정 배경은 완전히 불투명하게 유지한다.
                         float fadeStarted = Time.realtimeSinceStartup;

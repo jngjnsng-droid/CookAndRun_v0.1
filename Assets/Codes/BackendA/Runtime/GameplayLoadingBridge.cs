@@ -62,6 +62,14 @@ namespace CookAndRun.Progression
         /// <summary>공통 암전 완료 담당: 저장한 회차 ID로 결과 확정 요청. 중복/이전 회차는 false, 추가 보상 없음.</summary>
         public static bool CompleteGenericEnding(int token) => GameFlowController.Instance!=null && GameFlowController.Instance.CompleteGenericEnding(token);
 
+        /// <summary>5번 프론트 연결용 A 관리자. OnEnable에서 Changed 구독, OnDisable 해제 후 현재 Session을 읽는다. 상태 변경은 관리자 함수만 사용한다.</summary>
+        public static GameFlowController BusinessFlow => GameFlowController.EnsureExists();
+        /// <summary>프론트 해제/파괴 담당: 기존 A만 반환한다. 종료 중 null이며 새 관리자를 생성하지 않는다.</summary>
+        public static GameFlowController ExistingBusinessFlow => GameFlowController.Instance;
+        /// <summary>공통 프론트/조리 담당: 주방 씬 이름이면 true. 레거시 관리자와 무관한 읽기 전용 판별이다.</summary>
+        public static bool IsKitchenScene(string name) => GameFlowController.IsKitchenScene(name);
+        /// <summary>5번 씬 배치 담당 읽기: Start/Kitchen 모두 실제 대결 주방으로 취급한다.</summary>
+        public static bool IsStage5KitchenScene(string name) => GameFlowController.IsStage5KitchenScene(name);
         /// <summary>실패 화면 담당이 매 프레임/새 화면 진입 때 읽는 본편 실패 여부. 인자·단위 없음.
         /// 관리자/회차가 없거나 성공/튜토리얼이면 false. 학교의 마지막 정산 반응 중에도 false로 기다리고 문 닫힘 뒤 true가 된다.
         /// 발각 등 강제 실패는 즉시 표시한다. 구독·해제가 필요 없으며 시간·재화를 변경하지 않는다.</summary>
@@ -246,7 +254,7 @@ namespace CookAndRun.Progression
         {
             var flow = GameFlowController.Instance;
             return flow == null || (!flow.IsSwitchingScene && !flow.Session.IsPaused &&
-                !flow.IsStage1OpeningPending && !IsStage2OpeningPending && !IsStage3OpeningPending && !flow.IsEndingPending &&
+                !flow.IsStage1OpeningPending && !(flow.Stage5Mode && flow.IsStage5OpeningPending) && !IsStage2OpeningPending && !IsStage3OpeningPending && !flow.IsEndingPending &&
                 (!flow.HasRun || flow.Session.State == SessionState.Playing) &&
                 (flow.Session.LoadingDepth == 0 || (ownedPackingOverlay && flow.Session.LoadingDepth == 1)));
         }
@@ -256,6 +264,6 @@ namespace CookAndRun.Progression
         /// 실제 씬 로딩 여부는 IsSceneLoading을 읽는다. 화면에서 직접 수정하지 않는다.</summary>
         public static bool IsLoading => GameFlowController.Instance!=null &&
             (GameFlowController.Instance.IsSwitchingScene || GameFlowController.Instance.Session.LoadingDepth>0 || GameFlowController.Instance.IsSchoolPackingOpen ||
-             GameFlowController.Instance.IsStage1OpeningPending || IsStage2OpeningPending || IsStage3OpeningPending || IsEndingPending);
+             GameFlowController.Instance.IsStage1OpeningPending || (GameFlowController.Instance.Stage5Mode && GameFlowController.Instance.IsStage5OpeningPending) || IsStage2OpeningPending || IsStage3OpeningPending || IsEndingPending);
     }
 }

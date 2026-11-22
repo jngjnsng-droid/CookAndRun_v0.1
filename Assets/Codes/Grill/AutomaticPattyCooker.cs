@@ -24,7 +24,9 @@ namespace CookAndRun.Cooking
                 return;
             }
             if (instance == null) instance = new GameObject("AutomaticPattyCooker").AddComponent<AutomaticPattyCooker>();
-            instance.config = settings;
+            // 5번의 표시용 복제 설정은 씬 종료 때 해제되므로 영속 장비는 공통 조리 원본을 사용한다.
+            instance.config = GameplayLoadingBridge.IsStage5KitchenScene(SceneManager.GetActiveScene().name)
+                ? Resources.Load<KitchenCookingConfig>("KitchenCookingConfig") ?? settings : settings;
         }
         void Awake()
         {
@@ -44,7 +46,7 @@ namespace CookAndRun.Cooking
                 return;
             }
             string scene = SceneManager.GetActiveScene().name;
-            if (config == null || GameplayLoadingBridge.IsSystemMenuOpen || (scene != "Kitchen" && scene != "Making_Burger")) return;
+            if (config == null || GameplayLoadingBridge.IsSystemMenuOpen || (!GameplayLoadingBridge.IsKitchenScene(scene) && scene != "Making_Burger")) return;
             bool packing = PackingController.AllowsBackgroundCooking;
             if (!GameplayLoadingBridge.CanAdvanceBackgroundCooking(packing)) return;
             slot.Tick(packing ? Time.unscaledDeltaTime : Time.deltaTime,

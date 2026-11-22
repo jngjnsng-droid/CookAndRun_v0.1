@@ -66,6 +66,7 @@ namespace CookAndRun.Cooking
         }
         private bool CanInteract()
         {
+            if (player != null && !CookAndRun.Stage5.Stage5KitchenPresentation.CanUseKitchenAt(player.position)) return false;
             if (!isActiveAndEnabled || player == null || !player.gameObject.activeInHierarchy || inventory == null || config == null ||
                 inputBlocked || BurgerAssemblyOverlay.BlocksKitchenInput || Time.timeScale <= 0 || !IsInRange) return false;
             var flow = GameFlowController.Instance;

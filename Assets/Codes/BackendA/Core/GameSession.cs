@@ -35,6 +35,20 @@ namespace CookAndRun.Progression
         public double RemainingSeconds { get; private set; }
         /// <summary>표시 담당: 현재 스테이지에서 실제 진행된 영업 시간(초). 정지/로딩은 제외하며 제한 없는 0번에서도 같은 A 시계로 누적한다.</summary>
         public double ElapsedSeconds { get; private set; }
+        /// <summary>프론트/B 읽기: 5번 사장 진행도(0~1). Changed 구독 직후에도 읽는다. UI에서 시간을 추가하지 않는다.</summary>
+        public double RivalProgress01 => ChapterNumber == 5 ? Math.Min(1, ElapsedSeconds / (RivalCookingSeconds + RivalDeliverySeconds)) : 0;
+        /// <summary>프론트/B 읽기: 임시 사장 조리 소요 시간(초). 변경 요청은 회차 시작 전 GameFlowController를 통한다.</summary>
+        public double RivalCookingSeconds { get; private set; } = 108;
+        /// <summary>프론트/B 읽기: 임시 사장 배달 소요 시간(초). 100%는 표시만 하며 승패를 판정하지 않는다.</summary>
+        public double RivalDeliverySeconds { get; private set; } = 72;
+
+        /// <summary>A 초기화 전용: Ready에서 조리/배달 초를 설정. 0 이하·비유한 값·시작 후는 false로 무변경. 프론트는 관리자에 요청한다.</summary>
+        public bool ConfigureRivalTiming(double cookingSeconds, double deliverySeconds)
+        {
+            if (State != SessionState.Ready || cookingSeconds <= 0 || deliverySeconds <= 0 ||
+                double.IsNaN(cookingSeconds + deliverySeconds) || double.IsInfinity(cookingSeconds + deliverySeconds)) return false;
+            RivalCookingSeconds = cookingSeconds; RivalDeliverySeconds = deliverySeconds; return true;
+        }
         /// <summary>현재 보유금(원). 상점에서 사용하며 음수가 될 수 있다.</summary>
         public long Wallet { get; private set; }
         /// <summary>이번 챕터의 정산 수익(원). 통과 기준이며 상점 구매로 줄어들지 않는다.</summary>

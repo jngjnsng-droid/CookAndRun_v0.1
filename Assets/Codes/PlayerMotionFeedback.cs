@@ -36,7 +36,7 @@ public sealed class PlayerMotionFeedback : MonoBehaviour
         float stride = running ? 3f : 2.3f;
         if(distance<stride)return;
         distance-=stride;
-        bool kitchen=SceneManager.GetActiveScene().name=="Kitchen";
+        bool kitchen=CookAndRun.Progression.GameplayLoadingBridge.IsKitchenScene(SceneManager.GetActiveScene().name);
         GameAudio.PlayThrottled(kitchen?SoundCue.FootstepKitchen:SoundCue.FootstepOutdoor,.23f);
     }
 }
