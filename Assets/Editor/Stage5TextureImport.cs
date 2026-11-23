@@ -6,7 +6,7 @@ public sealed class Stage5TextureImport : AssetPostprocessor
 {
     void OnPreprocessTexture()
     {
-        if (System.IO.Path.GetDirectoryName(assetPath)?.Replace('\\','/') != "Assets/Resources/Stage5") return;
+        if (!assetPath.StartsWith("Assets/Sprites/Stage5/") || !assetPath.Contains("/Resources/Stage5/")) return;
         var name=System.IO.Path.GetFileNameWithoutExtension(assetPath);
         if (name != "DuelKitchen" && name != "Rival" && name != "Protagonist" &&
             name != "ProtagonistIdleWalkV4" && !name.StartsWith("ProtagonistRunV") &&

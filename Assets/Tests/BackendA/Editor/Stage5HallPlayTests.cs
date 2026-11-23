@@ -208,7 +208,9 @@ public sealed class Stage5HallPlayTests
                 Assert.IsTrue(guest.transform.Find("Desk/Contents").gameObject.activeInHierarchy);
                 var rows=guest.transform.Find("Desk/Contents/Scroll/Items");
                 int icons=rows.GetComponentsInChildren<Image>().Count(image=>image.name=="Icon" && image.sprite!=null);
-                Assert.AreEqual(order.expected.foods.Count+order.expected.burgers.Sum(b=>b.ingredients.Count),icons);
+                Assert.AreEqual(order.expected.foods.Count+order.expected.burgers.Sum(b=>b.ingredients.Count),icons,
+                    string.Join(", ", rows.GetComponentsInChildren<Image>(true).Where(image=>image.name=="Icon" && image.sprite==null)
+                        .Select(image=>image.transform.parent.GetComponentInChildren<Text>().text)));
                 bool cash = order.payment == DeliveryPayment.Cash;
                 Click(guest, cash ? "Cash" : "Prepaid");
                 yield return null;

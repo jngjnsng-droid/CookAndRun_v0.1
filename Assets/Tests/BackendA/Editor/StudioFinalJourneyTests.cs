@@ -156,16 +156,17 @@ public sealed class StudioFinalJourneyTests
             Assert.IsTrue(flow.ResolveStudioEncounter(token, room, true));
             var canvasRoot = (RectTransform)run.hud.GetComponentInParent<Canvas>().transform;
             var hall = UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
-            var playerSprites = hall.player.GetComponentsInChildren<SpriteRenderer>(true)
-                .Where(sprite => !sprite.forceRenderingOff).ToArray();
+            var playerSprites = hall.player.GetComponentsInChildren<Renderer>()
+                .Where(sprite => sprite.enabled && !sprite.forceRenderingOff).ToArray();
             Assert.IsNotEmpty(playerSprites);
             var guest = StudioFirstPersonHandOff.Open(canvasRoot, run, room);
             Assert.IsNotNull(guest);
-            Assert.IsTrue(playerSprites.All(sprite => sprite.forceRenderingOff), "응대 중에는 배달원이 손님 뒤로 비치지 않는다.");
+            Assert.IsTrue(playerSprites.All(sprite => !sprite.gameObject.activeInHierarchy || sprite.forceRenderingOff), "응대 중에는 배달원이 손님 뒤로 비치지 않는다.");
+            yield return Until(() => guest.transform.Find("Desk/DeliveryBags").gameObject.activeInHierarchy);
             Press(guest, "Desk/DeliveryBags/Bag1");
             if (order.payment == DeliveryPayment.Cash)
             {
-                Press(guest, "Desk/DeliveryBags/Cash");
+                Press(guest, "Desk/Contents/Cash");
                 int change = order.cashReceived - order.displayPrice;
                 foreach (int amount in new[] {10000,5000,1000})
                     while (change >= amount)
@@ -177,11 +178,16 @@ public sealed class StudioFinalJourneyTests
             }
             else
             {
-                Press(guest, "Desk/DeliveryBags/Prepaid");
+                Press(guest, "Desk/Contents/Prepaid");
                 Press(guest, "Desk/Payment/PaymentChoices/Prepaid");
             }
             Assert.IsTrue(run.Batch.Delivery.GetResult(order.orderId).Success);
             Assert.AreEqual(room == 3 ? 1 : 0, ended);
+            if (room < 3)
+            {
+                yield return Until(() => guest.transform.Find("Desk/DeliveryResult/Next") != null);
+                Press(guest, "Desk/DeliveryResult/Next");
+            }
             yield return Until(() => guest == null || !guest.IsOpen);
             Assert.IsTrue(playerSprites.All(sprite => !sprite.forceRenderingOff), "응대가 끝나면 복도의 배달원이 다시 보인다.");
             if (room == 1)

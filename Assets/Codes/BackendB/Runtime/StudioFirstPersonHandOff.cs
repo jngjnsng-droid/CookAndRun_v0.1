@@ -30,7 +30,8 @@ namespace CookAndRun.Delivery
         internal static Color32 Gold => StudioBriefing.Gold;
         /// <summary>결과 화면 담당이 매 프레임 읽는다. 결승 봉투가 수락된 뒤 문이 닫힐 때까지 true다.</summary>
         public static bool ShowingHandoff => delivering != null && delivering.isActiveAndEnabled;
-        SpriteRenderer[] playerSprites;
+        Renderer[] playerRenderers;
+        GameObject courierCostume;
         Text instruction, contentsTitle;
         ScrollRect bagContents;
         SchoolPaymentView payment;
@@ -69,9 +70,15 @@ namespace CookAndRun.Delivery
             var player = scene.player;
             if (player != null)
             {
-                overlay.playerSprites = player.GetComponentsInChildren<SpriteRenderer>(true)
+                var costume = player.Find("Stage5 Costume");
+                if (costume != null && costume.gameObject.activeSelf)
+                {
+                    overlay.courierCostume = costume.gameObject;
+                    overlay.courierCostume.SetActive(false);
+                }
+                overlay.playerRenderers = player.GetComponentsInChildren<Renderer>()
                     .Where(sprite => !sprite.forceRenderingOff).ToArray();
-                foreach (var sprite in overlay.playerSprites) sprite.forceRenderingOff = true;
+                foreach (var renderer in overlay.playerRenderers) renderer.forceRenderingOff = true;
             }
             GameAudio.Play(SoundCue.DoorOpen);
             return overlay;
@@ -81,7 +88,7 @@ namespace CookAndRun.Delivery
         {
             layout = Rect(transform, "Desk", Vector2.zero, new Vector2(1280,720));
             layout.gameObject.AddComponent<RectMask2D>();
-            art = scene.view.art;
+            art = Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork");
             pack = scene.view.assetPack;
             doorway = new StudioGuestDoorway(layout,room,scene);
             receipt = Rect(layout,"Receipt",new Vector2(-416,232),new Vector2(424,228));
@@ -325,10 +332,11 @@ namespace CookAndRun.Delivery
         {
             if(delivering==this) delivering=null;
             GameAudio.StopVoice(this);
-            if (playerSprites == null) return;
-            foreach (var sprite in playerSprites)
-                if (sprite != null) sprite.forceRenderingOff = false;
-            playerSprites = null;
+            if (courierCostume != null) courierCostume.SetActive(true);
+            if (playerRenderers == null) return;
+            foreach (var renderer in playerRenderers)
+                if (renderer != null) renderer.forceRenderingOff = false;
+            playerRenderers = null;
         }
 
         void OnDestroy() => doorway?.Dispose();

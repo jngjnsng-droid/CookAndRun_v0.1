@@ -32,7 +32,7 @@ public sealed class Stage5DuelTests
     {
         foreach (string file in new[] { "ProtagonistRunV3", "RivalRunV3" })
         {
-            var texture = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Resources/Stage5/" + file + ".png");
+            var texture = Resources.Load<Texture2D>("Stage5/" + file);
             Assert.AreEqual(1536, texture.width, "기존 3열 원본 폭을 보존한다.");
             Assert.AreEqual(1024, texture.height);
         }
@@ -511,6 +511,7 @@ public sealed class Stage5DuelTests
         Assert.AreSame(session, flow.Session); Assert.AreSame(run, Stage1Run.Instance);
         Assert.GreaterOrEqual(session.RivalProgress01, p); Assert.IsNotNull(GameObject.Find("사장 진행도"));
         yield return null; Assert.IsNotNull(GameObject.Find("Stage5 Costume"));
+        yield return Until(() => flow.CanAcceptActions && !flow.IsClockSuspended && !GameplayLoadingBridge.IsTransitionActive);
         Capture("Delivery"); Capture("DeliverySmall", 960, 540);
         Assert.IsTrue(run.Travel("Kitchen"), "이전 복귀 콜백도 전용 주방으로 연결");
         yield return Until(() => SceneManager.GetActiveScene().name == "Stage5_Kitchen" && flow.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive);

@@ -12,13 +12,13 @@ using Object = UnityEngine.Object;
 /// <summary>5번 두 씬만 저장한다. 공통 Kitchen/Stage1_Start와 원화는 읽기만 한다.</summary>
 public static class Stage5SceneAuthoring
 {
-    const string Art = "Assets/Resources/Stage5/";
+    static string ArtPath(string name) => AssetDatabase.GetAssetPath(Resources.Load<Texture2D>("Stage5/" + name));
     [MenuItem("CookAndRun/Stage5/Save Duel Kitchen Scenes")]
     public static void Build()
     {
         foreach (string run in new[] { "ProtagonistRunV3", "RivalRunV3" })
         {
-            var importer = (TextureImporter)AssetImporter.GetAtPath(Art + run + ".png");
+            var importer = (TextureImporter)AssetImporter.GetAtPath(ArtPath(run));
             if (importer != null) { importer.npotScale = TextureImporterNPOTScale.None; importer.SaveAndReimport(); }
         }
         PrepareSprites("DuelKitchen", false);
@@ -82,10 +82,10 @@ public static class Stage5SceneAuthoring
         renderer.transform.position = position; renderer.transform.localScale = Vector3.one * (height / sprite.bounds.size.y);
         return renderer;
     }
-    static Sprite[] Sprites(string name) => AssetDatabase.LoadAllAssetsAtPath(Art + name + ".png").OfType<Sprite>().ToArray();
+    static Sprite[] Sprites(string name) => AssetDatabase.LoadAllAssetsAtPath(ArtPath(name)).OfType<Sprite>().ToArray();
     static void PrepareSprites(string name, bool crop)
     {
-        string path = Art + name + ".png";
+        string path = ArtPath(name);
         AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
         var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         var importer = (TextureImporter)AssetImporter.GetAtPath(path);
