@@ -47,11 +47,13 @@ namespace CookAndRun.Stage5
             marker = Rect("사장 얼굴", track, new Vector2(.5f, 0), Vector2.zero, new Vector2(width, markerHeight));
             marker.pivot = new Vector2(.5f, 0);
             var icon = marker.gameObject.AddComponent<Image>(); icon.sprite = face; icon.raycastTarget = false;
-            label = SourceRect("진행도 글자", panel, new UnityEngine.Rect(202, 1750, 320, 156)).gameObject.AddComponent<Text>();
-            label.font = DeliveryReadableStyle.GameFont; label.fontSize = 30; label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = 20; label.resizeTextMaxSize = 30; label.fontStyle = FontStyle.Bold;
-            label.alignment = TextAnchor.MiddleCenter; label.horizontalOverflow = HorizontalWrapMode.Overflow;
-            label.verticalOverflow = VerticalWrapMode.Overflow; label.raycastTarget = false;
+            // 명패의 밝은 안쪽에 여백을 확보하고 100%도 테두리 안에 들어가도록 맞춘다.
+            label = SourceRect("진행도 글자", panel, new UnityEngine.Rect(228, 1794, 268, 80)).gameObject.AddComponent<Text>();
+            label.font = DeliveryReadableStyle.GameFont; label.fontSize = 18; label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = 10; label.resizeTextMaxSize = 18; label.fontStyle = FontStyle.Bold;
+            label.alignment = TextAnchor.MiddleCenter; label.alignByGeometry = true;
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            label.verticalOverflow = VerticalWrapMode.Truncate; label.raycastTarget = false;
             label.color = new Color(.23f, .10f, .025f);
             Refresh();
             if (gameObject.scene.name == "Stage1_Delivery") StartCoroutine(AttachDeliveryCostume());
