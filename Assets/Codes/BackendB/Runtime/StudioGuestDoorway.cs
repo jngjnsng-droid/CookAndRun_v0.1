@@ -22,7 +22,7 @@ namespace CookAndRun.Delivery
         readonly Vector2 doorSize;
         readonly Text line;
         readonly RectTransform bubble;
-        readonly float floor;
+        readonly float floor, poseWaist;
         bool reached;
 
         internal StudioGuestDoorway(RectTransform desk, int room, Stage1DeliveryController scene)
@@ -47,7 +47,7 @@ namespace CookAndRun.Delivery
             var crop = new Rect(interior.center.x - width/2, interior.y, width, interior.height);
             Raw(opening, "Inside", hall, UV(crop), Vector2.zero, doorSize).color = new Color(.79f,.76f,.72f);
             var idle=cast.Guest(room,StudioGuestPose.Idle);
-            float legPixels=room==2?116:46;
+            float legPixels=room==2?65:46;
             var feet=Sprite.Create(idle.texture,new Rect(idle.rect.x,idle.rect.y+4,idle.rect.width,legPixels),
                 Vector2.one*.5f,100,0,SpriteMeshType.FullRect);
             owned.Add(feet);
@@ -55,6 +55,17 @@ namespace CookAndRun.Delivery
             float legHeight=legPixels*legScale;
             legs=Picture(opening,"Feet",feet,new Vector2(0,(legHeight-doorSize.y)/2),
                 new Vector2(feet.rect.width*legScale,legHeight));
+            poseWaist = legHeight;
+            if (room == 2)
+            {
+                // 대기 자세의 양옆 손은 걷어내고, 전달 자세 아래에 바지와 신발만 잇는다.
+                var waistRect = new Rect(idle.rect.x+146, idle.rect.y+69, 85, 31);
+                var waist = Sprite.Create(idle.texture,waistRect,Vector2.one*.5f,100,0,SpriteMeshType.FullRect);
+                owned.Add(waist);
+                var offset = new Vector2(146+85*.5f-idle.rect.width*.5f,(legPixels+31)*.5f)*legScale;
+                Picture(legs.transform,"Waist",waist,offset,waistRect.size*legScale);
+                poseWaist += waistRect.height*legScale;
+            }
             legs.gameObject.SetActive(false);
             guest = Picture(opening, "Resident", cast.Guest(room, StudioGuestPose.Idle), Vector2.zero, doorSize);
             SetPose(StudioGuestPose.Idle);
@@ -92,7 +103,7 @@ namespace CookAndRun.Delivery
             guest.sprite = sprite;
             bool activePose = pose != StudioGuestPose.Idle;
             legs.gameObject.SetActive(activePose);
-            float waist = activePose ? legs.rectTransform.sizeDelta.y - 5 : 0;
+            float waist = activePose ? poseWaist - 5 : 0;
             float height = room == 2 ? doorSize.y + 2 - waist : doorSize.y * (activePose ? .97f : 1.27f);
             var dimensions = size * (height / size.y);
             guest.rectTransform.sizeDelta = dimensions;

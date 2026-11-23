@@ -195,7 +195,13 @@ namespace CookAndRun.Delivery
         /// <summary>현재 본편 단계를 재도전한다. A가 보유 재화를 유지하고 시도 수익/주문/시간을 초기화한다. 이전 콜백은 토큰으로 거부한다.</summary>
         public void Retry()
         {
-            if(!Ended || !Flow.Instance.RetryStage1())return;
+            if(!Ended)return;
+            if(IsStudio)
+            {
+                if(Flow.Instance.Session.LastResult?.Passed == false) Flow.Instance.RetryCurrentStage();
+                return;
+            }
+            if(!Flow.Instance.RetryStage1())return;
             FreshAttempt();Flow.Instance.LoadGameplayScene(practiceMode?DeliveryScene:"Kitchen");
         }
         /// <summary>저장된 이동 버튼 연결. 씬 왕복에서 주문·가방·시간은 보존하며 로딩만 타이머에서 제외한다.</summary>
