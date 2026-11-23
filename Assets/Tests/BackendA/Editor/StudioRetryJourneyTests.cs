@@ -28,20 +28,20 @@ public class StudioRetryJourneyTests
     static IEnumerator ExerciseRetries()
     {
         yield return SceneManager.LoadSceneAsync("Stage5_Start");
-        yield return ConfirmGuide("Kitchen");
+        yield return ConfirmGuide("Stage5_Kitchen");
         var flow = GameFlowController.Instance;
         int firstAttempt = flow.Session.RunId;
-        Assert.IsFalse(flow.IsStageUnlocked(5));
+        Assert.IsFalse(flow.IsStageCleared(5));
 
         Assert.IsTrue(GameplayLoadingBridge.SetSystemMenuOpen(true));
         Assert.IsTrue(GameplayLoadingBridge.SetSystemMenuOpen(false));
         Assert.IsTrue(GameplayLoadingBridge.RetryCurrentStage());
-        yield return ConfirmGuide("Kitchen");
+        yield return ConfirmGuide("Stage5_Kitchen");
         var run = Stage1Run.Instance;
         int secondAttempt = run.AttemptToken;
         Assert.AreNotEqual(firstAttempt, secondAttempt);
         Assert.AreEqual(0, flow.Session.CompletedOrders);
-        Assert.IsFalse(flow.IsStageUnlocked(5));
+        Assert.IsFalse(flow.IsStageCleared(5));
 
         var order = run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[0]);
         var bag = new Bag { id = "retry-bag", contents = order.expected };
@@ -63,7 +63,7 @@ public class StudioRetryJourneyTests
         var retry = GameObject.Find("FailureCanvas").GetComponentsInChildren<Button>().Single(b => b.name == "Retry");
         Assert.IsTrue(retry.interactable);
         retry.onClick.Invoke();
-        yield return ConfirmGuide("Kitchen");
+        yield return ConfirmGuide("Stage5_Kitchen");
         Assert.AreNotEqual(secondAttempt, run.AttemptToken);
         Assert.AreEqual(walletAfterFailure, flow.Session.Wallet);
         Assert.AreEqual(0, run.Batch.Delivery.BagCount);
@@ -76,7 +76,9 @@ public class StudioRetryJourneyTests
         yield return Until(() => SceneManager.GetActiveScene().name == "Stage_Select" &&
             !flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
         Assert.IsFalse(flow.HasRun);
-        Assert.IsFalse(flow.TrySelectStage(5), "직접 실행한 결승의 재도전이 저장된 지도 잠금을 해제하면 안 된다.");
+        Assert.IsTrue(flow.IsStageUnlocked(5));
+        Assert.IsFalse(flow.IsStageCleared(4));
+        Assert.IsFalse(flow.IsStageCleared(5));
     }
 
     static IEnumerator ConfirmGuide(string scene)

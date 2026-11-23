@@ -57,12 +57,21 @@ namespace CookAndRun.Delivery
         /// 반환 뒤 다음 규칙 안내로 진행한다. 취소/다른 회차에는 배너를 정리하며 A의 시간/재화를 직접 변경하지 않는다.</summary>
         public System.Collections.IEnumerator PresentStage3Introduction()
         {
-            if(run==null || run.StageNumber!=3 || !HasStagePanel)yield break;
+            yield return PresentStageIntroduction(3, "경쟁사의 견제");
+        }
+        /// <summary>5번 프론트 시작 담당이 잠금 유지 중 호출. 기존 3초 제목 배너를 재사용한다. 시간/주문 변경 없음.</summary>
+        public System.Collections.IEnumerator PresentStage5Introduction()
+        {
+            yield return PresentStageIntroduction(5, "경쟁사와 승부");
+        }
+        System.Collections.IEnumerator PresentStageIntroduction(int stage, string title)
+        {
+            if(run==null || run.StageNumber!=stage || !HasStagePanel)yield break;
             int attempt=run.AttemptToken;
             introductionAttempt=attempt;
             introductionAge=0;
             CloseOrders();
-            BuildTitleOnlyCanvas();
+            BuildTitleOnlyCanvas(stage, title);
             try {
                 while(run!=null && !run.Ended && run.AttemptToken==attempt && introductionAge<Stage3TitleSeconds) {
                     HideOtherTitleCanvases();
@@ -70,7 +79,7 @@ namespace CookAndRun.Delivery
                     RefreshVisibility();
                     RefreshResponsiveLayout();
                     yield return null;
-                    introductionAge+=Time.unscaledDeltaTime;
+                    if (!GameplayLoadingBridge.IsSystemMenuOpen) introductionAge+=Time.unscaledDeltaTime;
                 }
             } finally {
                 if(introductionAttempt==attempt)introductionAge=Stage3TitleSeconds;
@@ -79,7 +88,7 @@ namespace CookAndRun.Delivery
                 RefreshResponsiveLayout();
             }
         }
-        void BuildTitleOnlyCanvas()
+        void BuildTitleOnlyCanvas(int stage, string title)
         {
             var host=new GameObject("Stage3TitleCanvas",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));
             titleOnlyCanvas=host.GetComponent<Canvas>();
@@ -90,8 +99,8 @@ namespace CookAndRun.Delivery
             titleOnlyBanner.SetParent(host.transform,false);
             titleOnlyFrame=TitleDecoration("TitleFrame",Vector2.one*.5f,Vector2.zero,Vector2.zero,Color.white);
             var frame=titleOnlyFrame.GetComponent<Image>();frame.sprite=stagePanel.sprite;frame.preserveAspect=false;
-            TitleText("StageNumber","STAGE 3",27,new Vector2(0,22),new Color(.69f,.13f,.07f));
-            TitleText("StageName","경쟁사의 견제",32,new Vector2(0,-17),new Color(.19f,.10f,.05f));
+            TitleText("StageNumber","STAGE " + stage,27,new Vector2(0,22),new Color(.69f,.13f,.07f));
+            TitleText("StageName",title,32,new Vector2(0,-17),new Color(.19f,.10f,.05f));
             for(int side=0;side<2;side++) {
                 float sign=side==0?-1:1;
                 var diamond=TitleDecoration("Diamond"+side,new Vector2(.5f+sign*.425f,.5f),Vector2.zero,new Vector2(13,13),new Color(.48f,.27f,.07f));
@@ -205,7 +214,7 @@ namespace CookAndRun.Delivery
             float width=root.rect.width,height=root.rect.height;
             if(width<1 || height<1)return;
             var top=HasCounterPanels?statusGroup:(RectTransform)status.transform.parent;
-            bool kitchen=SceneManager.GetActiveScene().name=="Kitchen";
+            bool kitchen=GameplayLoadingBridge.IsKitchenScene(SceneManager.GetActiveScene().name);
             bool assembly=AssemblyOpen;
             top.anchorMin=new Vector2(0,1);top.anchorMax=new Vector2(1,1);top.pivot=new Vector2(.5f,1);
             top.anchoredPosition=new Vector2(0,-12);top.sizeDelta=new Vector2(-32,84);
@@ -346,6 +355,7 @@ namespace CookAndRun.Delivery
             float width=240*scale, gap=12*scale;
             top.anchorMin=new Vector2(0,1);top.anchorMax=Vector2.one;top.pivot=new Vector2(.5f,1);
             top.anchoredPosition=new Vector2(0,-12);
+            timerPanel.gameObject.SetActive(!run.IsStudio);
             PlaceCounterPanel(timerPanel,width);
             PlaceCounterPanel(moneyPanel,width);
             CounterValueArea(status);CounterValueArea(walletValue);
@@ -365,12 +375,12 @@ namespace CookAndRun.Delivery
                 FitCounterValue(stageSummary);
             }
             else HeaderDetail(stageSummary,width*2+gap+16,6,32,26);
-            // 결승은 왼쪽에 주문 버튼을 두고 중앙에 진행 상황, 오른쪽에 시간과 보유금을 표시한다.
+            // 결승은 왼쪽에 주문 버튼을 두고 중앙에 진행 상황, 오른쪽에 보유금을 표시한다.
             float counterLeft=run.IsStudio?top.rect.width-2*width-gap:0;
             timerPanel.rectTransform.anchoredPosition=new Vector2(counterLeft,-(headerHeight-PanelHeight(timerPanel,width))/2);
             moneyPanel.rectTransform.anchoredPosition=new Vector2(counterLeft+width+gap,-(headerHeight-PanelHeight(moneyPanel,width))/2);
             // 주문 도착 문구는 별도 알림 카드가 소유한다. 헤더에서 재배치하지 않는다.
-            modeLabel.color=SceneManager.GetActiveScene().name=="Kitchen"?new Color(1,.95f,.8f):DeliveryReadableStyle.Ink;
+            modeLabel.color=GameplayLoadingBridge.IsKitchenScene(SceneManager.GetActiveScene().name)?new Color(1,.95f,.8f):DeliveryReadableStyle.Ink;
             top.sizeDelta=new Vector2(-32,headerHeight);
             FitCounterValue(status);FitCounterValue(walletValue);
         }
@@ -466,7 +476,7 @@ namespace CookAndRun.Delivery
             modeLabel.gameObject.SetActive(false);
             orderBoard=ordersPanel.AddComponent<Stage1OrderBoard>();orderBoard.Initialize(run,ordersText,ordersClose);
             BindDisplayFlow();
-            travel.onClick.AddListener(()=>run.Travel(SceneManager.GetActiveScene().name=="Kitchen"?run.DeliveryScene:"Kitchen"));
+            travel.onClick.AddListener(()=>run.Travel(GameplayLoadingBridge.IsKitchenScene(SceneManager.GetActiveScene().name)?run.DeliveryScene:"Kitchen"));
             clear.gameObject.SetActive(false);orders.onClick.AddListener(()=> { if(ordersPanel.activeSelf) CloseOrders(); else OpenOrders(); });
             retry.onClick.AddListener(run.Retry);resume.onClick.AddListener(()=>Flow.Instance.SetPaused(false));
             menu.onClick.AddListener(()=> { if(Flow.Instance.IsStageClearPending) Flow.Instance.ConfirmStageClear(run.AttemptToken); else if(run.IsTutorial) Flow.Instance.ReturnToMenu(); else Flow.Instance.ReturnToStageSelection(); });
@@ -504,7 +514,7 @@ namespace CookAndRun.Delivery
         void Update()
         {
             var canvas=GetComponent<Canvas>();
-            if(OpeningOrderPending && SceneManager.GetActiveScene().name=="Kitchen")
+            if(OpeningOrderPending && GameplayLoadingBridge.IsKitchenScene(SceneManager.GetActiveScene().name))
             {
                 orderArrivalVisible=false;
                 bool ready=OpeningOrderReady && run!=null;
@@ -519,7 +529,7 @@ namespace CookAndRun.Delivery
                 return;
             }
             RefreshVisibility();
-            if(timerRoot!=null)timerRoot.gameObject.SetActive(!UseCounterPanels && !automaticDestinationView && (run==null || !run.IsTutorial));
+            if(timerRoot!=null)timerRoot.gameObject.SetActive(!UseCounterPanels && !automaticDestinationView && (run==null || (!run.IsTutorial && !run.IsStudio)));
             if(run==null || run.Batch==null)return;
             var f=Flow.Instance;var s=f.Session;
             bool playing=s.State==SessionState.Playing;
@@ -532,7 +542,7 @@ namespace CookAndRun.Delivery
             RefreshVisibility();
             if(displayFlow!=f)BindDisplayFlow();
             RefreshCounters();
-            bool kitchen=SceneManager.GetActiveScene().name=="Kitchen";
+            bool kitchen=GameplayLoadingBridge.IsKitchenScene(SceneManager.GetActiveScene().name);
             if (!kitchen && run.StageNumber == 3 && introductionAttempt == run.AttemptToken)
                 introductionAge = Stage3TitleSeconds;
             if (run.StageNumber == 3 && kitchen && f.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive)
@@ -549,7 +559,7 @@ namespace CookAndRun.Delivery
             var tutorial=run.IsTutorial?UnityEngine.Object.FindFirstObjectByType<TutorialDeliveryController>():null;
             SyncDestinationOrders();
             int seconds=run.IsTutorial?(int)s.ElapsedSeconds:(int)Math.Ceiling(s.RemainingSeconds);
-            SetTimer(seconds);
+            if (!run.IsStudio) SetTimer(seconds);
             travelLabel.text=run.stageData!=null && run.practiceMode?"연습 종료 · 스테이지 선택":apartment?"가게로 돌아가기":"배달 시작";
             bool assembly=AssemblyOpen;
             travel.gameObject.SetActive(!assembly);

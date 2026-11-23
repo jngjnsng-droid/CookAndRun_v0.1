@@ -31,7 +31,8 @@ namespace CookAndRun.Cooking
 
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (scene.name != "Kitchen") return;
+            if (!CookAndRun.Progression.GameplayLoadingBridge.IsKitchenScene(scene.name)) return;
+            if (CookAndRun.Progression.GameplayLoadingBridge.IsStage5KitchenScene(scene.name)) CookAndRun.Stage5.Stage5KitchenPresentation.Prepare(scene);
             var settings = Resources.Load<BurgerCookingConfig>("BurgerCookingConfig");
             if (settings == null) return;
             PlayerMovement character = null;
@@ -52,6 +53,7 @@ namespace CookAndRun.Cooking
         /// <summary>설치 담당이 Kitchen 로드 직후 한 번 호출. 원본 씬을 바꾸지 않고 안내와 현재 트레이 개수를 연결한다.</summary>
         public void Initialize(Transform character, SpriteRenderer background, BurgerCookingConfig settings)
         {
+            if (CookAndRun.Progression.GameplayLoadingBridge.IsStage5KitchenScene(gameObject.scene.name)) { settings = Object.Instantiate(settings); settings.preparationPoint = new Vector2(1060, 310); gameObject.AddComponent<CookAndRun.Stage5.Stage5OwnedConfig>().asset = settings; }
             player = character;
             config = settings;
             stock = PattyTrayStock.Instance;
@@ -91,6 +93,7 @@ namespace CookAndRun.Cooking
 
         private bool CanInteract()
         {
+            if (player != null && !CookAndRun.Stage5.Stage5KitchenPresentation.CanUseKitchenAt(player.position)) return false;
             if (!isActiveAndEnabled || config == null || stock == null || player == null ||
                 !player.gameObject.activeInHierarchy || inputBlocked || BurgerAssemblyOverlay.BlocksKitchenInput || Time.timeScale <= 0 ||
                 Input.GetKeyDown(KeyCode.Escape)) return false;

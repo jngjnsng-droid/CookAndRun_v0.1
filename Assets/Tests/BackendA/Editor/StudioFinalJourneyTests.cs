@@ -14,7 +14,7 @@ using Flow = CookAndRun.Progression.GameFlowController;
 
 public sealed class StudioFinalJourneyTests
 {
-    [SetUp] public void SaveProfile() => TutorialTestActions.BeginSavedProfile(nameof(StudioFinalJourneyTests), 31);
+    [SetUp] public void SaveProfile() => TutorialTestActions.BeginSavedProfile(nameof(StudioFinalJourneyTests));
     [TearDown] public void RestoreProfile() => TutorialTestActions.EndSavedProfile(nameof(StudioFinalJourneyTests));
 
     [UnityTest] public IEnumerator StageSelectKitchenAndThreeRealDeliverySettlements()
@@ -30,14 +30,21 @@ public sealed class StudioFinalJourneyTests
         var flow = Flow.EnsureExists();
         yield return SceneManager.LoadSceneAsync("Stage_Select");
         yield return Until(() => Flow.Instance != null && !GameplayLoadingBridge.IsTransitionActive && !Flow.Instance.IsSwitchingScene);
-        Assert.IsTrue(flow.TrySelectStage(5));
-        yield return Until(() => SceneManager.GetActiveScene().name == "Kitchen" && Stage1Run.Instance?.Batch?.OrderIds?.Length == 3 &&
+        for (int stage = 0; stage <= 5; stage++) Assert.IsFalse(flow.IsStageCleared(stage));
+        for (int stage = 1; stage <= 4; stage++) Assert.IsFalse(flow.IsStageUnlocked(stage));
+        var finalButton = GameObject.Find("Stage5Button").GetComponent<Button>();
+        Assert.IsTrue(finalButton.isActiveAndEnabled && finalButton.interactable);
+        finalButton.onClick.Invoke();
+        yield return Until(() => SceneManager.GetActiveScene().name == "Stage5_Kitchen" && Stage1Run.Instance?.Batch?.OrderIds?.Length == 3 &&
             !GameplayLoadingBridge.IsTransitionActive && flow.CanAcceptActions);
 
         var run = Stage1Run.Instance;
         int token = run.AttemptToken;
         var session = flow.Session;
         Assert.AreEqual(5, session.ChapterNumber);
+        foreach (string side in new[] { "Kitchen", "Boss Kitchen" })
+            Assert.AreEqual("DuelKitchen", GameObject.Find(side).GetComponent<SpriteRenderer>().sprite.texture.name);
+        Assert.IsFalse(session.CurrentRules.HasTimeLimit);
         Assert.IsFalse(flow.IsStageCleared(5));
         AssertGauge(session);
         var orders = run.Batch.OrderIds.Select(run.Batch.Delivery.ReadOrder).ToArray();
@@ -66,7 +73,7 @@ public sealed class StudioFinalJourneyTests
         }
         Assert.AreEqual(0, tray.GetType().GetProperty("Count").GetValue(tray));
         Assert.IsTrue(run.Travel("Kitchen"));
-        yield return Until(() => SceneManager.GetActiveScene().name == "Kitchen" && flow.CanAcceptActions &&
+        yield return Until(() => SceneManager.GetActiveScene().name == "Stage5_Kitchen" && flow.CanAcceptActions &&
             !flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
         var packing = UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)
             .Single(component => component.GetType().Name == "PackingController");
@@ -181,7 +188,7 @@ public sealed class StudioFinalJourneyTests
             {
                 yield return Until(() => run.hud.travel.isActiveAndEnabled && run.hud.travel.interactable);
                 run.hud.travel.onClick.Invoke();
-                yield return Until(() => SceneManager.GetActiveScene().name == "Kitchen" && flow.CanAcceptActions &&
+                yield return Until(() => SceneManager.GetActiveScene().name == "Stage5_Kitchen" && flow.CanAcceptActions &&
                     !flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
                 CollectionAssert.AreEqual(packedIds.Skip(1), run.Batch.Delivery.PackedBagIds);
                 yield return Until(() => run.hud.travel.isActiveAndEnabled && run.hud.travel.interactable);

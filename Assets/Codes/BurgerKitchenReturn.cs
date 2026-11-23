@@ -28,18 +28,20 @@ namespace CookAndRun.Cooking
             pending = SceneManager.GetActiveScene().name == "Making_Burger";
             try
             {
-                if (SceneManager.LoadSceneAsync("Kitchen", LoadSceneMode.Single) == null) pending = false;
+                var flow = CookAndRun.Progression.GameplayLoadingBridge.ExistingBusinessFlow;
+                string kitchen = flow != null ? flow.KitchenSceneName : "Kitchen";
+                if (SceneManager.LoadSceneAsync(kitchen, LoadSceneMode.Single) == null) pending = false;
             }
             catch { pending = false; throw; }
         }
 
         // Awake와 sceneLoaded의 구독 순서에 관계없이 해당 주방 인스턴스만 식별한다.
-        internal static bool IsFastReturn(Scene scene) => scene.name == "Kitchen" && (pending || kitchenHandle == scene.handle);
+        internal static bool IsFastReturn(Scene scene) => CookAndRun.Progression.GameplayLoadingBridge.IsKitchenScene(scene.name) && (pending || kitchenHandle == scene.handle);
 
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             if (mode != LoadSceneMode.Single) return;
-            kitchenHandle = pending && scene.name == "Kitchen" ? scene.handle : -1;
+            kitchenHandle = pending && CookAndRun.Progression.GameplayLoadingBridge.IsKitchenScene(scene.name) ? scene.handle : -1;
             pending = false;
         }
 

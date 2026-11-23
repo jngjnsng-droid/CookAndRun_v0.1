@@ -9,6 +9,14 @@ namespace CookAndRun.Progression
     /// 공통 전환 표현은 프론트가 등록하며 백엔드는 UI 없이도 로드한다.</summary>
     public static class GameplayLoadingBridge
     {
+        /// <summary>결승 주방 설치 시 사용하는 A 관리자. 해제 시에는 ExistingBusinessFlow를 읽는다.</summary>
+        public static GameFlowController BusinessFlow => GameFlowController.EnsureExists();
+        /// <summary>씬 해제 담당이 읽는다. 관리자가 없으면 null이며 새로 생성하지 않는다.</summary>
+        public static GameFlowController ExistingBusinessFlow => GameFlowController.Instance;
+        /// <summary>조리·이동 담당의 씬 이름 판별. 일반 주방과 결승 전용 주방이면 true다.</summary>
+        public static bool IsKitchenScene(string name) => name == "Kitchen" || IsStage5KitchenScene(name);
+        /// <summary>결승 배치 담당의 씬 이름 판별. 전용 주방에서만 true다.</summary>
+        public static bool IsStage5KitchenScene(string name) => name == "Stage5_Kitchen";
         /// <summary>공통 실패 화면 담당 읽기: 확정된 강제 실패 사유. 일반 실패/진행 중이면 빈 문자열이다.
         /// 새 화면에서도 현재 값을 읽으며 정산/저장을 변경하지 않는다.</summary>
         public static string StageFailureReason => GameFlowController.Instance?.Session.LastResult?.FailureReason ?? "";

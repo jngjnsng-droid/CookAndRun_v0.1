@@ -54,9 +54,9 @@ namespace CookAndRun.Delivery
             interaction.gameObject.SetActive(showArtwork);
             frame.enabled = !showArtwork;
             title.gameObject.SetActive(!showArtwork);
-            panel.sizeDelta = showArtwork ? interaction.rectTransform.sizeDelta : new Vector2(375, 51);
+            panel.sizeDelta = showArtwork ? interaction.rectTransform.sizeDelta : new Vector2(430, 54);
             title.rectTransform.anchoredPosition = Vector2.zero;
-            title.fontSize = 22;
+            title.fontSize = 25;
             title.text = prompt;
             hint.gameObject.SetActive(false); track.gameObject.SetActive(false);
             keyF.gameObject.SetActive(false); spaceKey.gameObject.SetActive(false);

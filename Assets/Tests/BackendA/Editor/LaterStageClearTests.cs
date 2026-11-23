@@ -14,7 +14,7 @@ public sealed class LaterStageClearTests
     [UnityTearDown] public IEnumerator Leave() { if (Application.isPlaying) yield return new ExitPlayMode(); }
 
     [UnityTest]
-    public IEnumerator OpeningStageFourPlaceholderLeavesTheFinalLockedAndReturnsToSelection()
+    public IEnumerator OpeningStageFourPlaceholderReturnsWithoutRecordingAClear()
     {
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         yield return new EnterPlayMode();
@@ -37,7 +37,8 @@ public sealed class LaterStageClearTests
         Assert.AreEqual("Stage_Select", SceneManager.GetActiveScene().name);
         Assert.IsFalse(flow.IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive);
         Assert.IsFalse(flow.HasRun);
-        Assert.IsFalse(flow.TrySelectStage(5), "4번 준비 화면 방문으로 결승이 해금되면 안 된다.");
+        Assert.IsFalse(flow.IsStageCleared(4));
+        Assert.IsTrue(flow.IsStageUnlocked(5));
         yield return new ExitPlayMode();
     }
 }

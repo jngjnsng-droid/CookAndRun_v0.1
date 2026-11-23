@@ -40,7 +40,7 @@ public sealed class Stage5HallPlayTests
     static IEnumerator PlayHall(bool loseBag)
     {
         yield return SceneManager.LoadSceneAsync("Stage5_Start");
-        yield return Until(() => SceneManager.GetActiveScene().name == "Kitchen" &&
+        yield return Until(() => SceneManager.GetActiveScene().name == "Stage5_Kitchen" &&
             Stage1Run.Instance?.IsStudio == true && Stage1Run.Instance.Batch?.OrderIds.Length == 3 &&
             GameFlowController.Instance.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive);
         var run = Stage1Run.Instance;
@@ -58,6 +58,13 @@ public sealed class Stage5HallPlayTests
         var hall = Object.FindFirstObjectByType<StudioDeliveryHall>();
         Assert.NotNull(hall);
         var scene = hall.GetComponent<Stage1DeliveryController>();
+        Assert.AreEqual("Stage5_Delivery", scene.gameObject.scene.name);
+        Assert.AreEqual(3, scene.doors.Length);
+        Assert.AreEqual("StudioHall", Camera.main.GetComponent<Stage1CameraFollow>().map.sprite.texture.name);
+        Assert.Greater(scene.doors[0].position.x - scene.player.position.x, 5f);
+        Assert.IsFalse(run.hud.TimerRect.gameObject.activeInHierarchy);
+        for (int i = 1; i < scene.doors.Length; i++)
+            Assert.Greater(scene.doors[i].position.x - scene.doors[i-1].position.x, 9f);
         var race = flow.Session.StudioRace;
         var cast = StudioCast.Load();
         var secretary = hall.transform.Find("경쟁사 비서").GetComponent<SpriteRenderer>();
@@ -73,15 +80,22 @@ public sealed class Stage5HallPlayTests
         {
             for (int room = 1; room <= 3; room++)
             {
-                // 운영 씬의 기존 문 가운데 세 곳. 실제 플레이어/트리거와 정상 입력으로 진행한다.
-                int slot = (scene.doors.Length >= 5 ? 1 : 0) + room - 1;
+                int slot = room - 1;
                 if (room == 1)
                 {
                     Assert.IsTrue(run.hud.ToggleOrders());
                     Assert.IsTrue(run.hud.ordersPanel.activeSelf);
                 }
-                scene.playerBody.position = scene.doors[slot].position;
-                yield return Until(() => race.Phase == Stage5RacePhase.Encounter);
+                // 실제 바닥과 양끝 경계를 통과해 방해 구역까지 이동한다.
+                float approachDeadline = Time.realtimeSinceStartup + 12;
+                while (race.Phase == Stage5RacePhase.AwaitingEncounter && Time.realtimeSinceStartup < approachDeadline)
+                {
+                    var position = scene.playerBody.position;
+                    position.x = Mathf.MoveTowards(position.x, scene.doors[slot].position.x, 5 * Time.fixedDeltaTime);
+                    scene.playerBody.MovePosition(position);
+                    yield return new WaitForFixedUpdate();
+                }
+                Assert.AreEqual(Stage5RacePhase.Encounter, race.Phase, $"제{room}대기실 접근");
                 Assert.IsFalse(scene.playerMovement.enabled);
                 Assert.IsFalse(run.hud.ordersPanel.activeSelf, "강제 방해가 시작되면 펼쳐 둔 주문창을 닫는다.");
                 Assert.IsFalse(run.hud.ToggleOrders());
@@ -187,6 +201,12 @@ public sealed class Stage5HallPlayTests
                 }
                 Click(guest, cash ? "Confirm" : "Prepaid");
                 yield return Until(() => race.CompletedRooms == room && (guest == null || !guest.IsOpen));
+                if (room < 3)
+                {
+                    var direction = cue.Find("동작").GetComponent<Text>();
+                    yield return Until(() => direction.isActiveAndEnabled && direction.text.Contains($"제{room+1}대기실") && direction.text.Contains("▶"));
+                    Assert.That(scene.player.position.x, Is.EqualTo(scene.doors[slot].position.x).Within(.8f));
+                }
             }
             Assert.AreEqual(Stage5RacePhase.Won, race.Phase);
             Assert.IsTrue(flow.Session.LastResult.Passed);

@@ -97,7 +97,7 @@ namespace CookAndRun.Delivery
             }
 
             string reminder = cooking ? "사장 게이지가 100%에 닿기 전에 세 방에 정확히 배달하세요."
-                : "A/D로 문 앞까지 이동하고 F로 손님을 만나요.\n봉투·결제 방식·거스름돈이 틀리면 즉시 패배해요.";
+                : "F로 배달한 뒤 화살표를 따라 오른쪽 대기실로 이동해요.\n봉투·결제 방식·거스름돈이 틀리면 즉시 패배해요.";
             Label(panel, "Reminder", reminder, 0, -158, 904, 68, 22, Ivory);
             var begin = DeliveryReadableStyle.CreateButton(panel, "StudioRulesUnderstood",
                 cooking ? "주문 확인하고 시작" : "배달 시작");

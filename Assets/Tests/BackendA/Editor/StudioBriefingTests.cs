@@ -55,17 +55,16 @@ public class StudioBriefingTests
         Canvas.ForceUpdateCanvases();
         Rect orderButton = BoundsOf((RectTransform)hud.orders.transform);
         Rect summary = BoundsOf((RectTransform)hud.HeaderRect.Find("StageInfo_UI"));
-        Rect timer = BoundsOf(hud.TimerRect);
+        Assert.IsFalse(hud.TimerRect.gameObject.activeInHierarchy, "결승의 시간 표시는 숨긴다.");
         Rect money = BoundsOf((RectTransform)hud.HeaderRect.Find("Money_UI"));
         Assert.Less(orderButton.xMax, summary.xMin, "주문 버튼은 왼쪽에서 독립적으로 누를 수 있어야 한다.");
-        Assert.Less(summary.xMax, timer.xMin, "중앙 스테이지 표시와 오른쪽 타이머는 겹치면 안 된다.");
-        Assert.Less(timer.xMax, money.xMin);
+        Assert.Less(summary.xMax, money.xMin);
         hud.orders.onClick.Invoke();
         yield return Until(() => hud.ordersPanel.activeInHierarchy);
         hud.RefreshResponsiveLayout();
         Canvas.ForceUpdateCanvases();
         Assert.Less(BoundsOf((RectTransform)hud.ordersPanel.transform).yMax, BoundsOf(hud.HeaderRect).yMin,
-            "열린 주문서 위에도 시간, 재화, 진행 상황이 모두 보여야 한다.");
+            "열린 주문서 위에도 재화와 진행 상황이 모두 보여야 한다.");
         hud.ordersClose.onClick.Invoke();
         Assert.IsFalse(hud.ordersPanel.activeSelf);
         var order = run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[0]);
@@ -75,7 +74,7 @@ public class StudioBriefingTests
         yield return CheckAndConfirm("결승 대기실로 배달하기");
         yield return Until(() => flow.CanAcceptActions);
         Assert.IsTrue(flow.LoadGameplayScene("Kitchen"));
-        yield return Until(() => SceneManager.GetActiveScene().name == "Kitchen" &&
+        yield return Until(() => SceneManager.GetActiveScene().name == "Stage5_Kitchen" &&
             !flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
         yield return null;
         yield return null;

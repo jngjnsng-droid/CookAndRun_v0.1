@@ -156,12 +156,9 @@ namespace CookAndRun.Progression
                 if (IsPaused || LoadingDepth > 0) return;
                 double remainingRace = RivalCookingSeconds + RivalDeliverySeconds - ElapsedSeconds;
                 deltaSeconds = Math.Min(remainingRace, deltaSeconds);
-                if (CurrentRules.HasTimeLimit) deltaSeconds = Math.Min(RemainingSeconds, deltaSeconds);
                 ElapsedSeconds += deltaSeconds;
-                if (CurrentRules.HasTimeLimit) RemainingSeconds = Math.Max(0, RemainingSeconds - deltaSeconds);
                 StudioRace.AdvanceTo(ElapsedSeconds);
                 if (StudioRace.Phase == Stage5RacePhase.RivalFinished) FinishChapter("경쟁사 사장이 먼저 배달을 마쳤어요!");
-                else if (CurrentRules.HasTimeLimit && RemainingSeconds <= 0) FinishChapter("배달 시간이 끝났어요!");
                 return;
             }
             if (!CurrentRules.HasTimeLimit)

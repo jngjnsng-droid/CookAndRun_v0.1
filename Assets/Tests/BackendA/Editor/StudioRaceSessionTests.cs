@@ -45,6 +45,24 @@ public sealed class StudioRaceSessionTests
     }
 
     [Test]
+    public void FinalIgnoresLegacyTimeLimitUntilRivalActuallyFinishes()
+    {
+        var rules = ChapterRules.CreateDefaults();
+        rules[4] = new ChapterRules(5, 180, 80000);
+        var final = new GameSession(rules: rules);
+        Assert.IsTrue(final.PrepareSelectedChapter(5));
+        Assert.IsTrue(final.ConfigureRivalTiming(150, 90));
+        Assert.IsTrue(final.StartChapter());
+        Assert.IsFalse(final.CurrentRules.HasTimeLimit);
+        final.AdvanceTime(180);
+        Assert.IsTrue(final.CanAcceptActions);
+        Assert.AreEqual(.75, final.RivalProgress01, .00001);
+        final.AdvanceTime(60);
+        Assert.AreEqual(Stage5RacePhase.RivalFinished, final.StudioRace.Phase);
+        Assert.IsFalse(final.LastResult.Passed);
+    }
+
+    [Test]
     public void WrongDeliveryCompletesOneReceiptThenEndsTheRun()
     {
         ClearEncounter(1);

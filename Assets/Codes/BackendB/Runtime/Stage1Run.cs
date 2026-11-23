@@ -62,7 +62,7 @@ namespace CookAndRun.Delivery
         public string tutorialDeliveryScene = "Tutorial_delivery", stage1DeliveryScene = "Stage1_Delivery";
         /// <summary>출발/재도전 버튼 담당 읽기: 0번 튜토리얼, 1번 아파트, stageData의 본편 배달 씬 이름.
         /// 3번 전용 practiceMode는 _Practice 씬으로 연결한다. 설정은 새 회차 시작 전에만 지정한다.</summary>
-        public string DeliveryScene => IsTutorial ? tutorialDeliveryScene : IsSchool ? "Stage2_Delivery" : stageData!=null?stageData.deliveryScene+(practiceMode?"_Practice":""):stage1DeliveryScene;
+        public string DeliveryScene => IsStudio ? "Stage5_Delivery" : IsTutorial ? tutorialDeliveryScene : IsSchool ? "Stage2_Delivery" : stageData!=null?stageData.deliveryScene+(practiceMode?"_Practice":""):stage1DeliveryScene;
         /// <summary>표시/조리/B 담당 읽기: 실제 진행 모델의 0번 여부. 상태 변경은 A 또는 아래 진행 요청을 사용한다.</summary>
         public bool IsTutorial => Flow.Instance != null && Flow.Instance.TutorialMode;
         /// <summary>튜토리얼 B가 읽고 호출 수락 때 갱신하는 실제 벨/노크 기록. 같은 단계 왕복에서 보존한다.</summary>
@@ -203,8 +203,8 @@ namespace CookAndRun.Delivery
         {
             if(Ended || !Flow.Instance.CanAcceptActions)return false;
             if(stageData!=null && practiceMode && scene!=DeliveryScene)return Flow.Instance.ReturnToStageSelection();
-            if(SceneManager.GetActiveScene().name=="Kitchen" && scene!="Kitchen" && scene!="Making_Burger" && scene!=DeliveryScene)return false;
-            if(scene==DeliveryScene && SceneManager.GetActiveScene().name=="Kitchen" && !practiceMode) {
+            if(GameplayLoadingBridge.IsKitchenScene(SceneManager.GetActiveScene().name) && !GameplayLoadingBridge.IsKitchenScene(scene) && scene!="Making_Burger" && scene!=DeliveryScene)return false;
+            if(scene==DeliveryScene && GameplayLoadingBridge.IsKitchenScene(SceneManager.GetActiveScene().name) && !practiceMode) {
                 if(PrepareDeparture==null || !PrepareDeparture() || Batch.Delivery.BagCount==0)return false;
             }
             return Flow.Instance.LoadGameplayScene(scene);

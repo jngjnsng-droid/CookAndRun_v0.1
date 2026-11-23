@@ -45,9 +45,7 @@ namespace CookAndRun.Delivery
             flow = GameFlowController.Instance;
             race = flow.Session.StudioRace;
             token = run.AttemptToken;
-            // 공동 사용 중인 아파트에는 문이 다섯 개이고 스튜디오 전용 씬에는 세 개다.
-            int first = scene.doors.Length >= 5 ? 1 : 0;
-            doors = new[] { scene.doors[first], scene.doors[first + 1], scene.doors[first + 2] };
+            doors = scene.doors;
             if (run.ReturnPositionX.HasValue)
             {
                 var position = scene.player.position;
@@ -62,12 +60,6 @@ namespace CookAndRun.Delivery
                 minimap.enabled = false;
                 if (minimap.panel != null) minimap.panel.gameObject.SetActive(false);
             }
-            if (scene.doors.Length >= 5)
-                for (int slot = 0; slot < scene.doors.Length; slot++)
-                {
-                    var sign = GameObject.Find((101 + slot) + "호 표시");
-                    if (sign != null) sign.SetActive(false);
-                }
             canvas = (RectTransform)scene.view.GetComponentInParent<Canvas>().rootCanvas.transform;
             panel = new StudioEncounterPanel(canvas, scene.view.assetPack?.prompt?.normal);
             var display = scene.player.GetComponent<DeliveryCharacterPresentation>();
@@ -83,7 +75,6 @@ namespace CookAndRun.Delivery
             secretaryFootInset = 4 * secretaryPixel;
             secretary = Actor("경쟁사 비서", idle, idle != null ? idle.rect.height * secretaryPixel : worldHeight);
             bag = Actor("떨어진 배달 가방", scene.view.art.Food("bag"), worldHeight * .44f);
-            for (int i = 0; i < doors.Length; i++) MakeSign(doors[i], i + 1);
             // 한 회차 안에서 씬을 다시 열어도 유효한 현재 문으로 시작한다.
             focusedRoom = race.RoomNumber;
             SetCamera(true);
@@ -104,27 +95,6 @@ namespace CookAndRun.Delivery
 
         Sprite SecretaryIdle(int room) => room == 1 ? cast?.secretaryTripIdle :
             room == 2 ? cast?.secretaryIdol : cast?.secretaryKickIdle;
-
-        static void MakeSign(Transform door, int room)
-        {
-            var go = new GameObject("제" + room + "대기실 표지", typeof(RectTransform), typeof(Canvas));
-            go.transform.SetParent(door, false);
-            go.transform.localPosition = new Vector3(0, 1.98f, 0);
-            go.transform.localScale = Vector3.one * .006f;
-            go.GetComponent<RectTransform>().sizeDelta = new Vector2(155, 35);
-            go.GetComponent<Canvas>().renderMode = RenderMode.WorldSpace;
-            go.GetComponent<Canvas>().sortingOrder = 35;
-            var background = go.AddComponent<Image>();
-            background.color = new Color32(54, 39, 30, 255);
-            var text = new GameObject("대기실명", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
-            text.transform.SetParent(go.transform, false);
-            text.rectTransform.anchorMin = Vector2.zero; text.rectTransform.anchorMax = Vector2.one;
-            text.rectTransform.offsetMin = text.rectTransform.offsetMax = Vector2.zero;
-            text.font = DeliveryReadableStyle.GameFont;
-            text.fontSize = 23; text.color = new Color32(255, 225, 161, 255);
-            text.alignment = TextAnchor.MiddleCenter; text.text = "제" + room + "대기실";
-            text.raycastTarget = background.raycastTarget = false;
-        }
 
         void Update()
         {
@@ -171,8 +141,10 @@ namespace CookAndRun.Delivery
             if (run.hud != null && run.hud.ordersPanel.activeSelf) { panel.Hide(); return; }
             string label = "제" + race.RoomNumber + "대기실";
             bool canDeliver = AtDoor && race.Phase == Stage5RacePhase.AwaitingDelivery;
-            panel.Navigation(canDeliver ? "[F]  " + label + "에 배달하기" :
-                dx >= 0 ? label + "   ▶" : "◀   " + label, canDeliver);
+            string direction = dx >= 0 ? label + "로 이동   ▶" : "◀   " + label + "로 이동";
+            if (race.CompletedRooms > 0 && race.Phase == Stage5RacePhase.AwaitingEncounter)
+                direction = "배달 완료!   " + direction;
+            panel.Navigation(canDeliver ? "[F]  " + label + "에 배달하기" : direction, canDeliver);
             if (Keyboard.current?.fKey.wasPressedThisFrame == true) OpenDoor();
         }
 
@@ -282,7 +254,7 @@ namespace CookAndRun.Delivery
         void KeepPlayerInCurrentSection()
         {
             var position = scene.playerBody.position;
-            float left = focusedRoom == 1 ? doors[0].position.x - RoomSpacing() * .87f :
+            float left = focusedRoom == 1 ? follow.map.bounds.min.x + .35f :
                 doors[focusedRoom - 2].position.x - scene.doorInteractionRadius;
             float right = Door.position.x + scene.doorInteractionRadius;
             float x = Mathf.Clamp(position.x, left, right);
@@ -307,9 +279,12 @@ namespace CookAndRun.Delivery
             var position = hallCamera.transform.position;
             float doorX = doors[focusedRoom - 1].position.x;
             // 다음 문 앞에 카메라가 먼저 가버리지 않도록 실제 이동을 따라가면서 한 문의 구간만 보여 준다.
-            float x = Mathf.Clamp(scene.player.position.x + spacing * .14f, doorX - spacing * .50f, doorX + spacing * .10f);
-            if (follow != null && follow.map != null && follow.map.bounds.size.x >= 2 * halfWidth)
-                x = Mathf.Clamp(x, follow.map.bounds.min.x + halfWidth, follow.map.bounds.max.x - halfWidth);
+            var bounds = follow.map.bounds;
+            // 첫 배달을 마칠 때까지 첫 문이 화면 오른쪽 끝이다. 이후에는 걸은 거리만큼 다음 구간을 펼친다.
+            float rightEdge = Mathf.Min(bounds.max.x, doorX + halfWidth * .58f);
+            float x = Mathf.Clamp(scene.player.position.x + halfWidth * .35f,
+                bounds.min.x + halfWidth, Mathf.Max(bounds.min.x + halfWidth, rightEdge - halfWidth));
+            position.y = Mathf.Clamp(.55f, bounds.min.y + hallCamera.orthographicSize, bounds.max.y - hallCamera.orthographicSize);
             position.x = snap ? x : Mathf.Lerp(position.x, x, 1 - Mathf.Exp(-6 * Time.deltaTime));
             hallCamera.transform.position = position;
         }
