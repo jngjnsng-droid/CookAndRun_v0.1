@@ -6,7 +6,7 @@ public sealed class Stage5TextureImport : AssetPostprocessor
 {
     void OnPreprocessTexture()
     {
-        if (!assetPath.StartsWith("Assets/Resources/Stage5/")) return;
+        if (!assetPath.StartsWith("Assets/Sprites/Stage5/") || !assetPath.Contains("/Resources/Stage5/")) return;
         var importer = (TextureImporter)assetImporter;
         importer.textureType = TextureImporterType.Default; importer.isReadable = true;
         if (assetPath.EndsWith("/DuelKitchen.png") || assetPath.EndsWith("/Protagonist.png") || assetPath.EndsWith("/Rival.png") || assetPath.EndsWith("/ProtagonistIdleWalkV4.png"))

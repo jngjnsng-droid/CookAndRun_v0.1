@@ -32,7 +32,7 @@ public sealed class Stage5DuelTests
     {
         foreach (string file in new[] { "ProtagonistRunV3", "RivalRunV3" })
         {
-            var texture = UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Resources/Stage5/" + file + ".png");
+            var texture = Resources.Load<Texture2D>("Stage5/" + file);
             Assert.AreEqual(1536, texture.width, "기존 3열 원본 폭을 보존한다.");
             Assert.AreEqual(1024, texture.height);
         }

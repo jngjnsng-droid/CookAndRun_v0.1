@@ -1119,3 +1119,10 @@ Stage2만 `stage2`의 학교 주문·포장 시계·C 즉시 은신·F부터 1�
 - 공통 Run/HUD의 학교·기존 stageNumber/오프닝 이벤트 연결은 유지하고, 5번에서만 이미 준비된 대결 회차를 재초기화하지 않는다. 수동 클리어 버튼은 현재 브랜치의 숨김 정책을 유지하며 사장 게이지의 승패 조건을 새로 만들지 않는다.
 - 자동 패티/튀김 장비도 5번 주방을 인식한다. 영속 조리 담당은 씬 전용 배치 복제 대신 공통 조리 설정 원본을 유지해 조립 왕복 뒤에도 유효하다. 구매·적용 단계와 조리 시간 소유자는 그대로이며 소개/정지/로딩에는 멈춘다.
 - 검증: 5번 진입/조리/배달/게이지/상호작용 차단, 구매 장비의 조립 왕복·정지·재도전, 공통 조립/인계, 상점 및 2·3번 원화/규칙의 고유 25개 항목이 최종 통과했다. 초기 검사 22개 통과 후 공통 조립의 준비 경로를 실제 1번 주방 진입으로 맞춰 2개 재검사 통과했고, 구매 장비 검사는 Play 모드 재로드 뒤에 로컬을 만들고 실제 관리자 틱에서 종료되도록 수정해 통과했다. 원본 결과는 `BranchIntegration25.xml`, `BranchAssemblyRecheck.xml`, `BranchMachinesFinal.xml`, 최종 고유 통과 목록은 `BranchPassedTests25.txt`에 보관한다.
+
+
+## 2026-11-23: 5번 전용 이미지 폴더 정리
+
+- 기존 `Assets/Resources/Stage5`의 PNG 11개를 `Assets/Sprites/Stage5` 아래로 모았다. 주방은 `Kitchen`, 주인공은 `Characters/Protagonist`, 상대 사장은 `Characters/RivalChef`, 게이지는 `UI/RivalGauge`에서 찾는다. 각 폴더의 `Resources/Stage5` 안에 이미지가 있다. 상세 파일명과 현재 사용/이전 원화 구분은 `Assets/Sprites/Stage5/README.txt`를 확인한다.
+- 이미지와 `.meta`를 함께 이동해 GUID·스프라이트 참조를 보존했다. 각 폴더에 `Resources/Stage5` 구조를 유지하므로 런타임 `Resources.Load("Stage5/파일명")` 주소는 같다. 기존 캐릭터, 씬, 프리팹은 이동하지 않았다.
+- 씬 생성 도구는 고정 디스크 경로 대신 기존 리소스 주소로 실제 에셋 경로를 찾는다. 전용 임포터와 `Assets/Tests/BackendA/Editor/Stage5DuelTests.cs`의 원화 조회도 새 배치에 맞췄다. 프론트/B의 상태 변경 함수·이벤트 연결 방식은 같다.
