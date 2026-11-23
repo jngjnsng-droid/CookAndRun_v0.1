@@ -30,6 +30,9 @@ MonoBehaviour:
   - {fileID: -958342943, guid: 10978bab191534e01bee2e9d93c82f16, type: 3}
   - {fileID: -1499853797, guid: 10978bab191534e01bee2e9d93c82f16, type: 3}
   - {fileID: -1195266640, guid: 10978bab191534e01bee2e9d93c82f16, type: 3}
+  stageBanner: {fileID: 1075581834, guid: aed1ae9d3944a4e03a749b3f6d3542c7, type: 3}
+  frameHeights: []
+  orderSound: {fileID: 0}
   tutorialBubble: {fileID: 2800000, guid: 99faf0e41f3534b6e8226b234ec6ff3f, type: 3}
   dialogueFont: {fileID: 12800000, guid: 82aba5757b88418480804bd15028a4ee, type: 3}
   bossLines:

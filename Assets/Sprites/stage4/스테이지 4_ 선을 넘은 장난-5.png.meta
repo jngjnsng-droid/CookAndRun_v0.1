@@ -38,7 +38,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 0
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -73,10 +73,10 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 2048
+    maxTextureSize: 4096
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -114,24 +114,23 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: "\u1109\u1173\u1110\u1166\u110B\u1175\u110C\u1175 4_ \u1109\u1165\u11AB\u110B\u1173\u11AF
-        \u1102\u1165\u11B7\u110B\u1173\u11AB \u110C\u1161\u11BC\u1102\u1161\u11AB-5_0"
+      name: Stage4Banner
       rect:
         serializedVersion: 2
-        x: 53
+        x: 54
         y: 0
-        width: 2070
-        height: 633
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        width: 2068
+        height: 632
+      alignment: 9
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
-      tessellationDetail: -1
+      tessellationDetail: 0
       bones: []
-      spriteID: fb437646981cc8410800000000000000
-      internalID: 1480771173337216191
+      spriteID: ec05054a6e146830017a8e0b51e1db58
+      internalID: 1401680725
       vertices: []
       indices: 
       edges: []
@@ -140,7 +139,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: b3acb368e6b1b4874ada8322ead86cf4
     internalID: 0
     vertices: []
     indices: 
@@ -150,7 +149,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      "\u1109\u1173\u1110\u1166\u110B\u1175\u110C\u1175 4_ \u1109\u1165\u11AB\u110B\u1173\u11AF \u1102\u1165\u11B7\u110B\u1173\u11AB \u110C\u1161\u11BC\u1102\u1161\u11AB-5_0": 1480771173337216191
+      Stage4Banner: 1401680725
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

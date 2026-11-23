@@ -102,7 +102,7 @@ namespace CookAndRun.Progression
         /// 새 화면은 현재 Batch를 읽고 이 이벤트를 재실행하지 않는다. 시간/재화를 변경하지 않는다.</summary>
         public event Action Stage3OpeningCompleting;
         bool completingStage3Opening;
-        /// <summary>선택/직접 Stage3_Start 진입 담당 요청. stageNumber(3~5, 기본 3)의 새 회차를 준비한다. 3은 회의실 연출, 4~5는 연출 없이 주방으로 연결한다.
+        /// <summary>선택/직접 Stage3_Start 진입 담당 요청. stageNumber(3~5, 기본 3)의 새 회차를 준비한다. 3은 회의실/주방 연출, 4는 주방 발견 연출, 5는 연출 없이 주방으로 연결한다.
         /// 잘못된 씬/전환/중복이면 false. 기존 준비 씬을 통해 Run/HUD와 주방을 연결한다.</summary>
         public bool StartStage3Opening(int stageNumber = 3)
         {

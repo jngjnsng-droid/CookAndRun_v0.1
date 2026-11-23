@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="8" result="Failed(Child)" total="8" passed="6" failed="2" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-23 03:54:20Z" end-time="2026-11-23 03:54:21Z" duration="0.5854399">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="306" result="Failed" site="Child" start-time="2026-11-23 03:54:20Z" end-time="2026-11-23 03:54:21Z" duration="0.585440" total="8" passed="6" failed="2" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1387" name="CookAndRun.Transition.Tests.dll" fullname="/private/tmp/cook-stage4-validation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="140" result="Failed" site="Child" start-time="2026-11-23 03:54:20Z" end-time="2026-11-23 03:54:21Z" duration="0.499094" total="8" passed="6" failed="2" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="2831" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestFixture" id="1331" name="Stage3OpeningTests" fullname="Stage3OpeningTests" classname="Stage3OpeningTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-23 03:53:32Z" end-time="2026-11-23 03:54:06Z" duration="34.406654" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1336" name="DirectEntrySkipAndReentryRestoreState" fullname="Stage3OpeningTests.DirectEntrySkipAndReentryRestoreState" methodname="DirectEntrySkipAndReentryRestoreState" classname="Stage3OpeningTests" runstate="Runnable" seed="147917277" result="Passed" start-time="2026-11-23 03:53:05Z" end-time="2026-11-23 03:53:29Z" duration="23.967103" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1333" name="EveryFrameKeepsItsVisibleFeetCenteredAndGrounded" fullname="Stage3OpeningTests.EveryFrameKeepsItsVisibleFeetCenteredAndGrounded" methodname="EveryFrameKeepsItsVisibleFeetCenteredAndGrounded" classname="Stage3OpeningTests" runstate="Runnable" seed="128386703" result="Passed" start-time="2026-11-23 03:53:29Z" end-time="2026-11-23 03:53:29Z" duration="0.047640" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1332" name="ImportedSheetAndBannerUseOriginalPixelsAndUniformScale" fullname="Stage3OpeningTests.ImportedSheetAndBannerUseOriginalPixelsAndUniformScale" methodname="ImportedSheetAndBannerUseOriginalPixelsAndUniformScale" classname="Stage3OpeningTests" runstate="Runnable" seed="945776282" result="Passed" start-time="2026-11-23 03:53:29Z" end-time="2026-11-23 03:53:29Z" duration="0.003388" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1334" name="SelectingChapterDoesNotInventClearRewards" fullname="Stage3OpeningTests.SelectingChapterDoesNotInventClearRewards" methodname="SelectingChapterDoesNotInventClearRewards" classname="Stage3OpeningTests" runstate="Runnable" seed="1754815107" result="Passed" start-time="2026-11-23 03:53:29Z" end-time="2026-11-23 03:53:29Z" duration="0.000801" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1335" name="SelectionPlaysAllPosesAndStartsOneOrderBatch" fullname="Stage3OpeningTests.SelectionPlaysAllPosesAndStartsOneOrderBatch" methodname="SelectionPlaysAllPosesAndStartsOneOrderBatch" classname="Stage3OpeningTests" runstate="Runnable" seed="1861924207" result="Passed" start-time="2026-11-23 03:53:29Z" end-time="2026-11-23 03:54:06Z" duration="37.647301" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1337" name="Stage4OpeningTests" fullname="Stage4OpeningTests" classname="Stage4OpeningTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-11-23 03:54:20Z" end-time="2026-11-23 03:54:21Z" duration="0.491041" total="3" passed="1" failed="2" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1340" name="DirectEntrySkipAndReentryRestoreState" fullname="Stage4OpeningTests.DirectEntrySkipAndReentryRestoreState" methodname="DirectEntrySkipAndReentryRestoreState" classname="Stage4OpeningTests" runstate="Runnable" seed="1720184690" result="Failed" start-time="2026-11-23 03:54:06Z" end-time="2026-11-23 03:54:18Z" duration="12.202742" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <failure>
+            <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+            <stack-trace><![CDATA[at Stage4OpeningTests+<DirectEntrySkipAndReentryRestoreState>d__8.MoveNext () [0x000e8] in /private/tmp/cook-stage4-validation/Assets/Tests/BackendA/Editor/Stage4OpeningTests.cs:59
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@24afccc4ed24/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+        </test-case>
+        <test-case id="1338" name="ImportedFramesAndBannersAreConnected" fullname="Stage4OpeningTests.ImportedFramesAndBannersAreConnected" methodname="ImportedFramesAndBannersAreConnected" classname="Stage4OpeningTests" runstate="Runnable" seed="431494430" result="Passed" start-time="2026-11-23 03:54:18Z" end-time="2026-11-23 03:54:19Z" duration="0.011433" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1339" name="SelectionPlaysAllPosesAndStartsOneOrderBatch" fullname="Stage4OpeningTests.SelectionPlaysAllPosesAndStartsOneOrderBatch" methodname="SelectionPlaysAllPosesAndStartsOneOrderBatch" classname="Stage4OpeningTests" runstate="Runnable" seed="2062133123" result="Failed" start-time="2026-11-23 03:54:19Z" end-time="2026-11-23 03:54:21Z" duration="2.281597" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <failure>
+            <message><![CDATA[  scene=Stage_Select, unlocked=True, introduction=False, pending=False, switching=False
+  Expected: True
+  But was:  False
+]]></message>
+            <stack-trace><![CDATA[at Stage4OpeningTests+<SelectAndCheck>d__7.MoveNext () [0x0009b] in /private/tmp/cook-stage4-validation/Assets/Tests/BackendA/Editor/Stage4OpeningTests.cs:48
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@24afccc4ed24/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+          <output><![CDATA[Saving results to: /Users/jeongjinseong/Library/Application Support/DefaultCompany/CookAndRun_0_1/TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
