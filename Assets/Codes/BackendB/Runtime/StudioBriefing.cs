@@ -146,7 +146,7 @@ namespace CookAndRun.Delivery
             else if (index == 1)
             {
                 CardText(card, "2  가방 지키기", "F를 연타해 가방을 지켜요.\n빼앗기면 즉시 패배!", true);
-                CastPicture(card, "Bag", cast?.secretaryIdol, -28, 12, 120, 132, new Rect(117, 4, 149, 248));
+                CastPicture(card, "Bag", cast?.secretaryIdol, -28, 12, 120, 132, new Rect(110, 4, 163, 248));
                 Picture(card, "Key", SchoolGuideArt.Load()?.keyF, 60, 12, 66, 66);
             }
             else
