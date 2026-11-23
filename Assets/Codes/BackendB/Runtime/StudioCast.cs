@@ -18,6 +18,7 @@ namespace CookAndRun.Delivery
         public Sprite secretaryTripIdle, secretaryTrip, secretaryIdol, secretaryKickIdle, secretaryKick;
         public Sprite secretaryTripBack, secretaryKickBack, secretaryRun1, secretaryRun2;
         public Sprite courierFaceplant;
+        [Tooltip("제2대기실에서 문틀을 짚으며 숙이기 시작하는 전신 자세")] public Sprite giantBrace;
         [SerializeField] GuestPortraits[] guests;
 
         /// <summary>프론트에서 결승 화면을 열 때 조회한다. 리소스 누락 시 null이며 원본의 수명은 Unity가 관리한다.</summary>

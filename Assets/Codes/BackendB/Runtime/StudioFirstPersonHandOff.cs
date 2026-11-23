@@ -280,7 +280,8 @@ namespace CookAndRun.Delivery
             if (reacting)
             {
                 handoffAge+=dt;
-                if(handoffAge<.9f){ doorway.Handoff(handoffAge/.9f); return; }
+                float handoffDuration = room == 2 ? 2.15f : .9f;
+                if(handoffAge<handoffDuration){ doorway.Handoff(handoffAge/handoffDuration); return; }
                 if(!showedReaction)
                 {
                     showedReaction=true; doorway.React(accepted);

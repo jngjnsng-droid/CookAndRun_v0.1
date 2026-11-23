@@ -17,6 +17,29 @@ namespace CookAndRun.Cooking
         /// <summary>공용 주문창 배치 담당이 읽는 도구막대 하단 기준. 조립 완료/뒤로 버튼 아래에 주문창을 놓는다.</summary>
         public RectTransform ToolbarBottom => backButtonRect;
 
+        Transform ingredientBoard;
+        Vector3 ingredientEdge;
+        /// <summary>조립 컨트롤러가 시작 시 배경과 가장 높은 재료 통의 월드 위치를 연결한다. 표시 전용이다.</summary>
+        public void BindIngredientEdge(Transform board, Vector3 worldPosition)
+        {
+            ingredientBoard = board;
+            ingredientEdge = board.InverseTransformPoint(worldPosition);
+        }
+
+        internal float IngredientTopIn(RectTransform hud)
+        {
+            var camera = Camera.main;
+            if (ingredientBoard != null && camera != null)
+            {
+                var screen = camera.WorldToScreenPoint(ingredientBoard.TransformPoint(ingredientEdge));
+                var ui = hud.GetComponentInParent<Canvas>().rootCanvas;
+                var uiCamera = ui.renderMode == RenderMode.ScreenSpaceOverlay ? null : ui.worldCamera;
+                if (screen.z > 0 && RectTransformUtility.ScreenPointToLocalPointInRectangle(hud, screen, uiCamera, out var point))
+                    return hud.rect.yMax - point.y;
+            }
+            return hud.rect.height * .43f;
+        }
+
         private const float Padding = 24, ButtonGap = 12;
         private Canvas canvas;
         private RectTransform canvasRect, draftControls;
@@ -101,10 +124,17 @@ namespace CookAndRun.Cooking
             }
             float rowHeight = Mathf.Clamp(area.height * .065f, 36, 54);
             rowHeight=Mathf.Min(rowHeight,(available-ButtonGap)/(finishSize.x/finishSize.y+backSize.x/backSize.y));
+            bool studioToolbar = Stage1Run.Instance != null && Stage1Run.Instance.IsStudio && area.width >= area.height;
+            if (studioToolbar)
+            {
+                // 결승 조립대에서는 초안 네 칸과 완료·뒤로를 한 줄에 두어 주문서를 읽을 높이를 남긴다.
+                float ratios = 18 + finishSize.x / finishSize.y + backSize.x / backSize.y;
+                rowHeight = Mathf.Min(rowHeight, (available - 2 * ButtonGap) / ratios);
+            }
             var finish = new Vector2(rowHeight * finishSize.x / finishSize.y, rowHeight);
             var back = new Vector2(rowHeight * backSize.x / backSize.y, rowHeight);
             float actionsWidth = finish.x + ButtonGap + back.x;
-            bool compact = area.width < area.height || available - actionsWidth - ButtonGap < 520;
+            bool compact = !studioToolbar && (area.width < area.height || available - actionsWidth - ButtonGap < 520);
             float toolbarTop = headerBottom + ButtonGap;
             float draftWidth = compact ? available : Mathf.Min(available - actionsWidth - ButtonGap, rowHeight * 20);
             float toolbarLeft = compact ? layoutLeft : layoutLeft+(available-draftWidth-ButtonGap-actionsWidth)*.5f;

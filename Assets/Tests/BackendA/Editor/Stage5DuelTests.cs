@@ -112,6 +112,25 @@ public sealed class Stage5DuelTests
         yield return new WaitForSecondsRealtime(.15f);Assert.AreEqual(held,elapsed.GetValue(machine));flow.SetPaused(false);
         Assert.IsTrue(run.Travel("Making_Burger"));
         yield return Until(()=>SceneManager.GetActiveScene().name=="Making_Burger" && flow.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive);
+        var assembly = UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)
+            .First(component => component.GetType().Name == "BurgerAssemblyController");
+        var hud = run.hud;
+        hud.OpenOrders();
+        yield return null;
+        for (int i = 0; i < run.Batch.OrderIds.Length; i++)
+        {
+            var order = run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[i]);
+            hud.ordersPanel.transform.Find("Orders/Order" + i).GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            yield return null;
+            yield return null;
+            OrderPanelReadabilityTests.Check(hud, assembly, order);
+            var card = (RectTransform)hud.ordersPanel.transform;
+            Assert.Greater(DeliveryUiLayout.Bounds(card, (RectTransform)hud.transform).width,
+                ((RectTransform)hud.transform).rect.width * .8f, "결승 조립 주문은 화면 너비를 사용한다.");
+            foreach (var label in card.GetComponentsInChildren<UnityEngine.UI.Text>().Where(t => t.name == "NameQuantity"))
+                Assert.GreaterOrEqual(label.resizeTextMinSize, 19);
+        }
+        hud.CloseOrders();
         Assert.IsTrue(machine!=null);
         var config=machine.GetType().GetField("config",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).GetValue(machine) as UnityEngine.Object;
         Assert.IsTrue(config!=null,"5번 배치 복제가 삭제되어도 영속 조리 설정은 유효하다.");

@@ -223,7 +223,15 @@ public sealed class Stage5HallPlayTests
                 var leaf=guest.transform.Find("Desk/Doorway/DoorLeaf");
                 Assert.Less(leaf.localScale.x,.1f,"열린 문을 통과해 손님이 보여야 한다.");
                 var resident=guest.transform.Find("Desk/Doorway/Resident").GetComponent<Image>();
-                if(room==2) Assert.LessOrEqual(resident.sprite.rect.height,212,"최홍만은 턱 위가 원화에서 잘려야 한다.");
+                if (room == 2)
+                {
+                    var opening = (RectTransform)resident.transform.parent;
+                    Assert.NotNull(opening.GetComponent<RectMask2D>());
+                    Assert.IsNull(opening.Find("Feet"), "최홍만은 한 장의 전신으로 움직인다.");
+                    Assert.AreSame(StudioCast.Load().Guest(2, StudioGuestPose.Idle), resident.sprite);
+                    float mouth = resident.rectTransform.anchoredPosition.y + resident.rectTransform.rect.height * 230 / 384f;
+                    Assert.Greater(mouth, opening.rect.height, "등장할 때 얼굴은 문틀 위에 있다.");
+                }
                 CheckGaugeClearance((RectTransform)guest.transform.Find("Desk/DeliveryBags"));
                 if (room == 1)
                 {
@@ -273,10 +281,35 @@ public sealed class Stage5HallPlayTests
                 }
                 Click(guest, cash ? "Confirm" : "Prepaid");
                 Assert.IsTrue(StudioFirstPersonHandOff.ShowingHandoff);
+                if (room == 2)
+                {
+                    yield return Until(() => resident.sprite == cast.giantBrace);
+                    yield return Until(() => resident.sprite == cast.Guest(2, StudioGuestPose.Reach));
+                    // 같은 연속 메시의 눈이 문틀 위에서 천천히 내려오는 동안 지지하는 손과 발은 고정된다.
+                    var eye = new Vector2(16/24f, .65f);
+                    var grip = new Vector2(4/24f, .95f);
+                    var seatedFootUv = new Vector2(6/24f, .025f);
+                    float high = BowVertex(resident, eye);
+                    float fixedGrip = BowVertex(resident, grip);
+                    float fixedShoe = BowVertex(resident, seatedFootUv);
+                    yield return new WaitForSecondsRealtime(.42f);
+                    float middle = BowVertex(resident, eye);
+                    yield return new WaitForSecondsRealtime(.42f);
+                    Assert.Less(middle, high - 10);
+                    Assert.Less(BowVertex(resident, eye), middle - 10);
+                    Assert.That(BowVertex(resident, grip), Is.EqualTo(fixedGrip).Within(1));
+                    Assert.That(BowVertex(resident, seatedFootUv), Is.EqualTo(fixedShoe).Within(1));
+                    var body = resident.rectTransform;
+                    float handTop = body.anchoredPosition.y + body.rect.height * (1 - 12/400f);
+                    float eyeY = body.anchoredPosition.y + body.rect.height * (1 - 148/400f);
+                    var opening = (RectTransform)body.parent;
+                    Assert.That(handTop, Is.InRange(opening.rect.height, opening.rect.height + 16), "왼손이 윗문틀을 잡는다.");
+                    Assert.That(eyeY, Is.InRange(0f, opening.rect.height), "봉투를 받을 때 숙인 얼굴이 보인다.");
+                }
                 yield return Until(() => guest.transform.Find("Desk/Reaction").gameObject.activeInHierarchy);
                 speech = guest.transform.Find("Desk/Reaction").GetComponentInChildren<Text>();
                 Assert.That(speech.text, Does.Contain(room == 1 ? "재주문 버튼" : room == 2 ? "춤추게" : "패티 즙"));
-                if(room==2) Assert.LessOrEqual(resident.sprite.rect.height,161);
+                if (room == 2) Assert.AreSame(StudioCast.Load().Guest(2, StudioGuestPose.Happy), resident.sprite);
                 if(room<3)
                 {
                     yield return Until(() => guest.transform.Find("Desk/DeliveryResult")!=null);
@@ -299,6 +332,24 @@ public sealed class Stage5HallPlayTests
             InputSystem.settings = originalSettings;
             Object.Destroy(playSettings);
         }
+    }
+
+    static float BowVertex(Image resident, Vector2 uv)
+    {
+        var rect = resident.rectTransform.rect;
+        using var mesh = new VertexHelper();
+        foreach (var corner in new[]{Vector2.zero,Vector2.up,Vector2.one,Vector2.right})
+            mesh.AddVert(Rect.NormalizedToPoint(rect,corner),Color.white,corner);
+        resident.GetComponent<BaseMeshEffect>().ModifyMesh(mesh);
+        if (mesh.currentVertCount == 4) return Rect.NormalizedToPoint(rect,uv).y;
+        UIVertex vertex = default;
+        for (int i=0; i<mesh.currentVertCount; i++)
+        {
+            mesh.PopulateUIVertex(ref vertex,i);
+            if (((Vector2)vertex.uv0 - uv).sqrMagnitude < .000001f) return vertex.position.y;
+        }
+        Assert.Fail("애니메이션 기준점을 찾을 수 없습니다: "+uv);
+        return 0;
     }
 
     static IEnumerator VerifyActivePose(SpriteRenderer actor, Sprite pose)

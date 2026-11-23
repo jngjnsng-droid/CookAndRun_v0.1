@@ -287,10 +287,27 @@ namespace CookAndRun.Delivery
             if(schoolAssembly && CookAndRun.Cooking.BurgerAssemblyHud.Active!=null)
                 panelTop=Mathf.Max(panelTop,root.rect.yMax-InHudSpace(CookAndRun.Cooking.BurgerAssemblyHud.Active.ToolbarBottom,root).yMin+8);
             orderRect.anchoredPosition=new Vector2(compact?16:-16,-panelTop);
-            var panelSize=orderBoard!=null?orderBoard.PanelSize:new Vector2(Stage1OrderBoard.PanelWidth,Stage1OrderBoard.HeightFor(run));
-            orderRect.sizeDelta=compact?panelSize:new Vector2(760,610);
-            if(compact)ordersPanel.transform.localScale=Vector3.one*Mathf.Max(.1f,Mathf.Min(1,
-                (width-32)/panelSize.x,((schoolAssembly?height*.43f:height)-panelTop-12)/panelSize.y));
+            bool studioAssembly = assembly && run.IsStudio && orderBoard != null;
+            if (studioAssembly)
+            {
+                // 넓이는 화면에 맞추고 높이만 실제 재료 통 바로 위에서 끝낸다.
+                float trayTop = CookAndRun.Cooking.BurgerAssemblyHud.Active?.IngredientTopIn(root) ?? height * .43f;
+                float freeHeight = Mathf.Max(1, trayTop - panelTop - 8);
+                float usableWidth = width - 16 - Mathf.Max(16, width * .065f); // 오른쪽 사장 게이지
+                float scale = Mathf.Min(usableWidth / SchoolOrderBoard.StudioWidth, freeHeight / 108f);
+                scale = Mathf.Max(.05f, scale);
+                orderBoard?.SetStudioAssemblyHeight(Mathf.Clamp(Mathf.FloorToInt(freeHeight / scale), 108, 212));
+                orderRect.sizeDelta = orderBoard.PanelSize;
+                orderRect.localScale = Vector3.one * scale;
+            }
+            else
+            {
+                orderBoard?.SetStudioAssemblyHeight(0);
+                var panelSize=orderBoard!=null?orderBoard.PanelSize:new Vector2(Stage1OrderBoard.PanelWidth,Stage1OrderBoard.HeightFor(run));
+                orderRect.sizeDelta=compact?panelSize:new Vector2(760,610);
+                if(compact)orderRect.localScale=Vector3.one*Mathf.Max(.1f,Mathf.Min(1,
+                    (width-32)/panelSize.x,((schoolAssembly?height*.43f:height)-panelTop-12)/panelSize.y));
+            }
             } else {
             if(run!=null && run.StageNumber==3 && assembly)panelTop=12;
             orderRect.anchoredPosition=new Vector2(compact?16:-16,-panelTop);

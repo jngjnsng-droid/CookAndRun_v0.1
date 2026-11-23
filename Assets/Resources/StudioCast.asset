@@ -23,15 +23,16 @@ MonoBehaviour:
   secretaryRun1: {fileID: 21300000, guid: 089fade4cbd04c0fad7f55c7467beef9, type: 3}
   secretaryRun2: {fileID: 21300000, guid: 9b084974e79048809911b89b328a60af, type: 3}
   courierFaceplant: {fileID: 21300000, guid: a5036548100b448ba65b4f79be659fff, type: 3}
+  giantBrace: {fileID: 21300000, guid: b878c4d613274772a8d35265d3ffa68b, type: 3}
   guests:
   - idle: {fileID: 21300000, guid: a98bc39b676f48d29e1387d5356bd1b5, type: 3}
     reach: {fileID: 21300000, guid: 8b48b3a5444544f2925c13d4c9e0e446, type: 3}
     happy: {fileID: 21300000, guid: 450dba8dadd34db98f3a1b2f366de036, type: 3}
     displeased: {fileID: 21300000, guid: 27db4e3e8e614782a81e5ce30244b8bc, type: 3}
   - idle: {fileID: 21300000, guid: 27c8cca3b097448b9bacb5283c04eecf, type: 3}
-    reach: {fileID: 21300000, guid: 133680f21f1f446992fa6171fccb4237, type: 3}
-    happy: {fileID: 21300000, guid: 20ae4d5505d34f31b341687c349d9da9, type: 3}
-    displeased: {fileID: 21300000, guid: 889c85ecf6f54fa5b852f8764005ef42, type: 3}
+    reach: {fileID: 21300000, guid: e5894febaeb2442daa1099d63421e0f1, type: 3}
+    happy: {fileID: 21300000, guid: f1522a5e5bb04e8cb60ac9e5e0c634ad, type: 3}
+    displeased: {fileID: 21300000, guid: 11d9c1259ba745e6a2cf9079f1098a56, type: 3}
   - idle: {fileID: 21300000, guid: 95d5d406656940c2b79ff9aecb81da24, type: 3}
     reach: {fileID: 21300000, guid: 1262f35d553f49b5a3dc97dd26697d4b, type: 3}
     happy: {fileID: 21300000, guid: 37ab01389eea4b5683e32d9a006dc51d, type: 3}
