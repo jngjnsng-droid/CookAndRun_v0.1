@@ -76,9 +76,9 @@ namespace CookAndRun.Delivery
             envelope = Picture(desk,"CarriedBag",scene.view.assetPack.envelope,Vector2.zero,new Vector2(108,110));
             hands = Picture(desk,"CourierHands",motion.handoff[3],Vector2.zero,Vector2.one);
             hands.gameObject.SetActive(false); envelope.gameObject.SetActive(false);
-            bubble = Node(desk,"Reaction",new Vector2(217,196),new Vector2(348,60));
+            bubble = Node(desk,"Reaction",new Vector2(0,243),new Vector2(380,84));
             StudioFirstPersonHandOff.DarkPanel(bubble);
-            line = StudioFirstPersonHandOff.Caption(bubble,"Line","",Vector2.zero,new Vector2(316,48),21);
+            line = StudioFirstPersonHandOff.Caption(bubble,"Line","",Vector2.zero,new Vector2(358,72),21);
             bubble.gameObject.SetActive(false);
         }
 
@@ -112,7 +112,7 @@ namespace CookAndRun.Delivery
 
         internal void Handoff(float progress)
         {
-            if (!reached) { SetPose(StudioGuestPose.Reach); reached = true; }
+            if (!reached) { HideSpeech(); SetPose(StudioGuestPose.Reach); reached = true; }
             float rise = Mathf.SmoothStep(0,1,Mathf.Clamp01(progress/.68f));
             float retract = Mathf.SmoothStep(0,1,Mathf.InverseLerp(.68f,1,progress));
             envelope.gameObject.SetActive(true); hands.gameObject.SetActive(true);
@@ -127,11 +127,33 @@ namespace CookAndRun.Delivery
             rect.anchoredPosition = target - (grip - sprite.rect.size*.5f)*scale + Vector2.down*(14+350*retract);
         }
 
-        internal void React(bool success)
+        internal void Greet()
+        {
+            line.text = room switch
+            {
+                1 => "기자 회견은 잠깐 미루죠.\n버거부터 받을게요.",
+                2 => "여기요, 조금만 위로요.\n아, 제가 손을 내릴게요.",
+                _ => "사장님, 어디 한번 볼까요?\n봉투 이쪽으로 줘 봐요."
+            };
+            bubble.gameObject.SetActive(true);
+        }
+
+        internal void HideSpeech() => bubble.gameObject.SetActive(false);
+
+        internal void React(DeliveryResult result)
         {
             hands.gameObject.SetActive(false); envelope.gameObject.SetActive(false);
-            SetPose(success?StudioGuestPose.Happy:StudioGuestPose.Displeased);
-            line.text = success ? "배달의 황족이군요!!" : "지금 장난해요?!";
+            SetPose(result.Success ? StudioGuestPose.Happy : StudioGuestPose.Displeased);
+            bool paymentError = result.PaymentPenaltyPercent > 0 && result.FoodMatches;
+            line.text = room switch
+            {
+                1 => result.Success ? "슈트에 딱 하나 빠진 기능이군.\n이 집 재주문 버튼." :
+                    paymentError ? "자비스, 영수증 띄워 줘.\n계산이 안 맞는데?" : "자비스, 이게 내 버거야?\n주문 기록 다시 띄워 줘.",
+                2 => result.Success ? "딱 맞네요. 어, 발이 먼저!\n또 춤추게 생겼네." :
+                    paymentError ? "계산이 한 박자 어긋났네요.\n같이 다시 세 볼까요?" : "잠깐, 제 봉투 맞아요?\n세리머니부터 할 뻔했네.",
+                _ => result.Success ? "패티 즙을 빵이 딱 받아 주네.\n사장님, 이거 또 먹겠는데요?" :
+                    paymentError ? "사장님, 음식은 맞는데유.\n영수증하고 계산이 달라요." : "사장님, 봉투 한번 봐 봐유.\n제가 적은 거랑 다르잖아요."
+            };
             bubble.gameObject.SetActive(true);
         }
 

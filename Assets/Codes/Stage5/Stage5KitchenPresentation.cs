@@ -54,8 +54,19 @@ namespace CookAndRun.Stage5
             AttachCostume(movement, Resources.Load<Texture2D>("Stage5/ProtagonistIdleWalkV4"),
                 bounds.size.y * .83f, bounds.min.y + bounds.size.y * .12f);
             var costume = movement.transform.Find("Stage5 Costume");
-            costume.GetComponent<Stage5CostumeVisibility>().deliveryDisplay = display;
+            var visibility = costume.GetComponent<Stage5CostumeVisibility>();
+            visibility.deliveryDisplay = display;
             display.forceRenderingOff = true;
+            var controller = FindFirstObjectByType<CookAndRun.Delivery.Stage1DeliveryController>();
+            if (controller == null) yield break;
+            CookAndRun.Delivery.StudioDeliveryHall hall;
+            while ((hall = controller.GetComponent<CookAndRun.Delivery.StudioDeliveryHall>()) == null)
+            {
+                yield return null;
+                if (controller == null) yield break;
+            }
+            visibility.BindEncounter(hall);
+            costume.GetComponent<Stage5CostumeMotion>().hall = hall;
         }
 
         /// <summary>프론트 주방 설치가 조리 스테이션 생성 전에 호출. 5번 외에는 null, 5번은 이번 표시 루트 반환.
@@ -298,7 +309,27 @@ namespace CookAndRun.Stage5
     sealed class Stage5CostumeVisibility : MonoBehaviour
     {
         internal SpriteRenderer source, visual, deliveryDisplay;
-        void LateUpdate() { if (source != null && visual != null) { visual.enabled = source.enabled; visual.flipX = source.flipX; if (deliveryDisplay != null) transform.rotation = deliveryDisplay.transform.rotation; } }
+        CookAndRun.Delivery.StudioDeliveryHall hall;
+        Vector3 restPosition, restScale;
+
+        internal void BindEncounter(CookAndRun.Delivery.StudioDeliveryHall encounters)
+        {
+            hall = encounters;
+            restPosition = transform.localPosition;
+            restScale = transform.localScale;
+        }
+
+        void LateUpdate()
+        {
+            if (source == null || visual == null) return;
+            visual.enabled = source.enabled;
+            visual.flipX = (hall == null || hall.CourierStride < 0) && source.flipX;
+            if (deliveryDisplay != null) transform.rotation = deliveryDisplay.transform.rotation;
+            if (hall == null) return;
+            transform.localPosition = restPosition + transform.parent.InverseTransformVector(Vector3.up * hall.CourierLift);
+            float squash = hall.CourierSquash;
+            transform.localScale = Vector3.Scale(restScale, new Vector3(1 - .45f * squash, 1 + .18f * squash, 1));
+        }
         void OnDestroy() { if (source != null) source.forceRenderingOff = false; }
     }
 }

@@ -26,7 +26,8 @@ namespace CookAndRun.Stage5
         Sprite[] runFrames, walkFrames;
         bool showingWalk;
         float runDistance, stillSeconds, worldHeight;
-        bool showingRun;
+        bool showingRun, cinematicPose;
+        internal CookAndRun.Delivery.StudioDeliveryHall hall;
         /// <summary>프론트/검증 담당 읽기: 준비된 달리기 프레임 수. 6이 아니면 원화 표시를 유지하고 오류를 기록한다.</summary>
         public int RunFrameCount => runFrames == null ? 0 : runFrames.Length;
         /// <summary>프론트/검증 담당 읽기: 현재 실제 달리기 프레임을 표시하는지 여부. 시간/이동을 변경하지 않는다.</summary>
@@ -175,6 +176,25 @@ namespace CookAndRun.Stage5
         {
             if (costume == null || actor == null) return;
             float dx = transform.position.x - previous.x; previous = transform.position;
+            if (hall != null && hall.ShowingFaceplant)
+            {
+                meshRenderer.enabled = false;
+                actor.forceRenderingOff = true;
+                cinematicPose = true;
+                return;
+            }
+            if (hall != null && hall.CourierStride >= 0 && runFrames != null)
+            {
+                cinematicPose = true;
+                showingRun = true;
+                showingWalk = false;
+                meshRenderer.enabled = false;
+                actor.forceRenderingOff = false;
+                actor.flipX = false;
+                actor.sprite = runFrames[Mathf.FloorToInt(hall.CourierStride) % runFrames.Length];
+                return;
+            }
+            if (cinematicPose) { showingRun = false; cinematicPose = false; }
             var flow = GameplayLoadingBridge.BusinessFlow;
             float speed = Time.deltaTime > 0 ? Mathf.Abs(dx) / Time.deltaTime : 0;
             bool moving = speed > .15f && speed < 40 && Time.deltaTime > 0;

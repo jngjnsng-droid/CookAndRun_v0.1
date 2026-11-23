@@ -16,6 +16,8 @@ namespace CookAndRun.Delivery
 
         public Sprite boss;
         public Sprite secretaryTripIdle, secretaryTrip, secretaryIdol, secretaryKickIdle, secretaryKick;
+        public Sprite secretaryTripBack, secretaryKickBack, secretaryRun1, secretaryRun2;
+        public Sprite courierFaceplant;
         [SerializeField] GuestPortraits[] guests;
 
         /// <summary>프론트에서 결승 화면을 열 때 조회한다. 리소스 누락 시 null이며 원본의 수명은 Unity가 관리한다.</summary>

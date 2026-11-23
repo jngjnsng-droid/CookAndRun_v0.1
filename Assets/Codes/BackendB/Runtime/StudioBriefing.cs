@@ -14,7 +14,6 @@ namespace CookAndRun.Delivery
         static readonly Color32 Card = new Color32(56,45,44,255);
         internal static readonly Color32 Gold = new Color32(249,204,125,255);
         internal static readonly Color32 Ivory = new Color32(255,243,218,255);
-        static readonly Color32 Coral = new Color32(255,162,137,255);
         static Stage1Run lastRun;
         static int lastAttempt;
         static bool kitchenSeen, deliverySeen;
@@ -93,7 +92,7 @@ namespace CookAndRun.Delivery
                 var card = Rect(panel, "Card" + (i + 1), (i - 1) * 300, 31, 282, 304);
                 card.gameObject.AddComponent<Image>().color = Card;
                 if (cooking) KitchenCard(card, i, art, cast);
-                else DeliveryCard(card, i, cast);
+                else DeliveryCard(card, i, art, cast);
             }
 
             string reminder = cooking ? "사장 게이지가 100%에 닿기 전에 세 방에 정확히 배달하세요."
@@ -136,32 +135,31 @@ namespace CookAndRun.Delivery
             }
         }
 
-        static void DeliveryCard(RectTransform card, int index, StudioCast cast)
+        static void DeliveryCard(RectTransform card, int index, DeliveryArtAssets art, StudioCast cast)
         {
             if (index == 0)
             {
-                CardText(card, "1  다리 걸기", "초록 구간에서 F를 눌러요.\n넘어지면 회복에 3초!");
-                CastPicture(card, "Secretary", cast?.secretaryTrip, 0, 11, 174, 132, new Rect(112, 4, 160, 248));
+                CardText(card, "1  대기실 찾기", "화살표를 따라 오른쪽으로 가요.\n문 앞에서 F를 눌러요.");
+                CastPicture(card, "Guest", cast?.Guest(1, StudioGuestPose.Idle), 0, 9, 105, 135,
+                    new Rect(130, 4, 134, 246));
             }
             else if (index == 1)
             {
-                CardText(card, "2  가방 지키기", "2.5초 안에 F를 8번 눌러요.\n빼앗기면 즉시 패배!", true);
-                CastPicture(card, "Bag", cast?.secretaryIdol, -28, 12, 120, 132, new Rect(110, 4, 163, 248));
-                Picture(card, "Key", SchoolGuideArt.Load()?.keyF, 60, 12, 66, 66);
+                CardText(card, "2  봉투 전달", "대기실에 맞는 봉투를 고르고\n주문에 적힌 대로 결제해요.");
+                Picture(card, "Bag", art?.Food("bag"), 0, 10, 114, 118);
             }
             else
             {
-                CardText(card, "3  뒤차기 피하기", "신호에 맞춰 Space로 피해요.\n넘어지면 회복에 3초!");
-                CastPicture(card, "Attacker", cast?.secretaryKick, -39, 12, 131, 132, new Rect(85, 4, 214, 237));
-                Label(card, "DodgeKey", "SPACE", 72, 9, 96, 45, 21, Gold);
-                Bar(card, "KeyEdge", 72, -9, 68, 3, Gold);
+                CardText(card, "3  복도 주의", "배달 도중 경쟁사가\n방해할 수 있어요.");
+                CastPicture(card, "Secretary", cast?.secretaryTripBack, 0, 10, 102, 130,
+                    new Rect(115, 4, 154, 248));
             }
         }
 
-        static void CardText(RectTransform card, string title, string caption, bool danger = false)
+        static void CardText(RectTransform card, string title, string caption)
         {
             Label(card, "Heading", title, 0, 116, 266, 46, 23, Gold);
-            Label(card, "Caption", caption, 0, -94, 270, 66, 19, danger ? Coral : Ivory);
+            Label(card, "Caption", caption, 0, -94, 270, 66, 19, Ivory);
         }
 
         static RectTransform Rect(Transform parent, string name, float x, float y, float width, float height)
@@ -183,13 +181,6 @@ namespace CookAndRun.Delivery
             label.color = color;
             label.alignment = TextAnchor.MiddleCenter;
             label.raycastTarget = false;
-        }
-
-        static void Bar(Transform parent, string name, float x, float y, float w, float h, Color color)
-        {
-            var image = Rect(parent,name,x,y,w,h).gameObject.AddComponent<Image>();
-            image.color = color;
-            image.raycastTarget = false;
         }
 
         static void GaugePart(Transform parent, string resource, float x, float y, float w, float h, UnityEngine.Rect uv)

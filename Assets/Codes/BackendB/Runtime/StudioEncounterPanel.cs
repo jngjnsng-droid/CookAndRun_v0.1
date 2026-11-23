@@ -16,7 +16,8 @@ namespace CookAndRun.Delivery
         readonly Text title, hint;
         readonly Image keyF, interaction;
         readonly DeliveryPixelButton frame;
-        readonly RectTransform spaceKey;
+        readonly RectTransform spaceKey, actionKey;
+        readonly Text actionLetter;
 
         public StudioEncounterPanel(RectTransform canvas, Sprite interactionPrompt)
         {
@@ -44,12 +45,17 @@ namespace CookAndRun.Delivery
             band = Box(track, "목표 구간", 1, 16, Green);
             marker = Box(track, "현재 위치", 6, 26, Cream);
             band.pivot = new Vector2(0, .5f);
+            actionKey = Box(canvas, "StudioActionKey", 66, 46, Gold);
+            var keyFace = Box(actionKey, "키 바탕", 60, 40, Ink);
+            actionLetter = Label(keyFace, "조작 키", 23, Cream);
+            actionLetter.rectTransform.sizeDelta = new Vector2(60, 38);
             Hide();
         }
 
         public void Navigation(string prompt, bool canDeliver)
         {
             panel.gameObject.SetActive(true);
+            actionKey.gameObject.SetActive(false);
             bool showArtwork = canDeliver && interaction.sprite != null;
             interaction.gameObject.SetActive(showArtwork);
             frame.enabled = !showArtwork;
@@ -62,7 +68,7 @@ namespace CookAndRun.Delivery
             keyF.gameObject.SetActive(false); spaceKey.gameObject.SetActive(false);
         }
 
-        public void Encounter(int room, float progress, int taps, int goal, float start, float end, bool ready)
+        public void Encounter(int room, float progress, int taps, int goal, float start, float end, bool ready, int lap = 1)
         {
             Detailed();
             keyF.gameObject.SetActive(room != 3 && keyF.sprite != null);
@@ -78,12 +84,23 @@ namespace CookAndRun.Delivery
             }
             else
             {
-                title.text = room == 1 ? "다리 걸기" : "뒤에서 날아차기!";
+                title.text = room == 1 ? $"다리 걸기   {lap} / 3" : "뒤에서 날아차기!";
                 hint.text = room == 1 ? (keyF.sprite != null ? "초록 구간에서 누르세요" : "초록 구간에서 [F]") :
                     ready ? "지금 눌러 피하세요!" : "초록 구간에 들어오면 피하세요";
                 Segment(start, end, Green);
                 Pointer(progress);
             }
+        }
+
+        public void ShowActionKey(Vector3 viewport, bool trip, bool ready)
+        {
+            actionKey.gameObject.SetActive(viewport.z > 0);
+            actionKey.anchorMin = actionKey.anchorMax = new Vector2(Mathf.Clamp(viewport.x, .09f, .91f), Mathf.Clamp(viewport.y, .22f, .80f));
+            actionKey.anchoredPosition = Vector2.zero;
+            actionKey.localScale = Vector3.one * (ready ? 1.15f : 1);
+            actionLetter.text = trip ? "F" : "SPACE";
+            actionLetter.fontSize = trip ? 26 : 15;
+            actionLetter.color = ready ? Green : Cream;
         }
 
         public void Recovery(float progress, double seconds)
@@ -92,6 +109,7 @@ namespace CookAndRun.Delivery
             keyF.gameObject.SetActive(false); spaceKey.gameObject.SetActive(false);
             hint.rectTransform.anchoredPosition = new Vector2(0, -31);
             hint.rectTransform.sizeDelta = new Vector2(428, 35);
+            actionKey.gameObject.SetActive(false);
             title.text = progress < .58f ? "넘어졌어요!" : "배달 가방 회수 중";
             hint.text = $"다시 일어나기까지 {seconds:0.0}초";
             Segment(0, progress, Red);
@@ -116,8 +134,17 @@ namespace CookAndRun.Delivery
         }
 
         void Pointer(float fraction) => marker.anchoredPosition = new Vector2((fraction - .5f) * TrackWidth, 0);
-        public void Hide() => panel.gameObject.SetActive(false);
-        public void Dispose() { if (panel != null) Object.Destroy(panel.gameObject); }
+        public void Hide()
+        {
+            panel.gameObject.SetActive(false);
+            actionKey.gameObject.SetActive(false);
+        }
+
+        public void Dispose()
+        {
+            if (panel != null) Object.Destroy(panel.gameObject);
+            if (actionKey != null) Object.Destroy(actionKey.gameObject);
+        }
 
         static RectTransform Box(RectTransform parent, string name, float width, float height, Color color)
         {

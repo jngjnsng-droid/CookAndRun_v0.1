@@ -22,6 +22,10 @@ public class StudioBriefingTests
         Assert.NotNull(cast);
         Assert.NotNull(cast.boss);
         Assert.NotNull(cast.secretaryTrip);
+        Assert.NotNull(cast.secretaryTripBack);
+        Assert.NotNull(cast.secretaryKickBack);
+        Assert.NotNull(cast.secretaryRun1);
+        Assert.NotNull(cast.secretaryRun2);
         Assert.NotNull(cast.secretaryIdol);
         Assert.NotNull(cast.secretaryKick);
         for (int room = 1; room <= 3; room++)

@@ -18,6 +18,11 @@ MonoBehaviour:
   secretaryIdol: {fileID: 21300000, guid: 02fe0d4a74204494a810745c0b89e577, type: 3}
   secretaryKickIdle: {fileID: 21300000, guid: 6bf6daed29fe455d8b22d37bd6f85fb2, type: 3}
   secretaryKick: {fileID: 21300000, guid: 5e99d15d7e7c4cc4b54aa1b92b43e76f, type: 3}
+  secretaryTripBack: {fileID: 21300000, guid: 72d171ce910c442da5e2758d435932fd, type: 3}
+  secretaryKickBack: {fileID: 21300000, guid: 624d18a1754f4e629fac7459f0865616, type: 3}
+  secretaryRun1: {fileID: 21300000, guid: 089fade4cbd04c0fad7f55c7467beef9, type: 3}
+  secretaryRun2: {fileID: 21300000, guid: 9b084974e79048809911b89b328a60af, type: 3}
+  courierFaceplant: {fileID: 21300000, guid: a5036548100b448ba65b4f79be659fff, type: 3}
   guests:
   - idle: {fileID: 21300000, guid: a98bc39b676f48d29e1387d5356bd1b5, type: 3}
     reach: {fileID: 21300000, guid: 8b48b3a5444544f2925c13d4c9e0e446, type: 3}

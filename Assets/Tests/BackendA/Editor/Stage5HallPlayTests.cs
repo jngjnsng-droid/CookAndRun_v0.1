@@ -37,7 +37,16 @@ public sealed class Stage5HallPlayTests
         yield return new ExitPlayMode();
     }
 
-    static IEnumerator PlayHall(bool loseBag)
+    [UnityTest]
+    public IEnumerator EarlyTripInputFallsAndWrongPaymentShowsTheGuestsResponse()
+    {
+        if (!Application.isPlaying) EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
+        yield return new EnterPlayMode();
+        foreach (var frame in StudioTestSteps.Frames(PlayHall(false, true))) yield return frame;
+        yield return new ExitPlayMode();
+    }
+
+    static IEnumerator PlayHall(bool loseBag, bool mistimeAndMispay = false)
     {
         yield return SceneManager.LoadSceneAsync("Stage5_Start");
         yield return Until(() => GameplayLoadingBridge.IsStage5KitchenScene(SceneManager.GetActiveScene().name) &&
@@ -86,6 +95,13 @@ public sealed class Stage5HallPlayTests
                     Assert.IsTrue(run.hud.ToggleOrders());
                     Assert.IsTrue(run.hud.ordersPanel.activeSelf);
                 }
+                if (room != 2)
+                {
+                    var back = room == 1 ? cast.secretaryTripBack : cast.secretaryKickBack;
+                    Assert.NotNull(back);
+                    yield return Until(() => secretary.enabled && secretary.sprite == back);
+                    Assert.Greater(secretary.transform.position.x, scene.player.position.x);
+                }
                 // 실제 바닥과 양끝 경계를 통과해 방해 구역까지 이동한다.
                 float approachDeadline = Time.realtimeSinceStartup + 20;
                 while (race.Phase == Stage5RacePhase.AwaitingEncounter && Time.realtimeSinceStartup < approachDeadline)
@@ -99,15 +115,13 @@ public sealed class Stage5HallPlayTests
                 Assert.IsFalse(scene.playerMovement.enabled);
                 Assert.IsFalse(run.hud.ordersPanel.activeSelf, "강제 방해가 시작되면 펼쳐 둔 주문창을 닫는다.");
                 Assert.IsFalse(run.hud.ToggleOrders());
-                var cue = GameObject.Find("StudioDoorCue").transform;
+                var canvas = scene.view.GetComponentInParent<Canvas>().rootCanvas.transform;
+                var cue = canvas.Find("StudioDoorCue");
                 var prompt = cue.Find("현관 상호작용").GetComponent<Image>();
                 Assert.IsFalse(prompt.gameObject.activeInHierarchy);
                 Assert.IsFalse(cue.GetComponent<DeliveryPixelButton>().raycastTarget);
-                Assert.AreEqual(room != 3, cue.Find("F 키캡").gameObject.activeInHierarchy);
-                Assert.AreEqual(room == 3, cue.Find("Space 키캡").gameObject.activeInHierarchy);
                 var idle = room == 1 ? cast.secretaryTripIdle : room == 2 ? cast.secretaryIdol : cast.secretaryKickIdle;
                 Assert.NotNull(idle);
-                Assert.AreSame(idle, secretary.sprite, $"제{room}대기실 등장 복장");
                 var presentation = scene.player.GetComponent<DeliveryCharacterPresentation>();
                 var courier = presentation != null && presentation.display != null ?
                     presentation.display : scene.player.GetComponent<SpriteRenderer>();
@@ -116,22 +130,42 @@ public sealed class Stage5HallPlayTests
                 float shoe = secretary.bounds.min.y + secretary.bounds.size.y * 4 / 384;
                 float floor = courier.bounds.min.y + courier.bounds.size.y * .12f;
                 Assert.That(shoe, Is.EqualTo(floor).Within(.04f), "비서와 배달원 신발이 같은 복도 바닥에 놓여야 한다.");
-                double began = flow.Session.ElapsedSeconds;
+                var inputCue = cue.Find(room == 3 ? "Space 키캡" : "F 키캡");
+                yield return Until(() => inputCue.gameObject.activeInHierarchy);
+                var marker = (RectTransform)cue.Find("조작 게이지/현재 위치");
+                var label = cue.Find("동작").GetComponent<Text>();
+                float Pointer() => marker.anchoredPosition.x / 410f + .5f;
+                if (room != 2) Assert.IsTrue(canvas.Find("StudioActionKey").gameObject.activeInHierarchy);
                 if (room == 1 && loseBag)
                 {
-                    yield return Until(() => flow.Session.ElapsedSeconds-began >= 1.04);
+                    yield return Until(() => label.text.Contains("3 / 3") && Pointer() >= .57f && Pointer() <= .67f);
                     yield return Tap(hall,keyboard,Key.F);
-                    Assert.AreEqual(Stage5RacePhase.AwaitingDelivery,race.Phase);
+                    Assert.AreEqual(Stage5RacePhase.Encounter,race.Phase);
+                    yield return Until(() => hall.CourierLift > .18f);
+                    var suit = scene.player.Find("Stage5 Costume");
+                    Assert.That(suit.GetComponent<SpriteRenderer>().sprite.name, Does.StartWith("ProtagonistRun"));
+                    yield return Until(() => race.Phase == Stage5RacePhase.AwaitingDelivery);
                 }
                 else if (room == 1)
                 {
                     yield return VerifyActivePose(secretary, cast.secretaryTrip);
+                    if (mistimeAndMispay)
+                    {
+                        Assert.Less(Pointer(), .48f);
+                        yield return Tap(hall, keyboard, Key.F);
+                    }
+                    else yield return Until(() => label.text.Contains("3 / 3"));
                     yield return Until(() => race.Phase == Stage5RacePhase.Recovering);
                     Assert.AreSame(idle, secretary.sprite, "넘어진 뒤에도 같은 복장으로 도망간다.");
                     double recoveryStarted = flow.Session.ElapsedSeconds;
                     double rivalAtFall = flow.Session.RivalProgress01;
                     hall.OpenDoor();
                     Assert.IsNull(Object.FindFirstObjectByType<StudioFirstPersonHandOff>());
+                    yield return Until(() => hall.CourierSquash > .5f && hall.transform.Find("앞니 2") != null);
+                    Assert.IsTrue(hall.ShowingFaceplant);
+                    Assert.AreSame(cast.courierFaceplant, hall.transform.Find("얼굴부터 착지").GetComponent<SpriteRenderer>().sprite);
+                    Assert.IsTrue(hall.transform.Find("앞니 1").GetComponent<SpriteRenderer>().enabled);
+                    Assert.IsTrue(hall.transform.Find("앞니 2").GetComponent<SpriteRenderer>().enabled);
                     yield return Until(() => race.Phase == Stage5RacePhase.AwaitingDelivery);
                     Assert.That(flow.Session.ElapsedSeconds - recoveryStarted, Is.GreaterThan(2.8));
                     Assert.That(flow.Session.RivalProgress01, Is.GreaterThan(rivalAtFall));
@@ -153,8 +187,12 @@ public sealed class Stage5HallPlayTests
                 else
                 {
                     yield return VerifyActivePose(secretary, cast.secretaryKick);
-                    yield return Until(() => flow.Session.ElapsedSeconds - began >= 1.15);
+                    float playerX = Camera.main.WorldToViewportPoint(scene.player.position).x;
+                    Assert.That(playerX, Is.InRange(.1f, .85f), "회피 타이밍에 주인공이 사장 게이지에 가려지면 안 된다.");
+                    yield return Until(() => Pointer() >= .66f && Pointer() <= .75f);
                     yield return Tap(hall, keyboard, Key.Space);
+                    yield return Until(() => hall.CourierLift > .07f);
+                    yield return Until(() => race.Phase == Stage5RacePhase.AwaitingDelivery);
                 }
                 Assert.AreSame(idle, secretary.sprite, $"제{room}대기실 퇴장 복장");
                 Assert.AreEqual(Stage5RacePhase.AwaitingDelivery, race.Phase,
@@ -180,6 +218,8 @@ public sealed class Stage5HallPlayTests
                 Assert.IsFalse(run.hud.ToggleOrders());
                 yield return Until(() => guest.transform.Find("Desk/DeliveryBags").gameObject.activeInHierarchy);
                 Assert.IsTrue(guest.transform.Find("Desk/Receipt").gameObject.activeInHierarchy);
+                var speech = guest.transform.Find("Desk/Reaction").GetComponentInChildren<Text>();
+                Assert.That(speech.text, Does.Contain(room == 1 ? "기자 회견" : room == 2 ? "손을 내릴게요" : "사장님"));
                 var leaf=guest.transform.Find("Desk/Doorway/DoorLeaf");
                 Assert.Less(leaf.localScale.x,.1f,"열린 문을 통과해 손님이 보여야 한다.");
                 var resident=guest.transform.Find("Desk/Doorway/Resident").GetComponent<Image>();
@@ -212,6 +252,16 @@ public sealed class Stage5HallPlayTests
                     string.Join(", ", rows.GetComponentsInChildren<Image>(true).Where(image=>image.name=="Icon" && image.sprite==null)
                         .Select(image=>image.transform.parent.GetComponentInChildren<Text>().text)));
                 bool cash = order.payment == DeliveryPayment.Cash;
+                if (mistimeAndMispay)
+                {
+                    Click(guest, cash ? "Prepaid" : "Cash");
+                    yield return null;
+                    Click(guest, "Prepaid");
+                    yield return Until(() => guest != null && guest.transform.Find("Desk/Reaction").gameObject.activeInHierarchy);
+                    Assert.That(guest.transform.Find("Desk/Reaction").GetComponentInChildren<Text>().text, Does.Contain("계산이 안 맞는데"));
+                    Assert.AreEqual(Stage5RacePhase.WrongDelivery, race.Phase);
+                    yield break;
+                }
                 Click(guest, cash ? "Cash" : "Prepaid");
                 yield return null;
                 CheckGaugeClearance((RectTransform)guest.transform.Find("Desk/Payment"));
@@ -224,6 +274,8 @@ public sealed class Stage5HallPlayTests
                 Click(guest, cash ? "Confirm" : "Prepaid");
                 Assert.IsTrue(StudioFirstPersonHandOff.ShowingHandoff);
                 yield return Until(() => guest.transform.Find("Desk/Reaction").gameObject.activeInHierarchy);
+                speech = guest.transform.Find("Desk/Reaction").GetComponentInChildren<Text>();
+                Assert.That(speech.text, Does.Contain(room == 1 ? "재주문 버튼" : room == 2 ? "춤추게" : "패티 즙"));
                 if(room==2) Assert.LessOrEqual(resident.sprite.rect.height,161);
                 if(room<3)
                 {

@@ -172,6 +172,7 @@ namespace CookAndRun.Delivery
             var bag = session.ReadBag(id);
             if (bag == null) return;
             int number = System.Array.IndexOf(session.PackedBagIds, id) + 1;
+            doorway.HideSpeech();
             selectedBag = id; selectedRevision = session.Revision;
             contents.gameObject.SetActive(true);
             contentsTitle.text=$"봉투 {number} · 내용";
@@ -282,8 +283,8 @@ namespace CookAndRun.Delivery
                 if(handoffAge<.9f){ doorway.Handoff(handoffAge/.9f); return; }
                 if(!showedReaction)
                 {
-                    showedReaction=true; doorway.React(positive);
-                    reactionRemaining=Mathf.Max(1.25f,GameAudio.PlayDelivery(accepted,positive,NpcVoice.Male,this));
+                    showedReaction=true; doorway.React(accepted);
+                    reactionRemaining=Mathf.Max(2.25f,GameAudio.PlayDelivery(accepted,positive,NpcVoice.Male,this));
                 }
                 reactionRemaining-=dt;
                 if(reactionRemaining<=0)
@@ -304,7 +305,7 @@ namespace CookAndRun.Delivery
                 if(!CanEdit)return;
                 openingAge+=dt;
                 doorway.Swing(Mathf.Clamp01((openingAge-.18f)/.60f));
-                if(openingAge>=.78f){doorReady=true;ShowBags();GameAudio.Play(SoundCue.BagOpen);}
+                if(openingAge>=.78f){doorReady=true;ShowBags();doorway.Greet();GameAudio.Play(SoundCue.BagOpen);}
                 return;
             }
             if (!CanEdit) return;
