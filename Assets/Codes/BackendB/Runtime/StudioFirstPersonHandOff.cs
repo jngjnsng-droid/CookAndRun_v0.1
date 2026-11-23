@@ -18,12 +18,22 @@ namespace CookAndRun.Delivery
         bool NeedsChange => chosenPayment == DeliveryPayment.Cash && order.payment == DeliveryPayment.Cash;
         DeliveryOrder order;
         RectTransform layout, bags;
-        Image portrait;
+        RectTransform receipt, contents, bagRows;
+        StudioGuestDoorway doorway;
+        DeliveryArtAssets art;
+        DeliveryAssetPack pack;
+        float openingAge, handoffAge;
+        bool doorReady, positive, showedReaction, doorClosing;
+        static StudioFirstPersonHandOff delivering;
+        static Color32 Charcoal => StudioBriefing.Charcoal;
+        internal static Color32 Ivory => StudioBriefing.Ivory;
+        internal static Color32 Gold => StudioBriefing.Gold;
+        /// <summary>결과 화면 담당이 매 프레임 읽는다. 결승 봉투가 수락된 뒤 문이 닫힐 때까지 true다.</summary>
+        public static bool ShowingHandoff => delivering != null && delivering.isActiveAndEnabled;
         SpriteRenderer[] playerSprites;
-        Text details, instruction;
+        Text instruction, contentsTitle;
         ScrollRect bagContents;
         SchoolPaymentView payment;
-        StudioCast cast;
         bool reacting;
         float reactionRemaining;
         int paymentFrame;
@@ -51,11 +61,12 @@ namespace CookAndRun.Delivery
             bounds.SetParent(canvasRoot, false);
             bounds.anchorMin = Vector2.zero; bounds.anchorMax = Vector2.one;
             bounds.offsetMin = bounds.offsetMax = Vector2.zero;
-            overlay.GetComponent<Image>().color = new Color(0.09f, 0.055f, 0.035f, .59f);
+            overlay.GetComponent<Image>().color = new Color(.09f,.075f,.08f,1);
             overlay.run = run; overlay.token = run.AttemptToken; overlay.room = roomNumber;
             overlay.order = run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[index]);
-            overlay.Build();
-            var player = FindFirstObjectByType<Stage1DeliveryController>()?.player;
+            var scene = FindFirstObjectByType<Stage1DeliveryController>();
+            overlay.Build(scene);
+            var player = scene.player;
             if (player != null)
             {
                 overlay.playerSprites = player.GetComponentsInChildren<SpriteRenderer>(true)
@@ -66,46 +77,74 @@ namespace CookAndRun.Delivery
             return overlay;
         }
 
-        void Build()
+        void Build(Stage1DeliveryController scene)
         {
-            layout = Rect(transform, "Desk", Vector2.zero, new Vector2(1280, 720));
-            cast = StudioCast.Load();
-            // 세 원화가 같은 384px 캔버스를 쓴다. 더 크게 그려 둔 최홍만의 체격 차이와 발 위치를 그대로 보존한다.
-            portrait = DeliverySharedArtwork.Picture(layout, "Guest", cast?.Guest(room, StudioGuestPose.Reach),
-                Vector2.zero, new Vector2(720,720));
-            Fit();
-            bags = Rect(layout, "DeliveryBags", new Vector2(270,0), new Vector2(525,562));
-            DeliverySharedArtwork.Panel(bags.gameObject);
-            var title = DeliverySharedArtwork.Label(bags, "Destination", run.DestinationLabel(order.destinationId), new Vector2(0,242),new Vector2(470,46),28);
-            title.alignment = TextAnchor.MiddleCenter;
-            DeliverySharedArtwork.Label(bags,"Order",order.requestText,new Vector2(0,153),new Vector2(460,128),19);
-            var ids = run.Batch.Delivery.PackedBagIds;
-            for (int i = 0; i < ids.Length; i++)
+            layout = Rect(transform, "Desk", Vector2.zero, new Vector2(1280,720));
+            layout.gameObject.AddComponent<RectMask2D>();
+            art = scene.view.art;
+            pack = scene.view.assetPack;
+            doorway = new StudioGuestDoorway(layout,room,scene);
+            receipt = Rect(layout,"Receipt",new Vector2(-416,232),new Vector2(424,228));
+            DarkPanel(receipt);
+            var title = Caption(receipt,"Destination","주문 요청사항 · " + run.DestinationLabel(order.destinationId),
+                new Vector2(0,83),new Vector2(390,36),24);
+            title.color=Gold; title.alignment=TextAnchor.MiddleLeft;
+            var request = Caption(receipt,"Order",order.requestText,new Vector2(0,-18),new Vector2(388,148),20);
+            request.alignment=TextAnchor.MiddleLeft;
+            if (!order.awkwardKorean)
             {
-                string id = ids[i];
-                Button(bags, "Bag" + (i + 1), "봉투 " + (i + 1), new Vector2((i - (ids.Length - 1) * .5f) * 89,57),
-                    new Vector2(86,45), () => Select(id));
+                var foods=order.expected.foods;
+                for(int i=0;i<foods.Count;i++)
+                {
+                    float x=-190+(i+.5f)*380/foods.Count;
+                    DeliverySharedArtwork.Picture(receipt,"Food"+i,art.Food(foods[i].id),
+                        new Vector2(x-13,45),new Vector2(39,36));
+                    Caption(receipt,"Quantity"+i,"×"+foods[i].count,new Vector2(x+19,45),new Vector2(42,35),18);
+                }
+                request.rectTransform.anchoredPosition=new Vector2(0,-37);
+                request.rectTransform.sizeDelta=new Vector2(388,124);
+                request.fontSize=19;
             }
-            var viewport = Rect(bags,"BagDetails",new Vector2(0,-36),new Vector2(466,136));
-            viewport.gameObject.AddComponent<Image>().color = Color.clear;
+
+            bags = Rect(layout,"DeliveryBags",new Vector2(-448,-141),new Vector2(340,396));
+            DarkPanel(bags);
+            Caption(bags,"Heading","배달 가방",new Vector2(0,163),new Vector2(270,42),26).color=Gold;
+            DeliverySharedArtwork.Picture(bags,"BagArt",pack.bag,new Vector2(0,12),new Vector2(300,245));
+            var ids = run.Batch.Delivery.PackedBagIds;
+            for (int i=0;i<ids.Length;i++)
+            {
+                var id=ids[i];
+                float x=i<3?(i-1)*66:(i-3.5f)*102;
+                var slot=Button(bags,"Bag"+(i+1),"",new Vector2(x,i<3?13:-45),new Vector2(63,57),()=>Select(id));
+                slot.GetComponent<Image>().color=Color.clear;
+                slot.transition=Selectable.Transition.None;
+                DeliverySharedArtwork.Picture(slot.transform,"Envelope",pack.envelope,Vector2.zero,new Vector2(57,49));
+                var number=Caption(slot.transform,"Number",(i+1).ToString(),new Vector2(15,-10),new Vector2(22,22),17);
+                number.color=Color.white;
+                number.gameObject.AddComponent<Outline>().effectColor=Color.black;
+            }
+            instruction=Caption(bags,"Instruction","",new Vector2(0,-115),new Vector2(320,38),18);
+            Button(bags,"Close","복도로",new Vector2(0,-156),new Vector2(245,43),Close);
+
+            contents=Rect(layout,"Contents",new Vector2(368,-51),new Vector2(342,538));
+            DarkPanel(contents);
+            contentsTitle=Caption(contents,"Title","봉투 내용",new Vector2(0,233),new Vector2(318,42),25);
+            contentsTitle.color=Gold;
+            var viewport=Rect(contents,"Scroll",new Vector2(0,41),new Vector2(308,324));
+            viewport.gameObject.AddComponent<Image>().color=Color.clear;
             viewport.gameObject.AddComponent<RectMask2D>();
-            bagContents = viewport.gameObject.AddComponent<ScrollRect>();
-            bagContents.viewport = viewport; bagContents.horizontal = false;
-            bagContents.movementType = ScrollRect.MovementType.Clamped;
-            bagContents.scrollSensitivity = 28;
-            details = DeliverySharedArtwork.Label(viewport,"Contents","",Vector2.zero,new Vector2(460,136),18);
-            details.alignment = TextAnchor.UpperLeft;
-            var detailsRect = details.rectTransform;
-            detailsRect.anchorMin = detailsRect.anchorMax = detailsRect.pivot = new Vector2(.5f,1);
-            bagContents.content = detailsRect;
-            instruction = DeliverySharedArtwork.Label(bags,"Instruction","",new Vector2(0,-123),new Vector2(460,42),18);
-            instruction.alignment = TextAnchor.MiddleCenter;
-            Button(bags,"Prepaid","선결제 전달",new Vector2(-114,-176),new Vector2(216,48),()=>Choose(DeliveryPayment.Prepaid));
-            Button(bags,"Cash","현금 받고 전달",new Vector2(114,-176),new Vector2(216,48),()=>Choose(DeliveryPayment.Cash));
-            Button(bags,"Close","복도로",new Vector2(0,-234),new Vector2(178,42),Close);
-            payment = Rect(layout, "Payment",Vector2.zero,Vector2.zero).gameObject.AddComponent<SchoolPaymentView>();
-            payment.Bind(Confirm, ShowBags, Close, Adjust, true);
-            ShowBags();
+            bagContents=viewport.gameObject.AddComponent<ScrollRect>();
+            bagContents.viewport=viewport;bagContents.horizontal=false;
+            bagContents.movementType=ScrollRect.MovementType.Clamped;bagContents.scrollSensitivity=31;
+            bagRows=Rect(viewport,"Items",Vector2.zero,new Vector2(303,324));
+            bagRows.anchorMin=bagRows.anchorMax=bagRows.pivot=new Vector2(.5f,1);
+            bagContents.content=bagRows;
+            Button(contents,"Prepaid","선결제 전달",new Vector2(0,-161),new Vector2(300,48),()=>Choose(DeliveryPayment.Prepaid));
+            Button(contents,"Cash","현금 받고 전달",new Vector2(0,-218),new Vector2(300,48),()=>Choose(DeliveryPayment.Cash));
+            payment=Rect(layout,"Payment",Vector2.zero,Vector2.zero).gameObject.AddComponent<SchoolPaymentView>();
+            payment.Bind(Confirm,ShowBags,Close,Adjust,true);
+            bags.gameObject.SetActive(false);contents.gameObject.SetActive(false);
+            Fit();
         }
 
         bool CanEdit => IsOpen && !reacting && run != null && !run.Ended && token == run.AttemptToken &&
@@ -114,8 +153,8 @@ namespace CookAndRun.Delivery
         void ShowBags()
         {
             if (!CanEdit) return;
-            payment.Hide(); bags.gameObject.SetActive(true);
-            selectedBag = null; change = 0; details.text = "";
+            payment.Hide(); bags.gameObject.SetActive(true); contents.gameObject.SetActive(false);
+            selectedBag = null; change = 0;
             instruction.text = run.Batch.Delivery.BagCount == 0 ? "배달할 봉투가 없어요." : "전달할 봉투를 골라 주세요.";
         }
 
@@ -127,14 +166,39 @@ namespace CookAndRun.Delivery
             if (bag == null) return;
             int number = System.Array.IndexOf(session.PackedBagIds, id) + 1;
             selectedBag = id; selectedRevision = session.Revision;
-            string foods = string.Join(" · ", bag.contents.foods.Select(item => $"{item.label} ×{item.count}"));
-            string burgers = string.Join("\n", bag.contents.burgers.Select((burger,index) =>
-                $"버거 {index + 1}  " + string.Join(", ",burger.ingredients.Select(item => $"{item.label} ×{item.count}"))));
-            details.text = $"봉투 {number}  ·  {foods}\n{burgers}";
-            details.rectTransform.sizeDelta = new Vector2(460,Mathf.Max(136,details.preferredHeight + 4));
-            bagContents.StopMovement(); bagContents.verticalNormalizedPosition = 1;
-            instruction.text = "주문에 적힌 결제 방식을 선택하세요.";
+            contents.gameObject.SetActive(true);
+            contentsTitle.text=$"봉투 {number} · 내용";
+            foreach(Transform row in bagRows) { row.gameObject.SetActive(false); Destroy(row.gameObject); }
+            float y=0;
+            AddGroup("주문한 음식",bag.contents.foods,ref y);
+            for(int i=0;i<bag.contents.burgers.Count;i++)
+                AddGroup($"햄버거 {i+1} · 구성 재료",bag.contents.burgers[i].ingredients,ref y);
+            bagRows.sizeDelta=new Vector2(303,Mathf.Max(-y,324));
+            bagContents.StopMovement();bagContents.verticalNormalizedPosition=1;
+            instruction.text=$"봉투 {number} 선택";
             GameAudio.Play(SoundCue.BagOpen);
+        }
+
+        void AddGroup(string heading,System.Collections.Generic.List<Amount> items,ref float y)
+        {
+            var header=Caption(bagRows,"Group",heading,Vector2.zero,new Vector2(294,32),19);
+            RowPosition(header.rectTransform,0,y-16);header.alignment=TextAnchor.MiddleLeft;header.color=Gold;y-=38;
+            for(int i=0;i<items.Count;i++)
+            {
+                float x=i%2==0?-76:74;
+                var entry=items[i];
+                var item=Rect(bagRows,"Item",Vector2.zero,new Vector2(148,45));
+                RowPosition(item,x,y-21);
+                DeliverySharedArtwork.Picture(item,"Icon",art.Food(entry.id),new Vector2(-54,0),new Vector2(34,34));
+                var text=Caption(item,"Count",entry.label+" ×"+entry.count,new Vector2(19,0),new Vector2(110,44),16);
+                text.alignment=TextAnchor.MiddleLeft;
+                if(i%2==1 || i==items.Count-1)y-=45;
+            }
+            y-=9;
+        }
+        static void RowPosition(RectTransform r,float x,float y)
+        {
+            r.anchorMin=r.anchorMax=new Vector2(.5f,1);r.anchoredPosition=new Vector2(x,y);
         }
 
         void Choose(DeliveryPayment choice)
@@ -147,7 +211,7 @@ namespace CookAndRun.Delivery
                 return;
             }
             chosenPayment = choice;
-            change = 0; paymentFrame = Time.frameCount; bags.gameObject.SetActive(false);
+            change = 0; paymentFrame = Time.frameCount; bags.gameObject.SetActive(false); contents.gameObject.SetActive(false);
             if (NeedsChange) payment.ShowCash(order, change);
             else if (choice == DeliveryPayment.Cash) payment.ShowUnpaidCashChoice();
             else payment.ShowChoice();
@@ -171,22 +235,69 @@ namespace CookAndRun.Delivery
                 payment.ShowMessage(rejection);
                 return;
             }
-            reacting = true; payment.Hide();
-            portrait.sprite = cast?.Guest(room,result.Success?StudioGuestPose.Happy:StudioGuestPose.Displeased);
+            reacting = true; delivering = this; positive = result.Success; payment.Hide();
+            doorway.Handoff(0);
             GameAudio.Play(SoundCue.Handoff);
-            reactionRemaining = Mathf.Max(.75f, GameAudio.PlayDelivery(result,result.Success,NpcVoice.Male,this));
+            accepted = result;
             run.NotifyChanged();
             GameFlowController.Instance.PublishStage1Settlement();
-            if (run.Ended) Close();
         }
 
+        DeliveryResult accepted;
+        RectTransform summary;
+        void ShowSummary()
+        {
+            receipt.gameObject.SetActive(false);
+            summary=Rect(layout,"DeliveryResult",new Vector2(0,-20),new Vector2(364,286));
+            DarkPanel(summary);
+            Caption(summary,"Title","배달 결과",new Vector2(0,100),new Vector2(320,45),28).color=Gold;
+            Caption(summary,"Room",run.DestinationLabel(order.destinationId),new Vector2(0,54),new Vector2(320,35),21);
+            Caption(summary,"Result","음식 · 배달 조건 일치",new Vector2(0,10),new Vector2(320,40),22);
+            Caption(summary,"Count",$"정확한 배달   {room} / 3",new Vector2(0,-36),new Vector2(320,36),20);
+            Button(summary,"Next","확인 · 다음 배달",new Vector2(0,-94),new Vector2(288,46),Close);
+        }
         void Update()
         {
-            if (run == null || run.Ended || run.AttemptToken != token) { Close(); return; }
+            if (run == null || run.AttemptToken != token) { Close(); return; }
+            var flow=GameFlowController.Instance;
+            if (flow==null || flow.IsSwitchingScene) { Close(); return; }
+            if (summary != null)
+            {
+                if(run.Ended) Close();
+                else if(flow.CanAcceptActions && Keyboard.current?.fKey.wasPressedThisFrame==true) Close();
+                return;
+            }
+            if (flow.IsSystemMenuOpen || flow.Session.IsPaused) return;
+            float dt=Time.unscaledDeltaTime;
             if (reacting)
             {
-                if (GameFlowController.Instance.CanAcceptActions) reactionRemaining -= Time.unscaledDeltaTime;
-                if (reactionRemaining <= 0) Close();
+                handoffAge+=dt;
+                if(handoffAge<.9f){ doorway.Handoff(handoffAge/.9f); return; }
+                if(!showedReaction)
+                {
+                    showedReaction=true; doorway.React(positive);
+                    reactionRemaining=Mathf.Max(1.25f,GameAudio.PlayDelivery(accepted,positive,NpcVoice.Male,this));
+                }
+                reactionRemaining-=dt;
+                if(reactionRemaining<=0)
+                {
+                    if(!doorClosing){doorClosing=true;GameAudio.Play(SoundCue.DoorClose);}
+                    doorway.Shut(Mathf.Clamp01(-reactionRemaining/.48f));
+                    if(reactionRemaining<=-.48f)
+                    {
+                        if(run.Ended) Close();
+                        else ShowSummary();
+                    }
+                }
+                return;
+            }
+            if(run.Ended){ Close(); return; }
+            if(!doorReady)
+            {
+                if(!CanEdit)return;
+                openingAge+=dt;
+                doorway.Swing(Mathf.Clamp01((openingAge-.18f)/.60f));
+                if(openingAge>=.78f){doorReady=true;ShowBags();GameAudio.Play(SoundCue.BagOpen);}
                 return;
             }
             if (!CanEdit) return;
@@ -208,14 +319,11 @@ namespace CookAndRun.Delivery
             float scale = Mathf.Min(area.width / 1280f, area.height / 720f);
             if (scale <= 0) return;
             layout.localScale = Vector3.one * scale;
-            // 공통 384px 원화의 아래쪽 투명 여백(4px)을 화면 밖으로 보낸다. 4:3에서도 상반신의 단면이 뜨지 않는다.
-            float portraitHeight = portrait.rectTransform.sizeDelta.y;
-            portrait.rectTransform.anchoredPosition = new Vector2(-306,
-                portraitHeight * (.5f - 4f / 384f) - area.height * .5f / scale);
         }
         void Close() { gameObject.SetActive(false); Destroy(gameObject); }
         void OnDisable()
         {
+            if(delivering==this) delivering=null;
             GameAudio.StopVoice(this);
             if (playerSprites == null) return;
             foreach (var sprite in playerSprites)
@@ -223,17 +331,44 @@ namespace CookAndRun.Delivery
             playerSprites = null;
         }
 
-        static RectTransform Rect(Transform parent,string name,Vector2 position,Vector2 size)
+        void OnDestroy() => doorway?.Dispose();
+
+        internal static RectTransform Rect(Transform parent,string name,Vector2 position,Vector2 size)
         {
             var rect = new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();
             rect.SetParent(parent,false); DeliverySharedArtwork.Place(rect,position,size); return rect;
         }
-        static void Button(Transform parent,string name,string caption,Vector2 position,Vector2 size,System.Action action)
+        internal static Text Caption(Transform parent,string name,string value,Vector2 position,Vector2 size,int font)
         {
-            var button = DeliveryReadableStyle.CreateButton(parent,name,caption);
+            var label=DeliverySharedArtwork.Label(parent,name,value,position,size,font);
+            label.color=Ivory;label.alignment=TextAnchor.MiddleCenter;
+            return label;
+        }
+        internal static void DarkPanel(RectTransform panel)
+        {
+            var image=panel.GetComponent<Image>();
+            if(image!=null) image.enabled=false;
+            var frame=Rect(panel,"StudioFrame",Vector2.zero,panel.sizeDelta);
+            frame.SetAsFirstSibling();
+            frame.gameObject.AddComponent<DeliveryPixelButton>().color=Charcoal;
+        }
+        internal static void DarkButton(Button button)
+        {
+            var image=button.GetComponent<Image>();
+            image.color=new Color(.30f,.23f,.23f);
+            button.transition=Selectable.Transition.ColorTint;
+            var colors=button.colors; colors.highlightedColor=new Color(1,.91f,.70f);
+            colors.pressedColor=new Color(.76f,.65f,.56f);button.colors=colors;
+            var label=button.GetComponentInChildren<Text>(true);
+            label.color=Ivory;
+        }
+        static Button Button(Transform parent,string name,string caption,Vector2 position,Vector2 size,System.Action action)
+        {
+            var button=DeliveryReadableStyle.CreateButton(parent,name,caption);
             DeliverySharedArtwork.Place((RectTransform)button.transform,position,size);
-            DeliverySharedArtwork.Button(button);
+            DeliverySharedArtwork.Button(button);DarkButton(button);
             button.onClick.AddListener(()=>action());
+            return button;
         }
     }
 }

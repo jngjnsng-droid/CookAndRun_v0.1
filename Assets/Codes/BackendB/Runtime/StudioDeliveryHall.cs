@@ -9,8 +9,9 @@ namespace CookAndRun.Delivery
     /// <summary>결승 복도의 실제 문 기준으로 이동, 비서의 등장과 입력을 연결한다. 시간·승패·배달 정산은 A가 소유한다.</summary>
     public sealed class StudioDeliveryHall : MonoBehaviour
     {
-        const float TimingDuration = 2.1f, TugDuration = 3f, KickDuration = 1.8f;
-        const int TugPresses = 6;
+        const float TimingDuration = 1.8f, TugDuration = 2.5f, KickDuration = 1.65f;
+        const int TugPresses = 8;
+        int lastPressFrame = -1;
         Stage1DeliveryController scene;
         Stage1Run run;
         GameFlowController flow;
@@ -165,9 +166,12 @@ namespace CookAndRun.Delivery
             float duration = room == 1 ? TimingDuration : room == 2 ? TugDuration : KickDuration;
             float t = Mathf.Clamp01(age / duration);
             var key = Keyboard.current;
-            bool fresh = Time.frameCount != eventFrame && key != null;
+            bool fresh = Time.frameCount != eventFrame && Time.frameCount != lastPressFrame && key != null;
             bool pressed = fresh && (room == 3 ? key.spaceKey.wasPressedThisFrame : key.fKey.wasPressedThisFrame);
-            bool inWindow = room == 1 ? t >= .48f && t <= .82f : t >= .54f;
+            if (pressed) lastPressFrame = Time.frameCount;
+            float windowStart = room == 1 ? .53f : .62f;
+            float windowEnd = room == 1 ? .72f : .83f;
+            bool inWindow = t >= windowStart && t <= windowEnd;
             secretary.enabled = true;
             if (room == 1 && t > .25f) secretary.sprite = cast?.secretaryTrip;
             else if (room == 3 && t > .46f) secretary.sprite = cast?.secretaryKick;
@@ -182,7 +186,7 @@ namespace CookAndRun.Delivery
             bag.enabled = room == 2;
             if (bag.enabled) Place(bag, x + .28f + Mathf.Sin(age * 20) * .08f, floorY + worldHeight * .32f);
             if (room == 2 && pressed && t < 1) presses++;
-            panel.Encounter(room, t, presses, TugPresses, inWindow);
+            panel.Encounter(room, t, presses, TugPresses, windowStart, windowEnd, inWindow);
             if (t >= 1) FinishEncounter(false);
             else if (room == 2) { if (presses >= TugPresses) FinishEncounter(true); }
             else if (pressed) FinishEncounter(inWindow);

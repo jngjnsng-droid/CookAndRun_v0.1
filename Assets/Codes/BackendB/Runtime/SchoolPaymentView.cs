@@ -39,6 +39,13 @@ namespace CookAndRun.Delivery
             Button(cash.transform,"Confirm","거스름돈 주고 전달",new Vector2(0,-112),new Vector2(320,44),confirm);
             SchoolIllustratedGuide.Picture(transform,"CashIcon",SchoolGuideArt.Load().cash,new Vector2(-128,153),new Vector2(40,36));
             heading.rectTransform.anchoredPosition=new Vector2(20,153);heading.rectTransform.sizeDelta=new Vector2(250,42);
+            if (studio)
+            {
+                StudioFirstPersonHandOff.DarkPanel(panel);
+                foreach (var button in GetComponentsInChildren<Button>(true)) StudioFirstPersonHandOff.DarkButton(button);
+                foreach (var label in GetComponentsInChildren<Text>(true)) label.color=StudioFirstPersonHandOff.Ivory;
+                heading.color=StudioFirstPersonHandOff.Gold;
+            }
             Hide();
         }
         public void ShowChoice()

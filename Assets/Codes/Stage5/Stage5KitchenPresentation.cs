@@ -31,6 +31,33 @@ namespace CookAndRun.Stage5
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reset() { activeKitchen = null; }
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void RegisterDeliveryCostume()
+        {
+            SceneManager.sceneLoaded -= DressCourier;
+            SceneManager.sceneLoaded += DressCourier;
+        }
+
+        static void DressCourier(Scene scene, LoadSceneMode mode)
+        {
+            if (scene.name != "Stage5_Delivery") return;
+            var movement = FindFirstObjectByType<PlayerMovement>();
+            if (movement != null) movement.StartCoroutine(DressAfterPlacement(movement));
+        }
+
+        static IEnumerator DressAfterPlacement(PlayerMovement movement)
+        {
+            yield return null;
+            var display = movement.GetComponent<CookAndRun.Delivery.DeliveryCharacterPresentation>()?.display;
+            if (display == null || display.sprite == null) yield break;
+            var bounds = display.bounds;
+            AttachCostume(movement, Resources.Load<Texture2D>("Stage5/ProtagonistIdleWalkV4"),
+                bounds.size.y * .83f, bounds.min.y + bounds.size.y * .12f);
+            var costume = movement.transform.Find("Stage5 Costume");
+            costume.GetComponent<Stage5CostumeVisibility>().deliveryDisplay = display;
+            display.forceRenderingOff = true;
+        }
+
         /// <summary>프론트 주방 설치가 조리 스테이션 생성 전에 호출. 5번 외에는 null, 5번은 이번 표시 루트 반환.
         /// 기존 Kitchen/씬 파일과 공유 설정은 수정하지 않고 런타임 표시만 교체한다.</summary>
         public static Stage5KitchenPresentation Prepare(Scene scene)
@@ -270,8 +297,8 @@ namespace CookAndRun.Stage5
 
     sealed class Stage5CostumeVisibility : MonoBehaviour
     {
-        internal SpriteRenderer source, visual;
-        void LateUpdate() { if (source != null && visual != null) { visual.enabled = source.enabled; visual.flipX = source.flipX; } }
+        internal SpriteRenderer source, visual, deliveryDisplay;
+        void LateUpdate() { if (source != null && visual != null) { visual.enabled = source.enabled; visual.flipX = source.flipX; if (deliveryDisplay != null) transform.rotation = deliveryDisplay.transform.rotation; } }
         void OnDestroy() { if (source != null) source.forceRenderingOff = false; }
     }
 }

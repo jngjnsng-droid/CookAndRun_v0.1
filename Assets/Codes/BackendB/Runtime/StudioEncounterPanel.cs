@@ -62,15 +62,13 @@ namespace CookAndRun.Delivery
             keyF.gameObject.SetActive(false); spaceKey.gameObject.SetActive(false);
         }
 
-        public void Encounter(int room, float progress, int taps, int goal, bool ready)
+        public void Encounter(int room, float progress, int taps, int goal, float start, float end, bool ready)
         {
             Detailed();
             keyF.gameObject.SetActive(room != 3 && keyF.sprite != null);
             spaceKey.gameObject.SetActive(room == 3);
             hint.rectTransform.anchoredPosition = new Vector2(37, -31);
             hint.rectTransform.sizeDelta = new Vector2(318, 35);
-            float start = room == 1 ? .48f : .54f;
-            float end = room == 1 ? .82f : 1;
             if (room == 2)
             {
                 title.text = "가방을 지켜요!    " + taps + " / " + goal;

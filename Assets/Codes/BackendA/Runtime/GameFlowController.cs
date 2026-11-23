@@ -50,7 +50,7 @@ namespace CookAndRun.Progression
         {
             string scene = SceneManager.GetActiveScene().name;
             bool schoolKitchen = Session?.ChapterNumber == 2 && scene == "Kitchen";
-            bool studioKitchen = Session?.StudioRace != null && (scene == "Kitchen" || scene == "Stage5_Kitchen");
+            bool studioKitchen = Session?.StudioRace != null && GameplayLoadingBridge.IsKitchenScene(scene);
             if(owner==null || !CanAcceptActions || !Stage1Mode || (!schoolKitchen && !studioKitchen))return -1;
             schoolPackingOwner=owner;schoolPackingToken=Session.RunId;Publish();return schoolPackingToken;
         }
@@ -191,7 +191,7 @@ namespace CookAndRun.Progression
             skipClockThroughFrame = Time.frameCount;
             RunReset?.Invoke();
             Publish();
-            if (scene != "Stage5_Kitchen") StartCoroutine(LoadSceneRoutine("Stage5_Kitchen", false));
+            if (scene == "Stage_Select") StartCoroutine(LoadSceneRoutine("Stage5_Kitchen", false));
             return true;
         }
         /// <summary>3번 연출 종료/스킵 담당: 시작 때 저장한 RunId(단위 없음)로 요청한다.

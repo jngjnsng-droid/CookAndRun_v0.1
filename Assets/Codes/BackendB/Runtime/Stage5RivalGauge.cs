@@ -24,7 +24,7 @@ namespace CookAndRun.Stage5
         {
             var flow = Flow.Instance;
             if (flow == null || !flow.HasRun || flow.Session.StudioRace == null ||
-                (scene.name != "Kitchen" && scene.name != "Stage5_Kitchen" && scene.name != "Making_Burger" &&
+                (!GameplayLoadingBridge.IsKitchenScene(scene.name) && scene.name != "Making_Burger" &&
                  scene.name != Stage1Run.Instance?.DeliveryScene)) return;
             var go = new GameObject("Stage5 Rival Progress"); SceneManager.MoveGameObjectToScene(go, scene);
             go.AddComponent<Stage5RivalGauge>();
@@ -38,7 +38,7 @@ namespace CookAndRun.Stage5
         {
             var root = new GameObject("Rival Progress Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
             root.transform.SetParent(transform, false);
-            canvas = root.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 15; canvas.pixelPerfect = true;
+            canvas = root.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = gameObject.scene.name == "Stage5_Delivery" ? 65 : 15; canvas.pixelPerfect = true;
             var scaler = root.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920, 1080); scaler.matchWidthOrHeight = .5f;
             var panel = Rect("사장 진행도", root.transform, new Vector2(1, .5f), new Vector2(-64, 0), new Vector2(168, 504));
@@ -60,11 +60,13 @@ namespace CookAndRun.Stage5
             marker.pivot = new Vector2(.5f, 0);
             var icon = marker.gameObject.AddComponent<Image>(); icon.sprite = face; icon.raycastTarget = false;
             icon.enabled = face != null;
-            label = SourceRect("진행도 글자", panel, new UnityEngine.Rect(202, 1750, 320, 156)).gameObject.AddComponent<Text>();
-            label.font = DeliveryReadableStyle.GameFont; label.fontSize = 30; label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = 20; label.resizeTextMaxSize = 30; label.fontStyle = FontStyle.Bold;
-            label.alignment = TextAnchor.MiddleCenter; label.horizontalOverflow = HorizontalWrapMode.Overflow;
-            label.verticalOverflow = VerticalWrapMode.Overflow; label.raycastTarget = false;
+            // 명패의 밝은 안쪽에 여백을 확보하고 100%도 테두리 안에 들어가도록 맞춘다.
+            label = SourceRect("진행도 글자", panel, new UnityEngine.Rect(228, 1794, 268, 80)).gameObject.AddComponent<Text>();
+            label.font = DeliveryReadableStyle.GameFont; label.fontSize = 18; label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = 10; label.resizeTextMaxSize = 18; label.fontStyle = FontStyle.Bold;
+            label.alignment = TextAnchor.MiddleCenter; label.alignByGeometry = true;
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            label.verticalOverflow = VerticalWrapMode.Truncate; label.raycastTarget = false;
             label.color = new Color(.23f, .10f, .025f);
             Refresh();
         }

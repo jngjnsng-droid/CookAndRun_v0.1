@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-22 13:23:24Z" end-time="2026-11-22 13:23:42Z" duration="17.738142">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="435" result="Passed" start-time="2026-11-22 13:23:24Z" end-time="2026-11-22 13:23:42Z" duration="17.738142" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1537" name="CookAndRun.Transition.Tests.dll" fullname="C:/Users/김재우/Documents/GitHub/CookAndRun_v0.1/.utmp/Stage5RecoveryValidation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="269" result="Passed" start-time="2026-11-22 13:23:24Z" end-time="2026-11-22 13:23:42Z" duration="17.621314" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="7660" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1455" name="Stage5DuelTests" fullname="Stage5DuelTests" classname="Stage5DuelTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-22 13:23:24Z" end-time="2026-11-22 13:23:42Z" duration="17.615592" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1458" name="StageFiveKeepsPurchasedMachinesThroughAssemblyAndRetry" fullname="Stage5DuelTests.StageFiveKeepsPurchasedMachinesThroughAssemblyAndRetry" methodname="StageFiveKeepsPurchasedMachinesThroughAssemblyAndRetry" classname="Stage5DuelTests" runstate="Runnable" seed="1415465812" result="Passed" start-time="2026-11-22 13:23:20Z" end-time="2026-11-22 13:23:42Z" duration="22.202857" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:/Users/김재우/AppData/LocalLow/DefaultCompany/CookAndRun_0_1\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

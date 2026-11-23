@@ -40,7 +40,7 @@ public sealed class Stage5HallPlayTests
     static IEnumerator PlayHall(bool loseBag)
     {
         yield return SceneManager.LoadSceneAsync("Stage5_Start");
-        yield return Until(() => SceneManager.GetActiveScene().name == "Stage5_Kitchen" &&
+        yield return Until(() => GameplayLoadingBridge.IsStage5KitchenScene(SceneManager.GetActiveScene().name) &&
             Stage1Run.Instance?.IsStudio == true && Stage1Run.Instance.Batch?.OrderIds.Length == 3 &&
             GameFlowController.Instance.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive);
         var run = Stage1Run.Instance;
@@ -61,10 +61,10 @@ public sealed class Stage5HallPlayTests
         Assert.AreEqual("Stage5_Delivery", scene.gameObject.scene.name);
         Assert.AreEqual(3, scene.doors.Length);
         Assert.AreEqual("StudioHall", Camera.main.GetComponent<Stage1CameraFollow>().map.sprite.texture.name);
-        Assert.Greater(scene.doors[0].position.x - scene.player.position.x, 5f);
+        Assert.Greater(scene.doors[0].position.x - scene.player.position.x, 11f);
         Assert.IsFalse(run.hud.TimerRect.gameObject.activeInHierarchy);
         for (int i = 1; i < scene.doors.Length; i++)
-            Assert.Greater(scene.doors[i].position.x - scene.doors[i-1].position.x, 9f);
+            Assert.Greater(scene.doors[i].position.x - scene.doors[i-1].position.x, 19f);
         var race = flow.Session.StudioRace;
         var cast = StudioCast.Load();
         var secretary = hall.transform.Find("경쟁사 비서").GetComponent<SpriteRenderer>();
@@ -87,7 +87,7 @@ public sealed class Stage5HallPlayTests
                     Assert.IsTrue(run.hud.ordersPanel.activeSelf);
                 }
                 // 실제 바닥과 양끝 경계를 통과해 방해 구역까지 이동한다.
-                float approachDeadline = Time.realtimeSinceStartup + 12;
+                float approachDeadline = Time.realtimeSinceStartup + 20;
                 while (race.Phase == Stage5RacePhase.AwaitingEncounter && Time.realtimeSinceStartup < approachDeadline)
                 {
                     var position = scene.playerBody.position;
@@ -117,7 +117,13 @@ public sealed class Stage5HallPlayTests
                 float floor = courier.bounds.min.y + courier.bounds.size.y * .12f;
                 Assert.That(shoe, Is.EqualTo(floor).Within(.04f), "비서와 배달원 신발이 같은 복도 바닥에 놓여야 한다.");
                 double began = flow.Session.ElapsedSeconds;
-                if (room == 1)
+                if (room == 1 && loseBag)
+                {
+                    yield return Until(() => flow.Session.ElapsedSeconds-began >= 1.04);
+                    yield return Tap(hall,keyboard,Key.F);
+                    Assert.AreEqual(Stage5RacePhase.AwaitingDelivery,race.Phase);
+                }
+                else if (room == 1)
                 {
                     yield return VerifyActivePose(secretary, cast.secretaryTrip);
                     yield return Until(() => race.Phase == Stage5RacePhase.Recovering);
@@ -140,7 +146,9 @@ public sealed class Stage5HallPlayTests
                         Assert.AreEqual(1, race.CompletedRooms);
                         yield break;
                     }
-                    for (int i = 0; i < 6; i++) yield return Tap(hall, keyboard, Key.F);
+                    for (int i = 0; i < 7; i++) yield return Tap(hall, keyboard, Key.F);
+                    Assert.AreEqual(Stage5RacePhase.Encounter,race.Phase);
+                    yield return Tap(hall, keyboard, Key.F);
                 }
                 else
                 {
@@ -170,12 +178,18 @@ public sealed class Stage5HallPlayTests
                 Assert.Greater(bagIndex, 0);
                 yield return Until(() => !run.hud.travel.gameObject.activeInHierarchy);
                 Assert.IsFalse(run.hud.ToggleOrders());
+                yield return Until(() => guest.transform.Find("Desk/DeliveryBags").gameObject.activeInHierarchy);
+                Assert.IsTrue(guest.transform.Find("Desk/Receipt").gameObject.activeInHierarchy);
+                var leaf=guest.transform.Find("Desk/Doorway/DoorLeaf");
+                Assert.Less(leaf.localScale.x,.1f,"열린 문을 통과해 손님이 보여야 한다.");
+                var resident=guest.transform.Find("Desk/Doorway/Resident").GetComponent<Image>();
+                if(room==2) Assert.LessOrEqual(resident.sprite.rect.height,212,"최홍만은 턱 위가 원화에서 잘려야 한다.");
                 CheckGaugeClearance((RectTransform)guest.transform.Find("Desk/DeliveryBags"));
                 if (room == 1)
                 {
                     // 먼저 잘못 고른 뒤 되돌아가거나 응대를 취소해도 봉투/정산이 변하지 않는다.
                     int originalBags = run.Batch.Delivery.BagCount;
-                    Click(guest, "Cash");
+                    Assert.IsFalse(guest.transform.Find("Desk/Contents").gameObject.activeInHierarchy);
                     Assert.IsFalse(guest.GetComponentInChildren<SchoolPaymentView>(true).IsOpen);
                     Click(guest, "Bag" + bagIndex);
                     Click(guest, "Cash");
@@ -187,8 +201,14 @@ public sealed class Stage5HallPlayTests
                     yield return Tap(hall, keyboard, Key.F);
                     guest = Object.FindFirstObjectByType<StudioFirstPersonHandOff>();
                     Assert.NotNull(guest);
+                    yield return Until(() => guest.transform.Find("Desk/DeliveryBags").gameObject.activeInHierarchy);
                 }
                 Click(guest, "Bag" + bagIndex);
+                yield return null;
+                Assert.IsTrue(guest.transform.Find("Desk/Contents").gameObject.activeInHierarchy);
+                var rows=guest.transform.Find("Desk/Contents/Scroll/Items");
+                int icons=rows.GetComponentsInChildren<Image>().Count(image=>image.name=="Icon" && image.sprite!=null);
+                Assert.AreEqual(order.expected.foods.Count+order.expected.burgers.Sum(b=>b.ingredients.Count),icons);
                 bool cash = order.payment == DeliveryPayment.Cash;
                 Click(guest, cash ? "Cash" : "Prepaid");
                 yield return null;
@@ -200,6 +220,14 @@ public sealed class Stage5HallPlayTests
                         while (change >= note) { Click(guest, "Add" + note); change -= note; }
                 }
                 Click(guest, cash ? "Confirm" : "Prepaid");
+                Assert.IsTrue(StudioFirstPersonHandOff.ShowingHandoff);
+                yield return Until(() => guest.transform.Find("Desk/Reaction").gameObject.activeInHierarchy);
+                if(room==2) Assert.LessOrEqual(resident.sprite.rect.height,161);
+                if(room<3)
+                {
+                    yield return Until(() => guest.transform.Find("Desk/DeliveryResult")!=null);
+                    Click(guest,"Next");
+                }
                 yield return Until(() => race.CompletedRooms == room && (guest == null || !guest.IsOpen));
                 if (room < 3)
                 {

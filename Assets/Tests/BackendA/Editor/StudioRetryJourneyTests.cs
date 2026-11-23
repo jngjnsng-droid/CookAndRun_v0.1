@@ -28,7 +28,7 @@ public class StudioRetryJourneyTests
     static IEnumerator ExerciseRetries()
     {
         yield return SceneManager.LoadSceneAsync("Stage5_Start");
-        yield return ConfirmGuide("Stage5_Kitchen");
+        yield return ConfirmGuide("Stage5_Start");
         var flow = GameFlowController.Instance;
         int firstAttempt = flow.Session.RunId;
         Assert.IsFalse(flow.IsStageCleared(5));

@@ -178,7 +178,7 @@ namespace CookAndRun.Delivery
             SyncDestinationOrders();
             RefreshResponsiveLayout();
             // 작은 타이머 UI(0/1번)에는 재화 칸이 없다. 숨긴 칸을 따라가는 정산 금액 효과도 생략한다.
-            CookAndRun.Feedback.SessionFeedback.Bind(TimerRect, UseCounterPanels?moneyPanel.rectTransform:null,
+            CookAndRun.Feedback.SessionFeedback.Bind(TimerRect, UseCounterPanels && !(run != null && run.IsStudio && delivery != null && delivery.IsModalOpen) ? moneyPanel.rectTransform : null,
                 resultImage!=null?resultImage.rectTransform:null);
         }
         void SyncDestinationOrders()
@@ -569,7 +569,7 @@ namespace CookAndRun.Delivery
             clear.interactable=false;
             orders.interactable=playing && f.CanAcceptActions && !encounterBusy;
             pausePanel.SetActive(playing && s.IsPaused && !f.IsSystemMenuOpen);
-            resultPanel.SetActive(s.State==SessionState.Result && !f.IsEndingPending && !f.Stage2DeliveryPresentationHeld &&
+            resultPanel.SetActive(!StudioFirstPersonHandOff.ShowingHandoff && s.State==SessionState.Result && !f.IsEndingPending && !f.Stage2DeliveryPresentationHeld &&
                 (run.IsStudio || f.IsStageClearPending || s.LastResult?.Passed==false));
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
             bool tutorialModal=tutorial!=null && (tutorial.ReceiptOpen || tutorial.view.window.activeSelf || tutorial.LastResult!=null || (tutorial.firstPerson!=null && tutorial.firstPerson.IsOpen));

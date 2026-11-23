@@ -29,7 +29,7 @@ namespace CookAndRun.Presentation
 
         void LateUpdate()
         {
-            bool show = GameplayLoadingBridge.IsStageFailure;
+            bool show = GameplayLoadingBridge.IsStageFailure && !StudioFirstPersonHandOff.ShowingHandoff;
             if (show && view == null) Build();
             if (view == null) return;
             if (show != visible)

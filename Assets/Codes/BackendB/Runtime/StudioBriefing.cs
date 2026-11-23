@@ -10,10 +10,10 @@ namespace CookAndRun.Delivery
     /// <summary>결승 주방과 복도에 처음 들어갔을 때만 여는 그림 안내. 시계와 조작은 공용 로딩 토큰을 사용한다.</summary>
     public sealed class StudioBriefing : MonoBehaviour
     {
-        static readonly Color32 Charcoal = new Color32(34,28,32,255);
+        internal static readonly Color32 Charcoal = new Color32(34,28,32,255);
         static readonly Color32 Card = new Color32(56,45,44,255);
-        static readonly Color32 Gold = new Color32(249,204,125,255);
-        static readonly Color32 Ivory = new Color32(255,243,218,255);
+        internal static readonly Color32 Gold = new Color32(249,204,125,255);
+        internal static readonly Color32 Ivory = new Color32(255,243,218,255);
         static readonly Color32 Coral = new Color32(255,162,137,255);
         static Stage1Run lastRun;
         static int lastAttempt;
@@ -36,7 +36,7 @@ namespace CookAndRun.Delivery
         {
             var flow = GameFlowController.Instance;
             if (flow == null || !flow.HasRun || flow.Session.ChapterNumber != 5) return;
-            bool kitchen = scene.name == "Kitchen" || scene.name == "Stage5_Kitchen";
+            bool kitchen = GameplayLoadingBridge.IsKitchenScene(scene.name);
             if (!kitchen && scene.name != Stage1Run.Instance?.DeliveryScene) return;
             var host = new GameObject("StudioBriefing");
             SceneManager.MoveGameObjectToScene(host, scene);
@@ -145,7 +145,7 @@ namespace CookAndRun.Delivery
             }
             else if (index == 1)
             {
-                CardText(card, "2  가방 지키기", "F를 연타해 가방을 지켜요.\n빼앗기면 즉시 패배!", true);
+                CardText(card, "2  가방 지키기", "2.5초 안에 F를 8번 눌러요.\n빼앗기면 즉시 패배!", true);
                 CastPicture(card, "Bag", cast?.secretaryIdol, -28, 12, 120, 132, new Rect(110, 4, 163, 248));
                 Picture(card, "Key", SchoolGuideArt.Load()?.keyF, 60, 12, 66, 66);
             }
