@@ -39,6 +39,7 @@ MonoBehaviour:
   - {fileID: -1702176693, guid: 6b4934289ef6e4db2b327beaf910831d, type: 3}
   meetingFrames: []
   stageBanner: {fileID: 1401680725, guid: cf2dcab21e5d747849bd2075370dbbf1, type: 3}
+  disturbedIngredients: {fileID: -1606766927, guid: 21c0dde22c966496cb9c81d490df24e5, type: 3}
   frameHeights:
   - 380
   - 380

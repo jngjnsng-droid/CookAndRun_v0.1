@@ -791,3 +791,11 @@ B 정산 확정 후 기존 `PublishStage1Settlement()`를 호출하면 챕터 2�
 4번 접지/첫 반응 수정: 연출 캐릭터를 배경 비율 좌표로 따로 배치하지 않고 `Capture()`가 구한 실제 플레이어의 발 위치에 둔다. 줌아웃/교차 페이드/게임 시작까지 동일한 접지점을 유지하며 본체를 순간이동시키지 않는다. 첫 발견 시트의 4·5번(0-based 3·4)은 재생에서 제외하고, 3번 놀람 자세와 기존 `TutorialOpeningSettings.orderExclamation`의 황금색 느낌표를 캐릭터 옆에 0.7초 표시한다. 첫 대사 전에 느낌표를 숨긴 뒤 기본 자세에서 “어? 햄버거 재료들이 왜 이러지...?”를 말하고, 6~8번 고민 → 기존 “이게 어떻게 된 일이지...” → “그 사람 짓이 분명해!”로 이어간다. 원본 24개 프레임은 보존하되 실제 재생은 22개이며 이후 대사와 팻말/줌아웃 순서는 유지한다. 느낌표는 연출 전용으로 주문을 생성하지 않고 스킵/파괴 시 함께 정리된다.
 
 첫 반응/위치 수정 검증: 4번 자동 테스트 4/4 통과. 실제 플레이어와 연출의 접지점 일치, 종료 후 본체 위치 유지, 제외 프레임 미재생, 느낌표가 첫 대사 전에만 표시됨, 8개 대사 순서와 줌아웃 후 한 번 시작을 확인했다. [검증 결과](Stage4OpeningValidation/ReactionAndPositionTests.xml), [느낌표 반응](Stage4OpeningValidation/DiscoveryReaction.png), [새 첫 대사](Stage4OpeningValidation/Dialogue1.png).
+
+4번 재료 클로즈업 추가: `stage4/세 트레이 속 숨은 김과 김치.png`를 `Stage4OpeningSettings.disturbedIngredients`에 연결했다. 첫 “어? 햄버거 재료들이 왜 이러지...?”를 읽은 뒤 말풍선을 숨기고, 기존 이미지/페이드 레이어로 원본 비율을 유지한 재료 컷을 1.5초 보여준다(진입/복귀 각 0.2초 암전 및 0.2초 페이드인). 이후 주방의 다음 대사를 진행한다. 실제 재료/레시피/주문 데이터는 바꾸지 않는다. 원본은 Point/무압축으로 임포트하고 수동 연결은 필요 없다. 확신·분노 시트의 첫 고민 프레임(전체 index 8)을 재생에서 추가 제외해 시트 전환 직후 잠깐 나오는 팔 교차 자세를 생략했다. 따라서 실제 재생 프레임 수는 21개이며 원본 24개는 보존한다. 재료 컷 도중에도 입력/시계 잠금과 Space 스킵 정리를 유지한다.
+
+재료 컷 검증: 4번 오프닝 테스트 5/5 통과. 첫 대사와 다음 대사 사이에만 재료 컷 표시, 대사 숨김, 제외 프레임 미재생, 전체 진행 및 재료 컷 중 스킵 후 정상 복원/첫 주문 한 번 생성을 확인했다. [결과](Stage4OpeningValidation/IngredientsCutTests.xml), [재료 컷 캡처](Stage4OpeningValidation/DisturbedIngredients.png).
+
+3·4번 팻말 형식 통일: 이후 요청에 따라 이전 중앙 배치/4번 1.3배 확대를 해제했다. 현재는 1·2번과 동일하게 상단 중앙 앵커/피벗(.5, 1), 위치(0, -56), 크기 760×190을 적용한다. `Stage2OpeningSettings`의 bannerPosition/bannerSize/bannerHoldSeconds/bannerFadeSeconds를 직접 공유해 기본 3초 유지/1초 페이드를 따른다. 제공된 각 스테이지 이미지와 원본 비율은 유지하고 텍스트는 추가하지 않는다. 4번은 팻말이 사라진 후 기존 2초 카메라 복귀를 유지한다.
+
+팻말 통일 검증: 3·4번 오프닝 테스트 10/10 통과. 두 팻말의 앵커/피벗/위치/크기를 2번 설정과 비교하고 전체 재생·스킵·첫 주문 한 번 시작을 확인했다. [결과](Stage4OpeningValidation/UnifiedBannerTests.xml), [3번 팻말](Stage3OpeningValidation/Banner.png), [4번 팻말](Stage4OpeningValidation/Banner.png).

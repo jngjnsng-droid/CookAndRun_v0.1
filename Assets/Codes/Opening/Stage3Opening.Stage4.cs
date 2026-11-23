@@ -58,9 +58,11 @@ namespace CookAndRun.Opening
             yield return Animate(.68f,null);
             yield return Stage4DiscoveryReaction();
             yield return Stage4Pose(1,1,"어? 햄버거 재료들이 왜 이러지...?");
+            yield return ShowStage4Ingredients();
             // 기본 자세에서 바로 턱을 괴는 동작으로 연결한다. 팔을 벌렸다 내리는 중간 자세는 생략한다.
             yield return Stage4Pose(5,3,"이게 어떻게 된 일이지...");
-            yield return Stage4Pose(8,4,"그 사람 짓이 분명해!");
+            // 시트 전환 직후 팔 교차가 튀는 첫 고민 프레임(8)은 제외한다.
+            yield return Stage4Pose(9,3,"그 사람 짓이 분명해!");
             yield return Stage4Pose(12,2,"어디 한번 해보자는 거지?");
             yield return Stage4Pose(14,2,"마주치기만 해봐라...");
             Say(null);yield return Animate(.5f,null);
@@ -70,6 +72,30 @@ namespace CookAndRun.Opening
             yield return Stage4Pose(20,2,"이런 장난에 우리 가게가 망할 줄 알고??");
             yield return Stage4Pose(22,2,"좋아, 제대로 보여주겠어!");
             Say(null);yield return Animate(.7f,null);
+        }
+        IEnumerator ShowStage4Ingredients()
+        {
+            if(!Current || skip || settings.disturbedIngredients==null)yield break;
+            Say(null);
+            try {
+                // 기존 회의실 이미지/페이드 레이어를 재사용하는 연출 전용 컷이다.
+                yield return Animate(.2f,t=>fade.color=new Color(0,0,0,t));
+                if(!Current || skip)yield break;
+                meeting.sprite=settings.disturbedIngredients;
+                meeting.preserveAspect=true;
+                var fit=meeting.GetComponent<AspectRatioFitter>();
+                fit.aspectMode=AspectRatioFitter.AspectMode.FitInParent;
+                fit.aspectRatio=meeting.sprite.rect.width/meeting.sprite.rect.height;
+                meeting.gameObject.SetActive(true);
+                yield return Animate(.2f,t=>fade.color=new Color(0,0,0,1-t));
+                yield return Animate(1.5f,null);
+                yield return Animate(.2f,t=>fade.color=new Color(0,0,0,t));
+                meeting.gameObject.SetActive(false);
+                yield return Animate(.2f,t=>fade.color=new Color(0,0,0,1-t));
+            } finally {
+                if(meeting!=null)meeting.gameObject.SetActive(false);
+                if(fade!=null)fade.color=Color.clear;
+            }
         }
         IEnumerator PullBackStage4Camera()
         {
@@ -98,10 +124,12 @@ namespace CookAndRun.Opening
         {
             if(!Current || skip || settings.stageBanner==null)yield break;
             Say(null);
-            // 유지/페이드는 기존 설정을 공유한다. 4번만 중앙에서 기존보다 30% 크게 표시한다.
+            // 1·2번과 동일한 상단 중앙 앵커/피벗, 크기, 여백, 유지/페이드를 사용한다.
             var previous=Resources.Load<Stage2OpeningSettings>("Stage2OpeningSettings");
-            var banner=Rect("Stage"+GameplayLoadingBridge.CurrentChapterNumber+"Banner",fade.transform.parent,Vector2.one*.5f,Vector2.zero,
-                (previous!=null?previous.bannerSize:new Vector2(760,190))*(IsStage4?1.3f:1f)).gameObject.AddComponent<Image>();
+            var banner=Rect("Stage"+GameplayLoadingBridge.CurrentChapterNumber+"Banner",fade.transform.parent,new Vector2(.5f,1),
+                previous!=null?previous.bannerPosition:new Vector2(0,-56),
+                previous!=null?previous.bannerSize:new Vector2(760,190)).gameObject.AddComponent<Image>();
+            banner.rectTransform.pivot=new Vector2(.5f,1);
             banner.sprite=settings.stageBanner;banner.preserveAspect=true;banner.raycastTarget=false;
             yield return Animate(previous!=null?previous.bannerHoldSeconds:3f,null);
             yield return Animate(previous!=null?previous.bannerFadeSeconds:1f,t=>banner.color=new Color(1,1,1,1-t));

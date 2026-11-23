@@ -17,7 +17,7 @@ public static class Stage4OpeningSetup
             var settings=AssetDatabase.LoadAssetAtPath<Stage3OpeningSettings>(SettingsPath);
             // 원본 교체로 GUID가 바뀐 경우에도 기존 설정의 끊긴 프레임을 복구한다.
             if(settings==null || settings.characterFrames==null || settings.characterFrames.Length!=24 ||
-                settings.characterFrames.Any(frame=>frame==null))Configure();
+                settings.characterFrames.Any(frame=>frame==null) || settings.disturbedIngredients==null)Configure();
         };
     }
     /// <summary>프론트 담당: 에셋 교체 후 메뉴로 재연결. 인자/반환 없음. 누락된 원본은 예외로 알려 기존 씬을 보존한다.</summary>
@@ -31,7 +31,7 @@ public static class Stage4OpeningSetup
         settings.characterFrames=new Sprite[24];settings.frameHeights=new float[24];
         for(int sheet=0;sheet<3;sheet++)
         {
-            string path="Assets/Sprites/stage4/"+names[sheet]+".png";
+            string path=Stage4Path(names[sheet]);
             var texture=new Texture2D(2,2);ImageConversion.LoadImage(texture,File.ReadAllBytes(path));
             int w=texture.width/4,h=texture.height/2;var pixels=texture.GetPixels32();var rects=new SpriteRect[8];
             for(int i=0;i<8;i++)
@@ -49,6 +49,7 @@ public static class Stage4OpeningSetup
             var sprites=AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().OrderBy(s=>s.name).ToArray();
             System.Array.Copy(sprites,0,settings.characterFrames,sheet*8,8);
         }
+        settings.disturbedIngredients=Banner(Stage4Path("세 트레이 속 숨은 김과 김치"),"Stage4DisturbedIngredients");
         settings.stageBanner=Banner("Assets/Sprites/stage4/스테이지 4_ 선을 넘은 장난-5.png","Stage4Banner");
         settings.tutorialBubble=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/Tutorial/Opening/SpeechBubble.png");
         settings.dialogueFont=Resources.Load<Font>("Fonts/Cafe24Ssurround-v2.0");
@@ -63,6 +64,8 @@ public static class Stage4OpeningSetup
         }
         AssetDatabase.SaveAssets();
     }
+    static string Stage4Path(string name) => Directory.EnumerateFiles("Assets/Sprites/stage4","*.png")
+        .Single(path=>Path.GetFileNameWithoutExtension(path).Normalize()==name.Normalize()).Replace('\\','/');
     static Sprite Banner(string path,string name)
     {
         var t=new Texture2D(2,2);ImageConversion.LoadImage(t,File.ReadAllBytes(path));

@@ -34,6 +34,7 @@ public sealed class Stage4OpeningTests
             Assert.AreEqual(TextureImporterCompression.Uncompressed,importer.textureCompression);
         }
         Assert.IsNotNull(Field<Sprite>(settings,"stageBanner"));
+        Assert.IsNotNull(Field<Sprite>(settings,"disturbedIngredients"));
         Assert.IsNotNull(Field<Sprite>(Resources.Load<ScriptableObject>("Stage3OpeningSettings"),"stageBanner"));
         Assert.IsNotNull(Field<AudioClip>(settings,"orderSound"));
     }
@@ -87,7 +88,14 @@ public sealed class Stage4OpeningTests
         yield return CheckOpening(true);
         yield return new ExitPlayMode();
     }
-    static IEnumerator CheckOpening(bool skip)
+    [UnityTest] public IEnumerator SkipDuringIngredientCutRestoresState()
+    {
+        yield return new EnterPlayMode();
+        yield return SceneManager.LoadSceneAsync("Stage4_Start");
+        yield return CheckOpening(true,true);
+        yield return new ExitPlayMode();
+    }
+    static IEnumerator CheckOpening(bool skip,bool skipDuringCut=false)
     {
         yield return Until(()=>GameObject.Find("Stage3Chef")!=null && Stage1Run.Instance!=null && Stage1Run.Instance.Batch!=null && !Flow.Instance.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
         var flow=Flow.Instance;var run=Stage1Run.Instance;int token=flow.Session.RunId;
@@ -108,6 +116,7 @@ public sealed class Stage4OpeningTests
             player.sprite.bounds.min.x+player.sprite.bounds.size.x*(knownPlayer?150f/295f:.5f),
             player.sprite.bounds.min.y+player.sprite.bounds.size.y*(knownPlayer?32f/295f:0),0));
         Assert.Less(Vector3.Distance(playerFoot,actor.transform.position),.001f,"연출과 실제 플레이어의 접지점이 같아야 한다.");
+        if(skipDuringCut)yield return Until(()=>GameObject.Find("Stage3Meeting")!=null);
         if(skip)OpeningType.GetMethod("Skip").Invoke(opening,null);
         else
         {
@@ -116,7 +125,7 @@ public sealed class Stage4OpeningTests
             string[] lines={"어? 햄버거 재료들이 왜 이러지...?","이게 어떻게 된 일이지...","그 사람 짓이 분명해!","어디 한번 해보자는 거지?","마주치기만 해봐라...","앗, 주문!","이런 장난에 우리 가게가 망할 줄 알고??","좋아, 제대로 보여주겠어!"};
             int lineIndex=0;string last="";Vector3 foot=actor.transform.position;
             float deadline=Time.realtimeSinceStartup+60;
-            bool bannerSeen=false,pullbackSeen=false,reactionSeen=false;
+            bool bannerSeen=false,pullbackSeen=false,reactionSeen=false,ingredientsSeen=false;
             float closeSize=Camera.main.orthographicSize,previousSize=closeSize;
             while(flow.IsStage3OpeningPending && Time.realtimeSinceStartup<deadline) {
                 if(seen.Add(actor.sprite) && (actor.sprite==frames[6] || actor.sprite==frames[7]))
@@ -124,6 +133,16 @@ public sealed class Stage4OpeningTests
                 Assert.AreEqual(foot,actor.transform.position);
                 Assert.AreNotSame(frames[3],actor.sprite,"팔을 벌리는 발견 자세는 재생하지 않는다.");
                 Assert.AreNotSame(frames[4],actor.sprite,"기본 자세에서 곧바로 고민으로 연결한다.");
+                Assert.AreNotSame(frames[8],actor.sprite,"확신 시트의 첫 팔 교차 프레임은 생략한다.");
+                var cut=GameObject.Find("Stage3Meeting");
+                if(cut!=null) {
+                    Assert.AreEqual(1,lineIndex,"재료 컷은 첫 대사 직후에만 나온다.");
+                    Assert.IsNull(GameObject.Find("Dialogue"));
+                    Assert.AreSame(Field<Sprite>(Resources.Load<ScriptableObject>("Stage4OpeningSettings"),"disturbedIngredients"),cut.GetComponent<Image>().sprite);
+                    if(!ingredientsSeen && GameObject.Find("OpeningFade").GetComponent<Image>().color.a<.01f) {
+                        Capture("DisturbedIngredients");ingredientsSeen=true;
+                    }
+                }
                 var notice=GameObject.Find("Stage4DiscoveryExclamation");
                 if(notice!=null) {
                     Assert.AreEqual(0,lineIndex,"느낌표는 첫 대사 전에만 나타난다.");
@@ -143,9 +162,11 @@ public sealed class Stage4OpeningTests
                 if(banner!=null) {
                     bannerSeen=true;
                     var rect=banner.GetComponent<RectTransform>();
-                    Assert.AreEqual(Vector2.one*.5f,rect.anchorMin);
-                    Assert.AreEqual(Vector2.zero,rect.anchoredPosition);
-                    Assert.Greater(rect.sizeDelta.x,760);
+                    var reference=Resources.Load<ScriptableObject>("Stage2OpeningSettings");
+                    Assert.AreEqual(new Vector2(.5f,1),rect.anchorMin);
+                    Assert.AreEqual(new Vector2(.5f,1),rect.pivot);
+                    Assert.AreEqual(Field<Vector2>(reference,"bannerPosition"),rect.anchoredPosition);
+                    Assert.AreEqual(Field<Vector2>(reference,"bannerSize"),rect.sizeDelta);
                     Assert.AreEqual(closeSize,Camera.main.orthographicSize,.001f,"팻말 표시 중 카메라 고정");
                     if(last!="banner") {Assert.AreEqual(8,lineIndex);Capture("Banner");last="banner";}
                 }
@@ -158,8 +179,8 @@ public sealed class Stage4OpeningTests
                 previousSize=Camera.main.orthographicSize;
                 yield return null;
             }
-            Assert.AreEqual(8,lineIndex);Assert.AreEqual(22,seen.Count);
-            Assert.IsTrue(reactionSeen);Assert.IsTrue(bannerSeen);Assert.IsTrue(pullbackSeen,"팻말 종료 후 카메라가 실제로 뒤로 빠져야 한다.");
+            Assert.AreEqual(8,lineIndex);Assert.AreEqual(21,seen.Count);
+            Assert.IsTrue(ingredientsSeen);Assert.IsTrue(reactionSeen);Assert.IsTrue(bannerSeen);Assert.IsTrue(pullbackSeen,"팻말 종료 후 카메라가 실제로 뒤로 빠져야 한다.");
 
         }
         yield return Until(()=>!flow.IsStage3OpeningPending);
@@ -167,6 +188,7 @@ public sealed class Stage4OpeningTests
         Assert.AreEqual("Kitchen",SceneManager.GetActiveScene().name);Assert.IsTrue(flow.CanAcceptActions);
         Assert.Less(Vector3.Distance(playerPosition,player.transform.position),.001f,"연출 종료 시 본체 위치를 바꾸지 않는다.");
         Assert.IsNull(GameObject.Find("Stage4DiscoveryExclamation"));
+        Assert.IsNull(GameObject.Find("Stage3Meeting"));
         Assert.AreEqual(1,Time.timeScale);Assert.IsTrue(player.enabled);Assert.IsTrue(player.GetComponent<Rigidbody2D>().simulated);
         Assert.IsTrue(Camera.main.GetComponents<Behaviour>().Single(b=>b.GetType().Name=="CinemachineBrain").enabled);
         Assert.AreEqual(1,run.Batch.BatchNumber);Assert.AreEqual(3,run.Batch.OrderIds.Length);
