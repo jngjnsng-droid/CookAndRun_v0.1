@@ -29,6 +29,7 @@ namespace CookAndRun.Opening
         static void Register() { SceneManager.sceneLoaded-=Loaded;SceneManager.sceneLoaded+=Loaded; }
         static void Loaded(Scene scene,LoadSceneMode mode)
         {
+            if(scene.name=="Stage5_Start")return;
             if(scene.name!="Stage3_Start" && scene.name!="Stage4_Start" && scene.name!="Stage5_Start" && (scene.name!="Kitchen" || !GameplayLoadingBridge.IsStage3OpeningPending))return;
             foreach(var root in scene.GetRootGameObjects())if(root.GetComponentInChildren<Stage3Opening>(true)!=null)return;
             var go=new GameObject("Stage3Opening");SceneManager.MoveGameObjectToScene(go,scene);go.AddComponent<Stage3Opening>();

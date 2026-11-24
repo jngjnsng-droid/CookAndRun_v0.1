@@ -102,7 +102,7 @@ namespace CookAndRun.Progression
         /// 새 화면은 현재 Batch를 읽고 이 이벤트를 재실행하지 않는다. 시간/재화를 변경하지 않는다.</summary>
         public event Action Stage3OpeningCompleting;
         bool completingStage3Opening;
-        /// <summary>선택/직접 Stage3_Start 진입 담당 요청. stageNumber(3~5, 기본 3)의 새 회차를 준비한다. 3은 회의실/주방 연출, 4는 주방 발견 연출, 5는 연출 없이 주방으로 연결한다.
+        /// <summary>선택/직접 Stage3_Start 진입 담당 요청. stageNumber(3~5, 기본 3)의 새 회차를 준비한다. 3은 회의실/주방 연출, 4는 주방 발견 연출, 5는 독립 대결 오프닝 씬으로 연결한다.
         /// 잘못된 씬/전환/중복이면 false. 기존 준비 씬을 통해 Run/HUD와 주방을 연결한다.</summary>
         public bool StartStage3Opening(int stageNumber = 3)
         {
@@ -114,8 +114,25 @@ namespace CookAndRun.Progression
             IsStage1OpeningPending=false;IsStage1EndingPending=false;IsStage2EndingPending=false;IsStage3EndingPending=false;IsGenericEndingPending=false;IsStage2OpeningPending=false;IsStage3OpeningPending=true;
             Stage1Mode=true;HasRun=true;publishedStage1Orders=0;clockHolders.Clear();
             Phase=OrderPhase.AwaitingOrder;ActiveOrderId=null;skipClockThroughFrame=Time.frameCount;
-            Publish();StartCoroutine(LoadSceneRoutine("Stage1_Start",false));return true;
+            Publish();StartCoroutine(LoadSceneRoutine(stageNumber==5?"Stage5_Start":"Stage1_Start",false));return true;
         }
+        /// <summary>5번 B 연결 담당: 시작 전에 구독하고 OnDisable에 해제한다. 인자 없음.
+        /// 새 화면은 IsStage5OpeningReady를 읽는다. 미구현 요리/점수 규칙을 이 이벤트에서 임의 생성하지 않는다.</summary>
+        public event Action Stage5OpeningCompleted;
+        /// <summary>프론트/B 읽기: 현재 5번 회차 오프닝 완료 여부. Session은 표시용으로만 읽는다.</summary>
+        public bool IsStage5OpeningReady => HasRun && Session.ChapterNumber==5 && !IsStage3OpeningPending && !IsSwitchingScene;
+        /// <summary>5번 연출 종료/스킵 담당: 시작 때 받은 runId(단위 없음)로 한 번 요청한다.
+        /// 준비 씬의 현재 토큰만 수락하며 중복/로딩/오래된 토큰은 false. 기존 배달 주문은 생성하지 않는다.</summary>
+        public bool CompleteStage5Opening(int runId)
+        {
+            if(!IsStage3OpeningPending || Session.ChapterNumber!=5 || Session.RunId!=runId || completingStage3Opening ||
+                IsSwitchingScene || Session.LoadingDepth>0 || SceneManager.GetActiveScene().name!="Stage5_Start")return false;
+            completingStage3Opening=true;IsStage3OpeningPending=false;
+            try { Stage5OpeningCompleted?.Invoke(); }
+            finally { completingStage3Opening=false;skipClockThroughFrame=Time.frameCount;Publish(); }
+            return true;
+        }
+
         /// <summary>3번 연출 종료/스킵 담당: 시작 때 저장한 RunId(단위 없음)로 요청한다.
         /// 현재 주방 회차에 한 번만 첫 주문 준비를 알리고 입력/시계를 복구한다. 이전 토큰/로딩/중복은 false.</summary>
         public bool CompleteStage3Opening(int runId)
@@ -169,7 +186,45 @@ namespace CookAndRun.Progression
         private int clearedStageMask;
         private const string ClearedStagesKey = "CookAndRun.ClearedStages";
         readonly PlayerProgressStore progressStore=new PlayerProgressStore();
-        void SaveProgress() { if(Session!=null)progressStore.Save(Session.Wallet,clearedStageMask,Session.PurchaseLevels); }
+#if UNITY_EDITOR
+        bool editorCutscenePreview;
+        /// <summary>에디터 미리보기 전용: endingStage=0은 저장 차단만, 1~5는 엔딩 예약, -1은 1번 오프닝, -2는 튜토리얼 진입, -3은 튜토리얼 완료 후 지도 소개.
+        /// 메뉴가 Play 진입 후 호출하며 로딩/중복이면 false로 재시도한다. 테스트용 0원 주문은 메모리에만 반영한다.
+        /// 플레이 종료 시 인스턴스와 함께 해제되며 빌드에서는 제공하지 않는다.</summary>
+        public bool BeginEditorCutscenePreview(int endingStage)
+        {
+            editorCutscenePreview=true;
+            if(endingStage==0)return true;
+            if(IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive)return false;
+            if(endingStage==-2)return StartTutorialGame();
+            if(endingStage==-3){
+                if(!CanLoad("Stage_Select"))return false;
+                StageIntroductionPending=true;StartCoroutine(LoadSceneRoutine("Stage_Select",false));return true;
+            }
+            if(endingStage==-1){
+                if(IsStage1OpeningPending || !CanLoad("Stage1_Start"))return false;
+                IsStage1OpeningPending=true;StartCoroutine(LoadSceneRoutine("Stage1_Start",false));return true;
+            }
+            if(endingStage<1 || endingStage>5 || IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive || IsEndingPending)return false;
+            var previewRules=new ChapterRules[5];
+            for(int i=0;i<previewRules.Length;i++)previewRules[i]=new ChapterRules(i+1,300,0);
+            Session=FreshSession(previewRules);
+            if(!Session.StartSelectedChapter(endingStage))return false;
+            Session.TrySettleOrder(new OrderOutcome(Session.RunId,endingStage,"editor-ending-preview",0));
+            IsStage1OpeningPending=IsStage2OpeningPending=IsStage3OpeningPending=false;
+            Stage1Mode=true;HasRun=true;clockHolders.Clear();
+            Phase=OrderPhase.AwaitingOrder;ActiveOrderId=null;
+            IsStage1EndingPending=endingStage==1;IsStage2EndingPending=endingStage==2;
+            IsStage3EndingPending=endingStage==3;IsGenericEndingPending=endingStage>=4;
+            skipClockThroughFrame=Time.frameCount;Publish();return true;
+        }
+#endif
+        void SaveProgress() {
+#if UNITY_EDITOR
+            if(editorCutscenePreview)return;
+#endif
+            if(Session!=null)progressStore.Save(Session.Wallet,clearedStageMask,Session.PurchaseLevels);
+        }
         GameSession FreshSession(ChapterRules[] rules) => new GameSession(Session.Wallet,Settings.allowNegativeWallet,rules,Session.PurchaseLevels);
         /// <summary>선택 프론트가 0~5번 단계의 해금 여부를 읽는다. 0번/클리어한 단계/바로 이전 단계 클리어면 true.
         /// 범위 오류는 false. StageClearsChanged를 활성화 때 구독하고 비활성화 때 해제한 뒤 새 화면에서는 즉시 읽는다.</summary>
@@ -183,6 +238,9 @@ namespace CookAndRun.Progression
         public bool IsStageCleared(int stageNumber) => stageNumber >= 0 && stageNumber <= 5 && (clearedStageMask & (1 << stageNumber)) != 0;
         private void RecordStageClear(int stageNumber)
         {
+#if UNITY_EDITOR
+            if(editorCutscenePreview)return;
+#endif
             if (stageNumber < 0 || stageNumber > 5 || IsStageCleared(stageNumber)) return;
             clearedStageMask |= 1 << stageNumber;
             PlayerPrefs.SetInt(ClearedStagesKey, clearedStageMask);

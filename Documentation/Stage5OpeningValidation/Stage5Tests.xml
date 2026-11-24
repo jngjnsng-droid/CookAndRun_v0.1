@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="5" result="Passed" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-23 09:14:04Z" end-time="2026-11-23 09:15:42Z" duration="95.5660272">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="313" result="Passed" start-time="2026-11-23 09:14:04Z" end-time="2026-11-23 09:15:42Z" duration="95.566027" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1395" name="CookAndRun.Transition.Tests.dll" fullname="/private/tmp/cook-stage4-validation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="147" result="Passed" start-time="2026-11-23 09:14:04Z" end-time="2026-11-23 09:15:42Z" duration="95.475569" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="9277" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1343" name="Stage5OpeningTests" fullname="Stage5OpeningTests" classname="Stage5OpeningTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-23 09:14:04Z" end-time="2026-11-23 09:15:42Z" duration="95.473409" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1346" name="CompletionSignalIsOnceAndDoesNotCreateLegacyOrders" fullname="Stage5OpeningTests.CompletionSignalIsOnceAndDoesNotCreateLegacyOrders" methodname="CompletionSignalIsOnceAndDoesNotCreateLegacyOrders" classname="Stage5OpeningTests" runstate="Runnable" seed="510643722" result="Passed" start-time="2026-11-23 09:12:40Z" end-time="2026-11-23 09:12:48Z" duration="8.347863" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1347" name="FullOpeningWithoutAnyPriorClear" fullname="Stage5OpeningTests.FullOpeningWithoutAnyPriorClear" methodname="FullOpeningWithoutAnyPriorClear" classname="Stage5OpeningTests" runstate="Runnable" seed="1450330643" result="Passed" start-time="2026-11-23 09:12:48Z" end-time="2026-11-23 09:13:42Z" duration="53.298978" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1345" name="HostIntroductionIsIndependentOfEarlierStages" fullname="Stage5OpeningTests.HostIntroductionIsIndependentOfEarlierStages" methodname="HostIntroductionIsIndependentOfEarlierStages" classname="Stage5OpeningTests" runstate="Runnable" seed="431667920" result="Passed" start-time="2026-11-23 09:13:42Z" end-time="2026-11-23 09:14:02Z" duration="20.023690" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1344" name="ImportedFramesHaveFixedSheetScaleAndGroundContact" fullname="Stage5OpeningTests.ImportedFramesHaveFixedSheetScaleAndGroundContact" methodname="ImportedFramesHaveFixedSheetScaleAndGroundContact" classname="Stage5OpeningTests" runstate="Runnable" seed="1055821216" result="Passed" start-time="2026-11-23 09:14:02Z" end-time="2026-11-23 09:14:02Z" duration="0.511801" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1348" name="SkipAndReenterUseFreshToken" fullname="Stage5OpeningTests.SkipAndReenterUseFreshToken" methodname="SkipAndReenterUseFreshToken" classname="Stage5OpeningTests" runstate="Runnable" seed="928916300" result="Passed" start-time="2026-11-23 09:14:02Z" end-time="2026-11-23 09:15:42Z" duration="97.484712" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: /Users/jeongjinseong/Library/Application Support/DefaultCompany/CookAndRun_0_1/TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

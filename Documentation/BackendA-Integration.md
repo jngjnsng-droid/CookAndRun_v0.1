@@ -799,3 +799,35 @@ B 정산 확정 후 기존 `PublishStage1Settlement()`를 호출하면 챕터 2�
 3·4번 팻말 형식 통일: 이후 요청에 따라 이전 중앙 배치/4번 1.3배 확대를 해제했다. 현재는 1·2번과 동일하게 상단 중앙 앵커/피벗(.5, 1), 위치(0, -56), 크기 760×190을 적용한다. `Stage2OpeningSettings`의 bannerPosition/bannerSize/bannerHoldSeconds/bannerFadeSeconds를 직접 공유해 기본 3초 유지/1초 페이드를 따른다. 제공된 각 스테이지 이미지와 원본 비율은 유지하고 텍스트는 추가하지 않는다. 4번은 팻말이 사라진 후 기존 2초 카메라 복귀를 유지한다.
 
 팻말 통일 검증: 3·4번 오프닝 테스트 10/10 통과. 두 팻말의 앵커/피벗/위치/크기를 2번 설정과 비교하고 전체 재생·스킵·첫 주문 한 번 시작을 확인했다. [결과](Stage4OpeningValidation/UnifiedBannerTests.xml), [3번 팻말](Stage3OpeningValidation/Banner.png), [4번 팻말](Stage4OpeningValidation/Banner.png).
+
+## 5스테이지 독립 오프닝/시작 연결
+
+- `Stage5_Start`를 직접 Play하거나 `CookAndRun > Stage 5 > Preview Opening` 메뉴로 실행한다. 4번 클리어 없이 테스트 가능하며 저장 해금을 바꾸지 않는다. 선택 화면에서 5번을 고를 때는 기존 해금 조건을 따른다. 기존 씬/프리팹은 재저장하지 않는다.
+- 5번 진입만 기존 공용 `Stage1_Start→Kitchen` 임시 경로 대신 `Stage5_Start`에서 재생한다. 3·4번은 기존 경로를 유지한다. 5번 오프닝 동안 기존 `IsStage3OpeningPending` 공용 잠금/RunId를 사용한다.
+- 사회자 4대사 → 주방 공개/팬 → 냉장고 앞 5대사 → 좌/우 걷기 → 기존 패널의 STAGE 5 표시 → 시작 위치 인계 순서(약 45초). 기존 `EndingDialogueView`/`CutsceneSpeechLayout`/게임 글꼴과 자동 대사 표시를 재사용한다. 대사는 즉시 표시하고 3~4.5초 읽기 시간을 준다. Space는 전체 스킵, Escape는 선택 화면 복귀다. 부제는 만들지 않는다.
+- 완료는 `GameFlowController.CompleteStage5Opening(runId)`로 한 번 요청한다. 현재 5번 준비 씬/회차/로딩 완료만 수락하고 오래된 토큰/중복은 false다. B는 `Stage5OpeningCompleted`를 준비 시 구독하고 OnDisable에서 해제한다. 새 화면은 `IsStage5OpeningReady`를 읽는다. 프론트는 Session을 표시값 조회에만 사용하고 주문/재화/점수를 직접 변경하지 않는다. 기존 `Stage3OpeningCompleting` 배달 주문 이벤트는 5번에서 발생시키지 않는다.
+- 본게임은 미구현이므로 완료 후 대결 배경과 두 캐릭터를 유지하는 이동 미리보기만 제공한다. A/D 또는 좌우 화살표로 왼쪽 주방에서 주인공을 움직일 수 있다. 실제 요리/경쟁 AI/점수/주문은 추가하지 않았다. 미리보기 소유자가 `HoldStage5PreviewClock(this,true)`로 시계를 보류하고 OnDisable에서 해제한다. 향후 B가 본게임을 연결할 때 이 미리보기 보류/이동 처리를 대체한다.
+- 프론트 파일: `Stage5Opening.cs`, `Stage5OpeningSettings.cs`, `Stage5OpeningSetup.cs`. `Resources/Stage5OpeningSettings`에서 연결값을 읽는다. 연결 메뉴는 `CookAndRun > Stage 5 > Connect Opening Assets`. 원본 실제 파일을 조회해 4×2 표정 시트와 6×3 정지/걷기 시트를 분할한다. 정수 경계를 공유해 1774×887의 나머지 픽셀을 버리지 않고, 불투명 발 픽셀을 피벗으로 맞춘다. 시트별 고정 PPU로 해상도 차이를 맞추며 프레임마다 크기를 바꾸지 않는다.
+- 확인된 에셋: `게임쇼 진행자 8포즈 픽셀 스프라이트-4`, `픽셀 셰프의 8프레임 오프닝`, `라이벌 셰프 CEO의 8가지 포즈-5`, `18포즈 픽셀 셰프 스프라이트 시트-2`, `흑색 셰프 라이벌의 18프레임 픽셀 시트-6`, `빈 무대의 황금빛 스포트라이트`. 주인공은 흰 조리복/밝은 모자, 대표는 검은 조리복/더블버거 모자다. 주인공 걷기 13~18번은 왼쪽, 대표 걷기 7~12번은 오른쪽으로 그려져 있어 flipX를 중복 적용하지 않는다.
+- 대결 배경은 실제 확인한 `stage5/ChatGPT 이미지 2026년 11월 23일 오후 05_11_27.png`(2048×341)를 연결했다. 배경 비율을 유지하고 중앙 냉장고 앞 x=46.6%/53.7%, 발 높이=18%에 두 사람을 배치한다. 대화 후 양옆 조립 작업대 x=37.1%/61.6%까지 걸어간 뒤 팻말과 시작 신호를 진행한다. 카메라는 배경 경계를 벗어나지 않는다. 위치/크기는 설정 에셋에서 조정 가능하다.
+- `Stage5OpeningTests`는 이전 클리어 없이 사회자 재생, 원본 픽셀 접지/임포트, 전체 진행/시작 한 번, 스킵·재진입을 검증한다. 대결 배경이 없으면 전체 진행/스킵 테스트 2개는 이유를 표시하고 건너뛴다. 기존 `LaterStageClearTests`의 5번 임시 배달 클리어 가정은 제거하고 4번을 유지한다.
+
+- 배경 연결 후 실행 확인: `Stage5OpeningTests` 5개 모두 통과했다. 이전 클리어 없는 직접 진입, 9개 대사 순서, 약 45초 전체 재생, 카메라 경계, 고정 캐릭터 스케일/발 높이, 양쪽 조립대 도착 좌표, 시작 한 번, 사회자/걷기 중 스킵과 재진입 정리를 검증한다. `Stage5OpeningValidation/Stage5Tests.xml`과 대사/시작 캡처를 보관한다. 실제 5번 요리·점수·경쟁 AI는 여전히 구현 범위 밖이며 시작 이후는 이동 미리보기다.
+
+- 연출 수정: 마지막 대사는 “그럼, 실력으로 보여드리죠!”다. 주방은 상하 15% 레터박스와 배경 전체 높이를 사용하는 넓은 구도로 표시한다. 대화 후 방향 전환 → 두 인물이 걷는 동안 중앙 카메라 유지/페이드아웃 → 암전 중 조립대 구도로 전환 → 0.8초 페이드인 → STAGE 5 → 시작 순서다. 스킵은 Arrival(재등장) 중에도 같은 완료 경로를 사용한다.
+
+- 말풍선 누락 수정: 주방 전환 때 생성하던 검정 지우기용 추가 카메라와 부분 viewport를 제거했다. 전체 화면 단일 카메라의 orthographicSize로 같은 넓은 구도를 유지하고 검정 배경색으로 상하 여백을 만든다. Overlay Canvas는 씬 루트에 두고 연출 파괴 시 함께 제거한다. `GameViewActuallyRendersDialogue`는 렌더 방식을 바꾸는 기존 캡처와 달리 실제 프레임 끝의 ScreenCapture로 사회자/대표 말풍선을 검사한다. 이 테스트는 `-batchmode` 없이 실행하며 batch에서는 이유를 표시하고 건너뛴다.
+
+- 기존 4번 주방의 조리대/인물 관계를 참고해 5번 캐릭터 키를 배경 높이의 42%→27%, 발바닥 높이를 6.5%→18%로 보정했다. 두 캐릭터는 같은 접지선을 사용한다. 이동 시간은 3→2.4초(속도 약 25% 증가), 걷기 프레임은 이동 거리에 연동해 모션을 유지한다.
+
+- 최신 검증: 크기/발 위치/걷기 시간 수정 후 전체 진행 테스트 통과(`PlacementTests.xml`). 실제 Game View 사회자·대표 말풍선 픽셀 검사도 통과(`GameViewTests.xml`, `GameView-사회자.png`, `GameView-대표.png`). GUI 테스트는 에디터가 백그라운드에 있어도 프레임이 진행되도록 테스트 내에서 runInBackground를 켠다.
+
+## 전체 스테이지 에디터 컷신 미리보기
+
+- Unity 상단 `CookAndRun > Stage 1~5 > Preview Opening / Preview Ending`으로 직접 재생한다. 튜토리얼도 `CookAndRun > Tutorial > Preview Opening / Preview Ending`이며, 종료 미리보기는 기존 완료 후 지도 소개다. Play 중에는 메뉴가 비활성화되므로 정지 후 다른 연출을 선택한다.
+- `StageCutscenePreview`는 저장된 씬을 재구성하지 않고 `playModeStartScene`만 일시 지정한다. Play 종료 후 기존 지정값으로 복원한다. 1번 오프닝은 선택 화면의 클리어 조건 없이 A의 전용 에디터 진입 경로로 예약한다. 2~5번은 기존 직접 진입을 재사용한다.
+- 엔딩 1~3은 기존 개별 연출, 4~5는 현재 구현된 공통 암전/결과 전환이다. 4~5의 새로운 스토리나 이미지/대사는 만들지 않는다. 미리보기는 플레이를 완료할 필요 없이 엔딩 예약 상태에서 시작한다.
+- A의 `BeginEditorCutscenePreview(int)`는 UNITY_EDITOR에서만 제공된다. 0은 영구 저장 차단, -1은 1번 오프닝, -2는 튜토리얼, -3은 튜토리얼 완료 후 지도 소개, 1~5는 엔딩이다. 에디터 메뉴가 Play 진입 시 0으로 먼저 설정하고 준비 완료까지 요청을 재시도한다. 합성 0원 주문은 새 메모리 세션에만 추가하며 저장 재화/클리어/구매를 덮어쓰지 않는다. `SaveProgress`와 `RecordStageClear`는 이 미리보기 인스턴스에서 저장하지 않는다. 실제 빌드에는 이 API와 분기가 포함되지 않는다.
+- 기존 2~5번 진입 씬의 `StageSelectionCanvas`(초록색 준비 안내와 돌아가기)는 비활성화했다. 씬 안의 기존 오브젝트/연결은 보존하고 연출과 게임 입력에는 영향을 주지 않는다.
+
+- 검증: `StageCutscenePreviewTests` 3개 통과. 1~5번 엔딩 예약/스킵/성공 결과 및 저장 재화·클리어 보존, 미해금 1번 오프닝 진입, 튜토리얼 완료 지도 소개를 확인했다. 결과는 `CutscenePreviewValidation/Tests.xml`에 보관한다.

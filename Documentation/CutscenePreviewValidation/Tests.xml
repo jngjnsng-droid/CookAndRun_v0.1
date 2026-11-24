@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Passed" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-23 10:41:47Z" end-time="2026-11-23 10:41:50Z" duration="3.339258">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="318" result="Passed" start-time="2026-11-23 10:41:47Z" end-time="2026-11-23 10:41:50Z" duration="3.339258" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1401" name="CookAndRun.Transition.Tests.dll" fullname="/private/tmp/cook-stage4-validation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="152" result="Passed" start-time="2026-11-23 10:41:47Z" end-time="2026-11-23 10:41:50Z" duration="3.251982" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="11284" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1351" name="StageCutscenePreviewTests" fullname="StageCutscenePreviewTests" classname="StageCutscenePreviewTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-23 10:41:47Z" end-time="2026-11-23 10:41:50Z" duration="3.249768" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1352" name="EveryEndingCanPreviewWithoutWritingProgress" fullname="StageCutscenePreviewTests.EveryEndingCanPreviewWithoutWritingProgress" methodname="EveryEndingCanPreviewWithoutWritingProgress" classname="StageCutscenePreviewTests" runstate="Runnable" seed="9824948" result="Passed" start-time="2026-11-23 10:40:48Z" end-time="2026-11-23 10:41:33Z" duration="44.163466" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1353" name="StageOneOpeningBypassesUnlockWithoutSaving" fullname="StageCutscenePreviewTests.StageOneOpeningBypassesUnlockWithoutSaving" methodname="StageOneOpeningBypassesUnlockWithoutSaving" classname="StageCutscenePreviewTests" runstate="Runnable" seed="1295492463" result="Passed" start-time="2026-11-23 10:41:33Z" end-time="2026-11-23 10:41:45Z" duration="12.128424" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1354" name="TutorialEndingPreviewsExistingMapIntroduction" fullname="StageCutscenePreviewTests.TutorialEndingPreviewsExistingMapIntroduction" methodname="TutorialEndingPreviewsExistingMapIntroduction" classname="StageCutscenePreviewTests" runstate="Runnable" seed="292228335" result="Passed" start-time="2026-11-23 10:41:45Z" end-time="2026-11-23 10:41:50Z" duration="5.054764" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: /Users/jeongjinseong/Library/Application Support/DefaultCompany/CookAndRun_0_1/TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

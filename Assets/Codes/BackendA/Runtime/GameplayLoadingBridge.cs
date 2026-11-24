@@ -9,6 +9,20 @@ namespace CookAndRun.Progression
     /// 공통 전환 표현은 프론트가 등록하며 백엔드는 UI 없이도 로드한다.</summary>
     public static class GameplayLoadingBridge
     {
+#if UNITY_EDITOR
+        /// <summary>에디터 메뉴 전용: 0은 저장 차단, 1~5는 해당 엔딩 예약, -1/-2는 1번/튜토리얼 오프닝, -3은 튜토리얼 완료 소개. 준비 전이면 false, 다음 에디터 업데이트에 재시도한다.</summary>
+        public static bool BeginEditorCutscenePreview(int endingStage)=>GameFlowController.EnsureExists().BeginEditorCutscenePreview(endingStage);
+#endif
+        /// <summary>5번 프론트/B 읽기: 오프닝 완료 후 입력 허용 여부. 구독 없이 현재 상태를 읽는다.</summary>
+        public static bool CanPreviewStage5 => GameFlowController.Instance!=null && GameFlowController.Instance.IsStage5OpeningReady && GameFlowController.Instance.CanAcceptActions;
+        /// <summary>5번 컷신 종료/스킵 담당: 시작 때 받은 token(회차 ID)으로 한 번 요청. 이전/중복/잘못된 씬이면 false.</summary>
+        public static bool CompleteStage5Opening(int token)=>GameFlowController.Instance!=null && GameFlowController.Instance.CompleteStage5Opening(token);
+        /// <summary>5번 미리보기 소유자가 시작 시 held=true, OnDisable 시 false 요청. owner는 소유 컴포넌트.
+        /// 본게임 미구현 미리보기의 시계만 보류하며 입력/점수/재화는 변경하지 않는다. 관리자 없음은 무시한다.</summary>
+        public static void HoldStage5PreviewClock(UnityEngine.Object owner,bool held)
+        {
+            if(GameFlowController.Instance!=null)GameFlowController.Instance.SetBusinessClockSuspended(owner,held);
+        }
         /// <summary>엔딩 프론트 매 프레임 조회. A의 예약 여부이며 UI/재화 변경 없음, 구독/해제 불필요.</summary>
         public static bool IsStage1EndingPending => GameFlowController.Instance != null && GameFlowController.Instance.IsStage1EndingPending;
         /// <summary>엔딩 시작 때 보관하는 회차 ID(단위 없음). 예약 없음은 -1.</summary>

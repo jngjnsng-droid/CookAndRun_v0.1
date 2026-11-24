@@ -13,10 +13,11 @@ public sealed class LaterStageClearTests
 {
     [SetUp] public void Save()=>TutorialTestActions.BeginSavedProfile(nameof(LaterStageClearTests),63);
     [TearDown] public void Restore()=>TutorialTestActions.EndSavedProfile(nameof(LaterStageClearTests));
-    [UnityTest] public IEnumerator StagesFourAndFiveFadeToOneOrderResult()
+    [UnityTest] public IEnumerator StageFourFadesToOneOrderResult()
     {
         yield return new EnterPlayMode();
-        for(int stage=4;stage<=5;stage++)
+        // 5번은 독립 대결 오프닝 미리보기로 전환되어 Stage5OpeningTests에서 검증한다.
+        foreach(int stage in new[]{4})
         {
             yield return SceneManager.LoadSceneAsync("Stage"+stage+"_Start");
             yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && !GameplayLoadingBridge.IsTransitionActive && !Flow.Instance.IsSwitchingScene);

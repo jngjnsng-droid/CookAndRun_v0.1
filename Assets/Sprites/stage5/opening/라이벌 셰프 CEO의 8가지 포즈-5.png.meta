@@ -1,0 +1,450 @@
+fileFormatVersion: 2
+guid: 79882b4ee9f2f45c887dcd3abaa09bc1
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2502130232012800309
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_0"
+  - first:
+      213: 5441019762516227088
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_1"
+  - first:
+      213: -6057743822035573168
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_2"
+  - first:
+      213: -7647551172224188952
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_3"
+  - first:
+      213: 3266173342667022540
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_4"
+  - first:
+      213: -819460668818177617
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_5"
+  - first:
+      213: 514766982050242470
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_6"
+  - first:
+      213: 1517724363341286254
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_7"
+  - first:
+      213: 3279675974014277619
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_8"
+  - first:
+      213: 1250487431505675844
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_9"
+  - first:
+      213: 6385346340384937317
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_10"
+  - first:
+      213: -5336338360733933371
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_11"
+  - first:
+      213: 4659755541507665109
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_12"
+  - first:
+      213: 8117270701167318201
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_13"
+  - first:
+      213: 9018569731532297378
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_14"
+  - first:
+      213: 8019830072753450737
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_15"
+  - first:
+      213: -7752281274449385357
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_16"
+  - first:
+      213: 7613097830901456324
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_17"
+  - first:
+      213: 6154858695068298836
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_18"
+  - first:
+      213: 3489703524314379085
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_19"
+  - first:
+      213: 7893865769444027516
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_20"
+  - first:
+      213: 7623576555066061937
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_21"
+  - first:
+      213: -3996383809000566193
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_22"
+  - first:
+      213: -7205636480250944271
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_23"
+  - first:
+      213: 7934246587846785285
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_24"
+  - first:
+      213: 2538368444664122766
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_25"
+  - first:
+      213: 7471542699412461003
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_26"
+  - first:
+      213: 7818025591848350531
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_27"
+  - first:
+      213: -8562612855651740516
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_28"
+  - first:
+      213: 8234409018099362177
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_29"
+  - first:
+      213: -4806448791518824890
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_30"
+  - first:
+      213: -899000121979041703
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_31"
+  - first:
+      213: 362800857791773873
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_32"
+  - first:
+      213: -889743828052773771
+    second: "\u1105\u1161\u110B\u1175\u1107\u1165\u11AF \u1109\u1168\u1111\u1173
+      CEO\u110B\u1174 8\u1100\u1161\u110C\u1175 \u1111\u1169\u110C\u1173-5_33"
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 416
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Rival_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 444
+        width: 444
+        height: 443
+      alignment: 9
+      pivot: {x: 0.5596847, y: 0.03160271}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3266d32ff6927c1b249728205c048a36
+      internalID: 1930557447
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rival_01
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 444
+        width: 443
+        height: 443
+      alignment: 9
+      pivot: {x: 0.5180587, y: 0.03160271}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f44193c58afd071c6a7ad0ccdbf8cb5b
+      internalID: 1505966664
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rival_02
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 444
+        width: 443
+        height: 443
+      alignment: 9
+      pivot: {x: 0.47968397, y: 0.03160271}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad8566d348aaa5a4c461db2faa7805e0
+      internalID: -210760704
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rival_03
+      rect:
+        serializedVersion: 2
+        x: 1330
+        y: 444
+        width: 444
+        height: 443
+      alignment: 9
+      pivot: {x: 0.43806306, y: 0.03160271}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6467b415865708b9fb4705e5a2aab000
+      internalID: 1634495351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rival_04
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 444
+        height: 444
+      alignment: 9
+      pivot: {x: 0.5529279, y: 0.036036037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9756758911f50b49e1aa46dad5c82f0
+      internalID: 1777354593
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rival_05
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 0
+        width: 443
+        height: 444
+      alignment: 9
+      pivot: {x: 0.51693004, y: 0.036036037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf613eb904cb2a1b90b777dbc1900f84
+      internalID: 434058926
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rival_06
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 0
+        width: 443
+        height: 444
+      alignment: 9
+      pivot: {x: 0.48419866, y: 0.036036037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c016937c1e0477314c810a9cb4637a23
+      internalID: -1169514830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Rival_07
+      rect:
+        serializedVersion: 2
+        x: 1330
+        y: 0
+        width: 444
+        height: 444
+      alignment: 9
+      pivot: {x: 0.44144145, y: 0.036036037}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ceab6a0f9c5405151d16deb49d6e60b4
+      internalID: -1605780807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: ad264422b2bc645f68050a6e4cb4c7a5
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Rival_00: 1930557447
+      Rival_01: 1505966664
+      Rival_02: -210760704
+      Rival_03: 1634495351
+      Rival_04: 1777354593
+      Rival_05: 434058926
+      Rival_06: -1169514830
+      Rival_07: -1605780807
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
