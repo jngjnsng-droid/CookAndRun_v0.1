@@ -36,7 +36,7 @@ namespace CookAndRun.Opening
         }
         void Update()
         {
-            if(settings!=null && settings.allowSpaceSkip && Keyboard.current!=null && Keyboard.current.spaceKey.wasPressedThisFrame)Skip();
+            if(settings!=null && settings.allowSpaceSkip && Keyboard.current!=null && Keyboard.current.spaceKey.wasPressedThisFrame && !GameplayLoadingBridge.IsSystemMenuOpen)Skip();
         }
         /// <summary>프론트 스킵 입력 담당: 재생 중 호출, 인자/반환 없음. 카메라/입력 복원 후 A에 현재 토큰을 한 번 완료 요청한다.</summary>
         public void Skip() { skip=true; }

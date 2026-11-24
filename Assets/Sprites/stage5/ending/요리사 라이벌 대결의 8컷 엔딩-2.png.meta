@@ -1,0 +1,686 @@
+fileFormatVersion: 2
+guid: c02b93a7a2db4425aa5ab8d4227dcce3
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8614240218889505102
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_0"
+  - first:
+      213: 5483721993025770598
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_1"
+  - first:
+      213: -4657817168810279329
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_2"
+  - first:
+      213: -6879251469819279007
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_3"
+  - first:
+      213: 2395955739372769010
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_4"
+  - first:
+      213: 6147273173898129490
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_5"
+  - first:
+      213: 22625064016626796
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_6"
+  - first:
+      213: -7171697803032556110
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_7"
+  - first:
+      213: 1479422604421949659
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_8"
+  - first:
+      213: 758114991196254363
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_9"
+  - first:
+      213: 7844472584897947688
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_10"
+  - first:
+      213: 4329474142455285802
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_11"
+  - first:
+      213: -6737482249143234252
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_12"
+  - first:
+      213: -5707659047773289803
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_13"
+  - first:
+      213: -872747646256432301
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_14"
+  - first:
+      213: -6807631871055995888
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_15"
+  - first:
+      213: -6430047453503098303
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_16"
+  - first:
+      213: 1410879724443794976
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_17"
+  - first:
+      213: -488084918261655319
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_18"
+  - first:
+      213: 4397010636162853419
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_19"
+  - first:
+      213: -1466599113199083615
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_20"
+  - first:
+      213: 5047519347327506551
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_21"
+  - first:
+      213: -5083856831550287316
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_22"
+  - first:
+      213: 4948068609890919858
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_23"
+  - first:
+      213: 2807293998758352477
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_24"
+  - first:
+      213: -7590094346354445311
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_25"
+  - first:
+      213: -7538897837282378402
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_26"
+  - first:
+      213: 8140826936329788064
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_27"
+  - first:
+      213: 2224740406536879528
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_28"
+  - first:
+      213: 3993407174369359220
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_29"
+  - first:
+      213: -6143236044688238481
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_30"
+  - first:
+      213: 3257104229277288387
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_31"
+  - first:
+      213: 299432206667712794
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_32"
+  - first:
+      213: 8217405009965707487
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_33"
+  - first:
+      213: 6658546379340767357
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_34"
+  - first:
+      213: -5683660956502420819
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_35"
+  - first:
+      213: -37059597939567761
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_36"
+  - first:
+      213: -658994591736001988
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_37"
+  - first:
+      213: 6674309674774831375
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_38"
+  - first:
+      213: -6123496827085722753
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_39"
+  - first:
+      213: 5817367209276700756
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_40"
+  - first:
+      213: -5235348785370587627
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_41"
+  - first:
+      213: 3204931017495312618
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_42"
+  - first:
+      213: 6968126606326875630
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_43"
+  - first:
+      213: -2323265499051300322
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_44"
+  - first:
+      213: -721113902385664483
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_45"
+  - first:
+      213: 3618032415818907586
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_46"
+  - first:
+      213: -3666179836592733607
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_47"
+  - first:
+      213: -4506183136709303097
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_48"
+  - first:
+      213: 1763124488260880863
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_49"
+  - first:
+      213: -2589618248633279956
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_50"
+  - first:
+      213: -1641472012650543070
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_51"
+  - first:
+      213: 2457710278483732786
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_52"
+  - first:
+      213: -7999510282645808810
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_53"
+  - first:
+      213: 4269497673681844847
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_54"
+  - first:
+      213: 3532196774268740943
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_55"
+  - first:
+      213: -771101848809766484
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_56"
+  - first:
+      213: 4822498977346068742
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_57"
+  - first:
+      213: -7818590970028834100
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_58"
+  - first:
+      213: 3546428282266056621
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_59"
+  - first:
+      213: 3033881563897912635
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_60"
+  - first:
+      213: 8336631855344810834
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_61"
+  - first:
+      213: -9000216950246173296
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_62"
+  - first:
+      213: 6736077023405235385
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_63"
+  - first:
+      213: -3367012442604857979
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_64"
+  - first:
+      213: 6350435066791395660
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_65"
+  - first:
+      213: -9001116931842621200
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_66"
+  - first:
+      213: -2317099634534887961
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_67"
+  - first:
+      213: 8127858637005951471
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_68"
+  - first:
+      213: -8598226009669229834
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_69"
+  - first:
+      213: 6565280611165850946
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_70"
+  - first:
+      213: -7821685153886132156
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_71"
+  - first:
+      213: -1826759302434293692
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_72"
+  - first:
+      213: 7741581358865867830
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_73"
+  - first:
+      213: 6979007975414390147
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_74"
+  - first:
+      213: 4236304632537414131
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_75"
+  - first:
+      213: -8460583336258015545
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_76"
+  - first:
+      213: 2006795423553001521
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_77"
+  - first:
+      213: 5676967907924123734
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_78"
+  - first:
+      213: 5211105245138151022
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_79"
+  - first:
+      213: 6809112169720542919
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_80"
+  - first:
+      213: -4777658547051371698
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_81"
+  - first:
+      213: -2956517436142444358
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_82"
+  - first:
+      213: 1233808115545759853
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_83"
+  - first:
+      213: 1389013500875445948
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_84"
+  - first:
+      213: 5119093218145007456
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_85"
+  - first:
+      213: -5807791008422232871
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_86"
+  - first:
+      213: -1004917832843784133
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_87"
+  - first:
+      213: 4718666297663155665
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_88"
+  - first:
+      213: -8175821491815379020
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_89"
+  - first:
+      213: -7451380802503385739
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_90"
+  - first:
+      213: -1363341856311786000
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_91"
+  - first:
+      213: -4143835219548271355
+    second: "\u110B\u116D\u1105\u1175\u1109\u1161 \u1105\u1161\u110B\u1175\u1107\u1165\u11AF
+      \u1103\u1162\u1100\u1167\u11AF\u110B\u1174 8\u110F\u1165\u11BA \u110B\u1166\u11AB\u1103\u1175\u11BC-2_92"
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 381
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: EndingChef_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 444
+        width: 444
+        height: 443
+      alignment: 9
+      pivot: {x: 0.6238739, y: 0.099322796}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a03aff5d789a81cf67adda61f99b3fd4
+      internalID: -1017183660
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: EndingChef_01
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 444
+        width: 443
+        height: 443
+      alignment: 9
+      pivot: {x: 0.54176074, y: 0.099322796}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42ea924ee864d2c8b005916b8ae6165a
+      internalID: 890012141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: EndingChef_02
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 444
+        width: 443
+        height: 443
+      alignment: 9
+      pivot: {x: 0.45936796, y: 0.099322796}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd9c04cc3e86d01cdca3dbd8ed1c519e
+      internalID: 1672501901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: EndingChef_03
+      rect:
+        serializedVersion: 2
+        x: 1330
+        y: 444
+        width: 444
+        height: 443
+      alignment: 9
+      pivot: {x: 0.37725225, y: 0.099322796}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ba1823d018f1d801007650d08ac19b1
+      internalID: 1034456119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: EndingChef_04
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 444
+        height: 444
+      alignment: 9
+      pivot: {x: 0.6238739, y: 0.0990991}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed6f7036a1758db9493502e8f4608541
+      internalID: 931100823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: EndingChef_05
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 0
+        width: 443
+        height: 444
+      alignment: 9
+      pivot: {x: 0.54176074, y: 0.0990991}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 899077e5483ce8b74688cfbba964bdb0
+      internalID: -1947821102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: EndingChef_06
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 0
+        width: 443
+        height: 444
+      alignment: 9
+      pivot: {x: 0.45936796, y: 0.0990991}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a3258e668c6447dd2782136e5aecf47
+      internalID: -901997376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: EndingChef_07
+      rect:
+        serializedVersion: 2
+        x: 1330
+        y: 0
+        width: 444
+        height: 444
+      alignment: 9
+      pivot: {x: 0.37725225, y: 0.0990991}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32b2523ab4b9eab5c77f798894fec423
+      internalID: -1932332759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: a1ef3ae0776884d33a177b355738ff4e
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      EndingChef_00: -1017183660
+      EndingChef_01: 890012141
+      EndingChef_02: 1672501901
+      EndingChef_03: 1034456119
+      EndingChef_04: 931100823
+      EndingChef_05: -1947821102
+      EndingChef_06: -901997376
+      EndingChef_07: -1932332759
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

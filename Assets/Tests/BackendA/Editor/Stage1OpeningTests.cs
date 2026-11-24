@@ -58,7 +58,14 @@ public sealed class Stage1OpeningTests
         yield return OpeningJourney();
         yield return new ExitPlayMode();
     }
-    static IEnumerator OpeningJourney()
+    [UnityTest]
+    public IEnumerator SkipRestoresControlsAndStartsExactlyOneBatch()
+    {
+        yield return new EnterPlayMode();
+        yield return OpeningJourney(true);
+        yield return new ExitPlayMode();
+    }
+    static IEnumerator OpeningJourney(bool skip = false)
     {
         Application.runInBackground = true;
         var selectionLoad = SceneManager.LoadSceneAsync("Stage_Select");
@@ -95,6 +102,13 @@ public sealed class Stage1OpeningTests
         Assert.IsFalse(run.Travel(run.DeliveryScene));
         Assert.IsFalse(run.hud.GetComponent<Canvas>().enabled);
         Assert.IsNull(GameObject.Find("KitchenOpening"), "튜토리얼 오프닝과 겹치지 않는다.");
+        if (skip)
+        {
+            OpeningType.GetMethod("Skip").Invoke(preparation,null);
+            OpeningType.GetMethod("Skip").Invoke(preparation,null);
+        }
+        else
+        {
         yield return Until(()=>GameObject.Find("RentInvoice")!=null);
         var invoice=GameObject.Find("RentInvoice").GetComponent<Image>();
         var settings=Resources.Load<ScriptableObject>("Stage1OpeningSettings");
@@ -127,6 +141,7 @@ public sealed class Stage1OpeningTests
         }
         yield return Until(() => group == null || group.alpha < .95f);
         Assert.IsTrue(flow.IsStage1OpeningPending);
+        }
         yield return Until(() => !flow.IsStage1OpeningPending);
         Assert.IsTrue(flow.CanAcceptActions);
         Assert.AreEqual(3, run.Batch.OrderIds.Length); Assert.AreEqual(1, run.Batch.BatchNumber);
@@ -138,6 +153,7 @@ public sealed class Stage1OpeningTests
         Assert.IsTrue(Camera.main.GetComponents<Behaviour>().Single(b => b.GetType().Name == "CinemachineBrain").enabled);
         yield return null;
         Assert.IsTrue(run.hud.GetComponent<Canvas>().enabled);
+        if (skip) yield break; // 스킵 회귀는 복원/단일 주문 시작까지만 검증한다.
         Assert.AreEqual("중앙 타이머",run.hud.TimerRect.name);
         Assert.IsTrue(run.hud.TimerRect.gameObject.activeSelf);
         Assert.AreEqual(new Vector2(0,1),((RectTransform)run.hud.orders.transform).anchorMin);

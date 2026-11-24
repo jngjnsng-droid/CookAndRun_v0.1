@@ -1,0 +1,111 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30db3a947b6b462d983040777c2c68d9, type: 3}
+  m_Name: Stage5EndingSettings
+  m_EditorClassIdentifier: 
+  chef:
+  - {fileID: -1017183660, guid: c02b93a7a2db4425aa5ab8d4227dcce3, type: 3}
+  - {fileID: 890012141, guid: c02b93a7a2db4425aa5ab8d4227dcce3, type: 3}
+  - {fileID: 1672501901, guid: c02b93a7a2db4425aa5ab8d4227dcce3, type: 3}
+  - {fileID: 1034456119, guid: c02b93a7a2db4425aa5ab8d4227dcce3, type: 3}
+  - {fileID: 931100823, guid: c02b93a7a2db4425aa5ab8d4227dcce3, type: 3}
+  - {fileID: -1947821102, guid: c02b93a7a2db4425aa5ab8d4227dcce3, type: 3}
+  - {fileID: -901997376, guid: c02b93a7a2db4425aa5ab8d4227dcce3, type: 3}
+  - {fileID: -1932332759, guid: c02b93a7a2db4425aa5ab8d4227dcce3, type: 3}
+  rival:
+  - {fileID: -292828827, guid: 9089ba3022fde4626a4a749a01d6d8c1, type: 3}
+  - {fileID: 1017803660, guid: 9089ba3022fde4626a4a749a01d6d8c1, type: 3}
+  - {fileID: 990165492, guid: 9089ba3022fde4626a4a749a01d6d8c1, type: 3}
+  - {fileID: -495205055, guid: 9089ba3022fde4626a4a749a01d6d8c1, type: 3}
+  - {fileID: -2077654311, guid: 9089ba3022fde4626a4a749a01d6d8c1, type: 3}
+  - {fileID: -1573007966, guid: 9089ba3022fde4626a4a749a01d6d8c1, type: 3}
+  - {fileID: 1325346734, guid: 9089ba3022fde4626a4a749a01d6d8c1, type: 3}
+  - {fileID: -851927531, guid: 9089ba3022fde4626a4a749a01d6d8c1, type: 3}
+  homeChef:
+  - {fileID: 1025962609, guid: 618f515e4cf7c47cba963ce05ac131bc, type: 3}
+  - {fileID: -1529961313, guid: 618f515e4cf7c47cba963ce05ac131bc, type: 3}
+  - {fileID: -1263523527, guid: 618f515e4cf7c47cba963ce05ac131bc, type: 3}
+  - {fileID: -1128377828, guid: 618f515e4cf7c47cba963ce05ac131bc, type: 3}
+  - {fileID: -1679363876, guid: 618f515e4cf7c47cba963ce05ac131bc, type: 3}
+  - {fileID: -191342756, guid: 618f515e4cf7c47cba963ce05ac131bc, type: 3}
+  - {fileID: -2012598561, guid: 618f515e4cf7c47cba963ce05ac131bc, type: 3}
+  - {fileID: 1353583709, guid: 618f515e4cf7c47cba963ce05ac131bc, type: 3}
+  hostReaction:
+  - {fileID: -767474397, guid: 3784bc03daffb4753b0486764db9074c, type: 3}
+  - {fileID: 1866044972, guid: 3784bc03daffb4753b0486764db9074c, type: 3}
+  opening: {fileID: 11400000, guid: 1c95536ebaaac40d1bad6faeff7195d4, type: 2}
+  homeKitchen: {fileID: -1536642189528851929, guid: be9587693dbef48519b7f949e37c9789, type: 3}
+  evidence: {fileID: -1095117095, guid: 0a1243b73f1f545e6be87c507e316930, type: 3}
+  firstNews: {fileID: 1736291638, guid: c667d0cc2f0e2410791064bf0cb4d541, type: 3}
+  closureNews: {fileID: 442935180, guid: 2b7b970f0a0b74c5588a3b267c4013b7, type: 3}
+  closedStore: {fileID: 2057486950, guid: c5bfe8f40a98a42d3bdab8008c03ea20, type: 3}
+  orderSound: {fileID: 8300000, guid: 17e1a40052f9433291c16cef208d97ed, type: 3}
+  lines:
+  - text: "\uB4DC\uB514\uC5B4 \uACB0\uACFC\uAC00 \uB098\uC654\uC2B5\uB2C8\uB2E4!"
+    frame: 1
+    seconds: 3
+  - text: "\uC624\uB298 \uB300\uACB0\uC758 \uC2B9\uC790\uB294\u2026\u2026"
+    frame: 5
+    seconds: 3
+  - text: "\uBC14\uB85C, \uB3C4\uC804\uC790\uC785\uB2C8\uB2E4!"
+    frame: 7
+    seconds: 3
+  - text: "\uC57D\uC18D\uC740 \uC9C0\uCF1C\uC8FC\uC138\uC694."
+    frame: 4
+    seconds: 3
+  - text: "\uC774\uC81C \uC6B0\uB9AC \uAC00\uAC8C\uB294 \uB354 \uC774\uC0C1 \uAC74\uB4DC\uB9AC\uC9C0
+      \uC54A\uB294 \uAC70\uC608\uC694."
+    frame: 4
+    seconds: 4.5
+  - text: "\uD765! \uD55C \uBC88 \uC774\uACBC\uB2E4\uACE0 \uBB50\uB77C\uB3C4 \uB41C
+      \uC904 \uC544\uB098?"
+    frame: 4
+    seconds: 4
+  - text: "\uB124 \uAC00\uAC8C \uD558\uB098\uCBE4 \uC5C6\uC560\uB294 \uAC74 \uC77C\uB3C4
+      \uC544\uB2C8\uC57C."
+    frame: 5
+    seconds: 4
+  - text: "\uC800\uB3C4 \uC774\uB807\uAC8C\uAE4C\uC9C0\uB294 \uC548 \uD558\uB824\uACE0
+      \uD588\uB294\uB370\u2026"
+    frame: 6
+    seconds: 4
+  - text: "\uC9C1\uC811 \uC790\uCD08\uD558\uC2E0 \uAC81\uB2C8\uB2E4."
+    frame: 7
+    seconds: 3
+  - text: "\uB108\u2026 \uADF8\uAC78 \uC5B4\uB5BB\uAC8C\u2026!"
+    frame: 7
+    seconds: 3
+  - text: "\u2026\u2026\uC774\uC81C \uC815\uB9D0 \uB05D\uB0AC\uAD6C\uB098."
+    frame: 2
+    seconds: 3
+  - text: "\uD798\uB4E4\uAC8C \uC2DC\uC791\uD55C \uAC00\uAC8C\uC778\uB370\u2026"
+    frame: 5
+    seconds: 3
+  - text: "\uC9C0\uCF1C\uB0BC \uC218 \uC788\uC5B4\uC11C \uB2E4\uD589\uC774\uC57C."
+    frame: 6
+    seconds: 3
+  fadeSeconds: 0.7
+  suspenseSeconds: 0.9
+  joySeconds: 1
+  silenceSeconds: 0.6
+  evidenceSeconds: 2
+  newsSeconds: 4.5
+  daysLaterSeconds: 1.3
+  exteriorSeconds: 2.5
+  poseSeconds: 0.4
+  sendSeconds: 0.8
+  quietSeconds: 0.8
+  finalHoldSeconds: 2
+  finalFadeSeconds: 1.8
+  charactersPerSecond: 12
+  homePosition: {x: 0.5, y: 0.15}
+  homeHeight: 0.36

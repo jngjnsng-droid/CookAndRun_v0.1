@@ -222,7 +222,7 @@ namespace CookAndRun.Presentation
 
         private void Update()
         {
-            if(!busy && GameplayLoadingBridge.IsGenericEndingPending && !GameplayLoadingBridge.IsSceneLoading)
+            if(!busy && GameplayLoadingBridge.IsGenericEndingPending && !GameplayLoadingBridge.IsStage5EndingPending && !GameplayLoadingBridge.IsSceneLoading)
             {
                 int runId=GameplayLoadingBridge.GenericEndingToken;
                 StartCoroutine(ResultTransition(()=>GameplayLoadingBridge.CompleteGenericEnding(runId),true));

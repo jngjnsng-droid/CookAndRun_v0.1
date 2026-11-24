@@ -72,7 +72,7 @@ namespace CookAndRun.Opening
             var keyboard=Keyboard.current;
             if(keyboard==null)return;
             if(keyboard.escapeKey.wasPressedThisFrame){GameplayLoadingBridge.ReturnToStageSelection();return;}
-            if(!ready) {if(keyboard.spaceKey.wasPressedThisFrame)Skip();return;}
+            if(!ready) {if(keyboard.spaceKey.wasPressedThisFrame && !GameplayLoadingBridge.IsSystemMenuOpen)Skip();return;}
             if(!GameplayLoadingBridge.CanPreviewStage5)return;
             float direction=(keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed?1:0)-(keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed?1:0);
             if(direction==0){chef.sprite=settings.chef[facingLeft?7:0];chef.flipX=false;return;}

@@ -6,6 +6,7 @@ using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using UnityEngine.InputSystem;
 
 namespace CookAndRun.Opening
 {
@@ -25,7 +26,7 @@ namespace CookAndRun.Opening
         Vector3 cameraPosition;
         float cameraSize, actorHeight;
         int attempt;
-        bool captured, completed, released;
+        bool captured, completed, released, skip;
         GameObject presentation;
         Image bubble, banner;
         Text dialogue;
@@ -51,6 +52,14 @@ namespace CookAndRun.Opening
             SceneManager.MoveGameObjectToScene(go, scene);
             go.AddComponent<Stage1Opening>();
         }
+
+        void Update()
+        {
+            if (captured && !released && !GameplayLoadingBridge.IsSystemMenuOpen &&
+                Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) Skip();
+        }
+        /// <summary>프론트 입력 담당: 연출 중 호출. 인자/반환 없음. 기존 복원 및 완료 경로로 진행하며 중복 보상을 지급하지 않는다.</summary>
+        public void Skip() { if (captured && !released) skip = true; }
 
         IEnumerator Start()
         {
@@ -234,7 +243,7 @@ namespace CookAndRun.Opening
         {
             float elapsed = 0;
             update?.Invoke(0);
-            while (elapsed < Mathf.Max(0, seconds))
+            while (!skip && elapsed < Mathf.Max(0, seconds))
             {
                 if (!GameplayLoadingBridge.IsSystemMenuOpen && Time.timeScale > 0)
                 { elapsed += Time.unscaledDeltaTime; update?.Invoke(Mathf.Clamp01(elapsed / Mathf.Max(.001f, seconds))); }
@@ -242,7 +251,7 @@ namespace CookAndRun.Opening
             }
             update?.Invoke(1);
         }
-        void PlaySound(AudioClip clip) { if (clip != null && audioSource != null) audioSource.PlayOneShot(clip); }
+        void PlaySound(AudioClip clip) { if (!skip && clip != null && audioSource != null) audioSource.PlayOneShot(clip); }
         SpriteRenderer Visual(string name, Vector3 position, int order)
         {
             var go = new GameObject(name); go.transform.SetParent(presentation.transform, false); go.transform.position = position;

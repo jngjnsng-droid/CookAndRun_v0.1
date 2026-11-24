@@ -1,0 +1,468 @@
+fileFormatVersion: 2
+guid: 3784bc03daffb4753b0486764db9074c
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 9152184155183182905
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_0"
+  - first:
+      213: -8665926511816949785
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_1"
+  - first:
+      213: -7804545020504093558
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_2"
+  - first:
+      213: 569247803810338063
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_3"
+  - first:
+      213: -5488411750192283477
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_4"
+  - first:
+      213: -8692817534041925341
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_5"
+  - first:
+      213: -5981342499133842653
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_6"
+  - first:
+      213: 7750356642980108438
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_7"
+  - first:
+      213: 540986853363824274
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_8"
+  - first:
+      213: -1144325258760024544
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_9"
+  - first:
+      213: -6203390131953851812
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_10"
+  - first:
+      213: -2011571242120997218
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_11"
+  - first:
+      213: 5734445077314112583
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_12"
+  - first:
+      213: -2915863634594422891
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_13"
+  - first:
+      213: -6302965434167863246
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_14"
+  - first:
+      213: 1634905402290539169
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_15"
+  - first:
+      213: 2028339921240475304
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_16"
+  - first:
+      213: -6467680258937354797
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_17"
+  - first:
+      213: -6950698816684937374
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_18"
+  - first:
+      213: 907725558370462437
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_19"
+  - first:
+      213: 5933919935228480266
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_20"
+  - first:
+      213: 4573757923265611409
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_21"
+  - first:
+      213: 8064243133816370430
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_22"
+  - first:
+      213: 9187897459161319686
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_23"
+  - first:
+      213: -222515472070011623
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_24"
+  - first:
+      213: -7933671513561986755
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_25"
+  - first:
+      213: -3444452030105832446
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_26"
+  - first:
+      213: 8774692074915964055
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_27"
+  - first:
+      213: -8402835349208930008
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_28"
+  - first:
+      213: -4927988692350269095
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_29"
+  - first:
+      213: -4471176568464237803
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_30"
+  - first:
+      213: 6174519633743229033
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_31"
+  - first:
+      213: 9133711663858600223
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_32"
+  - first:
+      213: -1525553550354029901
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_33"
+  - first:
+      213: 5950745286026949154
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_34"
+  - first:
+      213: 7415444804929003867
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_35"
+  - first:
+      213: 6267756732708636040
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_36"
+  - first:
+      213: 1551799684770115248
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_37"
+  - first:
+      213: 1749754645613514326
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_38"
+  - first:
+      213: 4058075457949204483
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_39"
+  - first:
+      213: -3530645648383657402
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_40"
+  - first:
+      213: 660324806126019564
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_41"
+  - first:
+      213: -6250030641087397
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_42"
+  - first:
+      213: -4247838530112509518
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_43"
+  - first:
+      213: 6236686621072935955
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_44"
+  - first:
+      213: 6635264196511463530
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_45"
+  - first:
+      213: 3395670970570066244
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_46"
+  - first:
+      213: 5508718823939800199
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_47"
+  - first:
+      213: 5229342225803047169
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_48"
+  - first:
+      213: 6629491824177889084
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_49"
+  - first:
+      213: 6988526415760446532
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_50"
+  - first:
+      213: -6563308721224128996
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_51"
+  - first:
+      213: 6748841104898260850
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_52"
+  - first:
+      213: -6829843403890511045
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_53"
+  - first:
+      213: -6880437673659700864
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_54"
+  - first:
+      213: 5647783376920989209
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_55"
+  - first:
+      213: 91948589724796809
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_56"
+  - first:
+      213: -4413161359427080865
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_57"
+  - first:
+      213: 8693079204441954360
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_58"
+  - first:
+      213: -1840676514194516504
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_59"
+  - first:
+      213: -8191429709543182348
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_60"
+  - first:
+      213: 2531205795852252309
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_61"
+  - first:
+      213: -2965592950728449127
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_62"
+  - first:
+      213: 7955722510590033459
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_63"
+  - first:
+      213: 1306612326994829603
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_64"
+  - first:
+      213: 1810042716970803806
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_65"
+  - first:
+      213: 3845366040893546271
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_66"
+  - first:
+      213: -4668030105373162502
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_67"
+  - first:
+      213: 1713786156575912072
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_68"
+  - first:
+      213: 5263282421967679606
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_69"
+  - first:
+      213: 7793666253735243417
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_70"
+  - first:
+      213: -255712071566315106
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_71"
+  - first:
+      213: 117830540480714959
+    second: "\u1106\u1161\u110B\u1175\u110F\u1173 \u1103\u1173\u11AB TV \u110C\u1175\u11AB\u1112\u1162\u11BC\u110C\u1161,
+      \u1103\u116E \u1111\u116D\u110C\u1165\u11BC-3_72"
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 707
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: HostReaction_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 887
+        height: 886
+      alignment: 9
+      pivot: {x: 0.5636979, y: 0.11512415}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07bb3bf2ad10e45977fb820b2bf037ce
+      internalID: -767474397
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HostReaction_01
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 0
+        width: 887
+        height: 886
+      alignment: 9
+      pivot: {x: 0.45603156, y: 0.11512415}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 44cdc93eede5e7f657d9adbb74a00261
+      internalID: 1866044972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: d3fe86e8bd35549919bb905d992bcef0
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      HostReaction_00: -767474397
+      HostReaction_01: 1866044972
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

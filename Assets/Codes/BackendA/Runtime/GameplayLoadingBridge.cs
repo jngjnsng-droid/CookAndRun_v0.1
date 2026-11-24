@@ -55,6 +55,14 @@ namespace CookAndRun.Progression
 
         /// <summary>프론트 매 프레임/새 화면 조회: 현재 챕터 번호. 세션 없으면 -1, 시간/재화 변경 없음.</summary>
         public static int CurrentChapterNumber => GameFlowController.Instance!=null ? GameFlowController.Instance.Session.ChapterNumber : -1;
+        /// <summary>5번 엔딩 프론트 읽기. 성공 예약만 true. 활성화 시 현재 값을 읽고 Changed 알림은 GameFlowController에서 구독/해제한다.</summary>
+        public static bool IsStage5EndingPending => GameFlowController.Instance!=null && GameFlowController.Instance.IsStage5EndingPending;
+        /// <summary>프론트가 종료 화면의 회차 유효성을 확인할 때 읽는다. 관리자 없음은 -1, 구독 없이 현재 값을 읽으며 상태를 변경하지 않는다.</summary>
+        public static int CurrentRunToken => GameFlowController.Instance!=null ? GameFlowController.Instance.Session.RunId : -1;
+        /// <summary>프론트가 5번 엔딩 시작 시 보관할 회차 ID. 대기 없음은 -1이며 상태를 변경하지 않는다.</summary>
+        public static int Stage5EndingToken => IsStage5EndingPending ? GameFlowController.Instance.Session.RunId : -1;
+        /// <summary>프론트가 암전/스킵 정리 후 현재 토큰으로 호출. 실패/중복은 false, 성공은 기존 저장·결과 처리 한 번만 수행한다.</summary>
+        public static bool CompleteStage5Ending(int token) => GameFlowController.Instance!=null && GameFlowController.Instance.CompleteStage5Ending(token);
         /// <summary>공통 엔딩 프론트 조회: 암전 대기 여부. 구독 불필요, 새 화면에서 즉시 읽는다.</summary>
         public static bool IsGenericEndingPending => GameFlowController.Instance!=null && GameFlowController.Instance.IsGenericEndingPending;
         /// <summary>공통 엔딩 시작 때 저장할 RunId. 대기 없으면 -1, 단위 없음.</summary>

@@ -24,7 +24,7 @@ public sealed class StageCutscenePreviewTests
             var flow=Flow.Instance;long wallet=flow.Session.Wallet;
             Assert.IsTrue(flow.BeginEditorCutscenePreview(stage));Assert.AreEqual(stage,flow.Session.ChapterNumber);
             Assert.IsFalse(flow.CanAcceptActions);
-            if(stage<=3){
+            if(stage<=3 || stage==5){
                 string name="CookAndRun.Opening.Stage"+stage+"Ending";
                 var type=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType(name)).First(t=>t!=null);
                 yield return Until(()=>GameObject.Find("Stage"+stage+"EndingCanvas")!=null);
