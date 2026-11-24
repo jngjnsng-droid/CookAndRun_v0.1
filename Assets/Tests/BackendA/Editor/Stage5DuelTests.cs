@@ -44,6 +44,8 @@ public sealed class Stage5DuelTests
             Assert.AreEqual("DuelKitchenRight", renderers.First(r => r.name == "Boss Kitchen").sprite.name);
             Assert.IsTrue(renderers.Any(r => r.name == "Stage5 Editor Player" && r.enabled));
             Assert.IsTrue(renderers.Any(r => r.name == "Boss Chef"));
+            Assert.AreEqual("ProtagonistKitchenIdleWalk", renderers.First(r => r.name == "Stage5 Editor Player").sprite.texture.name);
+            Assert.AreEqual("RivalKitchenIdleWalk", renderers.First(r => r.name == "Boss Chef").sprite.texture.name);
             Assert.IsFalse(renderers.First(r => r.name == "Player").enabled, "편집 상태에 기본 코스튬이 겹치지 않는다.");
             var left = renderers.First(r => r.name == "Kitchen").bounds;
             var right = renderers.First(r => r.name == "Boss Kitchen").bounds;
@@ -482,7 +484,9 @@ public sealed class Stage5DuelTests
         Assert.AreEqual(6, motion.GetType().GetProperty("WalkFrameCount").GetValue(motion));
         body.linearVelocity = new Vector2(5, 0); yield return null; yield return null;
         Assert.IsFalse((bool)motion.GetType().GetProperty("IsUsingRunFrames").GetValue(motion));
-        Assert.AreEqual("ProtagonistIdleWalkV4", costume.sprite.texture.name, "걷기는 기존 포즈를 유지한 코스튬 시트 사용");
+        Assert.AreEqual("ProtagonistKitchenIdleWalk", costume.sprite.texture.name, "주방 걷기는 새 코스튬 시트 사용");
+        Assert.AreEqual(costume.sprite.texture.height / 3, costume.sprite.rect.y, "오른쪽 걷기는 3행 시트의 가운데 행을 사용한다.");
+        Assert.IsFalse(costume.flipX, "좌우 이동은 각 방향 원화를 사용한다.");
         Capture("WalkingV4");
         body.position = oldPosition; Physics2D.SyncTransforms(); body.WakeUp();
         body.linearVelocity = new Vector2(-10, 0);
@@ -502,6 +506,9 @@ public sealed class Stage5DuelTests
         Assert.GreaterOrEqual(runPoses.Count, 6, "기존 달리기와 같은 순서의 6컷을 재생한다.");
         Assert.IsTrue((bool)motion.GetType().GetProperty("IsUsingRunFrames").GetValue(motion), $"달리기 상태: 속도={body.linearVelocity}, 위치={body.position}, 시작={oldPosition}, 프레임={costume.sprite.name}");
         Assert.IsFalse(costume.forceRenderingOff, "이동 중에는 원화를 늘리는 메시 대신 실제 달리기 스프라이트를 표시한다.");
+        Assert.AreEqual("ProtagonistKitchenRun", costume.sprite.texture.name);
+        Assert.AreEqual(0, costume.sprite.rect.y, "왼쪽 달리기는 2행 시트의 아래 행을 사용한다.");
+        Assert.IsFalse(costume.flipX, "왼쪽 원화를 다시 뒤집지 않는다.");
         Assert.AreEqual(scaleBefore, costume.transform.localScale, "달리기 전환에 캐릭터 루트 배율을 바꾸지 않는다.");
         Capture("Running");
         var pausedFrame = costume.sprite;

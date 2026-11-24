@@ -142,7 +142,7 @@ namespace CookAndRun.Stage5
                 token = GameplayLoadingBridge.BusinessFlow.BeginLoading(); holding = true;
             }
             actor.sortingOrder = 15; // 설비(6) 앞, 기존 F 안내(20/30) 뒤.
-            AttachCostume(player, Resources.Load<Texture2D>("Stage5/ProtagonistIdleWalkV4"), actorHeight, floor);
+            AttachCostume(player, Resources.Load<Texture2D>("Stage5/ProtagonistKitchenIdleWalk"), actorHeight, floor);
             GameObject bossObject = null;
             foreach (var root in scene.GetRootGameObjects())
                 foreach (var item in root.GetComponentsInChildren<SpriteRenderer>())
@@ -153,7 +153,7 @@ namespace CookAndRun.Stage5
             boss = bossObject.GetComponent<SpriteRenderer>(); if (boss == null) boss = bossObject.AddComponent<SpriteRenderer>(); boss.sprite = actor.sprite;
             boss.sharedMaterial = actor.sharedMaterial; boss.sortingLayerID = actor.sortingLayerID; boss.sortingOrder = actor.sortingOrder;
             bossMotion = bossObject.AddComponent<Stage5CostumeMotion>();
-            bossMotion.Initialize(boss, Resources.Load<Texture2D>("Stage5/Rival"), actorHeight * RivalVisualScale, true);
+            bossMotion.Initialize(boss, Resources.Load<Texture2D>("Stage5/RivalKitchenIdleWalk"), actorHeight * RivalVisualScale, true);
             boss.flipX = false; // 사장 원화는 왼쪽을 향한다.
             rivalCooking = gameObject.AddComponent<Stage5RivalCooking>();
             rivalCooking.Initialize(rendererRight, boss, bossMotion, player.runSpeed);

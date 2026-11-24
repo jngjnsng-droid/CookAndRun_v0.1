@@ -16,14 +16,14 @@ public static class Stage5SceneAuthoring
     [MenuItem("CookAndRun/Stage5/Save Duel Kitchen Scenes")]
     public static void Build()
     {
-        foreach (string run in new[] { "ProtagonistRunV3", "RivalRunV3" })
+        foreach (string run in new[] { "ProtagonistKitchenRun", "RivalKitchenRun" })
         {
             var importer = (TextureImporter)AssetImporter.GetAtPath(ArtPath(run));
             if (importer != null) { importer.npotScale = TextureImporterNPOTScale.None; importer.SaveAndReimport(); }
         }
         PrepareSprites("DuelKitchen", false);
-        PrepareSprites("ProtagonistIdleWalkV4", true);
-        PrepareSprites("Rival", true);
+        PrepareSprites("ProtagonistKitchenIdleWalk", true);
+        PrepareSprites("RivalKitchenIdleWalk", true);
         EditorSceneManager.OpenScene("Assets/Scenes/Stage1_Start.unity");
         var session = Object.FindFirstObjectByType<Stage1Run>();
         if (session == null || session.hud == null) throw new InvalidOperationException("공통 Run/HUD 누락");
@@ -53,10 +53,10 @@ public static class Stage5SceneAuthoring
             player.transform.position = new Vector3(map.bounds.max.x - 1.7f, player.transform.position.y, player.transform.position.z);
             source.forceRenderingOff = true;
             source.enabled = false; // 편집 상태에서도 기본 주인공이 겹쳐 보이지 않게 저장한다.
-            var white = Preview("Stage5 Editor Player", Sprites("ProtagonistIdleWalkV4").Single(),
+            var white = Preview("Stage5 Editor Player", Sprites("ProtagonistKitchenIdleWalk").Single(),
                 new Vector3(player.transform.position.x, feet, 0), height, map);
             white.transform.SetParent(player.transform, true);
-            var black = Preview("Boss Chef", Sprites("Rival").Single(),
+            var black = Preview("Boss Chef", Sprites("RivalKitchenIdleWalk").Single(),
                 new Vector3(map.bounds.max.x + 1.7f, feet, 0), height * Stage5KitchenPresentation.RivalVisualScale, map);
             black.transform.SetParent(runtime.transform, true);
             var camera = Camera.main;
@@ -72,6 +72,34 @@ public static class Stage5SceneAuthoring
         }
         AssetDatabase.SaveAssets();
         Debug.Log("STAGE5_SCENES_SAVED");
+    }
+
+    /// <summary>프론트 에셋 담당이 원화 교체 후 편집 메뉴/배치 모드에서 호출한다.
+    /// 저장된 Stage5_Start/Stage5_Kitchen의 두 표시자만 교체하며 위치와 월드 키는 유지한다.
+    /// 누락된 표시자는 예외로 중단한다. 진행도·시간·재화에는 접근하지 않는다.</summary>
+    [MenuItem("CookAndRun/Stage5/Refresh Kitchen Costumes")]
+    public static void RefreshKitchenCostumes()
+    {
+        AssetDatabase.Refresh();
+        PrepareSprites("ProtagonistKitchenIdleWalk", true);
+        PrepareSprites("RivalKitchenIdleWalk", true);
+        foreach (string name in new[] { "Stage5_Start", "Stage5_Kitchen" })
+        {
+            var scene = EditorSceneManager.OpenScene("Assets/Scenes/" + name + ".unity");
+            var renderers = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<SpriteRenderer>(true)).ToArray();
+            foreach (var pair in new[] {
+                (actor: "Stage5 Editor Player", sheet: "ProtagonistKitchenIdleWalk"),
+                (actor: "Boss Chef", sheet: "RivalKitchenIdleWalk") })
+            {
+                var renderer = renderers.Single(r => r.name == pair.actor);
+                float height = renderer.bounds.size.y;
+                renderer.sprite = Sprites(pair.sheet).Single();
+                renderer.transform.localScale *= height / renderer.bounds.size.y;
+            }
+            EditorSceneManager.SaveScene(scene);
+        }
+        AssetDatabase.SaveAssets();
+        Debug.Log("STAGE5_KITCHEN_COSTUMES_SAVED");
     }
 
     static SpriteRenderer Preview(string name, Sprite sprite, Vector3 position, float height, SpriteRenderer map)
@@ -95,8 +123,9 @@ public static class Stage5SceneAuthoring
         if (crop)
         {
             var pixels = texture.GetPixels32(); int l = texture.width, r = -1, b = texture.height, t = -1;
-            int top = texture.height, bottom = name == "ProtagonistIdleWalkV4" ? texture.height * 2 / 3 : 0;
-            int right = name == "ProtagonistIdleWalkV4" ? texture.width / 6 : texture.width;
+            bool sheet = name == "ProtagonistIdleWalkV4" || name.EndsWith("KitchenIdleWalk");
+            int top = texture.height, bottom = sheet ? texture.height * 2 / 3 : 0;
+            int right = sheet ? texture.width / 6 : texture.width;
             for (int y = bottom; y < top; y++) for (int x = 0; x < right; x++)
                 if (pixels[y * texture.width + x].a >= 64)
                 { l = Math.Min(l,x); r = Math.Max(r,x); b = Math.Min(b,y); t = Math.Max(t,y); }
