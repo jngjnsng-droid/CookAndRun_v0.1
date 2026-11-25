@@ -33,7 +33,7 @@ namespace CookAndRun.Delivery.Editor
             return count;
         }
         /// <summary>프론트 설치 담당: 에디터/배치에서 한 번 실행해 글꼴 연결을 저장한다. 미저장 씬이 있으면 덮어쓰지 않고 실패한다.</summary>
-        [MenuItem("CookAndRun/Delivery/Save Cafe24 Game Font")]
+        [MenuItem("CookAndRun/개발 도구/배달/게임 글꼴 저장")]
         public static void Build()
         {
             if(EditorSceneManager.GetActiveScene().isDirty)throw new InvalidOperationException("미저장 씬을 먼저 보존해야 합니다.");

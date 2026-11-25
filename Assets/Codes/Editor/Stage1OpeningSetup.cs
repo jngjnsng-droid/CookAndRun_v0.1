@@ -21,7 +21,7 @@ public static class Stage1OpeningSetup
         };
     }
 
-    [MenuItem("CookAndRun/Stage 1/Connect Opening Assets")]
+    [MenuItem("CookAndRun/개발 도구/1 아파트/오프닝 에셋 연결")]
     public static void Configure()
     {
         var chef = new SpriteRect[12];

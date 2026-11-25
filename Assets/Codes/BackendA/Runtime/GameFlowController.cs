@@ -197,7 +197,8 @@ namespace CookAndRun.Progression
             return true;
         }
         /// <summary>5번 B 연결 담당: 시작 전에 구독하고 OnDisable에 해제한다. 인자 없음.
-        /// 새 화면은 IsStage5OpeningReady를 읽는다. 실제 주문은 전용 주방 Run이 준비하므로 이 이벤트에서 중복 생성하지 않는다.</summary>
+        /// 새 화면은 IsStage5OpeningReady를 읽는다. 먼저 배치된 Run은 빈 첫 묶음만 준비하고,
+        /// Run이 아직 없으면 전용 주방 진입 때 준비한다. 기존 주문·봉투를 중복 생성하거나 정산하지 않는다.</summary>
         public event Action Stage5OpeningCompleted;
         /// <summary>프론트/B 읽기: 현재 5번 회차 오프닝 완료 여부. Session은 표시용으로만 읽는다.</summary>
         public bool IsStage5OpeningReady => HasRun && Session.ChapterNumber==5 && !IsStage3OpeningPending && !IsSwitchingScene;
@@ -269,7 +270,18 @@ namespace CookAndRun.Progression
         private const string ClearedStagesKey = "CookAndRun.ClearedStages";
         readonly PlayerProgressStore progressStore=new PlayerProgressStore();
 #if UNITY_EDITOR
-        bool editorCutscenePreview;
+        bool editorCutscenePreview, editorStagePlay;
+        /// <summary>에디터 개별 플레이 메뉴가 Play 진입 후 요청한다. stage=0~5(단위 없음).
+        /// 유효한 요청은 즉시 영구 저장을 차단하고 Stage_Select 준비 완료 후 실제 선택 경로를 시작하면 true다.
+        /// 전환 중에는 false로 재시도하며 잘못된 번호는 무변경이다. 연출 프리뷰와 달리 본편·배달·엔딩까지 진행한다.
+        /// 차단은 Play 종료 때 해제되며 프론트는 Session을 읽고 상태 변경은 기존 Flow 요청을 사용한다.</summary>
+        public bool BeginEditorStagePlay(int stage)
+        {
+            if(stage < 0 || stage > 5)return false;
+            editorStagePlay = true;
+            return TrySelectStage(stage);
+        }
+
         /// <summary>에디터 미리보기 전용: endingStage=0은 저장 차단만, 1~3·5는 엔딩 예약, 4는 즉시 결산, -1은 1번 오프닝, -2는 튜토리얼 진입, -3은 튜토리얼 완료 후 지도 소개.
         /// 메뉴가 Play 진입 후 호출하며 로딩/중복이면 false로 재시도한다. 테스트용 0원 주문은 메모리에만 반영한다.
         /// 플레이 종료 시 인스턴스와 함께 해제되며 빌드에서는 제공하지 않는다.</summary>
@@ -326,7 +338,7 @@ namespace CookAndRun.Progression
         }
         void SaveProgress() {
 #if UNITY_EDITOR
-            if(editorCutscenePreview)return;
+            if(editorCutscenePreview || editorStagePlay)return;
 #endif
             if(Session!=null && !IsDeliveryPractice)progressStore.Save(Session.Wallet,clearedStageMask,Session.PurchaseLevels,Session.AppliedLevels); }
         /// <summary>프론트 읽기: 전용 배달 연습 회차 여부. 연습 정산/클리어는 영구 저장하지 않는다. 종료는 ReturnToStageSelection을 요청한다.</summary>
@@ -351,7 +363,7 @@ namespace CookAndRun.Progression
         private void RecordStageClear(int stageNumber)
         {
 #if UNITY_EDITOR
-            if(editorCutscenePreview)return;
+            if(editorCutscenePreview || editorStagePlay)return;
 #endif
             if(IsDeliveryPractice)return;
             if (stageNumber < 0 || stageNumber > 5 || IsStageCleared(stageNumber)) return;

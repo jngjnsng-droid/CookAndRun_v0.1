@@ -16,7 +16,7 @@ public static class Stage3OpeningSetup
             if(!EditorApplication.isPlayingOrWillChangePlaymode && !System.IO.File.Exists(SettingsPath) && System.IO.File.Exists(ChefPath))Configure();
         };
     }
-    [MenuItem("CookAndRun/Stage 3/Connect Opening Assets")]
+    [MenuItem("CookAndRun/개발 도구/3 주택가/오프닝 에셋 연결")]
     public static void Configure()
     {
         // 제공된 주인공 4열×3행, 회의실 2열×2행을 좌상단부터 읽는다.

@@ -15,7 +15,7 @@ namespace CookAndRun.Delivery.Editor
         {
             Build();Stage1PresentationSetup.ConnectDeliveryMusic();
         }
-        [MenuItem("CookAndRun/Delivery/Connect Five Stage1 Residents")]
+        [MenuItem("CookAndRun/개발 도구/배달/아파트 주민 다섯 명 연결")]
         public static void Build()
         {
             ImportResident("athlete");ImportResident("student");

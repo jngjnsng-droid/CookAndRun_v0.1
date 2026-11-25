@@ -21,9 +21,9 @@ public static class StageSelectionSetup
     static Sprite Part(int i) => atlas.Single(s=>s.name.EndsWith("_"+i,StringComparison.Ordinal));
     static Sprite MovePart(int i) => movement.Single(s=>s.name.EndsWith("_"+i,StringComparison.Ordinal));
 
-    [MenuItem("CookAndRun/Stage Selection/Rebuild Requested Presentation")]
+    [MenuItem("CookAndRun/개발 도구/스테이지 선택/선택 화면 재구성")]
     public static void Build() { BuildInternal(false); }
-    [MenuItem("CookAndRun/Tutorial/Rebuild Guidance")]
+    [MenuItem("CookAndRun/개발 도구/0 튜토리얼/튜토리얼 안내 재구성")]
     public static void RebuildTutorial() { BuildInternal(true); }
     static void BuildInternal(bool tutorialOnly)
     {

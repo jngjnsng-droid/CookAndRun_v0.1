@@ -63,7 +63,7 @@ namespace CookAndRun.Delivery.Editor
             p.notice.fontSize=20;p.notice.resizeTextForBestFit=true;p.notice.resizeTextMinSize=12;p.notice.resizeTextMaxSize=20;
             p.noticeBubble.gameObject.SetActive(false);
         }
-        [MenuItem("CookAndRun/Delivery/Apply Tutorial First Person")]
+        [MenuItem("CookAndRun/개발 도구/배달/튜토리얼 1인칭 연결")]
         public static void Build()
         {
             string wall=Import("Background/fp_porch_wall.png"),hands=Import("Hands/fp_delivery_hands_pose_sheet.png",3,2),npc=Import("NPC/tutorial_npc_front_sheet.png",3,4);

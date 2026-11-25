@@ -23,7 +23,7 @@ public static class StoreSetup
         "PattySpeedMachine", "FrySpeedMachine", "AutoPattyTrayMachine",
         "PattyBurnGuard", "AutoFryPackingMachine", "FryBurnGuard"
     };
-    [MenuItem("CookAndRun/Store/Build Store And Connections")]
+    [MenuItem("CookAndRun/개발 도구/상점/상점 전체 구성 및 연결")]
     public static void Build()
     {
         WithSceneSetup(() =>
@@ -149,7 +149,7 @@ public static class StoreSetup
         ConfigureCounterPresentation(store);
         SaveStore(store);
     }
-    [MenuItem("CookAndRun/Store/Apply Counter Background And Catalog")]
+    [MenuItem("CookAndRun/개발 도구/상점/카운터 배경과 상품 목록 적용")]
     public static void ApplyCounterBackground()
     {
         EditStore(store =>
@@ -160,7 +160,7 @@ public static class StoreSetup
         }, () => { ImportArt("StoreInterior_Spacious"); ImportArt("StoreInterior_MerchantNear"); }, true);
         Debug.Log("Only Store background and counter catalog presentation saved.");
     }
-    [MenuItem("CookAndRun/Store/Apply Merchant Dialogue And Spatula")]
+    [MenuItem("CookAndRun/개발 도구/상점/상인 대사와 뒤집개 적용")]
     public static void ApplyMerchantUpgrades()
     {
         EditStore(store =>
@@ -228,7 +228,7 @@ public static class StoreSetup
         }
         store.catalogLayer.SetActive(true); store.openShop.gameObject.SetActive(false); EditorUtility.SetDirty(store);
     }
-    [MenuItem("CookAndRun/Store/Apply Initial UI Display")]
+    [MenuItem("CookAndRun/개발 도구/상점/초기 화면 표시 적용")]
     public static void ApplyInitialUI()
     {
         EditStore(store =>
@@ -238,7 +238,7 @@ public static class StoreSetup
         });
         Debug.Log("Store shared font, centered title, compact back button and removed close control saved.");
     }
-    [MenuItem("CookAndRun/Store/Apply All Products And Level Controls")]
+    [MenuItem("CookAndRun/개발 도구/상점/전체 상품과 레벨 조작 적용")]
     public static void ApplyCatalogPages()
     {
         EditStore(ConfigureCatalogGrid, () =>
@@ -248,7 +248,7 @@ public static class StoreSetup
         }, true);
         Debug.Log("Store all-product grid and owned/applied level controls saved.");
     }
-    [MenuItem("CookAndRun/Store/Apply Product Art And Separate Merchant")]
+    [MenuItem("CookAndRun/개발 도구/상점/상품 그림과 상인 분리 적용")]
     public static void ApplyVisualRefresh()
     {
         EditStore(store =>
@@ -269,7 +269,7 @@ public static class StoreSetup
         }, true);
         Debug.Log("Store visual assets, separated mechanic and calculated product descriptions saved.");
     }
-    [MenuItem("CookAndRun/Store/Apply Description Text Only")]
+    [MenuItem("CookAndRun/개발 도구/상점/상품 설명만 적용")]
     public static void ApplyDescriptionText()
     {
         WithSceneSetup(() =>

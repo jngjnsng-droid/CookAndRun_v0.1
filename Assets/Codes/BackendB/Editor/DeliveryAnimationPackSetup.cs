@@ -54,7 +54,7 @@ namespace CookAndRun.Delivery.Editor
         }
         static void Place(RectTransform r,Vector2 pos,Vector2 size){r.anchorMin=r.anchorMax=r.pivot=Vector2.one*.5f;r.anchoredPosition=pos;r.sizeDelta=size;r.localScale=Vector3.one;r.localRotation=Quaternion.identity;}
         /// <summary>검증 담당 전용: 저장 씬을 Play하고 한 번만 문 앞에 플레이어를 놓는다. 씬/게임 데이터는 저장하거나 배달하지 않는다. 실제 F/클릭은 Game View에서 입력한다.</summary>
-        [MenuItem("CookAndRun/Delivery/Review Saved v3 In Game View")]
+        [MenuItem("CookAndRun/개발 도구/배달/이전 버전 작업/v3 화면 확인")]
         public static void ReviewInGameView()
         {
             EditorSceneManager.OpenScene("Assets/Scenes/Tutorial_delivery.unity");
@@ -78,7 +78,7 @@ namespace CookAndRun.Delivery.Editor
                 Debug.Log("ANIMATION_V3_GAMEVIEW_READY: saved scene, player at doorway; use real F and buttons");
             };
         }
-        [MenuItem("CookAndRun/Delivery/Connect Downloaded Animation Pack v3")]
+        [MenuItem("CookAndRun/개발 도구/배달/이전 버전 작업/v3 애니메이션 연결")]
         public static void Build()
         {
             if(!Directory.Exists(Source))throw new DirectoryNotFoundException(Source);

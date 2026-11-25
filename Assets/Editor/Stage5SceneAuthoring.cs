@@ -13,7 +13,7 @@ using Object = UnityEngine.Object;
 public static class Stage5SceneAuthoring
 {
     static string ArtPath(string name) => AssetDatabase.GetAssetPath(Resources.Load<Texture2D>("Stage5/" + name));
-    [MenuItem("CookAndRun/Stage5/Save Duel Kitchen Scenes")]
+    [MenuItem("CookAndRun/개발 도구/5 최종전/최종전 주방 씬 저장")]
     public static void Build()
     {
         foreach (string run in new[] { "ProtagonistRunV3", "RivalRunV3" })

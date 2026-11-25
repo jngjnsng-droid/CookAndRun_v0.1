@@ -18,7 +18,7 @@ public static class Stage5OpeningSetup
         };
     }
     /// <summary>프론트: 에셋 추가/교체 후 메뉴에서 호출. 기존 씬은 저장하지 않는다. 누락 파일은 예외로 알린다.</summary>
-    [MenuItem("CookAndRun/Stage 5/Connect Opening Assets")]
+    [MenuItem("CookAndRun/개발 도구/5 최종전/오프닝 에셋 연결")]
     public static void Configure()
     {
         var s=AssetDatabase.LoadAssetAtPath<Stage5OpeningSettings>(SettingsPath);
@@ -37,7 +37,6 @@ public static class Stage5OpeningSetup
         EditorUtility.SetDirty(s);AssetDatabase.SaveAssets();
     }
     /// <summary>테스트/프론트: 기존 Stage5_Start 씬에서 독립 미리보기. 저장하지 않은 작업이 있으면 Unity 저장 대화상자를 따른다.</summary>
-    [MenuItem("CookAndRun/Stage 5/Preview Opening")]
     public static void Preview()
     {
         StageCutscenePreview.Open(5,false);

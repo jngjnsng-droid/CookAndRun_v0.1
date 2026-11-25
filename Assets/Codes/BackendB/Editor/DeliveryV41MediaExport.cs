@@ -11,7 +11,7 @@ namespace CookAndRun.Delivery.Editor
     {
         [Serializable] class Info {public int frames,fps,width,height;}
         [Serializable] class AudioInfo {public int sampleRate,channels;}
-        [MenuItem("CookAndRun/Delivery/Export v4.1 Play Movies")]
+        [MenuItem("CookAndRun/개발 도구/배달/이전 버전 작업/v4.1 플레이 영상 내보내기")]
         public static void Build()
         {
             string root=(Environment.GetEnvironmentVariable("CNR_DELIVERY_REVIEW_ROOT")??"Documentation/AnimationV41").TrimEnd('/')+"/";Directory.CreateDirectory(root+"Media");

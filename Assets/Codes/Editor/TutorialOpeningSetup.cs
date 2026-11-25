@@ -19,7 +19,7 @@ public static class TutorialOpeningSetup
             if(!EditorApplication.isPlayingOrWillChangePlaymode && !System.IO.File.Exists(SettingsPath) && System.IO.File.Exists(ChefPath))Configure();
         };
     }
-    [MenuItem("CookAndRun/Tutorial/Connect Opening Assets")]
+    [MenuItem("CookAndRun/개발 도구/0 튜토리얼/오프닝 에셋 연결")]
     public static void Configure()
     {
         // 1774x887은 4x2로 나누어 떨어지지 않는다. 정수 경계를 공유하고 추가 확대 없이 픽셀을 보존한다.

@@ -15,7 +15,7 @@ namespace CookAndRun.Delivery.Editor
         const float OriginalWidth=28,Width=44,Spacing=7.5f;
         internal const float CameraHalfHeight=5.4f;
         static readonly float[] OriginalCenters={.079f,.29f,.5f,.71f,.92f};
-        [MenuItem("CookAndRun/Stage2/Expand Existing School Corridor")]
+        [MenuItem("CookAndRun/개발 도구/2 학교/기존 학교 복도 확장")]
         public static void ApplyExpandedCorridor()
         {
             var scene=EditorSceneManager.OpenScene("Assets/Scenes/Stage2_Delivery.unity");

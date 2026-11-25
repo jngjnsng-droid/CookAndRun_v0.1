@@ -6,7 +6,7 @@ namespace CookAndRun.Delivery.Editor
 {
     public static class DeliveryV42Setup
     {
-        [MenuItem("CookAndRun/Delivery/Apply Original Pose v4.2")]
+        [MenuItem("CookAndRun/개발 도구/배달/이전 버전 작업/v4.2 원본 포즈 적용")]
         public static void Build()
         {
             const string folder="Assets/Sprites/Tutorial/Delivery/AnimationV42/",path=folder+"TutorialMotionV42.asset";

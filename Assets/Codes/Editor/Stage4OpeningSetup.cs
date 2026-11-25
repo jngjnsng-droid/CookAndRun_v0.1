@@ -21,7 +21,7 @@ public static class Stage4OpeningSetup
         };
     }
     /// <summary>프론트 담당: 에셋 교체 후 메뉴로 재연결. 인자/반환 없음. 누락된 원본은 예외로 알려 기존 씬을 보존한다.</summary>
-    [MenuItem("CookAndRun/Stage 4/Connect Opening Assets")]
+    [MenuItem("CookAndRun/개발 도구/4 공원/오프닝 에셋 연결")]
     public static void Configure()
     {
         var settings=AssetDatabase.LoadAssetAtPath<Stage3OpeningSettings>(SettingsPath);

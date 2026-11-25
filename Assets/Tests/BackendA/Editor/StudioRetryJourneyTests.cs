@@ -25,9 +25,23 @@ public class StudioRetryJourneyTests
         yield return new ExitPlayMode();
     }
 
-    static IEnumerator ExerciseRetries()
+    [UnityTest]
+    public IEnumerator EditorStagePlayReachesFinalKitchenAndRetriesWithoutSaving()
     {
-        yield return SceneManager.LoadSceneAsync("Stage5_Start");
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        yield return new EnterPlayMode();
+        foreach(var frame in StudioTestSteps.Frames(ExerciseRetries(true)))yield return frame;
+        yield return new ExitPlayMode();
+    }
+
+    static IEnumerator ExerciseRetries(bool editorStagePlay = false)
+    {
+        string saved = PlayerPrefs.GetString(PlayerProgressStore.DefaultKey, "");
+        if(editorStagePlay) {
+            yield return SceneManager.LoadSceneAsync("Stage_Select");
+            yield return Until(() => GameFlowController.Instance != null && !GameplayLoadingBridge.IsLoading && !GameplayLoadingBridge.IsTransitionActive);
+            Assert.IsTrue(GameFlowController.Instance.BeginEditorStagePlay(5));
+        } else yield return SceneManager.LoadSceneAsync("Stage5_Start");
         yield return ConfirmGuide("Stage5_Kitchen");
         var flow = GameFlowController.Instance;
         int firstAttempt = flow.Session.RunId;
@@ -79,6 +93,7 @@ public class StudioRetryJourneyTests
         Assert.IsTrue(flow.IsStageUnlocked(5));
         Assert.IsFalse(flow.IsStageCleared(4));
         Assert.IsFalse(flow.IsStageCleared(5));
+        if(editorStagePlay)Assert.AreEqual(saved, PlayerPrefs.GetString(PlayerProgressStore.DefaultKey, ""));
     }
 
     static IEnumerator ConfirmGuide(string scene)

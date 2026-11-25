@@ -18,7 +18,7 @@ namespace CookAndRun.Delivery.Editor
             var rect=source.rect;rect.width*=.5f;rect.x+=rect.width*side;
             var sprite=Sprite.Create(source.texture,rect,new Vector2(.5f,0),100,0,SpriteMeshType.FullRect);sprite.name="Arm"+side+"Pose"+pose;AssetDatabase.CreateAsset(sprite,path);return sprite;
         }
-        [MenuItem("CookAndRun/Delivery/Apply Cute Closeup")]
+        [MenuItem("CookAndRun/개발 도구/배달/캐릭터 클로즈업 적용")]
         public static void Build()
         {
             var arms=DeliveryFirstPersonCompletionSetup.ImportAtlas("player_short_cute_arms_v3.png",3,2,false,Folder);

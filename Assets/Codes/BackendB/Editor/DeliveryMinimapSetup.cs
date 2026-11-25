@@ -9,7 +9,7 @@ namespace CookAndRun.Delivery.Editor
     public static class DeliveryMinimapSetup
     {
         static Font font;
-        [MenuItem("CookAndRun/Delivery/Save Tutorial Minimap")]
+        [MenuItem("CookAndRun/개발 도구/배달/튜토리얼 미니맵 저장")]
         public static void Build()
         {
             var scene = EditorSceneManager.OpenScene("Assets/Scenes/Tutorial_delivery.unity", OpenSceneMode.Single);

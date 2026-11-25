@@ -14,7 +14,7 @@ namespace CookAndRun.Delivery.Editor
     {
         const string Folder="Assets/Sprites/Tutorial/StyleAligned";
         const string Atlas=Folder+"/tutorial_npc_kitchen_style.png";
-        [MenuItem("CookAndRun/Delivery/Align Character Presentation")]
+        [MenuItem("CookAndRun/개발 도구/배달/캐릭터 표시 정렬")]
         public static void Build()
         {
             // 공유 프로젝트에 포함된 원본을 사용하며 개인 PC 경로에는 의존하지 않는다.

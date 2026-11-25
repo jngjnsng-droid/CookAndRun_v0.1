@@ -10,7 +10,7 @@ namespace CookAndRun.Delivery.Editor
     {
         const string Key="CNR.V41.GameViewReview",Folder="Documentation/AnimationV41/NativeGameView/";
         static string last="";static bool opening,closing;static int serial;
-        [MenuItem("CookAndRun/Delivery/Review Saved v4.1 In Game View")]
+        [MenuItem("CookAndRun/개발 도구/배달/이전 버전 작업/v4.1 화면 확인")]
         public static void Open()
         {
             Directory.CreateDirectory(Folder);File.WriteAllText(Folder+"Timeline.csv","time,phase,doorAngle,remainingBags,moveEnabled,worldNpc\n");

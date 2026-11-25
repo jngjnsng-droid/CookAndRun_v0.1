@@ -10,7 +10,7 @@ public static class KitchenCookingAssets
     [InitializeOnLoadMethod]
     private static void Schedule() { EditorApplication.delayCall += EnsureConfig; }
 
-    [MenuItem("Tools/CookAndRun/Prepare Cooking Assets")]
+    [MenuItem("CookAndRun/개발 도구/조리/조리 에셋 준비")]
     public static void EnsureConfig()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling) return;

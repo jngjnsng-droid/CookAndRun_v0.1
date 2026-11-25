@@ -18,7 +18,7 @@ namespace CookAndRun.Delivery.Editor
         static readonly Color Ink=new Color(.2f,.1f,.05f),Cream=new Color(1,.96f,.84f);
         static Sprite SpriteAt(string path) => AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().First();
         static Sprite blank;
-        [MenuItem("CookAndRun/Stage1/Create Apartment Scenes")]
+        [MenuItem("CookAndRun/개발 도구/1 아파트/아파트 씬 구성")]
         public static void Build()
         {
             if(File.Exists("Assets/Scenes/Stage1_Delivery.unity"))throw new InvalidOperationException("STAGE1 씬이 이미 있습니다. 기존 Inspector 편집을 보존합니다.");

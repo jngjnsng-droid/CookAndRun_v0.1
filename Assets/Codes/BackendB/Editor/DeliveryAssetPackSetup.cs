@@ -23,7 +23,7 @@ namespace CookAndRun.Delivery.Editor
         static string PathFor(string name) => manifest.files.Single(f=>Path.GetFileNameWithoutExtension(f.path)==name).path;
         static Manifest manifest;
         static DeliveryAssetPack.ButtonArt Art(string name) => new DeliveryAssetPack.ButtonArt {normal=Sprite(name,"normal"),highlighted=Sprite(name,"highlighted"),pressed=Sprite(name,"pressed")};
-        [MenuItem("CookAndRun/Delivery/Apply Provided Asset Pack")]
+        [MenuItem("CookAndRun/개발 도구/배달/제공된 에셋 묶음 적용")]
         public static void Build()
         {
             if(AssetDatabase.LoadAssetAtPath<DeliveryAssetPack>(Common+"DeliveryAssetPack.asset")!=null)

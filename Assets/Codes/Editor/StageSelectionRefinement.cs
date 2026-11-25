@@ -8,7 +8,7 @@ using UnityEngine.UI;
 /// <summary>기존 선택 씬의 여섯 번호/이름표만 정렬한다. 원본 아틀라스, 배경, 다른 씬, OnClick은 보존한다.</summary>
 public static class StageSelectionRefinement
 {
-    [MenuItem("CookAndRun/Stage Selection/Align Buttons And Clear Feedback")]
+    [MenuItem("CookAndRun/개발 도구/스테이지 선택/버튼과 클리어 표시 정렬")]
     public static void Configure()
     {
         var previous = EditorSceneManager.GetSceneManagerSetup();

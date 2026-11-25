@@ -37,6 +37,9 @@ namespace CookAndRun.Progression
         /// 관리자가 없으면 false. 새 화면도 즉시 읽을 수 있고 시간 변경/추가 Tick은 금지한다.</summary>
         public static bool StageTimeExpired => GameFlowController.Instance!=null && GameFlowController.Instance.Session.CurrentRules.HasTimeLimit && GameFlowController.Instance.Session.RemainingSeconds<=0;
 #if UNITY_EDITOR
+        /// <summary>에디터 플레이 메뉴 요청: 0~5번 실제 오프닝·게임을 시작하며 영구 저장을 차단한다.
+        /// true=시작, false=전환 중 재시도 또는 잘못된 번호. Play 종료 때 차단이 해제된다.</summary>
+        public static bool BeginEditorStagePlay(int stage) => GameFlowController.EnsureExists().BeginEditorStagePlay(stage);
         /// <summary>에디터 메뉴 전용: 0은 저장 차단, 1~5는 해당 엔딩 예약, -1/-2는 1번/튜토리얼 오프닝, -3은 튜토리얼 완료 소개. 준비 전이면 false, 다음 에디터 업데이트에 재시도한다.</summary>
         public static bool BeginEditorCutscenePreview(int endingStage)=>GameFlowController.EnsureExists().BeginEditorCutscenePreview(endingStage);
 #endif

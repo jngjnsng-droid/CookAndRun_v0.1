@@ -81,7 +81,7 @@ namespace CookAndRun.Delivery.Editor
             p.speechTail.SetSiblingIndex(p.noticeBubble.transform.GetSiblingIndex());
             p.SelectStage1Customer(0);p.Open(false);p.Close();return p;
         }
-        [MenuItem("CookAndRun/Delivery/Build Stage1 Customer Interactions")]
+        [MenuItem("CookAndRun/개발 도구/배달/아파트 손님 상호작용 구성")]
         public static void Build()
         {
             var path=Root+"Stage1DeliveryArt.asset";var art=AssetDatabase.LoadAssetAtPath<Stage1DeliveryArt>(path);

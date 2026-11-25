@@ -51,7 +51,7 @@ namespace CookAndRun.Delivery.Editor
             renderer.transform.localScale=Vector3.one*scale;
             renderer.transform.position=new Vector3(renderer.transform.position.x,floor+(renderer.sprite.pivot.y-bounds.yMin)/renderer.sprite.pixelsPerUnit*scale,0);
         }
-        [MenuItem("CookAndRun/Stage2/Update Classroom Interaction Art")]
+        [MenuItem("CookAndRun/개발 도구/2 학교/교실 상호작용 그림 갱신")]
         public static void UpdateClassroomArt()
         {
             var art=AssetDatabase.LoadAssetAtPath<Stage1DeliveryArt>(Root+"SchoolDeliveryArt.asset");
@@ -74,7 +74,7 @@ namespace CookAndRun.Delivery.Editor
             }
             EditorUtility.SetDirty(guide);AssetDatabase.SaveAssets();
         }
-        [MenuItem("CookAndRun/Stage2/Build School Scenes")]
+        [MenuItem("CookAndRun/개발 도구/2 학교/학교 씬 구성")]
         public static void Build()
         {
             AssetDatabase.Refresh();
@@ -161,7 +161,7 @@ namespace CookAndRun.Delivery.Editor
             var scenes=EditorBuildSettings.scenes.ToList();if(!scenes.Any(s=>s.path=="Assets/Scenes/Stage2_Delivery.unity"))scenes.Add(new EditorBuildSettingsScene("Assets/Scenes/Stage2_Delivery.unity",true));
             EditorBuildSettings.scenes=scenes.ToArray();ApplySchoolSelection();AssetDatabase.SaveAssets();Debug.Log("STAGE2_SCHOOL_READY");
         }
-        [MenuItem("CookAndRun/Stage2/Apply School And Housing Map Order")]
+        [MenuItem("CookAndRun/개발 도구/2 학교/학교와 주택가 맵 순서 적용")]
         public static void ApplySchoolSelection()
         {
             var mapArt=AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GUIDToAssetPath("4232df3f09acd487497352de2af0876f")).OfType<Sprite>().Single();

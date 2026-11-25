@@ -157,7 +157,7 @@ namespace CookAndRun.Delivery
             if(SceneManager.GetActiveScene().name=="Stage2_Start" && !f.IsStage2OpeningPending)return;
             bool preparedStage4 = StageNumber == 4 && f.Stage1Mode && f.Session.ChapterNumber == 4;
             if(!preparedStage4 && !IsStudio && !f.TutorialMode && !f.IsStage2OpeningPending && !f.IsStage3OpeningPending && !(stageNumber==2?f.StartStage2Session(revenueTarget):f.StartDeliveryStageSession(StageNumber,revenueTarget,stageData!=null && practiceMode)))return;
-            started=true;f.ChapterEnded+=OnEnded;f.Stage1OpeningCompleting+=PrepareOpeningOrders;f.Stage2OpeningCompleting+=PrepareOpeningOrders;f.Stage3OpeningCompleting+=PrepareOpeningOrders;
+            started=true;f.ChapterEnded+=OnEnded;f.Stage1OpeningCompleting+=PrepareOpeningOrders;f.Stage2OpeningCompleting+=PrepareOpeningOrders;f.Stage3OpeningCompleting+=PrepareOpeningOrders;f.Stage5OpeningCompleted+=PrepareOpeningOrders;
             FreshAttempt();
         }
         void FreshAttempt()
@@ -185,6 +185,7 @@ namespace CookAndRun.Delivery
             NotifyChanged();
         }
         // A가 현재 회차의 연출 완료 요청을 수락한 뒤에만 첫 주문을 준비한다.
+        // 5번 Run이 시작 씬에 먼저 배치되어 있어도 오프닝 완료 때 준비한다. 주방 진입 후 중복 생성하지 않는다.
         // 프론트는 Run의 주문 데이터를 직접 변경하지 않고 A에 완료를 요청한다.
         void PrepareOpeningOrders()
         {
@@ -338,7 +339,7 @@ namespace CookAndRun.Delivery
         void OnDestroy()
         {
             if(Instance!=this)return;
-            if(Flow.Instance!=null) {Flow.Instance.ChapterEnded-=OnEnded;Flow.Instance.Stage1OpeningCompleting-=PrepareOpeningOrders;Flow.Instance.Stage2OpeningCompleting-=PrepareOpeningOrders;Flow.Instance.Stage3OpeningCompleting-=PrepareOpeningOrders;}
+            if(Flow.Instance!=null) {Flow.Instance.ChapterEnded-=OnEnded;Flow.Instance.Stage1OpeningCompleting-=PrepareOpeningOrders;Flow.Instance.Stage2OpeningCompleting-=PrepareOpeningOrders;Flow.Instance.Stage3OpeningCompleting-=PrepareOpeningOrders;Flow.Instance.Stage5OpeningCompleted-=PrepareOpeningOrders;}
             SceneManager.sceneLoaded-=OnLoaded;Instance=null;
         }
     }

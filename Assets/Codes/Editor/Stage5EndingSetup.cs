@@ -18,7 +18,7 @@ public static class Stage5EndingSetup
         };
     }
     /// <summary>프론트: 에셋 추가 후 메뉴에서 호출. 씬은 저장하지 않으며 기존 조정 대사/시간은 유지한다. 누락 에셋은 예외로 알린다.</summary>
-    [MenuItem("CookAndRun/Stage 5/Connect Ending Assets")]
+    [MenuItem("CookAndRun/개발 도구/5 최종전/엔딩 에셋 연결")]
     public static void Configure()
     {
         var s=AssetDatabase.LoadAssetAtPath<Stage5EndingSettings>(SettingsPath);

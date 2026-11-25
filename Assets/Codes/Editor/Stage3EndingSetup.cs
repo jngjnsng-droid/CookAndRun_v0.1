@@ -21,7 +21,7 @@ public static class Stage3EndingSetup
             if(!EditorApplication.isPlayingOrWillChangePlaymode && !System.IO.File.Exists(SettingsPath) && System.IO.File.Exists(ChefPath))Configure();
         };
     }
-    [MenuItem("CookAndRun/Stage 3/Connect Ending Assets")]
+    [MenuItem("CookAndRun/개발 도구/3 주택가/엔딩 에셋 연결")]
     public static void Configure()
     {
         // 1448x1086, 362px 정사각 셀. 알파>128 발바닥 12px 구간 중심과 바닥을 피벗으로 사용한다.

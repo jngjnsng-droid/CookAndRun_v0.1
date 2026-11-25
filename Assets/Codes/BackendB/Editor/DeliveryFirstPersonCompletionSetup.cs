@@ -52,7 +52,7 @@ namespace CookAndRun.Delivery.Editor
             var go=new GameObject(name,typeof(RectTransform));go.transform.SetParent(parent,false);return (RectTransform)go.transform;
         }
         static void Place(RectTransform rect,Vector2 pos,Vector2 size) {rect.anchorMin=rect.anchorMax=Vector2.one*.5f;rect.pivot=Vector2.one*.5f;rect.anchoredPosition=pos;rect.sizeDelta=size;rect.localScale=Vector3.one;}
-        [MenuItem("CookAndRun/Delivery/Complete Tutorial Handoff And Exit")]
+        [MenuItem("CookAndRun/개발 도구/배달/튜토리얼 전달과 퇴장 연결")]
         public static void Build()
         {
             var frames=ImportAtlas("npc_fullbody_poses_v2.png",4,3,true);var arms=ImportAtlas("player_cute_arms_v2.png",3,2,false);

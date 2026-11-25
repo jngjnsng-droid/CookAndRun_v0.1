@@ -17,7 +17,7 @@ namespace CookAndRun.Delivery.Editor
         static readonly Color Ink = new Color(.20f,.095f,.055f);
         static void EnsureFolder(string path) { if(AssetDatabase.IsValidFolder(path)) return; int i=path.LastIndexOf('/'); EnsureFolder(path.Substring(0,i)); AssetDatabase.CreateFolder(path.Substring(0,i),path.Substring(i+1)); }
 
-        [MenuItem("CookAndRun/Delivery/Save Interaction Menu")]
+        [MenuItem("CookAndRun/개발 도구/배달/상호작용 메뉴 저장")]
         public static void Build()
         {
             string[] files={"interaction_action_buttons.png","interaction_keycaps_check.png","icon_action_knock.png","icon_action_doorbell.png","icon_action_leave_at_door.png"};

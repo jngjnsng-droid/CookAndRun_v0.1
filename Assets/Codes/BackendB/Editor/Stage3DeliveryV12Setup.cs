@@ -124,7 +124,7 @@ namespace CookAndRun.Delivery.Editor
         {
             var go=new GameObject(name,typeof(RectTransform),typeof(CanvasRenderer),typeof(Image));go.transform.SetParent(parent,false);var image=go.GetComponent<Image>();image.raycastTarget=false;return image;
         }
-        [MenuItem("CookAndRun/Stage3/Align Registered Entrances")]
+        [MenuItem("CookAndRun/개발 도구/3 주택가/등록된 출입구 정렬")]
         public static void AlignEntrances()
         {
             if(EditorApplication.isPlaying)throw new InvalidOperationException("재생 중에는 저장 씬을 수정하지 않습니다.");
@@ -193,7 +193,7 @@ namespace CookAndRun.Delivery.Editor
             EditorUtility.SetDirty(art);AssetDatabase.SaveAssets();
             Debug.Log("STAGE3_ENTRANCES_ALIGNED");
         }
-        [MenuItem("CookAndRun/Stage3/Refresh Stable Door Presentation")]
+        [MenuItem("CookAndRun/개발 도구/3 주택가/출입문 표시 갱신")]
         public static void RefreshPresentation()
         {
             AlignEntrances();
@@ -206,7 +206,7 @@ namespace CookAndRun.Delivery.Editor
             }
             Debug.Log("STAGE3_STABLE_PRESENTATION_SAVED");
         }
-        [MenuItem("CookAndRun/Stage3/Upgrade Delivery To v1.2")]
+        [MenuItem("CookAndRun/개발 도구/3 주택가/이전 버전 작업/배달 v1.2 구성 적용")]
         public static void Build()
         {
             AlignEntrances();var art=AssetDatabase.LoadAssetAtPath<Stage3DeliveryArt>(ArtPath);
@@ -246,7 +246,7 @@ namespace CookAndRun.Delivery.Editor
             var settings=EditorBuildSettings.scenes.ToList();if(!settings.Any(s=>s.path=="Assets/Scenes/Stage3_Delivery_Practice.unity"))settings.Add(new EditorBuildSettingsScene("Assets/Scenes/Stage3_Delivery_Practice.unity",true));EditorBuildSettings.scenes=settings.ToArray();
             AssetDatabase.SaveAssets();Debug.Log("STAGE3_V12_CONNECTED");
         }
-        [MenuItem("CookAndRun/Stage3/Start Delivery Practice")]
+        [MenuItem("CookAndRun/플레이/배달 연습/3 주택가")]
         public static void Practice()
         {
             if(EditorApplication.isPlaying)throw new InvalidOperationException("먼저 현재 Play를 종료하세요.");

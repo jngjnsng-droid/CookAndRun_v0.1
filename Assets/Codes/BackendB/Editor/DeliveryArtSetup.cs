@@ -110,7 +110,7 @@ namespace CookAndRun.Delivery.Editor
                 for (int x = (int)rect.xMin; x < (int)rect.xMax; x++) if (image.GetPixel(x, y).a > .5f) { min = Math.Min(min, x); max = Math.Max(max, x); }
             return max >= min ? (min + max + 1) * .5f : rect.center.x;
         }
-        [MenuItem("CookAndRun/Delivery/Apply Prepared Artwork")]
+        [MenuItem("CookAndRun/개발 도구/배달/준비된 원화 적용")]
         public static void Build()
         {
             var scene = EditorSceneManager.OpenScene("Assets/Scenes/Tutorial_delivery.unity", OpenSceneMode.Single);

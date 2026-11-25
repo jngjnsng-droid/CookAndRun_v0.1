@@ -8,7 +8,7 @@ namespace CookAndRun.Cooking.Editor
     /// <summary>기존 조립 씬의 화면을 그대로 묶는다. 원본 Kitchen/Making_Burger 씬은 저장하지 않는다.</summary>
     public static class BurgerAssemblyOverlayBuilder
     {
-        [MenuItem("CookAndRun/Burger/Rebuild Assembly Overlay From Existing Scene")]
+        [MenuItem("CookAndRun/개발 도구/조립/기존 씬에서 조립 창 재구성")]
         public static void Build()
         {
             var scene = EditorSceneManager.OpenScene("Assets/Scenes/Making_Burger.unity", OpenSceneMode.Additive);

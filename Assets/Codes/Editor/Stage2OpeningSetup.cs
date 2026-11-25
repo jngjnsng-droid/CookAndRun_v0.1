@@ -16,7 +16,7 @@ public static class Stage2OpeningSetup
             if(!EditorApplication.isPlayingOrWillChangePlaymode && !System.IO.File.Exists(SettingsPath) && System.IO.File.Exists(ChefPath))Configure();
         };
     }
-    [MenuItem("CookAndRun/Stage 2/Connect Opening Assets")]
+    [MenuItem("CookAndRun/개발 도구/2 학교/오프닝 에셋 연결")]
     public static void Configure()
     {
         // 362px 셀. 반투명 노이즈를 제외한 몸체/바닥 경계를 확인해 접지선을 맞춘다.

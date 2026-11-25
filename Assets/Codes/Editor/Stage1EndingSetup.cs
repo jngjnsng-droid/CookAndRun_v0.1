@@ -18,7 +18,7 @@ public static class Stage1EndingSetup
                 System.IO.File.Exists(ChefPath) && System.IO.File.Exists(PhonePath)) Configure();
         };
     }
-    [MenuItem("CookAndRun/Stage 1/Connect Ending Assets")]
+    [MenuItem("CookAndRun/개발 도구/1 아파트/엔딩 에셋 연결")]
     public static void Configure()
     {
         var rects=new SpriteRect[12];

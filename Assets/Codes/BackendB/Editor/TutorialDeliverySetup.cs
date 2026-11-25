@@ -17,7 +17,7 @@ namespace CookAndRun.Delivery.Editor
         static Font font;
         static Color cream = new Color(1f, .97f, .86f);
         static Color ink = new Color(.22f, .15f, .06f);
-        [MenuItem("CookAndRun/Delivery/Save Tutorial Setup")]
+        [MenuItem("CookAndRun/개발 도구/배달/튜토리얼 배달 구성 저장")]
         public static void Build()
         {
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);

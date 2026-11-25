@@ -67,7 +67,7 @@ namespace CookAndRun.Delivery.Editor
             bool hit=false;for(int y=bottom;y<top && !hit;y++)for(int x=(int)(s.rect.xMin*sx);x<s.rect.xMax*sx;x++)if(texture.GetPixel(x,y).a>.75f){found=y;hit=true;break;}
             Object.DestroyImmediate(texture);return renderer.transform.TransformPoint(new Vector3(0,(found/sy-s.rect.yMin-s.pivot.y)/s.pixelsPerUnit,0)).y;
         }
-        [MenuItem("CookAndRun/Delivery/Connect Supplemental v4")]
+        [MenuItem("CookAndRun/개발 도구/배달/이전 버전 작업/추가 v4 에셋 연결")]
         public static void Build()
         {
             if(!Directory.Exists(Source))throw new DirectoryNotFoundException(Source);

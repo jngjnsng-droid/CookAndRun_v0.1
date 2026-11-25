@@ -40,7 +40,7 @@ namespace CookAndRun.Delivery.Editor
             }
             Object.DestroyImmediate(texture);return max-min;
         }
-        [MenuItem("CookAndRun/Delivery/Apply v4.1 Continuous Presentation")]
+        [MenuItem("CookAndRun/개발 도구/배달/이전 버전 작업/v4.1 연속 연출 적용")]
         public static void Build()
         {
             Directory.CreateDirectory(Folder);AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);

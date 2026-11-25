@@ -42,7 +42,7 @@ namespace CookAndRun.Delivery.Editor
                 for(int i=0;i<count;i++){double t=i/(double)rate,v=(Math.Sin(t*2*Math.PI*1046.5)*Math.Exp(-t*7)+.35*Math.Sin(t*2*Math.PI*2761)*Math.Exp(-t*17)+.15*Math.Sin(t*2*Math.PI*4110)*Math.Exp(-t*25))*Math.Min(1,t/.003);w.Write((short)(v*13000));}
             }
         }
-        [MenuItem("CookAndRun/Delivery/Connect Cutscene Assets v1")]
+        [MenuItem("CookAndRun/개발 도구/배달/이전 버전 작업/v1 컷신 에셋 연결")]
         public static void Build()
         {
             Directory.CreateDirectory(Folder);string json=File.ReadAllText(Source+"asset_manifest.json");var manifest=JsonUtility.FromJson<Manifest>(json);
