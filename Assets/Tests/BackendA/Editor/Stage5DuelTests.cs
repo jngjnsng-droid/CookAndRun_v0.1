@@ -117,7 +117,13 @@ public sealed class Stage5DuelTests
         var assembly = UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)
             .First(component => component.GetType().Name == "BurgerAssemblyController");
         var hud = run.hud;
-        hud.OpenOrders();
+        yield return Until(()=>hud.GetComponent<Canvas>().enabled && hud.orders.isActiveAndEnabled && hud.orders.interactable);
+        yield return null;yield return null;
+        Assert.IsFalse(hud.ordersPanel.activeSelf,"조립 진입 시 왼쪽 위 요청 버튼만 보인다.");
+        var toolbar=(RectTransform)GameObject.Find("BurgerDraftControls").transform;
+        var hudRoot=(RectTransform)hud.transform;
+        var closedTools=DeliveryUiLayout.Bounds(toolbar,hudRoot);
+        hud.orders.onClick.Invoke();
         yield return null;
         for (int i = 0; i < run.Batch.OrderIds.Length; i++)
         {
@@ -126,13 +132,27 @@ public sealed class Stage5DuelTests
             yield return null;
             yield return null;
             OrderPanelReadabilityTests.Check(hud, assembly, order);
-            var card = (RectTransform)hud.ordersPanel.transform;
-            Assert.Greater(DeliveryUiLayout.Bounds(card, (RectTransform)hud.transform).width,
-                ((RectTransform)hud.transform).rect.width * .8f, "결승 조립 주문은 화면 너비를 사용한다.");
-            foreach (var label in card.GetComponentsInChildren<UnityEngine.UI.Text>().Where(t => t.name == "NameQuantity"))
-                Assert.GreaterOrEqual(label.resizeTextMinSize, 19);
+            var card=(RectTransform)hud.ordersPanel.transform;
+            var bounds=DeliveryUiLayout.Bounds(card,hudRoot);
+            Assert.Less(bounds.xMax,DeliveryUiLayout.Bounds(toolbar,hudRoot).xMin,"조립 도구는 주문서 오른쪽에 남는다.");
+            Assert.Less(hudRoot.rect.yMax-bounds.yMax,24,"주문서는 왼쪽 위에서 펼친다.");
+            var scroll=card.GetComponentInChildren<UnityEngine.UI.ScrollRect>();
+            Assert.LessOrEqual(scroll.content.rect.height,scroll.viewport.rect.height+1,"결제 문장과 마지막 재료까지 바로 보인다.");
+            Assert.AreEqual("조립 순서 무관",scroll.content.Find("BasicConvention").GetComponent<UnityEngine.UI.Text>().text);
+            if(!order.awkwardKorean)
+            {
+                Assert.AreEqual(order.requestText.Replace('\n',' '),scroll.content.Find("SpecialRequest").GetComponent<UnityEngine.UI.Text>().text);
+                foreach(var food in scroll.content.Cast<Transform>().Where(t=>t.name.StartsWith("Food_")))
+                {
+                    var name=food.Find("Name").GetComponent<UnityEngine.UI.Text>();
+                    Assert.LessOrEqual(name.preferredHeight,name.rectTransform.rect.height+1,name.text);
+                }
+            }
         }
-        hud.CloseOrders();
+        hud.ordersClose.onClick.Invoke();
+        yield return null;yield return null;
+        Assert.IsFalse(hud.ordersPanel.activeSelf);
+        Assert.AreEqual(closedTools.xMin,DeliveryUiLayout.Bounds(toolbar,hudRoot).xMin,2,"닫으면 원래 도구 위치로 복원한다.");
         Assert.IsTrue(machine!=null);
         var config=machine.GetType().GetField("config",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).GetValue(machine) as UnityEngine.Object;
         Assert.IsTrue(config!=null,"5번 배치 복제가 삭제되어도 영속 조리 설정은 유효하다.");

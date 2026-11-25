@@ -25,7 +25,7 @@ namespace CookAndRun.Delivery
             if(expandedKitchen==expanded)return;expandedKitchen=expanded;dirty=true;
         }
         SchoolOrderBoard schoolBoard;
-        internal void SetStudioAssemblyHeight(int height) => schoolBoard?.SetStudioAssemblyHeight(height);
+        internal void SetStudioAssembly(bool enabled) => schoolBoard?.SetStudioAssembly(enabled);
         Stage1Run run;
         DeliveryArtAssets art;
         RectTransform tabs,content;

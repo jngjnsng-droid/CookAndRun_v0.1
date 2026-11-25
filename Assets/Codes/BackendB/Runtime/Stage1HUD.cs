@@ -290,19 +290,30 @@ namespace CookAndRun.Delivery
             bool studioAssembly = assembly && run.IsStudio && orderBoard != null;
             if (studioAssembly)
             {
-                // 넓이는 화면에 맞추고 높이만 실제 재료 통 바로 위에서 끝낸다.
-                float trayTop = CookAndRun.Cooking.BurgerAssemblyHud.Active?.IngredientTopIn(root) ?? height * .43f;
-                float freeHeight = Mathf.Max(1, trayTop - panelTop - 8);
-                float usableWidth = width - 16 - Mathf.Max(16, width * .065f); // 오른쪽 사장 게이지
-                float scale = Mathf.Min(usableWidth / SchoolOrderBoard.StudioWidth, freeHeight / 108f);
-                scale = Mathf.Max(.05f, scale);
-                orderBoard?.SetStudioAssemblyHeight(Mathf.Clamp(Mathf.FloorToInt(freeHeight / scale), 108, 212));
+                // 왼쪽 위에 주문서를 놓고 오른쪽은 조립 버튼과 결승 진행 표시를 위해 남긴다.
+                orderBoard.SetStudioAssembly(true);
+                orderRect.anchoredPosition = new Vector2(12,-10);
                 orderRect.sizeDelta = orderBoard.PanelSize;
+                float trayTop = CookAndRun.Cooking.BurgerAssemblyHud.Active?.IngredientTopIn(root) ?? height * .43f;
+                float scale = Mathf.Max(.05f,Mathf.Min((width*.58f-12)/orderRect.sizeDelta.x,(trayTop-18)/orderRect.sizeDelta.y));
                 orderRect.localScale = Vector3.one * scale;
+                if(ordersPanel.activeSelf && UseCounterPanels && stagePanel!=null)
+                {
+                    float left=orderRect.anchoredPosition.x+orderRect.sizeDelta.x*scale+12;
+                    float room=Mathf.Max(1,width-left-16);
+                    var progress=stagePanel.rectTransform;
+                    var money=moneyPanel.rectTransform;
+                    float fit=Mathf.Min(1,(room-6)/(progress.sizeDelta.x+money.sizeDelta.x));
+                    progress.sizeDelta*=fit;money.sizeDelta*=fit;
+                    progress.anchorMin=progress.anchorMax=progress.pivot=new Vector2(0,1);
+                    progress.anchoredPosition=new Vector2(left-16,0);
+                    money.anchoredPosition=new Vector2(top.rect.width-money.sizeDelta.x,0);
+                    FitCounterValue(stageSummary);FitCounterValue(walletValue);
+                }
             }
             else
             {
-                orderBoard?.SetStudioAssemblyHeight(0);
+                orderBoard?.SetStudioAssembly(false);
                 var panelSize=orderBoard!=null?orderBoard.PanelSize:new Vector2(Stage1OrderBoard.PanelWidth,Stage1OrderBoard.HeightFor(run));
                 orderRect.sizeDelta=compact?panelSize:new Vector2(760,610);
                 if(compact)orderRect.localScale=Vector3.one*Mathf.Max(.1f,Mathf.Min(1,
