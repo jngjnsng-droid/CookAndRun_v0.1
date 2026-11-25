@@ -1353,3 +1353,13 @@ Stage2만 `stage2`의 학교 주문·포장 시계·C 즉시 은신·F부터 1�
 - 시작 씬에 먼저 배치된 `Stage1Run`은 실제 5번 회차 준비를 기다린다. 초기화 순서 때문에 1번 회차가 먼저 생성되는 것을 방지한다. 독립 프리뷰 완료 후에도 `Stage5_Start`에서는 본편 HUD를 표시하지 않는다.
 - `StagePresentationAuditTests`는 튜토리얼부터 5번까지 연속 진입해 오프닝/플레이 화면을 현재 Game View 해상도로 캡처하고, 중복 Run·남은 연출 Canvas·5번 기존 주방 표시 겹침을 검사한다. 5번 전체 오프닝·스킵·재진입·독립 프리뷰와 본편 재도전은 별도 기존 테스트로 확인한다.
 - 최종 검증: 전체 단계 연속 진입 검사 1개와 5번 오프닝/재도전 검사 6개 통과. GUI 전용 Game View 검사는 batchmode에서 제외했다. 대신 0~5 오프닝/플레이의 렌더 캡처를 직접 확인했으며 결과는 `Documentation/Verification/StageOpeningAudit`에 보관했다.
+
+### 5번 대화에서 실제 경기로 연결
+
+- 본편은 대화 후 각자 걸어가는 암전에서 `CompleteStage5Opening(runId)`를 한 번 요청하고 실제 `Stage5_Kitchen`을 준비한다. 오프닝의 별도 `STAGE 5` 배너는 본편에서 표시하지 않는다. 독립 연출 미리보기의 도착/제목/이동 경로는 유지한다.
+- `Stage5_Start → Stage5_Kitchen` 전환에만 걷기의 검정 가림을 이어받아 사용한다. 이 구간은 오토바이, 로딩 문구, 출발음, 최소 로딩 표시 시간을 생략한다. 다른 씬 전환은 기존 경로를 사용한다.
+- 실제 주방은 `Stage5OpeningSettings.chefStartX/rivalStartX`의 전체 배경 가로 비율(0~1)을 시작 위치로 읽는다. 사장 조리 연출도 이 위치에서 초기화하므로 제목이 사라질 때 사장을 재배치하지 않는다. 설정 누락 시 기존 오프닝 도착 비율 .371/.616을 사용한다.
+- `Stage5KitchenPresentation`은 제목 전부터 실제 플레이 카메라 구도를 잡고, 기존 HUD의 `STAGE 5 / 경쟁사와 승부` 배너를 한 번 표시한다. 종료 후 추가 카메라 이동 없이 `CompleteStage5KitchenIntroduction(runId)`와 짝지은 `EndLoading(token)`으로 조작을 해제한다. 프론트/B는 Session을 표시용으로만 읽고 시간·재화를 추가 변경하지 않는다.
+- `StudioBriefing`은 바로 앞 씬이 `Stage5_Start`인 주방 진입을 확인해 해당 회차의 주방 안내를 완료 처리한다. 본편 제목 뒤 규칙 확인 창을 다시 열지 않으며 배달에서 주방으로 돌아와도 반복하지 않는다. 주방 직접 실행과 첫 배달 안내는 기존대로 유지한다.
+- 기존 완료 이벤트 구독/해제와 중복 토큰 거절 규칙은 동일하다. 새 화면은 `IsStage5OpeningReady`, `IsStage5OpeningPending`, `CanAcceptActions`를 읽으며 제목 중에는 주문/영업 시계를 별도로 진행시키지 않는다.
+- 회귀 검사는 `Assets/Tests/BackendA/Editor/Stage5OpeningHandoffTests.cs`에서 전체 대화/스킵의 단일 제목, 전환 표시, 제목 중 위치·카메라·시간 유지와 즉시 조작을 확인한다.

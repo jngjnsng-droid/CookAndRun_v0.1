@@ -82,10 +82,11 @@ namespace CookAndRun.Presentation
         private IEnumerator Run(string sceneName)
         {
             busy = true;
+            bool studioOpening = sceneName == "Stage5_Kitchen" && SceneManager.GetActiveScene().name == "Stage5_Start";
             // 엔딩은 자체 암전 아래 주방을 준비하므로 오토바이 로딩 연출을 겹치지 않는다.
             bool skip = (GameplayLoadingBridge.IsEndingPending && sceneName == "Kitchen") ||
                 sceneName == "Making_Burger" || SceneManager.GetActiveScene().name == "Making_Burger" ||
-                (sceneName == "Stage4_Delivery" && SceneManager.GetActiveScene().name == "Practice");
+                (sceneName == "Stage4_Delivery" && SceneManager.GetActiveScene().name == "Practice") || studioOpening;
             bool endingReturn=GameplayLoadingBridge.IsReturningFromEnding && sceneName=="Stage_Select";
             bool startingTutorial = sceneName == "Stage1_Start";
             GameplayLoadingBridge.RunReset += RenewLoading;
@@ -94,6 +95,12 @@ namespace CookAndRun.Presentation
             try
             {
                 if (!skip) EnsureView();
+                // 대결 대화 뒤 걷기의 암전을 이어받는다. 오토바이/문구/출발음과 최소 로딩 대기는 생략한다.
+                if (studioOpening)
+                {
+                    EnsureView();group.alpha=1;group.blocksRaycasts=true;
+                    character.color=Color.clear;loadingLabel.gameObject.SetActive(false);
+                }
                 float started = Time.realtimeSinceStartup;
                 animationStart = started;
                 float fade = config == null ? 0.6f : Mathf.Max(0.01f, config.fadeSeconds);
@@ -128,6 +135,7 @@ namespace CookAndRun.Presentation
                 }
                 // 주방 오프닝의 카메라/화면 초기화가 검정 배경 아래에서 끝나도록 기다린다.
                 yield return null;
+                if(studioOpening)yield return Fade(1,0,.35f,true);
                 if(endingReturn)yield return Fade(1,0,.7f,true);
                 if (!skip && !endingReturn)
                 {

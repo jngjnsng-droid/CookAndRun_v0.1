@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Failed(Child)" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-25 09:00:18Z" end-time="2026-11-25 09:00:26Z" duration="8.3175392">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="521" result="Failed" site="Child" start-time="2026-11-25 09:00:18Z" end-time="2026-11-25 09:00:26Z" duration="8.317539" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1648" name="CookAndRun.Transition.Tests.dll" fullname="C:/Users/김재우/Documents/GitHub/CookAndRun_v0.1/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="355" result="Failed" site="Child" start-time="2026-11-25 09:00:18Z" end-time="2026-11-25 09:00:26Z" duration="8.195726" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="23904" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestFixture" id="1516" name="Stage5DuelTests" fullname="Stage5DuelTests" classname="Stage5DuelTests" runstate="Runnable" testcasecount="7" result="Failed" site="Child" start-time="2026-11-25 08:58:25Z" end-time="2026-11-25 08:59:20Z" duration="55.102161" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1518" name="DirectKitchenAndSelectionStartUseTheSameSavedDuel" fullname="Stage5DuelTests.DirectKitchenAndSelectionStartUseTheSameSavedDuel" methodname="DirectKitchenAndSelectionStartUseTheSameSavedDuel" classname="Stage5DuelTests" runstate="Runnable" seed="1163540269" result="Failed" start-time="2026-11-25 08:58:19Z" end-time="2026-11-25 08:59:20Z" duration="60.619773" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <failure>
+            <message><![CDATA[  5번 준비 시간 초과: Stage5_Kitchen, 상태=Playing, 정지=False, 로딩=1, 전환=False/False, 소개=True
+  Expected: True
+  But was:  False
+]]></message>
+            <stack-trace><![CDATA[at Stage5DuelTests+<Until>d__11.MoveNext () [0x0007a] in C:\Users\김재우\Documents\GitHub\CookAndRun_v0.1\Assets\Tests\BackendA\Editor\Stage5DuelTests.cs:216
+at StudioTestSteps+<Frames>d__0.MoveNext () [0x0005c] in C:\Users\김재우\Documents\GitHub\CookAndRun_v0.1\Assets\Tests\BackendA\Editor\StudioTestSteps.cs:17
+at Stage5DuelTests+<DirectKitchenAndSelectionStartUseTheSameSavedDuel>d__3.MoveNext () [0x000a8] in C:\Users\김재우\Documents\GitHub\CookAndRun_v0.1\Assets\Tests\BackendA\Editor\Stage5DuelTests.cs:68
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@24afccc4ed24\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1535" name="Stage5OpeningHandoffTests" fullname="Stage5OpeningHandoffTests" classname="Stage5OpeningHandoffTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-25 09:00:18Z" end-time="2026-11-25 09:00:26Z" duration="8.178364" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1536" name="DialogueWalkAndTitleLeadStraightIntoGameplay" fullname="Stage5OpeningHandoffTests.DialogueWalkAndTitleLeadStraightIntoGameplay" methodname="DialogueWalkAndTitleLeadStraightIntoGameplay" classname="Stage5OpeningHandoffTests" runstate="Runnable" seed="1049344035" result="Passed" start-time="2026-11-25 08:59:20Z" end-time="2026-11-25 09:00:12Z" duration="52.114486" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1537" name="SkipUsesTheSameSingleTitleAndStartingPositions" fullname="Stage5OpeningHandoffTests.SkipUsesTheSameSingleTitleAndStartingPositions" methodname="SkipUsesTheSameSingleTitleAndStartingPositions" classname="Stage5OpeningHandoffTests" runstate="Runnable" seed="303012040" result="Passed" start-time="2026-11-25 09:00:12Z" end-time="2026-11-25 09:00:26Z" duration="14.481192" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: Documentation/Stage5HandoffValidation/Results.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

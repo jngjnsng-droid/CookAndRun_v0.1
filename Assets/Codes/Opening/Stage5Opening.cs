@@ -205,6 +205,8 @@ namespace CookAndRun.Opening
             });
             if(!Current || skip)yield break;
             chef.sprite=settings.chef[7];rival.sprite=settings.rival[7];
+            // 본편은 걷기 암전 아래 실제 주방을 준비한다. 제목은 준비된 게임 화면에서 한 번만 표시한다.
+            if(!GameplayLoadingBridge.BusinessFlow.IsEditorCutscenePreview)yield break;
             Phase="Arrival";
             SetCamera(chef.transform.position.x,size);
             yield return Wait(.2f);

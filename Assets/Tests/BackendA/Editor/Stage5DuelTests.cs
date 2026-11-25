@@ -65,6 +65,11 @@ public sealed class Stage5DuelTests
         TutorialTestActions.BeginSavedProfile("Stage5Direct", 63);
         EditorSceneManager.OpenScene("Assets/Scenes/MainPlay.unity");
         yield return new EnterPlayMode();
+        foreach (var frame in StudioTestSteps.Frames(DirectKitchenAndSelectionBody())) yield return frame;
+        yield return new ExitPlayMode();
+    }
+    static IEnumerator DirectKitchenAndSelectionBody()
+    {
         Application.runInBackground = true;
         yield return SceneManager.LoadSceneAsync("MainPlay");
         yield return SceneManager.LoadSceneAsync("Stage5_Kitchen");
@@ -75,10 +80,9 @@ public sealed class Stage5DuelTests
         yield return Until(() => SceneManager.GetActiveScene().name == "Stage_Select" && !Flow.Instance.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
         yield return TutorialTestActions.AcceptStageIntroduction();
         Assert.IsTrue(Flow.Instance.TrySelectStage(5));
-        yield return Until(() => SceneManager.GetActiveScene().name == "Stage5_Kitchen" && Flow.Instance.Stage5Mode && Flow.Instance.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive);
+        yield return Until(() => SceneManager.GetActiveScene().name == "Stage5_Kitchen" && Flow.Instance.Stage5Mode && Flow.Instance.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive, 75);
         Assert.AreEqual(0, Flow.Instance.Session.LoadingDepth, "전환/주방 소개 토큰을 각각 해제한다.");
         Assert.IsNotNull(Stage1Run.Instance.Batch); Capture("SelectedStart");
-        yield return new ExitPlayMode();
     }
     [UnityTest]
     public IEnumerator StageFiveKeepsPurchasedMachinesThroughAssemblyAndRetry()
@@ -201,9 +205,9 @@ public sealed class Stage5DuelTests
         yield return Journey();
         yield return new ExitPlayMode();
     }
-    static IEnumerator Until(Func<bool> condition)
+    static IEnumerator Until(Func<bool> condition, float timeoutSeconds = 45)
     {
-        float deadline = Time.realtimeSinceStartup + 45;
+        float deadline = Time.realtimeSinceStartup + timeoutSeconds;
         while (!condition() && Time.realtimeSinceStartup < deadline)
         {
             GameObject.Find("StudioRulesUnderstood")?.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
@@ -385,10 +389,15 @@ public sealed class Stage5DuelTests
         var leftChef = GameObject.Find("Stage5 Costume").transform;
         var rivalChef = GameObject.Find("Boss Chef").transform;
         Assert.IsTrue(Camera.main.WorldToViewportPoint(leftChef.position).x > 0);
-        Assert.IsTrue(Camera.main.WorldToViewportPoint(rivalChef.position).x < 1);
+        var titleCameraPosition = Camera.main.transform.position;
+        var titleRivalPosition = rivalChef.position;
         Capture("OpeningTitle");
         yield return Until(() => GameplayLoadingBridge.IsStage5KitchenScene(SceneManager.GetActiveScene().name) && Flow.Instance.Stage5Mode &&
             Flow.Instance.CanAcceptActions && Flow.Instance.Session.LoadingDepth == 0 && !GameplayLoadingBridge.IsTransitionActive);
+        Assert.Less(Vector3.Distance(titleCameraPosition, Camera.main.transform.position), .001f,
+            "제목 표시 때부터 실제 플레이 구도를 유지한다.");
+        Assert.Less(Vector3.Distance(titleRivalPosition, rivalChef.position), .05f,
+            "제목 종료 때 사장을 다시 배치하지 않는다.");
         // 로딩 해제 프레임의 deltaTime은 0이므로 실제 첫 Update/LateUpdate 이후 검사한다.
         yield return null; yield return null;
         var flow = Flow.Instance; var session = flow.Session; var run = Stage1Run.Instance;

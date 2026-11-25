@@ -17,29 +17,36 @@ namespace CookAndRun.Delivery
         static Stage1Run lastRun;
         static int lastAttempt;
         static bool kitchenSeen, deliverySeen;
+        static string previousScene;
         Stage1Run run;
         RectTransform panel;
         Canvas overlay;
         bool cooking, holding;
+        bool arrivedFromOpening;
         int token;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Register()
         {
             lastRun = null;
+            previousScene = null;
             SceneManager.sceneLoaded -= Loaded;
             SceneManager.sceneLoaded += Loaded;
         }
 
         static void Loaded(Scene scene, LoadSceneMode mode)
         {
+            bool fromOpening = previousScene == "Stage5_Start";
+            previousScene = scene.name;
             var flow = GameFlowController.Instance;
             if (flow == null || !flow.HasRun || flow.Session.ChapterNumber != 5) return;
             bool kitchen = GameplayLoadingBridge.IsKitchenScene(scene.name);
             if (!kitchen && scene.name != Stage1Run.Instance?.DeliveryScene) return;
             var host = new GameObject("StudioBriefing");
             SceneManager.MoveGameObjectToScene(host, scene);
-            host.AddComponent<StudioBriefing>().cooking = kitchen;
+            var briefing = host.AddComponent<StudioBriefing>();
+            briefing.cooking = kitchen;
+            briefing.arrivedFromOpening = kitchen && fromOpening;
         }
 
         IEnumerator Start()
@@ -53,6 +60,8 @@ namespace CookAndRun.Delivery
                 lastAttempt = run.AttemptToken;
                 kitchenSeen = deliverySeen = false;
             }
+            // 대결 오프닝을 마친 본편은 제목 뒤 바로 경기로 이어진다. 직접 주방 실행/복도 안내는 유지한다.
+            if (arrivedFromOpening) { kitchenSeen = true; yield break; }
             if (cooking ? kitchenSeen : deliverySeen) yield break;
             while (run != null && !run.Ended && (run.Batch == null ||
                    !GameFlowController.Instance.CanAcceptActions || GameplayLoadingBridge.IsTransitionActive))
