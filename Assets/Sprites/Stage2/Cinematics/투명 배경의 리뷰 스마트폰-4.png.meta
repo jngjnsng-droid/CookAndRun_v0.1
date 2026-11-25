@@ -125,7 +125,7 @@ TextureImporter:
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
-      customData:
+      customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
@@ -133,17 +133,17 @@ TextureImporter:
       spriteID: 3b29244a489a70b40800000000000000
       internalID: 5406476264838173363
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     outline: []
-    customData:
+    customData: 
     physicsShape: []
     bones: []
-    spriteID:
+    spriteID: 
     internalID: 0
     vertices: []
-    indices:
+    indices: 
     edges: []
     weights: []
     secondaryTextures: []
@@ -151,8 +151,8 @@ TextureImporter:
       entries: []
     nameFileIdTable:
       "\u1110\u116E\u1106\u1167\u11BC \u1107\u1162\u1100\u1167\u11BC\u110B\u1174 \u1105\u1175\u1107\u1172 \u1109\u1173\u1106\u1161\u1110\u1173\u1111\u1169\u11AB-4_0": 5406476264838173363
-  mipmapLimitGroupName:
+  mipmapLimitGroupName: 
   pSDRemoveMatte: 0
-  userData:
-  assetBundleName:
-  assetBundleVariant:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
