@@ -1170,7 +1170,12 @@ public sealed class Stage4RivalEventsTests
                 }
                 Assert.IsTrue(flow.Session.Stage4CourierBound);
                 Assert.IsFalse(flow.TryClearStage4(), "결과를 중복 예약할 수 없다.");
-                yield return Until(() => flow.IsStageClearPending && run.hud.resultImage.gameObject.activeInHierarchy);
+                Assert.IsTrue(flow.IsStage4EndingPending);
+                Assert.IsFalse(flow.IsStageClearPending);
+                yield return Until(() => GameObject.Find("Stage4EndingCanvas") != null);
+                var ending = Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).Single(c => c.GetType().Name == "Stage4Ending");
+                ending.GetType().GetMethod("Skip").Invoke(ending, null);
+                yield return Until(() => flow.IsStageClearPending && !GameplayLoadingBridge.IsTransitionActive && run.hud.resultImage.gameObject.activeInHierarchy);
                 Stage3TugPlayTests.Capture("Stage4ParkClear");
             }
             else
@@ -2045,7 +2050,7 @@ public sealed class Stage4RivalEventsTests
     }
     static object Call(object obj, string name, params object[] args) =>
         obj.GetType().GetMethod(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).Invoke(obj, args);
-    static IEnumerator Until(Func<bool> condition, float seconds = 35)
+    static IEnumerator Until(Func<bool> condition, float seconds = 35, [System.Runtime.CompilerServices.CallerLineNumber] int callerLine = 0)
     {
         float end = Time.realtimeSinceStartup + seconds;
         while (!condition() && Time.realtimeSinceStartup < end) {
@@ -2055,7 +2060,7 @@ public sealed class Stage4RivalEventsTests
             }
             yield return null;
         }
-        Assert.IsTrue(condition());
+        Assert.IsTrue(condition(), "공원 대기 시간 초과: 호출 줄 " + callerLine + ", scene=" + SceneManager.GetActiveScene().name + ", ending=" + GameFlowController.Instance?.IsEndingPending);
     }
     static IEnumerator Direct(string name)
     {

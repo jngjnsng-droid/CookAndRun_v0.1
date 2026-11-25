@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-25 10:46:10Z" end-time="2026-11-25 10:46:29Z" duration="18.6597201">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="524" result="Passed" start-time="2026-11-25 10:46:10Z" end-time="2026-11-25 10:46:29Z" duration="18.659720" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1652" name="CookAndRun.Transition.Tests.dll" fullname="/private/tmp/stage4-test-integration/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="358" result="Passed" start-time="2026-11-25 10:46:11Z" end-time="2026-11-25 10:46:29Z" duration="18.573065" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="34942" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1476" name="Stage4RivalEventsTests" fullname="Stage4RivalEventsTests" classname="Stage4RivalEventsTests" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-11-25 10:46:11Z" end-time="2026-11-25 10:46:29Z" duration="18.568830" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1483" name="Stage4ParkUsesSharedDeliveryUiAndConfirmsActualResults" fullname="Stage4RivalEventsTests.Stage4ParkUsesSharedDeliveryUiAndConfirmsActualResults" methodname="Stage4ParkUsesSharedDeliveryUiAndConfirmsActualResults" classname="Stage4RivalEventsTests" runstate="Runnable" seed="174491932" result="Passed" start-time="2026-11-25 10:46:09Z" end-time="2026-11-25 10:46:29Z" duration="20.373173" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: Documentation/Stage5HandoffValidation/Results.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

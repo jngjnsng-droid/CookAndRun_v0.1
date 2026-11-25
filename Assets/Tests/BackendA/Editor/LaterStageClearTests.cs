@@ -17,7 +17,7 @@ public sealed class LaterStageClearTests
     [UnityTearDown] public IEnumerator Leave() { if (Application.isPlaying) yield return new ExitPlayMode(); }
 
     [UnityTest]
-    public IEnumerator ParkRequiresThreeDeliveriesAndCaptureThenShowsSettlementWithoutEnding()
+    public IEnumerator ParkRequiresThreeDeliveriesAndCaptureThenEndingBeforeSettlement()
     {
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         yield return new EnterPlayMode();
@@ -51,7 +51,15 @@ public sealed class LaterStageClearTests
         Assert.IsTrue(flow.TryClearStage4());
         Assert.IsFalse(flow.TryClearStage4());
         Assert.IsTrue(flow.Session.LastResult.Passed);Assert.AreEqual(3,flow.Session.LastResult.CompletedOrders);
-        Assert.AreEqual(1,ended);Assert.IsFalse(flow.IsEndingPending);
+        Assert.AreEqual(0,ended);Assert.IsTrue(flow.IsStage4EndingPending);
+        Assert.IsFalse(flow.IsStageClearPending);Assert.IsFalse(flow.ConfirmStageClear(token));
+        Assert.IsFalse(flow.CompleteStage4Ending(token-1));
+        yield return Until(()=>GameObject.Find("Stage4EndingCanvas")!=null);
+        Assert.IsFalse(Stage1Run.Instance.hud.resultPanel.activeInHierarchy);
+        var ending=Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).Single(c=>c.GetType().Name=="Stage4Ending");
+        ending.GetType().GetMethod("Skip").Invoke(ending,null);
+        yield return Until(()=>!flow.IsEndingPending && !GameplayLoadingBridge.IsTransitionActive);
+        Assert.IsFalse(flow.CompleteStage4Ending(token));Assert.AreEqual(1,ended);
         Assert.IsTrue(flow.IsStageClearPending);Assert.AreEqual(wallet,flow.Session.Wallet);
         yield return Until(()=>Stage1Run.Instance.hud.resultPanel.activeInHierarchy);
         Assert.IsFalse(flow.ConfirmStageClear(token-1));

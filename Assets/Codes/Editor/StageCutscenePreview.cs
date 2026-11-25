@@ -35,7 +35,7 @@ public static class StageCutscenePreview
     [MenuItem("CookAndRun/연출 미리보기/1 아파트/엔딩",false,101)] static void Ending1()=>Open(1,true);
     [MenuItem("CookAndRun/연출 미리보기/2 학교/엔딩",false,101)] static void Ending2()=>Open(2,true);
     [MenuItem("CookAndRun/연출 미리보기/3 주택가/엔딩",false,101)] static void Ending3()=>Open(3,true);
-    [MenuItem("CookAndRun/연출 미리보기/4 공원/결산 (엔딩 없음)",false,101)] static void Ending4()=>Open(4,true);
+    [MenuItem("CookAndRun/연출 미리보기/4 공원/엔딩",false,101)] static void Ending4()=>Open(4,true);
     [MenuItem("CookAndRun/연출 미리보기/5 최종전/엔딩",false,101)] static void Ending5()=>Open(5,true);
     [MenuItem("CookAndRun/연출 미리보기/0 튜토리얼/오프닝",true)]
     [MenuItem("CookAndRun/연출 미리보기/0 튜토리얼/완료 후 지도 소개",true)]
@@ -46,7 +46,7 @@ public static class StageCutscenePreview
     [MenuItem("CookAndRun/연출 미리보기/3 주택가/오프닝",true)]
     [MenuItem("CookAndRun/연출 미리보기/3 주택가/엔딩",true)]
     [MenuItem("CookAndRun/연출 미리보기/4 공원/오프닝",true)]
-    [MenuItem("CookAndRun/연출 미리보기/4 공원/결산 (엔딩 없음)",true)]
+    [MenuItem("CookAndRun/연출 미리보기/4 공원/엔딩",true)]
     [MenuItem("CookAndRun/연출 미리보기/5 최종전/오프닝",true)]
     [MenuItem("CookAndRun/연출 미리보기/5 최종전/엔딩",true)]
     static bool CanPreview()=>!EditorApplication.isPlayingOrWillChangePlaymode;
@@ -94,7 +94,7 @@ public static class StageCutscenePreview
     {
         EditorUtility.DisplayDialog("CookAndRun 메뉴 안내",
             "플레이: 튜토리얼과 1~5스테이지를 오프닝부터 실제 게임까지 실행합니다. 개별 플레이의 재화·클리어는 저장하지 않습니다.\n\n" +
-            "연출 미리보기: 오프닝이나 엔딩만 확인합니다. 4스테이지는 엔딩 대신 결산, 튜토리얼은 완료 후 지도 소개를 보여 줍니다.\n\n" +
+            "연출 미리보기: 오프닝이나 엔딩만 확인합니다. 4스테이지는 엔딩 후 결산까지, 튜토리얼은 완료 후 지도 소개를 보여 줍니다.\n\n" +
             "개발 도구: 기존 씬·에셋을 연결하거나 재구성하는 제작용 명령입니다. 플레이하려면 위의 플레이 메뉴를 사용하세요. 이전 버전 작업은 별도로 묶었습니다.\n\n" +
             "개별 플레이와 미리보기는 Unity 재생 중지로 종료합니다. 원래 열린 씬과 Play 시작 씬 설정으로 돌아옵니다.", "확인");
     }

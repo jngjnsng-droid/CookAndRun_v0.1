@@ -320,9 +320,8 @@ namespace CookAndRun.Progression
             Stage1Mode=true;HasRun=true;clockHolders.Clear();
             Phase=OrderPhase.AwaitingOrder;ActiveOrderId=null;
             IsStage1EndingPending=endingStage==1;IsStage2EndingPending=endingStage==2;
-            IsStage3EndingPending=endingStage==3;IsGenericEndingPending=endingStage==5;IsStageClearPending=endingStage==4;
+            IsStage3EndingPending=endingStage==3;IsGenericEndingPending=endingStage==4 || endingStage==5;IsStageClearPending=false;
             skipClockThroughFrame=Time.frameCount;Publish();
-            if(endingStage==4)ChapterEnded?.Invoke(Session.LastResult);
             return true;
         }
 #endif
@@ -598,7 +597,7 @@ namespace CookAndRun.Progression
                 { IsStage2EndingPending=true;Publish();return; }
                 if(Session.ChapterNumber==3 && Session.LastResult!=null && Session.LastResult.Passed)
                 { IsStage3EndingPending=true;Publish();return; }
-                if(Session.ChapterNumber==5 && Session.LastResult!=null && Session.LastResult.Passed)
+                if((Session.ChapterNumber==5 || Session.ChapterNumber==4 && !IsDeliveryPractice) && Session.LastResult!=null && Session.LastResult.Passed)
                 { IsGenericEndingPending=true;Publish();return; }
                 if (Session.LastResult?.Passed == true)
                 {
@@ -1148,12 +1147,15 @@ namespace CookAndRun.Progression
         bool PrepareStageClear()
         {
             if(IsStageClearPending || !Session.TryFinishEarly())return false;
-            IsStageClearPending=Session.LastResult.Passed;
+            // 4번은 기존 세 건 정확 배달 + 포획 판정 이후 엔딩을 먼저 보여 준다.
+            bool parkEnding=Session.ChapterNumber==4 && Session.LastResult.Passed && !IsDeliveryPractice;
+            IsGenericEndingPending=parkEnding;
+            IsStageClearPending=Session.LastResult.Passed && !parkEnding;
             ActiveOrderId=null;Phase=OrderPhase.AwaitingOrder;
-            Publish();ChapterEnded?.Invoke(Session.LastResult);
+            Publish();if(!parkEnding)ChapterEnded?.Invoke(Session.LastResult);
             return true;
         }
-        /// <summary>기존 클리어 이미지의 확인 버튼 담당: 현재 RunId(단위 없음)로 1~3번 엔딩을 한 번 시작한다. 4번은 기록 후 선택 화면으로 돌아간다.
+        /// <summary>기존 클리어 이미지의 확인 버튼 담당: 현재 RunId(단위 없음)로 1~3번 엔딩을 한 번 시작한다. 4번은 엔딩 후 결산을 닫고 선택 화면으로 돌아간다.
         /// 현재 1~4번 배달 맵·성공 결과에서만 true. 이전 회차/중복/로딩은 false. 보상은 다시 지급하지 않는다.</summary>
         public bool ConfirmStageClear(int runId)
         {
@@ -1162,7 +1164,6 @@ namespace CookAndRun.Progression
                 (SceneManager.GetActiveScene().name!=ResultDeliveryScene() && !(IsEditorCutscenePreview && Session.ChapterNumber==4)))return false;
             if(Session.ChapterNumber==4)
             {
-                RecordStageClear(4);
                 return ReturnToStageSelection();
             }
             IsStageClearPending=false;
@@ -1198,6 +1199,18 @@ namespace CookAndRun.Progression
         /// <summary>공통 엔딩 프론트 읽기. Changed를 OnEnable 구독/OnDisable 해제하고 즉시 이 값을 읽는다.
         /// 주문 세 건 완료 후 암전 대기 상태이며 화면에서 시간/재화를 변경하지 않는다.</summary>
         public bool IsGenericEndingPending { get; private set; }
+        /// <summary>4번 엔딩 프론트 읽기: 세 건 정확 배달과 비서 포획을 기존 모델이 성공 판정한 뒤 예약한다.
+        /// Changed를 OnEnable 구독/OnDisable 해제하고 새 화면은 즉시 읽는다. Session은 표시만 하며 보상을 변경하지 않는다.</summary>
+        public bool IsStage4EndingPending => IsGenericEndingPending && HasRun && Session.ChapterNumber==4 &&
+            Session.State==SessionState.Result && Session.LastResult?.Passed==true;
+        /// <summary>4번 프론트: 정상 종료/스킵의 암전 중 시작 시 저장한 runId(회차 번호)로 호출한다.
+        /// true면 결산을 열고 결과 알림/해금을 한 번 확정한다. 이전 토큰/중복/로딩/미예약은 false이며 추가 보상은 없다.</summary>
+        public bool CompleteStage4Ending(int runId)
+        {
+            if(!IsStage4EndingPending || Session.RunId!=runId || IsSwitchingScene || Session.LoadingDepth>0)return false;
+            IsGenericEndingPending=false;IsStageClearPending=true;RecordStageClear(4);
+            ActiveOrderId=null;Phase=OrderPhase.AwaitingOrder;Publish();ChapterEnded?.Invoke(Session.LastResult);return true;
+        }
         /// <summary>5번 엔딩 프론트 읽기: A의 성공 예약만 표시한다. Changed는 OnEnable 구독/OnDisable 해제하고 새 화면은 즉시 읽는다.
         /// 실제 최종전의 승리 결과를 사용한다. 에디터 프리뷰만 합성 주문을 사용한다. 프론트는 Session을 수정하거나 새 점수/보상을 계산하지 않는다.</summary>
         public bool IsStage5EndingPending => IsGenericEndingPending && HasRun && Session.ChapterNumber==5 &&
@@ -1209,6 +1222,7 @@ namespace CookAndRun.Progression
         /// 현재 회차만 결과/해금을 확정한다. 중복/이전 토큰/로딩 중은 false, 추가 보상은 없다.</summary>
         public bool CompleteGenericEnding(int runId)
         {
+            if(Session.ChapterNumber==4)return CompleteStage4Ending(runId);
             if(!IsGenericEndingPending || Session.RunId!=runId || IsSwitchingScene || Session.LoadingDepth>0)return false;
             if(Session.ChapterNumber==5) {
                 if(!IsStage5EndingPending)return false;

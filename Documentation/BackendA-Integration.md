@@ -1363,3 +1363,11 @@ Stage2만 `stage2`의 학교 주문·포장 시계·C 즉시 은신·F부터 1�
 - `StudioBriefing`은 바로 앞 씬이 `Stage5_Start`인 주방 진입을 확인해 해당 회차의 주방 안내를 완료 처리한다. 본편 제목 뒤 규칙 확인 창을 다시 열지 않으며 배달에서 주방으로 돌아와도 반복하지 않는다. 주방 직접 실행과 첫 배달 안내는 기존대로 유지한다.
 - 기존 완료 이벤트 구독/해제와 중복 토큰 거절 규칙은 동일하다. 새 화면은 `IsStage5OpeningReady`, `IsStage5OpeningPending`, `CanAcceptActions`를 읽으며 제목 중에는 주문/영업 시계를 별도로 진행시키지 않는다.
 - 회귀 검사는 `Assets/Tests/BackendA/Editor/Stage5OpeningHandoffTests.cs`에서 전체 대화/스킵의 단일 제목, 전환 표시, 제목 중 위치·카메라·시간 유지와 즉시 조작을 확인한다.
+
+### 4번 본편 엔딩 → 결산 연결
+
+- 기존 세 건 정확 배달 + 비서 포획 성공 판정 후 `IsStage4EndingPending`을 예약한다. 그동안 `IsStageClearPending=false`로 결산을 숨긴다. 실패와 배달 연습은 기존 흐름을 유지한다.
+- 프론트는 `GameplayLoadingBridge.IsStage4EndingPending`과 시작 시 `Stage4EndingToken`을 읽는다. 이벤트 사용 시 `GameFlowController.Changed`를 OnEnable에 구독하고 OnDisable에 해제하며, 새 화면은 구독 직후 현재 값을 읽는다. `Session`은 표시/검증 용도로만 읽는다.
+- 정상 종료/Space 스킵의 암전 중 `CompleteStage4Ending(token)`을 호출한다. true는 결산 공개 및 결과 알림/해금 1회 확정, false는 이전 회차/중복/미예약/로딩이다. 시간/재화를 화면에서 다시 변경하지 않는다.
+- 결산 확인은 기존 `ConfirmStageClear(runId)` → 스테이지 선택 경로다. 엔딩을 다시 시작하지 않는다.
+- `BeginEditorCutscenePreview(4)`는 Test의 세 건 성공/포획 결과를 구성한 뒤 같은 엔딩을 예약하고 결산까지 보여 준다. 프리뷰는 프로필을 저장하지 않는다.

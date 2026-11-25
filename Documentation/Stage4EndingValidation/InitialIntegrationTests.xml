@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="8" result="Failed(Child)" total="8" passed="7" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-25 10:39:48Z" end-time="2026-11-25 10:39:51Z" duration="3.3440791">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="524" result="Failed" site="Child" start-time="2026-11-25 10:39:48Z" end-time="2026-11-25 10:39:51Z" duration="3.344079" total="8" passed="7" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1652" name="CookAndRun.Transition.Tests.dll" fullname="/private/tmp/stage4-test-integration/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="358" result="Failed" site="Child" start-time="2026-11-25 10:39:48Z" end-time="2026-11-25 10:39:51Z" duration="3.254093" total="8" passed="7" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="34473" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestFixture" id="1267" name="LaterStageClearTests" fullname="LaterStageClearTests" classname="LaterStageClearTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-25 10:36:12Z" end-time="2026-11-25 10:36:23Z" duration="11.006371" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1268" name="ParkRequiresThreeDeliveriesAndCaptureThenEndingBeforeSettlement" fullname="LaterStageClearTests.ParkRequiresThreeDeliveriesAndCaptureThenEndingBeforeSettlement" methodname="ParkRequiresThreeDeliveriesAndCaptureThenEndingBeforeSettlement" classname="LaterStageClearTests" runstate="Runnable" seed="1896869540" result="Passed" start-time="2026-11-25 10:36:10Z" end-time="2026-11-25 10:36:23Z" duration="13.008072" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1466" name="Stage4EndingTests" fullname="Stage4EndingTests" classname="Stage4EndingTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-25 10:38:00Z" end-time="2026-11-25 10:38:06Z" duration="6.307756" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1469" name="FullStoryKeepsSeatedBossAndRestoresState" fullname="Stage4EndingTests.FullStoryKeepsSeatedBossAndRestoresState" methodname="FullStoryKeepsSeatedBossAndRestoresState" classname="Stage4EndingTests" runstate="Runnable" seed="934512452" result="Passed" start-time="2026-11-25 10:36:23Z" end-time="2026-11-25 10:37:58Z" duration="94.891113" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1467" name="SheetsUseOriginalSecretaryAndSeatedBossWithFixedScale" fullname="Stage4EndingTests.SheetsUseOriginalSecretaryAndSeatedBossWithFixedScale" methodname="SheetsUseOriginalSecretaryAndSeatedBossWithFixedScale" classname="Stage4EndingTests" runstate="Runnable" seed="1045710684" result="Passed" start-time="2026-11-25 10:37:58Z" end-time="2026-11-25 10:37:58Z" duration="0.013724" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1468" name="SuccessfulSettlementAndSkipCompleteOnlyOnce" fullname="Stage4EndingTests.SuccessfulSettlementAndSkipCompleteOnlyOnce" methodname="SuccessfulSettlementAndSkipCompleteOnlyOnce" classname="Stage4EndingTests" runstate="Runnable" seed="1294271552" result="Passed" start-time="2026-11-25 10:37:58Z" end-time="2026-11-25 10:38:06Z" duration="8.190331" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1476" name="Stage4RivalEventsTests" fullname="Stage4RivalEventsTests" classname="Stage4RivalEventsTests" runstate="Runnable" testcasecount="12" result="Failed" site="Child" start-time="2026-11-25 10:38:08Z" end-time="2026-11-25 10:38:55Z" duration="46.343264" total="1" passed="0" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1483" name="Stage4ParkUsesSharedDeliveryUiAndConfirmsActualResults" fullname="Stage4RivalEventsTests.Stage4ParkUsesSharedDeliveryUiAndConfirmsActualResults" methodname="Stage4ParkUsesSharedDeliveryUiAndConfirmsActualResults" classname="Stage4RivalEventsTests" runstate="Runnable" seed="50801647" result="Failed" start-time="2026-11-25 10:38:06Z" end-time="2026-11-25 10:38:55Z" duration="48.183491" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <failure>
+            <message><![CDATA[  Expected: True
+  But was:  False
+]]></message>
+            <stack-trace><![CDATA[at Stage4RivalEventsTests+<Until>d__41.MoveNext () [0x000aa] in /private/tmp/stage4-test-integration/Assets/Tests/BackendA/Editor/Stage4RivalEventsTests.cs:2063
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@24afccc4ed24/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1549" name="StageCutscenePreviewTests" fullname="StageCutscenePreviewTests" classname="StageCutscenePreviewTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-25 10:39:48Z" end-time="2026-11-25 10:39:51Z" duration="3.235850" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1550" name="EveryEndingCanPreviewWithoutWritingProgress" fullname="StageCutscenePreviewTests.EveryEndingCanPreviewWithoutWritingProgress" methodname="EveryEndingCanPreviewWithoutWritingProgress" classname="StageCutscenePreviewTests" runstate="Runnable" seed="885062291" result="Passed" start-time="2026-11-25 10:38:55Z" end-time="2026-11-25 10:39:35Z" duration="39.851403" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[Cutscene preview prepare: 1
+Cutscene preview requested: 1
+Cutscene preview skip: 1
+Cutscene preview finished: 1
+Cutscene preview prepare: 2
+Cutscene preview requested: 2
+Cutscene preview skip: 2
+Cutscene preview finished: 2
+Cutscene preview prepare: 3
+Cutscene preview requested: 3
+Cutscene preview skip: 3
+Cutscene preview finished: 3
+Cutscene preview prepare: 4
+Cutscene preview requested: 4
+Cutscene preview skip: 4
+Cutscene preview finished: 4
+Cutscene preview prepare: 5
+Cutscene preview requested: 5
+Cutscene preview skip: 5
+Cutscene preview finished: 5
+]]></output>
+        </test-case>
+        <test-case id="1551" name="StageOneOpeningBypassesUnlockWithoutSaving" fullname="StageCutscenePreviewTests.StageOneOpeningBypassesUnlockWithoutSaving" methodname="StageOneOpeningBypassesUnlockWithoutSaving" classname="StageCutscenePreviewTests" runstate="Runnable" seed="131787824" result="Passed" start-time="2026-11-25 10:39:35Z" end-time="2026-11-25 10:39:46Z" duration="11.836901" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1552" name="TutorialEndingPreviewsExistingMapIntroduction" fullname="StageCutscenePreviewTests.TutorialEndingPreviewsExistingMapIntroduction" methodname="TutorialEndingPreviewsExistingMapIntroduction" classname="StageCutscenePreviewTests" runstate="Runnable" seed="378916062" result="Passed" start-time="2026-11-25 10:39:46Z" end-time="2026-11-25 10:39:51Z" duration="4.980042" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: Documentation/Stage5HandoffValidation/Results.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

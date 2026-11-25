@@ -90,6 +90,12 @@ namespace CookAndRun.Progression
 
         /// <summary>프론트 매 프레임/새 화면 조회: 현재 챕터 번호. 세션 없으면 -1, 시간/재화 변경 없음.</summary>
         public static int CurrentChapterNumber => GameFlowController.Instance!=null ? GameFlowController.Instance.Session.ChapterNumber : -1;
+        /// <summary>4번 프론트 읽기: 기존 성공 조건 충족 뒤의 예약 여부. 새 화면은 즉시 읽고 프레임마다 확인 가능하며 시간/재화는 변경하지 않는다.</summary>
+        public static bool IsStage4EndingPending => GameFlowController.Instance!=null && GameFlowController.Instance.IsStage4EndingPending;
+        /// <summary>4번 프론트: 재생 시작 때 보관하는 회차 토큰. 예약이 없으면 -1이며 완료 요청에 그대로 전달한다.</summary>
+        public static int Stage4EndingToken => IsStage4EndingPending ? GameFlowController.Instance.Session.RunId : -1;
+        /// <summary>4번 프론트: 종료/스킵 정리 뒤 호출. 현재 회차 정산을 한 번 확정하면 true, 중복/이전 토큰/로딩/미예약은 false. 추가 보상은 없다.</summary>
+        public static bool CompleteStage4Ending(int token) => GameFlowController.Instance!=null && GameFlowController.Instance.CompleteStage4Ending(token);
         /// <summary>5번 엔딩 프론트 읽기. 성공 예약만 true. 활성화 시 현재 값을 읽고 Changed 알림은 GameFlowController에서 구독/해제한다.</summary>
         public static bool IsStage5EndingPending => GameFlowController.Instance!=null && GameFlowController.Instance.IsStage5EndingPending;
         /// <summary>프론트가 종료 화면의 회차 유효성을 확인할 때 읽는다. 관리자 없음은 -1, 구독 없이 현재 값을 읽으며 상태를 변경하지 않는다.</summary>
