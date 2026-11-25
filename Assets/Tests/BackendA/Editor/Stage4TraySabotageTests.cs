@@ -50,12 +50,15 @@ public sealed class Stage4TraySabotageTests
         var data = Resources.Load<ScriptableObject>("Stage4Sabotage/Settings"); Assert.IsNotNull(data);
         var atlas = (Texture2D)Read(data, "overturnAtlas"); Assert.AreEqual(1536, atlas.width); Assert.AreEqual(1024, atlas.height);
         Assert.AreSame(Resources.Load<Texture2D>("Stage3Tug/ThiefRevealedMotionV1"), Read(data, "escapeAtlas"));
-        Assert.IsNotNull(Read(data, "trayLiftAtlas")); Assert.IsNotNull(Read(data, "restoredCountertop"));
-        Assert.IsNotNull(Read(data, "crawlRiseAtlas"));
+        Assert.IsNotNull(Read(data, "restoredCountertop"));
+        Assert.AreEqual("Assets/Sprites/Stage4/Kitchen/Stage4_Thief_Crawl_Rise.png", UnityEditor.AssetDatabase.GetAssetPath((Texture2D)Read(data, "crawlRiseAtlas")));
+        Assert.AreEqual("Assets/Sprites/Stage4/Kitchen/Stage4_Thief_Tray_Throw.png", UnityEditor.AssetDatabase.GetAssetPath((Texture2D)Read(data, "trayLiftAtlas")));
         Assert.AreEqual(new Rect(211, 166, 174, 77), Read(data, "doorMapRect"));
-        Assert.AreEqual(.05f, Read(data, "approachSeconds"));
-        Assert.AreEqual(.05f, Read(data, "overturnSeconds"));
-        Assert.AreEqual(.20f, Read(data, "escapeSeconds"));
+        Assert.AreEqual(.10f, Read(data, "approachSeconds"));
+        Assert.AreEqual(.10f, Read(data, "overturnSeconds"));
+        Assert.AreEqual(.25f, Read(data, "escapeSeconds"));
+        Assert.AreEqual(.42f, Read(data, "emergeSeconds"));
+        Assert.AreEqual(.35f, Read(data, "riseSeconds"));
         Assert.AreEqual(.61f, Read(data, "glassHoldSeconds"));
         foreach (var field in new[] { "escapeAtlas", "crawlRiseAtlas", "trayLiftAtlas" })
         {
@@ -309,7 +312,7 @@ public sealed class Stage4TraySabotageTests
             float approachStarted = Time.time;
             yield return Until(() => Read(work, "phase").ToString() == "Overturning");
             float approachSeconds = Time.time - approachStarted;
-            Assert.That(approachSeconds, Is.EqualTo(.05f).Within(.017f));
+            Assert.That(approachSeconds, Is.EqualTo(.10f).Within(.017f));
             yield return Until(() => Read(work, "phase").ToString() == "Escaping");
             float escapeStarted = Time.time;
             var movingActor = (SpriteRenderer)Read(work, "actor");
@@ -327,7 +330,7 @@ public sealed class Stage4TraySabotageTests
             if (aspect == 16f / 9) { Camera.main.aspect = 21f / 9; yield return null; }
             yield return Until(() => !(bool)Read(work, "IsPerforming"), 8);
             float escapeSeconds = Time.time - escapeStarted;
-            if (aspect != 4f / 3) Assert.That(escapeSeconds, Is.EqualTo(.20f).Within(.017f));
+            if (aspect != 4f / 3) Assert.That(escapeSeconds, Is.EqualTo(.25f).Within(.017f));
             string conditions = aspect == 4f / 3 ? "temporary obstacle" : aspect == 16f / 9 ? "resized to 21:9" : "clear path";
             timings.AppendLine(FormattableString.Invariant($"{aspect:F6},{approachSeconds:F4},{escapeSeconds:F4},{conditions}"));
             var actor = (SpriteRenderer)Read(work, "actor");
@@ -355,6 +358,7 @@ public sealed class Stage4TraySabotageTests
         var tray = (Transform)Read(work, "trayPose"); var actor = (SpriteRenderer)Read(work, "actor");
         var seen = new System.Collections.Generic.HashSet<int>(); int stockLosses = 0, previousStock = 3;
         float oldDelta = Time.captureDeltaTime; Vector3 lastGrip = Vector3.zero;
+        float lastTilt = 0;
         try
         {
             Time.captureDeltaTime = 1f / 60; Deposit(3);
@@ -378,13 +382,13 @@ public sealed class Stage4TraySabotageTests
                     Assert.Greater(grip.y, ((Vector3)Read(work, "trayCenter") + (Vector3)Read(work, "trayGripOffset")).y + .05f);
                 }
                 if (pose == 7)
-                    Assert.GreaterOrEqual(Quaternion.Angle(Quaternion.identity, tray.rotation), 74.9f,
-                        "짧게 재생해도 손을 놓기 전 프레임에 트레이가 충분히 기울어진다.");
+                    lastTilt = Quaternion.Angle(Quaternion.identity, tray.rotation);
                 lastGrip = grip;
                 yield return null;
             }
             Assert.AreEqual("Escaping", Read(work, "phase").ToString());
-            Assert.That(Time.time - grabbed, Is.EqualTo(.05f).Within(.001f));
+            Assert.That(Time.time - grabbed, Is.EqualTo(.10f).Within(.001f));
+            Assert.GreaterOrEqual(lastTilt, 74.9f);
             Assert.IsTrue(actor.flipX); Assert.IsFalse((bool)Read(work, "trayHeld"));
             Assert.AreEqual(0, Read(Stock, "Count")); Assert.AreEqual(0, stockLosses);
             CollectionAssert.AreEquivalent(new[] { 5, 6, 7 }, seen);
@@ -590,20 +594,20 @@ public sealed class Stage4TraySabotageTests
             float doorClose = Seconds("ClosingDoor", "Rising");
             float rise = Seconds("ClosingDoor", "Approaching"); // 문이 닫히는 동안 이미 일어나기 시작한다.
             Assert.That(doorOpen, Is.InRange(.12f, .18f));
-            Assert.That(crawl, Is.InRange(.20f, .32f));
+            Assert.That(crawl, Is.InRange(.27f, .37f));
             Assert.That(doorClose, Is.InRange(.10f, .15f));
-            Assert.That(rise, Is.InRange(.28f, .34f));
+            Assert.That(rise, Is.InRange(.33f, .38f));
             Assert.GreaterOrEqual(runPoses.Count, 2, "실제 이동에서 달리기 자세가 바뀐다.");
             Assert.Greater(grabStart, runStart);
             Assert.AreEqual(arriveFrame, grabStart, "도착한 프레임에 잡는다.");
-            Assert.AreEqual(3, arriveFrame - runStart, "60fps에서 트레이 접근은 0.05초.");
-            Assert.AreEqual(12, finishFrame - escapeStart, "60fps에서 화면 왼쪽 완전 퇴장까지 0.20초.");
-            Assert.AreEqual(18, finishFrame - runStart, "접근부터 왼쪽 완전 퇴장까지 0.30초.");
+            Assert.AreEqual(6, arriveFrame - runStart);
+            Assert.AreEqual(15, finishFrame - escapeStart);
+            Assert.AreEqual(27, finishFrame - runStart);
             Assert.IsTrue(foundApproachToGlass && foundSquash && foundSlide && foundFade,
                 "패티가 커지며 접근하고, 유리에 눌린 뒤 아래로 미끄러지며 사라진다.");
             float measuredHold = (slideFrame - impactFrame) / (float)fps;
             Assert.That(measuredHold, Is.EqualTo(glassHoldSeconds).Within(1.01f / fps));
-            Assert.AreEqual(3, spillFrame - grabStart, "60fps에서 잡기부터 해제까지 0.05초.");
+            Assert.AreEqual(6, spillFrame - grabStart);
             Assert.AreEqual(spillFrame, escapeStart, "해제한 프레임부터 도주한다.");
             Assert.That(finishFrame, Is.InRange(escapeStart + 1, 102), "전체 방해 동작은 1.7초 이내에 끝난다.");
             System.IO.File.WriteAllText(path + "/GlassTimings.csv", "fps,impactFrame,slideFrame,holdSeconds\n" +

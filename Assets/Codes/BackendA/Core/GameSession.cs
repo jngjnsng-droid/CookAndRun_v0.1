@@ -57,6 +57,13 @@ namespace CookAndRun.Progression
         public int RunId { get; private set; }
         /// <summary>B 표시 읽기: 현재 회차 조우/쟁탈 상태. 변경은 GameFlowController를 통한다.</summary>
         public NeighborhoodTugState Stage3Tug {get;private set;}=new NeighborhoodTugState();
+        /// <summary>B 공원 표시용 현재 회차 도주 위치·방향·점프 높이. 씬 왕복 때 읽고 도주 시작·갱신은 Flow를 호출한다.</summary>
+        public NeighborhoodTugState Stage4CourierChase {get;private set;}=new NeighborhoodTugState();
+        /// <summary>B 공원 표시 읽기: 현재 회차의 경쟁사 직원 포박 여부. 변경은 Flow를 호출한다.</summary>
+        public bool Stage4CourierBound { get; private set; }
+        /// <summary>B 공원 안내 읽기: 주문 세 건 성공 후 포획 대기 상태인지 읽는다.</summary>
+        public bool Stage4AwaitingCourierCapture => State == SessionState.Playing && ChapterNumber == 4 &&
+            CompletedOrders >= 3 && AccurateOrders == CompletedOrders && !Stage4CourierBound;
         /// <summary>현재 챕터의 목표 수익/제한 시간/정확도 기준. 안내 텍스트에 사용한다.</summary>
         public ChapterRules CurrentRules => rules[ChapterNumber - rules[0].ChapterNumber];
         /// <summary>이번 챕터의 읽기 전용 영수증 목록. OrderSettled 시 마지막 항목을 읽어 배달 결과를 표시한다.</summary>
@@ -275,6 +282,8 @@ namespace CookAndRun.Progression
         private void ClearChapter()
         {
             Stage3Tug=new NeighborhoodTugState();
+            Stage4CourierChase=new NeighborhoodTugState();
+            Stage4CourierBound = false;
             RemainingSeconds = CurrentRules.DurationSeconds;
             ElapsedSeconds = 0;
             ChapterRevenue = 0;
@@ -292,7 +301,7 @@ namespace CookAndRun.Progression
         /// true는 마감 수락이며 통과 여부는 LastResult.Passed로 읽는다. 주문 수 모드에서는 오배달이 있으면 실패 결과가 된다. 거부는 false·무변경이다.</summary>
         public bool TryFinishEarly()
         {
-            if(ChapterNumber == 0 || !CanAcceptActions) return false;
+            if(ChapterNumber == 0 || !CanAcceptActions || Stage4AwaitingCourierCapture) return false;
             if(CurrentRules.CompletedOrderTarget > 0) { if(CompletedOrders < CurrentRules.CompletedOrderTarget)return false; }
             else if(ChapterRevenue < CurrentRules.RevenueTarget || AccuracyPercent < CurrentRules.MinimumAccuracyPercent)return false;
             FinishChapter();return true;
@@ -326,6 +335,34 @@ namespace CookAndRun.Progression
         {
             if(State==SessionState.Playing)Stage3Tug.AdvanceEncounter(seconds,playerX,held,blocked || IsPaused || LoadingDepth>0);
         }
+        /// <summary>A 내부: 접근을 수락해 현재 회차의 공원 추격을 시작한다. 좌표는 월드 X이며 중복·정지·범위 오류는 false다. B는 Flow를 호출한다.</summary>
+        public bool TryBeginStage4CourierChase(double x, double playerX, double leftEdge, double rightEdge)
+            => ChapterNumber == 4 && CanAcceptActions && Stage4CourierChase.BeginDeliveryChase(x, playerX, leftEdge, rightEdge);
+        /// <summary>A 내부: 도주 중인 직원의 포박을 한 번 수락한다. 미조우·정지·중복은 false다.</summary>
+        public bool TryBindStage4Courier()
+        {
+            if (ChapterNumber != 4 || !CanAcceptActions || Stage4CourierBound ||
+                Stage4CourierChase.Phase != ThiefEncounterPhase.Chasing) return false;
+            Stage4CourierBound = true;
+            return true;
+        }
+
+        /// <summary>A 내부: Stage 4 포박 해제 시 도주 상태를 비운다. 실패 시 상태를 유지한다.</summary>
+        public bool TryEndStage4CourierChase()
+        {
+            if (ChapterNumber != 4 || !CanAcceptActions || !Stage4CourierBound)
+                return false;
+            Stage4CourierBound = false;
+            Stage4CourierChase = new NeighborhoodTugState();
+            return true;
+        }
+
+        /// <summary>A 내부: 초와 플레이어 월드 X로 도주만 진행한다. 충돌 제한 함수는 출발·목표 X와 보도 기준 높이에서 도달 가능한 X를 반환한다.</summary>
+        public void AdvanceStage4CourierChase(double seconds, double playerX, Func<double,double,double,double> clipToTerrain)
+        {
+            if (ChapterNumber == 4 && CanAcceptActions && !Stage4CourierBound)
+                Stage4CourierChase.AdvanceEncounter(seconds, playerX, false, false, clipToTerrain, canBeginTug: false);
+        }
         /// <summary>A 내부: 초 단위 delta와 실제 F 상태. 정지/로딩에는 멈추고 패배 즉시 실패 결과를 만든다. B는 관리자를 사용한다.</summary>
         public void AdvanceStage3Tug(double seconds,bool held,bool blocked=false)
         {
@@ -338,6 +375,8 @@ namespace CookAndRun.Progression
         public bool TryRevealStage3Spy() => State==SessionState.Playing && ChapterNumber==3 && !IsPaused && LoadingDepth==0 && Stage3Tug.RevealIdentity();
         private void FinishChapter(string failureReason = null)
         {
+            if (string.IsNullOrEmpty(failureReason) && Stage4AwaitingCourierCapture)
+                failureReason = "제한 시간 안에 경쟁사 직원을 잡지 못했어요.";
             RemainingSeconds = 0;
             IsPaused = false;
             LastResult = new ChapterResult(RunId, CurrentRules, baseRewardTotal, discountTotal,

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Stage4Orders
   m_EditorClassIdentifier: 
   stageNumber: 4
-  deliveryScene: Stage3_Delivery
+  deliveryScene: Stage4_Delivery
   addresses:
   - 10
   - 12
@@ -21,17 +21,29 @@ MonoBehaviour:
   - 14
   - 16
   residents:
-  - "\uD560\uBA38\uB2C8"
-  - "\uC878\uB9B0 \uC8FC\uBBFC"
-  - "\uC0C8\uC2F9 \uBA38\uB9AC\uD540 \uC8FC\uBBFC"
-  - "\uC544\uC800\uC528"
-  - "\uD560\uC544\uBC84\uC9C0"
+  - "\ud560\uba38\ub2c8"
+  - "\ud558\ub298\uc0c9 \ube44\ub2c8\ub97c \uc4f4 \ub0a8\uc131"
+  - "\ubd84\ud64d\uc0c9 \ube44\ub2c8\ub97c \uc4f4 \uc5ec\uc131"
+  - "\uae30\ud0c0\ub97c \uc5f0\uc8fc\ud558\ub294 \ub0a8\uc131"
+  - "\ud560\uc544\ubc84\uc9c0"
+  residentIds:
+  - stage4-floral-vest-grandma
+  - stage4-sky-beanie-man
+  - stage4-pink-beanie-woman
+  - stage4-guitar-singer
+  - stage4-yellow-vest-grandpa
+  residentAppearances:
+  - "\uaf43\ubb34\ub2ac \uc870\ub07c"
+  - "\ud558\ub298\uc0c9 \ube44\ub2c8"
+  - "\ubd84\ud64d\uc0c9 \ube44\ub2c8"
+  - "\uae30\ud0c0\ub97c \uac00\uc9c0\uace0 \uc788\ub294 \ub0a8\uc790"
+  - "\ub178\ub780\uc0c9 \uc870\ub07c"
   orders:
   - customerId: stage4-10
     destinationId: "10"
     orderId: stage4-lettuce-cheese-8
     displayPrice: 8000
-    requestText: "[\ud328\ud2f0 \uc5c6\ub294 8\uacb9 \ubc84\uac70] \ubc11\ubc88\uacfc \uc717\ubc88 \uac01 1\uac1c, \uc591\uc0c1\ucd94 3\uc7a5, \uce58\uc988 3\uc7a5\uc73c\ub85c \ucd1d 8\uac1c\ub97c \uc62c\ub824 \uc8fc\uc138\uc694.\n\ubca8 \ub300\uc2e0 \ub178\ud06c\ud55c \ub4a4 \uc9c1\uc811 \uc804\ub2ec\ud574 \uc8fc\uc138\uc694."
+    requestText: "[\ud328\ud2f0 \uc5c6\ub294 8\uacb9 \ubc84\uac70] \ubc11\ubc88\uacfc \uc717\ubc88 \uac01 1\uac1c, \uc591\uc0c1\ucd94 3\uc7a5, \uce58\uc988 3\uc7a5\uc73c\ub85c \ucd1d 8\uac1c\ub97c \uc62c\ub824 \uc8fc\uc138\uc694."
     awkwardKorean: 0
     strictBurgerRecipe: 1
     expected:
@@ -65,15 +77,15 @@ MonoBehaviour:
         - lettuce
         - cheese
         - top-bun
-    required: 10
-    forbidden: 1
+    required: 8
+    forbidden: 0
     payment: 0
     cashReceived: 0
   - customerId: stage4-10
     destinationId: "10"
     orderId: stage4-tomato-onion-8
     displayPrice: 8000
-    requestText: "[\ud328\ud2f0 \uc5c6\ub294 8\uacb9 \ubc84\uac70] \ubc11\ubc88\uacfc \uc717\ubc88 \uac01 1\uac1c, \ud1a0\ub9c8\ud1a0 4\uc7a5, \uc591\ud30c 2\uc7a5\uc73c\ub85c \ucd1d 8\uac1c\ub97c \uc62c\ub824 \uc8fc\uc138\uc694.\n\ubca8 \ub300\uc2e0 \ub178\ud06c\ud55c \ub4a4 \uc9c1\uc811 \uc804\ub2ec\ud574 \uc8fc\uc138\uc694."
+    requestText: "[\ud328\ud2f0 \uc5c6\ub294 8\uacb9 \ubc84\uac70] \ubc11\ubc88\uacfc \uc717\ubc88 \uac01 1\uac1c, \ud1a0\ub9c8\ud1a0 4\uc7a5, \uc591\ud30c 2\uc7a5\uc73c\ub85c \ucd1d 8\uac1c\ub97c \uc62c\ub824 \uc8fc\uc138\uc694."
     awkwardKorean: 0
     strictBurgerRecipe: 1
     expected:
@@ -107,15 +119,15 @@ MonoBehaviour:
         - onion
         - tomato
         - top-bun
-    required: 10
-    forbidden: 1
+    required: 8
+    forbidden: 0
     payment: 0
     cashReceived: 0
   - customerId: stage4-10
     destinationId: "10"
     orderId: stage4-olive-8
     displayPrice: 8000
-    requestText: "[\ud328\ud2f0 \uc5c6\ub294 8\uacb9 \ubc84\uac70] \ubc11\ubc88\uacfc \uc717\ubc88 \uac01 1\uac1c, \uc62c\ub9ac\ube0c 6\uac1c\ub85c \ucd1d 8\uac1c\ub97c \uc62c\ub824 \uc8fc\uc138\uc694.\n\ubca8 \ub300\uc2e0 \ub178\ud06c\ud55c \ub4a4 \uc9c1\uc811 \uc804\ub2ec\ud574 \uc8fc\uc138\uc694."
+    requestText: "[\ud328\ud2f0 \uc5c6\ub294 8\uacb9 \ubc84\uac70] \ubc11\ubc88\uacfc \uc717\ubc88 \uac01 1\uac1c, \uc62c\ub9ac\ube0c 6\uac1c\ub85c \ucd1d 8\uac1c\ub97c \uc62c\ub824 \uc8fc\uc138\uc694."
     awkwardKorean: 0
     strictBurgerRecipe: 1
     expected:
@@ -146,15 +158,15 @@ MonoBehaviour:
         - olives
         - olives
         - top-bun
-    required: 10
-    forbidden: 1
+    required: 8
+    forbidden: 0
     payment: 0
     cashReceived: 0
   - customerId: stage4-12
     destinationId: "12"
     orderId: stage4-classic
     displayPrice: 8000
-    requestText: "[\uae30\ubcf8 \ud584\ubc84\uac70] \uae30\ubcf8 \ud584\ubc84\uac70 \ud558\ub098\uc640 \uac10\uc790\ud280\uae40, \uc77c\ubc18 \ucf5c\ub77c(\uce94)\ub97c \uc8fc\uc138\uc694.\n\ubca8\u00b7\ub178\ud06c \uc5c6\uc774 \ubb38 \uc55e\uc5d0 \ub193\uc544\uc8fc\uc138\uc694."
+    requestText: "[\ub354\ube14 \ud328\ud2f0 \ud584\ubc84\uac70] \ud328\ud2f0 2\uc7a5\uc744 \ub123\uc740 \ud584\ubc84\uac70 \ud558\ub098\uc640 \uac10\uc790\ud280\uae40, \uc77c\ubc18 \ucf5c\ub77c(\uce94)\ub97c \uc8fc\uc138\uc694."
     awkwardKorean: 0
     strictBurgerRecipe: 1
     expected:
@@ -175,7 +187,7 @@ MonoBehaviour:
           count: 2
         - id: patty
           label: "\ud328\ud2f0"
-          count: 1
+          count: 2
         - id: cheese
           label: "\uce58\uc988"
           count: 1
@@ -203,6 +215,7 @@ MonoBehaviour:
         layers:
         - bottom-bun
         - patty
+        - patty
         - cheese
         - lettuce
         - tomato
@@ -212,15 +225,15 @@ MonoBehaviour:
         - mustard
         - mayonnaise
         - top-bun
-    required: 4
-    forbidden: 3
+    required: 8
+    forbidden: 0
     payment: 0
     cashReceived: 0
   - customerId: stage4-12
     destinationId: "12"
     orderId: stage4-classic-extra-cheese
     displayPrice: 8000
-    requestText: "[\uae30\ubcf8 \ud584\ubc84\uac70 \u00b7 \uce58\uc988 \ucd94\uac00] \uae30\ubcf8 \ud584\ubc84\uac70\uc5d0 \uce58\uc988\ub97c \ud55c \uc7a5 \ub354 \ub123\uace0 \uac10\uc790\ud280\uae40\uacfc \uc77c\ubc18 \ucf5c\ub77c(\uce94)\ub97c \uc8fc\uc138\uc694.\n\ubca8\u00b7\ub178\ud06c \uc5c6\uc774 \ubb38 \uc55e\uc5d0 \ub193\uc544\uc8fc\uc138\uc694."
+    requestText: "[\ub354\ube14 \ud328\ud2f0 \u00b7 \uce58\uc988 \ucd94\uac00] \ud328\ud2f0 2\uc7a5\uacfc \uce58\uc988 2\uc7a5\uc744 \ub123\uc740 \ud584\ubc84\uac70\uc640 \uac10\uc790\ud280\uae40, \uc77c\ubc18 \ucf5c\ub77c(\uce94)\ub97c \uc8fc\uc138\uc694."
     awkwardKorean: 0
     strictBurgerRecipe: 1
     expected:
@@ -241,7 +254,7 @@ MonoBehaviour:
           count: 2
         - id: patty
           label: "\ud328\ud2f0"
-          count: 1
+          count: 2
         - id: cheese
           label: "\uce58\uc988"
           count: 2
@@ -269,6 +282,7 @@ MonoBehaviour:
         layers:
         - bottom-bun
         - patty
+        - patty
         - cheese
         - cheese
         - lettuce
@@ -279,15 +293,15 @@ MonoBehaviour:
         - mustard
         - mayonnaise
         - top-bun
-    required: 4
-    forbidden: 3
+    required: 8
+    forbidden: 0
     payment: 0
     cashReceived: 0
   - customerId: stage4-12
     destinationId: "12"
     orderId: stage4-classic-extra-tomato
     displayPrice: 8000
-    requestText: "[\uae30\ubcf8 \ud584\ubc84\uac70 \u00b7 \ud1a0\ub9c8\ud1a0 \ucd94\uac00] \uae30\ubcf8 \ud584\ubc84\uac70\uc5d0 \ud1a0\ub9c8\ud1a0\ub97c \ud55c \uc7a5 \ub354 \ub123\uace0 \uac10\uc790\ud280\uae40\uacfc \uc77c\ubc18 \ucf5c\ub77c(\uce94)\ub97c \uc8fc\uc138\uc694.\n\ubca8\u00b7\ub178\ud06c \uc5c6\uc774 \ubb38 \uc55e\uc5d0 \ub193\uc544\uc8fc\uc138\uc694."
+    requestText: "[\ub354\ube14 \ud328\ud2f0 \u00b7 \ud1a0\ub9c8\ud1a0 \ucd94\uac00] \ud328\ud2f0 2\uc7a5\uacfc \ud1a0\ub9c8\ud1a0 2\uc7a5\uc744 \ub123\uc740 \ud584\ubc84\uac70\uc640 \uac10\uc790\ud280\uae40, \uc77c\ubc18 \ucf5c\ub77c(\uce94)\ub97c \uc8fc\uc138\uc694."
     awkwardKorean: 0
     strictBurgerRecipe: 1
     expected:
@@ -308,7 +322,7 @@ MonoBehaviour:
           count: 2
         - id: patty
           label: "\ud328\ud2f0"
-          count: 1
+          count: 2
         - id: cheese
           label: "\uce58\uc988"
           count: 1
@@ -336,6 +350,7 @@ MonoBehaviour:
         layers:
         - bottom-bun
         - patty
+        - patty
         - cheese
         - lettuce
         - tomato
@@ -346,16 +361,16 @@ MonoBehaviour:
         - mustard
         - mayonnaise
         - top-bun
-    required: 4
-    forbidden: 3
+    required: 8
+    forbidden: 0
     payment: 0
     cashReceived: 0
   - customerId: stage4-16
     destinationId: "16"
-    orderId: stage4-guest
+    orderId: stage4-burger-and-cola
     displayPrice: 8000
-    requestText: "\uc6d0\ud574\uc694 \ud584\ubc84\uac70 \ud55c \uac1c, \uc77c\ubc18 \ucf5c\ub77c \uce94 \ud55c \uac1c, \uac10\uc790\ud280\uae40 \ud55c \uac1c.\n\ube7c\uc918\uc694 \uc591\ud30c. \n\uba3c\uc800 \ud574\uc694 \ub178\ud06c. \uc9c1\uc811 \ubc1b\uc544\uc694 \ub098. \ub3c8\uc740 \uc774\ubbf8 \ub0c8\uc5b4\uc694."
-    awkwardKorean: 1
+    requestText: "\uae30\ubcf8 \ud584\ubc84\uac70 1\uac1c\uc640 \uc77c\ubc18 \ucf5c\ub77c \uce94 1\uac1c\ub97c \ubc30\ub2ec\ud574 \uc8fc\uc138\uc694."
+    awkwardKorean: 0
     strictBurgerRecipe: 1
     expected:
       foods:
@@ -364,9 +379,6 @@ MonoBehaviour:
         count: 1
       - id: cola
         label: "\uc77c\ubc18 \ucf5c\ub77c \uce94"
-        count: 1
-      - id: fries
-        label: "\uac10\uc790\ud280\uae40"
         count: 1
       burgers:
       - ingredients:
@@ -385,6 +397,9 @@ MonoBehaviour:
         - id: tomato
           label: "\ud1a0\ub9c8\ud1a0"
           count: 1
+        - id: onion
+          label: "\uc591\ud30c"
+          count: 1
         - id: olives
           label: "\uc62c\ub9ac\ube0c"
           count: 1
@@ -403,132 +418,13 @@ MonoBehaviour:
         - cheese
         - lettuce
         - tomato
-        - olives
-        - ketchup
-        - mustard
-        - mayonnaise
-        - top-bun
-    required: 10
-    forbidden: 0
-    payment: 0
-    cashReceived: 0
-  - customerId: stage4-16
-    destinationId: "16"
-    orderId: stage4-guest-no-tomato
-    displayPrice: 8000
-    requestText: "\uc6d0\ud574\uc694 \ud584\ubc84\uac70 \ud55c \uac1c, \uc77c\ubc18 \ucf5c\ub77c \uce94 \ud55c \uac1c, \uac10\uc790\ud280\uae40 \ud55c \uac1c.\n\ube7c\uc918\uc694 \ud1a0\ub9c8\ud1a0. \n\uba3c\uc800 \ud574\uc694 \ub178\ud06c. \uc9c1\uc811 \ubc1b\uc544\uc694 \ub098. \ub3c8\uc740 \uc774\ubbf8 \ub0c8\uc5b4\uc694."
-    awkwardKorean: 1
-    strictBurgerRecipe: 1
-    expected:
-      foods:
-      - id: burger
-        label: "\ud584\ubc84\uac70"
-        count: 1
-      - id: cola
-        label: "\uc77c\ubc18 \ucf5c\ub77c \uce94"
-        count: 1
-      - id: fries
-        label: "\uac10\uc790\ud280\uae40"
-        count: 1
-      burgers:
-      - ingredients:
-        - id: bun
-          label: "\ube75"
-          count: 2
-        - id: patty
-          label: "\ud328\ud2f0"
-          count: 1
-        - id: cheese
-          label: "\uce58\uc988"
-          count: 1
-        - id: lettuce
-          label: "\uc591\uc0c1\ucd94"
-          count: 1
-        - id: onion
-          label: "\uc591\ud30c"
-          count: 1
-        - id: olives
-          label: "\uc62c\ub9ac\ube0c"
-          count: 1
-        - id: ketchup
-          label: "\ucf00\ucca9"
-          count: 1
-        - id: mustard
-          label: "\uba38\uc2a4\ud130\ub4dc"
-          count: 1
-        - id: mayonnaise
-          label: "\ub9c8\uc694\ub124\uc988"
-          count: 1
-        layers:
-        - bottom-bun
-        - patty
-        - cheese
-        - lettuce
         - onion
         - olives
         - ketchup
         - mustard
         - mayonnaise
         - top-bun
-    required: 10
-    forbidden: 0
-    payment: 0
-    cashReceived: 0
-  - customerId: stage4-16
-    destinationId: "16"
-    orderId: stage4-guest-no-cheese-tomato
-    displayPrice: 8000
-    requestText: "\uc6d0\ud574\uc694 \ud584\ubc84\uac70 \ud55c \uac1c, \uc77c\ubc18 \ucf5c\ub77c \uce94 \ud55c \uac1c, \uac10\uc790\ud280\uae40 \ud55c \uac1c.\n\ube7c\uc918\uc694 \uce58\uc988. \ube7c\uc918\uc694 \ud1a0\ub9c8\ud1a0. \n\uba3c\uc800 \ud574\uc694 \ub178\ud06c. \uc9c1\uc811 \ubc1b\uc544\uc694 \ub098. \ub3c8\uc740 \uc774\ubbf8 \ub0c8\uc5b4\uc694."
-    awkwardKorean: 1
-    strictBurgerRecipe: 1
-    expected:
-      foods:
-      - id: burger
-        label: "\ud584\ubc84\uac70"
-        count: 1
-      - id: cola
-        label: "\uc77c\ubc18 \ucf5c\ub77c \uce94"
-        count: 1
-      - id: fries
-        label: "\uac10\uc790\ud280\uae40"
-        count: 1
-      burgers:
-      - ingredients:
-        - id: bun
-          label: "\ube75"
-          count: 2
-        - id: patty
-          label: "\ud328\ud2f0"
-          count: 1
-        - id: lettuce
-          label: "\uc591\uc0c1\ucd94"
-          count: 1
-        - id: onion
-          label: "\uc591\ud30c"
-          count: 1
-        - id: olives
-          label: "\uc62c\ub9ac\ube0c"
-          count: 1
-        - id: ketchup
-          label: "\ucf00\ucca9"
-          count: 1
-        - id: mustard
-          label: "\uba38\uc2a4\ud130\ub4dc"
-          count: 1
-        - id: mayonnaise
-          label: "\ub9c8\uc694\ub124\uc988"
-          count: 1
-        layers:
-        - bottom-bun
-        - patty
-        - lettuce
-        - onion
-        - olives
-        - ketchup
-        - mustard
-        - mayonnaise
-        - top-bun
-    required: 10
+    required: 8
     forbidden: 0
     payment: 0
     cashReceived: 0

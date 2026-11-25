@@ -375,7 +375,7 @@ namespace CookAndRun.Progression
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if(IsDeliveryPractice && scene.name!="Stage3_Delivery_Practice")RestoreDeliveryPractice();
+            if (IsDeliveryPractice && scene.name != ResultDeliveryScene()) RestoreDeliveryPractice();
             if (scene.name == "Store" && !HasRun && Session.State == SessionState.Ready)
                 StartCoroutine(PrepareDirectStore());
             // Kitchen을 에디터에서 직접 실행해도 동일한 CH 1 초기화 경로를 사용한다.
@@ -402,6 +402,24 @@ namespace CookAndRun.Progression
                 RunReset?.Invoke();
                 Publish();
             }
+        }
+
+        /// <summary>Practice 씬의 시작 컴포넌트가 준비 완료 후 한 번 호출한다. 인자는 없으며,
+        /// 공원 배달 연습 회차를 준비하고 전환을 시작하면 true다. 중복 호출, 다른 씬, 로딩 중이거나 대상 씬이 없으면 false로 유지한다.
+        /// 연습 회차의 보상과 클리어 기록은 영구 저장하지 않는다.</summary>
+        public bool TryStartStage4DeliveryPractice()
+        {
+            const string deliveryScene = "Stage4_Delivery";
+            if (SceneManager.GetActiveScene().name != "Practice" || HasRun || IsDeliveryPractice ||
+                IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive || Session.LoadingDepth > 0 ||
+                !CanLoad(deliveryScene)) return false;
+
+            beforePractice = Session;
+            IsDeliveryPractice = true;
+            ResetRun(4);
+            StartPreparedChapter();
+            StartCoroutine(LoadSceneRoutine(deliveryScene, false));
+            return true;
         }
 
         private void Update()
@@ -912,7 +930,7 @@ namespace CookAndRun.Progression
             if(Session.ChapterNumber==2)TryClearStage2();
             else if(Session.ChapterNumber==1)TryClearStage1();
             else if(Session.ChapterNumber==3)TryClearStage3();
-            else if(Session.ChapterNumber==4 && Session.CompletedOrders>=3)PrepareStageClear();
+            else if(Session.ChapterNumber==4)TryClearStage4();
 
             OrderSettled?.Invoke();Publish();
         }
@@ -928,7 +946,7 @@ namespace CookAndRun.Progression
             return true;
         }
         /// <summary>기존 클리어 이미지의 확인 버튼 담당: 현재 RunId(단위 없음)로 엔딩을 한 번 시작한다.
-        /// 현재 1~3번 배달 맵·성공 결과에서만 true. 이전 회차/중복/로딩은 false. 보상은 다시 지급하지 않는다.</summary>
+        /// 현재 1~4번 배달 맵·성공 결과에서만 true. 이전 회차/중복/로딩은 false. 보상은 다시 지급하지 않는다.</summary>
         public bool ConfirmStageClear(int runId)
         {
             if(!IsStageClearPending || Stage2DeliveryPresentationHeld || Session.RunId!=runId || IsSwitchingScene || Session.LoadingDepth>0 ||
@@ -946,9 +964,8 @@ namespace CookAndRun.Progression
             else if(Session.ChapterNumber==3)IsStage3EndingPending=true;
             Publish();return true;
         }
-        // 4번 배달은 기존 주택가 씬을 공유한다.
-        string ResultDeliveryScene() => "Stage" + (Session.ChapterNumber == 4 ? 3 : Session.ChapterNumber)
-            + "_Delivery" + (IsDeliveryPractice ? "_Practice" : "");
+        string ResultDeliveryScene() => "Stage" + Session.ChapterNumber
+            + "_Delivery" + (IsDeliveryPractice && Session.ChapterNumber == 3 ? "_Practice" : "");
 
         /// <summary>엔딩 프론트/B 읽기: 주문 세 건 정산 후 연출 대기 여부.
         /// Changed를 OnEnable 구독/OnDisable 해제하고 새 화면은 즉시 이 값을 읽는다. 시간/돈을 직접 바꾸지 않는다.</summary>
@@ -958,6 +975,14 @@ namespace CookAndRun.Progression
         public bool TryClearStage1()
         {
             if(!Stage1Mode || Session.ChapterNumber != 1 || !CanAcceptActions || Session.CompletedOrders < 3)return false;
+            return PrepareStageClear();
+        }
+        /// <summary>B 공원 담당: 세 건 정산 직후 또는 포획 확정 직후 호출한다.
+        /// 세 건 성공 후 미포획이면 진행을 유지한다. 마감 수락은 true, 중복은 false다.</summary>
+        public bool TryClearStage4()
+        {
+            if (!Stage1Mode || Session.ChapterNumber != 4 || !CanAcceptActions || Session.CompletedOrders < 3)
+                return false;
             return PrepareStageClear();
         }
         /// <summary>프론트/B 읽기: 어느 엔딩이든 입력·주문·HUD를 잠근다. Changed 구독/해제 후 새 화면에서 즉시 읽는다.</summary>
@@ -1094,6 +1119,49 @@ namespace CookAndRun.Progression
             if (!Stage1Mode || Session.ChapterNumber != 3 || Session.RunId != runId || !Session.TryForceFailure()) return false;
             clockHolders.Clear(); ActiveOrderId=null; Phase=OrderPhase.AwaitingOrder;
             ApplyTimeScale(); Publish(); ChapterEnded?.Invoke(Session.LastResult); return true;
+        }
+        /// <summary>B 공원 담당: 위장 배달 중인 직원에게 접근하면 현재 회차 ID와 직원·플레이어·맵 경계의 월드 X로 도주를 시작한다.
+        /// 현재 공원 씬의 각 배달 시도에서 처음 시작할 때만 true다. 중복·정지·전환·오래된 회차는 false다.</summary>
+        public bool TryBeginStage4CourierChase(int runId, double x, double playerX, double leftEdge, double rightEdge)
+            => CanAdvanceStage4Courier(runId) && Session.TryBeginStage4CourierChase(x, playerX, leftEdge, rightEdge);
+
+        /// <summary>B 공원 담당: 추격 중 프레임마다 delta(초)와 플레이어 X(월드)를 전달한다.
+        /// clipToTerrain은 출발 X·목표 X·보도 기준 점프 높이에서 물리상 이동 가능한 X를 반환한다.
+        /// 정지·전환·오래된 회차는 무시하며 표시부는 Session.Stage4CourierChase를 읽는다.</summary>
+        public void TickStage4CourierChase(int runId, double seconds, double playerX, Func<double,double,double,double> clipToTerrain)
+        {
+            if (CanAdvanceStage4Courier(runId)) Session.AdvanceStage4CourierChase(seconds, playerX, clipToTerrain);
+        }
+
+        /// <summary>B 공원 담당: 지상 잡기 범위에서 F가 수락되면 현재 회차 ID를 넘긴다.
+        /// true에서만 포박 위치와 12초 타이머를 정한 뒤 TryClearStage4를 호출한다. 중복·정지·이전 회차는 false다.</summary>
+        public bool TryBindStage4Courier(int runId)
+            => CanAdvanceStage4Courier(runId) && Session.TryBindStage4Courier();
+
+        /// <summary>B 공원 담당: 포박 시간이 끝나면 현재 회차 ID로 도주 종료를 요청한다.
+        /// true면 현재 위치에서 가장 가까운 주민으로 복귀한다. 이전 회차·다른 씬·정지 상태는 false다.</summary>
+        public bool TryEndStage4CourierChase(int runId)
+            => CanAdvanceStage4Courier(runId) && Session.TryEndStage4CourierChase();
+
+        bool CanAdvanceStage4Courier(int runId) => Stage1Mode && CanAcceptActions && Session.RunId == runId &&
+            !IsSystemMenuOpen && SceneManager.GetActiveScene().name == "Stage4_Delivery";
+
+        /// <summary>B 공원 담당: 배달 시도 한 번의 제한 시간(초)이다.</summary>
+        public const float Stage4RivalDeliverySeconds = 7f;
+
+        /// <summary>B 공원 담당: 접근 제한 시간이 끝났을 때 현재 회차 ID를 넘긴다. 일시정지·로딩·다른 씬·오래된 회차는 false다.
+        /// true면 실패 결과를 한 번 확정한다. 결과 화면은 Session.LastResult를 읽고 기존 ChapterEnded 알림을 사용한다.</summary>
+        public bool ReportStage4RivalTimeout(int runId)
+        {
+            if (!Stage1Mode || Session.ChapterNumber != 4 || Session.RunId != runId || !CanAcceptActions ||
+                IsSystemMenuOpen || GameplayLoadingBridge.IsTransitionActive || SceneManager.GetActiveScene().name != "Stage4_Delivery" ||
+                !Session.TryFailChapter($"{Stage4RivalDeliverySeconds:0}초 안에 경쟁사 직원에게 접근하지 못했어요.")) return false;
+            clockHolders.Clear();
+            ActiveOrderId = null;
+            Phase = OrderPhase.AwaitingOrder;
+            Publish();
+            ChapterEnded?.Invoke(Session.LastResult);
+            return true;
         }
         /// <summary>B 광장 담당: 최초 범위 통과 때 현재 회차 토큰과 실제 F 유지 여부 전달. 주문 완료·방향 조건 없음.
         /// 중복/정지/씬 전환은 false. true 후에만 안내를 표시하고 TickStage3Tug를 호출한다.</summary>

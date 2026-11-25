@@ -7,7 +7,7 @@ namespace CookAndRun.Delivery
     {
         /// <summary>공통 배치 담당 읽기: 현재 주택가 1인칭. 없으면 null. 주문·시간·정산에는 관여하지 않는다.</summary>
         public static DeliveryFirstPersonPresentation ResidentialFirstPerson {
-            get {foreach(var p in Object.FindObjectsByType<DeliveryFirstPersonPresentation>(FindObjectsSortMode.None))if(p.stage3Art!=null && p.IsOpen)return p;return null;}
+            get {foreach(var p in Object.FindObjectsByType<DeliveryFirstPersonPresentation>(FindObjectsSortMode.None))if((p.stage3Art!=null || p.IsParkView) && p.IsOpen)return p;return null;}
         }
         struct SavedVisibility {public float alpha;public bool interactable,raycasts;}
         static readonly Dictionary<CanvasGroup,SavedVisibility> residentialHidden=new Dictionary<CanvasGroup,SavedVisibility>();
@@ -108,7 +108,7 @@ namespace CookAndRun.Delivery
             foreach(var hud in Object.FindObjectsByType<Stage1HUD>(FindObjectsSortMode.None)) {
                 Reserve(result,hud.TimerRect,root);
                 var orderPanel=hud.ordersPanel.transform as RectTransform;
-                if(Stage1Run.Instance!=null && (Stage1Run.Instance.IsTutorial || Stage1Run.Instance.IsSchool || Stage1Run.Instance.StageNumber==1 || ResidentialFirstPerson!=null) && orderPanel!=exclude)Reserve(result,orderPanel,root);
+                if(Stage1Run.Instance!=null && (Stage1Run.Instance.IsTutorial || Stage1Run.Instance.IsSchool || Stage1Run.Instance.StageNumber==1 || ResidentialFirstPerson!=null || hud.UsesParkDeliveryLayout) && orderPanel!=exclude)Reserve(result,orderPanel,root);
             }
             foreach(var delivery in Object.FindObjectsByType<Stage1DeliveryController>(FindObjectsSortMode.None))
                 if(delivery.selectedReceiptLabel!=null && delivery.selectedReceiptLabel.rectTransform!=exclude)

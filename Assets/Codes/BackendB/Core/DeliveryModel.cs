@@ -55,6 +55,9 @@ namespace CookAndRun.Delivery
         public string OrderId { get; }
         public string CustomerId { get; }
         public string DestinationId { get; }
+        /// <summary>수령인 판정과 정산 연결. ID를 전달한 배달에서만 실제 NPC ID와 주문의 차이를 기록한다.</summary>
+        public string ActualRecipientId { get; }
+        public bool WrongRecipient => ActualRecipientId != null && !string.Equals(ActualRecipientId, CustomerId, StringComparison.Ordinal);
         public string BagId { get; }
         public DeliveryAction Actions { get; }
         public IReadOnlyList<string> Reasons { get; }
@@ -68,9 +71,10 @@ namespace CookAndRun.Delivery
         public int PaymentPenaltyPercent { get; }
         public IReadOnlyList<string> PaymentReasons { get; }
         public bool Success => Reasons.Count == 0;
-        internal DeliveryResult(DeliveryOrder order, string bagId, DeliveryAction actions, List<string> reasons, List<string> foodReasons, List<string> deliveryReasons, List<string> paymentReasons)
+        internal DeliveryResult(DeliveryOrder order, string bagId, DeliveryAction actions, List<string> reasons, List<string> foodReasons, List<string> deliveryReasons, List<string> paymentReasons, string actualRecipientId)
         {
             OrderId = order.orderId; CustomerId = order.customerId; DestinationId = order.destinationId;
+            ActualRecipientId = actualRecipientId;
             BagId = bagId; Actions = actions; Reasons = reasons.AsReadOnly();
             FoodReasons=foodReasons.AsReadOnly();DeliveryReasons=deliveryReasons.AsReadOnly();FoodMatches=foodReasons.Count==0;
             PaymentReasons=paymentReasons.AsReadOnly();PaymentPenaltyPercent=paymentReasons.Count==0?0:30;
@@ -143,9 +147,11 @@ namespace CookAndRun.Delivery
         }
         /// <summary>정산 담당 콜백이 true일 때만 봉투/완료를 함께 확정. false·오래된 입력·재진입은 소비하지 않는다.
         /// 현금 직접 전달은 changeGiven(거슬러 준 원, 0~50,000의 천원 단위)이 필수다. 부족/초과 모두 30% 사유로 확정한다.
+        /// actualRecipientId는 직접 상호작용한 NPC의 ID다. null이면 기존 주소 방식만 사용하며 불일치는 오배달로 판정한다.
         /// 현금 주문을 문 앞에 놓으면 기존 직접 전달 요청 위반으로 판정한다. 이 메서드는 돈을 직접 변경하지 않는다.</summary>
         public bool TryDeliverAccepted(string orderId,string bagId,DeliveryAction plan,int expectedRevision,bool canInteract,
-            Func<DeliveryResult,bool> accept,string extraReason,out DeliveryResult result,out string rejection,int? changeGiven=null)
+            Func<DeliveryResult,bool> accept,string extraReason,out DeliveryResult result,out string rejection,int? changeGiven=null,
+            string actualRecipientId=null)
         {
             result = null;
             rejection = "";
@@ -164,13 +170,15 @@ namespace CookAndRun.Delivery
             var foodReasons=DeliveryJudge.CompareFood(order,bags[bagId].contents);
             var deliveryReasons=DeliveryJudge.CompareRequests(order,plan);
             if(!string.IsNullOrEmpty(extraReason))deliveryReasons.Add(extraReason);
+            if(actualRecipientId!=null && !string.Equals(actualRecipientId,order.customerId,StringComparison.Ordinal))
+                deliveryReasons.Add("인상착의가 다른 수령인에게 전달했습니다. 오배달로 100% 감액됩니다.");
             var paymentReasons=new List<string>();
             if(cashHand) {
                 if(changeGiven.Value!=order.cashReceived-order.displayPrice)
                     paymentReasons.Add($"거스름돈 오류 · 정답 {order.cashReceived-order.displayPrice:N0}원 / 전달 {changeGiven.Value:N0}원 · 30% 감액됩니다.");
             }
             var reasons=foodReasons.Concat(deliveryReasons).Concat(paymentReasons).ToList();
-            result = new DeliveryResult(order, bagId, plan, reasons, foodReasons, deliveryReasons, paymentReasons);
+            result = new DeliveryResult(order, bagId, plan, reasons, foodReasons, deliveryReasons, paymentReasons, actualRecipientId);
             committing=true;
             try {if(accept!=null && !accept(result)) {result=null;rejection="종료되었거나 정산이 거부되었습니다.";return false;}}
             finally {committing=false;}
@@ -261,7 +269,7 @@ namespace CookAndRun.Delivery
             };
         }
 
-        static bool IsSabotageId(string id) => id is "spiraljelly" or "starcrisp" or "toycar" or "kimchi" or "gummybear" or "minidonut" or "doenjang";
+        static bool IsSabotageId(string id) => id is "spiraljelly" or "starcrisp" or "toycar" or "kimchi" or "gummybear" or "minidonut" or "doenjang" or "tofu" or "seaweed";
 
         public static List<string> Compare(DeliveryOrder order, Meal actual, DeliveryAction plan)
         {

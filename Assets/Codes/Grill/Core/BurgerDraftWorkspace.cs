@@ -16,7 +16,7 @@ namespace CookAndRun.Cooking
 
         static readonly SabotageProgress[] sabotage = new SabotageProgress[SlotCount];
 
-        /// <summary>조립 담당: 이번 회차에 도마에 올릴 다음 일반 방해 재료. 실제 새 층을 저장할 때만 자동차와 김치가 교대한다.</summary>
+        /// <summary>조립 담당: 이번 회차의 다음 방해 재료. 실제로 추가될 때만 자동차, 김치, 두부, 김 순서로 순환한다.</summary>
         public static BurgerIngredient NextOddIngredient { get; private set; } = BurgerIngredient.ToyCar;
 
         /// <summary>조립 담당: 0~2 슬롯이 이번 버거의 발동 조건을 아직 정하지 않았는지 읽는다.</summary>
@@ -54,7 +54,13 @@ namespace CookAndRun.Cooking
 
             progress.triggeredCount++;
             if (ingredient == NextOddIngredient)
-                NextOddIngredient = ingredient == BurgerIngredient.ToyCar ? BurgerIngredient.Kimchi : BurgerIngredient.ToyCar;
+                NextOddIngredient = ingredient switch
+                {
+                    BurgerIngredient.ToyCar => BurgerIngredient.Kimchi,
+                    BurgerIngredient.Kimchi => BurgerIngredient.Tofu,
+                    BurgerIngredient.Tofu => BurgerIngredient.Seaweed,
+                    _ => BurgerIngredient.ToyCar
+                };
         }
 
         public static int Selected { get; private set; }

@@ -748,27 +748,37 @@ namespace CookAndRun.Delivery
             ((RectTransform)skip.transform).anchoredPosition = new Vector2(0, area.yMin + 42);
             var r = window.GetComponent<RectTransform>();
             float scale = Mathf.Min(1, (area.width - 32) / r.rect.width, (area.height - 124) / r.rect.height);
+            if (window.activeSelf && controller is Stage1DeliveryController { ParkDeliveryUiFocused: true } &&
+                flowHud != null && flowHud.ordersPanel.transform is RectTransform orderPanel &&
+                DeliveryUiLayout.Visible(orderPanel))
+            {
+                float orderBottom = DeliveryUiLayout.Bounds(orderPanel, (RectTransform)transform).yMin;
+                float heightBelowOrder = orderBottom - area.yMin - 32;
+                if (heightBelowOrder >= r.rect.height * .55f) scale = Mathf.Min(scale, heightBelowOrder / r.rect.height);
+            }
             r.localScale = Vector3.one * Mathf.Max(.1f,scale);
             PlacePanel(r,new Vector2(area.xMin+16+r.rect.width*scale*.5f,area.yMin+16+r.rect.height*scale*.5f));
-            if(SchoolDelivery && schoolMethods!=null && schoolMethods.gameObject.activeSelf)LayoutFirstPersonMenu(schoolMethods,area);
+            if(SchoolDelivery && schoolMethods!=null && schoolMethods.gameObject.activeSelf)LayoutFixedDeliveryMenu(schoolMethods,area,schoolLayout:true);
             if (actionArea.activeSelf) {
                 var menu=(RectTransform)actionArea.transform;
-                if(firstPerson!=null && firstPerson.IsOpen) {
-                    float menuScale=Mathf.Min(1,area.width/1280f,area.height/720f);
-                    menu.localScale=Vector3.one*menuScale;
-                    menu.anchoredPosition=new Vector2(area.width*.32f,(firstPerson.animationPack!=null?-190:-175)*menuScale+(firstPerson.motionPack!=null && firstPerson.motionPack.continuousV41?firstPerson.composition.anchoredPosition.y:0));
-                    if(firstPerson.stage3Art!=null && firstPerson.npc.gameObject.activeSelf && actionButtons[3].gameObject.activeSelf) {
+                bool firstPersonOpen=firstPerson!=null && firstPerson.IsOpen;
+                if(firstPersonOpen || controller is Stage1DeliveryController { UsesParkInteraction: true }) {
+                    LayoutFixedDeliveryMenu(menu,area,schoolLayout:false);
+                    if(firstPersonOpen && firstPerson.stage3Art!=null && firstPerson.npc.gameObject.activeSelf && actionButtons[3].gameObject.activeSelf) {
                         var hand=(RectTransform)actionButtons[3].transform;
                         hand.anchoredPosition=((RectTransform)actionButtons[1].transform).anchoredPosition;
                         var face=firstPerson.Stage3FaceBounds((RectTransform)transform);
                         var button=DeliveryUiLayout.Bounds(hand,(RectTransform)transform);
-                        if(button.Overlaps(face))hand.anchoredPosition+=Vector2.up*((face.yMin-12-button.yMax)/menuScale);
+                        if(button.Overlaps(face))hand.anchoredPosition+=Vector2.up*((face.yMin-12-button.yMax)/menu.localScale.y);
                     }
+                    else if (controller is Stage1DeliveryController { UsesParkInteraction: true } && actionButtons[3].gameObject.activeSelf)
+                        FitParkDirectHandButton(menu, area);
                 } else menu.anchoredPosition = FitBesidePlayer(menu, area);
             }
             if (prompt.activeSelf) {
                 if(!controller.CanStartInteraction)prompt.SetActive(false);
-                Vector2 p = WorldPoint(controller.InteractionTarget.position + Vector3.up * 1.2f);
+                float promptHeight = controller is Stage1DeliveryController { UsesParkInteraction: true } ? 1.7f : 1.2f;
+                Vector2 p = WorldPoint(controller.InteractionTarget.position + Vector3.up * promptHeight);
                 if(SchoolDelivery)p.y+=38; // 같은 크기의 F/C 안내 두 줄이 캐릭터 머리를 가리지 않게 하단 위치를 유지한다.
                 var promptRect=(RectTransform)prompt.transform;
                 var obstacles=DeliveryUiLayout.HudObstacles((RectTransform)transform,promptRect);
@@ -776,8 +786,13 @@ namespace CookAndRun.Delivery
             }
             var tr = tooltip.GetComponent<RectTransform>();
             float contentsWidth=350;
-            if(firstPerson!=null && firstPerson.stage3Art!=null && firstPerson.IsOpen && firstPerson.npc.gameObject.activeSelf)
-                contentsWidth=Mathf.Clamp(area.xMax-16-firstPerson.Stage3FaceBounds((RectTransform)transform).xMax-12,240,350);
+            if (firstPerson != null && firstPerson.IsOpen && firstPerson.npc.gameObject.activeSelf)
+            {
+                if (firstPerson.IsParkView)
+                    contentsWidth = FitResidentialContentsWidth(area, firstPerson.Stage3BagReferenceRight(area));
+                else if (firstPerson.stage3Art != null)
+                    contentsWidth = FitResidentialContentsWidth(area, firstPerson.Stage3FaceBounds((RectTransform)transform).xMax);
+            }
             tr.sizeDelta = assetPack!=null?new Vector2(contentsWidth,contentsWidth*assetPack.contentsPanel.rect.height/assetPack.contentsPanel.rect.width):new Vector2(245,390);
             tr.localScale = Vector3.one * Mathf.Min(1,(area.height-32)/tr.rect.height);
             var requestPanel=Stage1Run.Instance?.hud?.ordersPanel?.transform as RectTransform;
@@ -821,6 +836,11 @@ namespace CookAndRun.Delivery
             }
             DeliveryUiLayout.LayoutResidentialFirstPerson(this);
         }
+        static float FitResidentialContentsWidth(Rect area, float portraitRight)
+        {
+            return Mathf.Clamp(area.xMax - 16 - portraitRight - 12, 240, 350);
+        }
+
         void LayoutFixedHud(Rect area)
         {
             if(flowHud==null)flowHud=UnityEngine.Object.FindFirstObjectByType<Stage1HUD>();
@@ -841,12 +861,45 @@ namespace CookAndRun.Delivery
             }
 
         }
-        void LayoutFirstPersonMenu(RectTransform menu,Rect area)
+        void FitParkDirectHandButton(RectTransform menu, Rect area)
+        {
+            var root = (RectTransform)transform;
+            var hand = (RectTransform)actionButtons[3].transform;
+            hand.anchoredPosition = ((RectTransform)actionButtons[1].transform).anchoredPosition;
+            var obstacles = DeliveryUiLayout.HudObstacles(root, menu);
+            if (flowHud != null && flowHud.navigation != null)
+                DeliveryUiLayout.Reserve(obstacles, flowHud.navigation.transform as RectTransform, root);
+            Rect current = DeliveryUiLayout.Bounds(hand, root);
+            Vector2 preferred = current.center;
+            if (firstPerson != null && firstPerson.IsOpen && firstPerson.IsParkView)
+            {
+                var portrait = firstPerson.ParkBodyBounds(root);
+                preferred = new Vector2(portrait.center.x, portrait.yMin - current.height * .5f - 14);
+                DeliveryUiLayout.Reserve(obstacles, menuClose.transform as RectTransform, root, 8);
+                portrait.min -= Vector2.one * 12;
+                portrait.max += Vector2.one * 12;
+                obstacles.Add(portrait);
+            }
+            else
+            {
+                foreach (var target in new[] { controller.Player, controller.Customer })
+                {
+                    if (target == null || !target.TryGetComponent<SpriteRenderer>(out var body) || !body.enabled) continue;
+                    Vector2 min = WorldPoint(body.bounds.min) - Vector2.one * 12;
+                    Vector2 max = WorldPoint(body.bounds.max) + Vector2.one * 12;
+                    obstacles.Add(Rect.MinMaxRect(min.x, min.y, max.x, max.y));
+                }
+            }
+            Vector2 center = DeliveryUiLayout.Place(area, current.size, preferred, obstacles);
+            hand.anchoredPosition += (center - current.center) / menu.localScale.y;
+        }
+
+        void LayoutFixedDeliveryMenu(RectTransform menu,Rect area,bool schoolLayout)
         {
             float scale=Mathf.Min(1,area.width/1280f,area.height/720f);
             menu.localScale=Vector3.one*scale;
-            menu.anchoredPosition=new Vector2(area.width*.32f,(SchoolDelivery || firstPerson.animationPack!=null?-190:-175)*scale+
-                (firstPerson.motionPack!=null && firstPerson.motionPack.continuousV41?firstPerson.composition.anchoredPosition.y:0));
+            menu.anchoredPosition=new Vector2(area.width*.32f,(schoolLayout || firstPerson?.animationPack!=null?-190:-175)*scale+
+                (firstPerson?.motionPack!=null && firstPerson.motionPack.continuousV41?firstPerson.composition.anchoredPosition.y:0));
         }
         static void SetCenter(RectTransform rect,Vector2 center)
         {

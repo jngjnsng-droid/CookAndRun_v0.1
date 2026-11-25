@@ -22,10 +22,10 @@ namespace CookAndRun.Cooking
         const float PoseBodyHeight = 3.38f;
         const float GlassImpactTime = .34f, GlassSlideSeconds = .44f;
         const float GlassFadeDelay = .34f, GlassFadeEnd = .65f;
-        const float LiftProgress = .28f, TipProgress = .58f;
-        static readonly int[] CrawlSoles = { 286, 290, 289, 289 };
-        static readonly int[] RiseSoles = { 305, 305, 305, 305, 340, 341, 341, 341 };
-        static readonly int[] ThrowSoles = { 353, 353, 353, 353, 353, 353, 353, 353, 352, 352, 352, 352 };
+        const float LiftProgress = .28f, TipProgress = .58f, FullTiltLeadSeconds = 1f / 60f;
+        static readonly int[] CrawlSoles = { 288, 289, 287, 290 };
+        static readonly int[] RiseSoles = { 308, 308, 308, 308, 358, 358, 358, 358 };
+        static readonly int[] ThrowSoles = { 354, 354, 354, 354, 354, 353, 353, 353, 352, 352, 352, 352 };
         readonly List<FallingPatty> fallingPatties = new List<FallingPatty>();
         readonly RaycastHit2D[] movementHits = new RaycastHit2D[24];
         KitchenTraySabotageSettings settings;
@@ -481,7 +481,7 @@ namespace CookAndRun.Cooking
             carryFrame = t >= 1 ? ReleaseFrame : t >= TipProgress ? GrabFrame + 2 : t >= LiftProgress ? GrabFrame + 1 : GrabFrame;
             // 수평으로 들어 올렸다가 발을 축으로 몸을 틀어 기울인다. 트레이는 손 접점에서 회전한다.
             // 가장 짧게 재생할 때도 손을 놓기 직전에 기울어진 자세가 보이게 한다.
-            float tipEnd = duration == KitchenTraySabotageSettings.MinimumActionSeconds ? 2f / 3f : 1f;
+            float tipEnd = 1f - FullTiltLeadSeconds / duration;
             float tip = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(TipProgress, tipEnd, t));
             float lean = t < TipProgress ? Mathf.SmoothStep(0, 8, Mathf.InverseLerp(LiftProgress, TipProgress, t)) :
                 Mathf.Lerp(8, -8, tip);

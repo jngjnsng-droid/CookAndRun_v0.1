@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace CookAndRun.Delivery
@@ -6,13 +7,23 @@ namespace CookAndRun.Delivery
     [CreateAssetMenu(menuName = "CookAndRun/Rival Delivery Pursuit")]
     public sealed class RivalPursuitSettings : ScriptableObject
     {
+        [Serializable]
+        public struct ResidentHandoff
+        {
+            public string residentId;
+            public Sprite reach;
+            public Sprite hold;
+            public Vector2 grip;
+        }
+
         public int[] stages = { 4 };
-        public Texture2D escapeAtlas;
-        public Texture2D boundTexture;
+        public Sprite[] deliveryFrames;
+        public Sprite[] handoffFrames;
+        public ResidentHandoff[] residentHandoffs = Array.Empty<ResidentHandoff>();
+        public Sprite[] runningFrames;
+        public Sprite[] boundFrames;
         [Min(.2f)] public float catchDistance = 1.15f;
-        [Min(.2f)] public float boundSeconds = 4;
-        [Min(0)] public float recaptureDelay = .9f;
-        [Min(.1f)] public float fleeSpeed = 4;
-        [Min(.5f)] public float spawnDistance = 4.5f;
+        [Min(.2f)] public float approachDistance = 3f;
+        [Min(.1f)] public float boundSeconds = 12f;
     }
 }

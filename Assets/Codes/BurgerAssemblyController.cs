@@ -87,6 +87,7 @@ namespace CookAndRun.Cooking
         private const float BunWidth = 280;
         private const float DefaultLayerSpacing = 25, ThinLayerSpacing = 5;
         private const float OnionLayerSpacing = 14, CheeseLayerSpacing = 8;
+        private const float TofuSeatLift = 8, TofuLayerSpacing = 21;
 
         // 현재 원본 스프라이트의 보이는 영역 중심(스프라이트 사각형 기준 정규화). 올리브, 케첩, 머스터드, 마요네즈 순.
         private static readonly Vector2[] OverlayVisibleCenters =
@@ -216,6 +217,8 @@ namespace CookAndRun.Cooking
                     case BurgerIngredient.ToyCar: return sabotageSettings?.toyCar;
                     case BurgerIngredient.Kimchi: return sabotageSettings?.kimchi;
                     case BurgerIngredient.Doenjang: return sabotageSettings?.doenjang;
+                    case BurgerIngredient.Tofu: return sabotageSettings?.tofu;
+                    case BurgerIngredient.Seaweed: return sabotageSettings?.seaweed;
                 }
             }
             int index=(int)ingredient;return index>=0 && index<ingredients.Length?ingredients[index]:null;
@@ -510,7 +513,7 @@ namespace CookAndRun.Cooking
             }
             if (!BurgerDraftWorkspace.ShouldReplaceIngredient(slot)) return selected;
 
-            var replacement = IsRegularSauce(selected) ? BurgerIngredient.Doenjang : BurgerDraftWorkspace.NextOddIngredient;
+            var replacement = BurgerDraftWorkspace.NextOddIngredient;
             return IngredientArtwork(replacement) != null ? replacement : selected;
         }
 
@@ -552,6 +555,8 @@ namespace CookAndRun.Cooking
                 BurgerIngredient.ToyCar => BunWidth * .82f,
                 BurgerIngredient.Kimchi => BunWidth * .86f,
                 BurgerIngredient.Doenjang => 225,
+                BurgerIngredient.Tofu => BunWidth * .84f,
+                BurgerIngredient.Seaweed => BunWidth * .86f,
                 _ => BurgerRecipe.IsSabotage(ingredient) ? 225 : BunWidth
             };
             float worldWidth = background.bounds.size.x * displayWidth / SourceWidth;
@@ -561,10 +566,14 @@ namespace CookAndRun.Cooking
             {
                 // 바로 아래 재료의 두께에 맞춰 간격을 적용한다. 단위는 배경 원본 이미지의 픽셀이다.
                 BurgerIngredient below = recipeLayers[recipeLayers.Count - 1];
-                bool thinLayer = below == BurgerIngredient.Olives || IsRegularSauce(below) || below == BurgerIngredient.Doenjang;
+                bool thinLayer = below is BurgerIngredient.Olives or BurgerIngredient.Doenjang or BurgerIngredient.Seaweed || IsRegularSauce(below);
                 accumulatedHeight += thinLayer ? ThinLayerSpacing :
                     below == BurgerIngredient.Onion ? OnionLayerSpacing :
-                    below == BurgerIngredient.Cheese ? CheeseLayerSpacing : DefaultLayerSpacing;
+                    below == BurgerIngredient.Cheese ? CheeseLayerSpacing :
+                    below == BurgerIngredient.Tofu ? TofuLayerSpacing : DefaultLayerSpacing;
+                // 두부의 앞면이 아래층을 너무 가리지 않도록 층의 기준 높이도 함께 올린다.
+                if (ingredient == BurgerIngredient.Tofu && below != BurgerIngredient.Tofu)
+                    accumulatedHeight += TofuSeatLift;
             }
             float pixelHeight = sprite.bounds.size.y / sprite.bounds.size.x * displayWidth;
             renderer.transform.position = MapPoint(new Vector2(836, 785 - accumulatedHeight - pixelHeight / 2)) -

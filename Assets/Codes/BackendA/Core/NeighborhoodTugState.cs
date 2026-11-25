@@ -103,7 +103,21 @@ namespace CookAndRun.Progression
             snatchX=previousPlayerX=playerX;EscapeDirection=playerX<=benchX?1:-1;
             mapLeft=leftEdge;mapRight=rightEdge;phaseSeconds=0;return true;
         }
-        internal void AdvanceEncounter(double seconds,double playerX,bool held,bool paused)
+        internal bool BeginDeliveryChase(double x, double playerX, double leftEdge, double rightEdge)
+        {
+            if (Encountered || leftEdge >= rightEdge || x < leftEdge || x > rightEdge) return false;
+            Encountered = true;
+            Phase = ThiefEncounterPhase.Chasing;
+            ThiefX = x;
+            previousPlayerX = playerX;
+            mapLeft = leftEdge;
+            mapRight = rightEdge;
+            EscapeDirection = playerX <= x ? 1 : -1;
+            return true;
+        }
+
+        internal void AdvanceEncounter(double seconds,double playerX,bool held,bool paused,
+            Func<double,double,double,double> clipToTerrain = null, bool canBeginTug = true)
         {
             if(!InProgress || Active)return;
             if(paused){armed=false;wasHeld=held;previousPlayerX=playerX;return;}
@@ -138,6 +152,12 @@ namespace CookAndRun.Progression
                     if(routeGoal!=null && (routeGoal.X-ThiefX)*EscapeDirection<0)routeGoal=null;
                 }
                 bool edge=playerInMap && (EscapeDirection>0?mapRight-ThiefX:ThiefX-mapLeft)<.8;
+                // 공원의 실제 충돌체는 맵 끝과 같은 거리에서 방향 전환을 준비한다.
+                if (!IsJumping && clipToTerrain != null)
+                {
+                    double probe = ThiefX + EscapeDirection * .8;
+                    edge |= Math.Abs(clipToTerrain(ThiefX, probe, JumpHeight) - probe) > .001;
+                }
                 if(!IsJumping && ((jumpCooldown<=0 && fatigueSeconds<=0 && distance<=1.65) || edge)) {
                     IsJumping=true;jumpSeconds=0;jumpCooldown=3+random.NextDouble()*2.5;jumps++;
                     // 머리 위로 되넘기와 진행 방향으로 멀리 뛰기를 섞어 같은 회피 동선을 반복하지 않는다.
@@ -146,7 +166,7 @@ namespace CookAndRun.Progression
                 if(IsJumping) {
                     jumpSeconds+=seconds;
                     JumpHeight=2.25*Math.Sin(Math.PI*Math.Min(1,jumpSeconds/.7));
-                    MoveAway(seconds,7.6);
+                    MoveAway(seconds,7.6,clipToTerrain);
                     if(jumpSeconds>=.7){IsJumping=false;JumpHeight=0;recoverySeconds=.7;}
                     return;
                 }
@@ -156,9 +176,9 @@ namespace CookAndRun.Progression
                     }
                 }
                 if(routeGoal!=null)EscapeDirection=routeGoal.X>=ThiefX?1:-1;
-                MoveAway(seconds,recoverySeconds>0 || fatigueSeconds>0?3.8:routeSpeed);
+                MoveAway(seconds,recoverySeconds>0 || fatigueSeconds>0?3.8:routeSpeed,clipToTerrain);
                 bool fleeing=(ThiefX-beforeX)*(beforeX-previousPlayerX)>=0;
-                if(phaseSeconds>=.15 && approaching && fleeing && Math.Abs(playerX-ThiefX)<=.7) {
+                if(canBeginTug && phaseSeconds>=.15 && approaching && fleeing && Math.Abs(playerX-ThiefX)<=.7) {
                     Phase=ThiefEncounterPhase.Tugging;Active=true;Gauge=50;armed=false;wasHeld=held;
                 }
             }
@@ -206,13 +226,25 @@ namespace CookAndRun.Progression
             }
         }
         static double Smooth(double t) => t*t*(3-2*t);
-        void MoveAway(double seconds,double speed)
+        void MoveAway(double seconds,double speed,Func<double,double,double,double> clipToTerrain=null)
         {
             // 맵 끝에서 정지하지 않고 즉시 안쪽으로 선회한다. 큰 delta에도 경계 밖으로 나가지 않는다.
             double next=ThiefX+EscapeDirection*speed*seconds;
             if(next>=mapRight){next=mapRight-(next-mapRight);EscapeDirection=-1;}
             else if(next<=mapLeft){next=mapLeft+(mapLeft-next);EscapeDirection=1;}
-            ThiefX=Math.Max(mapLeft,Math.Min(mapRight,next));
+            next=Math.Max(mapLeft,Math.Min(mapRight,next));
+            if (clipToTerrain != null)
+            {
+                double reachable = clipToTerrain(ThiefX, next, JumpHeight);
+                if (Math.Abs(next - reachable) > .001)
+                {
+                    EscapeDirection = next > ThiefX ? -1 : 1;
+                    double turned = Math.Max(mapLeft, Math.Min(mapRight, reachable + EscapeDirection * Math.Abs(next - reachable)));
+                    reachable = clipToTerrain(reachable, turned, JumpHeight);
+                }
+                next = reachable;
+            }
+            ThiefX=next;
         }
         internal void Tick(double seconds,bool held,bool paused)
         {

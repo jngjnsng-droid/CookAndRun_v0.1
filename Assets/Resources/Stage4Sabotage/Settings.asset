@@ -16,13 +16,13 @@ MonoBehaviour:
   escapeAtlas: {fileID: 2800000, guid: e7237d164c2d4feca542805e1907006f, type: 3}
   emptyTray: {fileID: 21300000, guid: 592621c45183435595be88f4eb462733, type: 3}
   drawerTexture: {fileID: 2800000, guid: 0432f0ff7b264c38b87400a3fa29bf24, type: 3}
-  oddIngredients: {fileID: 2800000, guid: a72c5cd854164e90b2b028163d8a8552, type: 3}
-  crawlRiseAtlas: {fileID: 2800000, guid: 18062c4a633244f6af66487267f334cc, type: 3}
+  oddIngredients: {fileID: 0}
+  crawlRiseAtlas: {fileID: 2800000, guid: 4799c540adf18c64895015d0e2da82f4, type: 3}
   crawlSpeedRatio: 0.9
-  riseSeconds: 0.3
+  riseSeconds: 0.35
   cabinetMotionAtlas: {fileID: 2800000, guid: db93ce5114144152ae38ed34096721a2, type: 3}
   restoredCountertop: {fileID: 2800000, guid: fe3fda5e15194c1d990b7b7e563fe803, type: 3}
-  trayLiftAtlas: {fileID: 2800000, guid: 29524270c9b0437b8c3e4a60b468b7e8, type: 3}
+  trayLiftAtlas: {fileID: 2800000, guid: 23c773a4f3468cf45af4a91ae231ea9a, type: 3}
   countertopMapRect:
     serializedVersion: 2
     x: 614
@@ -36,18 +36,18 @@ MonoBehaviour:
     width: 148
     height: 54
   trayHandPixels:
-  - {x: 224, y: 256}
-  - {x: 248, y: 234}
-  - {x: 298, y: 195}
-  - {x: 279, y: 156}
-  - {x: 279, y: 155}
-  - {x: 262, y: 109}
-  - {x: 254, y: 74}
-  - {x: 289, y: 86}
-  - {x: 289, y: 89}
-  - {x: 307, y: 146}
-  - {x: 252, y: 226}
-  - {x: 94, y: 225}
+  - {x: 210, y: 258}
+  - {x: 181, y: 254}
+  - {x: 294, y: 216}
+  - {x: 242, y: 186}
+  - {x: 220, y: 193}
+  - {x: 226, y: 158}
+  - {x: 226, y: 126}
+  - {x: 240, y: 121}
+  - {x: 238, y: 103}
+  - {x: 245, y: 140}
+  - {x: 140, y: 229}
+  - {x: 119, y: 232}
   trayReturnSeconds: 0.9
   spillAngle: 70
   burgerStages: 04000000
@@ -55,6 +55,8 @@ MonoBehaviour:
   toyCar: {fileID: -1989346244029894738, guid: b9403eca1132454a9b8f740c442bcef2, type: 3}
   kimchi: {fileID: -1989346244029894738, guid: 64b0c774340d4d0fb0e9268abbc1a2fb, type: 3}
   doenjang: {fileID: -1989346244029894738, guid: 279d25473394447ab979e8825a6dcda4, type: 3}
+  tofu: {fileID: -1989346244029894738, guid: eff480cc2e004e799c19c1a7e4e9aa7d, type: 3}
+  seaweed: {fileID: -1989346244029894738, guid: 6637d5a3763b4d13b015ceb5b04a7100, type: 3}
   trayStages: 04000000
   requiredPatties: 3
   limitPerAttempt: 1
@@ -66,14 +68,14 @@ MonoBehaviour:
     width: 174
     height: 77
   doorOpenSeconds: 0.15
-  emergeSeconds: 0.3
+  emergeSeconds: 0.42
   doorCloseSeconds: 0.12
   approachSpeed: 6.5
-  approachSeconds: 0.05
-  escapeSeconds: 0.2
+  approachSeconds: 0.1
+  escapeSeconds: 0.25
   approachStride: 1.6
   runningStride: 2.1
-  overturnSeconds: 0.05
+  overturnSeconds: 0.1
   scatteredPattySeconds: 0.8
   glassHoldSeconds: 0.61
   characterHeightScale: 1
