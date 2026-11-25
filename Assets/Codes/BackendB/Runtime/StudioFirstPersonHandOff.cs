@@ -279,7 +279,8 @@ namespace CookAndRun.Delivery
             float dt=Time.unscaledDeltaTime;
             if (reacting)
             {
-                handoffAge+=dt;
+                // 결제 프레임이 오래 걸려도 거인의 고개가 중간 자세를 건너뛰지 않게 한다.
+                handoffAge += room == 2 ? Mathf.Min(dt, 1f / 15f) : dt;
                 float handoffDuration = room == 2 ? 2.15f : .9f;
                 if(handoffAge<handoffDuration){ doorway.Handoff(handoffAge/handoffDuration); return; }
                 if(!showedReaction)
