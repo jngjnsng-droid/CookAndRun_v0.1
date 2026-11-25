@@ -73,6 +73,7 @@ namespace CookAndRun.Opening
         private static void SceneLoaded(Scene scene, LoadSceneMode mode)
         {
             if (scene.name != "Kitchen" || played) return;
+            if (GameplayLoadingBridge.HasBusinessRun && GameplayLoadingBridge.CurrentChapterNumber == 4) return;
             // 1번 선택 연출/본편 왕복은 튜토리얼 오프닝을 재생하지 않는다.
             var progression = CookAndRun.Progression.GameplayLoadingBridge.IsTutorialMode;
             if (!progression && (CookAndRun.Delivery.Stage1Run.Instance != null || GameplayLoadingBridge.IsStage1OpeningPending || GameplayLoadingBridge.IsStage2OpeningPending || GameplayLoadingBridge.IsStage3OpeningPending)) return;

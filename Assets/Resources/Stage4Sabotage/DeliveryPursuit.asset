@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7f7fc0945db4765a0c2a43f28b5b857, type: 3}
+  m_Name: DeliveryPursuit
+  m_EditorClassIdentifier:
+  stages: 04000000
+  deliveryFrames:
+  - {fileID: 2360496444274512883, guid: a6383e12b67e426d93cd521aaae6b43e, type: 3}
+  - {fileID: 1303419379263901790, guid: a6383e12b67e426d93cd521aaae6b43e, type: 3}
+  - {fileID: 993510823347082166, guid: a6383e12b67e426d93cd521aaae6b43e, type: 3}
+  - {fileID: 1295133583260455223, guid: a6383e12b67e426d93cd521aaae6b43e, type: 3}
+  handoffFrames:
+  - {fileID: 2360496444274512883, guid: 7fc7387d94444af4aa9d84c9e9f4f96e, type: 3}
+  - {fileID: 1303419379263901790, guid: 7fc7387d94444af4aa9d84c9e9f4f96e, type: 3}
+  - {fileID: 993510823347082166, guid: 7fc7387d94444af4aa9d84c9e9f4f96e, type: 3}
+  - {fileID: 1295133583260455223, guid: 7fc7387d94444af4aa9d84c9e9f4f96e, type: 3}
+  residentHandoffs:
+  - residentId: stage4-floral-vest-grandma
+    reach: {fileID: 653420100000000001, guid: efb3cc1b99624fdb88eb2fd246494d81, type: 3}
+    hold: {fileID: 653420100000000002, guid: efb3cc1b99624fdb88eb2fd246494d81, type: 3}
+    grip: {x: -0.613, y: 0.915}
+  - residentId: stage4-pink-beanie-woman
+    reach: {fileID: 653420100000000003, guid: efb3cc1b99624fdb88eb2fd246494d81, type: 3}
+    hold: {fileID: 653420100000000004, guid: efb3cc1b99624fdb88eb2fd246494d81, type: 3}
+    grip: {x: -0.613, y: 0.855}
+  - residentId: stage4-guitar-singer
+    reach: {fileID: 653420100000000005, guid: efb3cc1b99624fdb88eb2fd246494d81, type: 3}
+    hold: {fileID: 653420100000000006, guid: efb3cc1b99624fdb88eb2fd246494d81, type: 3}
+    grip: {x: -0.663, y: 0.98}
+  - residentId: stage4-yellow-vest-grandpa
+    reach: {fileID: 653420100000000007, guid: efb3cc1b99624fdb88eb2fd246494d81, type: 3}
+    hold: {fileID: 653420100000000008, guid: efb3cc1b99624fdb88eb2fd246494d81, type: 3}
+    grip: {x: -0.609, y: 0.84}
+  - residentId: stage4-sky-beanie-man
+    reach: {fileID: 653420100000000009, guid: efb3cc1b99624fdb88eb2fd246494d81, type: 3}
+    hold: {fileID: 653420100000000010, guid: efb3cc1b99624fdb88eb2fd246494d81, type: 3}
+    grip: {x: -0.719, y: 0.975}
+  runningFrames:
+  - {fileID: -3336250678652229600, guid: b09efbbe4e988da4ea280a23837ee554, type: 3}
+  - {fileID: 6467486087180511790, guid: b09efbbe4e988da4ea280a23837ee554, type: 3}
+  - {fileID: -8714481648095723629, guid: b09efbbe4e988da4ea280a23837ee554, type: 3}
+  - {fileID: 3140840660476949543, guid: b09efbbe4e988da4ea280a23837ee554, type: 3}
+  - {fileID: -6730434183098428099, guid: b09efbbe4e988da4ea280a23837ee554, type: 3}
+  - {fileID: -3944193831997583103, guid: b09efbbe4e988da4ea280a23837ee554, type: 3}
+  boundFrames:
+  - {fileID: 3430545755133072852, guid: 76e4b39caaf1ec948862379621de3856, type: 3}
+  - {fileID: -6172831284828213389, guid: 76e4b39caaf1ec948862379621de3856, type: 3}
+  - {fileID: 3971960761076856409, guid: 76e4b39caaf1ec948862379621de3856, type: 3}
+  - {fileID: 6296788349605486808, guid: 76e4b39caaf1ec948862379621de3856, type: 3}
+  - {fileID: 7938260376680600408, guid: 76e4b39caaf1ec948862379621de3856, type: 3}
+  - {fileID: 4885723198505503192, guid: 76e4b39caaf1ec948862379621de3856, type: 3}
+  catchDistance: 1.15
+  approachDistance: 3
+  loseChaseDistance: 8
+  loseChaseSeconds: 1
+  boundSeconds: 12

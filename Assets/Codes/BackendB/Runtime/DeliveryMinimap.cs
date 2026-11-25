@@ -98,7 +98,9 @@ namespace CookAndRun.Delivery
                 if(slot>=0)destination=stageDelivery.doors[slot];
             }
             UpdateMarker(playerMarker, player, playerOffset);
-            UpdateMarker(destinationMarker, destination, destinationOffset);
+            bool identifyByAppearance = stageDelivery != null && stageDelivery.UsesParkInteraction;
+            UpdateMarker(destinationMarker, identifyByAppearance ? null : destination, destinationOffset);
+            if (destinationLegend != null) destinationLegend.gameObject.SetActive(!identifyByAppearance);
             if(apartment!=null && Stage1Run.Instance?.Batch!=null) {
                 var run=Stage1Run.Instance;
                 var order=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[run.SelectedOrder]);
@@ -115,7 +117,7 @@ namespace CookAndRun.Delivery
         /// 지도 배경·마커·설명 전체의 표시만 숨기며 이 컴포넌트와 데이터 갱신은 중지하지 않는다.</summary>
         public void RefreshVisibility()
         {
-            bool hide=false;
+            bool hide=stageDelivery != null && stageDelivery.ParkDeliveryUiFocused;
             foreach(var presentation in Object.FindObjectsByType<DeliveryFirstPersonPresentation>(FindObjectsSortMode.None))
                 if(presentation.isActiveAndEnabled && presentation.IsOpen){hide=true;break;}
             HiddenForFirstPerson=hide;

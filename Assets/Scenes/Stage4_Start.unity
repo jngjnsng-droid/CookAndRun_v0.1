@@ -360,8 +360,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\uC544\uC9C1 \uD50C\uB808\uC774 \uB0B4\uC6A9\uC774 \uC900\uBE44\uB418\uC9C0
-    \uC54A\uC558\uC5B4\uC694."
+  m_Text: "\uc8fc\ubc29\uc744 \uc900\ube44\ud558\uace0 \uc788\uc5b4\uc694. \uc7a0\uc2dc\ub9cc \uae30\ub2e4\ub824 \uc8fc\uc138\uc694."
 --- !u!222 &790076829
 CanvasRenderer:
   m_ObjectHideFlags: 0

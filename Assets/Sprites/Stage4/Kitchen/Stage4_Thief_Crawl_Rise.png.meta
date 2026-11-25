@@ -1,0 +1,429 @@
+fileFormatVersion: 2
+guid: 4799c540adf18c64895015d0e2da82f4
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5676672535811859527
+    second: Stage4_Thief_Crawl_Rise_0
+  - first:
+      213: 3053354604594961642
+    second: Stage4_Thief_Crawl_Rise_1
+  - first:
+      213: -6765184610146625524
+    second: Stage4_Thief_Crawl_Rise_2
+  - first:
+      213: -2047941485206200756
+    second: Stage4_Thief_Crawl_Rise_3
+  - first:
+      213: -4130595109588984284
+    second: Stage4_Thief_Crawl_Rise_4
+  - first:
+      213: 3442477420881340363
+    second: Stage4_Thief_Crawl_Rise_5
+  - first:
+      213: -7690749806093601495
+    second: Stage4_Thief_Crawl_Rise_6
+  - first:
+      213: -8439259885924326285
+    second: Stage4_Thief_Crawl_Rise_7
+  - first:
+      213: -5120247162703221435
+    second: Stage4_Thief_Crawl_Rise_8
+  - first:
+      213: 246475368457273445
+    second: Stage4_Thief_Crawl_Rise_9
+  - first:
+      213: -7202562471589702512
+    second: Stage4_Thief_Crawl_Rise_10
+  - first:
+      213: 703027634094120984
+    second: Stage4_Thief_Crawl_Rise_11
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Stage4_Thief_Crawl_Rise_0
+      rect:
+        serializedVersion: 2
+        x: 17
+        y: 798
+        width: 303
+        height: 238
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7442843589797ce40800000000000000
+      internalID: 5676672535811859527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage4_Thief_Crawl_Rise_1
+      rect:
+        serializedVersion: 2
+        x: 367
+        y: 797
+        width: 336
+        height: 239
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aec9f24e5d1bf5a20800000000000000
+      internalID: 3053354604594961642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage4_Thief_Crawl_Rise_2
+      rect:
+        serializedVersion: 2
+        x: 745
+        y: 799
+        width: 300
+        height: 236
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c085548c07c3d12a0800000000000000
+      internalID: -6765184610146625524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage4_Thief_Crawl_Rise_3
+      rect:
+        serializedVersion: 2
+        x: 1098
+        y: 796
+        width: 308
+        height: 239
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c4e9f75d1104493e0800000000000000
+      internalID: -2047941485206200756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage4_Thief_Crawl_Rise_4
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 416
+        width: 301
+        height: 257
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42e9bf5f1ad2da6c0800000000000000
+      internalID: -4130595109588984284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage4_Thief_Crawl_Rise_5
+      rect:
+        serializedVersion: 2
+        x: 388
+        y: 416
+        width: 293
+        height: 289
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc76feaa9f226cf20800000000000000
+      internalID: 3442477420881340363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage4_Thief_Crawl_Rise_6
+      rect:
+        serializedVersion: 2
+        x: 769
+        y: 416
+        width: 276
+        height: 288
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 925f2677cc7f44590800000000000000
+      internalID: -7690749806093601495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage4_Thief_Crawl_Rise_7
+      rect:
+        serializedVersion: 2
+        x: 1140
+        y: 416
+        width: 266
+        height: 296
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 374e64cc8d9b1ea80800000000000000
+      internalID: -8439259885924326285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage4_Thief_Crawl_Rise_8
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 4
+        width: 263
+        height: 316
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54d6fd0755a31f8b0800000000000000
+      internalID: -5120247162703221435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage4_Thief_Crawl_Rise_9
+      rect:
+        serializedVersion: 2
+        x: 425
+        y: 4
+        width: 239
+        height: 334
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 56087ceaa08ab6300800000000000000
+      internalID: 246475368457273445
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage4_Thief_Crawl_Rise_10
+      rect:
+        serializedVersion: 2
+        x: 811
+        y: 4
+        width: 189
+        height: 348
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0941658c79b5b0c90800000000000000
+      internalID: -7202562471589702512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Stage4_Thief_Crawl_Rise_11
+      rect:
+        serializedVersion: 2
+        x: 1199
+        y: 4
+        width: 150
+        height: 352
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 810a67d88e7a1c900800000000000000
+      internalID: 703027634094120984
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Stage4_Thief_Crawl_Rise_0: 5676672535811859527
+      Stage4_Thief_Crawl_Rise_1: 3053354604594961642
+      Stage4_Thief_Crawl_Rise_10: -7202562471589702512
+      Stage4_Thief_Crawl_Rise_11: 703027634094120984
+      Stage4_Thief_Crawl_Rise_2: -6765184610146625524
+      Stage4_Thief_Crawl_Rise_3: -2047941485206200756
+      Stage4_Thief_Crawl_Rise_4: -4130595109588984284
+      Stage4_Thief_Crawl_Rise_5: 3442477420881340363
+      Stage4_Thief_Crawl_Rise_6: -7690749806093601495
+      Stage4_Thief_Crawl_Rise_7: -8439259885924326285
+      Stage4_Thief_Crawl_Rise_8: -5120247162703221435
+      Stage4_Thief_Crawl_Rise_9: 246475368457273445
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

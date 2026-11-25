@@ -50,7 +50,7 @@ public static class Stage4OpeningSetup
             System.Array.Copy(sprites,0,settings.characterFrames,sheet*8,8);
         }
         settings.disturbedIngredients=Banner(Stage4Path("세 트레이 속 숨은 김과 김치"),"Stage4DisturbedIngredients");
-        settings.stageBanner=Banner("Assets/Sprites/stage4/스테이지 4_ 선을 넘은 장난-5.png","Stage4Banner");
+        settings.stageBanner=Banner("Assets/Sprites/Stage4/스테이지 4_ 선을 넘은 장난-5.png","Stage4Banner");
         settings.tutorialBubble=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/Tutorial/Opening/SpeechBubble.png");
         settings.dialogueFont=Resources.Load<Font>("Fonts/Cafe24Ssurround-v2.0");
         settings.orderSound=Resources.Load<AudioClip>("Audio/CookAndRun/22-order-arrived");
@@ -64,7 +64,7 @@ public static class Stage4OpeningSetup
         }
         AssetDatabase.SaveAssets();
     }
-    static string Stage4Path(string name) => Directory.EnumerateFiles("Assets/Sprites/stage4","*.png")
+    static string Stage4Path(string name) => Directory.EnumerateFiles("Assets/Sprites/Stage4","*.png")
         .Single(path=>Path.GetFileNameWithoutExtension(path).Normalize()==name.Normalize()).Replace('\\','/');
     static Sprite Banner(string path,string name)
     {

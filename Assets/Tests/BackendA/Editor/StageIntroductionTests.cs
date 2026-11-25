@@ -63,7 +63,7 @@ public sealed class StageIntroductionTests
         Assert.IsTrue(session.StartChapter());Assert.IsFalse(session.TrySettleOrder(new OrderOutcome(oldToken,1,"late-old-order",8000)));
         Assert.IsTrue(session.TrySettleOrder(new OrderOutcome(session.RunId,1,"new-order",8000)));Assert.AreEqual(17000,session.Wallet);
     }
-    [UnityTest] public IEnumerator SuccessfulTutorialToursMapAndUnlocksReplayWithPersistentEconomy()
+    [UnityTest] public IEnumerator SuccessfulTutorialToursMapAndKeepsReplayWithPersistentEconomy()
     {
         yield return new EnterPlayMode();yield return Journey();yield return new ExitPlayMode();
     }
@@ -71,16 +71,16 @@ public sealed class StageIntroductionTests
     {
         Application.runInBackground=true;GameplayLoadingBridge.SceneLoader=Load;
         var flow=GameFlowController.EnsureExists();
-        Assert.IsTrue(flow.IsStageUnlocked(0));Assert.IsFalse(flow.IsStageUnlocked(1));
+        Assert.IsTrue(flow.IsStageUnlocked(0));Assert.IsTrue(flow.IsStageUnlocked(1));
         yield return Load("Stage_Select");yield return null;
-        Assert.IsFalse(flow.StageIntroductionPending);Assert.IsFalse(flow.TrySelectStage(2));
-        Assert.IsFalse(GameObject.Find("Stage2Button").GetComponent<Button>().interactable);
+        Assert.IsFalse(flow.StageIntroductionPending);Assert.IsFalse(flow.IsStageCleared(2));
+        Assert.IsTrue(GameObject.Find("Stage2Button").GetComponent<Button>().interactable);
         Assert.IsTrue(flow.StartTutorialGame());yield return TutorialTestActions.AcceptBriefing();
         yield return Until(()=>flow.CanAcceptActions);
         int token=flow.Session.RunId;long before=flow.Session.Wallet;
         Assert.IsFalse(flow.CompleteTutorialStage(token,20000));
         Assert.IsTrue(flow.ReportTutorialDelivery(token,true));Assert.IsTrue(flow.TryFinishCustomerReaction());Assert.IsTrue(flow.CompleteTutorialStage(token,20000));
-        Assert.IsTrue(flow.StageIntroductionPending);Assert.IsTrue(flow.IsStageUnlocked(1));Assert.IsFalse(flow.IsStageUnlocked(2));
+        Assert.IsTrue(flow.StageIntroductionPending);Assert.IsTrue(flow.IsStageUnlocked(1));Assert.IsTrue(flow.IsStageUnlocked(2));
         yield return Until(()=>SceneManager.GetActiveScene().name=="Stage_Select"&&!flow.IsSwitchingScene);
         yield return Until(()=>Find("CookAndRun.Presentation.StageSelectionIntroduction")!=null && (bool)Read(Find("CookAndRun.Presentation.StageSelectionIntroduction"),"IsTouring"));
         var intro=Find("CookAndRun.Presentation.StageSelectionIntroduction");var map=Find("CookAndRun.Presentation.StageMapScroller");
@@ -106,8 +106,10 @@ public sealed class StageIntroductionTests
         Assert.IsTrue(flow.TrySelectStage(1));yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen"&&flow.CanAcceptActions&&flow.Stage1Mode);
         int attempt=flow.Session.RunId;var outcome=new OrderOutcome(attempt,1,"stage-intro-first",24000);
         Assert.IsTrue(flow.TrySettleStage1Order(outcome));Assert.IsFalse(flow.TrySettleStage1Order(outcome));Assert.AreEqual(before+24000,flow.Session.Wallet);
-        TutorialTestActions.FinishStage1Ending();Assert.IsTrue(flow.IsStageUnlocked(2));Assert.IsFalse(flow.IsStageUnlocked(3));
-        Assert.IsTrue(flow.ContinueFromResult());
+        Assert.IsTrue(flow.ReturnToStageSelection());
+        yield return Until(()=>SceneManager.GetActiveScene().name=="Stage_Select"&&!flow.IsSwitchingScene);
+        Assert.IsTrue(flow.OpenStore());
+        yield return Until(()=>SceneManager.GetActiveScene().name=="Store"&&!flow.IsSwitchingScene);
         flow.Settings.shopItems=new[]{new ShopItemDefinition{id="intro-test-upgrade",price=1000,maxLevel=1}};
         Assert.IsTrue(flow.TryBuy("intro-test-upgrade"));Assert.IsFalse(flow.TryBuy("intro-test-upgrade"));
         long saved=flow.Session.Wallet;Assert.AreEqual(before+23000,saved);

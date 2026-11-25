@@ -177,6 +177,9 @@ namespace CookAndRun.Progression
         public static bool StartStage2Opening() => GameFlowController.EnsureExists().StartStage2Opening();
         /// <summary>2번 완료/스킵 담당이 시작 때 저장한 RunId로 요청. 중복/이전 회차는 false. 시계와 주문을 추가 변경하지 않는다.</summary>
         public static bool CompleteStage2Opening(int token) => GameFlowController.Instance != null && GameFlowController.Instance.CompleteStage2Opening(token);
+        /// <summary>공통 로더 없이 Stage4_Start에 도착했을 때 자동 진입 담당이 실제 로드 완료 후 한 번 호출한다. 인자 없음.
+        /// 선택한 4번 회차를 유지해 Kitchen으로 이어 가며, 중복/다른 씬/다른 회차는 false·무변경이다.</summary>
+        public static bool ContinueStage4StartToKitchen() => GameFlowController.EnsureExists().ContinueStage4StartToKitchen();
         /// <summary>3번 프론트 읽기: 예약 여부. 새 씬에서도 즉시 조회하며 구독/해제 불필요, 시간/재화 변경 없음.</summary>
         public static bool IsStage3OpeningPending => GameFlowController.Instance != null && GameFlowController.Instance.IsStage3OpeningPending;
         /// <summary>3번 연출 시작 때 보관할 RunId(단위 없음). 예약 없음은 -1, 구독 불필요.</summary>

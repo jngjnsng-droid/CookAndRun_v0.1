@@ -12,7 +12,16 @@ namespace CookAndRun.Delivery
         public string deliveryScene="Stage3_Delivery";
         public string[] addresses={"10","12","12-2","14","16"};
         public string[] residents={"할머니","졸린 주민","새싹 머리핀 주민","아저씨","할아버지"};
+        [SerializeField] internal string[] residentIds = Array.Empty<string>();
+        [SerializeField] string[] residentAppearances = Array.Empty<string>();
         public DeliveryOrder[] orders;
+
+        // 주문서는 회차에 확정된 NPC ID에 해당하는 단서를 읽는다.
+        internal string ResidentAppearance(string customerId)
+        {
+            int index = Array.IndexOf(residentIds, customerId);
+            return index >= 0 && index < residentAppearances.Length ? residentAppearances[index] : null;
+        }
         /// <summary>B 회차 시작 담당: 집별 경쟁사 방해 주문/요청의 복사본을 반환한다. 원본 에셋은 변경하지 않는다.
         /// 매 회차 추첨 전에만 호출하며 이후 주방·포장·배달은 Batch의 같은 주문/층 순서를 읽는다.</summary>
         public DeliveryOrder[] NeighborhoodProfiles()

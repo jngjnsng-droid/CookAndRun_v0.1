@@ -31,7 +31,7 @@ public sealed class StudioFinalJourneyTests
         yield return SceneManager.LoadSceneAsync("Stage_Select");
         yield return Until(() => Flow.Instance != null && !GameplayLoadingBridge.IsTransitionActive && !Flow.Instance.IsSwitchingScene);
         for (int stage = 0; stage <= 5; stage++) Assert.IsFalse(flow.IsStageCleared(stage));
-        for (int stage = 1; stage <= 4; stage++) Assert.IsFalse(flow.IsStageUnlocked(stage));
+        for (int stage = 1; stage <= 4; stage++) Assert.IsTrue(flow.IsStageUnlocked(stage));
         var finalButton = GameObject.Find("Stage5Button").GetComponent<Button>();
         Assert.IsTrue(finalButton.isActiveAndEnabled && finalButton.interactable);
         finalButton.onClick.Invoke();

@@ -17,6 +17,14 @@ namespace CookAndRun.Delivery
         readonly Random random;
         readonly string attempt;
         bool schoolBatch;
+        const int Stage4MinimumPatties = 3;
+        static readonly (string Id, string Label)[] Stage4Colas =
+        {
+            ("cola", "일반 콜라 캔"),
+            ("cola-bottle", "일반 콜라 페트"),
+            ("zero-cola", "제로 콜라 캔"),
+            ("zero-cola-bottle", "제로 콜라 페트"),
+        };
         public bool AllCompleted => OrderIds.Length > 0 && OrderIds.All(Delivery.IsCompleted);
         public Stage1Batch(int seed, string attemptId) { random=new Random(seed); attempt=attemptId; }
 
@@ -45,6 +53,59 @@ namespace CookAndRun.Delivery
             }
             return true;
         }
+
+        /// <summary>Stage 4 회차 시작 담당: 레시피 유형별 한 건을 뽑고 서로 다른 주민을 배정한다.
+        /// addresses와 residentIds는 같은 순서의 주소와 고유 NPC ID다. 회차 주문에 ID를 저장한다. 잘못된 입력이나 재호출은 false다.</summary>
+        public bool InitializeStage4(DeliveryOrder[] candidates, string[] addresses, string[] residentIds)
+        {
+            if (OrderIds.Length != 0 || candidates == null || candidates.Any(order => order == null) ||
+                addresses?.Length != 5 || residentIds?.Length != addresses.Length ||
+                residentIds.Any(string.IsNullOrWhiteSpace) || residentIds.Distinct().Count() != residentIds.Length)
+                return false;
+            var groups = candidates.Where(order => DeliverySession.ValidMeal(order.expected))
+                .GroupBy(order => order.destinationId)
+                .Select(group => group.Select(order => (Order: order, Patties: CountPatties(order.expected))).ToArray())
+                .ToArray();
+            if (groups.Length != 3) return false;
+
+            var combinations = (from first in groups[0]
+                                from second in groups[1]
+                                from third in groups[2]
+                                where first.Patties + second.Patties + third.Patties >= Stage4MinimumPatties
+                                select new[] { first.Order, second.Order, third.Order }).ToArray();
+            if (combinations.Length == 0) return false;
+            var selected = combinations[random.Next(combinations.Length)].Select(DeliverySession.Copy).ToArray();
+            var residents = Enumerable.Range(0, residentIds.Length).ToArray();
+            Shuffle(residents);
+            for (int i = 0; i < selected.Length; i++)
+            {
+                selected[i].destinationId = addresses[residents[i]];
+                selected[i].customerId = residentIds[residents[i]];
+            }
+            var colas = Stage4Colas.ToArray();
+            Shuffle(colas);
+            int colaIndex = 0;
+            foreach (var order in selected)
+            {
+                var foods = order.expected.foods;
+                int index = foods.FindIndex(IsStage4Cola);
+                if (index < 0) continue;
+                var sourceLabel = foods[index].label;
+                var cola = colas[colaIndex++];
+                foods.RemoveAll(IsStage4Cola);
+                foods.Insert(index, new Amount(cola.Id, cola.Label, 1));
+                // 기존 레시피·배달 문구는 유지하고 음료명만 확정된 선택과 맞춘다.
+                if (!string.IsNullOrEmpty(sourceLabel))
+                    order.requestText = order.requestText?.Replace(sourceLabel, cola.Label);
+            }
+            Shuffle(selected);
+            return InitializeStage(selected, addresses);
+        }
+
+        static long CountPatties(Meal meal) => meal.burgers.SelectMany(burger => burger.ingredients)
+            .Where(ingredient => ingredient.id == "patty").Sum(ingredient => (long)ingredient.count);
+
+        static bool IsStage4Cola(Amount amount) => Stage4Colas.Any(cola => cola.Id == amount.id);
 
         /// <summary>B 회차 시작 담당: 다섯 집 원본에서 왼쪽 1~2건, 오른쪽 2~1건을 중복 없이 한 번 추첨한다.
         /// 주문 ID/내용은 이후 주방·포장·배달이 같은 Delivery에서 읽는다. 재호출/원본 누락은 false, 기존 회차는 유지한다.</summary>
@@ -146,8 +207,13 @@ namespace CookAndRun.Delivery
             return true;
         }
 
-        void Shuffle(int[] values) {
-            for(int i=values.Length-1;i>0;i--) {int j=random.Next(i+1),v=values[i];values[i]=values[j];values[j]=v;}
+        void Shuffle<T>(T[] values)
+        {
+            for (int i = values.Length - 1; i > 0; i--)
+            {
+                int j = random.Next(i + 1);
+                (values[i], values[j]) = (values[j], values[i]);
+            }
         }
         // 한 묶음에 기본/추가/제외를 하나씩 배치한다. 빵과 최소 패티는 보존한다.
         void SchoolBurger(Meal meal,int profile) {

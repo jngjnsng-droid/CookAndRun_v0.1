@@ -75,17 +75,19 @@ namespace CookAndRun.Cooking
         private Material highlightMaterial;
         private int selectedIngredientIndex = 9, initializedFrame;
         private float accumulatedHeight;
-        private bool restoringDraft;
+        private KitchenTraySabotageSettings sabotageSettings;
+        private readonly Sprite[] legacySabotageSprites = new Sprite[2];
         private Button undoButton;
         private readonly List<Button> draftButtons = new List<Button>();
-        private readonly List<float> layerHeights = new List<float>();
         public int SelectedDraft => BurgerDraftWorkspace.Selected;
         private int AvailablePatties => stock == null ? 0 : System.Math.Max(0,stock.Count-BurgerDraftWorkspace.OtherPatties(SelectedDraft));
         /// <summary>표시/버튼 연결용. 미완성 현재 슬롯의 마지막 재료가 있을 때만 취소 가능하다.</summary>
         public bool CanUndoIngredient => CanUseInput() && recipeLayers.Count>0;
         private const float SourceWidth = 1672, SourceHeight = 940;
+        private const float BunWidth = 280;
         private const float DefaultLayerSpacing = 25, ThinLayerSpacing = 5;
         private const float OnionLayerSpacing = 14, CheeseLayerSpacing = 8;
+        private const float TofuSeatLift = 8, TofuLayerSpacing = 21;
 
         // 현재 원본 스프라이트의 보이는 영역 중심(스프라이트 사각형 기준 정규화). 올리브, 케첩, 머스터드, 마요네즈 순.
         private static readonly Vector2[] OverlayVisibleCenters =
@@ -150,9 +152,7 @@ namespace CookAndRun.Cooking
         private void OnStockChanged(int count) { RefreshFinishButton(); }
         private void OnFinishClicked()
         {
-            if (!TryCompleteBurger()) return;
-            // 튜토리얼은 한 개를 저장한 상태로 나가기를 안내한다. 본편만 다음 버거의 빈 도마를 준비한다.
-            if (tutorialPlan == null) LoadDraft();
+            if (TryCompleteBurger() && tutorialPlan == null) LoadDraft();
         }
         private void OnBackClicked()
         {
@@ -177,12 +177,18 @@ namespace CookAndRun.Cooking
         }
 
         /// <summary>
-        /// 완성 버튼 담당이 클릭 시 호출. 조립한 재료 기록을 기존 인벤토리에 저장하고 사용한 패티 수만큼 한 번 차감한 뒤 완성을 확정한다.
+        /// 완성 버튼에서 호출한다. 예정된 방해가 남아 있으면 한 층을 도마에 올리고 false를 반환해 되돌릴 기회를 준다.
+        /// 실제 재료를 인벤토리에 저장하고 사용한 패티 수만큼 한 번 차감한 뒤 완성을 확정한다.
         /// 조립 없음/인벤토리 가득 참/패티 부족/입력 차단/이미 확정/처리 중이면 false이며 추가 등록·차감하지 않는다. 화면은 별도로 차감하지 않는다.
         /// </summary>
         public bool TryCompleteBurger()
         {
             if (!CanCompleteBurger) { if(CanUseInput()) GameAudio.Play(SoundCue.Rejected); return false; }
+            if (TryAddSabotageBeforeCompletion())
+            {
+                RefreshFinishButton();
+                return false;
+            }
             if (pendingBurger == null) pendingBurger = new BurgerRecipe(recipeLayers);
             bool completed = completion.TryCompleteWithCommit(layers.Count, AvailablePatties,
                 amount => amount == pendingBurger.PattyCount && KitchenPattyInventory.TryStoreBurger(pendingBurger, stock.TryConsume));
@@ -199,12 +205,34 @@ namespace CookAndRun.Cooking
         /// <summary>포장 정보 표시 담당: 저장된 실제 재료 종류로 기존 조립 스프라이트를 읽는다. 없으면 null이며 재료/주문은 변경하지 않는다.</summary>
         public Sprite IngredientArtwork(BurgerIngredient ingredient)
         {
-            if(ingredient==BurgerIngredient.BottomBun)return bottomBun;
+            if (ingredient == BurgerIngredient.BottomBun) return bottomBun;
+            if (BurgerRecipe.IsSabotage(ingredient))
+            {
+                // 포장 화면은 조립 프리팹에서 직접 조회하므로 Awake 이전에도 에셋을 읽는다.
+                if (sabotageSettings == null) sabotageSettings = Resources.Load<KitchenTraySabotageSettings>("Stage4Sabotage/Settings");
+                switch (ingredient)
+                {
+                    case BurgerIngredient.SpiralJelly: return legacySabotageSprites[0];
+                    case BurgerIngredient.StarCrisp: return legacySabotageSprites[1];
+                    case BurgerIngredient.ToyCar: return sabotageSettings?.toyCar;
+                    case BurgerIngredient.Kimchi: return sabotageSettings?.kimchi;
+                    case BurgerIngredient.Doenjang: return sabotageSettings?.doenjang;
+                    case BurgerIngredient.Tofu: return sabotageSettings?.tofu;
+                    case BurgerIngredient.Seaweed: return sabotageSettings?.seaweed;
+                }
+            }
             int index=(int)ingredient;return index>=0 && index<ingredients.Length?ingredients[index]:null;
         }
         private void Awake()
         {
             initializedFrame = Time.frameCount;
+            sabotageSettings = Resources.Load<KitchenTraySabotageSettings>("Stage4Sabotage/Settings");
+            if (sabotageSettings != null && sabotageSettings.oddIngredients != null)
+            {
+                var atlas = sabotageSettings.oddIngredients;
+                legacySabotageSprites[0] = Sprite.Create(atlas, new Rect(35, 453, 572, 290), Vector2.one * .5f);
+                legacySabotageSprites[1] = Sprite.Create(atlas, new Rect(645, 453, 572, 317), Vector2.one * .5f);
+            }
             ruleWindows = FindObjectsByType<GameRuleUI>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             layerRoot = new GameObject("BurgerLayers").transform;
             layerRoot.SetParent(transform, false);
@@ -269,22 +297,31 @@ namespace CookAndRun.Cooking
         {
             var saved=new List<BurgerIngredient>(BurgerDraftWorkspace.Read(SelectedDraft));
             foreach(var item in layers) { if(item!=null){item.gameObject.SetActive(false);Destroy(item.gameObject);} }
-            layers.Clear();recipeLayers.Clear();layerHeights.Clear();accumulatedHeight=0;
+            layers.Clear();recipeLayers.Clear();accumulatedHeight=0;
             completion=new BurgerCompletionState();pendingBurger=null;
-            restoringDraft=true;
-            foreach(var item in saved) { selectedIngredientIndex=item==BurgerIngredient.BottomBun?9:(int)item;TryPlaceSelectedIngredient(); }
-            restoringDraft=false;selectedIngredientIndex=NextTutorialIngredientIndex>=0?NextTutorialIngredientIndex:9;RefreshHighlight();RefreshFinishButton();
+            foreach (var item in saved)
+            {
+                var sprite = IngredientArtwork(item);
+                if (sprite == null) continue;
+                if (item == BurgerIngredient.Patty) completion.TryAddPatty(int.MaxValue);
+                AppendLayer(item, sprite);
+            }
+            selectedIngredientIndex=NextTutorialIngredientIndex>=0?NextTutorialIngredientIndex:9;RefreshHighlight();RefreshFinishButton();
         }
         /// <summary>취소 버튼/Backspace에서 호출. 마지막 이미지·구성·예약 패티를 함께 제거하며 실제 재고는 변경하지 않는다. 입력 차단/빈 슬롯은 false다.</summary>
         public bool TryUndoLastIngredient()
         {
             if(!CanUndoIngredient)return false;
-            int last=recipeLayers.Count-1;
-            if(recipeLayers[last]==BurgerIngredient.Patty && !completion.TryRemovePatty())return false;
-            var image=layers[last];image.gameObject.SetActive(false);Destroy(image.gameObject);
-            layers.RemoveAt(last);recipeLayers.RemoveAt(last);accumulatedHeight=layerHeights[last];layerHeights.RemoveAt(last);
-            pendingBurger=null;BurgerDraftWorkspace.Save(SelectedDraft,recipeLayers);if(NextTutorialIngredientIndex>=0)selectedIngredientIndex=NextTutorialIngredientIndex;RefreshHighlight();RefreshFinishButton();GameAudio.Play(SoundCue.Cancel);return true;
+            var selection = selectedIngredientIndex;
+            recipeLayers.RemoveAt(recipeLayers.Count - 1);
+            BurgerDraftWorkspace.Save(SelectedDraft, recipeLayers);
+            LoadDraft();
+            if (NextTutorialIngredientIndex < 0) selectedIngredientIndex = selection;
+            RefreshHighlight();
+            GameAudio.Play(SoundCue.Cancel);
+            return true;
         }
+
         void BuildDraftControls()
         {
             if(finishButton==null || tutorialPlan!=null)return; // 튜토리얼은 한 주문만 연습한다. 본편의 3슬롯 탭은 유지한다.
@@ -426,8 +463,8 @@ namespace CookAndRun.Cooking
         /// <summary>F/통·트레이 왼쪽 클릭 입력 담당이 호출. 선택한 재료를 추가하며, 첫 레이어로 번을 선택하면 밑번, 이후 번은 윗번을 사용한다. 패티는 트레이 수량까지만 사용 예정으로 집계하며 실제 차감은 완성 시에만 한다. 실패는 false다.</summary>
         public bool TryPlaceSelectedIngredient()
         {
-            if ((!restoringDraft && !CanUseInput()) || background == null || background.sprite == null || layerRoot == null) return false;
-            if(!restoringDraft && tutorialPlan!=null && (NextTutorialIngredientIndex<0 || selectedIngredientIndex!=NextTutorialIngredientIndex))
+            if (!CanUseInput() || background == null || background.sprite == null || layerRoot == null) return false;
+            if(tutorialPlan!=null && (NextTutorialIngredientIndex<0 || selectedIngredientIndex!=NextTutorialIngredientIndex))
             {
                 int next=NextTutorialIngredientIndex;
                 tutorialFeedback=next<0?"재료는 다 올렸어요. 햄버거 완성하기 버튼을 눌러 주세요.":"지금은 "+TutorialBurgerPlan.IngredientObjectName(tutorialPlan.Layers[recipeLayers.Count])+" 올릴 차례예요.\nF를 누르거나 노란 테두리의 통을 골라 주세요.";
@@ -437,60 +474,151 @@ namespace CookAndRun.Cooking
             bool addingBottomBun = layers.Count == 0 && selectedIngredientIndex == ingredients.Length - 1;
             Sprite sprite = addingBottomBun ? bottomBun : ingredients[selectedIngredientIndex];
             if (sprite == null) return false;
-            bool addingPatty = selectedIngredientIndex == 0;
-            if (addingPatty && (stock == null || !completion.TryAddPatty(restoringDraft?int.MaxValue:AvailablePatties))) { if(!restoringDraft) GameAudio.Play(SoundCue.Rejected); return false; }
+            var ingredient = addingBottomBun ? BurgerIngredient.BottomBun : (BurgerIngredient)selectedIngredientIndex;
+            if (ingredient == BurgerIngredient.Patty && (stock == null || !completion.CanAddPatty(AvailablePatties)))
+            {
+                GameAudio.Play(SoundCue.Rejected);
+                return false;
+            }
+            var replacement = ResolvePlacedIngredient(ingredient);
+            if (replacement != ingredient)
+            {
+                sprite = IngredientArtwork(replacement);
+                ingredient = replacement;
+            }
+            if (ingredient == BurgerIngredient.Patty && !completion.TryAddPatty(AvailablePatties)) return false;
+            var renderer = AppendLayer(ingredient, sprite);
+            BurgerDraftWorkspace.RecordPlacement(SelectedDraft, ingredient);
+            BurgerDraftWorkspace.Save(SelectedDraft, recipeLayers);
+            if (BurgerRecipe.IsSabotage(ingredient))
+                CookAndRun.Feedback.GameFeedback.BurstWorld(renderer.bounds.center, new Color(.86f, .45f, 1));
+            Vector2 center = Vector2.zero;
+            foreach (var point in ContainerOutlines[selectedIngredientIndex]) center += point;
+            center /= ContainerOutlines[selectedIngredientIndex].Length;
+            renderer.gameObject.AddComponent<IngredientLandingFeedback>().Begin(MapPoint(center), selectedIngredientIndex);
+            var path = highlightPaths[selectedIngredientIndex];
+            var world = new Vector3[path.Length];
+            for (int i = 0; i < path.Length; i++) world[i] = highlightRoot.TransformPoint(path[i]);
+            CookAndRun.Feedback.GameFeedback.OutlineWorld(world, renderer);
+            RefreshFinishButton();
+            feedbackUntil = 0;
+            if (NextTutorialIngredientIndex >= 0) selectedIngredientIndex = NextTutorialIngredientIndex;
+            RefreshHighlight();
+            return true;
+        }
+
+        private static bool IsRegularSauce(BurgerIngredient ingredient) =>
+            ingredient == BurgerIngredient.Ketchup || ingredient == BurgerIngredient.Mustard || ingredient == BurgerIngredient.Mayonnaise;
+
+        private bool SabotageEnabled => tutorialPlan == null && GameplayLoadingBridge.HasBusinessRun &&
+            sabotageSettings != null && sabotageSettings.AffectsBurger(GameplayLoadingBridge.CurrentChapterNumber);
+
+        private BurgerIngredient ResolvePlacedIngredient(BurgerIngredient selected)
+        {
+            if (!SabotageEnabled) return selected;
+            int slot = SelectedDraft;
+            if (BurgerDraftWorkspace.NeedsSabotagePlan(slot))
+            {
+                int count = Random.Range(1, 3);
+                int latest = Mathf.Clamp(sabotageSettings.latestIngredientInsertion, count, 12);
+                int first = Random.Range(1, latest + 1);
+                int second = 0;
+                if (count == 2)
+                {
+                    second = Random.Range(1, latest);
+                    if (second >= first) second++;
+                    if (second < first) (first, second) = (second, first);
+                }
+                BurgerDraftWorkspace.PlanSabotage(slot, first, second);
+            }
+            if (!BurgerDraftWorkspace.ShouldReplaceIngredient(slot)) return selected;
+
+            var replacement = BurgerDraftWorkspace.NextOddIngredient;
+            return IngredientArtwork(replacement) != null ? replacement : selected;
+        }
+
+        private bool TryAddSabotageBeforeCompletion()
+        {
+            if (!SabotageEnabled || !BurgerDraftWorkspace.HasPendingSabotage(SelectedDraft)) return false;
+            var ingredient = BurgerDraftWorkspace.NextOddIngredient;
+            var sprite = IngredientArtwork(ingredient);
+            if (sprite == null) return false;
+
+            SpriteRenderer renderer;
+            int topLayer = recipeLayers.Count - 1;
+            if (recipeLayers[topLayer] == BurgerIngredient.TopBun)
+            {
+                recipeLayers.Insert(topLayer, ingredient);
+                BurgerDraftWorkspace.Save(SelectedDraft, recipeLayers);
+                LoadDraft();
+                renderer = layers[topLayer];
+            }
+            else
+            {
+                renderer = AppendLayer(ingredient, sprite);
+                BurgerDraftWorkspace.Save(SelectedDraft, recipeLayers);
+            }
+            BurgerDraftWorkspace.RecordPlacement(SelectedDraft, ingredient);
+            CookAndRun.Feedback.GameFeedback.BurstWorld(renderer.bounds.center, new Color(.86f, .45f, 1));
+            return true;
+        }
+
+        private SpriteRenderer AppendLayer(BurgerIngredient ingredient, Sprite sprite)
+        {
             var renderer = new GameObject("Layer" + layers.Count + "_" + sprite.name).AddComponent<SpriteRenderer>();
             renderer.transform.SetParent(layerRoot, false);
             renderer.sprite = sprite;
             renderer.sortingLayerID = background.sortingLayerID;
             renderer.sortingOrder = 10 + layers.Count;
-            float worldWidth = background.bounds.size.x * 280 / SourceWidth;
+            float displayWidth = ingredient switch
+            {
+                BurgerIngredient.ToyCar => BunWidth * .82f,
+                BurgerIngredient.Kimchi => BunWidth * .86f,
+                BurgerIngredient.Doenjang => 225,
+                BurgerIngredient.Tofu => BunWidth * .84f,
+                BurgerIngredient.Seaweed => BunWidth * .86f,
+                _ => BurgerRecipe.IsSabotage(ingredient) ? 225 : BunWidth
+            };
+            float worldWidth = background.bounds.size.x * displayWidth / SourceWidth;
             float scale = worldWidth / sprite.bounds.size.x;
             renderer.transform.localScale = Vector3.one * scale;
-            layerHeights.Add(accumulatedHeight);
             if (recipeLayers.Count > 0)
             {
                 // 바로 아래 재료의 두께에 맞춰 간격을 적용한다. 단위는 배경 원본 이미지의 픽셀이다.
                 BurgerIngredient below = recipeLayers[recipeLayers.Count - 1];
-                bool thinLayer = below == BurgerIngredient.Olives || below == BurgerIngredient.Ketchup ||
-                    below == BurgerIngredient.Mustard || below == BurgerIngredient.Mayonnaise;
+                bool thinLayer = below is BurgerIngredient.Olives or BurgerIngredient.Doenjang or BurgerIngredient.Seaweed || IsRegularSauce(below);
                 accumulatedHeight += thinLayer ? ThinLayerSpacing :
                     below == BurgerIngredient.Onion ? OnionLayerSpacing :
-                    below == BurgerIngredient.Cheese ? CheeseLayerSpacing : DefaultLayerSpacing;
+                    below == BurgerIngredient.Cheese ? CheeseLayerSpacing :
+                    below == BurgerIngredient.Tofu ? TofuLayerSpacing : DefaultLayerSpacing;
+                // 두부의 앞면이 아래층을 너무 가리지 않도록 층의 기준 높이도 함께 올린다.
+                if (ingredient == BurgerIngredient.Tofu && below != BurgerIngredient.Tofu)
+                    accumulatedHeight += TofuSeatLift;
             }
-            float pixelHeight = sprite.bounds.size.y / sprite.bounds.size.x * 280;
+            float pixelHeight = sprite.bounds.size.y / sprite.bounds.size.x * displayWidth;
             renderer.transform.position = MapPoint(new Vector2(836, 785 - accumulatedHeight - pixelHeight / 2)) -
                 Vector3.Scale(sprite.bounds.center, renderer.transform.localScale);
-            if (selectedIngredientIndex >= 5 && selectedIngredientIndex <= 8 && bottomBun != null)
+            int ingredientIndex = (int)ingredient;
+            if (bottomBun != null && (ingredient == BurgerIngredient.Olives || IsRegularSauce(ingredient) || ingredient == BurgerIngredient.Doenjang))
             {
                 // 올리브·소스의 보이는 중심을 번 표면 안쪽에 맞춘다. 기존 층 높이와 이미지 배율은 그대로 사용한다.
-                Vector2 center = OverlayVisibleCenters[selectedIngredientIndex - 5];
-                Vector3 visibleCenter = new Vector3(center.x * sprite.rect.width - sprite.pivot.x,
-                    center.y * sprite.rect.height - sprite.pivot.y, 0) / sprite.pixelsPerUnit;
+                Vector3 visibleCenter = sprite.bounds.center;
+                if (ingredient != BurgerIngredient.Doenjang)
+                {
+                    Vector2 center = OverlayVisibleCenters[ingredientIndex - 5];
+                    visibleCenter = new Vector3(center.x * sprite.rect.width - sprite.pivot.x,
+                        center.y * sprite.rect.height - sprite.pivot.y, 0) / sprite.pixelsPerUnit;
+                }
                 float surfaceCenterHeight = bottomBun.bounds.size.y / bottomBun.bounds.size.x * 140;
                 // 얇고 넓은 소스는 타원형 표면의 중앙 쪽으로 15픽셀 보정한다.
-                if (selectedIngredientIndex >= 6) surfaceCenterHeight -= 15;
+                if (ingredientIndex >= 6) surfaceCenterHeight -= 15;
                 renderer.transform.position = MapPoint(new Vector2(836, 785 - accumulatedHeight - surfaceCenterHeight)) -
                     Vector3.Scale(visibleCenter, renderer.transform.localScale);
             }
             layers.Add(renderer);
-            recipeLayers.Add(addingBottomBun ? BurgerIngredient.BottomBun : (BurgerIngredient)selectedIngredientIndex);
+            recipeLayers.Add(ingredient);
             pendingBurger = null;
-            if(!restoringDraft) {
-                BurgerDraftWorkspace.Save(SelectedDraft,recipeLayers);
-                Vector2 center=Vector2.zero;
-                foreach(var point in ContainerOutlines[selectedIngredientIndex])center+=point;
-                center/=ContainerOutlines[selectedIngredientIndex].Length;
-                renderer.gameObject.AddComponent<IngredientLandingFeedback>().Begin(MapPoint(center),selectedIngredientIndex);
-                var path=highlightPaths[selectedIngredientIndex];var world=new Vector3[path.Length];
-                for(int i=0;i<path.Length;i++)world[i]=highlightRoot.TransformPoint(path[i]);
-                CookAndRun.Feedback.GameFeedback.OutlineWorld(world,renderer);
-            }
-            RefreshFinishButton();
-            feedbackUntil=0;
-            if(NextTutorialIngredientIndex>=0)selectedIngredientIndex=NextTutorialIngredientIndex;
-            RefreshHighlight();
-            return true;
+            return renderer;
         }
 
         private Vector3 MapPoint(Vector2 pixel)
@@ -575,6 +703,7 @@ namespace CookAndRun.Cooking
         private void OnDestroy()
         {
             if (highlightMaterial != null) Destroy(highlightMaterial);
+            foreach (var sprite in legacySabotageSprites) if (sprite != null) Destroy(sprite);
             if (runtimeOlives != null) Destroy(runtimeOlives);
         }
     }

@@ -132,9 +132,9 @@ namespace CookAndRun.Progression
             return true;
         }
 
-        /// <summary>프론트/B 읽기: 3번 오프닝 잠금. Changed를 OnEnable 구독/OnDisable 해제하고 즉시 현재 값을 읽는다.</summary>
+        /// <summary>프론트/B 읽기: 3·4번 공통 오프닝 및 5번 시작 연출 잠금. Changed를 OnEnable 구독/OnDisable 해제하고 즉시 현재 값을 읽는다.</summary>
         public bool IsStage3OpeningPending { get; private set; }
-        /// <summary>B 주문 담당이 준비 때 구독/파괴 때 해제. 3번 연출 완료 시 첫 묶음만 준비한다.
+        /// <summary>B 주문 담당이 준비 때 구독/파괴 때 해제. 3·4번 연출 완료 시 현재 단계의 첫 주문 묶음만 준비한다.
         /// 새 화면은 현재 Batch를 읽고 이 이벤트를 재실행하지 않는다. 시간/재화를 변경하지 않는다.</summary>
         public event Action Stage3OpeningCompleting;
         bool completingStage3Opening;
@@ -151,7 +151,8 @@ namespace CookAndRun.Progression
             IsStage1OpeningPending=false;IsStageClearPending=false;IsStage1EndingPending=false;IsStage2EndingPending=false;IsStage3EndingPending=false;IsGenericEndingPending=false;IsStage2OpeningPending=false;IsStage3OpeningPending=true;
             Stage1Mode=true;HasRun=true;publishedStage1Orders=0;clockHolders.Clear();
             Phase=OrderPhase.AwaitingOrder;ActiveOrderId=null;skipClockThroughFrame=Time.frameCount;
-            Publish();StartCoroutine(LoadSceneRoutine(stageNumber==4?"Stage1_Start":scene=="Stage3_Start"?"Kitchen":"Stage3_Start",false));return true;
+            if(stageNumber==4)RunReset?.Invoke();
+            Publish();StartCoroutine(LoadSceneRoutine(stageNumber==4?(scene=="Stage4_Start"?"Kitchen":"Stage4_Start"):scene=="Stage3_Start"?"Kitchen":"Stage3_Start",false));return true;
         }
 
         /// <summary>결승 주방 설치 담당이 읽는다. 결승 회차가 활성화되어 있으면 true다.</summary>
@@ -269,7 +270,7 @@ namespace CookAndRun.Progression
         readonly PlayerProgressStore progressStore=new PlayerProgressStore();
 #if UNITY_EDITOR
         bool editorCutscenePreview;
-        /// <summary>에디터 미리보기 전용: endingStage=0은 저장 차단만, 1~5는 엔딩 예약, -1은 1번 오프닝, -2는 튜토리얼 진입, -3은 튜토리얼 완료 후 지도 소개.
+        /// <summary>에디터 미리보기 전용: endingStage=0은 저장 차단만, 1~3·5는 엔딩 예약, 4는 즉시 결산, -1은 1번 오프닝, -2는 튜토리얼 진입, -3은 튜토리얼 완료 후 지도 소개.
         /// 메뉴가 Play 진입 후 호출하며 로딩/중복이면 false로 재시도한다. 테스트용 0원 주문은 메모리에만 반영한다.
         /// 플레이 종료 시 인스턴스와 함께 해제되며 빌드에서는 제공하지 않는다.</summary>
         public bool BeginEditorCutscenePreview(int endingStage)
@@ -297,14 +298,20 @@ namespace CookAndRun.Progression
                        !Session.TryResolveStudioEncounter(Session.RunId,room,true) ||
                        !Session.TrySettleStudioOrder(room,new OrderOutcome(Session.RunId,5,"editor-ending-preview-"+room,0)))return false;
                 }
+            } else if(endingStage==4) {
+                for(int order=0;order<3;order++)
+                    if(!Session.TrySettleOrder(new OrderOutcome(Session.RunId,4,"editor-result-preview-"+order,0)))return false;
+                if(!Session.TryBeginStage4CourierChase(0,0,-100,100) || !Session.TryBindStage4Courier() || !Session.TryFinishEarly())return false;
             } else Session.TrySettleOrder(new OrderOutcome(Session.RunId,endingStage,"editor-ending-preview",0));
             if(endingStage==1)Session.TryFinishEarly();
             IsStage1OpeningPending=IsStage2OpeningPending=IsStage3OpeningPending=IsStage5OpeningPending=false;
             Stage1Mode=true;HasRun=true;clockHolders.Clear();
             Phase=OrderPhase.AwaitingOrder;ActiveOrderId=null;
             IsStage1EndingPending=endingStage==1;IsStage2EndingPending=endingStage==2;
-            IsStage3EndingPending=endingStage==3;IsGenericEndingPending=endingStage>=4;
-            skipClockThroughFrame=Time.frameCount;Publish();return true;
+            IsStage3EndingPending=endingStage==3;IsGenericEndingPending=endingStage==5;IsStageClearPending=endingStage==4;
+            skipClockThroughFrame=Time.frameCount;Publish();
+            if(endingStage==4)ChapterEnded?.Invoke(Session.LastResult);
+            return true;
         }
 #endif
         /// <summary>프론트 읽기: 에디터 메뉴의 독립 연출 프리뷰 여부. 구독 없이 읽으며 빌드에서는 항상 false다.</summary>
@@ -332,10 +339,9 @@ namespace CookAndRun.Progression
             HasRun=false;Stage1Mode=false;clockHolders.Clear();
         }
         GameSession FreshSession(ChapterRules[] rules) => new GameSession(Session.Wallet,Settings.allowNegativeWallet,rules.Select(r => r.ChapterNumber>=1 && r.ChapterNumber<=3 ? new ChapterRules(r.ChapterNumber,180,r.RevenueTarget,r.MinimumAccuracyPercent,3) : r).ToArray(),Session.PurchaseLevels,Session.AppliedLevels);
-        /// <summary>선택 프론트가 단계의 해금 여부를 읽는다. 튜토리얼과 결승은 바로 선택할 수 있고 1~3번은 자신 또는 이전 단계의 클리어가 필요하다.
+        /// <summary>선택 프론트가 단계 번호(단위 없음)로 진입 가능 여부를 읽는다. 구현된 0~5번은 클리어 기록과 관계없이 true다.
         /// 범위 오류는 false. StageClearsChanged를 활성화 때 구독하고 비활성화 때 해제한 뒤 새 화면에서는 즉시 읽는다.</summary>
-        public bool IsStageUnlocked(int stageNumber) => stageNumber == 0 || stageNumber == 5 ||
-            (stageNumber >= 1 && stageNumber <= 4 && (IsStageCleared(stageNumber) || IsStageCleared(stageNumber - 1)));
+        public bool IsStageUnlocked(int stageNumber) => stageNumber >= 0 && stageNumber <= 5;
         /// <summary>선택 화면 담당: OnEnable 구독/OnDisable 해제. 실제 성공으로 클리어 기록이 추가되면 호출한다.
         /// 새 화면은 이벤트 재실행 대신 IsStageCleared(0~5)를 즉시 읽는다. 재화/시간/해금은 변경하지 않는다.</summary>
         public event Action StageClearsChanged;
@@ -501,7 +507,7 @@ namespace CookAndRun.Progression
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if(IsDeliveryPractice && scene.name!="Stage3_Delivery_Practice")RestoreDeliveryPractice();
+            if (IsDeliveryPractice && scene.name != ResultDeliveryScene()) RestoreDeliveryPractice();
             if (scene.name == "Store" && !HasRun && Session.State == SessionState.Ready)
                 StartCoroutine(PrepareDirectStore());
             // Kitchen을 에디터에서 직접 실행해도 동일한 CH 1 초기화 경로를 사용한다.
@@ -528,6 +534,24 @@ namespace CookAndRun.Progression
                 RunReset?.Invoke();
                 Publish();
             }
+        }
+
+        /// <summary>Practice 씬의 시작 컴포넌트가 준비 완료 후 한 번 호출한다. 인자는 없으며,
+        /// 공원 배달 연습 회차를 준비하고 전환을 시작하면 true다. 중복 호출, 다른 씬, 로딩 중이거나 대상 씬이 없으면 false로 유지한다.
+        /// 연습 회차의 보상과 클리어 기록은 영구 저장하지 않는다.</summary>
+        public bool TryStartStage4DeliveryPractice()
+        {
+            const string deliveryScene = "Stage4_Delivery";
+            if (SceneManager.GetActiveScene().name != "Practice" || HasRun || IsDeliveryPractice ||
+                IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive || Session.LoadingDepth > 0 ||
+                !CanLoad(deliveryScene)) return false;
+
+            beforePractice = Session;
+            IsDeliveryPractice = true;
+            ResetRun(4);
+            StartPreparedChapter();
+            StartCoroutine(LoadSceneRoutine(deliveryScene, false));
+            return true;
         }
 
         private void Update()
@@ -564,7 +588,11 @@ namespace CookAndRun.Progression
                 { IsStage3EndingPending=true;Publish();return; }
                 if(Session.ChapterNumber==5 && Session.LastResult!=null && Session.LastResult.Passed)
                 { IsGenericEndingPending=true;Publish();return; }
-                if (Session.LastResult != null && Session.LastResult.Passed) RecordStageClear(Session.LastResult.ChapterNumber);
+                if (Session.LastResult?.Passed == true)
+                {
+                    if (Session.ChapterNumber == 4) IsStageClearPending = true;
+                    else RecordStageClear(Session.LastResult.ChapterNumber);
+                }
                 ActiveOrderId = null; // 미완료 주문은 정산하지 않는다.
                 Phase = OrderPhase.AwaitingOrder;
                 ApplyTimeScale();
@@ -583,12 +611,14 @@ namespace CookAndRun.Progression
 
         private void Publish() { ApplyTimeScale(); Changed?.Invoke(); }
 
-        private void ResetRun()
+        private void ResetRun(int chapter = 1)
         {
             IsStage1OpeningPending = false;
             IsStage2OpeningPending = false; IsStage3OpeningPending = false;
             Session=FreshSession(Settings.BuildRules());
-            IsStageClearPending=false;IsStage1EndingPending=false;IsStage2EndingPending=false;IsStage3EndingPending=false;IsGenericEndingPending=false;Stage1Mode=false;clockHolders.Clear();
+            Session.PrepareSelectedChapter(chapter);
+            IsStageClearPending=false;IsStage1EndingPending=false;IsStage2EndingPending=false;IsStage3EndingPending=false;IsGenericEndingPending=false;Stage1Mode=chapter==4;clockHolders.Clear();
+            publishedStage1Orders = 0;
             HasRun = true;
             ActiveOrderId = null;
             Phase = OrderPhase.AwaitingOrder;
@@ -698,7 +728,7 @@ namespace CookAndRun.Progression
         }
 
         /// <summary>프론트: Stage_Select의 0~5번 버튼이 번호(정수, 단위 없음)를 전달한다.
-        /// 0은 튜토리얼, 1~3은 해금된 단계의 오프닝, 5는 클리어 기록과 무관하게 결승 주방으로 연결한다.
+        /// 클리어 기록과 관계없이 0~5번을 선택한다. 0은 튜토리얼, 1~4는 기존 오프닝과 전용 배달, 5는 최종전 오프닝과 전용 주방으로 연결한다.
         /// true면 로딩 시작, 잠금/소개 대기/범위 오류/다른 화면/전환 중/씬 누락이면 false이며 현재 상태를 유지한다.
         /// 스테이지 1의 시간/주문 시작은 기존 Stage1Entry가 처리하므로 버튼에서 중복 시작하지 않는다.</summary>
         public bool TrySelectStage(int stageNumber)
@@ -712,6 +742,20 @@ namespace CookAndRun.Progression
             if (!CanLoad(sceneName)) return false;
             IsStage1OpeningPending = stageNumber == 1;
             StartCoroutine(LoadSceneRoutine(sceneName, false));
+            return true;
+        }
+
+        /// <summary>공통 로더 없이 Stage4_Start에 도착했을 때 자동 진입 담당이 한 번 호출한다.
+        /// 인자 없음. 선택 화면에서 준비한 4번 회차·구매 정보를 유지하며 Kitchen에서 오프닝을 재생한다. 주문과 시계는 오프닝 완료 후 시작한다.
+        /// 에디터에서 준비 씬을 직접 실행한 경우에만 4번 회차를 새로 준비한다.
+        /// true면 전환 시작. 다른 씬/다른 회차/이미 시작/로딩/중복 요청은 false이며 상태를 바꾸지 않는다.</summary>
+        public bool ContinueStage4StartToKitchen()
+        {
+            if (SceneManager.GetActiveScene().name != "Stage4_Start" || IsSwitchingScene || Session.LoadingDepth > 0 ||
+                GameplayLoadingBridge.IsTransitionActive || !CanLoad("Kitchen")) return false;
+            if (!HasRun) return StartStage3Opening(4);
+            if (!IsStage3OpeningPending || Session.ChapterNumber != 4 || Session.State != SessionState.Playing) return false;
+            StartCoroutine(LoadSceneRoutine("Kitchen", false));
             return true;
         }
 
@@ -1082,6 +1126,7 @@ namespace CookAndRun.Progression
             if(Session.ChapterNumber==2)TryClearStage2();
             else if(Session.ChapterNumber==1)TryClearStage1();
             else if(Session.ChapterNumber==3)TryClearStage3();
+            else if(Session.ChapterNumber==4)TryClearStage4();
 
             OrderSettled?.Invoke();Publish();
         }
@@ -1096,13 +1141,18 @@ namespace CookAndRun.Progression
             Publish();ChapterEnded?.Invoke(Session.LastResult);
             return true;
         }
-        /// <summary>기존 클리어 이미지의 확인 버튼 담당: 현재 RunId(단위 없음)로 엔딩을 한 번 시작한다.
-        /// 현재 1~3번 배달 맵·성공 결과에서만 true. 이전 회차/중복/로딩은 false. 보상은 다시 지급하지 않는다.</summary>
+        /// <summary>기존 클리어 이미지의 확인 버튼 담당: 현재 RunId(단위 없음)로 1~3번 엔딩을 한 번 시작한다. 4번은 기록 후 선택 화면으로 돌아간다.
+        /// 현재 1~4번 배달 맵·성공 결과에서만 true. 이전 회차/중복/로딩은 false. 보상은 다시 지급하지 않는다.</summary>
         public bool ConfirmStageClear(int runId)
         {
             if(!IsStageClearPending || Stage2DeliveryPresentationHeld || Session.RunId!=runId || IsSwitchingScene || Session.LoadingDepth>0 ||
                 GameplayLoadingBridge.IsTransitionActive || Session.LastResult?.Passed!=true ||
-                SceneManager.GetActiveScene().name!="Stage"+Session.ChapterNumber+"_Delivery"+(IsDeliveryPractice?"_Practice":""))return false;
+                (SceneManager.GetActiveScene().name!=ResultDeliveryScene() && !(IsEditorCutscenePreview && Session.ChapterNumber==4)))return false;
+            if(Session.ChapterNumber==4)
+            {
+                RecordStageClear(4);
+                return ReturnToStageSelection();
+            }
             IsStageClearPending=false;
             if(IsDeliveryPractice)return ReturnToStageSelection();
             if(Session.ChapterNumber==1)IsStage1EndingPending=true;
@@ -1110,6 +1160,9 @@ namespace CookAndRun.Progression
             else if(Session.ChapterNumber==3)IsStage3EndingPending=true;
             Publish();return true;
         }
+        string ResultDeliveryScene() => "Stage" + Session.ChapterNumber
+            + "_Delivery" + (IsDeliveryPractice && Session.ChapterNumber == 3 ? "_Practice" : "");
+
         /// <summary>엔딩 프론트/B 읽기: 주문 세 건 정산 후 연출 대기 여부.
         /// Changed를 OnEnable 구독/OnDisable 해제하고 새 화면은 즉시 이 값을 읽는다. 시간/돈을 직접 바꾸지 않는다.</summary>
         public bool IsStage1EndingPending { get; private set; }
@@ -1118,6 +1171,14 @@ namespace CookAndRun.Progression
         public bool TryClearStage1()
         {
             if(!Stage1Mode || Session.ChapterNumber != 1 || !CanAcceptActions || Session.CompletedOrders < 3)return false;
+            return PrepareStageClear();
+        }
+        /// <summary>B 공원 담당: 세 건 정산 직후 또는 포획 확정 직후 호출한다.
+        /// 세 건 성공 후 미포획이면 진행을 유지한다. 마감 수락은 true, 중복은 false다.</summary>
+        public bool TryClearStage4()
+        {
+            if (!Stage1Mode || Session.ChapterNumber != 4 || !CanAcceptActions || Session.CompletedOrders < 3)
+                return false;
             return PrepareStageClear();
         }
         /// <summary>프론트/B 읽기: 어느 엔딩이든 입력·주문·HUD를 잠근다. Changed 구독/해제 후 새 화면에서 즉시 읽는다.</summary>
@@ -1273,6 +1334,49 @@ namespace CookAndRun.Progression
             clockHolders.Clear(); ActiveOrderId=null; Phase=OrderPhase.AwaitingOrder;
             ApplyTimeScale(); Publish(); ChapterEnded?.Invoke(Session.LastResult); return true;
         }
+        /// <summary>B 공원 담당: 위장 배달 중인 직원에게 접근하면 현재 회차 ID와 직원·플레이어·맵 경계의 월드 X로 도주를 시작한다.
+        /// 현재 공원 씬의 각 배달 시도에서 처음 시작할 때만 true다. 중복·정지·전환·오래된 회차는 false다.</summary>
+        public bool TryBeginStage4CourierChase(int runId, double x, double playerX, double leftEdge, double rightEdge)
+            => CanAdvanceStage4Courier(runId) && Session.TryBeginStage4CourierChase(x, playerX, leftEdge, rightEdge);
+
+        /// <summary>B 공원 담당: 추격 중 프레임마다 delta(초)와 플레이어 X(월드)를 전달한다.
+        /// clipToTerrain은 출발 X·목표 X·보도 기준 점프 높이에서 물리상 이동 가능한 X를 반환한다.
+        /// 정지·전환·오래된 회차는 무시하며 표시부는 Session.Stage4CourierChase를 읽는다.</summary>
+        public void TickStage4CourierChase(int runId, double seconds, double playerX, Func<double,double,double,double> clipToTerrain)
+        {
+            if (CanAdvanceStage4Courier(runId)) Session.AdvanceStage4CourierChase(seconds, playerX, clipToTerrain);
+        }
+
+        /// <summary>B 공원 담당: 지상 잡기 범위에서 F가 수락되면 현재 회차 ID를 넘긴다.
+        /// true에서만 포박 위치와 12초 타이머를 정한 뒤 TryClearStage4를 호출한다. 중복·정지·이전 회차는 false다.</summary>
+        public bool TryBindStage4Courier(int runId)
+            => CanAdvanceStage4Courier(runId) && Session.TryBindStage4Courier();
+
+        /// <summary>B 공원 담당: 포박 만료(true) 또는 거리 조건으로 추격 이탈(false)이 확정되면 회차 ID와 기대 포박 상태를 넘긴다.
+        /// true에서만 현재 위치의 가까운 주민에게 복귀한다. 이전 회차·정지·다른 씬·상태 불일치는 false다.</summary>
+        public bool TryEndStage4CourierChase(int runId, bool expectedBound = true)
+            => CanAdvanceStage4Courier(runId) && Session.TryEndStage4CourierChase(expectedBound);
+
+        bool CanAdvanceStage4Courier(int runId) => Stage1Mode && CanAcceptActions && Session.RunId == runId &&
+            !IsSystemMenuOpen && SceneManager.GetActiveScene().name == "Stage4_Delivery";
+
+        /// <summary>B 공원 담당: 배달 시도 한 번의 제한 시간(초)이다.</summary>
+        public const float Stage4RivalDeliverySeconds = 10f;
+
+        /// <summary>B 공원 담당: 접근 제한 시간이 끝났을 때 현재 회차 ID를 넘긴다. 일시정지·로딩·다른 씬·오래된 회차는 false다.
+        /// true면 실패 결과를 한 번 확정한다. 결과 화면은 Session.LastResult를 읽고 기존 ChapterEnded 알림을 사용한다.</summary>
+        public bool ReportStage4RivalTimeout(int runId)
+        {
+            if (!Stage1Mode || Session.ChapterNumber != 4 || Session.RunId != runId || !CanAcceptActions ||
+                IsSystemMenuOpen || GameplayLoadingBridge.IsTransitionActive || SceneManager.GetActiveScene().name != "Stage4_Delivery" ||
+                !Session.TryFailChapter($"{Stage4RivalDeliverySeconds:0}초 안에 경쟁사 직원에게 접근하지 못했어요.")) return false;
+            clockHolders.Clear();
+            ActiveOrderId = null;
+            Phase = OrderPhase.AwaitingOrder;
+            Publish();
+            ChapterEnded?.Invoke(Session.LastResult);
+            return true;
+        }
         /// <summary>B 광장 담당: 최초 범위 통과 때 현재 회차 토큰과 실제 F 유지 여부 전달. 주문 완료·방향 조건 없음.
         /// 중복/정지/씬 전환은 false. true 후에만 안내를 표시하고 TickStage3Tug를 호출한다.</summary>
         public bool TryBeginStage3Tug(int runId,bool held)
@@ -1381,7 +1485,8 @@ namespace CookAndRun.Progression
                 IsSwitchingScene = false;
                 EndLoading();
             }
-            if (startChapter) yield return StartWhenReady();
+            // 공통 로더가 없는 경우 Stage4_Start의 자동 진입이 주방 로드를 이어받는다.
+            if (startChapter && SceneManager.GetActiveScene().name == "Kitchen") yield return StartWhenReady();
         }
     }
 }

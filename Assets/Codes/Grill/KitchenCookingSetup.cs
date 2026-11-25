@@ -63,6 +63,7 @@ namespace CookAndRun.Cooking
             SceneManager.MoveGameObjectToScene(container, scene);
             var inventory = container.AddComponent<KitchenPattyInventory>();
             AutomaticPattyCooker.Connect(config);
+            PattyTrayStation trayStation = null;
             var hud = new GameObject("InventoryHUD", typeof(RectTransform));
             hud.transform.SetParent(container.transform, false);
             hud.AddComponent<KitchenInventoryView>().Initialize(inventory, config);
@@ -70,8 +71,10 @@ namespace CookAndRun.Cooking
             {
                 var tray = new GameObject("PattyTrayStation");
                 tray.transform.SetParent(container.transform, false);
-                tray.AddComponent<PattyTrayStation>().Initialize(character.transform, inventory, background, config);
+                trayStation = tray.AddComponent<PattyTrayStation>();
+                trayStation.Initialize(character.transform, inventory, background, config);
             }
+            KitchenTraySabotage.Connect(character.transform, background, config, trayStation);
             if (config.refrigeratorMenuTexture != null)
             {
                 var fridge = new GameObject("RefrigeratorStation");

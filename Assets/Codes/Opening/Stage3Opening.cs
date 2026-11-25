@@ -45,7 +45,9 @@ namespace CookAndRun.Opening
             if(sceneName=="Stage3_Start" || sceneName=="Stage4_Start")
             {
                 while(GameplayLoadingBridge.IsSceneLoading || GameplayLoadingBridge.IsTransitionActive)yield return null;
-                GameplayLoadingBridge.StartStage3Opening(sceneName[5]-'0');yield break;
+                if(sceneName=="Stage4_Start")GameplayLoadingBridge.ContinueStage4StartToKitchen();
+                else GameplayLoadingBridge.StartStage3Opening(sceneName[5]-'0');
+                yield break;
             }
             if(!GameplayLoadingBridge.IsStage3OpeningPending){Destroy(gameObject);yield break;}
             attempt=GameplayLoadingBridge.Stage3OpeningToken;

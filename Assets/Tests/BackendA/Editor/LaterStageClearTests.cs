@@ -1,44 +1,73 @@
+using System;
 using System.Collections;
+using System.Linq;
 using CookAndRun.Progression;
+using CookAndRun.Delivery;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
-using UnityEngine.UI;
+using Object = UnityEngine.Object;
 
 public sealed class LaterStageClearTests
 {
-    [SetUp] public void Save() => TutorialTestActions.BeginSavedProfile(nameof(LaterStageClearTests), 15);
+    [SetUp] public void Save() => TutorialTestActions.BeginSavedProfile(nameof(LaterStageClearTests));
     [TearDown] public void Restore() => TutorialTestActions.EndSavedProfile(nameof(LaterStageClearTests));
     [UnityTearDown] public IEnumerator Leave() { if (Application.isPlaying) yield return new ExitPlayMode(); }
 
     [UnityTest]
-    public IEnumerator OpeningStageFourPlaceholderReturnsWithoutRecordingAClear()
+    public IEnumerator ParkRequiresThreeDeliveriesAndCaptureThenShowsSettlementWithoutEnding()
     {
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         yield return new EnterPlayMode();
-        yield return SceneManager.LoadSceneAsync("Stage4_Start");
-        var flow = GameFlowController.Instance;
-        Assert.NotNull(flow);
-        Assert.IsFalse(flow.HasRun);
-        Assert.IsFalse(flow.IsStageCleared(4));
-        StringAssert.Contains("준비 중", GameObject.Find("Pending").GetComponent<Text>().text);
-
-        var back = GameObject.Find("BackToSelection").GetComponent<Button>();
-        Assert.IsTrue(back.isActiveAndEnabled && back.interactable);
-        float deadline = Time.realtimeSinceStartup + 15;
-        while (GameplayLoadingBridge.IsTransitionActive && Time.realtimeSinceStartup < deadline) yield return null;
-        Assert.IsFalse(GameplayLoadingBridge.IsTransitionActive);
-        back.onClick.Invoke();
-        deadline = Time.realtimeSinceStartup + 30;
-        while ((SceneManager.GetActiveScene().name != "Stage_Select" || flow.IsSwitchingScene ||
-            GameplayLoadingBridge.IsTransitionActive) && Time.realtimeSinceStartup < deadline) yield return null;
-        Assert.AreEqual("Stage_Select", SceneManager.GetActiveScene().name);
-        Assert.IsFalse(flow.IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive);
-        Assert.IsFalse(flow.HasRun);
-        Assert.IsFalse(flow.IsStageCleared(4));
-        Assert.IsTrue(flow.IsStageUnlocked(5));
+        foreach(var frame in StudioTestSteps.Frames(Journey()))yield return frame;
         yield return new ExitPlayMode();
+    }
+    static IEnumerator Journey()
+    {
+        yield return SceneManager.LoadSceneAsync("Stage_Select");
+        yield return Until(()=>GameFlowController.Instance!=null && !GameplayLoadingBridge.IsSceneLoading && !GameplayLoadingBridge.IsTransitionActive);
+        var flow=GameFlowController.Instance;
+        Assert.IsTrue(flow.TrySelectStage(4));
+        yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && flow.CanAcceptActions && Stage1Run.Instance?.Batch?.OrderIds.Length==3);
+        Assert.AreEqual("Stage4_Delivery",Stage1Run.Instance.DeliveryScene);
+        int token=flow.Session.RunId,ended=0;
+        long wallet=flow.Session.Wallet;
+        flow.ChapterEnded+=result=>ended++;
+        Assert.IsTrue(flow.LoadGameplayScene("Stage4_Delivery"));
+        yield return Until(()=>SceneManager.GetActiveScene().name=="Stage4_Delivery" && flow.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive);
+        // A 경계 검증: B의 주문/인상착의/봉투 판정은 Stage4RivalEventsTests가 실제 화면에서 별도로 검증한다.
+        for(int i=0;i<3;i++) {
+            Assert.IsTrue(flow.TrySettleStage1Order(new OrderOutcome(token,4,"park-clear-"+i,0)));
+            flow.PublishStage1Settlement();
+        }
+        Assert.IsTrue(flow.Session.Stage4AwaitingCourierCapture);
+        Assert.IsNull(flow.Session.LastResult);Assert.AreEqual(0,ended);
+        Assert.IsFalse(flow.IsEndingPending);Assert.IsFalse(flow.TryClearStage4());
+        Assert.IsFalse(flow.TryBindStage4Courier(token-1));
+        Assert.IsTrue(flow.TryBeginStage4CourierChase(token,0,0,-100,100));
+        Assert.IsTrue(flow.TryBindStage4Courier(token));
+        Assert.IsTrue(flow.TryClearStage4());
+        Assert.IsFalse(flow.TryClearStage4());
+        Assert.IsTrue(flow.Session.LastResult.Passed);Assert.AreEqual(3,flow.Session.LastResult.CompletedOrders);
+        Assert.AreEqual(1,ended);Assert.IsFalse(flow.IsEndingPending);
+        Assert.IsTrue(flow.IsStageClearPending);Assert.AreEqual(wallet,flow.Session.Wallet);
+        yield return Until(()=>Stage1Run.Instance.hud.resultPanel.activeInHierarchy);
+        Assert.IsFalse(flow.ConfirmStageClear(token-1));
+        Stage1Run.Instance.hud.menu.onClick.Invoke();
+        yield return Until(()=>SceneManager.GetActiveScene().name=="Stage_Select" && !GameplayLoadingBridge.IsSceneLoading && !GameplayLoadingBridge.IsTransitionActive);
+        Assert.IsTrue(flow.IsStageCleared(4));Assert.IsFalse(flow.HasRun);Assert.IsFalse(flow.IsEndingPending);
+        Assert.AreEqual(1,ended);Assert.AreEqual(wallet,flow.Session.Wallet);
+    }
+    static IEnumerator Until(Func<bool> ready)
+    {
+        float deadline=Time.realtimeSinceStartup+45;
+        while(!ready() && Time.realtimeSinceStartup<deadline) {
+            var opening=Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).FirstOrDefault(c=>c.GetType().Name=="Stage3Opening");
+            opening?.GetType().GetMethod("Skip").Invoke(opening,null);
+            yield return null;
+        }
+        Assert.IsTrue(ready(),"공원 오프닝/결산 연결 대기 초과");
     }
 }

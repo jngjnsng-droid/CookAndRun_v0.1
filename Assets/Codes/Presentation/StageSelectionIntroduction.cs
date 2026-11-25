@@ -108,8 +108,8 @@ namespace CookAndRun.Presentation
         void DrawMotif(StageIntroductionContent.Motif motif)
         {
             if(motif==StageIntroductionContent.Motif.Stages) {
-                var icon=Label("StageSteps",artRow,38,true);icon.text="1 → 2";icon.rectTransform.sizeDelta=new Vector2(200,70);
-                var caption=Label("StageStepsCaption",artRow,20,true);caption.text="하나씩 클리어!";caption.rectTransform.anchoredPosition=new Vector2(0,-54);caption.rectTransform.sizeDelta=new Vector2(200,38);
+                var icon=Label("StageSteps",artRow,38,true);icon.text="1~4";icon.rectTransform.sizeDelta=new Vector2(200,70);
+                var caption=Label("StageStepsCaption",artRow,20,true);caption.text="자유롭게 선택";caption.rectTransform.anchoredPosition=new Vector2(0,-54);caption.rectTransform.sizeDelta=new Vector2(200,38);
             } else if(motif==StageIntroductionContent.Motif.Wallet) {
                 var coin=Label("Savings",artRow,60,true);coin.text="₩";coin.color=new Color(.8f,.40f,.04f);coin.rectTransform.sizeDelta=new Vector2(150,90);
                 var caption=Label("SavingsCaption",artRow,20,true);caption.text="차곡차곡";caption.rectTransform.anchoredPosition=new Vector2(0,-58);caption.rectTransform.sizeDelta=new Vector2(180,35);

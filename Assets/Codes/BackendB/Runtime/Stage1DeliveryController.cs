@@ -26,6 +26,8 @@ namespace CookAndRun.Delivery
         public TutorialDeliveryView view;
         /// <summary>프론트: 실제 현관의 NPC/문 표시. 호출과 결과 수락 후에만 재생하며 주문·정산을 변경하지 않는다.</summary>
         public DeliveryFirstPersonPresentation firstPerson;
+        [SerializeField] DeliveryFirstPersonPresentation parkViewPrefab;
+        [SerializeField] Stage3DeliveryArt parkViewArt;
         public Button[] receiptEntries;
         public Text[] receiptLabels;
         public Text selectedReceiptLabel;
@@ -89,7 +91,7 @@ namespace CookAndRun.Delivery
         string TargetAddress => run.Address(targetRoom-101);
         int PresentationCustomerIndex => IsSchoolDelivery && OrderCustomerIndex>=0 &&
             run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[OrderCustomerIndex]).awkwardKorean?3:CustomerIndex;
-        bool InRange {get {var point=run!=null && OrderCustomerIndex>=0 && (firstPerson==null || !firstPerson.IsOpen) && run.Batch.Outside[targetRoom-101]?Customer:TargetDoor;
+        bool InRange {get {var point=UsesParkInteraction?Customer:run!=null && OrderCustomerIndex>=0 && (firstPerson==null || !firstPerson.IsOpen) && run.Batch.Outside[targetRoom-101]?Customer:TargetDoor;
             return Mathf.Abs(player.position.x-point.position.x)<=interactionRadius && Mathf.Abs(player.position.y-point.position.y)<1.5f;}}
         /// <summary>HUD가 읽는 모달 표시 상태. 버튼 겹침을 막는 표시 정보이며 판정에는 사용하지 않는다.</summary>
         public bool IsModalOpen => studioHall!=null ? studioHall.IsBusy : view.IsReceiptOpen || view.window.activeSelf || stage==5 || (paymentView!=null && paymentView.IsOpen) || (IsSchoolDelivery && stage==1) || emerging || (firstPerson!=null && firstPerson.IsOpen);
@@ -104,20 +106,25 @@ namespace CookAndRun.Delivery
         public bool IsSchoolFirstPersonOpen => IsSchoolDelivery && isActiveAndEnabled && firstPerson!=null && firstPerson.IsOpen;
         /// <summary>이전 화면 연결 호환용. 현재는 교실 입장이 아닌 문 앞 학생 응대 화면 여부를 반환한다.</summary>
         public bool IsSchoolClassroomOpen => IsSchoolStudentOpen;
+        RivalDeliveryPursuit rival;
+        internal bool CanUseRivalInteraction => CanAct && stage == 0 && !IsModalOpen;
         bool CanAct => !SchoolInputBlocked && isActiveAndEnabled && run!=null && !run.Ended && Flow.Instance.CanAcceptActions && !(GetComponent<Stage3TugView>()?.IsShowing ?? false);
         // 3번째 정산은 이미 확정한다. 학교의 마지막 봉투/학생 연출을 마친 뒤 성공 확인 또는 실패 화면을 표시한다.
         bool CompletingSchoolResult => finishingSchoolDelivery && Flow.Instance.Stage2ResultPresentationPending;
         /// <summary>프론트/B 읽기: 가까운 문에서 F 안내와 메뉴 진입이 공유하는 조건. NPC가 안에 있어도 동작하며
-        /// 다른 창·일시정지·로딩·등장·결과 중은 false다. 반경은 Inspector의 doorInteractionRadius(월드 단위)다.</summary>
-        public bool CanStartInteraction => stage==0 && CanAct && !view.IsReceiptOpen && !view.window.activeSelf && !emerging &&
-            Vector2.Distance(player.position,TargetDoor.position)<=doorInteractionRadius;
+        /// 다른 창·일시정지·로딩·등장·결과·공원 포획 대기 중은 false다. 반경은 Inspector의 doorInteractionRadius(월드 단위)다.</summary>
+        public bool CanStartInteraction => stage==0 && CanAct && rival?.RequiresCapture != true && !view.IsReceiptOpen && !view.window.activeSelf && !emerging &&
+            Vector2.Distance(player.position,InteractionTarget.position)<=doorInteractionRadius;
+        internal bool UsesParkInteraction => run?.StageNumber == 4;
+        internal bool ParkDeliveryUiFocused => UsesParkInteraction && (ActiveDestinationId != null ||
+            (view != null && view.handoffIcon != null && view.handoffIcon.gameObject.activeSelf));
         bool CanDeliver => CanAct && !run.Batch.Delivery.IsCompleted(Order.orderId) && InRange && !emerging && (method==DeliveryAction.Door?
             CustomerState==DeliveryCustomerState.Inside:method==DeliveryAction.Hand && CustomerState==DeliveryCustomerState.Available);
         public TutorialDeliveryData PresentationData => presentation;
         public Transform Player => player;
         public Transform Doorstep => TargetDoor;
         /// <summary>프론트 읽기 전용: Deliver의 F 진입 반경과 동일한 현관 기준점이다. 직접 전달 가능 여부는 기존 NPC 거리 판정을 유지한다.</summary>
-        public Transform InteractionTarget => TargetDoor;
+        public Transform InteractionTarget => UsesParkInteraction ? Customer : TargetDoor;
         /// <summary>결과 UI 담당: 이미 확정된 A 정산을 읽어 원 단위로 표시한다. 미확정이면 안내만 반환하며 재화·소비를 변경하지 않는다.</summary>
         public string SettlementSummary {
             get {
@@ -130,7 +137,7 @@ namespace CookAndRun.Delivery
         }
         public Transform Customer => run.stageData!=null?customers[CustomerIndex].transform:OrderCustomerIndex>=0?customers[OrderCustomerIndex].transform:TargetDoor;
         public DeliveryCustomerState CustomerState => emerging?DeliveryCustomerState.Emerging:
-            run.Batch.Outside[targetRoom-101]?DeliveryCustomerState.Available:DeliveryCustomerState.Inside;
+            UsesParkInteraction || run.Batch.Outside[targetRoom-101]?DeliveryCustomerState.Available:DeliveryCustomerState.Inside;
         public DeliveryResult LastResult => lastResult;
         public int RemainingBags => run.Batch.Delivery.BagCount;
         public int PendingOrderCount => run.Batch.OrderIds.Count(id=>!run.Batch.Delivery.IsCompleted(id));
@@ -161,11 +168,17 @@ namespace CookAndRun.Delivery
             }
             if(firstPerson!=null)firstPerson.UseTutorialDoorstepPlacement=run.IsSchool;
             presentation=Instantiate(run.recipeSource);presentation.usePracticeBags=false;
+            var map=Camera.main!=null?Camera.main.GetComponent<Stage1CameraFollow>()?.map:null;
+            if (UsesParkInteraction && parkViewPrefab != null && parkViewArt != null && map != null)
+            {
+                firstPerson = Instantiate(parkViewPrefab, view.transform);
+                firstPerson.ConfigureParkView(map, parkViewArt);
+                view.firstPerson = firstPerson;
+            }
             UpdateSelected();view.Bind(this);view.Hide();
             foreach(var entry in receiptEntries) {entry.onClick.RemoveAllListeners();entry.gameObject.SetActive(false);}
             if(run.ReturnPositionX.HasValue)player.position=new Vector3(run.ReturnPositionX.Value,player.position.y,player.position.z);
             // 월드 복귀 뒤에도 문/벽 장식보다 앞에서 바닥 봉투를 유지한다. 크기와 에셋은 보존한다.
-            var map=Camera.main!=null?Camera.main.GetComponent<Stage1CameraFollow>()?.map:null;
             foreach(var bag in doorBags) {
                 if(map!=null)bag.sortingLayerID=map.sortingLayerID;
                 bag.sortingOrder=Mathf.Max(30,map!=null?map.sortingOrder+1:30);
@@ -174,10 +187,13 @@ namespace CookAndRun.Delivery
             }
             RefreshWorld();
             if(run.StageNumber==3)gameObject.AddComponent<Stage3TugView>();
+            rival = RivalDeliveryPursuit.Connect(this, run, map);
         }
         void UpdateSelected()
         {
-            presentation.order=Order;presentation.destinationDisplayName=run.DestinationLabel(Order.destinationId);
+            presentation.order=Order;
+            presentation.destinationDisplayName=UsesParkInteraction
+                ? run.stageData.ResidentAppearance(Order.customerId) : run.DestinationLabel(Order.destinationId);
             presentation.customerDisplayName=Resident!=null?Resident.displayName:run.stageData!=null?run.stageData.residents[CustomerIndex]:run.IsSchool?"학생":new[]{"할머니","회사원","주민"}[run.SelectedOrder];
 
         }
@@ -190,7 +206,8 @@ namespace CookAndRun.Delivery
         void RefreshWorld()
         {
             if(run.stageData!=null) {
-                foreach(var resident in customers)resident.enabled=false;
+                for (int i = 0; i < customers.Length; i++)
+                    customers[i].enabled = UsesParkInteraction;
                 for(int i=0;i<5;i++)doorBags[i].enabled=run.Batch.LeftBags[i];
                 return;
             }
@@ -207,15 +224,18 @@ namespace CookAndRun.Delivery
             if(run.Ended && !CompletingSchoolResult || Flow.Instance.IsEndingPending && !finishingSchoolDelivery) {AbortForEnd();return;}
             if(CompletingSchoolResult)return;
             RefreshWorld();
-            if(stage==0) {
-                targetRoom=101+Enumerable.Range(0,5).OrderBy(i=>Mathf.Abs(player.position.x-doors[i].position.x)).First();
-                view.SetPrompt(CanStartInteraction);
-            } else view.SetPrompt(false);
+            if(stage==0)targetRoom=NearestRoom();
+            view.SetPrompt(CanStartInteraction);
             if(stage==1 && !InRange)Close();
             var k=Keyboard.current;if(k==null)return;
             if(k.escapeKey.wasPressedThisFrame && !CookAndRun.Progression.GameplayLoadingBridge.PauseShortcutConsumedThisFrame) {
                 if(view.IsReceiptOpen) {Flow.Instance.ConsumePauseShortcut();GameAudio.Play(SoundCue.Cancel);view.CloseReceipts();}
                 else if(stage!=0) {Flow.Instance.ConsumePauseShortcut();Close();}
+                return;
+            }
+            if (k.fKey.wasPressedThisFrame && rival?.RequiresCapture == true)
+            {
+                rival.TryCapture();
                 return;
             }
             if(IsSchoolDelivery && stage==3 && CanAct && menuFrame!=Time.frameCount &&
@@ -228,14 +248,21 @@ namespace CookAndRun.Delivery
                 else if(k.digit3Key.wasPressedThisFrame||k.numpad3Key.wasPressedThisFrame)ActivateInteractionSlot(3);
             }
         }
-        /// <summary>현관 F/화면 버튼 진입. 범위 내 오른쪽 집도 항상 메뉴를 열고 실제 집 주문을 자동 선택한다.
-        /// 좌우 순서는 자유이며 완료 상태만 기존 말풍선에 표시한다. 배달 없는 집은 별도 안내를 띄우지 않는다. 호출 이력·봉투·정산은 변경하지 않는다.</summary>
+        int NearestRoom()
+        {
+            var nearest = Enumerable.Range(0, 5);
+            return 101 + nearest.OrderBy(i => Mathf.Abs(player.position.x -
+                (UsesParkInteraction ? customers[i].transform.position.x : doors[i].position.x))).First();
+        }
+
+        /// <summary>범위 안 상호작용을 연다. 공원은 현재 주문을 유지하고 실제 주민을 잠그며, 나머지는 기존 문 주소의 주문을 자동 선택한다.</summary>
         public void OpenInteraction()
         {
             if(studioHall!=null){studioHall.OpenDoor();return;}
-            if(stage==0)targetRoom=101+Enumerable.Range(0,5).OrderBy(i=>Mathf.Abs(player.position.x-doors[i].position.x)).First();
+            if(stage==0)targetRoom=NearestRoom();
             if(!CanStartInteraction)return;
-            int matching=System.Array.FindIndex(run.Batch.OrderIds,id=>run.Batch.Delivery.ReadOrder(id).destinationId==TargetAddress);
+            int matching=UsesParkInteraction ? -1 :
+                System.Array.FindIndex(run.Batch.OrderIds,id=>run.Batch.Delivery.ReadOrder(id).destinationId==TargetAddress);
             if(matching>=0)run.SelectedOrder=matching;
             else if(run.Batch.Delivery.IsCompleted(Order.orderId)) {
                 int next=System.Array.FindIndex(run.Batch.OrderIds,id=>!run.Batch.Delivery.IsCompleted(id));
@@ -250,8 +277,22 @@ namespace CookAndRun.Delivery
                 paymentChosen=cashChosen=schoolKnockChosen=schoolChoosingKnock=false;changeGiven=0;
                 view.ShowSchoolChoices();
                 if(Order.destinationId!=targetRoom.ToString())view.SetMessage($"현재 1-{targetRoom%100}반 · 배달지가 달라요!");
-            } else view.ShowInteractionMenu(DeliveryCustomerState.Inside);
-            if(firstPerson!=null){firstPerson.SelectStage1Customer(IsSchoolDelivery?PresentationCustomerIndex:ResidentIndex);firstPerson.SelectStage3House(targetRoom-101);firstPerson.Open(false);}
+            } else view.ShowInteractionMenu(CustomerState);
+            if (firstPerson != null)
+            {
+                if (UsesParkInteraction && firstPerson.IsParkView)
+                {
+                    firstPerson.SelectParkResident(Customer.GetComponent<Stage4ParkResident>());
+                    firstPerson.Open(true);
+                    SetMovementLocked(true);
+                }
+                else
+                {
+                    firstPerson.SelectStage1Customer(IsSchoolDelivery?PresentationCustomerIndex:ResidentIndex);
+                    firstPerson.SelectStage3House(ResidentIndex);
+                    firstPerson.Open(false);
+                }
+            }
             if(!IsSchoolDelivery) {
                 string hint=matching>=0 && run.Batch.Delivery.IsCompleted(Order.orderId)?"이 집의 배달은 이미 완료했어요.":"";
                 view.SetMessage(hint);if(firstPerson!=null)firstPerson.ShowStage3InteractionHint(hint);
@@ -278,9 +319,14 @@ namespace CookAndRun.Delivery
                     emergenceRoutine=StartCoroutine(EmergeFirstPerson(slot==1?DeliveryAction.Knock:DeliveryAction.Bell));
                 } else {
                     GameAudio.Play(slot==1?SoundCue.Knock:SoundCue.Bell);
-                    stage=0;view.Hide();
-                    run.Batch.Outside[targetRoom-101]=true;
-                    if(OrderCustomerIndex>=0) {emerging=true;emergenceRoutine=StartCoroutine(Emerge(OrderCustomerIndex));}
+                    stage = 0;
+                    view.Hide();
+                    run.Batch.Outside[targetRoom-101] = true;
+                    if (OrderCustomerIndex >= 0)
+                    {
+                        emerging = true;
+                        emergenceRoutine = StartCoroutine(Emerge(OrderCustomerIndex));
+                    }
                 }
             } else return false;
             menuFrame=Time.frameCount;return true;
@@ -387,6 +433,11 @@ namespace CookAndRun.Delivery
             if(stage!=2 || !CanDeliver || view.IsReceiptOpen || selectedBag==null)return;
             var bag=run.Batch.Delivery.ReadBag(selectedBag);if(bag==null)return;
             stage=4;view.ShowConfirmation(bag,IsSchoolDelivery?run.Batch.Calls(run.SelectedOrder)|method:run.Batch.CallsAt(targetRoom)|method);
+            if (UsesParkInteraction)
+            {
+                view.confirmationDestination.text = "인상착의 · " + run.stageData.ResidentAppearance(Order.customerId);
+                return;
+            }
             view.confirmationDestination.text=$"주문 {run.DestinationLabel(Order.destinationId)} / 현재 {run.DestinationLabel(TargetAddress)}";
             if(Order.destinationId!=TargetAddress)view.confirmationDestination.text+="\n주소 불일치 · 100% 감액";
         }
@@ -419,10 +470,12 @@ namespace CookAndRun.Delivery
             if((IsSchoolDelivery?(SchoolCashSelected?stage!=4:SchoolHandDelivery?stage!=3:stage!=6) || !schoolKnockChosen:stage!=4) || !CanDeliver || view.IsReceiptOpen || selectedBag==null)return;
             if(SchoolHandDelivery && !paymentChosen)return;
             int token=run.AttemptToken;
-            string extra=Order.destinationId!=TargetAddress?$"{Destination(Order.destinationId)} 주문을 {Destination(TargetAddress)}에 전달했습니다. 100% 감액됩니다.":null;
+            string recipientId = UsesParkInteraction ? Customer.GetComponent<Stage4ParkResident>()?.RecipientId ?? string.Empty : null;
+            string extra=!UsesParkInteraction && Order.destinationId!=TargetAddress?$"{Destination(Order.destinationId)} 주문을 {Destination(TargetAddress)}에 전달했습니다. 100% 감액됩니다.":null;
             var actions=IsSchoolDelivery?schoolPlan|run.Batch.Calls(run.SelectedOrder):run.Batch.CallsAt(targetRoom)|method;
             if(!run.Batch.Delivery.TryDeliverAccepted(Order.orderId,selectedBag,actions,
-                selectedRevision,true,r=>run.Settle(r,targetRoom,token),extra,out var result,out var rejection,SchoolCashSelected?(int?)changeGiven:null)) {
+                selectedRevision,true,r=>run.Settle(r,targetRoom,token),extra,out var result,out var rejection,
+                SchoolCashSelected?(int?)changeGiven:null,actualRecipientId:recipientId)) {
                 if(paymentView!=null && paymentView.IsOpen)paymentView.ShowMessage(rejection);else view.SetMessage(rejection);return;}
             lastResult=result;stage=5;finishedReaction=false;
             if(paymentView!=null)paymentView.Hide();
@@ -449,13 +502,13 @@ namespace CookAndRun.Delivery
                 if(run.Ended || Flow.Instance.IsEndingPending) {finishedReaction=true;presentationRoutine=null;yield break;}
             } else {
                 if(IsSchoolDelivery && (result.Actions&DeliveryAction.Knock)!=0)yield return new WaitForSeconds(.4f);
-                yield return view.AnimateHandoff(TargetDoor);
+                yield return view.AnimateHandoff(UsesParkInteraction && (result.Actions & DeliveryAction.Hand) != 0 ? Customer : TargetDoor);
             }
             if(run.Ended)yield break;
             float audioSeconds=npcPresentation?0:GameAudio.PlayDelivery(result,result.Success,IsSchoolDelivery?NpcVoice.None:CurrentCustomerVoice,this);
             view.customerPortrait.sprite=CustomerIndex>=0?customers[CustomerIndex].sprite:null;
             view.ShowReaction(result,response,CustomerState!=DeliveryCustomerState.Available);
-            view.ShowCustomerResponse(Resident!=null?"":response);
+            view.ShowCustomerResponse(Resident!=null || firstPerson?.IsParkView==true?"":response);
             if(IsSchoolDelivery)view.speech.gameObject.SetActive(false);
             if(firstPerson==null)yield return new WaitForSeconds(Mathf.Max(1.2f,audioSeconds));
             if(run.Ended)yield break;
@@ -482,10 +535,16 @@ namespace CookAndRun.Delivery
                 foreach(var bag in doorBags)bag.enabled=false;
             }
             int next=System.Array.FindIndex(run.Batch.OrderIds,id=>!run.Batch.Delivery.IsCompleted(id));
-            run.SelectedOrder=Mathf.Max(0,next);UpdateSelected();RefreshWorld();
+            run.SelectedOrder=Mathf.Max(0,next);
+            if (UsesParkInteraction)
+            {
+                run.ViewedOrderIndex = run.SelectedOrder;
+                SetMovementLocked(false);
+            }
+            UpdateSelected();RefreshWorld();
         }
         public void ReturnToShop() {if(CanAct)run.Travel("Kitchen");}
-        string Destination(string id) => IsSchoolDelivery?SchoolOrderWording.Destination(id):id+"호";
+        string Destination(string id) => UsesParkInteraction ? run.DestinationLabel(id) : IsSchoolDelivery?SchoolOrderWording.Destination(id):id+"호";
         /// <summary>ESC/닫기. 결과 처리 중에는 무시하고 실제 호출 기록은 보존한다.</summary>
         public void Close()
         {
@@ -497,6 +556,7 @@ namespace CookAndRun.Delivery
             stage=0;selectedBag=null;method=DeliveryAction.None;view.Hide();
             if(paymentView!=null)paymentView.Hide();
             if(firstPerson!=null)firstPerson.Close();
+            if (UsesParkInteraction) SetMovementLocked(false);
         }
         void LateUpdate()
         {
@@ -510,6 +570,10 @@ namespace CookAndRun.Delivery
             // 기존 Stage1의 봉투 선택/전달 확인 시계 정지는 유지한다.
             bool holdClock=!IsSchoolDelivery && stage!=5 && view.window.activeSelf;
             Flow.Instance.SetBusinessClockSuspended(this,holdClock);
+            SetMovementLocked(modal);
+        }
+        void SetMovementLocked(bool modal)
+        {
             if(modal && !locked) {
                 locked=true;oldMovement=playerMovement.enabled;playerMovement.enabled=false;
                 playerBody.linearVelocity=Vector2.zero;playerAnimator.SetBool("isWalking",false);

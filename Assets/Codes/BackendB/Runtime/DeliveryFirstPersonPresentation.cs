@@ -46,6 +46,7 @@ namespace CookAndRun.Delivery
             // 파생 V3/V4 경로도 같은 프레임에 전체 미니맵 표시를 전환한다.
             overlay.SetActive(true);
             foreach(var map in FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))map.RefreshVisibility();
+            if(IsParkView){OpenPark();return;}
             if(stage3Art!=null){OpenStage3(available);return;}
             if(stage1Art!=null){OpenStage1(available);return;}
             if(motionPack!=null){OpenV4(available);return;}
@@ -187,7 +188,7 @@ namespace CookAndRun.Delivery
             skipAnimation=false;
             reactionVoice=voice;
             yield return DeliverSequence(result,response);
-            if((result.Actions&DeliveryAction.Door)==0 && DoorIsClosed) CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.DoorClose);
+            if(!IsParkView && (result.Actions&DeliveryAction.Door)==0 && DoorIsClosed) CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.DoorClose);
         }
         CookAndRun.Audio.NpcVoice reactionVoice;
         float ReactionAudio(DeliveryResult result)
@@ -205,6 +206,7 @@ namespace CookAndRun.Delivery
         void NpcFootstep() { CookAndRun.Audio.GameAudio.PlayThrottled(CookAndRun.Audio.SoundCue.NpcStep,.22f); }
         IEnumerator DeliverSequence(DeliveryResult result,string response)
         {
+            if(IsParkView){yield return DeliverPark(result,response);yield break;}
             if(stage3Art!=null){yield return DeliverStage3(result,response);yield break;}
             if(stage1Art!=null){yield return DeliverStage1(result,response);yield break;}
             if(motionPack!=null){yield return DeliverV4(result,response);yield break;}
@@ -290,7 +292,7 @@ namespace CookAndRun.Delivery
             armViewport.anchorMin=armViewport.anchorMax=Vector2.one*.5f;armViewport.anchoredPosition=full?Vector2.zero:composition.anchoredPosition;armViewport.sizeDelta=full?area.size:new Vector2(1280,720)*scale;
             if(motionPack!=null)LayoutViewV4();LayoutArms();LayoutSpeech();
         }
-        void LateUpdate() {if(!IsOpen)return;if(stage3Art!=null){TickStage3();return;}if(stage1Art!=null){TickStage1();return;}if(motionPack!=null)TickIdleV4();Layout();if(animationPack==null && Phase==DeliveryPresentationPhase.Choosing && npc.gameObject.activeSelf && Time.time>=idleAt){SetNpc(idleFrame++%2);idleAt=Time.time+.7f;}}
+        void LateUpdate() {if(!IsOpen)return;if(IsParkView){TickPark();return;}if(stage3Art!=null){TickStage3();return;}if(stage1Art!=null){TickStage1();return;}if(motionPack!=null)TickIdleV4();Layout();if(animationPack==null && Phase==DeliveryPresentationPhase.Choosing && npc.gameObject.activeSelf && Time.time>=idleAt){SetNpc(idleFrame++%2);idleAt=Time.time+.7f;}}
         void OnDisable(){if(overlay!=null)Close();}
     }
 }

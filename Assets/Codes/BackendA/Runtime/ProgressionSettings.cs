@@ -54,7 +54,7 @@ namespace CookAndRun.Progression
             var rules = new ChapterRules[5];
             for (int i = 0; i < rules.Length; i++)
                 rules[i] = new ChapterRules(i + 1, i == 4 ? 0 : chapterDuration, chapterTargets[i], i == 4 ? finalAccuracyPercent : 0,
-                    i == 4 ? Stage5DeliveryRace.RoomCount : i < 3 ? 3 : 0);
+                    i == 4 ? Stage5DeliveryRace.RoomCount : i < 4 ? 3 : 0);
             return rules;
         }
     }
