@@ -214,6 +214,8 @@ public sealed class Stage4RivalEventsTests
     {
         yield return new EnterPlayMode();
         float previousDelta = Time.captureDeltaTime;
+        RivalPursuitSettings settings = null;
+        float originalSeparationDistance = 0;
         try
         {
             Application.runInBackground = true;
@@ -284,7 +286,10 @@ public sealed class Stage4RivalEventsTests
 
             float startX = actor.transform.position.x;
             float playerY = delivery.Player.position.y;
-            var settings = (RivalPursuitSettings)Read(chase, "settings");
+            settings = (RivalPursuitSettings)Read(chase, "settings");
+            originalSeparationDistance = settings.loseChaseDistance;
+            // 장거리 달리기와 포박 해제 검증에서는 별도의 거리 이탈을 제외한다.
+            settings.loseChaseDistance = ((SpriteRenderer)Read(chase, "map")).bounds.size.x + 1f;
             delivery.Player.position = new Vector3(startX - settings.approachDistance - .25f, playerY);
             yield return null;
             Assert.IsFalse((bool)Read(chase, "IsChasing"));
@@ -523,6 +528,106 @@ public sealed class Stage4RivalEventsTests
 
             yield return Until(() => run.Ended && !actor.enabled);
             StringAssert.Contains("10초 안에", flow.Session.LastResult.FailureReason);
+        }
+        finally
+        {
+            if (settings != null) settings.loseChaseDistance = originalSeparationDistance;
+            Time.captureDeltaTime = previousDelta;
+        }
+        yield return new ExitPlayMode();
+    }
+
+    [UnityTest] public IEnumerator RivalResumesDeliveryAfterLosingThePlayer()
+    {
+        yield return new EnterPlayMode();
+        float previousDelta = Time.captureDeltaTime;
+        try
+        {
+            Time.captureDeltaTime = .05f;
+            Application.runInBackground = true;
+            GameplayLoadingBridge.SceneLoader = Direct;
+            yield return Direct("Stage_Select");
+            var flow = GameFlowController.Instance;
+            Assert.IsTrue(flow.TrySelectStage(4));
+            yield return Ready("Kitchen");
+            var run = Stage1Run.Instance;
+            yield return Until(() => run.Batch != null && flow.CanAcceptActions);
+            int revision = run.Batch.Delivery.Revision;
+            Assert.IsTrue(flow.LoadGameplayScene(run.DeliveryScene));
+            yield return Ready("Stage4_Delivery");
+            var delivery = Object.FindFirstObjectByType<Stage1DeliveryController>();
+            var rival = Find("CookAndRun.Delivery.RivalDeliveryPursuit");
+            yield return StartParkChase(delivery, rival);
+
+            var settings = (RivalPursuitSettings)Read(rival, "settings");
+            Assert.AreEqual(8f, settings.loseChaseDistance);
+            Assert.AreEqual(1f, settings.loseChaseSeconds);
+            var actor = (SpriteRenderer)Read(rival, "actor");
+            var map = ((SpriteRenderer)Read(rival, "map")).bounds;
+            float playerY = delivery.Player.position.y;
+            float left = map.min.x + .7f, right = map.max.x - .7f;
+
+            void MovePlayer(float x)
+            {
+                delivery.Player.position = new Vector3(Mathf.Clamp(x, left, right), playerY);
+                delivery.playerBody.linearVelocity = Vector2.zero;
+                Physics2D.SyncTransforms();
+            }
+
+            float FarSide() => actor.transform.position.x < map.center.x ? right : left;
+            float Separation() => (float)Read(run, "RivalSeparationElapsed");
+
+            var chase = flow.Session.Stage4CourierChase;
+            MovePlayer(FarSide());
+            yield return Until(() => Separation() >= .25f);
+            Assert.AreSame(chase, flow.Session.Stage4CourierChase);
+            Assert.IsTrue((bool)Read(rival, "RequiresCapture"));
+            MovePlayer(actor.transform.position.x + (actor.transform.position.x < map.center.x ? 4f : -4f));
+            yield return Until(() => Separation() == 0);
+            Assert.IsTrue((bool)Read(rival, "IsChasing"));
+
+            MovePlayer(FarSide());
+            yield return Until(() => Separation() >= .3f);
+            float separated = Separation();
+            flow.SetPaused(true);
+            yield return new WaitForSecondsRealtime(.2f);
+            Assert.AreEqual(separated, Separation());
+            Assert.AreSame(chase, flow.Session.Stage4CourierChase);
+            flow.SetPaused(false);
+
+            yield return Until(() => !(bool)Read(rival, "IsChasing"));
+            Assert.IsFalse(flow.Session.Stage4CourierBound);
+            Assert.IsFalse((bool)Read(rival, "RequiresCapture"));
+            Assert.AreEqual(0f, Separation());
+            Vector2 stopPoint = new Vector2((float)chase.ThiefX, (float)Read(rival, "ground"));
+            var nearest = delivery.customers.Select((sprite, index) => (sprite, index))
+                .OrderBy(entry => ((Vector2)entry.sprite.transform.position - stopPoint).sqrMagnitude).First();
+            Assert.AreEqual(nearest.index, Read(run, "RivalDeliveryStop"));
+            if ((bool)Read(rival, "IsReturning"))
+            {
+                Assert.IsFalse((bool)Read(run, "RivalDeliveryAttemptStarted"));
+                StringAssert.StartsWith("Stage4_Rival_Courier_Run_", actor.sprite.name);
+            }
+
+            yield return Until(() => (bool)Read(run, "RivalDeliveryAttemptStarted"));
+            float doorstepX = (float)Read(rival, "doorstepX");
+            Assert.That(actor.transform.position.x, Is.EqualTo(doorstepX).Within(.01f));
+            Assert.AreEqual(0f, Read(run, "RivalApproachElapsed"));
+            var fill = (Image)Read(rival, "countdownFill");
+            Assert.That(fill.rectTransform.anchorMax.x, Is.EqualTo(.97f).Within(.001f));
+            float viewSide = doorstepX < map.center.x ? 1f : -1f;
+            MovePlayer(doorstepX + viewSide * (settings.approachDistance + .6f));
+            yield return Until(() => (bool)Read(run, "RivalBagHandedOff"));
+            var parcel = (SpriteRenderer)Read(rival, "doorstepBag");
+            Assert.AreSame(nearest.sprite.transform, parcel.transform.parent);
+            Assert.AreEqual(revision, run.Batch.Delivery.Revision);
+            Assert.AreEqual(0, flow.Session.CompletedOrders);
+            Stage3TugPlayTests.Capture("Stage4RivalRedeliversAfterLosingPlayer");
+
+            MovePlayer(doorstepX + viewSide * .65f);
+            yield return Until(() => (bool)Read(rival, "IsChasing"));
+            Assert.AreNotSame(chase, flow.Session.Stage4CourierChase);
+            Assert.IsTrue((bool)Read(rival, "RequiresCapture"));
         }
         finally { Time.captureDeltaTime = previousDelta; }
         yield return new ExitPlayMode();

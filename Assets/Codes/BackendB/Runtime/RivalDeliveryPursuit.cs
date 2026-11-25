@@ -305,12 +305,17 @@ namespace CookAndRun.Delivery
                 return;
             }
 
-            var releasePosition = run.RivalBoundPosition.Value;
+            StartReturnToDoorstep(run.RivalBoundPosition.Value);
+        }
+
+        void StartReturnToDoorstep(Vector2 position)
+        {
             ShowDoorstepBag(false);
-            SelectNearestDoorstep(releasePosition);
-            run.RivalReturnX = releasePosition.x;
+            SelectNearestDoorstep(position);
+            run.RivalReturnX = position.x;
             run.RivalBoundPosition = null;
             run.RivalDeliveryAttemptStarted = false;
+            run.RivalSeparationElapsed = 0;
             distanceTravelled = 0;
             ReturnToDoorstep(0);
         }
@@ -375,9 +380,20 @@ namespace CookAndRun.Delivery
         void Flee(float delta)
         {
             double previous = Chase.ThiefX;
-            Flow.Instance.TickStage4CourierChase(attempt, delta, delivery.Player.position.x, clipToTerrain);
-            ShowRunningPose((float)Chase.ThiefX, (float)Math.Abs(Chase.ThiefX - previous),
+            float playerX = delivery.Player.position.x;
+            Flow.Instance.TickStage4CourierChase(attempt, delta, playerX, clipToTerrain);
+            float rivalX = (float)Chase.ThiefX;
+            ShowRunningPose(rivalX, (float)Math.Abs(Chase.ThiefX - previous),
                 Chase.EscapeDirection < 0, (float)Chase.JumpHeight);
+
+            // 접근 반경보다 바깥에서만 추격을 끊어 바로 재발동하는 일을 막는다.
+            float separationDistance = Mathf.Max(settings.loseChaseDistance, settings.approachDistance + .5f);
+            run.RivalSeparationElapsed = Mathf.Abs(playerX - rivalX) >= separationDistance
+                ? Mathf.Min(settings.loseChaseSeconds, run.RivalSeparationElapsed + delta)
+                : 0f;
+            if (run.RivalSeparationElapsed >= settings.loseChaseSeconds && !Chase.IsJumping &&
+                Flow.Instance.TryEndStage4CourierChase(attempt, expectedBound: false))
+                StartReturnToDoorstep(new Vector2(rivalX, ground));
         }
 
         void ShowRunningPose(float x, float distance, bool left, float elevation = 0)

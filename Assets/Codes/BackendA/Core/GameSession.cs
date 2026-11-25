@@ -347,11 +347,12 @@ namespace CookAndRun.Progression
             return true;
         }
 
-        /// <summary>A 내부: Stage 4 포박 해제 시 도주 상태를 비운다. 실패 시 상태를 유지한다.</summary>
-        public bool TryEndStage4CourierChase()
+        /// <summary>A 내부: 포박 해제(true) 또는 추격 이탈(false) 시 도주 상태를 비운다.
+        /// 현재 도주 단계와 기대한 포박 상태가 일치할 때 true다. 실패 시 상태를 유지한다.</summary>
+        public bool TryEndStage4CourierChase(bool expectedBound = true)
         {
-            if (ChapterNumber != 4 || !CanAcceptActions || !Stage4CourierBound)
-                return false;
+            if (ChapterNumber != 4 || !CanAcceptActions || Stage4CourierBound != expectedBound ||
+                Stage4CourierChase.Phase != ThiefEncounterPhase.Chasing) return false;
             Stage4CourierBound = false;
             Stage4CourierChase = new NeighborhoodTugState();
             return true;

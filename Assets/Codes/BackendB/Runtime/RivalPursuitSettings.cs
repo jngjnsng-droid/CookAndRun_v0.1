@@ -24,6 +24,10 @@ namespace CookAndRun.Delivery
         public Sprite[] boundFrames;
         [Min(.2f)] public float catchDistance = 1.15f;
         [Min(.2f)] public float approachDistance = 3f;
+        [Tooltip("추격을 포기하는 플레이어와의 가로 거리(월드 단위)")]
+        [Min(.2f)] public float loseChaseDistance = 8f;
+        [Tooltip("거리 조건이 연속으로 유지되어야 하는 시간(초)")]
+        [Min(.1f)] public float loseChaseSeconds = 1f;
         [Min(.1f)] public float boundSeconds = 12f;
     }
 }

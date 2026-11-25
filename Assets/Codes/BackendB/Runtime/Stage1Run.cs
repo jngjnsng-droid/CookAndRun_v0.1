@@ -81,6 +81,7 @@ namespace CookAndRun.Delivery
         // 공원 씬 왕복은 배달·포박 경과 시간과 복귀 위치를 유지한다. 도주는 Session이 보관한다.
         internal bool RivalDeliveryAttemptStarted { get; set; }
         internal float RivalApproachElapsed { get; set; }
+        internal float RivalSeparationElapsed { get; set; }
         internal bool RivalBagHandedOff { get; set; }
         internal Vector2? RivalBoundPosition { get; set; }
         internal float RivalBoundElapsed { get; set; }
@@ -216,6 +217,7 @@ namespace CookAndRun.Delivery
         {
             RivalDeliveryAttemptStarted = false;
             RivalApproachElapsed = 0;
+            RivalSeparationElapsed = 0;
             RivalBagHandedOff = false;
             RivalBoundPosition = null;
             RivalBoundElapsed = 0;

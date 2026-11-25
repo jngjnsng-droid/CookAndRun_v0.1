@@ -1138,10 +1138,10 @@ namespace CookAndRun.Progression
         public bool TryBindStage4Courier(int runId)
             => CanAdvanceStage4Courier(runId) && Session.TryBindStage4Courier();
 
-        /// <summary>B 공원 담당: 포박 시간이 끝나면 현재 회차 ID로 도주 종료를 요청한다.
-        /// true면 현재 위치에서 가장 가까운 주민으로 복귀한다. 이전 회차·다른 씬·정지 상태는 false다.</summary>
-        public bool TryEndStage4CourierChase(int runId)
-            => CanAdvanceStage4Courier(runId) && Session.TryEndStage4CourierChase();
+        /// <summary>B 공원 담당: 포박 만료(true) 또는 거리 조건으로 추격 이탈(false)이 확정되면 회차 ID와 기대 포박 상태를 넘긴다.
+        /// true에서만 현재 위치의 가까운 주민에게 복귀한다. 이전 회차·정지·다른 씬·상태 불일치는 false다.</summary>
+        public bool TryEndStage4CourierChase(int runId, bool expectedBound = true)
+            => CanAdvanceStage4Courier(runId) && Session.TryEndStage4CourierChase(expectedBound);
 
         bool CanAdvanceStage4Courier(int runId) => Stage1Mode && CanAcceptActions && Session.RunId == runId &&
             !IsSystemMenuOpen && SceneManager.GetActiveScene().name == "Stage4_Delivery";

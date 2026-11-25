@@ -60,4 +60,6 @@ MonoBehaviour:
   - {fileID: 4885723198505503192, guid: 76e4b39caaf1ec948862379621de3856, type: 3}
   catchDistance: 1.15
   approachDistance: 3
+  loseChaseDistance: 8
+  loseChaseSeconds: 1
   boundSeconds: 12
