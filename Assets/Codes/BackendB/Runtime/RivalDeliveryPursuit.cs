@@ -30,6 +30,7 @@ namespace CookAndRun.Delivery
         ContactFilter2D obstacles;
         const float HintHeight = 56f;
         const int HintFontSize = 23;
+        const float FirstPersonGaugeInset = 16f;
         static readonly Vector2 HintTextPadding = new Vector2(14, 10);
         static readonly Vector2 CatchPromptSize = new Vector2(156, 34);
         static readonly Color32 ApproachGold = new Color32(255, 188, 54, 255);
@@ -519,29 +520,35 @@ namespace CookAndRun.Delivery
         void LateUpdate()
         {
             RefreshChaseHint();
-            if (prompt == null || cameraView == null || !CanAdvance || !spawned ||
-                (IsChasing ? !IsBound && !CanCapture() : !run.RivalDeliveryAttemptStarted))
-            {
-                if (prompt != null) prompt.gameObject.SetActive(false);
-                return;
-            }
+            if (prompt == null) return;
             bool bound = IsBound;
             bool showCountdown = !IsChasing || bound;
+            if (delivery.firstPerson is { IsParkView: true, IsOpen: true })
+            {
+                bool showGauge = CanTick && spawned && (bound || !IsChasing && run.RivalDeliveryAttemptStarted);
+                prompt.gameObject.SetActive(showGauge);
+                if (showGauge)
+                {
+                    UpdatePromptAppearance(bound, showCountdown: true);
+                    PositionFirstPersonGauge();
+                }
+                return;
+            }
+
+            if (cameraView == null || !CanAdvance || !spawned ||
+                (showCountdown ? !bound && !run.RivalDeliveryAttemptStarted : !CanCapture()))
+            {
+                prompt.gameObject.SetActive(false);
+                return;
+            }
             Vector3 point = cameraView.WorldToViewportPoint(new Vector3(actor.transform.position.x, ground + height * 1.13f, 0));
             bool visible = point.z > 0 && (showCountdown || ActorOnScreen());
             prompt.gameObject.SetActive(visible);
             if (!visible) return;
 
-            float gaugeLeft = bound ? 110 : 86;
-            prompt.sizeDelta = showCountdown ? new Vector2(bound ? 268 : 244, HintHeight) : CatchPromptSize;
-            label.fontSize = showCountdown ? HintFontSize : 17;
-            label.rectTransform.offsetMin = showCountdown ? HintTextPadding : Vector2.zero;
-            label.rectTransform.offsetMax = showCountdown
-                ? new Vector2(gaugeLeft - 6 - prompt.sizeDelta.x, -HintTextPadding.y) : Vector2.zero;
-            label.text = bound ? "포획됨" : showCountdown ? "접근" : "F로 도둑 잡기";
-            countdownTrack.rectTransform.offsetMin = new Vector2(gaugeLeft, -9);
-            countdownTrack.gameObject.SetActive(showCountdown);
-
+            UpdatePromptAppearance(bound, showCountdown);
+            prompt.pivot = Vector2.one * .5f;
+            prompt.localScale = Vector3.one;
             Rect viewport = cameraView.pixelRect;
             float marginX = Mathf.Min(.5f, (prompt.sizeDelta.x * .5f + 1) / viewport.width);
             float marginY = Mathf.Min(.5f, (prompt.sizeDelta.y * .5f + 1) / viewport.height);
@@ -557,13 +564,37 @@ namespace CookAndRun.Delivery
                     DeliveryUiLayout.HudObstacles(root, prompt));
                 prompt.anchoredPosition = position - center;
             }
+        }
 
-            if (showCountdown)
-            {
-                float elapsed = bound ? run.RivalBoundElapsed : run.RivalApproachElapsed;
-                float duration = bound ? settings.boundSeconds : Flow.Stage4RivalDeliverySeconds;
-                SetCountdownFill(Mathf.Clamp01(1f - elapsed / duration));
-            }
+        void PositionFirstPersonGauge()
+        {
+            var root = (RectTransform)prompt.parent;
+            var orders = run.hud != null ? (RectTransform)run.hud.ordersPanel.transform : null;
+            float left = DeliveryUiLayout.Visible(orders)
+                ? DeliveryUiLayout.Bounds(orders, root).xMax + 12
+                : root.rect.xMin + FirstPersonGaugeInset;
+            float width = root.rect.xMax - FirstPersonGaugeInset - left;
+            prompt.anchorMin = prompt.anchorMax = prompt.pivot = Vector2.one;
+            prompt.anchoredPosition = new Vector2(-FirstPersonGaugeInset, -FirstPersonGaugeInset);
+            prompt.localScale = Vector3.one * Mathf.Clamp01(width / prompt.sizeDelta.x);
+        }
+
+        void UpdatePromptAppearance(bool bound, bool showCountdown)
+        {
+            float gaugeLeft = bound ? 110 : 86;
+            prompt.sizeDelta = showCountdown ? new Vector2(bound ? 268 : 244, HintHeight) : CatchPromptSize;
+            label.fontSize = showCountdown ? HintFontSize : 17;
+            label.rectTransform.offsetMin = showCountdown ? HintTextPadding : Vector2.zero;
+            label.rectTransform.offsetMax = showCountdown
+                ? new Vector2(gaugeLeft - 6 - prompt.sizeDelta.x, -HintTextPadding.y) : Vector2.zero;
+            label.text = bound ? "포획됨" : showCountdown ? "접근" : "F로 도둑 잡기";
+            countdownTrack.rectTransform.offsetMin = new Vector2(gaugeLeft, -9);
+            countdownTrack.gameObject.SetActive(showCountdown);
+
+            if (!showCountdown) return;
+            float elapsed = bound ? run.RivalBoundElapsed : run.RivalApproachElapsed;
+            float duration = bound ? settings.boundSeconds : Flow.Stage4RivalDeliverySeconds;
+            SetCountdownFill(Mathf.Clamp01(1f - elapsed / duration));
         }
 
         void SetCountdownFill(float remaining)

@@ -469,7 +469,23 @@ public sealed class Stage4RivalEventsTests
                     Assert.IsTrue(delivery.firstPerson.IsOpen);
                     yield return null;
                     Assert.IsTrue(delivery.ActivateInteractionSlot(1));
+                    yield return null;
+                    AssertFirstPersonRivalGauge(delivery, run, chase, "포획됨");
+                    float before = gauge.rectTransform.anchorMax.x;
+                    float elapsedWhenOpened = (float)Read(run, "RivalBoundElapsed");
+                    yield return Until(() => (float)Read(run, "RivalBoundElapsed") >= elapsedWhenOpened + .25f);
+                    Assert.Less(gauge.rectTransform.anchorMax.x, before);
                     delivery.SelectBag("untouched-by-rival");
+                    delivery.OpenConfirmation();
+                    yield return null;
+                    Assert.IsTrue(delivery.view.confirmationDestination.gameObject.activeInHierarchy);
+                    AssertFirstPersonRivalGauge(delivery, run, chase, "포획됨");
+                    Stage3TugPlayTests.Capture("Stage4FirstPersonBoundGauge", Screen.width, Screen.height);
+
+                    run.hud.CloseOrders();
+                    yield return null;
+                    Assert.IsFalse(run.hud.ordersPanel.activeInHierarchy);
+                    AssertFirstPersonRivalGauge(delivery, run, chase, "포획됨");
                 }
                 float lastBound = 0;
                 yield return Until(() =>
@@ -484,11 +500,7 @@ public sealed class Stage4RivalEventsTests
                 Assert.AreEqual(nearest.index, Read(run, "RivalDeliveryStop"));
                 float restartX = (float)Read(chase, "doorstepX");
                 if (release == 0)
-                {
-                    Assert.IsTrue(delivery.firstPerson.IsOpen, "포박 해제는 봉투 선택 중에도 진행된다.");
-                    delivery.Close();
-                    delivery.Player.position = new Vector3(safeX, playerY);
-                }
+                    Assert.IsTrue(delivery.firstPerson.IsOpen, "포박 해제는 봉투 전달 확인 중에도 진행된다.");
                 if (Mathf.Abs(caughtAt.x - restartX) > .2f)
                 {
                     Assert.IsTrue((bool)Read(chase, "IsReturning"));
@@ -504,11 +516,26 @@ public sealed class Stage4RivalEventsTests
                 Assert.AreEqual(0f, Read(run, "RivalApproachElapsed"));
                 Assert.That(gauge.rectTransform.anchorMax.x, Is.EqualTo(.97f).Within(.001f));
                 Assert.IsFalse((bool)Read(run, "RivalBagHandedOff"));
-                Stage3TugPlayTests.Capture("Stage4RivalDeliveryRestart" + release);
+                if (release == 0)
+                {
+                    run.hud.OpenOrders();
+                    yield return null;
+                    AssertFirstPersonRivalGauge(delivery, run, chase, "접근");
+                    Stage3TugPlayTests.Capture("Stage4FirstPersonApproachGauge", Screen.width, Screen.height);
+                }
+                else Stage3TugPlayTests.Capture("Stage4RivalDeliveryRestart" + release);
                 yield return Until(() => (float)Read(run, "RivalApproachElapsed") >= .5f);
                 float approachAge = (float)Read(run, "RivalApproachElapsed");
                 Assert.That(gauge.rectTransform.anchorMax.x,
                     Is.EqualTo(Mathf.Lerp(.03f, .97f, 1f - approachAge / RivalApproachSeconds)).Within(.01f));
+                if (release == 0)
+                {
+                    AssertFirstPersonRivalGauge(delivery, run, chase, "접근");
+                    delivery.Close();
+                    delivery.Player.position = new Vector3(safeX, playerY);
+                    yield return Until(() => gauge.gameObject.activeInHierarchy && ((RectTransform)Read(chase, "prompt")).pivot != Vector2.one);
+                    Assert.That((float)Read(run, "RivalApproachElapsed"), Is.GreaterThanOrEqualTo(approachAge));
+                }
 
                 yield return Until(() => (bool)Read(run, "RivalBagHandedOff"));
                 Assert.AreSame(nearest.sprite.transform, ((SpriteRenderer)Read(chase, "doorstepBag")).transform.parent);
@@ -1179,6 +1206,29 @@ public sealed class Stage4RivalEventsTests
         delivery.Player.position = new Vector3(x, delivery.Player.position.y);
         Physics2D.SyncTransforms();
         yield return Until(() => (bool)Read(rival, "IsChasing"));
+    }
+
+    static void AssertFirstPersonRivalGauge(Stage1DeliveryController delivery, Stage1Run run, Component rival, string state)
+    {
+        Assert.IsTrue(delivery.firstPerson.IsOpen);
+        var gauge = (RectTransform)Read(rival, "prompt");
+        var root = (RectTransform)gauge.parent;
+        Assert.IsTrue(DeliveryUiLayout.Visible(gauge));
+        Assert.AreEqual(Vector2.one, gauge.anchorMin);
+        Assert.AreEqual(Vector2.one, gauge.anchorMax);
+        Assert.AreEqual(new Vector2(-16, -16), gauge.anchoredPosition);
+        Assert.AreEqual(state, gauge.GetComponentInChildren<Text>().text);
+        Assert.Greater(gauge.localScale.x, 0);
+        Assert.IsFalse(gauge.GetComponentsInChildren<Graphic>().Any(graphic => graphic.raycastTarget));
+        var bounds = DeliveryUiLayout.Bounds(gauge, root);
+        Assert.That(root.rect.xMax - bounds.xMax, Is.EqualTo(16).Within(.5f));
+        Assert.That(root.rect.yMax - bounds.yMax, Is.EqualTo(16).Within(.5f));
+        var orders = (RectTransform)run.hud.ordersPanel.transform;
+        if (DeliveryUiLayout.Visible(orders)) Assert.IsFalse(bounds.Overlaps(DeliveryUiLayout.Bounds(orders, root)));
+        var deliveryWindow = (RectTransform)delivery.view.window.transform;
+        if (DeliveryUiLayout.Visible(deliveryWindow))
+            Assert.IsFalse(bounds.Overlaps(DeliveryUiLayout.Bounds(deliveryWindow, root)));
+        Assert.IsFalse(bounds.Overlaps(DeliveryUiLayout.Bounds(delivery.firstPerson.npc.rectTransform, root)));
     }
 
     static IEnumerator VerifyParkOrderBoard(Stage1HUD hud, DeliveryOrder order, bool automatic, bool capture)
