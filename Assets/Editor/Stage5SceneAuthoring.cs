@@ -9,7 +9,7 @@ using UnityEditor.U2D.Sprites;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-/// <summary>5번 두 씬만 저장한다. 공통 Kitchen/Stage1_Start와 원화는 읽기만 한다.</summary>
+/// <summary>5번 실제 주방만 저장한다. Stage5_Start 오프닝 씬과 공통 Kitchen/Stage1_Start는 덮어쓰지 않는다.</summary>
 public static class Stage5SceneAuthoring
 {
     static string ArtPath(string name) => AssetDatabase.GetAssetPath(Resources.Load<Texture2D>("Stage5/" + name));
@@ -29,7 +29,7 @@ public static class Stage5SceneAuthoring
         if (session == null || session.hud == null) throw new InvalidOperationException("공통 Run/HUD 누락");
         Directory.CreateDirectory("Assets/Prefabs/Stage5"); AssetDatabase.Refresh();
         var sessionPrefab = PrefabUtility.SaveAsPrefabAsset(session.gameObject, "Assets/Prefabs/Stage5/Stage5Session.prefab");
-        foreach (string name in new[] { "Stage5_Start", "Stage5_Kitchen" })
+        foreach (string name in new[] { "Stage5_Kitchen" })
         {
             var scene = EditorSceneManager.OpenScene("Assets/Scenes/Kitchen.unity");
             var map = Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).First(r => r.name == "Kitchen");
@@ -50,7 +50,7 @@ public static class Stage5SceneAuthoring
             var source = player.GetComponent<SpriteRenderer>();
             float height = source.bounds.size.y * 245f / 295;
             float feet = map.bounds.min.y + map.bounds.size.y * (132f / 682f) + .02f;
-            player.transform.position = new Vector3(map.bounds.max.x - 1.7f, player.transform.position.y, player.transform.position.z);
+            player.transform.position = new Vector3(map.bounds.center.x, player.transform.position.y, player.transform.position.z);
             source.forceRenderingOff = true;
             source.enabled = false; // 편집 상태에서도 기본 주인공이 겹쳐 보이지 않게 저장한다.
             var white = Preview("Stage5 Editor Player", Sprites("ProtagonistIdleWalkV4").Single(),

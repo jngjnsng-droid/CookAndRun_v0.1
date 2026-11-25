@@ -176,7 +176,7 @@ namespace CookAndRun.Delivery
             string scene=SceneManager.GetActiveScene().name;
             // 초기화 전과 시작 중간 씬에서는 HUD를 숨긴다. 오프닝 중에는 기존 로딩 잠금을 따른다.
             if(canvas!=null)canvas.enabled=run!=null && run.Batch!=null && flow!=null &&
-                titleOnlyCanvas==null && !flow.IsSwitchingScene && !flow.IsStage1OpeningPending && !flow.IsStage3OpeningPending && !flow.IsStage2OpeningPending && !flow.IsEndingPending && flow.Session.LoadingDepth==0 && scene!="MainPlay" && scene!="Stage1_Start" && scene!="Stage2_Start";
+                titleOnlyCanvas==null && !flow.IsSwitchingScene && !flow.IsStage1OpeningPending && !flow.IsStage3OpeningPending && !flow.IsStage2OpeningPending && !flow.IsEndingPending && flow.Session.LoadingDepth==0 && scene!="MainPlay" && scene!="Stage1_Start" && scene!="Stage2_Start" && scene!="Stage5_Start";
         }
         void LateUpdate() {
             SyncDestinationOrders();

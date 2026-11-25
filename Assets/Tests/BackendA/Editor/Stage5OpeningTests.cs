@@ -144,6 +144,8 @@ public sealed class Stage5OpeningTests
         yield return null;
         Assert.IsTrue(flow.CanAcceptActions);Assert.AreEqual(1,Time.timeScale);
         Assert.IsNull(GameObject.Find("Stage5Host"));Assert.IsNull(GameObject.Find("Stage5CutsceneCanvas"));
+        var run = CookAndRun.Delivery.Stage1Run.Instance;
+        if(run != null && run.hud != null) Assert.IsFalse(run.hud.GetComponent<Canvas>().enabled, "독립 오프닝 프리뷰에 본편 HUD가 겹치면 안 된다.");
         var finalBounds=GameObject.Find("Stage5Backdrop").GetComponent<SpriteRenderer>().bounds;
         Assert.AreEqual(Mathf.Lerp(finalBounds.min.x,finalBounds.max.x,Field<float>(Settings,"chefStartX")),chef.transform.position.x,.001);
         Assert.AreEqual(Mathf.Lerp(finalBounds.min.x,finalBounds.max.x,Field<float>(Settings,"rivalStartX")),rival.transform.position.x,.001);

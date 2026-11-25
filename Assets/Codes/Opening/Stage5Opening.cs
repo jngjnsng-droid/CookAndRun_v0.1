@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using Unity.Cinemachine;
 
 namespace CookAndRun.Opening
 {
@@ -28,6 +29,8 @@ namespace CookAndRun.Opening
         Rect originalCameraRect;
         Color originalBackground;
         CameraClearFlags originalClear;
+        readonly Dictionary<SpriteRenderer,bool> previousRenderers=new Dictionary<SpriteRenderer,bool>();
+        readonly Dictionary<Behaviour,bool> previousDrivers=new Dictionary<Behaviour,bool>();
         readonly Dictionary<Canvas,bool> previousCanvases=new Dictionary<Canvas,bool>();
         /// <summary>테스트/프론트 읽기: 단계 이름. 구독 없이 현재 상태를 읽으며 게임 상태 변경에 사용하지 않는다.</summary>
         public string Phase { get; private set; }="Loading";
@@ -41,6 +44,19 @@ namespace CookAndRun.Opening
             if(scene.name!="Stage5_Start")return;
             foreach(var root in scene.GetRootGameObjects())if(root.GetComponentInChildren<Stage5Opening>(true)!=null)return;
             var go=new GameObject("Stage5Opening");SceneManager.MoveGameObjectToScene(go,scene);go.AddComponent<Stage5Opening>();
+        }
+        void Awake()
+        {
+            // 시작 씬에 편집용 주방/캐릭터가 저장돼 있어도 연출 전용 표시와 겹치지 않게 보관한다.
+            // 오프닝 소유 오브젝트는 이후 Build에서 만들므로 여기에 포함되지 않는다.
+            foreach(var root in gameObject.scene.GetRootGameObjects())
+            {
+                foreach(var renderer in root.GetComponentsInChildren<SpriteRenderer>(true))
+                { previousRenderers[renderer]=renderer.enabled;renderer.enabled=false; }
+                foreach(var driver in root.GetComponentsInChildren<Behaviour>(true))
+                    if(driver is CinemachineBrain || driver is CookAndRun.Cooking.BurgerCameraFraming || driver is PlayerMovement || driver is Animator)
+                    { previousDrivers[driver]=driver.enabled;driver.enabled=false; }
+            }
         }
         IEnumerator Start()
         {
@@ -248,6 +264,8 @@ namespace CookAndRun.Opening
             GameplayLoadingBridge.HoldStage5PreviewClock(this,false);
             if(world!=null)world.SetActive(false);if(ui!=null)ui.SetActive(false);
             foreach(var pair in previousCanvases)if(pair.Key!=null)pair.Key.enabled=pair.Value;
+            foreach(var pair in previousRenderers)if(pair.Key!=null)pair.Key.enabled=pair.Value;
+            foreach(var pair in previousDrivers)if(pair.Key!=null)pair.Key.enabled=pair.Value;
             if(view!=null){view.transform.position=originalCameraPosition;view.orthographicSize=originalCameraSize;view.rect=originalCameraRect;view.backgroundColor=originalBackground;view.clearFlags=originalClear;}
         }
         void OnDestroy(){if(ui!=null)Destroy(ui);if(bubbleSprite!=null)Destroy(bubbleSprite);}

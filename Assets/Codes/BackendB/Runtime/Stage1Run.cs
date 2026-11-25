@@ -136,7 +136,8 @@ namespace CookAndRun.Delivery
         }
         System.Collections.IEnumerator Start()
         {
-            while (Flow.EnsureExists().IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive) yield return null;
+            while (Flow.EnsureExists().IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive ||
+                (SceneManager.GetActiveScene().name == "Stage5_Start" && !Flow.Instance.Stage5Mode)) yield return null;
             EnsureStarted();
         }
         void OnLoaded(Scene s,LoadSceneMode m)
@@ -151,6 +152,8 @@ namespace CookAndRun.Delivery
             if(started)return;
             var f=Flow.EnsureExists();
             if(f.IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive)return;
+            // 오프닝 씬에 저장된 Run은 5번 회차가 준비되기 전에 1번 회차를 만들면 안 된다.
+            if(SceneManager.GetActiveScene().name=="Stage5_Start" && !f.Stage5Mode)return;
             if(stageData!=null)revenueTarget=stageData.revenueTarget;
             if(SceneManager.GetActiveScene().name=="Stage4_Start" && !f.IsStage3OpeningPending && !practiceMode)return;
             if(SceneManager.GetActiveScene().name=="Stage3_Start" && !f.IsStage3OpeningPending && !practiceMode)return;
