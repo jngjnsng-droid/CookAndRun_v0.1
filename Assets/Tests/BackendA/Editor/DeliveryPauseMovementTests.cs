@@ -44,6 +44,11 @@ public sealed class DeliveryPauseMovementTests
             {
                 var scene = SceneManager.CreateScene(name);
                 SceneManager.SetActiveScene(scene);
+                var cameraObject = new GameObject("MovementCamera");
+                cameraObject.tag = "MainCamera";
+                var view = cameraObject.AddComponent<Camera>(); view.orthographic = true;
+                view.transform.position = new Vector3(0, 0, -10);
+                view.orthographicSize = name == "Tutorial_delivery" ? 3.15f : name == "Stage2_Delivery" ? 5.4f : 3f;
                 var player = new GameObject("MovementProbe");
                 player.SetActive(false);
                 var body = player.AddComponent<Rigidbody2D>(); body.gravityScale = 0;
@@ -56,6 +61,20 @@ public sealed class DeliveryPauseMovementTests
                 Assert.AreEqual(expected.x, Read(movement, "walkSpeed"), name);
                 Assert.AreEqual(expected.y, Read(movement, "runSpeed"), name);
                 Assert.IsTrue((bool)Read(movement, "allowRunning"), name);
+                // 직렬화 숫자가 아니라 실제 물리 속도를 화면 좌표로 투영하여 주방과 비교한다.
+                foreach (float aspect in new[] { 16f / 9f, 4f / 3f, 21f / 9f })
+                {
+                    view.aspect = aspect;
+                    float kitchenSize = 5.1f * Mathf.Max(1f, (16f / 9f) / aspect);
+                    foreach (float speed in new[] { expected.x, expected.y })
+                    {
+                        movement.GetType().GetField("moveX", Flags).SetValue(movement, 1f);
+                        movement.GetType().GetField("currentSpeed", Flags).SetValue(movement, speed);
+                        Call(movement, "FixedUpdate");
+                        float screenDistance = view.WorldToViewportPoint(Vector3.right * body.linearVelocity.x).x - view.WorldToViewportPoint(Vector3.zero).x;
+                        Assert.That(screenDistance, Is.EqualTo(speed / (2f * kitchenSize * aspect)).Within(.00001f), name);
+                    }
+                }
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Escape)); InputSystem.Update();
                 Assert.IsTrue(keyboard.escapeKey.wasPressedThisFrame, "ESC input: " + name);
                 Assert.IsTrue(GameplayLoadingBridge.CanOpenSystemMenu, "Menu gate: " + name);

@@ -8,6 +8,21 @@ public class PlayerMovement : MonoBehaviour
     [Tooltip("주방과 모든 배달 씬은 달리기를 허용한다.")]
     public bool allowRunning = true;
 
+    /// <summary>이동/발소리 담당 읽기: 배달 카메라 배율에 따른 월드 이동 보정값(무단위).
+    /// 매 물리 프레임 읽으며 주방은 1이다. 카메라가 없거나 원근 카메라이면 1로 유지한다.
+    /// 주방의 5.1 기준 시야와 좁은 화면 보정을 사용하여 같은 화면 거리/초로 이동한다.</summary>
+    public float MovementSpeedScale
+    {
+        get
+        {
+            if (!CookAndRun.Progression.GameplayLoadingBridge.IsDeliveryScene(gameObject.scene.name)) return 1f;
+            var view = Camera.main;
+            if (view == null || !view.orthographic) return 1f;
+            float kitchenSize = 5.1f * Mathf.Max(1f, (16f / 9f) / Mathf.Max(.001f, view.aspect));
+            return view.orthographicSize / kitchenSize;
+        }
+    }
+
     private float currentSpeed;
 
     private Rigidbody2D rb;
@@ -95,7 +110,7 @@ public class PlayerMovement : MonoBehaviour
         }
 
         rb.linearVelocity = new Vector2(
-            moveX * currentSpeed,
+            moveX * currentSpeed * MovementSpeedScale,
             rb.linearVelocity.y
         );
     }
