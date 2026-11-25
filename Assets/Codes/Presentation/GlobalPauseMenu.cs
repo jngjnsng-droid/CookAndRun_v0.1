@@ -87,7 +87,8 @@ namespace CookAndRun.Presentation
                     rect.sizeDelta = new Vector2(444f, 68f);
                 }
                 button.onClick.RemoveAllListeners();
-                button.onClick.AddListener(() => actions[i].Invoke());
+                var action = actions[i];
+                button.onClick.AddListener(() => action.Invoke());
                 var buttonText = button.GetComponentInChildren<Text>();
                 if (buttonText != null) buttonText.text = labels[i];
             }
@@ -106,23 +107,24 @@ namespace CookAndRun.Presentation
         void Update()
         {
             if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame || GameplayLoadingBridge.PauseShortcutConsumedThisFrame) return;
-            if (!GameplayLoadingBridge.IsSystemMenuOpen && !opening && !CanOpenInKitchen())
-                return; // 조립/배달 등 화면의 자체 ESC 닫기 처리를 보존한다.
+            if (!GameplayLoadingBridge.IsSystemMenuOpen && !opening && !CanOpenInGameplay())
+                return; // 조립/배달 모달이 입력을 소유하면 자체 ESC 닫기 처리를 보존한다.
             GameplayLoadingBridge.ConsumePauseShortcut();
             if (GameplayLoadingBridge.IsSystemMenuOpen && settingsPanel.activeSelf && panel.activeSelf) CloseSettings();
             else if (GameplayLoadingBridge.IsSystemMenuOpen || opening) ResumeGame();
             else OpenMenu();
         }
-        private static bool CanOpenInKitchen()
+        private static bool CanOpenInGameplay()
         {
-            return GameplayLoadingBridge.IsKitchenScene(SceneManager.GetActiveScene().name) && !BurgerAssemblyOverlay.BlocksKitchenInput &&
+            string scene = SceneManager.GetActiveScene().name;
+            return (GameplayLoadingBridge.IsKitchenScene(scene) || GameplayLoadingBridge.IsDeliveryScene(scene)) && !BurgerAssemblyOverlay.BlocksKitchenInput &&
                 GameplayLoadingBridge.CanOpenSystemMenu;
         }
-        /// <summary>프론트 ESC/일시정지 버튼 요청. 주방 플레이 중에만 열며 조립/로딩/다른 씬에서는 무시한다.
+        /// <summary>프론트 ESC/일시정지 버튼 요청. 주방과 튜토리얼·모든 배달/연습 맵에서 열며 조립/로딩 중에는 무시한다.
         /// 인자·반환값 없음. 실제 정지는 A가 처리하며 화면은 시간을 직접 변경하지 않는다.</summary>
         public void OpenMenu()
         {
-            if (!CanOpenInKitchen() || opening || GameplayLoadingBridge.IsSystemMenuOpen || !GameplayLoadingBridge.SetSystemMenuOpen(true)) return;
+            if (!CanOpenInGameplay() || opening || GameplayLoadingBridge.IsSystemMenuOpen || !GameplayLoadingBridge.SetSystemMenuOpen(true)) return;
             CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.MenuOpen);
             opening = true; int request = ++operation;
             StartCoroutine(CaptureAndShow(request));

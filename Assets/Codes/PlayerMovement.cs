@@ -5,7 +5,7 @@ public class PlayerMovement : MonoBehaviour
 {
     public float walkSpeed = 4f;
     public float runSpeed = 5.6f;
-    [Tooltip("학교 복도 씬은 걷기만 허용한다. 주방/다른 배달 씬은 기존 달리기를 유지한다.")]
+    [Tooltip("주방과 모든 배달 씬은 달리기를 허용한다.")]
     public bool allowRunning = true;
 
     private float currentSpeed;
@@ -23,6 +23,15 @@ public class PlayerMovement : MonoBehaviour
         spriteRenderer = GetComponent<SpriteRenderer>();
         animator = GetComponent<Animator>();
 
+        string scene = gameObject.scene.name;
+        if (CookAndRun.Progression.GameplayLoadingBridge.IsKitchenScene(scene) ||
+            CookAndRun.Progression.GameplayLoadingBridge.IsDeliveryScene(scene))
+        {
+            var speeds = CookAndRun.Progression.GameplayLoadingBridge.GameplayMovementSpeeds(scene);
+            walkSpeed = speeds.x;
+            runSpeed = speeds.y;
+            allowRunning = true;
+        }
         currentSpeed = walkSpeed;
         if (!TryGetComponent<PlayerMotionFeedback>(out _)) gameObject.AddComponent<PlayerMotionFeedback>();
     }
@@ -30,8 +39,8 @@ public class PlayerMovement : MonoBehaviour
     private void Update()
     {
         if (CookAndRun.Cooking.BurgerAssemblyOverlay.BlocksKitchenInput ||
-            (CookAndRun.Progression.GameFlowController.Instance != null &&
-            CookAndRun.Progression.GameFlowController.Instance.IsLoading))
+            CookAndRun.Progression.GameplayLoadingBridge.IsLoading ||
+            CookAndRun.Progression.GameplayLoadingBridge.IsSystemMenuOpen)
         {
             moveX = 0f;
             if (animator != null) { animator.SetBool("isWalking", false); animator.SetFloat("SpeedY", 0f); }
@@ -78,8 +87,8 @@ public class PlayerMovement : MonoBehaviour
         if (rb == null) return;
 
         if (CookAndRun.Cooking.BurgerAssemblyOverlay.BlocksKitchenInput ||
-            (CookAndRun.Progression.GameFlowController.Instance != null &&
-            CookAndRun.Progression.GameFlowController.Instance.IsLoading))
+            CookAndRun.Progression.GameplayLoadingBridge.IsLoading ||
+            CookAndRun.Progression.GameplayLoadingBridge.IsSystemMenuOpen)
         {
             rb.linearVelocity = new Vector2(0, rb.linearVelocity.y);
             return;

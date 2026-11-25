@@ -106,7 +106,7 @@ namespace CookAndRun.Delivery.Editor
             follow.GetComponent<Camera>().orthographicSize=SchoolCorridorLayout.CameraHalfHeight;
             const float floor=-2.15f;
             c.player.localScale*=1.7f;c.player.position=new Vector3(-13f,floor+.55f*1.7f,0);
-            var movement=new SerializedObject(c.playerMovement);movement.FindProperty("allowRunning").boolValue=false;movement.ApplyModifiedPropertiesWithoutUndo();
+            var movement=new SerializedObject(c.playerMovement);movement.FindProperty("allowRunning").boolValue=true;movement.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(c.playerMovement);PrefabUtility.RecordPrefabInstancePropertyModifications(c.playerMovement);
             // 기존 배달 표시기는 부모 배율을 상쇄한다. 학교 물리 크기에 맞춰 보이는 키와 발 보정도 함께 확대한다.
             var playerArt=c.player.GetComponent<DeliveryCharacterPresentation>();
