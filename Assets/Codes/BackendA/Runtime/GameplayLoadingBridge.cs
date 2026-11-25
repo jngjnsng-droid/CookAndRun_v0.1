@@ -16,7 +16,7 @@ namespace CookAndRun.Progression
         /// <summary>조리·이동 담당의 씬 이름 판별. 일반 주방과 결승 전용 주방이면 true다.</summary>
         public static bool IsKitchenScene(string name) => name == "Kitchen" || IsStage5KitchenScene(name);
         /// <summary>결승 배치 담당의 씬 이름 판별. 전용 주방에서만 true다.</summary>
-        public static bool IsStage5KitchenScene(string name) => name == "Stage5_Kitchen" || name == "Stage5_Start";
+        public static bool IsStage5KitchenScene(string name) => name == "Stage5_Kitchen";
         /// <summary>공통 실패 화면 담당 읽기: 확정된 강제 실패 사유. 일반 실패/진행 중이면 빈 문자열이다.
         /// 새 화면에서도 현재 값을 읽으며 정산/저장을 변경하지 않는다.</summary>
         public static string StageFailureReason => GameFlowController.Instance?.Session.LastResult?.FailureReason ?? "";
@@ -26,6 +26,20 @@ namespace CookAndRun.Progression
         /// <summary>결과 화면의 사유 표시용 읽기. 제한시간이 있는 현재 회차의 시간이 0초일 때만 true.
         /// 관리자가 없으면 false. 새 화면도 즉시 읽을 수 있고 시간 변경/추가 Tick은 금지한다.</summary>
         public static bool StageTimeExpired => GameFlowController.Instance!=null && GameFlowController.Instance.Session.CurrentRules.HasTimeLimit && GameFlowController.Instance.Session.RemainingSeconds<=0;
+#if UNITY_EDITOR
+        /// <summary>에디터 메뉴 전용: 0은 저장 차단, 1~5는 해당 엔딩 예약, -1/-2는 1번/튜토리얼 오프닝, -3은 튜토리얼 완료 소개. 준비 전이면 false, 다음 에디터 업데이트에 재시도한다.</summary>
+        public static bool BeginEditorCutscenePreview(int endingStage)=>GameFlowController.EnsureExists().BeginEditorCutscenePreview(endingStage);
+#endif
+        /// <summary>5번 프론트/B 읽기: 오프닝 완료 후 입력 허용 여부. 구독 없이 현재 상태를 읽는다.</summary>
+        public static bool CanPreviewStage5 => GameFlowController.Instance!=null && GameFlowController.Instance.IsStage5OpeningReady && GameFlowController.Instance.CanAcceptActions;
+        /// <summary>5번 컷신 종료/스킵 담당: 시작 때 받은 token(회차 ID)으로 한 번 요청. 이전/중복/잘못된 씬이면 false.</summary>
+        public static bool CompleteStage5Opening(int token)=>GameFlowController.Instance!=null && GameFlowController.Instance.CompleteStage5Opening(token);
+        /// <summary>5번 미리보기 소유자가 시작 시 held=true, OnDisable 시 false 요청. owner는 소유 컴포넌트.
+        /// 오프닝과 독립 프리뷰의 시계만 보류하며 입력/점수/재화는 변경하지 않는다. 관리자 없음은 무시한다.</summary>
+        public static void HoldStage5PreviewClock(UnityEngine.Object owner,bool held)
+        {
+            if(GameFlowController.Instance!=null)GameFlowController.Instance.SetBusinessClockSuspended(owner,held);
+        }
         /// <summary>엔딩 프론트 매 프레임 조회. A의 예약 여부이며 UI/재화 변경 없음, 구독/해제 불필요.</summary>
         public static bool IsStage1EndingPending => GameFlowController.Instance != null && GameFlowController.Instance.IsStage1EndingPending;
         /// <summary>엔딩 시작 때 보관하는 회차 ID(단위 없음). 예약 없음은 -1.</summary>
@@ -63,6 +77,14 @@ namespace CookAndRun.Progression
 
         /// <summary>프론트 매 프레임/새 화면 조회: 현재 챕터 번호. 세션 없으면 -1, 시간/재화 변경 없음.</summary>
         public static int CurrentChapterNumber => GameFlowController.Instance!=null ? GameFlowController.Instance.Session.ChapterNumber : -1;
+        /// <summary>5번 엔딩 프론트 읽기. 성공 예약만 true. 활성화 시 현재 값을 읽고 Changed 알림은 GameFlowController에서 구독/해제한다.</summary>
+        public static bool IsStage5EndingPending => GameFlowController.Instance!=null && GameFlowController.Instance.IsStage5EndingPending;
+        /// <summary>프론트가 종료 화면의 회차 유효성을 확인할 때 읽는다. 관리자 없음은 -1, 구독 없이 현재 값을 읽으며 상태를 변경하지 않는다.</summary>
+        public static int CurrentRunToken => GameFlowController.Instance!=null ? GameFlowController.Instance.Session.RunId : -1;
+        /// <summary>프론트가 5번 엔딩 시작 시 보관할 회차 ID. 대기 없음은 -1이며 상태를 변경하지 않는다.</summary>
+        public static int Stage5EndingToken => IsStage5EndingPending ? GameFlowController.Instance.Session.RunId : -1;
+        /// <summary>프론트가 암전/스킵 정리 후 현재 토큰으로 호출. 실패/중복은 false, 성공은 기존 저장·결과 처리 한 번만 수행한다.</summary>
+        public static bool CompleteStage5Ending(int token) => GameFlowController.Instance!=null && GameFlowController.Instance.CompleteStage5Ending(token);
         /// <summary>공통 엔딩 프론트 조회: 암전 대기 여부. 구독 불필요, 새 화면에서 즉시 읽는다.</summary>
         public static bool IsGenericEndingPending => GameFlowController.Instance!=null && GameFlowController.Instance.IsGenericEndingPending;
         /// <summary>공통 엔딩 시작 때 저장할 RunId. 대기 없으면 -1, 단위 없음.</summary>

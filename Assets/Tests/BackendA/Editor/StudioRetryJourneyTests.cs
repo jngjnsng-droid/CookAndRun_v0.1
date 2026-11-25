@@ -28,7 +28,7 @@ public class StudioRetryJourneyTests
     static IEnumerator ExerciseRetries()
     {
         yield return SceneManager.LoadSceneAsync("Stage5_Start");
-        yield return ConfirmGuide("Stage5_Start");
+        yield return ConfirmGuide("Stage5_Kitchen");
         var flow = GameFlowController.Instance;
         int firstAttempt = flow.Session.RunId;
         Assert.IsFalse(flow.IsStageCleared(5));
@@ -92,7 +92,11 @@ public class StudioRetryJourneyTests
     static IEnumerator Until(Func<bool> ready)
     {
         float deadline = Time.realtimeSinceStartup + 45;
-        while (!ready() && Time.realtimeSinceStartup < deadline) yield return null;
+        while (!ready() && Time.realtimeSinceStartup < deadline) {
+            var opening=UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).FirstOrDefault(c=>c.GetType().Name=="Stage5Opening");
+            if(opening!=null)opening.GetType().GetMethod("Skip").Invoke(opening,null);
+            yield return null;
+        }
         Assert.IsTrue(ready(), "결승 재도전 대기 시간 초과 / " + SceneManager.GetActiveScene().name);
     }
 }

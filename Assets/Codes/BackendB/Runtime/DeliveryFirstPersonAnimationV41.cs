@@ -59,7 +59,9 @@ namespace CookAndRun.Delivery
         }
         IEnumerator Timeline(float seconds,Action<float> sample)
         {
-            float time=0;sample(0);while(time<seconds){yield return null;if(Time.deltaTime>0){time=Mathf.Min(seconds,time+Time.deltaTime);sample(time);}}
+            float time=0;sample(0);while(time<seconds && !SkipAnimationRequested()){yield return null;if(Time.deltaTime>0){time=Mathf.Min(seconds,time+Time.deltaTime);sample(time);}}
+            while(Time.deltaTime<=0)yield return null;
+            if(time<seconds)sample(seconds);
         }
         IEnumerator CallV41(DeliveryAction action)
         {

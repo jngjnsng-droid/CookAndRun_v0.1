@@ -28,7 +28,7 @@ public sealed class Stage5DuelTests
         if (Application.isPlaying) yield return new ExitPlayMode();
     }
     [Test]
-    public void BothSavedScenesAlreadyContainTheDuelKitchen()
+    public void SavedGameplaySceneContainsTheDuelKitchen()
     {
         foreach (string file in new[] { "ProtagonistRunV3", "RivalRunV3" })
         {
@@ -36,7 +36,7 @@ public sealed class Stage5DuelTests
             Assert.AreEqual(1536, texture.width, "기존 3열 원본 폭을 보존한다.");
             Assert.AreEqual(1024, texture.height);
         }
-        foreach (string name in new[] { "Stage5_Start", "Stage5_Kitchen" })
+        foreach (string name in new[] { "Stage5_Kitchen" })
         {
             var scene = EditorSceneManager.OpenScene("Assets/Scenes/" + name + ".unity");
             var renderers = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<SpriteRenderer>(true)).ToArray();
@@ -98,7 +98,7 @@ public sealed class Stage5DuelTests
         Application.runInBackground=true;
         yield return SceneManager.LoadSceneAsync("MainPlay");yield return null;
         Flow.EnsureExists();
-        yield return SceneManager.LoadSceneAsync("Stage5_Start");
+        yield return SceneManager.LoadSceneAsync("Stage5_Kitchen");
         yield return Until(()=>Flow.Instance!=null && Flow.Instance.Stage5Mode && Flow.Instance.CanAcceptActions && Stage1Run.Instance?.Batch!=null);
         yield return null;yield return null;
         var flow=Flow.Instance;var run=Stage1Run.Instance;
@@ -376,7 +376,7 @@ public sealed class Stage5DuelTests
     {
         Application.runInBackground = true;
         yield return SceneManager.LoadSceneAsync("MainPlay"); yield return null;
-        yield return SceneManager.LoadSceneAsync("Stage5_Start");
+        yield return SceneManager.LoadSceneAsync("Stage5_Kitchen");
         yield return Until(() => GameObject.Find("Stage3TitleCanvas") != null);
         Assert.IsTrue(Flow.Instance.IsStage5OpeningPending);
         Assert.AreEqual(0, Flow.Instance.Session.ElapsedSeconds, .001);

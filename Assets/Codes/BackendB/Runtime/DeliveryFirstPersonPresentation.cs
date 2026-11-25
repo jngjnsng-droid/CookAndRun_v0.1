@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 namespace CookAndRun.Delivery
 {
@@ -140,16 +141,30 @@ namespace CookAndRun.Delivery
             if(audioSource!=null && clip!=null) { audioSource.mute=Application.isBatchMode;audioSource.PlayOneShot(clip); }
             else CookAndRun.Audio.GameAudio.Play(fallback);
         }
+        bool skipAnimation;
+        bool SkipAnimationRequested()
+        {
+            if (Time.timeScale > 0 && Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
+                skipAnimation = true;
+            return skipAnimation;
+        }
         IEnumerator Animate(float seconds,Action<float> sample)
         {
-            float elapsed=0;while(elapsed<seconds) {if(Time.deltaTime>0){sample(Mathf.SmoothStep(0,1,elapsed/seconds));elapsed+=Time.deltaTime;}yield return null;}
-            while(Time.deltaTime<=0)yield return null;sample(1);
+            float elapsed=0;
+            while(elapsed<seconds && !SkipAnimationRequested())
+            {
+                if(Time.deltaTime>0){sample(Mathf.SmoothStep(0,1,elapsed/seconds));elapsed+=Time.deltaTime;}
+                yield return null;
+            }
+            while(Time.deltaTime<=0)yield return null;
+            sample(1); // 마지막 자세/문 상태를 적용하고 기존 정산 흐름으로 반환한다.
         }
         Vector2 InComposition(Vector3 world) => composition.InverseTransformPoint(world);
         /// <summary>Controller가 호출 기록을 승인한 후 호출. scaled 초를 사용하므로 명시적 일시정지 중 멈춘다. 반환 후 직접 전달을 허용한다.</summary>
         public IEnumerator Call(DeliveryAction action)
         {
             if(stage3Art!=null){yield return CallStage3(action);yield break;}
+            skipAnimation=false;
             if(stage1Art!=null){yield return CallStage1(action);yield break;}
             if(motionPack!=null){yield return CallV4(action);yield break;}
             if(animationPack!=null){yield return CallV3(action);yield break;}
@@ -169,6 +184,7 @@ namespace CookAndRun.Delivery
         public IEnumerator Deliver(DeliveryResult result,string response, CookAndRun.Audio.NpcVoice voice=CookAndRun.Audio.NpcVoice.Female)
         {
             // 프론트/B: 실제 NPC 음색을 전달. 문 앞 배달은 음성을 생략. 기존 결과를 읽기만 한다.
+            skipAnimation=false;
             reactionVoice=voice;
             yield return DeliverSequence(result,response);
             if((result.Actions&DeliveryAction.Door)==0 && DoorIsClosed) CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.DoorClose);
@@ -243,8 +259,8 @@ namespace CookAndRun.Delivery
             if(stage3Art!=null){LayoutStage3Speech();return;}
             Vector2 head=npc.gameObject.activeSelf?InComposition(npcHead.position):new Vector2(-85,-205);
             float maxWidth=animationPack!=null?Mathf.Clamp(625-head.x-24,280,455):455;
-            float width=Mathf.Clamp(notice.preferredWidth+44,280,maxWidth);notice.rectTransform.sizeDelta=new Vector2(width-38,110);
-            float height=Mathf.Clamp(notice.preferredHeight+42,92,180);Vector2 position=head+new Vector2(width*.5f+35,height*.5f+20);
+            float width=Mathf.Clamp(notice.preferredWidth+32,180,maxWidth);notice.rectTransform.sizeDelta=new Vector2(width-38,110);
+            float height=Mathf.Clamp(notice.preferredHeight+28,64,180);Vector2 position=head+new Vector2(width*.5f+35,height*.5f+20);
             // Stage1 문 앞 배달 안내는 커진 바닥 봉투를 가리지 않도록 화면 중앙 위에 둔다.
             if(stage1Art!=null && !npc.gameObject.activeSelf)position=new Vector2(0,70);
             var area=((RectTransform)overlay.transform).rect;float scale=Mathf.Max(.01f,composition.localScale.x);Vector2 half=area.size/(2*scale);

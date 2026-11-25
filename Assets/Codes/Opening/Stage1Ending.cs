@@ -51,7 +51,7 @@ namespace CookAndRun.Opening
                 StartCoroutine(Play());
             }
             if(running && settings != null && settings.allowSpaceSkip && Keyboard.current != null &&
-                Keyboard.current.spaceKey.wasPressedThisFrame) Skip();
+                Keyboard.current.spaceKey.wasPressedThisFrame && !GameplayLoadingBridge.IsSystemMenuOpen) Skip();
         }
         /// <summary>프론트 스킵 입력 담당: 재생 중 호출. 인자/반환 없음, 중복은 무해하다.
         /// 주방 로딩은 마친 뒤 A 완료를 한 번 요청한다. 재화/시간을 직접 변경하지 않는다.</summary>

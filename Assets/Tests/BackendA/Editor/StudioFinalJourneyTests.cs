@@ -182,7 +182,7 @@ public sealed class StudioFinalJourneyTests
                 Press(guest, "Desk/Payment/PaymentChoices/Prepaid");
             }
             Assert.IsTrue(run.Batch.Delivery.GetResult(order.orderId).Success);
-            Assert.AreEqual(room == 3 ? 1 : 0, ended);
+            Assert.AreEqual(0, ended, "승리 엔딩 완료 전에는 결과 알림을 보내지 않는다.");
             if (room < 3)
             {
                 yield return Until(() => guest.transform.Find("Desk/DeliveryResult/Next") != null);
@@ -205,6 +205,14 @@ public sealed class StudioFinalJourneyTests
                 Assert.IsTrue(run.Batch.Delivery.IsCompleted(order.orderId));
             }
         }
+        Assert.IsTrue(flow.IsStage5EndingPending);
+        Assert.IsFalse(flow.IsStageCleared(5));
+        Assert.IsFalse(flow.CompleteStage5Ending(token-1));
+        yield return Until(() => GameObject.Find("Stage5EndingCanvas") != null);
+        var ending = UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).Single(c => c.GetType().Name == "Stage5Ending");
+        ending.GetType().GetMethod("Skip").Invoke(ending, null);
+        yield return Until(() => !flow.IsEndingPending && !GameplayLoadingBridge.IsTransitionActive);
+        Assert.IsFalse(flow.CompleteStage5Ending(token));
         Assert.IsTrue(run.Ended);
         Assert.AreEqual(3, session.LastResult.CompletedOrders);
         Assert.IsTrue(flow.IsStageCleared(5));
@@ -265,6 +273,8 @@ public sealed class StudioFinalJourneyTests
         do
         {
             yield return null;
+            var opening = UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).FirstOrDefault(c => c.GetType().Name == "Stage5Opening");
+            if (opening != null) opening.GetType().GetMethod("Skip").Invoke(opening, null);
             var guide = GameObject.Find("StudioRulesUnderstood");
             if (guide != null) guide.GetComponent<Button>().onClick.Invoke();
             if (condition()) yield break;

@@ -6,6 +6,14 @@ namespace CookAndRun.Opening
     public sealed class Stage3OpeningSettings : ScriptableObject
     {
         public Sprite[] characterFrames, meetingFrames;
+        /// <summary>프론트 연결: 시작 팻말 원본. null이면 팻말만 생략한다. 텍스트는 이미지에 포함되어 있다.</summary>
+        public Sprite stageBanner;
+        /// <summary>프론트 연결: 4번 첫 대사 뒤 보여줄 재료 클로즈업 원본. null이면 컷만 생략하며 실제 재료/주문 상태는 바꾸지 않는다.</summary>
+        public Sprite disturbedIngredients;
+        /// <summary>프론트 연결: 각 프레임의 불투명 몸체 높이(px). 에셋 연결 도구가 기록하며 게임 상태는 변경하지 않는다.</summary>
+        public float[] frameHeights;
+        /// <summary>프론트 연결: 연출 전용 주문 소리. 주문 생성 없이 한 번 재생하고 스킵 시 중단한다.</summary>
+        public AudioClip orderSound;
         public Texture2D tutorialBubble;
         public Font dialogueFont;
         public string[] bossLines={"요즘 이 가게가 뜨고 있는 것 같네?","장난 좀 한 번 쳐봐야겠어 흐흐흐..."};

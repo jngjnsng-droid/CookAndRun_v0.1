@@ -47,6 +47,27 @@ public sealed class RequestedPresentationTests
         Assert.IsFalse(guide.Observe(new TutorialGuideObservation()));
         guide.Reset();Assert.AreEqual(TutorialGuideStep.ReadOrder,guide.Step);
     }
+    [Test] public void SavedPauseButtonsHaveOneActionAndFitInsideWindow()
+    {
+        var prefab=Resources.Load<GameObject>("GlobalPauseMenu");
+        var choices=prefab.transform.Find("PausePanel/Choices");
+        var window=(RectTransform)choices.Find("Window");
+        string[] actions={"ResumeGame","RetryCurrentStage","SelectStage","OpenSettings","MainMenu","QuitGame"};
+        RectTransform previous=null;
+        for(int i=0;i<actions.Length;i++)
+        {
+            var button=choices.Find("PauseChoice"+i).GetComponent<Button>();
+            Assert.AreEqual(1,button.onClick.GetPersistentEventCount());
+            Assert.AreEqual(actions[i],button.onClick.GetPersistentMethodName(0));
+            var rect=(RectTransform)button.transform;
+            Assert.Greater(rect.anchoredPosition.y-rect.sizeDelta.y/2,-window.sizeDelta.y/2);
+            Assert.Less(rect.anchoredPosition.y+rect.sizeDelta.y/2,window.sizeDelta.y/2);
+            Assert.Less(rect.sizeDelta.x,window.sizeDelta.x);
+            Assert.That(rect.sizeDelta.x/rect.sizeDelta.y,Is.EqualTo(444f/68f).Within(.02f));
+            if(previous!=null)Assert.Greater(previous.anchoredPosition.y-previous.sizeDelta.y/2,rect.anchoredPosition.y+rect.sizeDelta.y/2);
+            previous=rect;
+        }
+    }
     static Type Type(string name)=>AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CookAndRun.Presentation."+name)).First(t=>t!=null);
     static Component Find(string name)=>(Component)Object.FindFirstObjectByType(Type(name));
     static object Get(object obj,string name)=>obj.GetType().GetField(name).GetValue(obj);
@@ -117,9 +138,9 @@ public sealed class RequestedPresentationTests
         CollectionAssert.AreEquivalent(new[]{"게임 재개","스테이지 재도전","스테이지 선택","환경설정","메인메뉴","게임 종료"},choices.GetComponentsInChildren<Button>().Select(b=>b.GetComponentInChildren<Text>().text).ToArray());
         Assert.IsNotNull(Get(menu,"blurMaterial"));
         Capture("PauseMenu");
-        Call(menu,"OpenSettings");Assert.IsTrue(((GameObject)Get(menu,"settingsPanel")).activeSelf);
+        choices.transform.Find("PauseChoice3").GetComponent<Button>().onClick.Invoke();Assert.IsTrue(((GameObject)Get(menu,"settingsPanel")).activeSelf);
         Capture("EnvironmentSettings");
-        Call(menu,"CloseSettings");Call(menu,"ResumeGame");Assert.IsFalse(flow.IsSystemMenuOpen);Assert.AreEqual(1,Time.timeScale);
+        Call(menu,"CloseSettings");choices.transform.Find("PauseChoice0").GetComponent<Button>().onClick.Invoke();Assert.IsFalse(flow.IsSystemMenuOpen);Assert.AreEqual(1,Time.timeScale);
         Assert.IsTrue(flow.TutorialMode);Assert.AreEqual(TutorialGuideStep.ReadOrder,flow.TutorialGuide.Step);
         yield return Until(()=>((GameObject)Get(Find("GuidedKitchenTutorial"),"panel")).activeSelf);
         Capture("TutorialGuide");
@@ -127,6 +148,29 @@ public sealed class RequestedPresentationTests
         yield return new WaitForSecondsRealtime(.2f);Assert.AreEqual(elapsed,flow.Session.ElapsedSeconds,.001);
         Call(menu,"ResumeGame");yield return new WaitForSecondsRealtime(.2f);Assert.Greater(flow.Session.ElapsedSeconds,elapsed);
         Assert.IsNotNull(Find("GuidedKitchenTutorial"));
+        int oldRun=flow.Session.RunId;
+        Escape(menu);yield return Until(()=>((GameObject)Get(menu,"panel")).activeSelf);
+        choices.transform.Find("PauseChoice1").GetComponent<Button>().onClick.Invoke();
+        Assert.IsFalse(flow.IsSystemMenuOpen);
+        yield return Until(()=>flow.Session.RunId!=oldRun && SceneManager.GetActiveScene().name=="Kitchen");
+        yield return TutorialTestActions.AcceptBriefing();yield return Ready("Kitchen");
+        Assert.IsTrue(flow.TutorialMode);
+        Assert.AreEqual(TutorialGuideStep.ReadOrder,flow.TutorialGuide.Step);
+        Assert.AreEqual(1,Time.timeScale);
+        flow.ReturnToStageSelection();yield return Ready("Stage_Select");
+        Assert.IsTrue(flow.TrySelectStage(1));yield return Ready("Kitchen");yield return Until(()=>flow.CanAcceptActions);
+        var oldBatch=CookAndRun.Delivery.Stage1Run.Instance.Batch;
+        oldRun=flow.Session.RunId;
+        long wallet=flow.Session.Wallet;
+        Escape(menu);yield return Until(()=>((GameObject)Get(menu,"panel")).activeSelf);
+        choices.transform.Find("PauseChoice1").GetComponent<Button>().onClick.Invoke();
+        Assert.IsFalse(flow.IsSystemMenuOpen);
+        yield return Until(()=>flow.Session.RunId!=oldRun && SceneManager.GetActiveScene().name=="Kitchen" && flow.CanAcceptActions);
+        Assert.AreEqual(1,flow.Session.ChapterNumber);
+        Assert.AreEqual(wallet,flow.Session.Wallet);
+        Assert.AreEqual(0,flow.Session.CompletedOrders);
+        Assert.AreNotSame(oldBatch,CookAndRun.Delivery.Stage1Run.Instance.Batch);
+        Assert.AreEqual(1,Time.timeScale);
         flow.ReturnToStageSelection();yield return Ready("Stage_Select");
     }
     static IEnumerator DirectLoad(string name){var op=SceneManager.LoadSceneAsync(name);while(!op.isDone)yield return null;}

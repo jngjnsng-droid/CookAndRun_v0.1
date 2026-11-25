@@ -1,0 +1,640 @@
+fileFormatVersion: 2
+guid: d0b26731b51f1431788d4953292a9ee6
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4681761199328044672
+    second: "18\u1111\u1169\u110C\u1173 \u1111\u1175\u11A8\u1109\u1166\u11AF \u1109\u1168\u1111\u1173
+      \u1109\u1173\u1111\u1173\u1105\u1161\u110B\u1175\u1110\u1173 \u1109\u1175\u1110\u1173-2_0"
+  - first:
+      213: -7009824139903729643
+    second: "18\u1111\u1169\u110C\u1173 \u1111\u1175\u11A8\u1109\u1166\u11AF \u1109\u1168\u1111\u1173
+      \u1109\u1173\u1111\u1173\u1105\u1161\u110B\u1175\u1110\u1173 \u1109\u1175\u1110\u1173-2_1"
+  - first:
+      213: -2480918955519148175
+    second: "18\u1111\u1169\u110C\u1173 \u1111\u1175\u11A8\u1109\u1166\u11AF \u1109\u1168\u1111\u1173
+      \u1109\u1173\u1111\u1173\u1105\u1161\u110B\u1175\u1110\u1173 \u1109\u1175\u1110\u1173-2_2"
+  - first:
+      213: 5940820422940231749
+    second: "18\u1111\u1169\u110C\u1173 \u1111\u1175\u11A8\u1109\u1166\u11AF \u1109\u1168\u1111\u1173
+      \u1109\u1173\u1111\u1173\u1105\u1161\u110B\u1175\u1110\u1173 \u1109\u1175\u1110\u1173-2_3"
+  - first:
+      213: -307244893301629017
+    second: "18\u1111\u1169\u110C\u1173 \u1111\u1175\u11A8\u1109\u1166\u11AF \u1109\u1168\u1111\u1173
+      \u1109\u1173\u1111\u1173\u1105\u1161\u110B\u1175\u1110\u1173 \u1109\u1175\u1110\u1173-2_4"
+  - first:
+      213: 7527843145515381514
+    second: "18\u1111\u1169\u110C\u1173 \u1111\u1175\u11A8\u1109\u1166\u11AF \u1109\u1168\u1111\u1173
+      \u1109\u1173\u1111\u1173\u1105\u1161\u110B\u1175\u1110\u1173 \u1109\u1175\u1110\u1173-2_5"
+  - first:
+      213: -2558577808773650570
+    second: "18\u1111\u1169\u110C\u1173 \u1111\u1175\u11A8\u1109\u1166\u11AF \u1109\u1168\u1111\u1173
+      \u1109\u1173\u1111\u1173\u1105\u1161\u110B\u1175\u1110\u1173 \u1109\u1175\u1110\u1173-2_6"
+  - first:
+      213: 247827816396598442
+    second: "18\u1111\u1169\u110C\u1173 \u1111\u1175\u11A8\u1109\u1166\u11AF \u1109\u1168\u1111\u1173
+      \u1109\u1173\u1111\u1173\u1105\u1161\u110B\u1175\u1110\u1173 \u1109\u1175\u1110\u1173-2_7"
+  - first:
+      213: 8247363422532818064
+    second: "18\u1111\u1169\u110C\u1173 \u1111\u1175\u11A8\u1109\u1166\u11AF \u1109\u1168\u1111\u1173
+      \u1109\u1173\u1111\u1173\u1105\u1161\u110B\u1175\u1110\u1173 \u1109\u1175\u1110\u1173-2_8"
+  - first:
+      213: 5491831694958568796
+    second: "18\u1111\u1169\u110C\u1173 \u1111\u1175\u11A8\u1109\u1166\u11AF \u1109\u1168\u1111\u1173
+      \u1109\u1173\u1111\u1173\u1105\u1161\u110B\u1175\u1110\u1173 \u1109\u1175\u1110\u1173-2_9"
+  - first:
+      213: 9058810743400593194
+    second: "18\u1111\u1169\u110C\u1173 \u1111\u1175\u11A8\u1109\u1166\u11AF \u1109\u1168\u1111\u1173
+      \u1109\u1173\u1111\u1173\u1105\u1161\u110B\u1175\u1110\u1173 \u1109\u1175\u1110\u1173-2_10"
+  - first:
+      213: 5477185872806109148
+    second: "18\u1111\u1169\u110C\u1173 \u1111\u1175\u11A8\u1109\u1166\u11AF \u1109\u1168\u1111\u1173
+      \u1109\u1173\u1111\u1173\u1105\u1161\u110B\u1175\u1110\u1173 \u1109\u1175\u1110\u1173-2_11"
+  - first:
+      213: 4022747932769191397
+    second: "18\u1111\u1169\u110C\u1173 \u1111\u1175\u11A8\u1109\u1166\u11AF \u1109\u1168\u1111\u1173
+      \u1109\u1173\u1111\u1173\u1105\u1161\u110B\u1175\u1110\u1173 \u1109\u1175\u1110\u1173-2_12"
+  - first:
+      213: -2251183153656270483
+    second: "18\u1111\u1169\u110C\u1173 \u1111\u1175\u11A8\u1109\u1166\u11AF \u1109\u1168\u1111\u1173
+      \u1109\u1173\u1111\u1173\u1105\u1161\u110B\u1175\u1110\u1173 \u1109\u1175\u1110\u1173-2_13"
+  - first:
+      213: 2888096195493635981
+    second: "18\u1111\u1169\u110C\u1173 \u1111\u1175\u11A8\u1109\u1166\u11AF \u1109\u1168\u1111\u1173
+      \u1109\u1173\u1111\u1173\u1105\u1161\u110B\u1175\u1110\u1173 \u1109\u1175\u1110\u1173-2_14"
+  - first:
+      213: 6529264215216592449
+    second: "18\u1111\u1169\u110C\u1173 \u1111\u1175\u11A8\u1109\u1166\u11AF \u1109\u1168\u1111\u1173
+      \u1109\u1173\u1111\u1173\u1105\u1161\u110B\u1175\u1110\u1173 \u1109\u1175\u1110\u1173-2_15"
+  - first:
+      213: 1253369203601054838
+    second: "18\u1111\u1169\u110C\u1173 \u1111\u1175\u11A8\u1109\u1166\u11AF \u1109\u1168\u1111\u1173
+      \u1109\u1173\u1111\u1173\u1105\u1161\u110B\u1175\u1110\u1173 \u1109\u1175\u1110\u1173-2_16"
+  - first:
+      213: 9070375654934661709
+    second: "18\u1111\u1169\u110C\u1173 \u1111\u1175\u11A8\u1109\u1166\u11AF \u1109\u1168\u1111\u1173
+      \u1109\u1173\u1111\u1173\u1105\u1161\u110B\u1175\u1110\u1173 \u1109\u1175\u1110\u1173-2_17"
+  - first:
+      213: 8785892582186360427
+    second: "18\u1111\u1169\u110C\u1173 \u1111\u1175\u11A8\u1109\u1166\u11AF \u1109\u1168\u1111\u1173
+      \u1109\u1173\u1111\u1173\u1105\u1161\u110B\u1175\u1110\u1173 \u1109\u1175\u1110\u1173-2_18"
+  - first:
+      213: 2988924539722569863
+    second: "18\u1111\u1169\u110C\u1173 \u1111\u1175\u11A8\u1109\u1166\u11AF \u1109\u1168\u1111\u1173
+      \u1109\u1173\u1111\u1173\u1105\u1161\u110B\u1175\u1110\u1173 \u1109\u1175\u1110\u1173-2_19"
+  - first:
+      213: 8536892424902603689
+    second: "18\u1111\u1169\u110C\u1173 \u1111\u1175\u11A8\u1109\u1166\u11AF \u1109\u1168\u1111\u1173
+      \u1109\u1173\u1111\u1173\u1105\u1161\u110B\u1175\u1110\u1173 \u1109\u1175\u1110\u1173-2_20"
+  - first:
+      213: -4589242825190724207
+    second: "18\u1111\u1169\u110C\u1173 \u1111\u1175\u11A8\u1109\u1166\u11AF \u1109\u1168\u1111\u1173
+      \u1109\u1173\u1111\u1173\u1105\u1161\u110B\u1175\u1110\u1173 \u1109\u1175\u1110\u1173-2_21"
+  - first:
+      213: -2662947952520690303
+    second: "18\u1111\u1169\u110C\u1173 \u1111\u1175\u11A8\u1109\u1166\u11AF \u1109\u1168\u1111\u1173
+      \u1109\u1173\u1111\u1173\u1105\u1161\u110B\u1175\u1110\u1173 \u1109\u1175\u1110\u1173-2_22"
+  - first:
+      213: -4202895855541125803
+    second: "18\u1111\u1169\u110C\u1173 \u1111\u1175\u11A8\u1109\u1166\u11AF \u1109\u1168\u1111\u1173
+      \u1109\u1173\u1111\u1173\u1105\u1161\u110B\u1175\u1110\u1173 \u1109\u1175\u1110\u1173-2_23"
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 252
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ChefMotion_00
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 591
+        width: 296
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.10472973}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 11dcf2cd68b95c66ba99f266b470b90b
+      internalID: -500974097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChefMotion_01
+      rect:
+        serializedVersion: 2
+        x: 296
+        y: 591
+        width: 295
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.10472973}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 063483631c9d50e3555b6579f090383e
+      internalID: 1383250711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChefMotion_02
+      rect:
+        serializedVersion: 2
+        x: 591
+        y: 591
+        width: 296
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5016892, y: 0.10472973}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7113503cb970b644f65936b5d83937b5
+      internalID: 1996673950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChefMotion_03
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 591
+        width: 296
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.10472973}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 35b144c60268f82dab1504eef93292e7
+      internalID: 660481346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChefMotion_04
+      rect:
+        serializedVersion: 2
+        x: 1183
+        y: 591
+        width: 295
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5, y: 0.10472973}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 59991b4df1333b834e6fe45d3c3b6f5c
+      internalID: -546277655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChefMotion_05
+      rect:
+        serializedVersion: 2
+        x: 1478
+        y: 591
+        width: 296
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5033784, y: 0.10472973}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6230f615365b9df391c00cfc97902018
+      internalID: -1607208055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChefMotion_06
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 296
+        width: 296
+        height: 295
+      alignment: 9
+      pivot: {x: 0.48986486, y: 0.098305084}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 75902c43b1042d71b039fb804e08af98
+      internalID: 1185463195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChefMotion_07
+      rect:
+        serializedVersion: 2
+        x: 296
+        y: 296
+        width: 295
+        height: 295
+      alignment: 9
+      pivot: {x: 0.48135594, y: 0.098305084}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 471bcc15a167b347d1218974b56019ea
+      internalID: -88457116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChefMotion_08
+      rect:
+        serializedVersion: 2
+        x: 591
+        y: 296
+        width: 296
+        height: 295
+      alignment: 9
+      pivot: {x: 0.49493244, y: 0.098305084}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 01431080e3c1a17ef4a3951afb953154
+      internalID: -975052614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChefMotion_09
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 296
+        width: 296
+        height: 295
+      alignment: 9
+      pivot: {x: 0.5016892, y: 0.098305084}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f219994431dd15cd97be27b7796c03f
+      internalID: 1832358945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChefMotion_10
+      rect:
+        serializedVersion: 2
+        x: 1183
+        y: 296
+        width: 295
+        height: 295
+      alignment: 9
+      pivot: {x: 0.5, y: 0.098305084}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf06dbf25ea13d6bb3cf0418a2827240
+      internalID: 711855295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChefMotion_11
+      rect:
+        serializedVersion: 2
+        x: 1478
+        y: 296
+        width: 296
+        height: 295
+      alignment: 9
+      pivot: {x: 0.5, y: 0.098305084}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37b3147cc2f2ca5a4d1bcfa7d86fe0f4
+      internalID: 1687576674
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChefMotion_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 296
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5033784, y: 0.0945946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ef1bb1494ec070479b9331062bad3c6
+      internalID: -142925658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChefMotion_13
+      rect:
+        serializedVersion: 2
+        x: 296
+        y: 0
+        width: 295
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5169492, y: 0.0945946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16036480fe0b7c9b3a51d8088533335c
+      internalID: 1500213565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChefMotion_14
+      rect:
+        serializedVersion: 2
+        x: 591
+        y: 0
+        width: 296
+        height: 296
+      alignment: 9
+      pivot: {x: 0.4966216, y: 0.0945946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04a230b173a2e978ae041eab3b7f3934
+      internalID: 849560286
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChefMotion_15
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 0
+        width: 296
+        height: 296
+      alignment: 9
+      pivot: {x: 0.49493244, y: 0.0945946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2325de86a22f7c23299fa1611403560c
+      internalID: -935861173
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChefMotion_16
+      rect:
+        serializedVersion: 2
+        x: 1183
+        y: 0
+        width: 295
+        height: 296
+      alignment: 9
+      pivot: {x: 0.50338984, y: 0.0945946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f357a7c1b722f543926c850a5eb0d09a
+      internalID: 436480616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ChefMotion_17
+      rect:
+        serializedVersion: 2
+        x: 1478
+        y: 0
+        width: 296
+        height: 296
+      alignment: 9
+      pivot: {x: 0.5135135, y: 0.0945946}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c421c93193df9ff173c45565f92857d1
+      internalID: 875937153
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 759b3e604437243b7898b573eb8719af
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      ChefMotion_00: -500974097
+      ChefMotion_01: 1383250711
+      ChefMotion_02: 1996673950
+      ChefMotion_03: 660481346
+      ChefMotion_04: -546277655
+      ChefMotion_05: -1607208055
+      ChefMotion_06: 1185463195
+      ChefMotion_07: -88457116
+      ChefMotion_08: -975052614
+      ChefMotion_09: 1832358945
+      ChefMotion_10: 711855295
+      ChefMotion_11: 1687576674
+      ChefMotion_12: -142925658
+      ChefMotion_13: 1500213565
+      ChefMotion_14: 849560286
+      ChefMotion_15: -935861173
+      ChefMotion_16: 436480616
+      ChefMotion_17: 875937153
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

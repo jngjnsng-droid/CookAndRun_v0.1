@@ -48,7 +48,7 @@ public sealed class Stage5HallPlayTests
 
     static IEnumerator PlayHall(bool loseBag, bool mistimeAndMispay = false)
     {
-        yield return SceneManager.LoadSceneAsync("Stage5_Start");
+        yield return SceneManager.LoadSceneAsync("Stage5_Kitchen");
         yield return Until(() => GameplayLoadingBridge.IsStage5KitchenScene(SceneManager.GetActiveScene().name) &&
             Stage1Run.Instance?.IsStudio == true && Stage1Run.Instance.Batch?.OrderIds.Length == 3 &&
             GameFlowController.Instance.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive);

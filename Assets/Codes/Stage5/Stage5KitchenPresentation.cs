@@ -245,7 +245,7 @@ namespace CookAndRun.Stage5
                     view.transform.position = Vector3.Lerp(from, FollowPosition(), t);
                     yield return null;
                 }
-                flow.CompleteStage5Opening(attempt);
+                flow.CompleteStage5KitchenIntroduction(attempt);
             }
             finally
             {

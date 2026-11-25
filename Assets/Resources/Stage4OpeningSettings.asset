@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c44ccafdf0194f8a96c8e1bbca8712c6, type: 3}
+  m_Name: Stage4OpeningSettings
+  m_EditorClassIdentifier: 
+  characterFrames:
+  - {fileID: 1051952996, guid: d4e7084994f074ac6951fb35d99b8489, type: 3}
+  - {fileID: -288629843, guid: d4e7084994f074ac6951fb35d99b8489, type: 3}
+  - {fileID: -761803610, guid: d4e7084994f074ac6951fb35d99b8489, type: 3}
+  - {fileID: -375624697, guid: d4e7084994f074ac6951fb35d99b8489, type: 3}
+  - {fileID: 1759648113, guid: d4e7084994f074ac6951fb35d99b8489, type: 3}
+  - {fileID: 1892472415, guid: d4e7084994f074ac6951fb35d99b8489, type: 3}
+  - {fileID: -497920187, guid: d4e7084994f074ac6951fb35d99b8489, type: 3}
+  - {fileID: -1041414718, guid: d4e7084994f074ac6951fb35d99b8489, type: 3}
+  - {fileID: 706461763, guid: dd166fb6fa82e44c48fc6b340ff1749c, type: 3}
+  - {fileID: 232433585, guid: dd166fb6fa82e44c48fc6b340ff1749c, type: 3}
+  - {fileID: 1783420589, guid: dd166fb6fa82e44c48fc6b340ff1749c, type: 3}
+  - {fileID: 77547421, guid: dd166fb6fa82e44c48fc6b340ff1749c, type: 3}
+  - {fileID: -829126508, guid: dd166fb6fa82e44c48fc6b340ff1749c, type: 3}
+  - {fileID: -152389292, guid: dd166fb6fa82e44c48fc6b340ff1749c, type: 3}
+  - {fileID: 2000791840, guid: dd166fb6fa82e44c48fc6b340ff1749c, type: 3}
+  - {fileID: -1805588414, guid: dd166fb6fa82e44c48fc6b340ff1749c, type: 3}
+  - {fileID: -796499559, guid: 6b4934289ef6e4db2b327beaf910831d, type: 3}
+  - {fileID: -299305164, guid: 6b4934289ef6e4db2b327beaf910831d, type: 3}
+  - {fileID: 2067959880, guid: 6b4934289ef6e4db2b327beaf910831d, type: 3}
+  - {fileID: 201132588, guid: 6b4934289ef6e4db2b327beaf910831d, type: 3}
+  - {fileID: -329434113, guid: 6b4934289ef6e4db2b327beaf910831d, type: 3}
+  - {fileID: -1545665591, guid: 6b4934289ef6e4db2b327beaf910831d, type: 3}
+  - {fileID: -924520977, guid: 6b4934289ef6e4db2b327beaf910831d, type: 3}
+  - {fileID: -1702176693, guid: 6b4934289ef6e4db2b327beaf910831d, type: 3}
+  meetingFrames: []
+  stageBanner: {fileID: 1401680725, guid: cf2dcab21e5d747849bd2075370dbbf1, type: 3}
+  disturbedIngredients: {fileID: -1606766927, guid: 21c0dde22c966496cb9c81d490df24e5, type: 3}
+  frameHeights:
+  - 380
+  - 380
+  - 380
+  - 380
+  - 379
+  - 379
+  - 379
+  - 379
+  - 399
+  - 402
+  - 402
+  - 402
+  - 398
+  - 398
+  - 395
+  - 395
+  - 390
+  - 390
+  - 390
+  - 390
+  - 390
+  - 390
+  - 390
+  - 390
+  orderSound: {fileID: 8300000, guid: 17e1a40052f9433291c16cef208d97ed, type: 3}
+  tutorialBubble: {fileID: 2800000, guid: 99faf0e41f3534b6e8226b234ec6ff3f, type: 3}
+  dialogueFont: {fileID: 12800000, guid: 82aba5757b88418480804bd15028a4ee, type: 3}
+  bossLines:
+  - "\uC694\uC998 \uC774 \uAC00\uAC8C\uAC00 \uB728\uACE0 \uC788\uB294 \uAC83 \uAC19\uB124?"
+  - "\uC7A5\uB09C \uC880 \uD55C \uBC88 \uCCD0\uBD10\uC57C\uACA0\uC5B4 \uD750\uD750\uD750..."
+  chefLines:
+  - "\uC624\uB298\uC740 \uBB54\uAC00 \uBD88\uAE38\uD55C \uC608\uAC10\uC774 \uB4DC\uB294\uAC78..."
+  - "\uC5D0\uC774, \uBB54\uC77C \uC788\uACA0\uC5B4?"
+  - "\uC624\uB298 \uD558\uB8E8\uB3C4 \uC5F4\uC2EC\uD788 \uD574\uBCF4\uC790!"
+  meetingLeadInSeconds: 2
+  bossDialogueSeconds: 3
+  chefDialogueSeconds: 2.5
+  meetingFrameSeconds: 0.75
+  fadeSeconds: 0.7
+  meetingFadeOutSeconds: 2
+  kitchenFadeInSeconds: 2
+  kitchenBlackHoldSeconds: 1
+  returnCameraSeconds: 1.2
+  actorBlendSeconds: 0.35
+  referenceHeightPixels: 380
+  cameraPadding: 1.2
+  characterScale: 0.97
+  allowSpaceSkip: 1

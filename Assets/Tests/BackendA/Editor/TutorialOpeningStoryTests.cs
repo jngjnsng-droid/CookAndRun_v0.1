@@ -51,8 +51,11 @@ public sealed class TutorialOpeningStoryTests
     {yield return new EnterPlayMode();yield return Journey(false);yield return new ExitPlayMode();}
     [UnityTest] public IEnumerator DisablingDuringPhoneRestoresPlayerCameraAndLoading()
     {yield return new EnterPlayMode();yield return Journey(true);yield return new ExitPlayMode();}
-    static IEnumerator Journey(bool cancel)
+    [UnityTest] public IEnumerator SkippingPhonePreservesBriefingAndFirstOrder()
+    {yield return new EnterPlayMode();yield return Journey(false,true);yield return new ExitPlayMode();}
+    static IEnumerator Journey(bool cancel, bool skip = false)
     {
+        Application.runInBackground=true;
         var flow=GameFlowController.EnsureExists();Assert.IsTrue(flow.StartTutorialGame());
         yield return Until(()=>GameObject.Find("OpeningActor")!=null && GameObject.Find("Dialogue")!=null);
         var opening=GameObject.Find("KitchenOpening").GetComponent<MonoBehaviour>();
@@ -75,6 +78,13 @@ public sealed class TutorialOpeningStoryTests
             Assert.IsTrue(Camera.main.GetComponents<Behaviour>().Single(b=>b.GetType().Name=="CinemachineBrain").enabled);
             Assert.AreEqual(wallet,flow.Session.Wallet);yield break;
         }
+        if(skip)
+        {
+            opening.GetType().GetMethod("Skip").Invoke(opening,null);
+            opening.GetType().GetMethod("Skip").Invoke(opening,null);
+        }
+        else
+        {
         yield return Line("balanceLine");Capture("Sigh");
         yield return PhoneVisible("newsPhone");Capture("News");Capture("NewsSmall",960,540);
         Assert.AreEqual(wallet,flow.Session.Wallet);Assert.AreEqual(elapsed,flow.Session.ElapsedSeconds);
@@ -86,6 +96,7 @@ public sealed class TutorialOpeningStoryTests
         Assert.IsTrue(exclamation.enabled);Assert.AreSame(Field<Sprite>(Settings,"orderExclamation"),exclamation.sprite);
         Assert.Greater(exclamation.transform.position.x,actor.transform.position.x);Capture("FirstOrder");
         yield return Line("startLine");Assert.IsFalse(exclamation.enabled);Capture("LetsBegin");
+        }
         yield return TutorialTestActions.AcceptBriefing();
         yield return Until(()=>flow.CanAcceptActions && Stage1HUD.OpeningOrderReady);
         Assert.AreEqual(wallet,flow.Session.Wallet);Assert.AreEqual(0,flow.Session.CompletedOrders);

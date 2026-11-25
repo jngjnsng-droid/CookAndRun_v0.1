@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using UnityEngine.InputSystem;
 using Unity.Cinemachine;
 using CookAndRun.Progression;
 using CookAndRun.Audio;
@@ -38,7 +39,7 @@ namespace CookAndRun.Opening
         private Sprite[] sigh, resolve;
         private CanvasGroup phoneCut;
         private Image phoneScreen;
-        private bool hasPhoneStory;
+        private bool hasPhoneStory, skip;
         private GameFlowController flow;
         private int loadingId;
         private Canvas canvas;
@@ -224,7 +225,7 @@ namespace CookAndRun.Opening
             yield return MoveCamera(closePosition, closeSize, widePosition, wideSize, 2.5f);
             SetFrame(resolve[1]); notice.enabled=settings.orderExclamation!=null;
             PositionNotice();
-            GameAudio.Play(SoundCue.OrderArrived);
+            if (!skip) GameAudio.Play(SoundCue.OrderArrived);
             Say(settings.orderLine);
             yield return WaitForPresentation(1.5f);
             notice.enabled=false;Say(null);
@@ -272,7 +273,7 @@ namespace CookAndRun.Opening
         private IEnumerator FadePhone(float from,float to)
         {
             float elapsed=0;phoneCut.alpha=from;
-            while(elapsed<settings.phoneFadeSeconds)
+            while(!skip && elapsed<settings.phoneFadeSeconds)
             {
                 if(!GameplayLoadingBridge.IsSystemMenuOpen)elapsed+=Time.unscaledDeltaTime;
                 phoneCut.alpha=Mathf.Lerp(from,to,Mathf.SmoothStep(0,1,elapsed/Mathf.Max(.001f,settings.phoneFadeSeconds)));
@@ -284,7 +285,7 @@ namespace CookAndRun.Opening
         private IEnumerator WaitForPresentation(float seconds)
         {
             float elapsed = 0;
-            while (elapsed < seconds)
+            while (!skip && elapsed < seconds)
             {
                 if (!GameplayLoadingBridge.IsSystemMenuOpen) elapsed += Time.unscaledDeltaTime;
                 yield return null;
@@ -295,7 +296,7 @@ namespace CookAndRun.Opening
             Vector3 cameraTo, float sizeFrom, float sizeTo, float seconds)
         {
             float elapsed = 0f;
-            while (elapsed < seconds)
+            while (!skip && elapsed < seconds)
             {
                 if (!GameplayLoadingBridge.IsSystemMenuOpen) elapsed += Time.unscaledDeltaTime;
                 float t = Mathf.Clamp01(elapsed / seconds);
@@ -382,7 +383,7 @@ namespace CookAndRun.Opening
         private IEnumerator MoveCamera(Vector3 from, float fromSize, Vector3 to, float toSize, float duration)
         {
             float elapsed = 0;
-            while (elapsed < duration)
+            while (!skip && elapsed < duration)
             {
                 if (GameplayLoadingBridge.IsSystemMenuOpen) { yield return null; continue; }
                 elapsed += Time.unscaledDeltaTime;
@@ -391,6 +392,8 @@ namespace CookAndRun.Opening
                 view.orthographicSize = Mathf.Lerp(fromSize, toSize, t);
                 yield return null;
             }
+            view.transform.position = to;
+            view.orthographicSize = toSize;
         }
         private void BuildUI(Texture2D bubbleTexture)
         {
@@ -458,8 +461,12 @@ namespace CookAndRun.Opening
             text.resizeTextForBestFit=true;text.resizeTextMinSize=18;text.resizeTextMaxSize=fontSize;return text;
         }
         private void Say(string text) { bubble.gameObject.SetActive(!string.IsNullOrEmpty(text)); dialogue.text = text ?? ""; }
+        /// <summary>프론트 입력 담당: 오프닝 중 호출. 인자/반환 없음. 연출만 건너뛰며 튜토리얼 안내와 첫 주문 확인은 유지한다.</summary>
+        public void Skip() { if (holding && !restored) skip = true; }
         private void Update()
         {
+            if (!GameplayLoadingBridge.IsSystemMenuOpen && Keyboard.current != null &&
+                Keyboard.current.spaceKey.wasPressedThisFrame) Skip();
             if(hint!=null)hint.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(hint.text));
         }
         private void LateUpdate()=>PositionNotice();

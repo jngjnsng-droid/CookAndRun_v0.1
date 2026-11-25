@@ -145,6 +145,16 @@ public sealed class Stage3OpeningTests
             }
 
         }
+        if(!skip) {
+            yield return Until(()=>GameObject.Find("Stage3Banner")!=null);
+            var banner=GameObject.Find("Stage3Banner").GetComponent<Image>();
+            var reference=Resources.Load<ScriptableObject>("Stage2OpeningSettings");
+            Assert.AreEqual(new Vector2(.5f,1),banner.rectTransform.anchorMin);
+            Assert.AreEqual(new Vector2(.5f,1),banner.rectTransform.pivot);
+            Assert.AreEqual(Field<Vector2>(reference,"bannerPosition"),banner.rectTransform.anchoredPosition);
+            Assert.AreEqual(Field<Vector2>(reference,"bannerSize"),banner.rectTransform.sizeDelta);
+            Assert.IsTrue(banner.preserveAspect);Capture("Banner");
+        }
         yield return Until(()=>!flow.IsStage3OpeningPending);
         yield return Until(()=>flow.CanAcceptActions);
         yield return null;

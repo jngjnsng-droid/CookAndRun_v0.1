@@ -3,8 +3,8 @@ using UnityEngine;
 
 public class PlayerMovement : MonoBehaviour
 {
-    public float walkSpeed = 5f;
-    public float runSpeed = 10f;
+    public float walkSpeed = 4f;
+    public float runSpeed = 5.6f;
     [Tooltip("학교 복도 씬은 걷기만 허용한다. 주방/다른 배달 씬은 기존 달리기를 유지한다.")]
     public bool allowRunning = true;
 

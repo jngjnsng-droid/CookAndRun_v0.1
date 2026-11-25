@@ -45,7 +45,7 @@ public class StudioBriefingTests
 
     static IEnumerator CheckVisit()
     {
-        yield return SceneManager.LoadSceneAsync("Stage5_Start");
+        yield return SceneManager.LoadSceneAsync("Stage5_Kitchen");
         yield return Until(() => GameObject.Find("StudioRulesUnderstood") != null);
         var run = Stage1Run.Instance;
         var flow = GameFlowController.Instance;

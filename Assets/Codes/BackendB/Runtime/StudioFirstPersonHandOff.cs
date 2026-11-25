@@ -271,7 +271,7 @@ namespace CookAndRun.Delivery
             if (flow==null || flow.IsSwitchingScene) { Close(); return; }
             if (summary != null)
             {
-                if(run.Ended) Close();
+                if(run.Ended || flow.Session.State==SessionState.Result) Close();
                 else if(flow.CanAcceptActions && Keyboard.current?.fKey.wasPressedThisFrame==true) Close();
                 return;
             }
@@ -294,7 +294,7 @@ namespace CookAndRun.Delivery
                     doorway.Shut(Mathf.Clamp01(-reactionRemaining/.48f));
                     if(reactionRemaining<=-.48f)
                     {
-                        if(run.Ended) Close();
+                        if(run.Ended || flow.Session.State==SessionState.Result) Close();
                         else ShowSummary();
                     }
                 }

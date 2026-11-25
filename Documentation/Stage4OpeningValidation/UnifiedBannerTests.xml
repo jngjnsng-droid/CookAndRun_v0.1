@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="10" result="Passed" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-23 04:56:51Z" end-time="2026-11-23 04:57:04Z" duration="12.784039">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="308" result="Passed" start-time="2026-11-23 04:56:51Z" end-time="2026-11-23 04:57:04Z" duration="12.784039" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1389" name="CookAndRun.Transition.Tests.dll" fullname="/private/tmp/cook-stage4-validation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="142" result="Passed" start-time="2026-11-23 04:56:52Z" end-time="2026-11-23 04:57:04Z" duration="12.697911" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="4758" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1331" name="Stage3OpeningTests" fullname="Stage3OpeningTests" classname="Stage3OpeningTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-23 04:55:10Z" end-time="2026-11-23 04:55:44Z" duration="34.309642" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1336" name="DirectEntrySkipAndReentryRestoreState" fullname="Stage3OpeningTests.DirectEntrySkipAndReentryRestoreState" methodname="DirectEntrySkipAndReentryRestoreState" classname="Stage3OpeningTests" runstate="Runnable" seed="1458801295" result="Passed" start-time="2026-11-23 04:54:49Z" end-time="2026-11-23 04:55:08Z" duration="18.831035" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1333" name="EveryFrameKeepsItsVisibleFeetCenteredAndGrounded" fullname="Stage3OpeningTests.EveryFrameKeepsItsVisibleFeetCenteredAndGrounded" methodname="EveryFrameKeepsItsVisibleFeetCenteredAndGrounded" classname="Stage3OpeningTests" runstate="Runnable" seed="2093101066" result="Passed" start-time="2026-11-23 04:55:08Z" end-time="2026-11-23 04:55:08Z" duration="0.048928" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1332" name="ImportedSheetAndBannerUseOriginalPixelsAndUniformScale" fullname="Stage3OpeningTests.ImportedSheetAndBannerUseOriginalPixelsAndUniformScale" methodname="ImportedSheetAndBannerUseOriginalPixelsAndUniformScale" classname="Stage3OpeningTests" runstate="Runnable" seed="843406027" result="Passed" start-time="2026-11-23 04:55:08Z" end-time="2026-11-23 04:55:08Z" duration="0.003448" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1334" name="SelectingChapterDoesNotInventClearRewards" fullname="Stage3OpeningTests.SelectingChapterDoesNotInventClearRewards" methodname="SelectingChapterDoesNotInventClearRewards" classname="Stage3OpeningTests" runstate="Runnable" seed="1440995048" result="Passed" start-time="2026-11-23 04:55:08Z" end-time="2026-11-23 04:55:08Z" duration="0.000773" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1335" name="SelectionPlaysAllPosesAndStartsOneOrderBatch" fullname="Stage3OpeningTests.SelectionPlaysAllPosesAndStartsOneOrderBatch" methodname="SelectionPlaysAllPosesAndStartsOneOrderBatch" classname="Stage3OpeningTests" runstate="Runnable" seed="177857359" result="Passed" start-time="2026-11-23 04:55:08Z" end-time="2026-11-23 04:55:44Z" duration="36.014973" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1337" name="Stage4OpeningTests" fullname="Stage4OpeningTests" classname="Stage4OpeningTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-23 04:56:52Z" end-time="2026-11-23 04:57:04Z" duration="12.690384" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1341" name="DirectEntrySkipAndReentryRestoreState" fullname="Stage4OpeningTests.DirectEntrySkipAndReentryRestoreState" methodname="DirectEntrySkipAndReentryRestoreState" classname="Stage4OpeningTests" runstate="Runnable" seed="650119941" result="Passed" start-time="2026-11-23 04:55:44Z" end-time="2026-11-23 04:56:03Z" duration="18.905063" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1338" name="ImportedFramesAndBannersAreConnected" fullname="Stage4OpeningTests.ImportedFramesAndBannersAreConnected" methodname="ImportedFramesAndBannersAreConnected" classname="Stage4OpeningTests" runstate="Runnable" seed="30952013" result="Passed" start-time="2026-11-23 04:56:03Z" end-time="2026-11-23 04:56:03Z" duration="0.014019" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1339" name="OriginalPixelsKeepFeetGroundedAndVisibleHeightConsistent" fullname="Stage4OpeningTests.OriginalPixelsKeepFeetGroundedAndVisibleHeightConsistent" methodname="OriginalPixelsKeepFeetGroundedAndVisibleHeightConsistent" classname="Stage4OpeningTests" runstate="Runnable" seed="1529379948" result="Passed" start-time="2026-11-23 04:56:03Z" end-time="2026-11-23 04:56:05Z" duration="1.823197" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1340" name="SelectionPlaysAllPosesAndStartsOneOrderBatch" fullname="Stage4OpeningTests.SelectionPlaysAllPosesAndStartsOneOrderBatch" methodname="SelectionPlaysAllPosesAndStartsOneOrderBatch" classname="Stage4OpeningTests" runstate="Runnable" seed="1549521264" result="Passed" start-time="2026-11-23 04:56:05Z" end-time="2026-11-23 04:56:50Z" duration="44.794890" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1342" name="SkipDuringIngredientCutRestoresState" fullname="Stage4OpeningTests.SkipDuringIngredientCutRestoresState" methodname="SkipDuringIngredientCutRestoresState" classname="Stage4OpeningTests" runstate="Runnable" seed="1361901564" result="Passed" start-time="2026-11-23 04:56:50Z" end-time="2026-11-23 04:57:04Z" duration="14.513393" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: /Users/jeongjinseong/Library/Application Support/DefaultCompany/CookAndRun_0_1/TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>
