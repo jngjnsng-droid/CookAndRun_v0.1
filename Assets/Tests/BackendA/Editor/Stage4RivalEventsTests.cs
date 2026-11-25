@@ -18,6 +18,7 @@ using Object = UnityEngine.Object;
 public sealed class Stage4RivalEventsTests
 {
     const string Scope = nameof(Stage4RivalEventsTests);
+    const float RivalApproachSeconds = 10f;
     [SetUp] public void Save() => TutorialTestActions.BeginSavedProfile(Scope, 15);
     [TearDown] public void Restore() => TutorialTestActions.EndSavedProfile(Scope);
     [UnityTearDown] public IEnumerator StopPlay() { if (Application.isPlaying) yield return new ExitPlayMode(); }
@@ -289,7 +290,7 @@ public sealed class Stage4RivalEventsTests
             Assert.IsFalse((bool)Read(chase, "IsChasing"));
             delivery.Player.position = new Vector3(startX - settings.approachDistance + .25f, playerY);
             yield return Until(() => (bool)Read(chase, "IsChasing"));
-            Assert.Less((float)Read(run, "RivalApproachElapsed"), 7);
+            Assert.Less((float)Read(run, "RivalApproachElapsed"), RivalApproachSeconds);
             StringAssert.StartsWith("Stage4_Rival_Courier_Run_", actor.sprite.name);
             var movement = flow.Session.Stage4CourierChase;
             Assert.That(movement.ThiefX, Is.EqualTo(startX).Within(.01));
@@ -502,7 +503,7 @@ public sealed class Stage4RivalEventsTests
                 yield return Until(() => (float)Read(run, "RivalApproachElapsed") >= .5f);
                 float approachAge = (float)Read(run, "RivalApproachElapsed");
                 Assert.That(gauge.rectTransform.anchorMax.x,
-                    Is.EqualTo(Mathf.Lerp(.03f, .97f, 1f - approachAge / 7f)).Within(.01f));
+                    Is.EqualTo(Mathf.Lerp(.03f, .97f, 1f - approachAge / RivalApproachSeconds)).Within(.01f));
 
                 yield return Until(() => (bool)Read(run, "RivalBagHandedOff"));
                 Assert.AreSame(nearest.sprite.transform, ((SpriteRenderer)Read(chase, "doorstepBag")).transform.parent);
@@ -521,13 +522,13 @@ public sealed class Stage4RivalEventsTests
             }
 
             yield return Until(() => run.Ended && !actor.enabled);
-            StringAssert.Contains("7초 안에", flow.Session.LastResult.FailureReason);
+            StringAssert.Contains("10초 안에", flow.Session.LastResult.FailureReason);
         }
         finally { Time.captureDeltaTime = previousDelta; }
         yield return new ExitPlayMode();
     }
 
-    [UnityTest] public IEnumerator RivalTimeoutUsesSevenActiveSecondsAndRetryResetsTheEncounter()
+    [UnityTest] public IEnumerator RivalTimeoutUsesTenActiveSecondsAndRetryResetsTheEncounter()
     {
         yield return new EnterPlayMode();
         float previousDelta = Time.captureDeltaTime;
@@ -564,7 +565,7 @@ public sealed class Stage4RivalEventsTests
             Assert.IsFalse(DeliveryUiLayout.Bounds(approachLabel.rectTransform, approachPrompt)
                 .Overlaps(DeliveryUiLayout.Bounds(gaugeTrack.rectTransform, approachPrompt)));
             float filled = gauge.rectTransform.anchorMax.x;
-            Assert.That(filled, Is.EqualTo(Mathf.Lerp(.03f, .97f, 1 - elapsed / 7f)).Within(.01f));
+            Assert.That(filled, Is.EqualTo(Mathf.Lerp(.03f, .97f, 1 - elapsed / RivalApproachSeconds)).Within(.01f));
             Stage3TugPlayTests.Capture("Stage4ApproachGauge", 1024, 768);
 
             flow.SetPaused(true);
@@ -589,7 +590,7 @@ public sealed class Stage4RivalEventsTests
             Assert.That((float)Read(run, "RivalApproachElapsed"), Is.InRange(elapsed, elapsed + .10f));
 
             gauge = (Image)Read(Find("CookAndRun.Delivery.RivalDeliveryPursuit"), "countdownFill");
-            yield return Until(() => (float)Read(run, "RivalApproachElapsed") >= 6.8f);
+            yield return Until(() => (float)Read(run, "RivalApproachElapsed") >= RivalApproachSeconds - .2f);
             Assert.That(gauge.rectTransform.anchorMax.x, Is.InRange(.03f, .07f));
             Assert.IsFalse(run.Ended);
             float lastActiveTime = 0;
@@ -599,10 +600,10 @@ public sealed class Stage4RivalEventsTests
                 lastActiveTime = (float)Read(run, "RivalApproachElapsed");
                 return false;
             });
-            Assert.That(lastActiveTime, Is.InRange(6.94f, 7f));
+            Assert.That(lastActiveTime, Is.InRange(RivalApproachSeconds - .06f, RivalApproachSeconds));
             Assert.IsTrue(GameplayLoadingBridge.IsStageFailure);
             Assert.AreEqual(4, flow.Session.LastResult.ChapterNumber);
-            StringAssert.Contains("7초 안에", flow.Session.LastResult.FailureReason);
+            StringAssert.Contains("10초 안에", flow.Session.LastResult.FailureReason);
             Assert.IsFalse(flow.ReportStage4RivalTimeout(attempt));
 
             yield return Until(() => GameObject.Find("FailureCanvas") != null);

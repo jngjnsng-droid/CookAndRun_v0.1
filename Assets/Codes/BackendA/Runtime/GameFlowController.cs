@@ -1147,7 +1147,7 @@ namespace CookAndRun.Progression
             !IsSystemMenuOpen && SceneManager.GetActiveScene().name == "Stage4_Delivery";
 
         /// <summary>B 공원 담당: 배달 시도 한 번의 제한 시간(초)이다.</summary>
-        public const float Stage4RivalDeliverySeconds = 7f;
+        public const float Stage4RivalDeliverySeconds = 10f;
 
         /// <summary>B 공원 담당: 접근 제한 시간이 끝났을 때 현재 회차 ID를 넘긴다. 일시정지·로딩·다른 씬·오래된 회차는 false다.
         /// true면 실패 결과를 한 번 확정한다. 결과 화면은 Session.LastResult를 읽고 기존 ChapterEnded 알림을 사용한다.</summary>
