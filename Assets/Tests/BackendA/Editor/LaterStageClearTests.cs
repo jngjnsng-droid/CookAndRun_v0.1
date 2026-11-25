@@ -30,10 +30,14 @@ public sealed class LaterStageClearTests
             Assert.IsTrue(flow.IsGenericEndingPending);Assert.IsFalse(flow.CanAcceptActions);
             Assert.IsFalse(flow.CompleteGenericEnding(token-1));
             Assert.IsFalse(Stage1Run.Instance.NextBatch());
+            // 4번은 전용 공원/대표실 엔딩을 거친 뒤 같은 결과 페이드로 연결한다.
+            var endingType=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CookAndRun.Opening.Stage4Ending")).First(t=>t!=null);
+            yield return Until(()=>UnityEngine.Object.FindFirstObjectByType(endingType)!=null);
+            yield return null;
+            endingType.GetMethod("Skip").Invoke(UnityEngine.Object.FindFirstObjectByType(endingType),null);
             yield return Until(()=>GameplayLoadingBridge.IsTransitionActive);
             var overlay=GameObject.Find("LoadingCanvas").GetComponent<CanvasGroup>();
-            yield return Until(()=>overlay.alpha>.1f && overlay.alpha<.9f);
-            Assert.IsTrue(flow.IsGenericEndingPending);Assert.AreEqual(0,ended);
+            // 전용 엔딩이 이미 암전한 상태이므로 공통 전환은 결과 밝히기만 담당한다.
             yield return Until(()=>flow.Session.LastResult!=null);
             Assert.Greater(overlay.alpha,.95f);Assert.AreEqual(1,ended);
             Assert.IsTrue(flow.Session.LastResult.Passed);Assert.AreEqual(1,flow.Session.CompletedOrders);

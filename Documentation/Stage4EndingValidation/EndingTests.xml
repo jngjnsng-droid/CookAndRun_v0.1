@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Passed" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-25 10:18:05Z" end-time="2026-11-25 10:18:08Z" duration="2.7402009">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="332" result="Passed" start-time="2026-11-25 10:18:05Z" end-time="2026-11-25 10:18:08Z" duration="2.740201" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1418" name="CookAndRun.Transition.Tests.dll" fullname="/private/tmp/stage4-ending-validation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="166" result="Passed" start-time="2026-11-25 10:18:05Z" end-time="2026-11-25 10:18:08Z" duration="2.658302" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="33935" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1343" name="Stage4EndingTests" fullname="Stage4EndingTests" classname="Stage4EndingTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-25 10:18:05Z" end-time="2026-11-25 10:18:08Z" duration="2.655955" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1346" name="FullStoryKeepsSeatedBossAndRestoresState" fullname="Stage4EndingTests.FullStoryKeepsSeatedBossAndRestoresState" methodname="FullStoryKeepsSeatedBossAndRestoresState" classname="Stage4EndingTests" runstate="Runnable" seed="1358566775" result="Passed" start-time="2026-11-25 10:16:32Z" end-time="2026-11-25 10:18:03Z" duration="91.146316" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1344" name="SheetsUseOriginalSecretaryAndSeatedBossWithFixedScale" fullname="Stage4EndingTests.SheetsUseOriginalSecretaryAndSeatedBossWithFixedScale" methodname="SheetsUseOriginalSecretaryAndSeatedBossWithFixedScale" classname="Stage4EndingTests" runstate="Runnable" seed="380483289" result="Passed" start-time="2026-11-25 10:18:03Z" end-time="2026-11-25 10:18:03Z" duration="0.010432" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1345" name="SuccessfulSettlementAndSkipCompleteOnlyOnce" fullname="Stage4EndingTests.SuccessfulSettlementAndSkipCompleteOnlyOnce" methodname="SuccessfulSettlementAndSkipCompleteOnlyOnce" classname="Stage4EndingTests" runstate="Runnable" seed="472226479" result="Passed" start-time="2026-11-25 10:18:03Z" end-time="2026-11-25 10:18:08Z" duration="4.456343" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: /Users/jeongjinseong/Library/Application Support/DefaultCompany/CookAndRun_0_1/TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

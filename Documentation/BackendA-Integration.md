@@ -848,3 +848,10 @@ B 정산 확정 후 기존 `PublishStage1Settlement()`를 호출하면 챕터 2�
 - `Changed`는 활성화 때 구독하고 비활성화 때 해제하며 새 화면은 현재 상태를 즉시 읽는다. `CurrentRunToken`은 종료 UI가 현재 회차인지 확인하는 읽기 전용 값(없으면 -1)이다.
 - `SceneTransition`의 공통 암전은 5번 예약을 직접 완료하지 않는다. `Stage5Ending`이 지정된 스토리 또는 스킵을 마친 뒤 기존 결과 HUD로 반환하며, HUD가 없는 독립 미리보기는 검정 화면의 `타이틀로` 버튼으로 끝낸다.
 - 상세 에셋·조정 항목·미리보기·검증 범위: [Stage5-Ending.md](Stage5-Ending.md).
+
+### 4스테이지 공원/대표실 엔딩
+
+- 프론트는 `GameplayLoadingBridge.IsStage4EndingPending`과 `Stage4EndingToken`을 재생 시작 때 읽는다. 이벤트가 필요하면 `GameFlowController.Changed`를 OnEnable에 구독하고 OnDisable에 해제하며, 구독 직후 현재 값을 읽는다.
+- 기존 주문 정산 성공(또는 기존 모델의 시간 종료 성공) 이후만 예약한다. 비서 포획은 클리어 조건이나 엔딩 예약을 변경하지 않는다. `Session`은 표시/검증용으로만 읽는다.
+- 정상 종료/Space 스킵에서 카메라·음향·표시 상태를 정리한 뒤 저장한 회차 토큰으로 `CompleteStage4Ending(token)`을 요청한다. true는 기존 결과·해금 확정, false는 미예약/중복/이전 토큰/로딩 중이다. 재화와 시간을 화면에서 변경하지 않는다.
+- 공통 결과 페이드는 4번 전용 엔딩 재생을 기다린다. 5번 방송 사회자 오프닝은 기존 5번 진입 흐름에 맡긴다.
