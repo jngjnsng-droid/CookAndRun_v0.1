@@ -31,7 +31,7 @@ namespace CookAndRun.Delivery
         const float HintHeight = 56f;
         const int HintFontSize = 23;
         static readonly Vector2 HintTextPadding = new Vector2(14, 10);
-        static readonly Vector2 CatchPromptSize = new Vector2(128, 34);
+        static readonly Vector2 CatchPromptSize = new Vector2(156, 34);
         static readonly Color32 ApproachGold = new Color32(255, 188, 54, 255);
         static readonly Color32 ApproachRed = new Color32(204, 64, 35, 255);
         const float ReachAt = .28f;
@@ -50,6 +50,8 @@ namespace CookAndRun.Delivery
         bool IsReturning => run.RivalReturnX.HasValue;
         bool Current => Flow.Instance != null && run != null && !run.Ended && !Flow.Instance.IsEndingPending &&
             Flow.Instance.Session.RunId == attempt && Flow.Instance.Session.State == SessionState.Playing;
+        bool AwaitingCapture => Flow.Instance.Session.Stage4AwaitingCourierCapture;
+        internal bool RequiresCapture => Current && !IsBound && (IsChasing || AwaitingCapture);
         bool CanTick => Current && Flow.Instance.CanAcceptActions && Time.timeScale > 0 &&
             !GameplayLoadingBridge.IsSystemMenuOpen && !GameplayLoadingBridge.IsTransitionActive;
         bool CanAdvance => CanTick && delivery.playerMovement.isActiveAndEnabled && !delivery.IsModalOpen;
@@ -484,10 +486,11 @@ namespace CookAndRun.Delivery
 
         void RefreshChaseHint()
         {
-            var timer = run.hud != null ? run.hud.TimerRect : null;
-            bool awaitingCapture = Flow.Instance?.Session.Stage4AwaitingCourierCapture == true;
+            var hud = run.hud;
+            var timer = hud != null ? hud.TimerRect : null;
+            bool awaitingCapture = Current && AwaitingCapture;
             bool show = CanAdvance && !IsBound && (awaitingCapture || !IsReturning) &&
-                delivery.CanUseRivalInteraction && DeliveryUiLayout.Visible(timer);
+                delivery.CanUseRivalInteraction && DeliveryUiLayout.Visible(timer) && !hud.ordersPanel.activeSelf;
             if (show)
             {
                 if (chaseHint == null) chaseHint = BuildChaseHint(timer);
@@ -519,7 +522,7 @@ namespace CookAndRun.Delivery
             label.rectTransform.offsetMin = showCountdown ? HintTextPadding : Vector2.zero;
             label.rectTransform.offsetMax = showCountdown
                 ? new Vector2(gaugeLeft - 6 - prompt.sizeDelta.x, -HintTextPadding.y) : Vector2.zero;
-            label.text = bound ? "포획됨" : showCountdown ? "접근" : "F  잡기";
+            label.text = bound ? "포획됨" : showCountdown ? "접근" : "F로 도둑 잡기";
             countdownTrack.rectTransform.offsetMin = new Vector2(gaugeLeft, -9);
             countdownTrack.gameObject.SetActive(showCountdown);
 
@@ -530,6 +533,14 @@ namespace CookAndRun.Delivery
             prompt.anchorMin = prompt.anchorMax = new Vector2(Mathf.Clamp(point.x, marginX, 1 - marginX),
                 Mathf.Clamp(point.y + lift, marginY, 1 - marginY));
             prompt.anchoredPosition = Vector2.zero;
+            if (!showCountdown && run.hud != null && run.hud.ordersPanel.activeInHierarchy)
+            {
+                var root = (RectTransform)prompt.parent;
+                Vector2 center = DeliveryUiLayout.Bounds(prompt, root).center;
+                Vector2 position = DeliveryUiLayout.Place(root.rect, prompt.sizeDelta, center,
+                    DeliveryUiLayout.HudObstacles(root, prompt));
+                prompt.anchoredPosition = position - center;
+            }
 
             if (showCountdown)
             {

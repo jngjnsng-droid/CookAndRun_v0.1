@@ -528,6 +528,110 @@ public sealed class Stage4RivalEventsTests
         yield return new ExitPlayMode();
     }
 
+    [UnityTest] public IEnumerator RivalOwnsFWhileChasingAndCanBeCaughtWithOrdersOpen()
+    {
+        yield return new EnterPlayMode();
+        float previousDelta = Time.captureDeltaTime;
+        try
+        {
+            Time.captureDeltaTime = .05f;
+            Application.runInBackground = true;
+            GameplayLoadingBridge.SceneLoader = Direct;
+            yield return Direct("Stage_Select");
+            var flow = GameFlowController.Instance;
+            Assert.IsTrue(flow.TrySelectStage(4));
+            yield return Ready("Kitchen");
+            var run = Stage1Run.Instance;
+            yield return Until(() => run.Batch != null && flow.CanAcceptActions);
+            Assert.IsTrue(flow.LoadGameplayScene(run.DeliveryScene));
+            yield return Ready("Stage4_Delivery");
+            var delivery = Object.FindFirstObjectByType<Stage1DeliveryController>();
+            var rival = Find("CookAndRun.Delivery.RivalDeliveryPursuit");
+            yield return StartParkChase(delivery, rival);
+
+            var actor = (SpriteRenderer)Read(rival, "actor");
+            var catchPrompt = (RectTransform)Read(rival, "prompt");
+            var resident = delivery.customers.OrderByDescending(customer =>
+                Vector2.Distance(customer.transform.position, actor.transform.position)).First();
+            float playerY = delivery.Player.position.y;
+            delivery.Player.position = new Vector3(resident.transform.position.x, playerY);
+            delivery.playerBody.linearVelocity = Vector2.zero;
+            Physics2D.SyncTransforms();
+            yield return null;
+            Assert.AreSame(resident.transform, delivery.InteractionTarget);
+            Assert.Less(Vector2.Distance(delivery.Player.position, resident.transform.position), delivery.doorInteractionRadius);
+            Assert.IsFalse((bool)Call(rival, "CanCapture"));
+            Assert.IsFalse(delivery.view.prompt.activeInHierarchy);
+            Assert.IsFalse(catchPrompt.gameObject.activeInHierarchy);
+            Assert.IsFalse(delivery.CanStartInteraction);
+            delivery.OpenInteraction();
+            yield return PressParkInteract(delivery);
+            Assert.IsFalse(delivery.firstPerson.IsOpen);
+            Assert.IsNull(delivery.ActiveDestinationId);
+            Assert.IsFalse(flow.Session.Stage4CourierBound);
+
+            run.hud.OpenOrders();
+            yield return null;
+            Assert.IsTrue(run.hud.ordersPanel.activeInHierarchy);
+            Assert.IsTrue(delivery.playerMovement.isActiveAndEnabled);
+            int viewedOrder = run.ViewedOrderIndex;
+            int selectedOrder = run.SelectedOrder;
+            var route = flow.Session.Stage4CourierChase;
+            var map = ((SpriteRenderer)Read(rival, "map")).bounds;
+            bool jumped = false;
+            yield return Until(() =>
+            {
+                float rivalX = actor.transform.position.x;
+                float side = rivalX < map.center.x ? -.25f : .25f;
+                delivery.Player.position = new Vector3(rivalX + side, playerY);
+                Physics2D.SyncTransforms();
+                jumped |= route.IsJumping;
+                return jumped && rivalX > map.min.x + 1.5f && rivalX < map.max.x - 1.5f &&
+                    (bool)Call(rival, "CanCapture");
+            }, 15);
+            Time.captureDeltaTime = .005f;
+            // 도주 동선이 어느 쪽이든 실제 주민과 잡기 반경이 같은 위치를 차지하도록 만든다.
+            var overlappingResident = delivery.customers.OrderBy(customer =>
+                Vector2.Distance(customer.transform.position, delivery.Player.position)).First();
+            Vector3 originalPosition = overlappingResident.transform.position;
+            overlappingResident.transform.position = new Vector3(delivery.Player.position.x, originalPosition.y, originalPosition.z);
+            try
+            {
+                Physics2D.SyncTransforms();
+                yield return null;
+                yield return null;
+                Assert.AreSame(overlappingResident.transform, delivery.InteractionTarget);
+                Assert.Less(Vector2.Distance(delivery.Player.position, overlappingResident.transform.position), delivery.doorInteractionRadius);
+                Assert.IsTrue((bool)Call(rival, "CanCapture"));
+                Assert.IsFalse(delivery.view.prompt.activeInHierarchy);
+                Assert.IsTrue(catchPrompt.gameObject.activeInHierarchy);
+                Assert.AreEqual("F로 도둑 잡기", catchPrompt.GetComponentInChildren<Text>().text);
+                Assert.IsFalse(DeliveryUiLayout.Visible((RectTransform)Read(rival, "chaseHint")));
+                var canvas = (RectTransform)catchPrompt.parent;
+                Assert.IsFalse(DeliveryUiLayout.Bounds(catchPrompt, canvas)
+                    .Overlaps(DeliveryUiLayout.Bounds((RectTransform)run.hud.ordersPanel.transform, canvas)));
+                Stage3TugPlayTests.Capture("Stage4CatchWhileOrdersOpen", Screen.width, Screen.height);
+
+                yield return PressParkInteract(delivery);
+                Assert.IsTrue(flow.Session.Stage4CourierBound);
+                Assert.IsTrue(run.hud.ordersPanel.activeInHierarchy);
+                Assert.AreEqual(viewedOrder, run.ViewedOrderIndex);
+                Assert.AreEqual(selectedOrder, run.SelectedOrder);
+                Assert.IsNull(delivery.ActiveDestinationId);
+                Assert.IsFalse(delivery.firstPerson.IsOpen);
+                Assert.IsTrue(delivery.playerMovement.isActiveAndEnabled);
+
+                run.hud.CloseOrders();
+                yield return Until(() => delivery.CanStartInteraction && delivery.view.prompt.activeInHierarchy);
+                yield return PressParkInteract(delivery);
+                Assert.IsTrue(delivery.firstPerson.IsOpen);
+            }
+            finally { overlappingResident.transform.position = originalPosition; }
+        }
+        finally { Time.captureDeltaTime = previousDelta; }
+        yield return new ExitPlayMode();
+    }
+
     [UnityTest] public IEnumerator RivalTimeoutUsesTenActiveSecondsAndRetryResetsTheEncounter()
     {
         yield return new EnterPlayMode();
@@ -674,7 +778,11 @@ public sealed class Stage4RivalEventsTests
                 var hud = run.hud;
                 var map = Object.FindFirstObjectByType<DeliveryMinimap>();
                 int stop = Array.IndexOf(run.stageData.addresses, order.destinationId);
-                if (stage == 4) run.SelectedOrder = Array.IndexOf(run.Batch.OrderIds, order.orderId);
+                if (stage == 4)
+                {
+                    run.SelectedOrder = Array.IndexOf(run.Batch.OrderIds, order.orderId);
+                    yield return CaptureParkRival(delivery, Find("CookAndRun.Delivery.RivalDeliveryPursuit"));
+                }
                 var interaction = stage == 4 ? delivery.customers[stop].transform : delivery.doors[stop];
                 delivery.player.position = new Vector3(interaction.position.x, delivery.player.position.y);
                 delivery.playerBody.linearVelocity = Vector2.zero;
@@ -867,8 +975,7 @@ public sealed class Stage4RivalEventsTests
         int delivered = 0;
         foreach (var order in clearStage ? orders : orders.Take(1))
         {
-            if (bindBeforeFinal && delivered == 2)
-                yield return CaptureRivalForClear(delivery, rival);
+            yield return CaptureParkRival(delivery, rival);
             int stop = Array.IndexOf(run.stageData.addresses, order.destinationId);
             run.SelectedOrder = Array.IndexOf(run.Batch.OrderIds, order.orderId);
             delivery.player.position = new Vector3(delivery.customers[stop].transform.position.x, delivery.player.position.y, 0);
@@ -896,6 +1003,12 @@ public sealed class Stage4RivalEventsTests
 
             delivery.SelectBag("park-" + order.destinationId);
             delivery.OpenConfirmation();
+            if (clearStage && delivered == 2 && !bindBeforeFinal)
+            {
+                // 마지막 확인 창을 연 채 포박이 풀리면 배달을 마쳐도 재포획을 기다린다.
+                yield return Until(() => !flow.Session.Stage4CourierBound);
+                Assert.IsTrue(delivery.firstPerson.IsOpen);
+            }
             delivery.Confirm();
             Assert.IsNotNull(delivery.LastResult);
             Assert.AreEqual(clearStage, delivery.LastResult.Success);
@@ -914,7 +1027,7 @@ public sealed class Stage4RivalEventsTests
                     var hint = (RectTransform)Read(rival, "chaseHint");
                     Assert.AreEqual("경쟁사 직원을 잡으세요!", hint.GetComponentInChildren<Text>().text);
                     Stage3TugPlayTests.Capture("Stage4ParkWaitingForCapture");
-                    yield return CaptureRivalForClear(delivery, rival);
+                    yield return CaptureParkRival(delivery, rival);
                 }
                 Assert.IsTrue(flow.Session.Stage4CourierBound);
                 Assert.IsFalse(flow.TryClearStage4(), "결과를 중복 예약할 수 없다.");
@@ -943,20 +1056,24 @@ public sealed class Stage4RivalEventsTests
         yield return Ready("Stage_Select");
     }
 
-    static IEnumerator CaptureRivalForClear(Stage1DeliveryController delivery, Component rival)
+    static IEnumerator CaptureParkRival(Stage1DeliveryController delivery, Component rival)
     {
-        if (!(bool)Read(rival, "IsChasing"))
-        {
-            yield return Until(() => (bool)Read(rival, "spawned") && !(bool)Read(rival, "IsReturning"));
-            var actor = (SpriteRenderer)Read(rival, "actor");
-            var map = (SpriteRenderer)Read(rival, "map");
-            float x = Mathf.Clamp(actor.transform.position.x - .65f, map.bounds.min.x + .55f, map.bounds.max.x - .55f);
-            delivery.Player.position = new Vector3(x, delivery.Player.position.y);
-            Physics2D.SyncTransforms();
-            yield return Until(() => (bool)Read(rival, "IsChasing"));
-        }
+        if ((bool)Read(rival, "IsBound")) yield break;
+        yield return StartParkChase(delivery, rival);
         yield return PressParkInteract(delivery, rival);
         Assert.IsTrue(GameFlowController.Instance.Session.Stage4CourierBound);
+    }
+
+    static IEnumerator StartParkChase(Stage1DeliveryController delivery, Component rival)
+    {
+        if ((bool)Read(rival, "IsChasing")) yield break;
+        yield return Until(() => (bool)Read(rival, "spawned") && !(bool)Read(rival, "IsReturning"));
+        var actor = (SpriteRenderer)Read(rival, "actor");
+        var map = (SpriteRenderer)Read(rival, "map");
+        float x = Mathf.Clamp(actor.transform.position.x - .65f, map.bounds.min.x + .55f, map.bounds.max.x - .55f);
+        delivery.Player.position = new Vector3(x, delivery.Player.position.y);
+        Physics2D.SyncTransforms();
+        yield return Until(() => (bool)Read(rival, "IsChasing"));
     }
 
     static IEnumerator VerifyParkOrderBoard(Stage1HUD hud, DeliveryOrder order, bool automatic, bool capture)
@@ -1311,6 +1428,7 @@ public sealed class Stage4RivalEventsTests
                     yield return VerifyParkOrderBoard(run.hud, order, automatic: false, capture: false);
                     run.hud.CloseOrders();
 
+                    yield return CaptureParkRival(delivery, Find("CookAndRun.Delivery.RivalDeliveryPursuit"));
                     string actualId = correct ? id : orders.First(value => value.customerId != id).customerId;
                     int stop = Array.IndexOf(ids, actualId);
                     delivery.player.position = new Vector3(delivery.customers[stop].transform.position.x, delivery.player.position.y);
