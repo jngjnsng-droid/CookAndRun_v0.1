@@ -25,6 +25,7 @@ namespace CookAndRun.Delivery
             if(expandedKitchen==expanded)return;expandedKitchen=expanded;dirty=true;
         }
         SchoolOrderBoard schoolBoard;
+        internal void SetStudioAssemblyHeight(int height) => schoolBoard?.SetStudioAssemblyHeight(height);
         Stage1Run run;
         DeliveryArtAssets art;
         RectTransform tabs,content;
@@ -54,7 +55,7 @@ namespace CookAndRun.Delivery
         /// <summary>HUD Start에서 한 번 연결. 기존 패널/닫기 버튼의 이벤트를 보존한다.</summary>
         public void Initialize(Stage1Run source,Text legacy,Button close)
         {
-            if(source!=null && (source.IsTutorial || source.IsSchool || source.StageNumber==1)){run=source;schoolBoard=gameObject.AddComponent<SchoolOrderBoard>();schoolBoard.Initialize(source,legacy,close);return;}
+            if(source!=null && (source.IsTutorial || source.IsSchool || source.IsStudio || source.StageNumber==1)){run=source;schoolBoard=gameObject.AddComponent<SchoolOrderBoard>();schoolBoard.Initialize(source,legacy,close);return;}
             run=source;art=Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork");
             compact=run!=null;
             legacy.gameObject.SetActive(false);

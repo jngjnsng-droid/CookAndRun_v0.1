@@ -115,7 +115,7 @@ namespace CookAndRun.Presentation
         }
         private static bool CanOpenInKitchen()
         {
-            return SceneManager.GetActiveScene().name == "Kitchen" && !BurgerAssemblyOverlay.BlocksKitchenInput &&
+            return GameplayLoadingBridge.IsKitchenScene(SceneManager.GetActiveScene().name) && !BurgerAssemblyOverlay.BlocksKitchenInput &&
                 GameplayLoadingBridge.CanOpenSystemMenu;
         }
         /// <summary>프론트 ESC/일시정지 버튼 요청. 주방 플레이 중에만 열며 조립/로딩/다른 씬에서는 무시한다.

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="6" result="Failed(Child)" total="6" passed="5" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-22 10:18:42Z" end-time="2026-11-22 10:18:52Z" duration="9.5212278">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="305" result="Failed" site="Child" start-time="2026-11-22 10:18:42Z" end-time="2026-11-22 10:18:52Z" duration="9.521228" total="6" passed="5" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1388" name="CookAndRun.Transition.Tests.dll" fullname="C:/Users/김재우/Documents/GitHub/CookAndRun_v0.1/.utmp/Stage5RecoveryValidation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="139" result="Failed" site="Child" start-time="2026-11-22 10:18:42Z" end-time="2026-11-22 10:18:52Z" duration="9.416205" total="6" passed="5" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="45944" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestFixture" id="1339" name="Stage5DuelTests" fullname="Stage5DuelTests" classname="Stage5DuelTests" runstate="Runnable" testcasecount="6" result="Failed" site="Child" start-time="2026-11-22 10:18:42Z" end-time="2026-11-22 10:18:52Z" duration="9.412679" total="6" passed="5" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1340" name="BothSavedScenesAlreadyContainTheDuelKitchen" fullname="Stage5DuelTests.BothSavedScenesAlreadyContainTheDuelKitchen" methodname="BothSavedScenesAlreadyContainTheDuelKitchen" classname="Stage5DuelTests" runstate="Runnable" seed="1917299422" result="Passed" start-time="2026-11-22 10:18:14Z" end-time="2026-11-22 10:18:16Z" duration="1.442832" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1341" name="DirectKitchenAndSelectionStartUseTheSameSavedDuel" fullname="Stage5DuelTests.DirectKitchenAndSelectionStartUseTheSameSavedDuel" methodname="DirectKitchenAndSelectionStartUseTheSameSavedDuel" classname="Stage5DuelTests" runstate="Runnable" seed="1569401119" result="Passed" start-time="2026-11-22 10:18:16Z" end-time="2026-11-22 10:18:39Z" duration="22.975581" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1344" name="OtherChaptersNeverShowRivalAndSelectionPreservesWallet" fullname="Stage5DuelTests.OtherChaptersNeverShowRivalAndSelectionPreservesWallet" methodname="OtherChaptersNeverShowRivalAndSelectionPreservesWallet" classname="Stage5DuelTests" runstate="Runnable" seed="1356951121" result="Passed" start-time="2026-11-22 10:18:39Z" end-time="2026-11-22 10:18:39Z" duration="0.001680" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1343" name="RivalTimingIsConfigurableAndCompletionDoesNotDecideWinner" fullname="Stage5DuelTests.RivalTimingIsConfigurableAndCompletionDoesNotDecideWinner" methodname="RivalTimingIsConfigurableAndCompletionDoesNotDecideWinner" classname="Stage5DuelTests" runstate="Runnable" seed="433308879" result="Passed" start-time="2026-11-22 10:18:39Z" end-time="2026-11-22 10:18:39Z" duration="0.001318" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1342" name="RivalUsesOnlyActiveBusinessTimeAndResetsOnRetry" fullname="Stage5DuelTests.RivalUsesOnlyActiveBusinessTimeAndResetsOnRetry" methodname="RivalUsesOnlyActiveBusinessTimeAndResetsOnRetry" classname="Stage5DuelTests" runstate="Runnable" seed="221876980" result="Passed" start-time="2026-11-22 10:18:39Z" end-time="2026-11-22 10:18:39Z" duration="0.000838" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1345" name="Stage5KeepsKitchenAndDeliveryInOneAttempt" fullname="Stage5DuelTests.Stage5KeepsKitchenAndDeliveryInOneAttempt" methodname="Stage5KeepsKitchenAndDeliveryInOneAttempt" classname="Stage5DuelTests" runstate="Runnable" seed="1988066837" result="Failed" start-time="2026-11-22 10:18:39Z" end-time="2026-11-22 10:18:52Z" duration="12.836869" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <failure>
+            <message><![CDATA[  패티를 든 채 실제 트레이 앞에서 안내가 표시된다.
+  Expected: True
+  But was:  False
+]]></message>
+            <stack-trace><![CDATA[at Stage5DuelTests+<Journey>d__10.MoveNext () [0x00a7d] in C:\Users\김재우\Documents\GitHub\CookAndRun_v0.1\.utmp\Stage5RecoveryValidation\Assets\Tests\BackendA\Editor\Stage5DuelTests.cs:228
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@24afccc4ed24\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+          <output><![CDATA[Saving results to: C:/Users/김재우/AppData/LocalLow/DefaultCompany/CookAndRun_0_1\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

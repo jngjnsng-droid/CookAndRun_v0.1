@@ -73,7 +73,8 @@ namespace CookAndRun.Cooking
         }
         private static void SceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (scene.name != "Kitchen") return;
+            if (!CookAndRun.Progression.GameplayLoadingBridge.IsKitchenScene(scene.name)) return;
+            if (CookAndRun.Progression.GameplayLoadingBridge.IsStage5KitchenScene(scene.name)) CookAndRun.Stage5.Stage5KitchenPresentation.Prepare(scene);
             foreach (var root in scene.GetRootGameObjects()) if (root.GetComponentInChildren<PackingController>(true) != null) return;
             var rootObject = new GameObject("PackingStation"); SceneManager.MoveGameObjectToScene(rootObject, scene);
             rootObject.AddComponent<PackingController>();
@@ -109,6 +110,7 @@ namespace CookAndRun.Cooking
             { Debug.LogError("PackingStation: 포장 설정/플레이어/인벤토리/배경 연결을 확인하세요."); enabled = false; return; }
             if (shared == null) shared = new PackingState(settings.bagCapacity);
             flow = GameFlowController.EnsureExists(); windows = FindObjectsByType<GameRuleUI>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (CookAndRun.Progression.GameplayLoadingBridge.IsStage5KitchenScene(gameObject.scene.name)) { settings = UnityEngine.Object.Instantiate(settings); settings.tablePoint = new Vector2(1515, 310); gameObject.AddComponent<CookAndRun.Stage5.Stage5OwnedConfig>().asset = settings; }
             Bounds bounds = background.sprite.bounds;
             table = background.transform.TransformPoint(new Vector3(bounds.min.x + bounds.size.x * settings.tablePoint.x / 2048,
                 bounds.min.y + bounds.size.y * settings.tablePoint.y / 682, 0));
@@ -129,6 +131,7 @@ namespace CookAndRun.Cooking
             Mathf.Abs(player.transform.position.x - table.x) <= settings.interactionDistance;
         private bool CanAct()
         {
+            if (player != null && !CookAndRun.Stage5.Stage5KitchenPresentation.CanUseKitchenAt(player.transform.position)) return false;
             if (BurgerAssemblyOverlay.BlocksKitchenInput || !isActiveAndEnabled || settings == null || player == null || inventory == null || Time.timeScale <= 0) return false;
             if (flow != null && flow.IsLoading) return false;
             if (windows != null) foreach (var window in windows) if (window != null && window.IsOpen) return false;
@@ -160,12 +163,13 @@ namespace CookAndRun.Cooking
             return moved;
         }
         /// <summary>프론트/C 입력 담당이 포장 창을 열거나 닫는다. true는 열기, false는 닫기. 포장대 범위 밖/로딩/다른 안내/일시정지 중 열기는 false.
-        /// 학교에서는 입력만 잠그고 시계/조리는 계속 진행한다. 닫기/중단 때 자기 잠금만 해제하며 음식 선택은 유지한다.</summary>
+        /// 학교와 스튜디오 결승에서는 입력만 잠그고 시계/조리는 계속 진행한다. 닫기/중단 때 자기 잠금만 해제하며 음식 선택은 유지한다.</summary>
         public bool SetOpen(bool open)
         {
             if (view == null || open == IsOpen) return false;
             if (open && (!CanAct() || !IsNearTable())) return false;
-            if(open && CookAndRun.Delivery.Stage1Run.Instance?.IsSchool==true) {
+            var run=CookAndRun.Delivery.Stage1Run.Instance;
+            if(open && run!=null && (run.IsSchool || run.IsStudio)) {
                 loadingId=GameplayLoadingBridge.BeginSchoolPacking(this);
                 if(loadingId<0)return false;
                 holdsSchoolInput=true;

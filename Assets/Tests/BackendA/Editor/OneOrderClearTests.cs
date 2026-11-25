@@ -2,7 +2,8 @@ using CookAndRun.Progression;
 using NUnit.Framework;
 public sealed class OneOrderClearTests
 {
-    [TestCase(1)][TestCase(2)][TestCase(3)][TestCase(4)][TestCase(5)]
+    // 5번은 StudioRaceSessionTests의 방별 정산·오배달 즉시 실패 경로를 사용한다.
+    [TestCase(1)][TestCase(2)][TestCase(3)][TestCase(4)]
     public void OneSettledOrderClearsRegardlessOfRevenueAndAccuracy(int chapter)
     {
         var session=new GameSession(0);

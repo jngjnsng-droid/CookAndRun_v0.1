@@ -230,6 +230,14 @@ namespace CookAndRun.Cooking
 
         private void Start()
         {
+            if (background != null && background.sprite != null && finishButton != null)
+            {
+                float top = float.MaxValue;
+                foreach (var outline in ContainerOutlines)
+                    foreach (var point in outline) top = Mathf.Min(top, point.y);
+                finishButton.GetComponentInParent<BurgerAssemblyHud>()?.BindIngredientEdge(
+                    background.transform, MapPoint(new Vector2(SourceWidth * .5f, top)));
+            }
             EnsureInventoryView();
             BuildDraftControls();
             BurgerDraftWorkspace.Select(0);
@@ -292,6 +300,18 @@ namespace CookAndRun.Cooking
             }
             undoButton=CookAndRun.Delivery.DeliveryReadableStyle.CreateButton(bar.transform,"UndoIngredient","재료 되돌리기");
             undoButton.onClick.AddListener(()=>TryUndoLastIngredient());
+            if (Stage1Run.Instance?.IsStudio == true)
+            {
+                foreach (var border in bar.GetComponentsInChildren<DeliveryPixelButton>()) border.FitBorderToHeight();
+                foreach (var label in bar.GetComponentsInChildren<Text>())
+                {
+                    label.rectTransform.offsetMin = new Vector2(4, 1);
+                    label.rectTransform.offsetMax = new Vector2(-4, -1);
+                    label.resizeTextForBestFit = true;
+                    label.resizeTextMinSize = 9;
+                    label.resizeTextMaxSize = label.fontSize;
+                }
+            }
         }
 
         RectTransform draftControls;

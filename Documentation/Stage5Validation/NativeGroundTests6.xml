@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="6" result="Passed" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-22 07:53:42Z" end-time="2026-11-22 07:54:07Z" duration="24.2926532">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="305" result="Passed" start-time="2026-11-22 07:53:42Z" end-time="2026-11-22 07:54:07Z" duration="24.292653" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1388" name="CookAndRun.Transition.Tests.dll" fullname="C:/Users/김재우/Documents/GitHub/CookAndRun_v0.1/.utmp/Stage5RecoveryValidation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="139" result="Passed" start-time="2026-11-22 07:53:43Z" end-time="2026-11-22 07:54:07Z" duration="24.192226" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="41580" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1339" name="Stage5DuelTests" fullname="Stage5DuelTests" classname="Stage5DuelTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-11-22 07:53:43Z" end-time="2026-11-22 07:54:07Z" duration="24.188737" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1340" name="BothSavedScenesAlreadyContainTheDuelKitchen" fullname="Stage5DuelTests.BothSavedScenesAlreadyContainTheDuelKitchen" methodname="BothSavedScenesAlreadyContainTheDuelKitchen" classname="Stage5DuelTests" runstate="Runnable" seed="564629376" result="Passed" start-time="2026-11-22 07:53:15Z" end-time="2026-11-22 07:53:16Z" duration="1.243221" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1341" name="DirectKitchenAndSelectionStartUseTheSameSavedDuel" fullname="Stage5DuelTests.DirectKitchenAndSelectionStartUseTheSameSavedDuel" methodname="DirectKitchenAndSelectionStartUseTheSameSavedDuel" classname="Stage5DuelTests" runstate="Runnable" seed="1643597342" result="Passed" start-time="2026-11-22 07:53:16Z" end-time="2026-11-22 07:53:39Z" duration="22.731211" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+        </test-case>
+        <test-case id="1344" name="OtherChaptersNeverShowRivalAndSelectionPreservesWallet" fullname="Stage5DuelTests.OtherChaptersNeverShowRivalAndSelectionPreservesWallet" methodname="OtherChaptersNeverShowRivalAndSelectionPreservesWallet" classname="Stage5DuelTests" runstate="Runnable" seed="861777664" result="Passed" start-time="2026-11-22 07:53:39Z" end-time="2026-11-22 07:53:39Z" duration="0.002150" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1343" name="RivalTimingIsConfigurableAndCompletionDoesNotDecideWinner" fullname="Stage5DuelTests.RivalTimingIsConfigurableAndCompletionDoesNotDecideWinner" methodname="RivalTimingIsConfigurableAndCompletionDoesNotDecideWinner" classname="Stage5DuelTests" runstate="Runnable" seed="67017738" result="Passed" start-time="2026-11-22 07:53:39Z" end-time="2026-11-22 07:53:39Z" duration="0.001637" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1342" name="RivalUsesOnlyActiveBusinessTimeAndResetsOnRetry" fullname="Stage5DuelTests.RivalUsesOnlyActiveBusinessTimeAndResetsOnRetry" methodname="RivalUsesOnlyActiveBusinessTimeAndResetsOnRetry" classname="Stage5DuelTests" runstate="Runnable" seed="1513069371" result="Passed" start-time="2026-11-22 07:53:39Z" end-time="2026-11-22 07:53:39Z" duration="0.000993" asserts="0">
+          <properties />
+        </test-case>
+        <test-case id="1345" name="Stage5KeepsKitchenAndDeliveryInOneAttempt" fullname="Stage5DuelTests.Stage5KeepsKitchenAndDeliveryInOneAttempt" methodname="Stage5KeepsKitchenAndDeliveryInOneAttempt" classname="Stage5DuelTests" runstate="Runnable" seed="1601207199" result="Passed" start-time="2026-11-22 07:53:39Z" end-time="2026-11-22 07:54:07Z" duration="27.670448" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:/Users/김재우/AppData/LocalLow/DefaultCompany/CookAndRun_0_1\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

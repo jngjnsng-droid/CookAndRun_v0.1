@@ -1,0 +1,120 @@
+using CookAndRun.Progression;
+using NUnit.Framework;
+
+public sealed class StudioRaceSessionTests
+{
+    private GameSession session;
+
+    [SetUp]
+    public void Begin()
+    {
+        session = new GameSession();
+        Assert.IsTrue(session.PrepareSelectedChapter(5));
+        Assert.IsTrue(session.ConfigureRivalTiming(12, 8));
+        Assert.IsTrue(session.StartChapter());
+    }
+
+    private OrderOutcome Order(int room) => new OrderOutcome(session.RunId, 5, "order-" + room, 1000);
+
+    private void ClearEncounter(int room)
+    {
+        Assert.IsTrue(session.TryBeginStudioEncounter(session.RunId, room));
+        Assert.IsTrue(session.TryResolveStudioEncounter(session.RunId, room, true));
+    }
+
+    [Test]
+    public void OnlyThreeDifferentRoomsWinImmediatelyAndPayOnce()
+    {
+        for (int room = 1; room <= 3; room++)
+        {
+            var order = Order(room);
+            Assert.IsFalse(session.TrySettleOrder(order));
+            Assert.IsFalse(session.TrySettleStudioOrder(room, order));
+            ClearEncounter(room);
+            Assert.IsFalse(session.TrySettleStudioOrder(room + 1, order));
+            Assert.IsTrue(session.TrySettleStudioOrder(room, order));
+            Assert.IsFalse(session.TrySettleStudioOrder(room, order));
+            Assert.AreEqual(room * 1000, session.Wallet);
+            Assert.AreEqual(room, session.StudioRace.CompletedRooms);
+            Assert.IsFalse(session.TryFinishEarly());
+        }
+        Assert.AreEqual(SessionState.Result, session.State);
+        Assert.IsTrue(session.LastResult.Passed);
+        Assert.AreEqual(3, session.LastResult.CompletedOrderTarget);
+        Assert.AreEqual(3, session.LastResult.AccurateOrders);
+    }
+
+    [Test]
+    public void FinalIgnoresLegacyTimeLimitUntilRivalActuallyFinishes()
+    {
+        var rules = ChapterRules.CreateDefaults();
+        rules[4] = new ChapterRules(5, 180, 80000);
+        var final = new GameSession(rules: rules);
+        Assert.IsTrue(final.PrepareSelectedChapter(5));
+        Assert.IsTrue(final.ConfigureRivalTiming(150, 90));
+        Assert.IsTrue(final.StartChapter());
+        Assert.IsFalse(final.CurrentRules.HasTimeLimit);
+        final.AdvanceTime(180);
+        Assert.IsTrue(final.CanAcceptActions);
+        Assert.AreEqual(.75, final.RivalProgress01, .00001);
+        final.AdvanceTime(60);
+        Assert.AreEqual(Stage5RacePhase.RivalFinished, final.StudioRace.Phase);
+        Assert.IsFalse(final.LastResult.Passed);
+    }
+
+    [Test]
+    public void WrongDeliveryCompletesOneReceiptThenEndsTheRun()
+    {
+        ClearEncounter(1);
+        var wrong = new OrderOutcome(session.RunId, 5, "wrong", 1000, new[] { new OrderViolation("CASH_CHANGE", 30) });
+        Assert.IsTrue(session.TrySettleStudioOrder(1, wrong));
+        Assert.AreEqual(SessionState.Result, session.State);
+        Assert.IsFalse(session.LastResult.Passed);
+        Assert.AreEqual(700, session.Wallet);
+        Assert.AreEqual(0, session.StudioRace.CompletedRooms);
+        Assert.IsFalse(session.TrySettleStudioOrder(1, wrong));
+    }
+
+    [Test]
+    public void RecoveryUsesBusinessTimeAndRivalWinsAtDeadline()
+    {
+        session.AdvanceTime(16);
+        Assert.IsTrue(session.TryBeginStudioEncounter(session.RunId, 1));
+        Assert.IsTrue(session.TryResolveStudioEncounter(session.RunId, 1, false));
+        session.BeginLoading();
+        session.AdvanceTime(40);
+        session.EndLoading();
+        session.SetPaused(true);
+        session.AdvanceTime(40);
+        session.SetPaused(false);
+        session.AdvanceTime(2);
+        Assert.AreEqual(1, session.StudioRace.RecoverySecondsRemaining);
+        Assert.AreEqual(.9, session.RivalProgress01, .00001);
+        Assert.IsFalse(session.TrySettleStudioOrder(1, Order(1)));
+        session.AdvanceTime(1);
+        Assert.AreEqual(Stage5RacePhase.AwaitingDelivery, session.StudioRace.Phase);
+        session.AdvanceTime(1);
+        Assert.AreEqual(1, session.RivalProgress01);
+        Assert.AreEqual(Stage5RacePhase.RivalFinished, session.StudioRace.Phase);
+        Assert.IsFalse(session.LastResult.Passed);
+        Assert.IsFalse(session.TrySettleStudioOrder(1, Order(1)));
+        Assert.AreEqual(0, session.Wallet);
+    }
+
+    [Test]
+    public void BagLossEndsImmediatelyAndRetryInvalidatesTheOldAttempt()
+    {
+        int oldRun = session.RunId;
+        ClearEncounter(1);
+        Assert.IsTrue(session.TrySettleStudioOrder(1, Order(1)));
+        Assert.IsTrue(session.TryBeginStudioEncounter(oldRun, 2));
+        Assert.IsTrue(session.TryResolveStudioEncounter(oldRun, 2, false));
+        Assert.AreEqual(Stage5RacePhase.BagLost, session.StudioRace.Phase);
+        Assert.IsFalse(session.LastResult.Passed);
+        Assert.IsTrue(session.RetryChapter(true));
+        Assert.IsTrue(session.StartChapter());
+        Assert.AreEqual(0, session.RivalProgress01);
+        Assert.IsFalse(session.TryBeginStudioEncounter(oldRun, 1));
+        Assert.IsTrue(session.TryBeginStudioEncounter(session.RunId, 1));
+    }
+}

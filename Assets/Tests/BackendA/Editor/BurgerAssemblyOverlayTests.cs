@@ -222,13 +222,19 @@ public sealed class BurgerAssemblyOverlayTests
     private static IEnumerator OpenAssemblyWorkspace()
     {
         var flow = GameFlowController.EnsureExists();
-        flow.StartNewGame();
+        Assert.IsTrue(flow.ReturnToStageSelection());
+        float selectionTimeout = Time.realtimeSinceStartup + 40;
+        while (SceneManager.GetActiveScene().name != "Stage_Select" || flow.IsSwitchingScene)
+        { Assert.Less(Time.realtimeSinceStartup, selectionTimeout); yield return null; }
+        yield return TutorialTestActions.AcceptStageIntroduction();
+        Assert.IsTrue(flow.TrySelectStage(1));
         float timeout = Time.realtimeSinceStartup + 40;
         while (SceneManager.GetActiveScene().name != "Kitchen" || flow.IsSwitchingScene || flow.Session.LoadingDepth > 0)
         {
             Assert.Less(Time.realtimeSinceStartup, timeout);
             yield return null;
         }
+        while (!flow.CanAcceptActions) yield return null;
         yield return null;
         BurgerDraftWorkspace.Select(2);
         Assert.IsTrue((bool)RuntimeType("BurgerAssemblyOverlay").GetMethod("TryOpen").Invoke(null, null));

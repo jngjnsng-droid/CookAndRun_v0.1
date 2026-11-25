@@ -44,7 +44,7 @@ namespace CookAndRun.Feedback
                 revenue=s.ChapterRevenue;guide=step;warned30=warned10=false;chapter=s.LastResult;
                 return;
             }
-            if(!flow.TutorialMode && s.State==SessionState.Playing) {
+            if(s.CurrentRules.HasTimeLimit && s.State==SessionState.Playing) {
                 bool warning=false;
                 if(!warned30 && remaining>30 && s.RemainingSeconds<=30){warned30=true;warning=true;}
                 if(!warned10 && remaining>10 && s.RemainingSeconds<=10){warned10=true;warning=true;}

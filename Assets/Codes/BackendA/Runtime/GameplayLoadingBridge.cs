@@ -9,6 +9,14 @@ namespace CookAndRun.Progression
     /// 공통 전환 표현은 프론트가 등록하며 백엔드는 UI 없이도 로드한다.</summary>
     public static class GameplayLoadingBridge
     {
+        /// <summary>결승 주방 설치 시 사용하는 A 관리자. 해제 시에는 ExistingBusinessFlow를 읽는다.</summary>
+        public static GameFlowController BusinessFlow => GameFlowController.EnsureExists();
+        /// <summary>씬 해제 담당이 읽는다. 관리자가 없으면 null이며 새로 생성하지 않는다.</summary>
+        public static GameFlowController ExistingBusinessFlow => GameFlowController.Instance;
+        /// <summary>조리·이동 담당의 씬 이름 판별. 일반 주방과 결승 전용 주방이면 true다.</summary>
+        public static bool IsKitchenScene(string name) => name == "Kitchen" || IsStage5KitchenScene(name);
+        /// <summary>결승 배치 담당의 씬 이름 판별. 전용 주방에서만 true다.</summary>
+        public static bool IsStage5KitchenScene(string name) => name == "Stage5_Kitchen" || name == "Stage5_Start";
         /// <summary>공통 실패 화면 담당 읽기: 확정된 강제 실패 사유. 일반 실패/진행 중이면 빈 문자열이다.
         /// 새 화면에서도 현재 값을 읽으며 정산/저장을 변경하지 않는다.</summary>
         public static string StageFailureReason => GameFlowController.Instance?.Session.LastResult?.FailureReason ?? "";
@@ -224,9 +232,9 @@ namespace CookAndRun.Progression
         public static int Begin() => GameFlowController.EnsureExists().BeginLoading();
         /// <summary>이전 회차의 완료 콜백은 새 회차의 로딩을 해제하지 않는다.</summary>
         public static void End(int token) {if(GameFlowController.Instance!=null)GameFlowController.Instance.EndLoading(token);}
-        /// <summary>학교 포장 담당이 열 때 요청. 입력만 잠그고 시간은 계속 흐른다. 실패 -1, 성공은 닫기 때 쓸 회차 토큰이다.</summary>
+        /// <summary>학교·결승 포장 담당이 열 때 요청. 입력만 잠그고 시간은 계속 흐른다. 실패 -1, 성공은 닫기 때 쓸 회차 토큰이다.</summary>
         public static int BeginSchoolPacking(UnityEngine.Object owner) => GameFlowController.EnsureExists().BeginSchoolPacking(owner);
-        /// <summary>학교 포장 담당 매 프레임 조회. 이전 회차/종료/해제라면 false이므로 창을 닫는다. 조회만 하며 구독 불필요.</summary>
+        /// <summary>학교·결승 포장 담당 매 프레임 조회. 이전 회차/종료/해제라면 false이므로 창을 닫는다. 조회만 하며 구독 불필요.</summary>
         public static bool OwnsSchoolPacking(UnityEngine.Object owner,int token) => GameFlowController.Instance!=null && GameFlowController.Instance.OwnsSchoolPacking(owner,token);
         /// <summary>학교 포장 선택/메모/확정 담당이 직전에 읽는 입력 허용 여부. 일시정지/실제 로딩/종료는 false다.</summary>
         public static bool CanUseSchoolPacking(UnityEngine.Object owner,int token) => GameFlowController.Instance!=null && GameFlowController.Instance.CanUseSchoolPacking(owner,token);

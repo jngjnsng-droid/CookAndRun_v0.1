@@ -92,9 +92,16 @@ public sealed class StageSelectionTests
         {
             for (int stage = 2; stage <= 5; stage++)
             {
+                if(stage==4) { Assert.IsFalse(flow.TrySelectStage(stage)); continue; }
                 Assert.IsTrue(flow.TrySelectStage(stage));
                 Assert.IsFalse(flow.TrySelectStage(stage), "연타는 한 번만 이동한다.");
-                if(stage==2)
+                if(stage==5)
+                {
+                    yield return Ready("Stage5_Kitchen");
+                    yield return Until(()=>flow.CanAcceptActions);
+                    Assert.IsTrue(flow.Stage5Mode); Assert.AreEqual(5,flow.Session.ChapterNumber);
+                }
+                else if(stage==2)
                 {
                     yield return Ready("Kitchen");
                     yield return Until(()=>GameObject.Find("WakeChef")!=null);
@@ -155,8 +162,13 @@ public sealed class StageSelectionTests
     static IEnumerator Until(Func<bool> condition)
     {
         float end = Time.realtimeSinceStartup + 35;
-        while (!condition() && Time.realtimeSinceStartup < end) yield return null;
-        Assert.IsTrue(condition(), "씬 전환/플레이 준비 시간 초과");
+        while (!condition() && Time.realtimeSinceStartup < end)
+        {
+            GameObject.Find("StudioRulesUnderstood")?.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            TutorialTestActions.ClickBriefingIfVisible();
+            yield return null;
+        }
+        Assert.IsTrue(condition(), $"씬 전환/플레이 준비 시간 초과: {SceneManager.GetActiveScene().name}, 챕터={GameFlowController.Instance?.Session.ChapterNumber}, 로딩={GameFlowController.Instance?.Session.LoadingDepth}, 전환={GameFlowController.Instance?.IsSwitchingScene}, 조작={GameFlowController.Instance?.CanAcceptActions}");
     }
 
     static Type CookingType(string name) => AppDomain.CurrentDomain.GetAssemblies()
@@ -184,7 +196,10 @@ public sealed class StageSelectionTests
     {
         GameplayLoadingBridge.SceneLoader = DirectLoad;
         var flow = GameFlowController.EnsureExists();
-        flow.StartNewGame();
+        Assert.IsTrue(flow.ReturnToStageSelection());
+        yield return Ready("Stage_Select");
+        yield return TutorialTestActions.AcceptStageIntroduction();
+        Assert.IsTrue(flow.TrySelectStage(1));
         yield return KitchenReady();
         yield return null;
         var inventory = CookingObject("KitchenPattyInventory");
@@ -295,7 +310,9 @@ public sealed class StageSelectionTests
         Assert.AreSame(settings, flow.Settings); Assert.AreEqual(soundVolume, AudioListener.volume);
         yield return new WaitForSecondsRealtime(.2f);
         Assert.AreEqual(2, inventoryState.Count, "늦은 조리 완료로 음식이 추가되지 않는다.");
-        yield return DirectLoad("Kitchen"); yield return KitchenReady(); yield return null;
+        yield return TutorialTestActions.AcceptStageIntroduction();
+        Assert.IsTrue(flow.TrySelectStage(1));
+        yield return KitchenReady(); yield return null;
         grill = CookingObject("GrillSystem"); fryer = CookingObject("FryerSystem"); packing = CookingObject("PackingController");
         for (int i = 0; i < 4; i++)
         {

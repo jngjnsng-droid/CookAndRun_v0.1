@@ -1,55 +1,44 @@
-using System;
 using System.Collections;
-using System.Linq;
 using CookAndRun.Progression;
-using CookAndRun.Delivery;
 using NUnit.Framework;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
-using Flow=CookAndRun.Progression.GameFlowController;
+using UnityEngine.UI;
 
 public sealed class LaterStageClearTests
 {
-    [SetUp] public void Save()=>TutorialTestActions.BeginSavedProfile(nameof(LaterStageClearTests),63);
-    [TearDown] public void Restore()=>TutorialTestActions.EndSavedProfile(nameof(LaterStageClearTests));
-    [UnityTest] public IEnumerator StagesFourAndFiveFadeToOneOrderResult()
+    [SetUp] public void Save() => TutorialTestActions.BeginSavedProfile(nameof(LaterStageClearTests), 15);
+    [TearDown] public void Restore() => TutorialTestActions.EndSavedProfile(nameof(LaterStageClearTests));
+    [UnityTearDown] public IEnumerator Leave() { if (Application.isPlaying) yield return new ExitPlayMode(); }
+
+    [UnityTest]
+    public IEnumerator OpeningStageFourPlaceholderReturnsWithoutRecordingAClear()
     {
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         yield return new EnterPlayMode();
-        for(int stage=4;stage<=5;stage++)
-        {
-            yield return SceneManager.LoadSceneAsync("Stage"+stage+"_Start");
-            yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && !GameplayLoadingBridge.IsTransitionActive && !Flow.Instance.IsSwitchingScene);
-            yield return Until(()=>Flow.Instance.CanAcceptActions && Stage1Run.Instance.Batch!=null);
-            var flow=Flow.Instance;int token=flow.Session.RunId,ended=0;
-            flow.ChapterEnded+=r=>ended++;
-            Assert.AreEqual(stage,flow.Session.ChapterNumber);
-            Assert.IsTrue(flow.TrySettleStage1Order(new OrderOutcome(token,stage,"single",0)));
-            flow.PublishStage1Settlement();
-            Assert.IsTrue(flow.IsGenericEndingPending);Assert.IsFalse(flow.CanAcceptActions);
-            Assert.IsFalse(flow.CompleteGenericEnding(token-1));
-            Assert.IsFalse(Stage1Run.Instance.NextBatch());
-            yield return Until(()=>GameplayLoadingBridge.IsTransitionActive);
-            var overlay=GameObject.Find("LoadingCanvas").GetComponent<CanvasGroup>();
-            yield return Until(()=>overlay.alpha>.1f && overlay.alpha<.9f);
-            Assert.IsTrue(flow.IsGenericEndingPending);Assert.AreEqual(0,ended);
-            yield return Until(()=>flow.Session.LastResult!=null);
-            Assert.Greater(overlay.alpha,.95f);Assert.AreEqual(1,ended);
-            Assert.IsTrue(flow.Session.LastResult.Passed);Assert.AreEqual(1,flow.Session.CompletedOrders);
-            Assert.IsFalse(flow.CompleteGenericEnding(token));
-            yield return Until(()=>overlay.alpha>.1f && overlay.alpha<.9f);
-            Assert.IsTrue(GameplayLoadingBridge.IsTransitionActive);
-            yield return Until(()=>!GameplayLoadingBridge.IsTransitionActive);
-            Assert.AreEqual(0,overlay.alpha);Assert.IsFalse(overlay.blocksRaycasts);
-            Assert.IsTrue(flow.ReturnToStageSelection());
-            yield return Until(()=>SceneManager.GetActiveScene().name=="Stage_Select" && !flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
-        }
+        yield return SceneManager.LoadSceneAsync("Stage4_Start");
+        var flow = GameFlowController.Instance;
+        Assert.NotNull(flow);
+        Assert.IsFalse(flow.HasRun);
+        Assert.IsFalse(flow.IsStageCleared(4));
+        StringAssert.Contains("준비 중", GameObject.Find("Pending").GetComponent<Text>().text);
+
+        var back = GameObject.Find("BackToSelection").GetComponent<Button>();
+        Assert.IsTrue(back.isActiveAndEnabled && back.interactable);
+        float deadline = Time.realtimeSinceStartup + 15;
+        while (GameplayLoadingBridge.IsTransitionActive && Time.realtimeSinceStartup < deadline) yield return null;
+        Assert.IsFalse(GameplayLoadingBridge.IsTransitionActive);
+        back.onClick.Invoke();
+        deadline = Time.realtimeSinceStartup + 30;
+        while ((SceneManager.GetActiveScene().name != "Stage_Select" || flow.IsSwitchingScene ||
+            GameplayLoadingBridge.IsTransitionActive) && Time.realtimeSinceStartup < deadline) yield return null;
+        Assert.AreEqual("Stage_Select", SceneManager.GetActiveScene().name);
+        Assert.IsFalse(flow.IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive);
+        Assert.IsFalse(flow.HasRun);
+        Assert.IsFalse(flow.IsStageCleared(4));
+        Assert.IsTrue(flow.IsStageUnlocked(5));
         yield return new ExitPlayMode();
-    }
-    static IEnumerator Until(Func<bool> condition)
-    {
-        float end=Time.realtimeSinceStartup+60;
-        while(!condition() && Time.realtimeSinceStartup<end) {TutorialTestActions.ClickBriefingIfVisible();yield return null;}
-        Assert.IsTrue(condition(),"스테이지/페이드 대기 시간 초과");
     }
 }

@@ -34,19 +34,24 @@ namespace CookAndRun.Progression
         /// <summary>씬 전환 중 여부. 프론트는 전환 중 중복 클릭을 막고 원하는 로딩 연출을 표시한다.</summary>
         public bool IsSwitchingScene { get; private set; }
         /// <summary>조리/배달 입력 허용 여부. 상점/결과 버튼은 이 값 대신 Session.State를 확인한다.</summary>
-        public bool CanAcceptActions => HasRun && Session.CanAcceptActions && !Session.Stage3Tug.InProgress && !IsSwitchingScene && !IsStage1OpeningPending && !IsStage2OpeningPending && !IsStage3OpeningPending && !IsEndingPending && !IsSchoolPackingOpen;
+        public bool CanAcceptActions => HasRun && Session.CanAcceptActions && !Session.Stage3Tug.InProgress && !IsSwitchingScene && !IsStage1OpeningPending && !IsStage2OpeningPending && !IsStage3OpeningPending && !IsEndingPending && !(Stage5Mode && IsStage5OpeningPending) && !IsSchoolPackingOpen &&
+            Session.StudioRace?.Phase != Stage5RacePhase.Encounter && Session.StudioRace?.Phase != Stage5RacePhase.Recovering;
 
 
         private UnityEngine.Object schoolPackingOwner;
         private int schoolPackingToken;
-        /// <summary>학교 포장 담당/입력 담당 읽기: 포장이 소유한 월드 입력 잠금이다. 영업 시계/조리 시간/로딩 깊이는 변경하지 않는다.
+        /// <summary>학교·결승 포장 담당/입력 담당 읽기: 포장이 소유한 월드 입력 잠금이다. 영업 시계/조리 시간/로딩 깊이는 변경하지 않는다.
         /// Changed를 OnEnable 구독/OnDisable 해제하고 새 화면에서는 현재 값을 즉시 읽는다.</summary>
-        public bool IsSchoolPackingOpen => schoolPackingOwner!=null && HasRun && Session.RunId==schoolPackingToken && Session.ChapterNumber==2;
-        /// <summary>학교 포장창 열기 직전에 호출. owner는 창 컨트롤러, 반환값은 닫기/OnDisable에 돌려줄 회차 토큰(단위 없음).
-        /// 종료/일시정지/로딩/이미 열린 창/학교 밖이면 -1이며 무변경. 시간은 A의 기존 시계만 차감한다.</summary>
+        public bool IsSchoolPackingOpen => schoolPackingOwner!=null && HasRun && Session.RunId==schoolPackingToken &&
+            (Session.ChapterNumber==2 || Session.StudioRace != null);
+        /// <summary>학교·결승 포장창 열기 직전에 호출. owner는 창 컨트롤러, 반환값은 닫기/OnDisable에 돌려줄 회차 토큰(단위 없음).
+        /// 종료/일시정지/로딩/이미 열린 창/다른 스테이지이면 -1이며 무변경. A의 시계와 사장 게이지가 계속 흐른다.</summary>
         public int BeginSchoolPacking(UnityEngine.Object owner)
         {
-            if(owner==null || !CanAcceptActions || !Stage1Mode || Session.ChapterNumber!=2 || SceneManager.GetActiveScene().name!="Kitchen")return -1;
+            string scene = SceneManager.GetActiveScene().name;
+            bool schoolKitchen = Session?.ChapterNumber == 2 && scene == "Kitchen";
+            bool studioKitchen = Session?.StudioRace != null && GameplayLoadingBridge.IsKitchenScene(scene);
+            if(owner==null || !CanAcceptActions || !Stage1Mode || (!schoolKitchen && !studioKitchen))return -1;
             schoolPackingOwner=owner;schoolPackingToken=Session.RunId;Publish();return schoolPackingToken;
         }
         /// <summary>학교 포장 담당이 매 프레임 읽는 현재 진행 회차의 소유 여부. false면 창을 닫고 늦은 입력을 버린다.
@@ -133,10 +138,11 @@ namespace CookAndRun.Progression
         /// 새 화면은 현재 Batch를 읽고 이 이벤트를 재실행하지 않는다. 시간/재화를 변경하지 않는다.</summary>
         public event Action Stage3OpeningCompleting;
         bool completingStage3Opening;
-        /// <summary>선택/직접 Stage3_Start 진입 담당 요청. stageNumber는 3만 허용하며 주택가 회차와 회의실 연출을 준비한다.
+        /// <summary>선택/직접 시작 씬 진입 담당 요청. stageNumber 3은 주택가 회의실 연출, 5는 결승의 공용 주방 진입이다.
         /// 잘못된 씬/전환/중복이면 false. 기존 준비 씬을 통해 Run/HUD와 주방을 연결한다.</summary>
         public bool StartStage3Opening(int stageNumber = 3)
         {
+            if (stageNumber == 5) return StartStudioFinal();
             string scene=SceneManager.GetActiveScene().name;
             if(stageNumber!=3 || IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive || IsStage2OpeningPending || IsStage3OpeningPending ||
                 (scene!="Stage_Select" && scene!="Stage"+stageNumber+"_Start") || (scene=="Stage_Select" && (!IsStageUnlocked(stageNumber) || StageIntroductionPending)) || !CanLoad("Stage3_Start") || !CanLoad("Kitchen"))return false;
@@ -146,6 +152,47 @@ namespace CookAndRun.Progression
             Stage1Mode=true;HasRun=true;publishedStage1Orders=0;clockHolders.Clear();
             Phase=OrderPhase.AwaitingOrder;ActiveOrderId=null;skipClockThroughFrame=Time.frameCount;
             Publish();StartCoroutine(LoadSceneRoutine(scene=="Stage3_Start"?"Kitchen":"Stage3_Start",false));return true;
+        }
+
+        /// <summary>결승 주방 설치 담당이 읽는다. 결승 회차가 활성화되어 있으면 true다.</summary>
+        public bool Stage5Mode => HasRun && Session.StudioRace != null;
+        /// <summary>주방 복귀 담당이 읽는 현재 회차의 목적지 씬 이름이다.</summary>
+        public string KitchenSceneName => Stage5Mode ? "Stage5_Kitchen" : "Kitchen";
+        /// <summary>결승 전용 씬의 첫 카메라 연출 담당이 읽는다. 주방 재방문 시 false다.</summary>
+        public bool IsStage5OpeningPending { get; private set; }
+        /// <summary>결승 카메라 담당이 연출 후 현재 회차 번호를 전달한다. 이전 회차·중복 완료는 무시한다.</summary>
+        public void CompleteStage5Opening(int runId)
+        {
+            if (!Stage5Mode || !IsStage5OpeningPending || Session.RunId != runId) return;
+            IsStage5OpeningPending = false;
+            skipClockThroughFrame = Time.frameCount;
+            Publish();
+        }
+
+        /// <summary>선택 화면과 결승 시작/전용 주방 직접 실행에서 호출한다. 새 회차와 주문을 준비하며 중복 요청은 false다.</summary>
+        public bool StartStudioFinal()
+        {
+            string scene = SceneManager.GetActiveScene().name;
+            if (HasRun || IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive ||
+                (scene != "Stage5_Start" && scene != "Stage_Select" && scene != "Stage5_Kitchen") ||
+                (scene == "Stage_Select" && StageIntroductionPending) ||
+                !CanLoad("Stage5_Kitchen") || !CanLoad("Stage5_Delivery")) return false;
+            var next = FreshSession(Settings.BuildRules());
+            if (!next.PrepareSelectedChapter(5) || !next.ConfigureRivalTiming(Settings.stage5RivalCookingSeconds,
+                Settings.stage5RivalDeliverySeconds) || !next.StartChapter()) return false;
+            Session = next;
+            IsStage5OpeningPending = true;
+            Stage1Mode = true;
+            HasRun = true;
+            publishedStage1Orders = 0;
+            ActiveOrderId = null;
+            Phase = OrderPhase.AwaitingOrder;
+            clockHolders.Clear();
+            skipClockThroughFrame = Time.frameCount;
+            RunReset?.Invoke();
+            Publish();
+            if (scene == "Stage_Select") StartCoroutine(LoadSceneRoutine("Stage5_Kitchen", false));
+            return true;
         }
         /// <summary>3번 연출 종료/스킵 담당: 시작 때 저장한 RunId(단위 없음)로 요청한다.
         /// 현재 주방 회차에 한 번만 첫 주문 준비를 알리고 입력/시계를 복구한다. 이전 토큰/로딩/중복은 false.</summary>
@@ -211,10 +258,10 @@ namespace CookAndRun.Progression
             HasRun=false;Stage1Mode=false;clockHolders.Clear();
         }
         GameSession FreshSession(ChapterRules[] rules) => new GameSession(Session.Wallet,Settings.allowNegativeWallet,rules.Select(r => r.ChapterNumber>=1 && r.ChapterNumber<=3 ? new ChapterRules(r.ChapterNumber,180,r.RevenueTarget,r.MinimumAccuracyPercent,3) : r).ToArray(),Session.PurchaseLevels,Session.AppliedLevels);
-        /// <summary>선택 프론트가 단계의 해금 여부를 읽는다. 구현된 0~3번만 허용하며 4·5번은 항상 false다.
+        /// <summary>선택 프론트가 단계의 해금 여부를 읽는다. 튜토리얼과 결승은 바로 선택할 수 있고 1~3번은 자신 또는 이전 단계의 클리어가 필요하다.
         /// 범위 오류는 false. StageClearsChanged를 활성화 때 구독하고 비활성화 때 해제한 뒤 새 화면에서는 즉시 읽는다.</summary>
-        public bool IsStageUnlocked(int stageNumber) => stageNumber>=0 && stageNumber<=3 &&
-            (stageNumber==0 || IsStageCleared(stageNumber) || IsStageCleared(stageNumber-1));
+        public bool IsStageUnlocked(int stageNumber) => stageNumber == 0 || stageNumber == 5 ||
+            (stageNumber >= 1 && stageNumber <= 3 && (IsStageCleared(stageNumber) || IsStageCleared(stageNumber - 1)));
         /// <summary>선택 화면 담당: OnEnable 구독/OnDisable 해제. 실제 성공으로 클리어 기록이 추가되면 호출한다.
         /// 새 화면은 이벤트 재실행 대신 IsStageCleared(0~5)를 즉시 읽는다. 재화/시간/해금은 변경하지 않는다.</summary>
         public event Action StageClearsChanged;
@@ -245,8 +292,9 @@ namespace CookAndRun.Progression
         private int publishedStage1Orders;
         /// <summary>표시 전용: 모달 UI 또는 1번 시작/엔딩 연출이 영업 시계를 보류했는지 여부.
         /// 모달 조회는 입력을 유지하고 시작 연출은 CanAcceptActions로 차단한다. 이 값 자체는 timeScale을 변경하지 않는다.</summary>
-        public bool IsClockSuspended => clockHolders.Count>0 || IsEndingPending || IsStage1OpeningPending || IsStage2OpeningPending || IsStage3OpeningPending || (TutorialMode && !TutorialBriefingConfirmed);
+        public bool IsClockSuspended => clockHolders.Count>0 || (Stage5Mode && IsStage5OpeningPending) || IsEndingPending || IsStage1OpeningPending || IsStage2OpeningPending || IsStage3OpeningPending || (TutorialMode && !TutorialBriefingConfirmed);
         private int skipClockThroughFrame = -1;
+        private int studioClockFrame = -1;
         private int consumedPauseShortcutFrame = -1;
         private bool ownsSettings;
         private bool pausedBeforeSystemMenu;
@@ -407,7 +455,7 @@ namespace CookAndRun.Progression
 
         private void Update()
         {
-            if (SceneManager.GetActiveScene().name == "Kitchen" && HasRun && Session.State == SessionState.Playing && Session.LoadingDepth==0 && !IsSwitchingScene && (!Stage1Mode || !IsClockSuspended || Session.IsPaused) &&
+            if (GameplayLoadingBridge.IsKitchenScene(SceneManager.GetActiveScene().name) && HasRun && Session.State == SessionState.Playing && Session.LoadingDepth==0 && !IsSwitchingScene && (!Stage1Mode || !IsClockSuspended || Session.IsPaused) &&
                 consumedPauseShortcutFrame != Time.frameCount && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
                 SetPaused(!Session.IsPaused);
         }
@@ -419,6 +467,12 @@ namespace CookAndRun.Progression
         private void LateUpdate()
         {
             if (!HasRun) return;
+            if (Session.StudioRace != null)
+            {
+                AdvanceStudioClock();
+                Publish();
+                return;
+            }
             bool wasPlaying = Session.State == SessionState.Playing;
             // 재개/로딩 완료 프레임의 delta에 정지 구간이 섞이는 것을 막는다.
             double delta = Time.frameCount <= skipClockThroughFrame ? 0d : Time.unscaledDeltaTime;
@@ -565,7 +619,7 @@ namespace CookAndRun.Progression
         }
 
         /// <summary>프론트: Stage_Select의 0~5번 버튼이 번호(정수, 단위 없음)를 전달한다.
-        /// 이전 스테이지 클리어로 해금하며, 클리어한 단계는 다시 선택 가능하다. 0은 주방 튜토리얼 재시작(재화 보존), 1·2·3은 각각 오프닝과 전용 배달 맵으로 연결하고 미구현 4·5는 거절한다.
+        /// 0은 튜토리얼, 1~3은 해금된 단계의 오프닝, 5는 클리어 기록과 무관하게 결승 주방으로 연결한다.
         /// true면 로딩 시작, 잠금/소개 대기/범위 오류/다른 화면/전환 중/씬 누락이면 false이며 현재 상태를 유지한다.
         /// 스테이지 1의 시간/주문 시작은 기존 Stage1Entry가 처리하므로 버튼에서 중복 시작하지 않는다.</summary>
         public bool TrySelectStage(int stageNumber)
@@ -588,7 +642,7 @@ namespace CookAndRun.Progression
         {
             if (!HasRun || IsSwitchingScene || (Session.State != SessionState.Playing && Session.State != SessionState.Result) || !CanLoad("Kitchen")) return false;
             SetPaused(false);
-            StartCoroutine(LoadSceneRoutine("Kitchen", false));return true;
+            StartCoroutine(LoadSceneRoutine(KitchenSceneName, false));return true;
         }
 
         /// <summary>B의 실제 전달 확정 직후 호출. 현재 0번 회차 토큰과 성공 판정을 전달하며 보상/본편 완료 건수는 가산하지 않는다.
@@ -799,6 +853,7 @@ namespace CookAndRun.Progression
         /// </summary>
         public bool LoadGameplayScene(string sceneName)
         {
+            if (sceneName == "Kitchen") sceneName = KitchenSceneName;
             if (!CanAcceptActions || !CanLoad(sceneName)) return false;
             StartCoroutine(LoadSceneRoutine(sceneName, false));
             return true;
@@ -867,7 +922,7 @@ namespace CookAndRun.Progression
         /// <summary>STAGE1 UI 소유자가 OnDisable에서 false로 반드시 해제. 중첩 창은 소유자별로 독립 유지한다.</summary>
         public void SetBusinessClockSuspended(UnityEngine.Object owner,bool held)
         {
-            if(owner==null)return;
+            if(owner==null || Session?.StudioRace != null)return;
             bool changed=held?clockHolders.Add(owner):clockHolders.Remove(owner);
             if(changed)skipClockThroughFrame=Time.frameCount;
         }
@@ -877,11 +932,73 @@ namespace CookAndRun.Progression
             if(!Stage1Mode || !CanAcceptActions || !Session.TrySettleOrder(outcome))return false;
             SaveProgress();return true;
         }
+
+        private void AdvanceStudioClock()
+        {
+            if (studioClockFrame == Time.frameCount || Session.State != SessionState.Playing) return;
+            studioClockFrame = Time.frameCount;
+            clockHolders.RemoveWhere(owner => owner == null);
+            double delta = IsClockSuspended || Time.frameCount <= skipClockThroughFrame ? 0 : Time.unscaledDeltaTime;
+            Session.AdvanceTime(delta);
+            if (Session.State == SessionState.Result) PublishStudioResult();
+        }
+
+        private void PublishStudioResult()
+        {
+            if (Session.LastResult.Passed) RecordStageClear(5);
+            ActiveOrderId = null;
+            Phase = OrderPhase.AwaitingOrder;
+            clockHolders.Clear();
+            var result = Session.LastResult;
+            Publish();
+            ChapterEnded?.Invoke(result);
+        }
+
+        private bool CanUseStudioRace(int runId)
+        {
+            if (!HasRun || Session.StudioRace == null || Session.RunId != runId) return false;
+            AdvanceStudioClock();
+            return Session.CanAcceptActions && !IsSwitchingScene && !IsSystemMenuOpen && !IsClockSuspended && !IsSchoolPackingOpen;
+        }
+
+        /// <summary>결승 복도 B 담당. 각 방 앞 구간에 처음 진입할 때 현재 RunId와 대기실 번호(1~3)를 보낸다.
+        /// true면 입력을 미니게임에 넘긴다. 중복·정지·다른 방·마감된 회차는 false다. 영업 시계는 계속 흐른다.</summary>
+        public bool RecordStudioEncounter(int runId, int roomNumber)
+        {
+            if (!CanUseStudioRace(runId) || !Session.TryBeginStudioEncounter(runId, roomNumber)) return false;
+            Publish();
+            return true;
+        }
+
+        /// <summary>결승 방해 담당. 조우 때 받은 회차·방 번호와 방어 성공 여부로 한 번 호출한다. 거절 시 false.
+        /// 실패 시 방 2는 즉시 종료, 방 1·3은 3초 회복이다. 연출은 시계·게이지를 별도로 진행하거나 정지하지 않는다.</summary>
+        public bool ResolveStudioEncounter(int runId, int roomNumber, bool succeeded)
+        {
+            if (!CanUseStudioRace(runId) || !Session.TryResolveStudioEncounter(runId, roomNumber, succeeded)) return false;
+            if (Session.State == SessionState.Result) PublishStudioResult();
+            else Publish();
+            return true;
+        }
+
+        /// <summary>결승 배달 B 담당. 봉투 소비 전 현재 방 번호(1~3)와 생성 당시 회차가 담긴 주문 판정을 전달한다.
+        /// true이면 B가 봉투·주문을 확정한 뒤 PublishStage1Settlement를 한 번 호출한다. false이면 소비와 지급을 모두 보류한다.</summary>
+        public bool TrySettleStudioOrder(int roomNumber, OrderOutcome outcome)
+        {
+            if (outcome == null || !CanUseStudioRace(outcome.RunId) || !Session.TrySettleStudioOrder(roomNumber, outcome)) return false;
+            SaveProgress();
+            return true;
+        }
         /// <summary>배달 세션의 봉투/완료까지 확정한 뒤 한 번 호출한다. 정산 콜백 중 재진입 종료를 막기 위해 알림을 분리한다.</summary>
         public void PublishStage1Settlement()
         {
             if(!Stage1Mode || Session.CompletedOrders<=publishedStage1Orders)return;
             publishedStage1Orders=Session.CompletedOrders;
+            if (Session.StudioRace != null && Session.State == SessionState.Result)
+            {
+                OrderSettled?.Invoke();
+                PublishStudioResult();
+                return;
+            }
             // 첫 실제 정산 프레임에 잠근다. UI/다음 묶음 생성보다 먼저 판정한다.
             if(Session.ChapterNumber==2)TryClearStage2();
             else if(Session.ChapterNumber==1)TryClearStage1();
@@ -1118,7 +1235,8 @@ namespace CookAndRun.Progression
             clockHolders.Clear();publishedStage1Orders=0;Phase=OrderPhase.AwaitingOrder;ActiveOrderId=null;
             Session.StartChapter();skipClockThroughFrame=Time.frameCount;Publish();return true;
         }
-        /// <summary>ESC 메뉴에서 현재 스테이지를 다시 시작한다. 실패한 회차는 즉시 재도전하고, 진행 중인 회차는 같은 단계 재선택 흐름으로 복귀한다.</summary>
+        /// <summary>프론트의 ESC 메뉴에서 현재 스테이지를 다시 시작한다. 인자 없음. true면 재도전 시작, 회차 없음·로딩 중이면 false.
+        /// 결승은 선택 화면을 거쳐 새 주문과 주방을 준비한다. 에디터에서 직접 시작한 회차의 재도전도 지도 해금 기록을 변경하지 않는다.</summary>
         public bool RetryCurrentStage()
         {
             if (!HasRun || IsSwitchingScene || Session.LoadingDepth > 0 || GameplayLoadingBridge.IsTransitionActive) return false;
@@ -1128,20 +1246,21 @@ namespace CookAndRun.Progression
                 StartCoroutine(RetryAfterStageSelection(0));
                 return true;
             }
-            if (Stage1Mode && Session.State == SessionState.Result && Session.LastResult != null && !Session.LastResult.Passed)
+            if (Stage1Mode && Session.StudioRace == null && Session.State == SessionState.Result && Session.LastResult != null && !Session.LastResult.Passed)
             {
                 return RetryStage1();
             }
             int chapter = Stage1Mode ? Session.ChapterNumber : 0;
-            if (chapter < 1 || chapter > 3) return false;
+            if (chapter < 1 || (chapter > 3 && chapter != 5)) return false;
             if (!ReturnToStageSelection()) return false;
             StartCoroutine(RetryAfterStageSelection(chapter));
             return true;
         }
         private IEnumerator RetryAfterStageSelection(int stageNumber)
         {
-            while (IsSwitchingScene || SceneManager.GetActiveScene().name != "Stage_Select")
+            while (IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive)
                 yield return null;
+            if (SceneManager.GetActiveScene().name != "Stage_Select") yield break;
             TrySelectStage(stageNumber);
         }
         private static bool CanLoad(string sceneName)

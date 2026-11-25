@@ -103,6 +103,49 @@ namespace CookAndRun.Delivery
             }
             return true;
         }
+        /// <summary>B 결승 주방이 회차 시작에 한 번 호출한다. 원본 한 버거 세트와 주문당 보상(원)으로
+        /// 제1~3대기실(슬롯 101~103)의 확정 주문을 등록한다. 현금은 천원 단위로 거슬러 주므로 보상도 같은 단위로 받는다.
+        /// 잘못된 입력이나 재호출은 false이며 기존 주문과 봉투를 보존한다.</summary>
+        public bool InitializeStudio(Meal recipe, int reward)
+        {
+            if (OrderIds.Length != 0 || reward < 0 || reward > 50000 || reward % 1000 != 0 ||
+                !DeliverySession.ValidMeal(recipe) || recipe.burgers.Count != 1)
+                return false;
+
+            int[] burgerProfiles = { 0, 1, 2 };
+            int[] drinkProfiles = { 0, 1, 2 };
+            Shuffle(burgerProfiles);
+            Shuffle(drinkProfiles);
+            Rooms = new[] { 101, 102, 103 };
+            OrderIds = new string[Rooms.Length];
+            for (int i = 0; i < Rooms.Length; i++)
+            {
+                var meal = OrderMeal(recipe, false);
+                meal.burgers[0].layers.Clear();
+                SchoolBurger(meal, burgerProfiles[i]);
+                SchoolFoods(meal, drinkProfiles[i]);
+                var order = new DeliveryOrder
+                {
+                    orderId = $"s5-{attempt}-room{i + 1}",
+                    customerId = $"stage5-guest-{i + 1}",
+                    destinationId = Rooms[i].ToString(),
+                    displayPrice = reward,
+                    expected = meal,
+                    awkwardKorean = i == 0,
+                    required = DeliveryAction.Hand,
+                    payment = random.Next(2) == 0 ? DeliveryPayment.Prepaid : DeliveryPayment.Cash
+                };
+                if (order.payment == DeliveryPayment.Cash)
+                    order.cashReceived = random.Next(Math.Max(10, reward / 1000), 51) * 1000;
+                order.requestText = SchoolOrderWording.Describe(order, order.awkwardKorean);
+                if (!Delivery.AddOrder(order))
+                    throw new InvalidOperationException("결승 대기실 주문 생성 실패");
+                OrderIds[i] = order.orderId;
+            }
+            BatchNumber = 1;
+            return true;
+        }
+
         void Shuffle(int[] values) {
             for(int i=values.Length-1;i>0;i--) {int j=random.Next(i+1),v=values[i];values[i]=values[j];values[j]=v;}
         }

@@ -6,12 +6,17 @@ namespace CookAndRun.Delivery
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class DeliveryPixelButton : MaskableGraphic
     {
+        bool compactBorder;
+        /// <summary>조립 화면이 낮은 도구막대를 만들 때 호출한다. 버튼 크기에 맞춰 테두리 두께만 조절한다.</summary>
+        public void FitBorderToHeight() { compactBorder = true; SetVerticesDirty(); }
+
         protected override void OnPopulateMesh(VertexHelper mesh) {
             mesh.Clear();var rect=GetPixelAdjustedRect();
-            Layer(mesh,rect,0,9,new Color(.23f,.10f,.025f));
-            Layer(mesh,rect,3,7,new Color(.93f,.58f,.035f));
-            Layer(mesh,rect,6,5,new Color(1,.84f,.26f));
-            Layer(mesh,rect,9,3,color);
+            float unit = compactBorder ? Mathf.Min(1, rect.height / 48) : 1;
+            Layer(mesh,rect,0,9*unit,new Color(.23f,.10f,.025f));
+            Layer(mesh,rect,3*unit,7*unit,new Color(.93f,.58f,.035f));
+            Layer(mesh,rect,6*unit,5*unit,new Color(1,.84f,.26f));
+            Layer(mesh,rect,9*unit,3*unit,color);
         }
         static void Layer(VertexHelper mesh,Rect rect,float inset,float step,Color shade) {
             float l=rect.xMin+inset,r=rect.xMax-inset,b=rect.yMin+inset,t=rect.yMax-inset;
