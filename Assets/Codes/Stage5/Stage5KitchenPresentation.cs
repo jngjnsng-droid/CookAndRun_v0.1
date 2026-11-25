@@ -138,7 +138,8 @@ namespace CookAndRun.Stage5
             firstEntry = initial;
             if (initial)
             {
-                player.transform.position = new Vector3(b.max.x - 1.7f, player.transform.position.y, player.transform.position.z);
+                // 오프닝의 대면 위치와 분리하여 플레이는 플레이어 주방 중앙에서 시작한다.
+                player.transform.position = new Vector3(b.center.x, player.transform.position.y, player.transform.position.z);
                 token = GameplayLoadingBridge.BusinessFlow.BeginLoading(); holding = true;
             }
             actor.sortingOrder = 15; // 설비(6) 앞, 기존 F 안내(20/30) 뒤.

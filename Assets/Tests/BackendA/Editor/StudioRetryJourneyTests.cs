@@ -87,6 +87,16 @@ public class StudioRetryJourneyTests
             GameObject.Find("StudioRulesUnderstood") != null);
         GameObject.Find("StudioRulesUnderstood").GetComponent<Button>().onClick.Invoke();
         yield return Until(() => GameFlowController.Instance.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive);
+        if (scene == "Stage5_Kitchen")
+        {
+            var presentation = UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)
+                .Single(c => c.GetType().Name == "Stage5KitchenPresentation");
+            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var background = (SpriteRenderer)presentation.GetType().GetField("background", flags).GetValue(presentation);
+            var player = (Component)presentation.GetType().GetField("player", flags).GetValue(presentation);
+            Assert.That(player.transform.position.x, Is.EqualTo(background.bounds.center.x).Within(.01f),
+                "최초 시작과 재도전은 플레이어 주방 중앙에서 시작해야 한다.");
+        }
     }
 
     static IEnumerator Until(Func<bool> ready)
