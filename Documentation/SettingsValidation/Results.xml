@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Passed" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-26 07:10:54Z" end-time="2026-11-26 07:10:57Z" duration="3.1181926">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="526" result="Passed" start-time="2026-11-26 07:10:54Z" end-time="2026-11-26 07:10:57Z" duration="3.118193" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1655" name="CookAndRun.Transition.Tests.dll" fullname="/Users/jeongjinseong/Documents/Unity_Game/CookAndRun_Test/CookAndRun_v0.1/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="360" result="Passed" start-time="2026-11-26 07:10:54Z" end-time="2026-11-26 07:10:57Z" duration="3.041429" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="1046" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1249" name="EnvironmentSettingsTests" fullname="EnvironmentSettingsTests" classname="EnvironmentSettingsTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-26 07:10:54Z" end-time="2026-11-26 07:10:57Z" duration="3.040192" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1251" name="MainMenuSharesSettingsAndPreservesVolumeAcrossMuteAndReopen" fullname="EnvironmentSettingsTests.MainMenuSharesSettingsAndPreservesVolumeAcrossMuteAndReopen" methodname="MainMenuSharesSettingsAndPreservesVolumeAcrossMuteAndReopen" classname="EnvironmentSettingsTests" runstate="Runnable" seed="1795925051" result="Passed" start-time="2026-11-26 07:10:52Z" end-time="2026-11-26 07:10:57Z" duration="5.157979" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1250" name="MixerHasIndependentMusicAndEffectsChannels" fullname="EnvironmentSettingsTests.MixerHasIndependentMusicAndEffectsChannels" methodname="MixerHasIndependentMusicAndEffectsChannels" classname="EnvironmentSettingsTests" runstate="Runnable" seed="716939376" result="Passed" start-time="2026-11-26 07:10:57Z" end-time="2026-11-26 07:10:57Z" duration="0.002530" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: Documentation/Stage5HandoffValidation/Results.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -58,7 +58,6 @@ public class MainMenuManager : MonoBehaviour
     public void GameSetting()
     {
         if (isStarting) return;
-        isStarting = true;
-        StartCoroutine(GameplayLoadingBridge.LoadScene("Setting"));
+        CookAndRun.Presentation.GlobalPauseMenu.OpenMainMenuSettings();
     }
 }

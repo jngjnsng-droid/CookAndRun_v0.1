@@ -129,7 +129,7 @@ namespace CookAndRun.Opening
                     foreach (var canvas in inventory.GetComponentsInChildren<Canvas>(true))
                         if (!inventoryCanvases.ContainsKey(canvas)) { inventoryCanvases.Add(canvas, canvas.enabled); canvas.enabled = false; }
             BuildUI();
-            audioSource = presentation.AddComponent<AudioSource>(); audioSource.playOnAwake = false;
+            audioSource = presentation.AddComponent<AudioSource>(); CookAndRun.Audio.SettingsAudioRouting.Register(audioSource); audioSource.playOnAwake = false;
             audioSource.spatialBlend = 0; audioSource.volume = .7f; audioSource.mute = Application.isBatchMode;
         }
 

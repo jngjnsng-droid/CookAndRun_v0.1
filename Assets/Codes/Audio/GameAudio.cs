@@ -65,6 +65,7 @@ namespace CookAndRun.Audio
             source.ignoreListenerPause = true; source.volume = volume;
             // 자동 검증은 실제 스피커로 출력하지 않는다. 플레이어 설정/다른 BGM에는 영향 없음.
             source.mute = Application.isBatchMode;
+            SettingsAudioRouting.Register(source);
             return source;
         }
         void OnEnable()

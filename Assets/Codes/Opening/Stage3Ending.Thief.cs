@@ -98,7 +98,7 @@ namespace CookAndRun.Opening
             thiefScene=new GameObject("Stage3ThiefSequence");thiefScene.transform.SetParent(transform,false);
             thiefBackdrop=MakeThiefRenderer("Stage3ThiefBackdrop",-100);
             thief=MakeThiefRenderer("Stage3EndingThief",0);
-            thiefAudio=thiefScene.AddComponent<AudioSource>();thiefAudio.playOnAwake=false;
+            thiefAudio=thiefScene.AddComponent<AudioSource>(); CookAndRun.Audio.SettingsAudioRouting.Register(thiefAudio);thiefAudio.playOnAwake=false;
             thiefAudio.spatialBlend=0;thiefAudio.ignoreListenerPause=true;thiefAudio.mute=Application.isBatchMode;
         }
         SpriteRenderer MakeThiefRenderer(string name,int order)

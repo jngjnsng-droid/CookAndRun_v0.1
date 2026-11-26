@@ -1371,3 +1371,10 @@ Stage2만 `stage2`의 학교 주문·포장 시계·C 즉시 은신·F부터 1�
 - 정상 종료/Space 스킵의 암전 중 `CompleteStage4Ending(token)`을 호출한다. true는 결산 공개 및 결과 알림/해금 1회 확정, false는 이전 회차/중복/미예약/로딩이다. 시간/재화를 화면에서 다시 변경하지 않는다.
 - 결산 확인은 기존 `ConfirmStageClear(runId)` → 스테이지 선택 경로다. 엔딩을 다시 시작하지 않는다.
 - `BeginEditorCutscenePreview(4)`는 Test의 세 건 성공/포획 결과를 구성한 뒤 같은 엔딩을 예약하고 결산까지 보여 준다. 프리뷰는 프로필을 저장하지 않는다.
+
+### 공용 환경설정 (2026-11-26)
+- `MainPlayMenuManager.GameSetting()`은 별도 Setting 씬 이동 대신 `GlobalPauseMenu.OpenMainMenuSettings()`를 호출한다. 기존 Setting 씬 파일은 보존한다.
+- 게임 중 ESC → 환경설정과 메인플레이 환경설정은 같은 `EnvironmentSettingsView`를 표시한다. 메인에서 닫기/ESC는 메인으로, 게임 중 닫기/ESC는 정지 메뉴로 돌아간다. 게임 재개 때만 A의 시스템 메뉴 잠금을 해제한다.
+- 환경설정은 진행 데이터와 독립적이다. `CookAndRun.Audio.GamePreferences`의 Master/Music/Effects 음량(0~1), 각 음소거 및 `PlayGuideEnabled`를 읽는다. UI 변경은 해당 setter를 사용하며 재화/남은 시간은 변경하지 않는다.
+- `Changed`는 OnEnable 구독 / OnDisable 해제하고 구독 직후 getter로 현재 상태를 읽는다. 닫기/앱 중단/종료 때 PlayerPrefs를 저장하며 새 게임 시작으로 설정을 초기화하지 않는다.
+- 플레이 가이드는 기본 OFF인 선택형 상세 안내 옵션이다. 이번 변경은 ON/OFF 저장 및 연결 API까지이며 상세 안내 단계/난이도/콘텐츠는 아직 구현하지 않았다. 기존 필수 튜토리얼 진행을 끄는 옵션이 아니다.

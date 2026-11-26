@@ -15,6 +15,8 @@ namespace CookAndRun.Presentation
         Text title, description;
         Button fresh, resume, back;
         bool confirming, busy;
+        Sprite buttonSprite, backSprite;
+        const float PanelWidth = 620, PanelHeight = 720;
 
         /// <summary>메인 메뉴의 게임 시작 버튼 담당 호출. 인자/반환값 없음. 이미 열렸으면 중복 생성하지 않는다.
         /// 열 때 현재 이어하기 가능 여부를 조회하므로 이벤트 구독/해제는 필요 없다. 시간·재화는 변경하지 않는다.</summary>
@@ -82,7 +84,7 @@ namespace CookAndRun.Presentation
         {
             if (view == null || !view.activeSelf) return;
             var root = (RectTransform)view.transform;
-            panel.localScale = Vector3.one * Mathf.Max(.1f, Mathf.Min(1, (root.rect.width - 32) / 720, (root.rect.height - 32) / 570));
+            panel.localScale = Vector3.one * Mathf.Max(.1f, Mathf.Min(1, (root.rect.width - 32) / PanelWidth, (root.rect.height - 32) / PanelHeight));
             if (!busy && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) Back();
         }
 
@@ -94,26 +96,40 @@ namespace CookAndRun.Presentation
             var scaler = view.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920, 1080); scaler.matchWidthOrHeight = .5f;
             var dim = Rect("Dim", view.transform, Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
-            dim.color = new Color(0, 0, 0, .88f); dim.rectTransform.anchorMin = Vector2.zero; dim.rectTransform.anchorMax = Vector2.one;
+            dim.color = new Color(0, 0, 0, .65f); dim.rectTransform.anchorMin = Vector2.zero; dim.rectTransform.anchorMax = Vector2.one;
             dim.rectTransform.offsetMin = dim.rectTransform.offsetMax = Vector2.zero;
-            panel = Rect("Choices", view.transform, Vector2.zero, new Vector2(720, 570));
-            var background = panel.gameObject.AddComponent<Image>(); background.color = new Color(.1f, .085f, .075f);
-            title = Label("Title", panel, new Vector2(0, 205), new Vector2(680, 60), 38);
-            description = Label("Description", panel, new Vector2(0, 115), new Vector2(680, 110), 23);
-            description.color = new Color(.82f, .8f, .76f);
-            fresh = MakeButton("Fresh", "처음부터", 15, StartFresh);
-            resume = MakeButton("Continue", "이어하기", -75, Continue);
-            back = MakeButton("Back", "뒤로", -185, Back);
+            // 기존 일시정지 메뉴 아틀라스의 창/버튼을 참조한다. 씬이나 원본 프리팹은 수정하지 않는다.
+            var menuArt = Resources.Load<GlobalPauseMenu>("GlobalPauseMenu");
+            buttonSprite = menuArt.choices.transform.Find("PauseChoice0").GetComponent<Image>().sprite;
+            backSprite = menuArt.settingsPanel.transform.Find("BackToPause").GetComponent<Image>().sprite;
+            panel = Rect("Choices", view.transform, Vector2.zero, new Vector2(PanelWidth, PanelHeight));
+            var background = panel.gameObject.AddComponent<Image>();
+            background.sprite = menuArt.choices.transform.Find("Window").GetComponent<Image>().sprite;
+            background.color = Color.white;
+            title = Label("Title", panel, new Vector2(0, 233), new Vector2(540, 60), 36);
+            title.color = new Color(1, .94f, .77f);
+            description = Label("Description", panel, new Vector2(0, 135), new Vector2(510, 116), 22);
+            description.color = new Color(.94f, .85f, .67f);
+            description.lineSpacing = 1.25f;
+            fresh = MakeButton("Fresh", "처음부터", 22, StartFresh);
+            resume = MakeButton("Continue", "이어하기", -78, Continue);
+            back = MakeButton("Back", "뒤로", -224, Back);
+            back.GetComponent<Image>().sprite = backSprite;
+            back.GetComponent<RectTransform>().sizeDelta = new Vector2(280, 62);
+            back.GetComponentInChildren<Text>().rectTransform.sizeDelta = new Vector2(240, 50);
+            back.GetComponentInChildren<Text>().fontSize = 25;
         }
 
         Button MakeButton(string name, string text, float y, UnityEngine.Events.UnityAction action)
         {
-            var rect = Rect(name, panel, new Vector2(0, y), new Vector2(460, 72));
-            var image = rect.gameObject.AddComponent<Image>(); image.color = new Color(.6f, .43f, .23f);
+            var rect = Rect(name, panel, new Vector2(0, y), new Vector2(440, 80));
+            var image = rect.gameObject.AddComponent<Image>(); image.sprite = buttonSprite; image.color = Color.white;
             var button = rect.gameObject.AddComponent<Button>(); button.targetGraphic = image;
-            var colors = button.colors; colors.selectedColor = colors.highlightedColor = new Color(1, .88f, .65f);
-            colors.disabledColor = new Color(.35f, .35f, .35f); button.colors = colors;
-            Label("Label", rect, Vector2.zero, rect.sizeDelta, 28).text = text;
+            var colors = button.colors; colors.selectedColor = colors.highlightedColor = new Color(1, .9f, .65f);
+            colors.pressedColor = new Color(.85f, .67f, .39f);
+            colors.disabledColor = new Color(.48f, .44f, .37f); button.colors = colors;
+            var label = Label("Label", rect, Vector2.zero, new Vector2(400, 60), 30);
+            label.text = text; label.color = new Color(.24f, .12f, .045f);
             button.onClick.AddListener(action); return button;
         }
         static Text Label(string name, Transform parent, Vector2 position, Vector2 size, int fontSize)

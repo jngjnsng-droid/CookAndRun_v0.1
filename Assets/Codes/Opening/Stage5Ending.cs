@@ -111,7 +111,7 @@ namespace CookAndRun.Opening
             spriteMaterial=new Material(Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default"));
             backdrop=Visual("Stage5EndingBackdrop",null,0);chef=Visual("Stage5EndingChef",settings.chef[0],2);
             rival=Visual("Stage5EndingRival",settings.rival[0],2);host=Visual("Stage5EndingHost",settings.opening.host[0],3);
-            sound=world.AddComponent<AudioSource>();sound.playOnAwake=false;sound.spatialBlend=0;sound.mute=Application.isBatchMode;
+            sound=world.AddComponent<AudioSource>(); CookAndRun.Audio.SettingsAudioRouting.Register(sound);sound.playOnAwake=false;sound.spatialBlend=0;sound.mute=Application.isBatchMode;
             ui=CanvasRoot("Stage5EndingCanvas");
             EndingDialogueView.CreateImage("InputBlocker",ui.transform).color=Color.clear;
             EndingDialogueView.Build(ui.transform,"Stage5Ending",out speech,out dialogue,out speechSprite);

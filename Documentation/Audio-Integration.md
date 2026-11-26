@@ -140,3 +140,8 @@ Unity 6000.0.65f1 분리 복사본에서 관련 고유 테스트 23개를 검증
 - `Stage3TugView`는 질문, 도둑의 저항, 정체 확인 문장이 나타날 때 `GameAudio.PlayVoice(clip, owner)`를 한 번 호출한다. 연출 종료·OnDisable에서는 `StopVoice(owner)`로 해제한다. 새 화면에서 별도 구독은 필요하지 않으며 현재 `Session.Stage3Tug`로 연출 상태를 읽는다.
 - `stage3-question`, `stage3-resistance`, `stage3-reveal`은 기존 NPC 음성과 같은 합성기로 만든 옹알이 클립이다. `python Documentation/AudioTools/generate_character_audio.py --stage3`로 세 클립을 재생성한다. 길이는 약 1.05초, 1.39초, 2.73초이며 문장 사이의 읽는 여유는 연출이 소유한다.
 - 공통 음성 채널이 일시정지·시스템 메뉴에 맞춰 Pause/UnPause한다. 음성 재생은 주문·시간·재화 판정에 관여하지 않는다.
+
+### 환경설정 음량
+`GamePreferences`에서 Master/Music/Effects 각각 0~1 음량과 독립적인 음소거를 저장한다. 음소거는 저장된 볼륨을 바꾸지 않는다. Master는 AudioListener, Music/Effects는 Resources/Audio/SettingsAudio 믹서의 노출 파라미터로 적용하므로 소스별 기존 음량과 페이드를 보존한다. 효과음 채널에는 버튼음·발소리·NPC 음성이 포함된다.
+
+`SettingsAudioRouting.Register(source, music)`는 런타임 소스 생성 직후 재생 전에 호출한다. 음악은 true, 효과음/대사는 false. 기존 씬 소스는 sceneLoaded에서 등록하며 미등록 동적 소스는 0.1초마다 보완한다. 레거시 씬은 루프 또는 이름에 BGM이 있는 소스를 음악으로 분류한다. 새 루프 효과음은 반드시 false로 명시 등록한다. 이미 믹서가 지정된 외부 소스는 자동 덮어쓰지 않는다.

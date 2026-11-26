@@ -216,7 +216,7 @@ namespace CookAndRun.Opening
             EndingDialogueView.Build(canvasRoot.transform,"Stage2Ending",out speech,out dialogue,out speechSprite);
             CutsceneSpeechLayout.Attach(speech,dialogue,()=>actor,()=>view);
             fade=Image("Stage2EndingFade",canvasRoot.transform);SetFade(0);
-            sound=canvasRoot.AddComponent<AudioSource>();sound.playOnAwake=false;sound.spatialBlend=0;sound.mute=Application.isBatchMode;
+            sound=canvasRoot.AddComponent<AudioSource>(); CookAndRun.Audio.SettingsAudioRouting.Register(sound);sound.playOnAwake=false;sound.spatialBlend=0;sound.mute=Application.isBatchMode;
         }
         static Image Image(string name,Transform parent)
         {
