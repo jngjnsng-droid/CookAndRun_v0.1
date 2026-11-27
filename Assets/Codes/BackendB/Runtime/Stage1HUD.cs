@@ -529,6 +529,7 @@ namespace CookAndRun.Delivery
         /// <summary>오프닝/주문 버튼에서 호출. 현재 묶음의 도착 안내를 확인 처리하고 기존 주문창을 연다.
         /// 주문·정산 상태는 바꾸지 않으며 조회 중 영업 시간은 흐른다.</summary>
         public void OpenOrders() {
+            if (!ordersPanel.activeSelf) OrderLessonPage = 0;
             destinationOrdersCollapsed=false;
             if(!ordersPanel.activeSelf)GameAudio.Play(SoundCue.OrderPaper);
             ordersPanel.SetActive(true);
@@ -542,6 +543,7 @@ namespace CookAndRun.Delivery
         {
             var f=Flow.Instance;var canvas=GetComponent<Canvas>();
             var selected=UnityEngine.EventSystems.EventSystem.current?.currentSelectedGameObject;
+            if (!AllowsOrderInput) return false;
             if(run?.Batch==null || f==null || !f.CanAcceptActions || f.IsSystemMenuOpen ||
                 (run.IsStudio && delivery!=null && delivery.IsModalOpen) ||
                 GameplayLoadingBridge.IsTransitionActive || canvas==null || !canvas.enabled ||
@@ -553,6 +555,13 @@ namespace CookAndRun.Delivery
             if(ordersPanel.activeSelf)CloseOrders();else OpenOrders();
             return true;
         }
+        /// <summary>튜토리얼 표시 담당이 주문창 대사를 그릴 때 읽는다. 0은 재료, 1은 사이드, 2는 닫기 안내다.</summary>
+        public int OrderLessonPage { get; private set; }
+        bool orderSpaceReleased;
+        bool GuidedKitchen => run != null && run.IsTutorial && SceneManager.GetActiveScene().name == "Kitchen";
+        bool ReadingFirstOrder => GuidedKitchen && GameplayLoadingBridge.GuideStep == TutorialGuideStep.ReadOrder;
+        bool AllowsOrderInput => !GuidedKitchen || GameplayLoadingBridge.GuideStep == TutorialGuideStep.AssembleBurger ||
+            (ReadingFirstOrder && (!ordersPanel.activeSelf || OrderLessonPage == 2));
         void Update()
         {
             var canvas=GetComponent<Canvas>();
@@ -577,8 +586,16 @@ namespace CookAndRun.Delivery
             var f=Flow.Instance;var s=f.Session;
             bool playing=s.State==SessionState.Playing;
             if(!playing)CloseOrders();
+            if (ReadingFirstOrder && ordersPanel.activeSelf && f.CanAcceptActions && OrderLessonPage < 2)
+            {
+                bool pressed = UnityEngine.InputSystem.Keyboard.current?.spaceKey.isPressed == true;
+                if (orderSpaceReleased && pressed) OrderLessonPage++;
+                orderSpaceReleased = !pressed;
+            }
+            else orderSpaceReleased = false;
+            ordersClose.interactable = AllowsOrderInput;
             if(UnityEngine.InputSystem.Keyboard.current?.eKey.wasPressedThisFrame==true)ToggleOrders();
-            if(playing && ordersPanel.activeSelf && (!automaticDestinationView || run.StageNumber!=1) && !s.IsPaused && UnityEngine.InputSystem.Keyboard.current!=null &&
+            if(AllowsOrderInput && playing && ordersPanel.activeSelf && (!automaticDestinationView || run.StageNumber!=1) && !s.IsPaused && UnityEngine.InputSystem.Keyboard.current!=null &&
                 UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame && !f.PauseShortcutConsumedThisFrame) {
                 f.ConsumePauseShortcut();CloseOrders();
             }
@@ -608,9 +625,9 @@ namespace CookAndRun.Delivery
             travel.gameObject.SetActive(!assembly);
             clear.gameObject.SetActive(false);
             bool encounterBusy=delivery!=null && (delivery.GetComponent<Stage3TugView>()?.IsShowing??false);
-            travel.interactable=playing && f.CanAcceptActions && !encounterBusy && (apartment || kitchen);
+            travel.interactable=(!GuidedKitchen || GameplayLoadingBridge.GuideStep == TutorialGuideStep.Deliver) && playing && f.CanAcceptActions && !encounterBusy && (apartment || kitchen);
             clear.interactable=false;
-            orders.interactable=playing && f.CanAcceptActions && !encounterBusy;
+            orders.interactable=AllowsOrderInput && playing && f.CanAcceptActions && !encounterBusy;
             pausePanel.SetActive(playing && s.IsPaused && !f.IsSystemMenuOpen);
             resultPanel.SetActive(!StudioFirstPersonHandOff.ShowingHandoff && s.State==SessionState.Result && !f.IsEndingPending && !f.Stage2DeliveryPresentationHeld &&
                 (run.IsStudio || f.IsStageClearPending || s.LastResult?.Passed==false));

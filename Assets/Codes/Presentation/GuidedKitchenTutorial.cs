@@ -31,14 +31,14 @@ namespace CookAndRun.Presentation
         float moveKeyHeldFor, runKeyHeldFor;
         bool moveKeySeen, runKeySeen;
         int runToken = -1;
-        bool sawOrder;
+        bool sawOrder, burnSpaceReleased;
         Vector3? worldTarget;
         RectTransform uiTarget;
         string targetText;
         BurgerAssemblyController assemblyController;
         SpriteRenderer promptToHide, hiddenPrompt, extraPromptToHide, hiddenExtra;
         bool previousPromptOff, previousExtraOff;
-        bool deliveryGuide, showingRules, showingCookingLesson, arrowOnly;
+        bool deliveryGuide, showingRules, showingCookingLesson;
         CanvasGroup cardVisibility;
         string deliveryGuideKey;
         float deliveryGuideChangedAt, selectedBagSeenFor;
@@ -107,8 +107,8 @@ namespace CookAndRun.Presentation
         }
         void Update()
         {
-            arrowOnly=false;cardVisibility.alpha=1;
-            if(showingCookingLesson){panel.SetActive(false);HideTarget();RestorePrompt();return;}
+            cardVisibility.alpha=1;
+            if(showingCookingLesson){panel.SetActive(false);HideTarget();return;}
             if(GameplayLoadingBridge.IsTutorialMode && GameplayLoadingBridge.GuideStep==TutorialGuideStep.StageRules && !GameplayLoadingBridge.IsSceneSwitching) {
                 panel.SetActive(false);HideTarget();RestorePrompt();
                 if(!showingRules){showingRules=true;StartCoroutine(ShowRules());}
@@ -137,10 +137,23 @@ namespace CookAndRun.Presentation
             assemblyController=Object.FindFirstObjectByType<BurgerAssemblyController>();
             var state=GameplayLoadingBridge.GuideStep;
             var lessonGrill=Object.FindFirstObjectByType<GrillSystem>();var lessonFryer=Object.FindFirstObjectByType<FryerSystem>();
-            bool pattyLesson=state==TutorialGuideStep.CookPatty && !GameplayLoadingBridge.TutorialPattyLessonRead && lessonGrill!=null && lessonGrill.TutorialPattyState==PattyState.Cooking;
+            bool needsBurnDialogue = state == TutorialGuideStep.CookPatty && lessonGrill != null &&
+                lessonGrill.TutorialPattyState == PattyState.Burnt && !GameplayLoadingBridge.TutorialBurnExplained;
+            if (needsBurnDialogue)
+            {
+                bool pressed = Keyboard.current?.spaceKey.isPressed == true;
+                if (burnSpaceReleased && pressed) GameplayLoadingBridge.ConfirmTutorialBurn();
+                burnSpaceReleased = !pressed;
+            }
+            else burnSpaceReleased = false;
+            bool pattyLesson= state==TutorialGuideStep.CookPatty && !GameplayLoadingBridge.TutorialPattyLessonRead && lessonGrill!=null && GameplayLoadingBridge.TutorialBurnExplained &&
+                (lessonGrill.TutorialPattyState==PattyState.Burnt || lessonGrill.TutorialPattyState==PattyState.Cooking);
             bool friesLesson=state==TutorialGuideStep.FryFries && !GameplayLoadingBridge.TutorialFriesLessonRead && lessonFryer!=null && lessonFryer.TutorialCookingState==PattyState.Cooking;
             if((pattyLesson || friesLesson) && !ownedPacking && GameplayLoadingBridge.CanGuideTutorial) {
-                showingCookingLesson=true;panel.SetActive(false);HideTarget();RestorePrompt();
+                showingCookingLesson=true;panel.SetActive(false);HideTarget();
+                promptToHide = friesLesson ? lessonFryer.TutorialPrompt : lessonGrill.TutorialPrompt;
+                extraPromptToHide = null;
+                HideDuplicatePrompt();
                 StartCoroutine(ShowCookingLesson(friesLesson,friesLesson?lessonFryer.CookSeconds:lessonGrill.CookSeconds,friesLesson?lessonFryer.BurnAfterSeconds:lessonGrill.BurnAfterSeconds));return;
             }
             var visibleStep=assemblyController!=null?TutorialGuideStep.AssembleBurger:state;
@@ -150,8 +163,7 @@ namespace CookAndRun.Presentation
             sawOrder|=ordersOpen||(opening!=null&&opening.IsOrderChecked);
             var order=run.Batch!=null&&run.Batch.OrderIds.Length>0?run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[0]):null;
             Refresh(visibleStep,run,pack,opening,order,ordersOpen);
-            arrowOnly=visibleStep==TutorialGuideStep.ReadOrder && ordersOpen;
-            cardVisibility.alpha=arrowOnly?0:1;
+
             var keyboard=Keyboard.current;
             bool a=keyboard!=null&&keyboard.aKey.isPressed,d=keyboard!=null&&keyboard.dKey.isPressed;
             bool arrowLeft=keyboard!=null&&keyboard.leftArrowKey.isPressed,arrowRight=keyboard!=null&&keyboard.rightArrowKey.isPressed;
@@ -174,11 +186,12 @@ namespace CookAndRun.Presentation
             }
             if(!GameplayLoadingBridge.CanGuideTutorial&&!ownedPacking)return;
             var inventory=Object.FindFirstObjectByType<KitchenPattyInventory>();
+            bool atGrill = lessonGrill != null && lessonGrill.IsTutorialInRange;
             GameplayLoadingBridge.ObserveTutorialGuide(new TutorialGuideObservation{
-                orderChecked=sawOrder&&!ordersOpen,walkedDistance=walked,ranDistance=ran,ownedPackingOverlay=ownedPacking,
+                atGrill=atGrill,orderChecked=sawOrder&&!ordersOpen,walkedDistance=walked,ranDistance=ran,ownedPackingOverlay=ownedPacking,
                 holdCurrentCard=Time.unscaledTime-changedAt<1.2f ||
-                    (visibleStep==TutorialGuideStep.Move&&(!moveKeySeen||moveKeyHeldFor<1f)) ||
-                    (visibleStep==TutorialGuideStep.Run&&(!runKeySeen||runKeyHeldFor<1f)),
+                    (visibleStep==TutorialGuideStep.Move && !atGrill && (!moveKeySeen||moveKeyHeldFor<1f)) ||
+                    (visibleStep==TutorialGuideStep.Run && !atGrill && (!runKeySeen||runKeyHeldFor<1f)),
                 cookedPatties=inventory==null?0:inventory.CookedPattyCount,trayPatties=PattyTrayStock.Instance.Count,
                 fries=inventory==null?0:inventory.CountOf(FoodItem.FrenchFries),drinks=inventory==null?0:inventory.CountOf(OrderedDrink(order)),
                 burgers=inventory==null?0:inventory.CountOf(FoodItem.Burger),packingFoods=pack?.State==null?0:pack.State.Count,
@@ -267,16 +280,38 @@ namespace CookAndRun.Presentation
             switch(step)
             {
                 case TutorialGuideStep.ReadOrder:
-                    title="먼저, 주문을 확인해요";
-                    body=ordersOpen?"":
-                        "왼쪽 위 주문 요청사항을 눌러 펼쳐 보세요.\nE키를 사용해서도 접었다 폈다가 가능해요!";
-                    Target(ordersOpen?run.hud.ordersClose:run.hud?.orders,ordersOpen?"":"주문 요청사항을 펼쳐 주세요.");break;
-                case TutorialGuideStep.Move:title="이동해 볼까요?";image=moveCard;body="A / D 또는 ← / → 를 눌러 걸어 보세요.";break;
-                case TutorialGuideStep.Run:title="이번에는 달려 봐요";image=runCard;body="이동 키를 누른 채 왼쪽 Shift를 눌러 보세요.";break;
+                    title="우선 주문 요청사항을 확인해볼까?";
+                    body="주문대로 요리해서 직접 배달해 보자!\nE키 또는 왼쪽 위 주문 버튼을 눌러 확인하세요.";
+                    if (!ordersOpen) Target(run.hud?.orders,"");
+                    else if (run.hud.OrderLessonPage == 0) {
+                        var change = order?.expected?.burgers?.Count > 0 ? TutorialBurgerConvention.Changes(order.expected.burgers[0]) : "기본 구성";
+                        title = change == "기본 구성" ? "흐음… 기본 버거로 만들면 되겠네." : "흐음… 이렇게 바꾸면 되겠네.";
+                        body = change + "\n특별한 요청이 없으면 각 속재료를 하나씩 넣어요.\nSpace · 다음";
+                    } else if (run.hud.OrderLessonPage == 1) {
+                        title="감자튀김이랑 콜라도 하나씩 준비하면 되겠다!";
+                        body="햄버거와 함께 사이드와 음료도 준비해요.\nSpace · 다음";
+                    } else {
+                        title="주문 확인 끝!";body="E키 또는 X 버튼을 눌러 주문창을 닫으세요.";
+                        Target(run.hud.ordersClose,"");
+                    }
+                    break;
+                case TutorialGuideStep.Move:
+                case TutorialGuideStep.Run:
+                    image=step==TutorialGuideStep.Move?moveCard:runCard;
+                    title="우선 패티를 구워볼까?";
+                    body=step==TutorialGuideStep.Move?"A / D 또는 ← / → 로 화살표를 향해 걸어가세요.":"왼쪽 Shift를 누른 채 이동하면 달릴 수 있어요.";
+                    var destination=Object.FindFirstObjectByType<GrillSystem>();
+                    if(destination!=null) Target(destination.TutorialTargetPosition,"철판");
+                    break;
                 case TutorialGuideStep.CookPatty:
                     title="패티를 구워요";image=patty;var grill=Object.FindFirstObjectByType<GrillSystem>();
                     if(grill!=null)
                     {
+                        if (grill.TutorialPattyState == PattyState.Burnt && !GameplayLoadingBridge.TutorialBurnExplained) {
+                            title = "주인공"; image = null;
+                            body = "앗!! 불이 너무 세서 패티가 바로 타버렸잖아ㅠㅠ 불 조절하고 다시 해야겠다\nSpace · 다음";
+                            break;
+                        }
                         body=!grill.IsTutorialInRange?"그릴로 이동하세요.":grill.TutorialPattyState==PattyState.Cooking?"패티를 굽고 있어요. 다 익을 때까지 기다려요.":
                             grill.TutorialPattyState==PattyState.Cooked?"다 익었어요! F를 눌러 패티를 챙기세요.":grill.TutorialPattyState==PattyState.Burnt?"패티가 탔어요. F로 치운 뒤 다시 구워요.":"F를 눌러 그릴에 패티를 올리세요.";
                         Target(grill.TutorialTargetPosition,body);promptToHide=grill.TutorialPrompt;
@@ -346,13 +381,12 @@ namespace CookAndRun.Presentation
             progress.text=title;instruction.text=body;
             card.gameObject.SetActive(image!=null);if(image!=null)card.sprite=image;
             bool duplicateCaption=image!=null&&!string.IsNullOrEmpty(targetText)&&body==targetText;
-            bool bakedKeys=step==TutorialGuideStep.Move||step==TutorialGuideStep.Run;
-            progress.gameObject.SetActive(!bakedKeys);
-            instruction.gameObject.SetActive(!duplicateCaption&&!bakedKeys);
+            progress.gameObject.SetActive(true);
+            instruction.gameObject.SetActive(!duplicateCaption);
             progress.rectTransform.sizeDelta=new Vector2(484,progress.rectTransform.sizeDelta.y);
             card.rectTransform.sizeDelta=new Vector2(484,190);instruction.fontSize=22;
-            card.rectTransform.anchoredPosition=new Vector2(0,bakedKeys?-14:-45);
-            var rect=(RectTransform)panel.transform;rect.sizeDelta=new Vector2(520,image!=null?(bakedKeys?210:duplicateCaption?244:340):188);
+            card.rectTransform.anchoredPosition=new Vector2(0,-45);
+            var rect=(RectTransform)panel.transform;rect.sizeDelta=new Vector2(520,image!=null?(duplicateCaption?244:340):188);
             instruction.rectTransform.anchoredPosition=new Vector2(0,image!=null?-236:-52);
             instruction.rectTransform.sizeDelta=new Vector2(484,image!=null?94:124);
             if(step==TutorialGuideStep.PackBag && pack!=null && pack.IsOpen) {
@@ -450,7 +484,7 @@ namespace CookAndRun.Presentation
                 cardRect.anchoredPosition=blocked?DeliveryUiLayout.Place(topArea,cardRect.rect.size,preferred,obstacles):upper;
             }
             if(!hasTarget){HideTarget();return;}
-            targetArrow.gameObject.SetActive(true);targetLabelPanel.gameObject.SetActive(!deliveryGuide && !arrowOnly && uiTarget==null && !string.IsNullOrEmpty(targetText));targetLabel.text=targetText;
+            targetArrow.gameObject.SetActive(true);targetLabelPanel.gameObject.SetActive(!deliveryGuide && uiTarget==null && !string.IsNullOrEmpty(targetText));targetLabel.text=targetText;
             targetArrow.color=Color.white;
             targetLabelPanel.sizeDelta=new Vector2(Mathf.Clamp(targetLabel.preferredWidth+64,180,420),Mathf.Max(64,targetLabel.preferredHeight+32));
             targetLabel.rectTransform.anchorMin=Vector2.zero;targetLabel.rectTransform.anchorMax=Vector2.one;

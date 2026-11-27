@@ -162,16 +162,20 @@ namespace CookAndRun.Progression
             add { GameFlowController.EnsureExists().StageClearsChanged += value; }
             remove { if (GameFlowController.Instance != null) GameFlowController.Instance.StageClearsChanged -= value; }
         }
-        /// <summary>튜토리얼 설명 시작 버튼 담당 호출. true면 현재 설명 확인 수락, false면 중복/전환/다른 화면으로 무변경.
+        /// <summary>튜토리얼 오프닝 종료 담당 호출. true면 현재 설명 확인 수락, false면 중복/전환/다른 화면으로 무변경.
         /// 시계 잠금은 A가 관리하므로 프론트가 timeScale/시간을 직접 변경하지 않는다.</summary>
         public static bool ConfirmTutorialBriefing() => GameFlowController.EnsureExists().ConfirmTutorialBriefing();
-        /// <summary>스토리 직후 규칙 설명 확인 버튼 담당 호출. true면 규칙 확인 기록, false면 중복/잘못된 단계다.
+        /// <summary>스토리 종료 또는 규칙 확인 담당 호출. true면 규칙 확인 기록, false면 중복/잘못된 단계다.
         /// 소유 로딩 잠금은 설명창이 End로 해제하며 시간·재화를 직접 바꾸지 않는다.</summary>
         public static bool ConfirmTutorialRules() => GameFlowController.EnsureExists().ConfirmTutorialRules();
         /// <summary>안내가 재연결 시 읽는 0번 패티 Space 요청 기록. 자동 완성 조건으로 쓰지 않으며 본편은 false다.</summary>
         public static bool TutorialPattyLessonRead => IsTutorialMode && GameFlowController.Instance.TutorialPattyLessonRead;
         /// <summary>안내가 재연결 시 읽는 0번 튀김 Space 요청 기록. 자동 완성 조건으로 쓰지 않으며 본편은 false다.</summary>
         public static bool TutorialFriesLessonRead => IsTutorialMode && GameFlowController.Instance.TutorialFriesLessonRead;
+        /// <summary>주방 B가 매 프레임 첫 과열 대사를 넘겼는지 확인한다. 튜토리얼 외에는 false다.</summary>
+        public static bool TutorialBurnExplained => IsTutorialMode && GameFlowController.Instance.TutorialBurnExplained;
+        /// <summary>안내 담당이 탄 패티 대사의 Space 입력에서 호출한다. 인자 없음. 다른 단계·정지·중복은 false다.</summary>
+        public static bool ConfirmTutorialBurn() => IsTutorialMode && GameFlowController.Instance.ConfirmTutorialBurn();
         /// <summary>조리 안내의 Space 입력 담당. fries=true는 튀김, false는 패티이며 true일 때만 확인을 수락한다.
         /// 실패는 무변경. 안내는 로딩 잠금을 만들지 않으며 일반 이동과 조리를 유지한다.</summary>
         public static bool ConfirmTutorialCookingLesson(bool fries) => GameFlowController.EnsureExists().ConfirmTutorialCookingLesson(fries);

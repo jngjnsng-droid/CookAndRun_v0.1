@@ -782,7 +782,8 @@ NPC가 문을 닫을 때 `handleGrip`의 복제 손을 표시하지 않는다. `
 - 기존 조리 설명의 Begin/End 잠금을 제거했다. 패티/튀김을 올린 뒤에도 일반 이동/조리 진행을 유지하고, 안내 그래픽은 클릭을 가로채지 않는다. 실제 일시정지·로딩은 기존 규칙대로 조리를 멈춘다.
 - `TutorialPattyLessonRead`/`TutorialFriesLessonRead`는 수락된 Space 입력의 읽기 기록이다. B가 이 값을 지속적인 자동 완성 조건으로 사용하면 안 된다. 새 회차는 기록과 미소비 요청을 모두 초기화한다. Consume 요청은 재화나 음식을 지급하지 않는다.
 - PackingPanel 원본에 포함된 포장 버튼을 그대로 사용하며, 별도 PackButton 이미지를 덧씌우지 않는다. 같은 위치의 투명 Image가 클릭만 받는다.
-- 소개는 원본 규칙판의 실제 목재 프레임 영역을 Sprite로 표시하고, 프레임 중심에 시작 버튼을 배치한다. 원본 PNG/meta는 보존한다.
+- 튜토리얼 주방 오프닝 종료 시 KitchenOpening이 ConfirmTutorialRules()와 ConfirmTutorialBriefing()을 순서대로 호출한다. 첫 주문은 E/왼쪽 위 버튼으로 열고 재료와 사이드 대사는 Space, 닫기는 E/X로 진행한다.
+- 첫 철판의 첫 패티는 조작 가능한 게임 시간 1초에 바로 탄다. 탄 상태의 대사에서 Space를 누르면 프론트가 GameFlowController.ConfirmTutorialBurn()을 호출한다. B는 TutorialBurnExplained를 읽어 F 폐기를 허용하고, 다음 F부터 일반 조리 시간을 사용한다. 이미지 설명창에서 새 패티가 조리 중일 때만 Space 스킵을 요청한다. 폐기·회수는 철판이 처리하며 프론트에서 음식을 추가하거나 시간을 변경하지 않는다.
 - 검증은 `Documentation/TutorialFreeCookingValidation`의 고유 6개 통과 결과와 최신 캡처를 따른다. 조리 중 입력 허용/이동 물리/시간 증가, Space 단발 소비, 자연 완성과 재조리 대기, 실제 일시정지, 버튼 중복 제거를 확인했다. 이전 잠금 기반 조리 설명 검증 기록은 대체된다.
 
 

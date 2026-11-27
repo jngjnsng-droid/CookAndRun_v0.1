@@ -8,7 +8,7 @@ namespace CookAndRun.Progression
     {
         public double walkedDistance, ranDistance;
         public int cookedPatties, trayPatties, fries, drinks, burgers, packingFoods, packedBags;
-        public bool orderChecked, deliverySucceeded, holdCurrentCard, ownedPackingOverlay, rulesRead;
+        public bool atGrill, orderChecked, deliverySucceeded, holdCurrentCard, ownedPackingOverlay, rulesRead;
     }
     /// <summary>A 소유 안내 진행 모델. 음식/시간/재화를 지급하거나 변경하지 않는다.</summary>
     public sealed class TutorialGuideState
@@ -35,6 +35,11 @@ namespace CookAndRun.Progression
             fried |= value.fries > 0; drank |= value.drinks > 0; assembled |= value.burgers > 0;
             deposited |= value.packingFoods >= 3; packed |= value.packedBags > 0;
             if(value.holdCurrentCard) return false;
+            if (value.atGrill && RulesExplained && (Step == TutorialGuideStep.Move || Step == TutorialGuideStep.Run))
+            {
+                Step = TutorialGuideStep.CookPatty;
+                return true;
+            }
             bool ready;
             switch (Step)
             {

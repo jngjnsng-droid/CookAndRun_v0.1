@@ -112,6 +112,7 @@ namespace CookAndRun.Cooking
         private void OnDisable() { GrillInteractionInput.Unregister(this); if (prompt != null) prompt.enabled = false; }
         private bool CanInteract()
         {
+            if (GameplayLoadingBridge.IsTutorialMode && GameplayLoadingBridge.GuideStep != TutorialGuideStep.FryFries) return false;
             if (player != null && !CookAndRun.Stage5.Stage5KitchenPresentation.CanUseKitchenAt(player.position)) return false;
             if (!isActiveAndEnabled || slots == null || player == null || !player.gameObject.activeInHierarchy ||
                 inventory == null || inputBlocked || BurgerAssemblyOverlay.BlocksKitchenInput || Time.timeScale <= 0 || Input.GetKeyDown(KeyCode.Escape)) return false;

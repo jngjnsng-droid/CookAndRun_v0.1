@@ -131,6 +131,7 @@ namespace CookAndRun.Cooking
             Mathf.Abs(player.transform.position.x - table.x) <= settings.interactionDistance;
         private bool CanAct()
         {
+            if (GameplayLoadingBridge.IsTutorialMode && GameplayLoadingBridge.GuideStep != TutorialGuideStep.DepositFoods && GameplayLoadingBridge.GuideStep != TutorialGuideStep.PackBag && GameplayLoadingBridge.GuideStep != TutorialGuideStep.Deliver) return false;
             if (player != null && !CookAndRun.Stage5.Stage5KitchenPresentation.CanUseKitchenAt(player.transform.position)) return false;
             if (BurgerAssemblyOverlay.BlocksKitchenInput || !isActiveAndEnabled || settings == null || player == null || inventory == null || Time.timeScale <= 0) return false;
             if (flow != null && flow.IsLoading) return false;
@@ -147,7 +148,8 @@ namespace CookAndRun.Cooking
             else if (IsOpen && Input.GetKeyDown(KeyCode.Escape) && !GameplayLoadingBridge.PauseShortcutConsumedThisFrame) {GameplayLoadingBridge.ConsumePauseShortcut();SetOpen(false);}
             if (!IsOpen && CanAct() && GrillInteractionInput.TryConsumePress(this)) TryDeposit();
             if (prompt != null) prompt.enabled = !float.IsPositiveInfinity(InteractionDistanceSquared) && GrillInteractionInput.IsNearest(this);
-            if (openPrompt != null) openPrompt.enabled = !IsOpen && CanAct() && IsNearTable();
+            if (openPrompt != null) openPrompt.enabled = !IsOpen && CanAct() && IsNearTable() &&
+                (!GameplayLoadingBridge.IsTutorialMode || GameplayLoadingBridge.GuideStep == TutorialGuideStep.PackBag);
             view.SetHudVisible(IsOpen);
         }
         /// <summary>포장대 F/버튼 담당이 호출. 가까운 기구 우선권과 입력 허용 조건을 만족할 때 완성 음식 전부 이동한다.
@@ -167,6 +169,7 @@ namespace CookAndRun.Cooking
         public bool SetOpen(bool open)
         {
             if (view == null || open == IsOpen) return false;
+            if (open && GameplayLoadingBridge.IsTutorialMode && GameplayLoadingBridge.GuideStep != TutorialGuideStep.PackBag) return false;
             if (open && (!CanAct() || !IsNearTable())) return false;
             var run=CookAndRun.Delivery.Stage1Run.Instance;
             if(open && run!=null && (run.IsSchool || run.IsStudio)) {

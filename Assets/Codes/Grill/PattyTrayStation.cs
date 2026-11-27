@@ -72,6 +72,7 @@ namespace CookAndRun.Cooking
         private void OnStockChanged(int count) { RefreshStack(); }
         private bool CanInteract()
         {
+            if (GameplayLoadingBridge.IsTutorialMode && GameplayLoadingBridge.GuideStep != TutorialGuideStep.StorePatty) return false;
             if (player != null && !CookAndRun.Stage5.Stage5KitchenPresentation.CanUseKitchenAt(player.position)) return false;
             if (!isActiveAndEnabled || config == null || inventory == null || inventory.CookedPattyCount == 0 ||
                 player == null || !player.gameObject.activeInHierarchy || inputBlocked || BurgerAssemblyOverlay.BlocksKitchenInput || Time.timeScale <= 0 || Input.GetKeyDown(KeyCode.Escape)) return false;

@@ -53,7 +53,9 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
-        if (CookAndRun.Cooking.BurgerAssemblyOverlay.BlocksKitchenInput ||
+        if ((CookAndRun.Progression.GameplayLoadingBridge.IsTutorialMode && gameObject.scene.name == "Kitchen" &&
+             CookAndRun.Progression.GameplayLoadingBridge.GuideStep == CookAndRun.Progression.TutorialGuideStep.ReadOrder) ||
+            CookAndRun.Cooking.BurgerAssemblyOverlay.BlocksKitchenInput ||
             CookAndRun.Progression.GameplayLoadingBridge.IsLoading ||
             CookAndRun.Progression.GameplayLoadingBridge.IsSystemMenuOpen)
         {

@@ -239,10 +239,8 @@ namespace CookAndRun.Opening
             yield return MoveCamera(closePosition, closeSize, cameraPosition, cameraSize, 0.8f);
             if (GameplayLoadingBridge.IsTutorialMode)
             {
-                canvas.sortingOrder = 260;
-                var briefing = gameObject.AddComponent<CookAndRun.Presentation.TutorialBriefing>();
-                yield return briefing.Present(canvas.transform);
-                canvas.sortingOrder = 20;
+                GameplayLoadingBridge.ConfirmTutorialRules();
+                GameplayLoadingBridge.ConfirmTutorialBriefing();
             }
             Restore();
             hint.text = "";
@@ -417,6 +415,7 @@ namespace CookAndRun.Opening
             money.text = "첫 주문으로 가게의 하루를 시작해 보자!"; money.color = new Color(1, 0.88f, 0.45f); money.gameObject.SetActive(false);
             var hintPanel=Rect("FirstOrderHintPanel",ui.transform,new Vector2(1,.5f),new Vector2(-230,110),new Vector2(400,76));
             hint = Label("TutorialHint", hintPanel, Vector2.one*.5f, Vector2.zero, new Vector2(360,54),24);
+            hint.text = "Skip - Space";
             hint.color = new Color(.23f,.10f,.025f);
             // 첫 주문 안내는 왼쪽 위 HUD 버튼을 가리키며 조리 화면을 가리지 않는다.
             var artwork=Resources.Load<CookAndRun.Delivery.DeliveryArtAssets>("DeliveryUiArtwork");
@@ -445,6 +444,7 @@ namespace CookAndRun.Opening
             phoneScreen=phone.gameObject.AddComponent<Image>();phoneScreen.preserveAspect=true;phoneScreen.raycastTarget=false;
             var fit=phone.gameObject.AddComponent<AspectRatioFitter>();fit.aspectMode=AspectRatioFitter.AspectMode.FitInParent;fit.aspectRatio=2f/3f;
             phoneRoot.gameObject.SetActive(false);
+            hintPanel.SetAsLastSibling();
             Say(null);
         }
         private static RectTransform Rect(string name, Transform parent, Vector2 anchor, Vector2 position, Vector2 size)

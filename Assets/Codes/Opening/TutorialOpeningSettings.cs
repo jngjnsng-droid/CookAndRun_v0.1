@@ -23,7 +23,7 @@ namespace CookAndRun.Opening
         [TextArea] public string startLine="좋아! 요리도 배달도 내가 직접!\n오늘부터 열심히 해보자!";
         [Min(0)] public float checkSeconds=2.2f,balanceSeconds=3.2f,sighSeconds=2.5f,newsSeconds=3.2f;
         [Min(0)] public float dreamSeconds=4f,resolveSeconds=2.8f,startSeconds=3.5f;
-        [Min(0)] public float walletReadSeconds=3f,newsReadSeconds=4.5f,phoneFadeSeconds=.3f;
+        [Min(0)] public float walletReadSeconds=1.2f,newsReadSeconds=2.2f,phoneFadeSeconds=.3f;
         [Min(1)] public float phoneReferenceHeightPixels=388;
         public float[] phoneFrameSeconds={.25f,.3f,.4f,.35f,.45f,.5f,.35f,.35f};
     }

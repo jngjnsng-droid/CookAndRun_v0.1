@@ -42,21 +42,24 @@ namespace CookAndRun.Presentation
                 fill.transform.SetAsFirstSibling();fill.rectTransform.anchorMin=fill.rectTransform.anchorMax=Vector2.one*.5f;
                 fill.preserveAspect=false;fill.type=UnityEngine.UI.Image.Type.Filled;fill.fillMethod=UnityEngine.UI.Image.FillMethod.Horizontal;fill.fillAmount=i==0?.65f:i==1?.25f:1;
             }
-            Label(Panel,"SkipHint","Space · 스킵하기",new Vector2(0,-218),new Vector2(548,34),22,true);
+            var hint = Label(Panel,"SkipHint","Space · 스킵하기",new Vector2(0,-218),new Vector2(548,34),22,true);
             // 설명이 뜰 때 이미 누른 Space는 넘김으로 취급하지 않는다.
             foreach(var graphic in root.GetComponentsInChildren<Graphic>())graphic.raycastTarget=false;
             var grill=Object.FindFirstObjectByType<GrillSystem>();var fryer=Object.FindFirstObjectByType<FryerSystem>();
             bool released=false;
             while(!confirmed && GameplayLoadingBridge.IsTutorialMode && UnityEngine.SceneManagement.SceneManager.GetActiveScene().name=="Kitchen") {
                 bool cooking=fries ? fryer!=null && fryer.TutorialCookingState==PattyState.Cooking : grill!=null && grill.TutorialPattyState==PattyState.Cooking;
-                if(!cooking || GameplayLoadingBridge.GuideStep!=(fries?TutorialGuideStep.FryFries:TutorialGuideStep.CookPatty))break;
+                bool practicing = !fries && grill != null && (grill.TutorialPattyState == PattyState.Burnt || grill.TutorialPattyState == PattyState.Empty);
+                if ((!cooking && !practicing) || GameplayLoadingBridge.GuideStep!=(fries?TutorialGuideStep.FryFries:TutorialGuideStep.CookPatty))break;
+                hint.text = !practicing ? "Space · 스킵하기" : grill.TutorialPattyState == PattyState.Burnt
+                    ? "F · 탄 패티 치우기" : "다시 F · 새 패티 올리기";
                 bool canSkip=GameplayLoadingBridge.CanGuideTutorial && !BurgerAssemblyOverlay.BlocksKitchenInput;
                 root.SetActive(canSkip);
                 var keyboard=Keyboard.current;
                 if(!canSkip)released=false;
                 else if(keyboard!=null) {
                     if(!keyboard.spaceKey.isPressed)released=true;
-                    if(canSkip && released && keyboard.spaceKey.isPressed)
+                    if(cooking && canSkip && released && keyboard.spaceKey.isPressed)
                         confirmed=GameplayLoadingBridge.ConfirmTutorialCookingLesson(fries);
                 }
                 Layout();yield return null;
@@ -98,8 +101,8 @@ namespace CookAndRun.Presentation
         static Image Image(Transform parent,string name,Sprite sprite,Vector2 position,Vector2 size) {
             var image=Rect(name,parent,position,size).gameObject.AddComponent<Image>();image.sprite=sprite;image.preserveAspect=true;image.raycastTarget=false;return image;
         }
-        static void Label(Transform parent,string name,string value,Vector2 position,Vector2 size,int font,bool bold) {
-            var text=Rect(name,parent,position,size).gameObject.AddComponent<Text>();DeliveryReadableStyle.TextStyle(text,font,bold);text.text=value;text.alignment=TextAnchor.MiddleCenter;text.raycastTarget=false;
+        static Text Label(Transform parent,string name,string value,Vector2 position,Vector2 size,int font,bool bold) {
+            var text=Rect(name,parent,position,size).gameObject.AddComponent<Text>();DeliveryReadableStyle.TextStyle(text,font,bold);text.text=value;text.alignment=TextAnchor.MiddleCenter;text.raycastTarget=false;return text;
         }
         void OnDisable(){if(root!=null)root.SetActive(false);}
         void OnDestroy(){if(root!=null)Destroy(root);foreach(var sprite in owned)if(sprite!=null)Destroy(sprite);}
