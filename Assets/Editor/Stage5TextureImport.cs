@@ -10,11 +10,10 @@ public sealed class Stage5TextureImport : AssetPostprocessor
         var name=System.IO.Path.GetFileNameWithoutExtension(assetPath);
         if (name != "DuelKitchen" && name != "Rival" && name != "Protagonist" &&
             name != "ProtagonistIdleWalkV4" && !name.StartsWith("ProtagonistRunV") &&
-            !name.StartsWith("RivalRunV") && !name.StartsWith("RivalGauge") &&
-            !name.Contains("KitchenIdleWalk") && !name.EndsWith("KitchenRun")) return;
+            !name.StartsWith("RivalRunV") && !name.StartsWith("RivalGauge")) return;
         var importer = (TextureImporter)assetImporter;
         importer.textureType = TextureImporterType.Default; importer.isReadable = true;
-        if (assetPath.EndsWith("/DuelKitchen.png") || assetPath.EndsWith("/Protagonist.png") || assetPath.EndsWith("/Rival.png") || assetPath.EndsWith("/ProtagonistIdleWalkV4.png") || name.EndsWith("KitchenIdleWalk"))
+        if (assetPath.EndsWith("/DuelKitchen.png") || assetPath.EndsWith("/Protagonist.png") || assetPath.EndsWith("/Rival.png") || assetPath.EndsWith("/ProtagonistIdleWalkV4.png"))
         { importer.textureType = TextureImporterType.Sprite; importer.spriteImportMode = SpriteImportMode.Multiple; }
         importer.textureShape = TextureImporterShape.Texture2D;
         importer.alphaIsTransparency = true; importer.mipmapEnabled = false;

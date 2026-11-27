@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="5" result="Failed(Child)" total="5" passed="0" failed="5" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-26 09:24:54Z" end-time="2026-11-26 09:25:40Z" duration="46.3617204">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="526" result="Failed" site="Child" start-time="2026-11-26 09:24:54Z" end-time="2026-11-26 09:25:40Z" duration="46.361720" total="5" passed="0" failed="5" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1655" name="CookAndRun.Transition.Tests.dll" fullname="/Users/jeongjinseong/Documents/Unity_Game/CookAndRun_Test/CookAndRun_v0.1/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="360" result="Failed" site="Child" start-time="2026-11-26 09:24:54Z" end-time="2026-11-26 09:25:40Z" duration="46.277676" total="5" passed="0" failed="5" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="1046" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestFixture" id="1552" name="StageCutscenePreviewTests" fullname="StageCutscenePreviewTests" classname="StageCutscenePreviewTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-11-26 09:23:15Z" end-time="2026-11-26 09:24:02Z" duration="47.057793" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1553" name="EveryEndingCanPreviewWithoutWritingProgress" fullname="StageCutscenePreviewTests.EveryEndingCanPreviewWithoutWritingProgress" methodname="EveryEndingCanPreviewWithoutWritingProgress" classname="StageCutscenePreviewTests" runstate="Runnable" seed="301334733" result="Failed" start-time="2026-11-26 09:21:21Z" end-time="2026-11-26 09:22:22Z" duration="60.881887" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <failure>
+            <message><![CDATA[  미리보기 초기화/종료 대기 초과: Stage_Select, stage=2, ending=False, loading=2
+  Expected: True
+  But was:  False
+]]></message>
+            <stack-trace><![CDATA[at StageCutscenePreviewTests+<Until>d__9.MoveNext () [0x0005b] in /Users/jeongjinseong/Documents/Unity_Game/CookAndRun_Test/CookAndRun_v0.1/Assets/Tests/BackendA/Editor/StageCutscenePreviewTests.cs:76
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@24afccc4ed24/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+          <output><![CDATA[Cutscene preview prepare: 1
+Cutscene preview requested: 1
+Cutscene preview skip: 1
+Cutscene preview finished: 1
+Cutscene preview prepare: 2
+Cutscene preview requested: 2
+Cutscene preview skip: 2
+Cutscene preview finished: 2
+]]></output>
+        </test-case>
+        <test-case id="1554" name="StageOneOpeningBypassesUnlockWithoutSaving" fullname="StageCutscenePreviewTests.StageOneOpeningBypassesUnlockWithoutSaving" methodname="StageOneOpeningBypassesUnlockWithoutSaving" classname="StageCutscenePreviewTests" runstate="Runnable" seed="681129446" result="Failed" start-time="2026-11-26 09:22:22Z" end-time="2026-11-26 09:23:12Z" duration="50.218033" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <failure>
+            <message><![CDATA[  미리보기 초기화/종료 대기 초과: Stage_Select, stage=1, ending=False, loading=2
+  Expected: True
+  But was:  False
+]]></message>
+            <stack-trace><![CDATA[at StageCutscenePreviewTests+<Until>d__9.MoveNext () [0x0005b] in /Users/jeongjinseong/Documents/Unity_Game/CookAndRun_Test/CookAndRun_v0.1/Assets/Tests/BackendA/Editor/StageCutscenePreviewTests.cs:76
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@24afccc4ed24/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+        </test-case>
+        <test-case id="1555" name="TutorialEndingPreviewsExistingMapIntroduction" fullname="StageCutscenePreviewTests.TutorialEndingPreviewsExistingMapIntroduction" methodname="TutorialEndingPreviewsExistingMapIntroduction" classname="StageCutscenePreviewTests" runstate="Runnable" seed="1183734957" result="Failed" start-time="2026-11-26 09:23:12Z" end-time="2026-11-26 09:24:02Z" duration="50.019084" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <failure>
+            <message><![CDATA[  미리보기 초기화/종료 대기 초과: Stage_Select, stage=1, ending=False, loading=2
+  Expected: True
+  But was:  False
+]]></message>
+            <stack-trace><![CDATA[at StageCutscenePreviewTests+<Until>d__9.MoveNext () [0x0005b] in /Users/jeongjinseong/Documents/Unity_Game/CookAndRun_Test/CookAndRun_v0.1/Assets/Tests/BackendA/Editor/StageCutscenePreviewTests.cs:76
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@24afccc4ed24/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1618" name="StudioRetryJourneyTests" fullname="StudioRetryJourneyTests" classname="StudioRetryJourneyTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-11-26 09:24:54Z" end-time="2026-11-26 09:25:40Z" duration="46.270864" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1619" name="DirectPlayRestartsFromPauseAndWrongHandoffRetriesFromFailure" fullname="StudioRetryJourneyTests.DirectPlayRestartsFromPauseAndWrongHandoffRetriesFromFailure" methodname="DirectPlayRestartsFromPauseAndWrongHandoffRetriesFromFailure" classname="StudioRetryJourneyTests" runstate="Runnable" seed="1734083558" result="Failed" start-time="2026-11-26 09:24:02Z" end-time="2026-11-26 09:24:52Z" duration="49.595179" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <failure>
+            <message><![CDATA[  결승 재도전 대기 시간 초과 / Stage5_Kitchen
+  Expected: True
+  But was:  False
+]]></message>
+            <stack-trace><![CDATA[at StudioRetryJourneyTests+<Until>d__7.MoveNext () [0x000a7] in /Users/jeongjinseong/Documents/Unity_Game/CookAndRun_Test/CookAndRun_v0.1/Assets/Tests/BackendA/Editor/StudioRetryJourneyTests.cs:125
+at StudioTestSteps+<Frames>d__0.MoveNext () [0x0005c] in /Users/jeongjinseong/Documents/Unity_Game/CookAndRun_Test/CookAndRun_v0.1/Assets/Tests/BackendA/Editor/StudioTestSteps.cs:17
+at StudioRetryJourneyTests+<DirectPlayRestartsFromPauseAndWrongHandoffRetriesFromFailure>d__3.MoveNext () [0x0009a] in /Users/jeongjinseong/Documents/Unity_Game/CookAndRun_Test/CookAndRun_v0.1/Assets/Tests/BackendA/Editor/StudioRetryJourneyTests.cs:24
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@24afccc4ed24/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+        </test-case>
+        <test-case id="1620" name="EditorStagePlayReachesFinalKitchenAndRetriesWithoutSaving" fullname="StudioRetryJourneyTests.EditorStagePlayReachesFinalKitchenAndRetriesWithoutSaving" methodname="EditorStagePlayReachesFinalKitchenAndRetriesWithoutSaving" classname="StudioRetryJourneyTests" runstate="Runnable" seed="2074669463" result="Failed" start-time="2026-11-26 09:24:52Z" end-time="2026-11-26 09:25:40Z" duration="48.795349" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <failure>
+            <message><![CDATA[  결승 재도전 대기 시간 초과 / Stage5_Kitchen
+  Expected: True
+  But was:  False
+]]></message>
+            <stack-trace><![CDATA[at StudioRetryJourneyTests+<Until>d__7.MoveNext () [0x000a7] in /Users/jeongjinseong/Documents/Unity_Game/CookAndRun_Test/CookAndRun_v0.1/Assets/Tests/BackendA/Editor/StudioRetryJourneyTests.cs:125
+at StudioTestSteps+<Frames>d__0.MoveNext () [0x0005c] in /Users/jeongjinseong/Documents/Unity_Game/CookAndRun_Test/CookAndRun_v0.1/Assets/Tests/BackendA/Editor/StudioTestSteps.cs:17
+at StudioRetryJourneyTests+<EditorStagePlayReachesFinalKitchenAndRetriesWithoutSaving>d__4.MoveNext () [0x0009a] in /Users/jeongjinseong/Documents/Unity_Game/CookAndRun_Test/CookAndRun_v0.1/Assets/Tests/BackendA/Editor/StudioRetryJourneyTests.cs:33
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@24afccc4ed24/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+          <output><![CDATA[Saving results to: Documentation/Stage5HandoffValidation/Results.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

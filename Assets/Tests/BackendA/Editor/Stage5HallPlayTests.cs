@@ -48,7 +48,7 @@ public sealed class Stage5HallPlayTests
 
     static IEnumerator PlayHall(bool loseBag, bool mistimeAndMispay = false)
     {
-        yield return SceneManager.LoadSceneAsync("Stage5_Start");
+        yield return SceneManager.LoadSceneAsync("Stage5_Kitchen");
         yield return Until(() => GameplayLoadingBridge.IsStage5KitchenScene(SceneManager.GetActiveScene().name) &&
             Stage1Run.Instance?.IsStudio == true && Stage1Run.Instance.Batch?.OrderIds.Length == 3 &&
             GameFlowController.Instance.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive);
@@ -285,25 +285,21 @@ public sealed class Stage5HallPlayTests
                 {
                     yield return Until(() => resident.sprite == cast.giantBrace);
                     yield return Until(() => resident.sprite == cast.Guest(2, StudioGuestPose.Reach));
+                    // 같은 연속 메시의 눈이 문틀 위에서 천천히 내려오는 동안 지지하는 손과 발은 고정된다.
+                    var eye = new Vector2(16/24f, .65f);
+                    var grip = new Vector2(4/24f, .95f);
+                    var seatedFootUv = new Vector2(6/24f, .025f);
+                    float high = BowVertex(resident, eye);
+                    float fixedGrip = BowVertex(resident, grip);
+                    float fixedShoe = BowVertex(resident, seatedFootUv);
+                    yield return new WaitForSecondsRealtime(.42f);
+                    float middle = BowVertex(resident, eye);
+                    yield return new WaitForSecondsRealtime(.42f);
+                    Assert.Less(middle, high - 10);
+                    Assert.Less(BowVertex(resident, eye), middle - 10);
+                    Assert.That(BowVertex(resident, grip), Is.EqualTo(fixedGrip).Within(1));
+                    Assert.That(BowVertex(resident, seatedFootUv), Is.EqualTo(fixedShoe).Within(1));
                     var body = resident.rectTransform;
-                    Assert.IsNull(resident.GetComponent<BaseMeshEffect>(), "전신 원화 내부를 휘게 하는 변형이 없어야 한다.");
-                    float previous = body.localScale.y;
-                    Assert.Greater(previous, 1.6f);
-                    int movingFrames = 0;
-                    float deadline = Time.realtimeSinceStartup + 12;
-                    while (body.localScale.y > 1 && Time.realtimeSinceStartup < deadline)
-                    {
-                        yield return null;
-                        float zoom = body.localScale.y;
-                        Assert.AreEqual(zoom, body.localScale.x, "전신의 가로·세로 배율이 같다.");
-                        Assert.That(previous - zoom, Is.InRange(0f, .08f), "한 프레임에 자세가 튀지 않는다.");
-                        float soleY = body.anchoredPosition.y + body.rect.height * zoom * (9f / 400);
-                        Assert.That(soleY, Is.EqualTo(0).Within(.01f), "발이 바닥에 닿아 있다.");
-                        if (previous > zoom) movingFrames++;
-                        previous = zoom;
-                    }
-                    Assert.AreEqual(1f, body.localScale.y);
-                    Assert.Greater(movingFrames, 10);
                     float handTop = body.anchoredPosition.y + body.rect.height * (1 - 12/400f);
                     float eyeY = body.anchoredPosition.y + body.rect.height * (1 - 148/400f);
                     var opening = (RectTransform)body.parent;
@@ -336,6 +332,24 @@ public sealed class Stage5HallPlayTests
             InputSystem.settings = originalSettings;
             Object.Destroy(playSettings);
         }
+    }
+
+    static float BowVertex(Image resident, Vector2 uv)
+    {
+        var rect = resident.rectTransform.rect;
+        using var mesh = new VertexHelper();
+        foreach (var corner in new[]{Vector2.zero,Vector2.up,Vector2.one,Vector2.right})
+            mesh.AddVert(Rect.NormalizedToPoint(rect,corner),Color.white,corner);
+        resident.GetComponent<BaseMeshEffect>().ModifyMesh(mesh);
+        if (mesh.currentVertCount == 4) return Rect.NormalizedToPoint(rect,uv).y;
+        UIVertex vertex = default;
+        for (int i=0; i<mesh.currentVertCount; i++)
+        {
+            mesh.PopulateUIVertex(ref vertex,i);
+            if (((Vector2)vertex.uv0 - uv).sqrMagnitude < .000001f) return vertex.position.y;
+        }
+        Assert.Fail("애니메이션 기준점을 찾을 수 없습니다: "+uv);
+        return 0;
     }
 
     static IEnumerator VerifyActivePose(SpriteRenderer actor, Sprite pose)

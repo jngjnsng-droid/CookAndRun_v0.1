@@ -9,27 +9,27 @@ using UnityEditor.U2D.Sprites;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-/// <summary>5번 두 씬만 저장한다. 공통 Kitchen/Stage1_Start와 원화는 읽기만 한다.</summary>
+/// <summary>5번 실제 주방만 저장한다. Stage5_Start 오프닝 씬과 공통 Kitchen/Stage1_Start는 덮어쓰지 않는다.</summary>
 public static class Stage5SceneAuthoring
 {
     static string ArtPath(string name) => AssetDatabase.GetAssetPath(Resources.Load<Texture2D>("Stage5/" + name));
-    [MenuItem("CookAndRun/Stage5/Save Duel Kitchen Scenes")]
+    [MenuItem("CookAndRun/개발 도구/5 최종전/최종전 주방 씬 저장")]
     public static void Build()
     {
-        foreach (string run in new[] { "ProtagonistKitchenRun", "RivalKitchenRun" })
+        foreach (string run in new[] { "ProtagonistRunV3", "RivalRunV3" })
         {
             var importer = (TextureImporter)AssetImporter.GetAtPath(ArtPath(run));
             if (importer != null) { importer.npotScale = TextureImporterNPOTScale.None; importer.SaveAndReimport(); }
         }
         PrepareSprites("DuelKitchen", false);
-        PrepareSprites("ProtagonistKitchenIdleWalk", true);
-        PrepareSprites("RivalKitchenIdleWalk", true);
+        PrepareSprites("ProtagonistIdleWalkV4", true);
+        PrepareSprites("Rival", true);
         EditorSceneManager.OpenScene("Assets/Scenes/Stage1_Start.unity");
         var session = Object.FindFirstObjectByType<Stage1Run>();
         if (session == null || session.hud == null) throw new InvalidOperationException("공통 Run/HUD 누락");
         Directory.CreateDirectory("Assets/Prefabs/Stage5"); AssetDatabase.Refresh();
         var sessionPrefab = PrefabUtility.SaveAsPrefabAsset(session.gameObject, "Assets/Prefabs/Stage5/Stage5Session.prefab");
-        foreach (string name in new[] { "Stage5_Start", "Stage5_Kitchen" })
+        foreach (string name in new[] { "Stage5_Kitchen" })
         {
             var scene = EditorSceneManager.OpenScene("Assets/Scenes/Kitchen.unity");
             var map = Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None).First(r => r.name == "Kitchen");
@@ -50,13 +50,13 @@ public static class Stage5SceneAuthoring
             var source = player.GetComponent<SpriteRenderer>();
             float height = source.bounds.size.y * 245f / 295;
             float feet = map.bounds.min.y + map.bounds.size.y * (132f / 682f) + .02f;
-            player.transform.position = new Vector3(map.bounds.max.x - 1.7f, player.transform.position.y, player.transform.position.z);
+            player.transform.position = new Vector3(map.bounds.center.x, player.transform.position.y, player.transform.position.z);
             source.forceRenderingOff = true;
             source.enabled = false; // 편집 상태에서도 기본 주인공이 겹쳐 보이지 않게 저장한다.
-            var white = Preview("Stage5 Editor Player", Sprites("ProtagonistKitchenIdleWalk").Single(),
+            var white = Preview("Stage5 Editor Player", Sprites("ProtagonistIdleWalkV4").Single(),
                 new Vector3(player.transform.position.x, feet, 0), height, map);
             white.transform.SetParent(player.transform, true);
-            var black = Preview("Boss Chef", Sprites("RivalKitchenIdleWalk").Single(),
+            var black = Preview("Boss Chef", Sprites("Rival").Single(),
                 new Vector3(map.bounds.max.x + 1.7f, feet, 0), height * Stage5KitchenPresentation.RivalVisualScale, map);
             black.transform.SetParent(runtime.transform, true);
             var camera = Camera.main;
@@ -72,34 +72,6 @@ public static class Stage5SceneAuthoring
         }
         AssetDatabase.SaveAssets();
         Debug.Log("STAGE5_SCENES_SAVED");
-    }
-
-    /// <summary>프론트 에셋 담당이 원화 교체 후 편집 메뉴/배치 모드에서 호출한다.
-    /// 저장된 Stage5_Start/Stage5_Kitchen의 두 표시자만 교체하며 위치와 월드 키는 유지한다.
-    /// 누락된 표시자는 예외로 중단한다. 진행도·시간·재화에는 접근하지 않는다.</summary>
-    [MenuItem("CookAndRun/Stage5/Refresh Kitchen Costumes")]
-    public static void RefreshKitchenCostumes()
-    {
-        AssetDatabase.Refresh();
-        PrepareSprites("ProtagonistKitchenIdleWalk", true);
-        PrepareSprites("RivalKitchenIdleWalk", true);
-        foreach (string name in new[] { "Stage5_Start", "Stage5_Kitchen" })
-        {
-            var scene = EditorSceneManager.OpenScene("Assets/Scenes/" + name + ".unity");
-            var renderers = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<SpriteRenderer>(true)).ToArray();
-            foreach (var pair in new[] {
-                (actor: "Stage5 Editor Player", sheet: "ProtagonistKitchenIdleWalk"),
-                (actor: "Boss Chef", sheet: "RivalKitchenIdleWalk") })
-            {
-                var renderer = renderers.Single(r => r.name == pair.actor);
-                float height = renderer.bounds.size.y;
-                renderer.sprite = Sprites(pair.sheet).Single();
-                renderer.transform.localScale *= height / renderer.bounds.size.y;
-            }
-            EditorSceneManager.SaveScene(scene);
-        }
-        AssetDatabase.SaveAssets();
-        Debug.Log("STAGE5_KITCHEN_COSTUMES_SAVED");
     }
 
     static SpriteRenderer Preview(string name, Sprite sprite, Vector3 position, float height, SpriteRenderer map)
@@ -123,9 +95,8 @@ public static class Stage5SceneAuthoring
         if (crop)
         {
             var pixels = texture.GetPixels32(); int l = texture.width, r = -1, b = texture.height, t = -1;
-            bool sheet = name == "ProtagonistIdleWalkV4" || name.EndsWith("KitchenIdleWalk");
-            int top = texture.height, bottom = sheet ? texture.height * 2 / 3 : 0;
-            int right = sheet ? texture.width / 6 : texture.width;
+            int top = texture.height, bottom = name == "ProtagonistIdleWalkV4" ? texture.height * 2 / 3 : 0;
+            int right = name == "ProtagonistIdleWalkV4" ? texture.width / 6 : texture.width;
             for (int y = bottom; y < top; y++) for (int x = 0; x < right; x++)
                 if (pixels[y * texture.width + x].a >= 64)
                 { l = Math.Min(l,x); r = Math.Max(r,x); b = Math.Min(b,y); t = Math.Max(t,y); }

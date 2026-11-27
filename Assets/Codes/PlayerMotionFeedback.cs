@@ -24,7 +24,7 @@ public sealed class PlayerMotionFeedback : MonoBehaviour
             CookAndRun.Cooking.BurgerAssemblyOverlay.BlocksKitchenInput || GameplayLoadingBridge.IsSystemMenuOpen ||
             (flow!=null && (flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions))) ||
             Mathf.Abs(body.linearVelocity.y)>.2f || moved>1.5f) { distance=0;running=false;return; }
-        bool nowRunning=moved>.001f && Mathf.Abs(body.linearVelocity.x)>(movement.walkSpeed+movement.runSpeed)*.5f;
+        bool nowRunning=moved>.001f && Mathf.Abs(body.linearVelocity.x)>(movement.walkSpeed+movement.runSpeed)*.5f*movement.MovementSpeedScale;
         if(nowRunning!=running) {
             Vector3 feet=sprite!=null?new Vector3(sprite.bounds.center.x,sprite.bounds.min.y,0):now;
             GameFeedback.BurstWorld(feet,new Color(.85f,.79f,.65f,.65f),true,this);
@@ -33,7 +33,7 @@ public sealed class PlayerMotionFeedback : MonoBehaviour
         if(moved<.001f){distance=0;return;}
         distance+=moved;
         // 기본 속도에서 걷기 약 0.46초/뛰기 약 0.30초 간격. 실제 이동이 멈추면 소리도 멈춘다.
-        float stride = running ? 3f : 2.3f;
+        float stride = (running ? 3f : 2.3f) * movement.MovementSpeedScale;
         if(distance<stride)return;
         distance-=stride;
         bool kitchen=CookAndRun.Progression.GameplayLoadingBridge.IsKitchenScene(SceneManager.GetActiveScene().name);

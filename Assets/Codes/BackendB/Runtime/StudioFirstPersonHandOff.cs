@@ -271,7 +271,7 @@ namespace CookAndRun.Delivery
             if (flow==null || flow.IsSwitchingScene) { Close(); return; }
             if (summary != null)
             {
-                if(run.Ended) Close();
+                if(run.Ended || flow.Session.State==SessionState.Result) Close();
                 else if(flow.CanAcceptActions && Keyboard.current?.fKey.wasPressedThisFrame==true) Close();
                 return;
             }
@@ -279,8 +279,7 @@ namespace CookAndRun.Delivery
             float dt=Time.unscaledDeltaTime;
             if (reacting)
             {
-                // 결제 프레임이 오래 걸려도 거인의 고개가 중간 자세를 건너뛰지 않게 한다.
-                handoffAge += room == 2 ? Mathf.Min(dt, 1f / 15f) : dt;
+                handoffAge+=dt;
                 float handoffDuration = room == 2 ? 2.15f : .9f;
                 if(handoffAge<handoffDuration){ doorway.Handoff(handoffAge/handoffDuration); return; }
                 if(!showedReaction)
@@ -295,7 +294,7 @@ namespace CookAndRun.Delivery
                     doorway.Shut(Mathf.Clamp01(-reactionRemaining/.48f));
                     if(reactionRemaining<=-.48f)
                     {
-                        if(run.Ended) Close();
+                        if(run.Ended || flow.Session.State==SessionState.Result) Close();
                         else ShowSummary();
                     }
                 }

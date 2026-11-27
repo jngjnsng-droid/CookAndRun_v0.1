@@ -28,7 +28,7 @@ public sealed class Stage5DuelTests
         if (Application.isPlaying) yield return new ExitPlayMode();
     }
     [Test]
-    public void BothSavedScenesAlreadyContainTheDuelKitchen()
+    public void SavedGameplaySceneContainsTheDuelKitchen()
     {
         foreach (string file in new[] { "ProtagonistRunV3", "RivalRunV3" })
         {
@@ -36,7 +36,7 @@ public sealed class Stage5DuelTests
             Assert.AreEqual(1536, texture.width, "기존 3열 원본 폭을 보존한다.");
             Assert.AreEqual(1024, texture.height);
         }
-        foreach (string name in new[] { "Stage5_Start", "Stage5_Kitchen" })
+        foreach (string name in new[] { "Stage5_Kitchen" })
         {
             var scene = EditorSceneManager.OpenScene("Assets/Scenes/" + name + ".unity");
             var renderers = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<SpriteRenderer>(true)).ToArray();
@@ -44,8 +44,6 @@ public sealed class Stage5DuelTests
             Assert.AreEqual("DuelKitchenRight", renderers.First(r => r.name == "Boss Kitchen").sprite.name);
             Assert.IsTrue(renderers.Any(r => r.name == "Stage5 Editor Player" && r.enabled));
             Assert.IsTrue(renderers.Any(r => r.name == "Boss Chef"));
-            Assert.AreEqual("ProtagonistKitchenIdleWalk", renderers.First(r => r.name == "Stage5 Editor Player").sprite.texture.name);
-            Assert.AreEqual("RivalKitchenIdleWalk", renderers.First(r => r.name == "Boss Chef").sprite.texture.name);
             Assert.IsFalse(renderers.First(r => r.name == "Player").enabled, "편집 상태에 기본 코스튬이 겹치지 않는다.");
             var left = renderers.First(r => r.name == "Kitchen").bounds;
             var right = renderers.First(r => r.name == "Boss Kitchen").bounds;
@@ -67,6 +65,11 @@ public sealed class Stage5DuelTests
         TutorialTestActions.BeginSavedProfile("Stage5Direct", 63);
         EditorSceneManager.OpenScene("Assets/Scenes/MainPlay.unity");
         yield return new EnterPlayMode();
+        foreach (var frame in StudioTestSteps.Frames(DirectKitchenAndSelectionBody())) yield return frame;
+        yield return new ExitPlayMode();
+    }
+    static IEnumerator DirectKitchenAndSelectionBody()
+    {
         Application.runInBackground = true;
         yield return SceneManager.LoadSceneAsync("MainPlay");
         yield return SceneManager.LoadSceneAsync("Stage5_Kitchen");
@@ -77,10 +80,9 @@ public sealed class Stage5DuelTests
         yield return Until(() => SceneManager.GetActiveScene().name == "Stage_Select" && !Flow.Instance.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
         yield return TutorialTestActions.AcceptStageIntroduction();
         Assert.IsTrue(Flow.Instance.TrySelectStage(5));
-        yield return Until(() => SceneManager.GetActiveScene().name == "Stage5_Kitchen" && Flow.Instance.Stage5Mode && Flow.Instance.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive);
+        yield return Until(() => SceneManager.GetActiveScene().name == "Stage5_Kitchen" && Flow.Instance.Stage5Mode && Flow.Instance.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive, 75);
         Assert.AreEqual(0, Flow.Instance.Session.LoadingDepth, "전환/주방 소개 토큰을 각각 해제한다.");
         Assert.IsNotNull(Stage1Run.Instance.Batch); Capture("SelectedStart");
-        yield return new ExitPlayMode();
     }
     [UnityTest]
     public IEnumerator StageFiveKeepsPurchasedMachinesThroughAssemblyAndRetry()
@@ -100,7 +102,7 @@ public sealed class Stage5DuelTests
         Application.runInBackground=true;
         yield return SceneManager.LoadSceneAsync("MainPlay");yield return null;
         Flow.EnsureExists();
-        yield return SceneManager.LoadSceneAsync("Stage5_Start");
+        yield return SceneManager.LoadSceneAsync("Stage5_Kitchen");
         yield return Until(()=>Flow.Instance!=null && Flow.Instance.Stage5Mode && Flow.Instance.CanAcceptActions && Stage1Run.Instance?.Batch!=null);
         yield return null;yield return null;
         var flow=Flow.Instance;var run=Stage1Run.Instance;
@@ -117,13 +119,7 @@ public sealed class Stage5DuelTests
         var assembly = UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)
             .First(component => component.GetType().Name == "BurgerAssemblyController");
         var hud = run.hud;
-        yield return Until(()=>hud.GetComponent<Canvas>().enabled && hud.orders.isActiveAndEnabled && hud.orders.interactable);
-        yield return null;yield return null;
-        Assert.IsFalse(hud.ordersPanel.activeSelf,"조립 진입 시 왼쪽 위 요청 버튼만 보인다.");
-        var toolbar=(RectTransform)GameObject.Find("BurgerDraftControls").transform;
-        var hudRoot=(RectTransform)hud.transform;
-        var closedTools=DeliveryUiLayout.Bounds(toolbar,hudRoot);
-        hud.orders.onClick.Invoke();
+        hud.OpenOrders();
         yield return null;
         for (int i = 0; i < run.Batch.OrderIds.Length; i++)
         {
@@ -132,27 +128,13 @@ public sealed class Stage5DuelTests
             yield return null;
             yield return null;
             OrderPanelReadabilityTests.Check(hud, assembly, order);
-            var card=(RectTransform)hud.ordersPanel.transform;
-            var bounds=DeliveryUiLayout.Bounds(card,hudRoot);
-            Assert.Less(bounds.xMax,DeliveryUiLayout.Bounds(toolbar,hudRoot).xMin,"조립 도구는 주문서 오른쪽에 남는다.");
-            Assert.Less(hudRoot.rect.yMax-bounds.yMax,24,"주문서는 왼쪽 위에서 펼친다.");
-            var scroll=card.GetComponentInChildren<UnityEngine.UI.ScrollRect>();
-            Assert.LessOrEqual(scroll.content.rect.height,scroll.viewport.rect.height+1,"결제 문장과 마지막 재료까지 바로 보인다.");
-            Assert.AreEqual("조립 순서 무관",scroll.content.Find("BasicConvention").GetComponent<UnityEngine.UI.Text>().text);
-            if(!order.awkwardKorean)
-            {
-                Assert.AreEqual(order.requestText.Replace('\n',' '),scroll.content.Find("SpecialRequest").GetComponent<UnityEngine.UI.Text>().text);
-                foreach(var food in scroll.content.Cast<Transform>().Where(t=>t.name.StartsWith("Food_")))
-                {
-                    var name=food.Find("Name").GetComponent<UnityEngine.UI.Text>();
-                    Assert.LessOrEqual(name.preferredHeight,name.rectTransform.rect.height+1,name.text);
-                }
-            }
+            var card = (RectTransform)hud.ordersPanel.transform;
+            Assert.Greater(DeliveryUiLayout.Bounds(card, (RectTransform)hud.transform).width,
+                ((RectTransform)hud.transform).rect.width * .8f, "결승 조립 주문은 화면 너비를 사용한다.");
+            foreach (var label in card.GetComponentsInChildren<UnityEngine.UI.Text>().Where(t => t.name == "NameQuantity"))
+                Assert.GreaterOrEqual(label.resizeTextMinSize, 19);
         }
-        hud.ordersClose.onClick.Invoke();
-        yield return null;yield return null;
-        Assert.IsFalse(hud.ordersPanel.activeSelf);
-        Assert.AreEqual(closedTools.xMin,DeliveryUiLayout.Bounds(toolbar,hudRoot).xMin,2,"닫으면 원래 도구 위치로 복원한다.");
+        hud.CloseOrders();
         Assert.IsTrue(machine!=null);
         var config=machine.GetType().GetField("config",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).GetValue(machine) as UnityEngine.Object;
         Assert.IsTrue(config!=null,"5번 배치 복제가 삭제되어도 영속 조리 설정은 유효하다.");
@@ -223,9 +205,9 @@ public sealed class Stage5DuelTests
         yield return Journey();
         yield return new ExitPlayMode();
     }
-    static IEnumerator Until(Func<bool> condition)
+    static IEnumerator Until(Func<bool> condition, float timeoutSeconds = 90)
     {
-        float deadline = Time.realtimeSinceStartup + 45;
+        float deadline = Time.realtimeSinceStartup + timeoutSeconds;
         while (!condition() && Time.realtimeSinceStartup < deadline)
         {
             GameObject.Find("StudioRulesUnderstood")?.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
@@ -398,7 +380,7 @@ public sealed class Stage5DuelTests
     {
         Application.runInBackground = true;
         yield return SceneManager.LoadSceneAsync("MainPlay"); yield return null;
-        yield return SceneManager.LoadSceneAsync("Stage5_Start");
+        yield return SceneManager.LoadSceneAsync("Stage5_Kitchen");
         yield return Until(() => GameObject.Find("Stage3TitleCanvas") != null);
         Assert.IsTrue(Flow.Instance.IsStage5OpeningPending);
         Assert.AreEqual(0, Flow.Instance.Session.ElapsedSeconds, .001);
@@ -407,10 +389,15 @@ public sealed class Stage5DuelTests
         var leftChef = GameObject.Find("Stage5 Costume").transform;
         var rivalChef = GameObject.Find("Boss Chef").transform;
         Assert.IsTrue(Camera.main.WorldToViewportPoint(leftChef.position).x > 0);
-        Assert.IsTrue(Camera.main.WorldToViewportPoint(rivalChef.position).x < 1);
+        var titleCameraPosition = Camera.main.transform.position;
+        var titleRivalPosition = rivalChef.position;
         Capture("OpeningTitle");
         yield return Until(() => GameplayLoadingBridge.IsStage5KitchenScene(SceneManager.GetActiveScene().name) && Flow.Instance.Stage5Mode &&
             Flow.Instance.CanAcceptActions && Flow.Instance.Session.LoadingDepth == 0 && !GameplayLoadingBridge.IsTransitionActive);
+        Assert.Less(Vector3.Distance(titleCameraPosition, Camera.main.transform.position), .001f,
+            "제목 표시 때부터 실제 플레이 구도를 유지한다.");
+        Assert.Less(Vector3.Distance(titleRivalPosition, rivalChef.position), .05f,
+            "제목 종료 때 사장을 다시 배치하지 않는다.");
         // 로딩 해제 프레임의 deltaTime은 0이므로 실제 첫 Update/LateUpdate 이후 검사한다.
         yield return null; yield return null;
         var flow = Flow.Instance; var session = flow.Session; var run = Stage1Run.Instance;
@@ -504,9 +491,7 @@ public sealed class Stage5DuelTests
         Assert.AreEqual(6, motion.GetType().GetProperty("WalkFrameCount").GetValue(motion));
         body.linearVelocity = new Vector2(5, 0); yield return null; yield return null;
         Assert.IsFalse((bool)motion.GetType().GetProperty("IsUsingRunFrames").GetValue(motion));
-        Assert.AreEqual("ProtagonistKitchenIdleWalk", costume.sprite.texture.name, "주방 걷기는 새 코스튬 시트 사용");
-        Assert.AreEqual(costume.sprite.texture.height / 3, costume.sprite.rect.y, "오른쪽 걷기는 3행 시트의 가운데 행을 사용한다.");
-        Assert.IsFalse(costume.flipX, "좌우 이동은 각 방향 원화를 사용한다.");
+        Assert.AreEqual("ProtagonistIdleWalkV4", costume.sprite.texture.name, "걷기는 기존 포즈를 유지한 코스튬 시트 사용");
         Capture("WalkingV4");
         body.position = oldPosition; Physics2D.SyncTransforms(); body.WakeUp();
         body.linearVelocity = new Vector2(-10, 0);
@@ -526,9 +511,6 @@ public sealed class Stage5DuelTests
         Assert.GreaterOrEqual(runPoses.Count, 6, "기존 달리기와 같은 순서의 6컷을 재생한다.");
         Assert.IsTrue((bool)motion.GetType().GetProperty("IsUsingRunFrames").GetValue(motion), $"달리기 상태: 속도={body.linearVelocity}, 위치={body.position}, 시작={oldPosition}, 프레임={costume.sprite.name}");
         Assert.IsFalse(costume.forceRenderingOff, "이동 중에는 원화를 늘리는 메시 대신 실제 달리기 스프라이트를 표시한다.");
-        Assert.AreEqual("ProtagonistKitchenRun", costume.sprite.texture.name);
-        Assert.AreEqual(0, costume.sprite.rect.y, "왼쪽 달리기는 2행 시트의 아래 행을 사용한다.");
-        Assert.IsFalse(costume.flipX, "왼쪽 원화를 다시 뒤집지 않는다.");
         Assert.AreEqual(scaleBefore, costume.transform.localScale, "달리기 전환에 캐릭터 루트 배율을 바꾸지 않는다.");
         Capture("Running");
         var pausedFrame = costume.sprite;

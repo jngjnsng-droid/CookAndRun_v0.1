@@ -135,25 +135,29 @@ namespace CookAndRun.Stage5
             // 원본 맵의 y=550px 바닥 윗면에 발을 놓는다. NPOT 보정 뒤에도 고정 오프셋으로 뜨지 않게 한다.
             floor = b.min.y + b.size.y * (132f / 682f) + .02f;
             bool initial = GameplayLoadingBridge.BusinessFlow.IsStage5OpeningPending;
+            var opening = Resources.Load<CookAndRun.Opening.Stage5OpeningSettings>("Stage5OpeningSettings");
             firstEntry = initial;
             if (initial)
             {
-                player.transform.position = new Vector3(b.max.x - 1.7f, player.transform.position.y, player.transform.position.z);
+                // 오프닝에서 각자 걸어 도착한 위치를 전체 주방 비율로 이어받는다.
+                float startX = Mathf.Lerp(fullBounds.min.x, fullBounds.max.x, opening != null ? opening.chefStartX : .371f);
+                player.transform.position = new Vector3(startX, player.transform.position.y, player.transform.position.z);
                 token = GameplayLoadingBridge.BusinessFlow.BeginLoading(); holding = true;
             }
             actor.sortingOrder = 15; // 설비(6) 앞, 기존 F 안내(20/30) 뒤.
-            AttachCostume(player, Resources.Load<Texture2D>("Stage5/ProtagonistKitchenIdleWalk"), actorHeight, floor);
+            AttachCostume(player, Resources.Load<Texture2D>("Stage5/ProtagonistIdleWalkV4"), actorHeight, floor);
             GameObject bossObject = null;
             foreach (var root in scene.GetRootGameObjects())
                 foreach (var item in root.GetComponentsInChildren<SpriteRenderer>())
                     if (item.name == "Boss Chef") bossObject = item.gameObject;
             if (bossObject == null) bossObject = new GameObject("Boss Chef");
             bossObject.transform.SetParent(transform, false);
-            bossObject.transform.position = new Vector3(b.max.x + 1.7f, floor, actor.transform.position.z);
+            float rivalStart = Mathf.Lerp(fullBounds.min.x, fullBounds.max.x, opening != null ? opening.rivalStartX : .616f);
+            bossObject.transform.position = new Vector3(rivalStart, floor, actor.transform.position.z);
             boss = bossObject.GetComponent<SpriteRenderer>(); if (boss == null) boss = bossObject.AddComponent<SpriteRenderer>(); boss.sprite = actor.sprite;
             boss.sharedMaterial = actor.sharedMaterial; boss.sortingLayerID = actor.sortingLayerID; boss.sortingOrder = actor.sortingOrder;
             bossMotion = bossObject.AddComponent<Stage5CostumeMotion>();
-            bossMotion.Initialize(boss, Resources.Load<Texture2D>("Stage5/RivalKitchenIdleWalk"), actorHeight * RivalVisualScale, true);
+            bossMotion.Initialize(boss, Resources.Load<Texture2D>("Stage5/Rival"), actorHeight * RivalVisualScale, true);
             boss.flipX = false; // 사장 원화는 왼쪽을 향한다.
             rivalCooking = gameObject.AddComponent<Stage5RivalCooking>();
             rivalCooking.Initialize(rendererRight, boss, bossMotion, player.runSpeed);
@@ -233,19 +237,8 @@ namespace CookAndRun.Stage5
                 var run = CookAndRun.Delivery.Stage1Run.Instance;
                 if (run != null) run.EnsureStarted();
                 if (run != null && run.hud != null) yield return run.hud.PresentStage5Introduction();
-                // 제목이 끝난 뒤 기존 플레이 시야로 1.2초에 걸쳐 연결한다.
-                float age = 0;
-                Vector3 from = view.transform.position;
-                float fromSize = view.orthographicSize;
-                while (age < 1.2f)
-                {
-                    if (!GameplayLoadingBridge.IsSystemMenuOpen) age += Time.unscaledDeltaTime;
-                    float t = Mathf.SmoothStep(0, 1, Mathf.Clamp01(age / 1.2f));
-                    view.orthographicSize = Mathf.Lerp(fromSize, originalSize, t);
-                    view.transform.position = Vector3.Lerp(from, FollowPosition(), t);
-                    yield return null;
-                }
-                flow.CompleteStage5Opening(attempt);
+                // 제목이 사라진 그 구도에서 즉시 조작/경쟁 시계를 시작한다.
+                flow.CompleteStage5KitchenIntroduction(attempt);
             }
             finally
             {
@@ -274,9 +267,9 @@ namespace CookAndRun.Stage5
             if (view == null || player == null) return;
             if (firstEntry)
             {
-                // 전체 맵 폭을 축소하지 않고 중앙 양쪽 인물이 함께 보이는 대결 구도.
-                view.orthographicSize = originalSize;
-                view.transform.position = new Vector3(fullBounds.center.x, originalCameraY, originalCameraPosition.z);
+                // 제목 전부터 실제 플레이 구도를 사용해 제목 뒤 카메라/인물이 이동하지 않게 한다.
+                view.orthographicSize = originalSize * Mathf.Max(1, (16f / 9) / Mathf.Max(.1f, view.aspect));
+                view.transform.position = FollowPosition();
             }
             else
             {

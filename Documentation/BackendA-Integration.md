@@ -1139,4 +1139,18 @@ Stage2만 `stage2`의 학교 주문·포장 시계·C 즉시 은신·F부터 1�
 - **배달 정산**. 세 주문 모두 대면 전달이다. B는 주문에 지정된 결제와 실제 봉투를 판정하여 `Stage1Run.Settle`을 통해 `TrySettleStudioOrder(roomNumber, outcome)`을 호출한다. 현재 방의 방해 처리가 끝나야 수락한다. 수락하면 B가 주문 완료·봉투 소비를 확정한 뒤 기존 `PublishStage1Settlement()`를 호출한다. 실제 배달이 틀리면 해당 한 건의 정산을 남기고 즉시 패배한다. 세 방을 모두 정확하게 배달하면 마지막 봉투 확정 직후 승리·5번 클리어 저장이 이뤄진다. 결과창은 `Session.LastResult.Passed`와 `FailureReason`을 읽는다.
 - **화면 연결**. `Changed`, `OrderSettled`, `ChapterEnded`는 OnEnable에서 구독하고 OnDisable에서 해제한다. 새 화면은 즉시 `Session.StudioRace`, `Session.LastResult`를 읽어 그린다. 회복·정산·클리어 저장은 A가 처리하므로 화면이 사장 진행도, 시간, 보상을 직접 바꾸지 않는다. 일시정지 메뉴에서 다시 시작하거나 실패 후 재도전하면 새 RunId와 주문 묶음으로 첫 주방부터 진행한다. 에디터에서 직접 연 결승도 같은 경로로 재도전할 수 있다. 기존 B의 실패 버튼에 연결된 `Stage1Run.Retry()`도 결승에서는 `GameFlowController.RetryCurrentStage()`를 호출해 첫 대결 연출부터 시작한다.
 
-결승 선택은 전용 주방으로 연결한다. 팀원이 저장한 Stage5_Start를 에디터에서 직접 실행해도 같은 회차·규칙을 사용한다. 대기실에서는 B가 문 열림, 봉투·결제, 손 인계, 손님 반응과 문 닫힘을 표시한다. 정산은 전달 확정 때 한 번만 진행하며 마지막 결과 화면은 손님 반응이 끝난 뒤 표시한다.
+결승 선택은 Stage5_Start 오프닝을 거쳐 Stage5_Kitchen으로 연결한다. Stage5_Kitchen 직접 실행도 같은 회차·규칙을 사용한다. 대기실에서는 B가 문 열림, 봉투·결제, 손 인계, 손님 반응과 문 닫힘을 표시한다. 정산은 전달 확정 때 한 번만 진행하며 마지막 결과 화면은 손님 반응이 끝난 뒤 표시한다.
+
+
+## Test의 5스테이지 반영 (2026-11-27)
+
+- 기준은 `Test`의 `71eba7a`다. 5번 전용 코드·씬·프리팹·에셋과 연결에 필요한 공용 코드만 가져왔다. 다른 단계의 해금 조건은 기존 stage5 브랜치 기준을 유지한다.
+- 본편은 `Stage5_Start` 대화·걷기 → 암전 → `Stage5_Kitchen`의 STAGE 5 제목 → 실제 조리 순서다. 직접 주방 실행과 재도전도 기존 Flow 경로를 사용한다.
+- 오프닝 담당은 시작 때 받은 회차 ID로 `GameFlowController.CompleteStage5Opening(runId)`를 요청한다. 현재 시작 씬·회차·로딩 완료 상태만 수락하며 이전 회차·중복 요청은 false다. 주방 제목 완료는 `CompleteStage5KitchenIntroduction(runId)`로 요청한다. 시간·재화는 별도로 변경하지 않는다.
+- B는 준비 시 `Stage5OpeningCompleted`를 구독하고 OnDisable에서 해제한다. 새 화면은 `IsStage5OpeningReady`, `Session.StudioRace`, 현재 Batch를 즉시 읽는다. 이벤트를 다시 호출하거나 주문을 중복 생성하지 않는다.
+- 최종 승리는 엔딩을 먼저 예약한다. 엔딩 담당은 `IsStage5EndingPending`과 `GameplayLoadingBridge.Stage5EndingToken`을 읽고 종료/스킵 후 `CompleteStage5Ending(runId)`를 한 번 요청한다. 성공 시에만 기존 결과 알림·클리어 저장을 확정하며 중복·이전 회차·로딩 중 요청은 false다. `Changed`·`ChapterEnded`는 OnEnable에서 구독하고 OnDisable에서 해제한다.
+- 캐릭터·거인 인계·넓은 조립 주문서는 Test의 기존 구현을 사용한다. 엔딩 음원 연결에 필요한 SettingsAudioRouting, GamePreferences, SettingsAudio 믹서도 함께 가져왔다. 설정 화면은 추가하지 않는다.
+- 5번 주방·배달의 이동 기준은 걷기 5/달리기 7 월드 단위/초다. 배달에서는 카메라 배율로 보정해 주방과 화면상 이동 속도를 맞춘다. 기존 ESC 메뉴를 5번 배달에서도 사용하고 정지 중 이동을 막는다. 다른 단계의 이동 수치는 유지한다.
+- 재도전 자동화는 오프닝 인계 위치와 본편의 단일 제목 표시를 확인한다. 오프닝 뒤 생략되는 예전 주방 안내창을 기다리지 않으며, 전체 오프닝을 재생하는 테스트는 90초까지 기다린다. 에디터 메뉴는 5번 플레이·오프닝·엔딩만 추가한다.
+- 검증은 `Assets/Tests/BackendA`의 Stage5·Studio 자동화 테스트를 사용한다. 별도 게임용/테스트용 화면을 만들지 않는다.
+- 반영 후 Unity 6000.0.65f1의 D3D11 배치 실행으로 관련 48개 테스트를 통과했다. GUI 전용 2개는 배치 모드에서 건너뛰었다. 첫 실행에서 이전 안내창/대기 시간을 기대하던 4개를 최신 흐름에 맞춘 뒤, 해당 4개와 배달 이동·ESC 회귀 테스트 1개를 모두 재검증했다. 로컬 결과는 `Logs/Stage5Import-Results.xml`, `Logs/Stage5Import-Recheck.xml`에 남긴다.

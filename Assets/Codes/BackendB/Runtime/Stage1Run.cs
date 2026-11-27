@@ -101,7 +101,8 @@ namespace CookAndRun.Delivery
         }
         System.Collections.IEnumerator Start()
         {
-            while (Flow.EnsureExists().IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive) yield return null;
+            while (Flow.EnsureExists().IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive ||
+                (SceneManager.GetActiveScene().name == "Stage5_Start" && !Flow.Instance.Stage5Mode)) yield return null;
             EnsureStarted();
         }
         void OnLoaded(Scene s,LoadSceneMode m)
@@ -116,11 +117,13 @@ namespace CookAndRun.Delivery
             if(started)return;
             var f=Flow.EnsureExists();
             if(f.IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive)return;
+            // 오프닝 씬에 저장된 Run은 5번 회차가 준비되기 전에 1번 회차를 만들면 안 된다.
+            if(SceneManager.GetActiveScene().name=="Stage5_Start" && !f.Stage5Mode)return;
             if(stageData!=null)revenueTarget=stageData.revenueTarget;
             if(SceneManager.GetActiveScene().name=="Stage3_Start" && !f.IsStage3OpeningPending && !practiceMode)return;
             if(SceneManager.GetActiveScene().name=="Stage2_Start" && !f.IsStage2OpeningPending)return;
             if(!f.TutorialMode && !IsStudio && !f.IsStage2OpeningPending && !f.IsStage3OpeningPending && !(stageNumber==2?f.StartStage2Session(revenueTarget):f.StartDeliveryStageSession(StageNumber,revenueTarget,stageData!=null && practiceMode)))return;
-            started=true;f.ChapterEnded+=OnEnded;f.Stage1OpeningCompleting+=PrepareOpeningOrders;f.Stage2OpeningCompleting+=PrepareOpeningOrders;f.Stage3OpeningCompleting+=PrepareOpeningOrders;
+            started=true;f.ChapterEnded+=OnEnded;f.Stage1OpeningCompleting+=PrepareOpeningOrders;f.Stage2OpeningCompleting+=PrepareOpeningOrders;f.Stage3OpeningCompleting+=PrepareOpeningOrders;f.Stage5OpeningCompleted+=PrepareOpeningOrders;
             FreshAttempt();
         }
         void FreshAttempt()
@@ -277,7 +280,7 @@ namespace CookAndRun.Delivery
         void OnDestroy()
         {
             if(Instance!=this)return;
-            if(Flow.Instance!=null) {Flow.Instance.ChapterEnded-=OnEnded;Flow.Instance.Stage1OpeningCompleting-=PrepareOpeningOrders;Flow.Instance.Stage2OpeningCompleting-=PrepareOpeningOrders;Flow.Instance.Stage3OpeningCompleting-=PrepareOpeningOrders;}
+            if(Flow.Instance!=null) {Flow.Instance.ChapterEnded-=OnEnded;Flow.Instance.Stage1OpeningCompleting-=PrepareOpeningOrders;Flow.Instance.Stage2OpeningCompleting-=PrepareOpeningOrders;Flow.Instance.Stage3OpeningCompleting-=PrepareOpeningOrders;Flow.Instance.Stage5OpeningCompleted-=PrepareOpeningOrders;}
             SceneManager.sceneLoaded-=OnLoaded;Instance=null;
         }
     }

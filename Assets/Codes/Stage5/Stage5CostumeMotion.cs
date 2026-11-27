@@ -27,9 +27,6 @@ namespace CookAndRun.Stage5
         bool showingWalk;
         float runDistance, stillSeconds, worldHeight;
         bool showingRun, cinematicPose;
-        bool kitchenSheet, facingRight;
-        Sprite[] idleFrames, leftWalkFrames, leftRunFrames;
-        float idleSeconds;
         internal CookAndRun.Delivery.StudioDeliveryHall hall;
         /// <summary>프론트/검증 담당 읽기: 준비된 달리기 프레임 수. 6이 아니면 원화 표시를 유지하고 오류를 기록한다.</summary>
         public int RunFrameCount => runFrames == null ? 0 : runFrames.Length;
@@ -51,31 +48,15 @@ namespace CookAndRun.Stage5
             actor = source; original = actor.sprite; originalScale = actor.transform.localScale; rival = boss;
             animator = actor.GetComponent<Animator>(); animatorEnabled = animator != null && animator.enabled;
             if (animator != null) animator.enabled = false;
-            kitchenSheet = texture.name.EndsWith("KitchenIdleWalk");
-            facingRight = !boss;
-            bool usesIdleSheet = kitchenSheet || (!boss && texture.name == "ProtagonistIdleWalkV4");
+            bool usesIdleSheet = !boss && texture.name == "ProtagonistIdleWalkV4";
             var bounds = usesIdleSheet ? PixelBounds(texture.GetPixels32(), texture.width,
                 new Rect(0, texture.height * 2 / 3, texture.width / 6, texture.height / 3)) : OpaqueBounds(texture);
-            if (usesIdleSheet && !kitchenSheet) BuildWalkFrames(texture, bounds);
+            if (usesIdleSheet) BuildWalkFrames(texture, bounds);
             costume = Sprite.Create(texture, bounds, new Vector2(.5f, 0), 100, 0, SpriteMeshType.FullRect);
             height = bounds.height / 100;
             worldHeight = visibleHeight;
-            var runTexture = Resources.Load<Texture2D>(kitchenSheet
-                ? (boss ? "Stage5/RivalKitchenRun" : "Stage5/ProtagonistKitchenRun")
-                : (boss ? "Stage5/RivalRunV3" : "Stage5/ProtagonistRunV3"));
-            if (kitchenSheet)
-            {
-                idleFrames = BuildKitchenRow(texture, 3, 0, bounds.height, "Idle");
-                walkFrames = BuildKitchenRow(texture, 3, 1, bounds.height, "WalkRight");
-                leftWalkFrames = BuildKitchenRow(texture, 3, 2, bounds.height, "WalkLeft");
-                if (runTexture != null)
-                {
-                    runFrames = BuildKitchenRow(runTexture, 2, 0, bounds.height, "RunRight");
-                    leftRunFrames = BuildKitchenRow(runTexture, 2, 1, bounds.height, "RunLeft");
-                }
-                else Debug.LogError("Stage5: 주방 달리기 시트 연결이 없습니다.", this);
-            }
-            else if (runTexture != null) BuildRunFrames(texture, bounds, runTexture);
+            var runTexture = Resources.Load<Texture2D>(boss ? "Stage5/RivalRunV3" : "Stage5/ProtagonistRunV3");
+            if (runTexture != null) BuildRunFrames(texture, bounds, runTexture);
             else Debug.LogError("Stage5: 달리기 시트 연결이 없습니다.", this);
             float factor = visibleHeight / height;
             actor.transform.localScale = new Vector3(factor / Mathf.Abs(actor.transform.parent == null ? 1 : actor.transform.parent.lossyScale.x),
@@ -122,35 +103,6 @@ namespace CookAndRun.Stage5
                 if (pixels[y * texture.width + x].a >= 64)
                 { left = Mathf.Min(left, x); right = Mathf.Max(right, x); bottom = Mathf.Min(bottom, y); top = Mathf.Max(top, y); }
             return right < left ? new Rect(0, 0, texture.width, texture.height) : new Rect(left, bottom, right - left + 1, top - bottom + 1);
-        }
-
-        Sprite[] BuildKitchenRow(Texture2D sheet, int rows, int row, float referenceHeight, string action)
-        {
-            var pixels = sheet.GetPixels32();
-            var cells = new Rect[6];
-            var bounds = new Rect[6];
-            float floor = float.MaxValue, tallest = 0;
-            for (int i = 0; i < 6; i++)
-            {
-                // 원본 크기가 6/3의 배수가 아니어도 마지막 픽셀까지 각 셀에 포함한다.
-                int x = i * sheet.width / 6, right = (i + 1) * sheet.width / 6;
-                int y = (rows - row - 1) * sheet.height / rows, top = (rows - row) * sheet.height / rows;
-                cells[i] = new Rect(x, y, right - x, top - y);
-                bounds[i] = PixelBounds(pixels, sheet.width, cells[i]);
-                if (bounds[i].height <= 0) { Debug.LogError("Stage5: 주방 애니메이션 셀이 비어 있습니다.", this); return null; }
-                floor = Mathf.Min(floor, bounds[i].yMin - y);
-                tallest = Mathf.Max(tallest, bounds[i].height);
-            }
-            var frames = new Sprite[6];
-            float ppu = 100 * tallest / referenceHeight;
-            for (int i = 0; i < 6; i++)
-            {
-                var cell = cells[i];
-                var hat = PixelBounds(pixels, sheet.width, new Rect(cell.x, bounds[i].yMax - bounds[i].height * .35f, cell.width, bounds[i].height * .35f));
-                frames[i] = Sprite.Create(sheet, cell, new Vector2((hat.center.x - cell.x) / cell.width, floor / cell.height), ppu, 0, SpriteMeshType.FullRect);
-                frames[i].name = (rival ? "Rival" : "Protagonist") + action + i;
-            }
-            return frames;
         }
 
         void BuildWalkFrames(Texture2D sheet, Rect idleBounds)
@@ -273,25 +225,6 @@ namespace CookAndRun.Stage5
                 phase += Time.deltaTime * (2 + smoothSpeed * 1.9f + workAmount * 5);
             }
             float direction = body != null ? body.linearVelocity.x : dx;
-            if (kitchenSheet)
-            {
-                if (active && moving)
-                {
-                    facingRight = inputDriven ? !movement.GetComponent<SpriteRenderer>().flipX : direction > 0;
-                    idleSeconds = 0;
-                }
-                else if (active) idleSeconds += Time.deltaTime;
-                // 이동 시트는 좌우 원화를 각각 사용한다. 정지 원화만 마지막 진행 방향으로 뒤집는다.
-                var kitchenFrames = showingRun
-                    ? (showingWalk ? (facingRight ? walkFrames : leftWalkFrames) : (facingRight ? runFrames : leftRunFrames))
-                    : idleFrames;
-                meshRenderer.enabled = false;
-                actor.forceRenderingOff = false;
-                actor.flipX = !showingRun && (rival ? facingRight : !facingRight);
-                if (kitchenFrames != null)
-                    actor.sprite = kitchenFrames[showingRun ? Mathf.FloorToInt(runDistance / (showingWalk ? 2.5f : 5f) * 6) % 6 : Mathf.FloorToInt(idleSeconds * 6) % 6];
-                return;
-            }
             if (active && inputDriven) actor.flipX = movement.GetComponent<SpriteRenderer>().flipX;
             else if (active && moving && Mathf.Abs(direction) > .0001f) actor.flipX = rival ? direction > 0 : direction < 0;
             float work = Mathf.Sin(phase) * workAmount;
@@ -319,9 +252,6 @@ namespace CookAndRun.Stage5
             if (costume != null) Destroy(costume);
             if (walkFrames != null) foreach (var frame in walkFrames) if (frame != null) Destroy(frame);
             if (runFrames != null) foreach (var frame in runFrames) if (frame != null) Destroy(frame);
-            if (idleFrames != null) foreach (var frame in idleFrames) if (frame != null) Destroy(frame);
-            if (leftWalkFrames != null) foreach (var frame in leftWalkFrames) if (frame != null) Destroy(frame);
-            if (leftRunFrames != null) foreach (var frame in leftRunFrames) if (frame != null) Destroy(frame);
             if (mesh != null) Destroy(mesh); if (material != null) Destroy(material); if (meshObject != null) Destroy(meshObject);
         }
     }

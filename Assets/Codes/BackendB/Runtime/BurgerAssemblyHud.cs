@@ -46,6 +46,7 @@ namespace CookAndRun.Cooking
         private Vector2 finishSize, backSize;
         private Stage1HUD sharedHud;
         private Flow flow;
+        private bool UsesNeighborhoodLayout => Stage1Run.Instance?.StageNumber == 3;
         private readonly Vector3[] corners = new Vector3[4];
 
         private void Awake()
@@ -70,8 +71,8 @@ namespace CookAndRun.Cooking
             if (sharedHud == null) sharedHud = FindFirstObjectByType<Stage1HUD>();
             RefreshStage();
             RefreshLayout();
-            // 공통 주문창은 도구막대의 최신 위치를 즉시 사용한다. Stage3의 별도 배치는 그대로 둔다.
-            if (Stage1Run.Instance == null || Stage1Run.Instance.StageNumber != 3) sharedHud?.RefreshResponsiveLayout();
+            // 주택가 주문판은 도구막대와 나란히 배치한다.
+            if (!UsesNeighborhoodLayout) sharedHud?.RefreshResponsiveLayout();
         }
         private void BindFlow()
         {
@@ -118,17 +119,13 @@ namespace CookAndRun.Cooking
             // 헤더 아래 한 줄: 초안/되돌리기 | 완성/뒤로. 좁은 화면은 행동 버튼만 다음 줄로 보낸다.
             float available = area.width - padding * 2;
             float layoutLeft=padding;
-            bool studio = Stage1Run.Instance != null && Stage1Run.Instance.IsStudio;
-            bool studioOrders = studio && sharedHud != null && sharedHud.ordersPanel.activeInHierarchy;
-            if(studioOrders || (sharedHud!=null && Stage1Run.Instance!=null && Stage1Run.Instance.StageNumber==3 && sharedHud.ordersPanel.activeInHierarchy)) {
+            if(sharedHud!=null && UsesNeighborhoodLayout && sharedHud.ordersPanel.activeInHierarchy) {
                 float beside=InCanvas((RectTransform)sharedHud.ordersPanel.transform).xMax-area.xMin+ButtonGap;
                 if(area.width-beside-padding>=160){layoutLeft=beside;available=area.width-layoutLeft-padding;}
             }
-            // 2행의 완료·뒤로 버튼은 오른쪽 세로 사장 게이지보다 안쪽에 둔다.
-            float actionWidth = studioOrders ? Mathf.Max(1,available - area.width*.065f) : available;
             float rowHeight = Mathf.Clamp(area.height * .065f, 36, 54);
-            rowHeight=Mathf.Min(rowHeight,(actionWidth-ButtonGap)/(finishSize.x/finishSize.y+backSize.x/backSize.y));
-            bool studioToolbar = studio && !studioOrders && area.width >= area.height;
+            rowHeight=Mathf.Min(rowHeight,(available-ButtonGap)/(finishSize.x/finishSize.y+backSize.x/backSize.y));
+            bool studioToolbar = Stage1Run.Instance != null && Stage1Run.Instance.IsStudio && area.width >= area.height;
             if (studioToolbar)
             {
                 // 결승 조립대에서는 초안 네 칸과 완료·뒤로를 한 줄에 두어 주문서를 읽을 높이를 남긴다.
@@ -138,20 +135,19 @@ namespace CookAndRun.Cooking
             var finish = new Vector2(rowHeight * finishSize.x / finishSize.y, rowHeight);
             var back = new Vector2(rowHeight * backSize.x / backSize.y, rowHeight);
             float actionsWidth = finish.x + ButtonGap + back.x;
-            bool compact = studioOrders || !studioToolbar && (area.width < area.height || available - actionsWidth - ButtonGap < 520);
+            bool compact = !studioToolbar && (area.width < area.height || available - actionsWidth - ButtonGap < 520);
             float toolbarTop = headerBottom + ButtonGap;
             float draftWidth = compact ? available : Mathf.Min(available - actionsWidth - ButtonGap, rowHeight * 20);
             float toolbarLeft = compact ? layoutLeft : layoutLeft+(available-draftWidth-ButtonGap-actionsWidth)*.5f;
             if (draftControls != null) Place(draftControls, new Vector2(draftWidth, rowHeight), toolbarLeft, toolbarTop);
             float actionTop = toolbarTop + (compact && draftControls != null ? rowHeight + ButtonGap : 0);
-            float actionLeft = compact ? layoutLeft + (actionWidth - actionsWidth) * .5f : toolbarLeft + draftWidth + ButtonGap;
+            float actionLeft = compact ? layoutLeft + (available - actionsWidth) * .5f : toolbarLeft + draftWidth + ButtonGap;
             Place(finishButtonRect, finish, actionLeft, actionTop);
             Place(backButtonRect, back, actionLeft + finish.x + ButtonGap, actionTop);
 
             // F/마우스 안내도 이 배치가 소유한다. 재료를 바꿀 때 안내가 버튼 사이로 이동하지 않는다.
             if (ingredientPrompt != null && ingredientPrompt.sprite != null) {
-                // 펼친 주문창과 겹치는 입력 안내만 접으며, Stage3의 별도 배치는 보존한다.
-                bool orderOpen=!studio && Stage1Run.Instance!=null && Stage1Run.Instance.StageNumber!=3 && sharedHud!=null && sharedHud.ordersPanel.activeSelf;
+                bool orderOpen=Stage1Run.Instance!=null && !UsesNeighborhoodLayout && sharedHud!=null && sharedHud.ordersPanel.activeSelf;
                 ingredientPrompt.gameObject.SetActive(!orderOpen);
                 float promptAspect = ingredientPrompt.sprite.rect.width / ingredientPrompt.sprite.rect.height;
                 float promptWidth = Mathf.Min(320, available, rowHeight * promptAspect);

@@ -8,6 +8,21 @@ public class PlayerMovement : MonoBehaviour
     [Tooltip("학교 복도 씬은 걷기만 허용한다. 주방/다른 배달 씬은 기존 달리기를 유지한다.")]
     public bool allowRunning = true;
 
+    /// <summary>이동/발소리 담당 읽기: 5번 배달 카메라 배율에 따른 월드 이동 보정값(무단위).
+    /// 매 물리 프레임 읽으며 다른 씬은 1이다. 카메라가 없거나 원근 카메라이면 1로 유지한다.
+    /// 주방의 5.1 기준 시야와 좁은 화면 보정을 사용하여 같은 화면 거리/초로 이동한다.</summary>
+    public float MovementSpeedScale
+    {
+        get
+        {
+            if (gameObject.scene.name != "Stage5_Delivery") return 1f;
+            var view = Camera.main;
+            if (view == null || !view.orthographic) return 1f;
+            float kitchenSize = 5.1f * Mathf.Max(1f, (16f / 9f) / Mathf.Max(.001f, view.aspect));
+            return view.orthographicSize / kitchenSize;
+        }
+    }
+
     private float currentSpeed;
 
     private Rigidbody2D rb;
@@ -23,6 +38,14 @@ public class PlayerMovement : MonoBehaviour
         spriteRenderer = GetComponent<SpriteRenderer>();
         animator = GetComponent<Animator>();
 
+        string scene = gameObject.scene.name;
+        if (scene == "Stage5_Kitchen" || scene == "Stage5_Delivery")
+        {
+            var speeds = CookAndRun.Progression.GameplayLoadingBridge.GameplayMovementSpeeds(scene);
+            walkSpeed = speeds.x;
+            runSpeed = speeds.y;
+            allowRunning = true;
+        }
         currentSpeed = walkSpeed;
         if (!TryGetComponent<PlayerMotionFeedback>(out _)) gameObject.AddComponent<PlayerMotionFeedback>();
     }
@@ -31,7 +54,9 @@ public class PlayerMovement : MonoBehaviour
     {
         if (CookAndRun.Cooking.BurgerAssemblyOverlay.BlocksKitchenInput ||
             (CookAndRun.Progression.GameFlowController.Instance != null &&
-            CookAndRun.Progression.GameFlowController.Instance.IsLoading))
+            CookAndRun.Progression.GameFlowController.Instance.IsLoading) ||
+            ((gameObject.scene.name == "Stage5_Kitchen" || gameObject.scene.name == "Stage5_Delivery") &&
+             CookAndRun.Progression.GameplayLoadingBridge.IsSystemMenuOpen))
         {
             moveX = 0f;
             if (animator != null) { animator.SetBool("isWalking", false); animator.SetFloat("SpeedY", 0f); }
@@ -79,14 +104,16 @@ public class PlayerMovement : MonoBehaviour
 
         if (CookAndRun.Cooking.BurgerAssemblyOverlay.BlocksKitchenInput ||
             (CookAndRun.Progression.GameFlowController.Instance != null &&
-            CookAndRun.Progression.GameFlowController.Instance.IsLoading))
+            CookAndRun.Progression.GameFlowController.Instance.IsLoading) ||
+            ((gameObject.scene.name == "Stage5_Kitchen" || gameObject.scene.name == "Stage5_Delivery") &&
+             CookAndRun.Progression.GameplayLoadingBridge.IsSystemMenuOpen))
         {
             rb.linearVelocity = new Vector2(0, rb.linearVelocity.y);
             return;
         }
 
         rb.linearVelocity = new Vector2(
-            moveX * currentSpeed,
+            moveX * currentSpeed * MovementSpeedScale,
             rb.linearVelocity.y
         );
     }

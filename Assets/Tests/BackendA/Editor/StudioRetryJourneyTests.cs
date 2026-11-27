@@ -25,10 +25,24 @@ public class StudioRetryJourneyTests
         yield return new ExitPlayMode();
     }
 
-    static IEnumerator ExerciseRetries()
+    [UnityTest]
+    public IEnumerator EditorStagePlayReachesFinalKitchenAndRetriesWithoutSaving()
     {
-        yield return SceneManager.LoadSceneAsync("Stage5_Start");
-        yield return ConfirmGuide("Stage5_Start");
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        yield return new EnterPlayMode();
+        foreach(var frame in StudioTestSteps.Frames(ExerciseRetries(true)))yield return frame;
+        yield return new ExitPlayMode();
+    }
+
+    static IEnumerator ExerciseRetries(bool editorStagePlay = false)
+    {
+        string saved = PlayerPrefs.GetString(PlayerProgressStore.DefaultKey, "");
+        if(editorStagePlay) {
+            yield return SceneManager.LoadSceneAsync("Stage_Select");
+            yield return Until(() => GameFlowController.Instance != null && !GameplayLoadingBridge.IsLoading && !GameplayLoadingBridge.IsTransitionActive);
+            Assert.IsTrue(GameFlowController.Instance.BeginEditorStagePlay(5));
+        } else yield return SceneManager.LoadSceneAsync("Stage5_Start");
+        yield return ConfirmGuide("Stage5_Kitchen");
         var flow = GameFlowController.Instance;
         int firstAttempt = flow.Session.RunId;
         Assert.IsFalse(flow.IsStageCleared(5));
@@ -79,20 +93,38 @@ public class StudioRetryJourneyTests
         Assert.IsTrue(flow.IsStageUnlocked(5));
         Assert.IsFalse(flow.IsStageCleared(4));
         Assert.IsFalse(flow.IsStageCleared(5));
+        if(editorStagePlay)Assert.AreEqual(saved, PlayerPrefs.GetString(PlayerProgressStore.DefaultKey, ""));
     }
 
     static IEnumerator ConfirmGuide(string scene)
     {
         yield return Until(() => SceneManager.GetActiveScene().name == scene &&
-            GameObject.Find("StudioRulesUnderstood") != null);
-        GameObject.Find("StudioRulesUnderstood").GetComponent<Button>().onClick.Invoke();
+            (scene == "Stage5_Kitchen" || GameObject.Find("StudioRulesUnderstood") != null));
+        if (scene != "Stage5_Kitchen")
+            GameObject.Find("StudioRulesUnderstood").GetComponent<Button>().onClick.Invoke();
         yield return Until(() => GameFlowController.Instance.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive);
+        if (scene == "Stage5_Kitchen")
+        {
+            var presentation = UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)
+                .Single(c => c.GetType().Name == "Stage5KitchenPresentation");
+            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var bounds = (Bounds)presentation.GetType().GetField("fullBounds", flags).GetValue(presentation);
+            var player = (Component)presentation.GetType().GetField("player", flags).GetValue(presentation);
+            var settings = Resources.Load<ScriptableObject>("Stage5OpeningSettings");
+            float start = (float)settings.GetType().GetField("chefStartX").GetValue(settings);
+            Assert.That(player.transform.position.x, Is.EqualTo(Mathf.Lerp(bounds.min.x, bounds.max.x, start)).Within(.01f),
+                "최초 시작과 재시도는 오프닝에서 인계한 시작 위치를 사용한다.");
+        }
     }
 
     static IEnumerator Until(Func<bool> ready)
     {
         float deadline = Time.realtimeSinceStartup + 45;
-        while (!ready() && Time.realtimeSinceStartup < deadline) yield return null;
+        while (!ready() && Time.realtimeSinceStartup < deadline) {
+            var opening=UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).FirstOrDefault(c=>c.GetType().Name=="Stage5Opening");
+            if(opening!=null)opening.GetType().GetMethod("Skip").Invoke(opening,null);
+            yield return null;
+        }
         Assert.IsTrue(ready(), "결승 재도전 대기 시간 초과 / " + SceneManager.GetActiveScene().name);
     }
 }

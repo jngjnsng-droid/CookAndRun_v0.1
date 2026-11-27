@@ -17,8 +17,9 @@ namespace CookAndRun.Delivery
         readonly int room;
         readonly StudioCast cast;
         readonly RectTransform opening, leaf;
-        readonly Image guest, legs, hands, envelope, standingGiant;
+        readonly Image guest, legs, hands, envelope;
         readonly DeliveryFirstPersonMotionPack motion;
+        readonly StudioGiantBowMotion giantBow;
         readonly Vector2 doorSize;
         readonly Text line;
         readonly RectTransform bubble;
@@ -62,14 +63,8 @@ namespace CookAndRun.Delivery
                 legs.gameObject.SetActive(false);
             }
             guest = Picture(opening, "Resident", cast.Guest(room, StudioGuestPose.Idle), Vector2.zero, doorSize);
+            if (room == 2) giantBow = guest.gameObject.AddComponent<StudioGiantBowMotion>();
             SetPose(StudioGuestPose.Idle);
-            if (room == 2)
-            {
-                // 수령 동작의 첫 프레임은 방금까지 보던 전신 그림과 정확히 이어진다.
-                standingGiant = Object.Instantiate(guest, opening);
-                standingGiant.name = "StandingPose";
-                standingGiant.gameObject.SetActive(false);
-            }
             leaf = Raw(opening,"DoorLeaf",hall,UV(door),Vector2.zero,doorSize).rectTransform;
             leaf.pivot = new Vector2(1,.5f);
             leaf.anchoredPosition = Vector2.right * doorSize.x / 2;
@@ -104,7 +99,8 @@ namespace CookAndRun.Delivery
                     rect.sizeDelta = sprite.rect.size * scale;
                     rect.anchoredPosition = Vector2.down * (5 * scale);
                 }
-                else SetBracedBody(sprite, 1);
+                else SetBracedBody(sprite);
+                giantBow.SetLift(0);
                 return;
             }
             bool activePose = pose != StudioGuestPose.Idle;
@@ -118,13 +114,12 @@ namespace CookAndRun.Delivery
 
         // 320×400 셀에서 바닥은 위에서 391px, 머리 위 왼손 손마디는 12px 지점이다.
         // 숙이고 나면 모든 컷에서 같은 문틀·바닥을 짚는다. 반대쪽 빈손에만 봉투가 접근한다.
-        void SetBracedBody(Sprite sprite, float zoom)
+        void SetBracedBody(Sprite sprite)
         {
             guest.sprite = sprite;
             float scaleY = (doorSize.y + 10) / (391 - 12);
             guest.rectTransform.sizeDelta = new Vector2(doorSize.x * 1.10f, 400 * scaleY);
-            guest.rectTransform.localScale = new Vector3(zoom, zoom, 1);
-            guest.rectTransform.anchoredPosition = new Vector2(6, -9 * scaleY * zoom);
+            guest.rectTransform.anchoredPosition = new Vector2(6, -9 * scaleY);
         }
 
         Vector2 GiantParcelCenter(float retract)
@@ -147,15 +142,10 @@ namespace CookAndRun.Delivery
             bool giant = room == 2;
             if (giant)
             {
-                // 발바닥을 기준으로 전신 원화 전체를 같은 비율로 움직인다.
-                // 얼굴이 문 위에 있을 때 받는 자세로 전환하고, 봉투가 닿기 전에 문틀을 짚는다.
-                float bow = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.08f, .68f, progress));
-                var pose = progress < .12f ? cast.giantBrace : cast.Guest(room, StudioGuestPose.Reach);
-                SetBracedBody(pose, Mathf.Lerp(1.82f, 1, bow));
-                float reveal = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0, .12f, progress));
-                standingGiant.gameObject.SetActive(reveal < 1);
-                standingGiant.color = new Color(1, 1, 1, 1 - reveal);
-                guest.color = new Color(1, 1, 1, reveal);
+                // 손잡이와 신발 위치는 그대로다. 얼굴이 문틀 위에 있을 때만 준비 컷을 바꾼다.
+                var bow = progress < .10f ? cast.giantBrace : cast.Guest(room, StudioGuestPose.Reach);
+                SetBracedBody(bow);
+                giantBow.SetLift(1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.06f, .68f, progress)));
             }
             float contact = giant ? .82f : .68f;
             float rise = Mathf.SmoothStep(0,1,Mathf.InverseLerp(giant ? .23f : 0, contact, progress));
@@ -188,11 +178,6 @@ namespace CookAndRun.Delivery
         internal void React(DeliveryResult result)
         {
             hands.gameObject.SetActive(false); envelope.gameObject.SetActive(false);
-            if (standingGiant != null)
-            {
-                standingGiant.gameObject.SetActive(false);
-                guest.color = Color.white;
-            }
             SetPose(result.Success ? StudioGuestPose.Happy : StudioGuestPose.Displeased);
             if (room == 2) bubble.anchoredPosition = new Vector2(367, 162);
             bool paymentError = result.PaymentPenaltyPercent > 0 && result.FoodMatches;

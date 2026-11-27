@@ -1,0 +1,106 @@
+using System;
+using System.Collections;
+using System.Linq;
+using System.Reflection;
+using CookAndRun.Progression;
+using NUnit.Framework;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
+
+public sealed class Stage5DeliveryPauseMovementTests
+{
+    const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+    static Type Runtime(string name) => AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType(name)).First(t => t != null);
+    static object Read(object target, string name) => target.GetType().GetField(name, Flags).GetValue(target);
+    static void Call(object target, string name) => target.GetType().GetMethod(name, Flags).Invoke(target, null);
+    [SetUp] public void Save() => TutorialTestActions.BeginSavedProfile(nameof(Stage5DeliveryPauseMovementTests));
+    [TearDown] public void Restore() => TutorialTestActions.EndSavedProfile(nameof(Stage5DeliveryPauseMovementTests));
+    [UnityTearDown] public IEnumerator Leave() { if (Application.isPlaying) yield return new ExitPlayMode(); }
+
+    [UnityTest]
+    public IEnumerator FinalDeliveryUsesKitchenSpeedsAndExistingEscapeMenu()
+    {
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        yield return new EnterPlayMode();
+        var previousBackground = InputSystem.settings.backgroundBehavior;
+        var previousEditorInput = InputSystem.settings.editorInputBehaviorInPlayMode;
+        InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+        InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        var keyboard = InputSystem.AddDevice<Keyboard>();
+        InputSystem.EnableDevice(keyboard); keyboard.MakeCurrent();
+        var flow = GameFlowController.EnsureExists();
+        Assert.IsTrue(flow.StartStage1Session(0));
+        var menu = Object.FindFirstObjectByType(Runtime("CookAndRun.Presentation.GlobalPauseMenu"));
+        Assert.IsNotNull(menu);
+        try
+        {
+            foreach (var name in new[] { "Stage5_Delivery" })
+            {
+                var scene = SceneManager.CreateScene(name);
+                SceneManager.SetActiveScene(scene);
+                var cameraObject = new GameObject("MovementCamera");
+                cameraObject.tag = "MainCamera";
+                var view = cameraObject.AddComponent<Camera>(); view.orthographic = true;
+                view.transform.position = new Vector3(0, 0, -10);
+                view.orthographicSize = name == "Tutorial_delivery" ? 3.15f : name == "Stage2_Delivery" ? 5.4f : 3f;
+                var player = new GameObject("MovementProbe");
+                player.SetActive(false);
+                var body = player.AddComponent<Rigidbody2D>(); body.gravityScale = 0;
+                var movement = player.AddComponent(Runtime("PlayerMovement"));
+                movement.GetType().GetField("walkSpeed").SetValue(movement, 99f);
+                movement.GetType().GetField("runSpeed").SetValue(movement, 99f);
+                movement.GetType().GetField("allowRunning").SetValue(movement, false);
+                player.SetActive(true);
+                var expected = GameplayLoadingBridge.GameplayMovementSpeeds(name == "Stage5_Delivery" ? "Stage5_Kitchen" : "Kitchen");
+                Assert.AreEqual(expected.x, Read(movement, "walkSpeed"), name);
+                Assert.AreEqual(expected.y, Read(movement, "runSpeed"), name);
+                Assert.IsTrue((bool)Read(movement, "allowRunning"), name);
+                // 직렬화 숫자가 아니라 실제 물리 속도를 화면 좌표로 투영하여 주방과 비교한다.
+                foreach (float aspect in new[] { 16f / 9f, 4f / 3f, 21f / 9f })
+                {
+                    view.aspect = aspect;
+                    float kitchenSize = 5.1f * Mathf.Max(1f, (16f / 9f) / aspect);
+                    foreach (float speed in new[] { expected.x, expected.y })
+                    {
+                        movement.GetType().GetField("moveX", Flags).SetValue(movement, 1f);
+                        movement.GetType().GetField("currentSpeed", Flags).SetValue(movement, speed);
+                        Call(movement, "FixedUpdate");
+                        float screenDistance = view.WorldToViewportPoint(Vector3.right * body.linearVelocity.x).x - view.WorldToViewportPoint(Vector3.zero).x;
+                        Assert.That(screenDistance, Is.EqualTo(speed / (2f * kitchenSize * aspect)).Within(.00001f), name);
+                    }
+                }
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Escape)); InputSystem.Update();
+                Assert.IsTrue(keyboard.escapeKey.wasPressedThisFrame, "ESC input: " + name);
+                Assert.IsTrue(GameplayLoadingBridge.CanOpenSystemMenu, "Menu gate: " + name);
+                Call(menu, "Update");
+                Assert.IsTrue(flow.IsSystemMenuOpen, name);
+                Assert.IsTrue(flow.PauseShortcutConsumedThisFrame, name);
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState()); InputSystem.Update();
+                yield return null; yield return null;
+                Assert.IsTrue(((GameObject)Read(menu, "panel")).activeSelf, name);
+                Assert.AreEqual(0f, Time.timeScale, name);
+                body.linearVelocity = Vector2.right * 20;
+                Call(movement, "FixedUpdate");
+                Assert.AreEqual(0f, body.linearVelocity.x, name);
+                var choices = (GameObject)Read(menu, "choices");
+                choices.transform.Find("PauseChoice0").GetComponent<Button>().onClick.Invoke();
+                Assert.IsFalse(flow.IsSystemMenuOpen, name);
+                Assert.AreEqual(1f, Time.timeScale, name);
+                Object.Destroy(player);
+                yield return SceneManager.UnloadSceneAsync(scene);
+            }
+        }
+        finally {
+            InputSystem.RemoveDevice(keyboard);
+            InputSystem.settings.backgroundBehavior = previousBackground;
+            InputSystem.settings.editorInputBehaviorInPlayMode = previousEditorInput;
+        }
+        yield return new ExitPlayMode();
+    }
+}
