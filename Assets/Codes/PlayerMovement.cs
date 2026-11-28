@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using System.Collections.Generic;
 
 public class PlayerMovement : MonoBehaviour
 {
@@ -7,6 +8,27 @@ public class PlayerMovement : MonoBehaviour
     public float runSpeed = 10f;
     [Tooltip("학교 복도 씬은 걷기만 허용한다. 주방/다른 배달 씬은 기존 달리기를 유지한다.")]
     public bool allowRunning = true;
+    readonly HashSet<Object> movementBlockers = new HashSet<Object>();
+    /// <summary>연출/검증 담당 읽기: 이동을 막는 연출이 하나라도 남으면 true다. 파괴된 소유자는 자동 해제한다.</summary>
+    public bool IsMovementBlocked
+    {
+        get { movementBlockers.RemoveWhere(owner => owner == null); return movementBlockers.Count > 0; }
+    }
+    /// <summary>연출 담당은 시작 시 자신의 owner와 true, 종료/OnDisable 시 같은 owner와 false를 전달한다.
+    /// true는 좌우 속도·이동 입력·걷기 자세를 즉시 정지한다. false는 이 소유자의 제한만 해제하며 다른 연출 제한은 유지한다.
+    /// 인자는 소유 객체와 차단 여부(단위 없음), 반환값은 없다. null 소유자는 무시하며 세션 시간/진행은 변경하지 않는다.</summary>
+    public void SetMovementBlocked(Object owner, bool blocked)
+    {
+        if (owner == null) return;
+        if (blocked)
+        {
+            movementBlockers.Add(owner);
+            moveX = 0;
+            if (rb != null) rb.linearVelocity = new Vector2(0, rb.linearVelocity.y);
+            if (animator != null) { animator.SetBool("isWalking", false); animator.SetFloat("SpeedY", 0); }
+        }
+        else movementBlockers.Remove(owner);
+    }
 
     /// <summary>이동/발소리 담당 읽기: 5번 배달 카메라 배율에 따른 월드 이동 보정값(무단위).
     /// 매 물리 프레임 읽으며 다른 씬은 1이다. 카메라가 없거나 원근 카메라이면 1로 유지한다.
@@ -52,7 +74,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
-        if (CookAndRun.Cooking.BurgerAssemblyOverlay.BlocksKitchenInput ||
+        if (IsMovementBlocked || CookAndRun.Cooking.BurgerAssemblyOverlay.BlocksKitchenInput ||
             (CookAndRun.Progression.GameFlowController.Instance != null &&
             CookAndRun.Progression.GameFlowController.Instance.IsLoading) ||
             ((gameObject.scene.name == "Stage5_Kitchen" || gameObject.scene.name == "Stage5_Delivery") &&
@@ -102,7 +124,7 @@ public class PlayerMovement : MonoBehaviour
     {
         if (rb == null) return;
 
-        if (CookAndRun.Cooking.BurgerAssemblyOverlay.BlocksKitchenInput ||
+        if (IsMovementBlocked || CookAndRun.Cooking.BurgerAssemblyOverlay.BlocksKitchenInput ||
             (CookAndRun.Progression.GameFlowController.Instance != null &&
             CookAndRun.Progression.GameFlowController.Instance.IsLoading) ||
             ((gameObject.scene.name == "Stage5_Kitchen" || gameObject.scene.name == "Stage5_Delivery") &&

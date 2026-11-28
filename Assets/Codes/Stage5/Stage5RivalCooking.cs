@@ -77,7 +77,7 @@ namespace CookAndRun.Stage5
             if (renderer.sprite != null) renderer.transform.localScale = Vector3.one * (width / renderer.sprite.bounds.size.x);
         }
 
-        /// <summary>5번 프론트가 매 프레임 A의 영업 경과 초/사장 조리 구간 초/진행 완료 여부를 전달한다.
+        /// <summary>5번 프론트가 매 프레임 A의 사장 진행 초(Session.RivalElapsedSeconds)/조리 목표 초/진행 완료 여부를 전달한다.
         /// 로딩·일시정지에는 호출하지 않는다. 같은 시간은 같은 자세와 음식으로 복원되어 씬 복귀에도 이어진다.
         /// 사장 진행도/승패/음식 재고는 변경하지 않는다.</summary>
         public void Refresh(double elapsedSeconds, double cookingSeconds, bool complete)
@@ -103,6 +103,10 @@ namespace CookAndRun.Stage5
             RenderFood(time, !delivering && !complete);
         }
 
+        // 신고 후 도움 가속이 끝난 사장의 접근 종료 위치를 예측한다. 조리 끝에서는 카드 대기 중 위치를 유지한다.
+        internal float RefereeMeetingX(double elapsed, double cookingSeconds) =>
+            Pose((float)(System.Math.Min(elapsed, cookingSeconds) % cycleSeconds), out _);
+
         float Pose(float time, out bool working)
         {
             float previousEnd = 0, previousX = startX;
@@ -119,6 +123,13 @@ namespace CookAndRun.Stage5
                 previousEnd = departures[i]; previousX = x;
             }
             working = false; return startX;
+        }
+        // 직원도 사장과 동일한 설비 방문/대기 리듬을 사용하되, 옆자리와 다른 순서에서 빈손으로 작업한다.
+        internal float HelperPosition(double elapsed, out bool working)
+        {
+            float x = Pose((float)((elapsed + cycleSeconds * .32f) % cycleSeconds), out working);
+            return Mathf.Clamp(x + map.bounds.size.x * .035f, map.bounds.min.x + map.bounds.size.x * .08f,
+                map.bounds.max.x - map.bounds.size.x * .06f);
         }
         static float Ease(float t, float duration)
         {
