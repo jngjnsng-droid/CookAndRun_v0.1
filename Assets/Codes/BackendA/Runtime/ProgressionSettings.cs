@@ -47,12 +47,12 @@ namespace CookAndRun.Progression
         public static bool IsUpgradeable(string id) => id == SpatulaId || id == FryerSpeedMachineId || id == PattyBurnGuardId || id == FryBurnGuardId;
         /// <summary>상점 가격(원)과 상품별 구매·강화 한도. 이후 가격 변경은 Resources/ProgressionSettings에서 한다.</summary>
         public ShopItemDefinition[] shopItems = {
-            new ShopItemDefinition { id = FryerSpeedMachineId, displayName = "감자튀김 조리 가속기", effectDescription = "레벨마다 감자튀김 조리 시간이 2초 줄어듭니다. 최대 3레벨.", price = 8000, maxLevel = MaxUpgradeLevel },
-            new ShopItemDefinition { id = AutoPattyMachineId, displayName = "패티 자동 조리·이송 기계", effectDescription = "패티를 자동으로 굽고 완성 즉시 트레이로 옮깁니다.", price = 20000, maxLevel = 1 },
-            new ShopItemDefinition { id = SpatulaId, displayName = "뒤집개 강화", effectDescription = "레벨마다 패티 조리 시간이 1초 줄어듭니다. 최대 3레벨.", price = 8000, maxLevel = MaxUpgradeLevel },
-            new ShopItemDefinition { id = PattyBurnGuardId, displayName = "패티 탐 방지 시간 연장 장치", effectDescription = "레벨마다 완성 후 탐 유예가 1초 늘어납니다. 최대 3레벨.", price = 5000, maxLevel = MaxUpgradeLevel },
-            new ShopItemDefinition { id = AutoFryMachineId, displayName = "감자튀김 자동 조리·포장대 이송 기계", effectDescription = "감자튀김을 자동 조리해 완성 즉시 포장대로 옮깁니다.", price = 20000, maxLevel = 1 },
-            new ShopItemDefinition { id = FryBurnGuardId, displayName = "감자튀김 탐 방지 시간 연장 장치", effectDescription = "레벨마다 완성 후 탐 유예가 1초 늘어납니다. 최대 3레벨.", price = 5000, maxLevel = MaxUpgradeLevel }
+            new ShopItemDefinition { id = FryerSpeedMachineId, displayName = "감자튀김 조리 가속기", effectDescription = "레벨마다 감자튀김 조리 시간이 2초 줄어듭니다. 최대 3레벨.", price = 4000, upgradePrices = new[] { 6000, 9000 }, maxLevel = MaxUpgradeLevel },
+            new ShopItemDefinition { id = AutoPattyMachineId, displayName = "패티 자동 조리·이송 기계", effectDescription = "패티를 자동으로 굽고 완성 즉시 트레이로 옮깁니다.", price = 18000, maxLevel = 1 },
+            new ShopItemDefinition { id = SpatulaId, displayName = "뒤집개 강화", effectDescription = "레벨마다 패티 조리 시간이 1초 줄어듭니다. 최대 3레벨.", price = 4000, upgradePrices = new[] { 6000, 9000 }, maxLevel = MaxUpgradeLevel },
+            new ShopItemDefinition { id = PattyBurnGuardId, displayName = "패티 탐 방지 시간 연장 장치", effectDescription = "레벨마다 완성 후 탐 유예가 1초 늘어납니다. 최대 3레벨.", price = 2000, upgradePrices = new[] { 4000, 6000 }, maxLevel = MaxUpgradeLevel },
+            new ShopItemDefinition { id = AutoFryMachineId, displayName = "감자튀김 자동 조리·포장대 이송 기계", effectDescription = "감자튀김을 자동 조리해 완성 즉시 포장대로 옮깁니다.", price = 18000, maxLevel = 1 },
+            new ShopItemDefinition { id = FryBurnGuardId, displayName = "감자튀김 탐 방지 시간 연장 장치", effectDescription = "레벨마다 완성 후 탐 유예가 1초 늘어납니다. 최대 3레벨.", price = 2000, upgradePrices = new[] { 4000, 6000 }, maxLevel = MaxUpgradeLevel }
         };
 
         public ChapterRules[] BuildRules()
@@ -76,9 +76,25 @@ namespace CookAndRun.Progression
         public string displayName;
         /// <summary>프론트 표시용 효과 설명. 실제 조리/번역 효과는 B/프론트가 구매 단계를 읽어 적용한다.</summary>
         [TextArea] public string effectDescription;
-        /// <summary>1회 구매 가격(원). 현재 모든 단계에 같은 가격이 적용된다.</summary>
+        /// <summary>첫 강화 또는 일회성 설치 가격(원). 추가 가격표가 없는 기존 상품은 매 단계 이 가격을 쓴다.</summary>
         [Min(0)] public int price;
+        /// <summary>상점 설정 담당이 입력하는 2단계부터의 개별 강화 비용(원). 첫 원소가 1→2 비용이다.</summary>
+        public int[] upgradePrices;
         /// <summary>최대 구매 횟수/단계. 1이면 한 회차에서 한 번만 구매한다.</summary>
         [Min(1)] public int maxLevel = 1;
+
+        /// <summary>상점 표시와 구매 검증 시 GetPurchaseLevel(id)로 읽은 보유 단계를 전달한다.
+        /// 다음 강화·설치 비용(원)을 반환한다. 최고 단계, 잘못된 단계 또는 가격 설정이면 null이며 차감하지 않는다.</summary>
+        public int? GetNextPrice(int ownedLevel)
+        {
+            if (ownedLevel < 0 || ownedLevel >= maxLevel) return null;
+            int cost = price;
+            if (ownedLevel > 0 && upgradePrices != null && upgradePrices.Length > 0)
+            {
+                if (ownedLevel > upgradePrices.Length) return null;
+                cost = upgradePrices[ownedLevel - 1];
+            }
+            return cost >= 0 ? cost : (int?)null;
+        }
     }
 }

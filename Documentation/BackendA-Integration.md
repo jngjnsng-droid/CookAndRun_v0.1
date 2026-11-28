@@ -436,9 +436,9 @@ flow.TryFinishCustomerReaction();
 
 - 제한시간 180초, 목표 수익 20,000 / 30,000 / 45,000 / 60,000 / 80,000원, CH 5 정확도 80%.
 - 초기 보유금 0원, 손실은 음수까지 기록. 상점 구매는 보유금만 변경하며 통과 판정용 수익은 바꾸지 않는다.
-- 실제 상품 가격은 미정이라 shopItems 기본값은 빈 목록이다.
-- 상품마다 중복되지 않는 id, displayName, effectDescription, price, maxLevel을 팀이 등록한다.
-- 같은 상품은 현재 단일 가격으로 maxLevel까지 구매한다. 구매 상태는 새 게임·재도전·앱 재실행에도 유지된다.
+- `shopItems`에는 강화 장비 네 종류와 자동 조리 기계 두 종류가 등록되어 있다.
+- `price`는 첫 강화 또는 설치 비용(원)이다. `upgradePrices`는 2단계부터 순서대로 매기는 개별 강화 비용이며, 비워 둔 상품은 매번 `price`를 적용한다.
+- 표시와 구매는 `item.GetNextPrice(Session.GetPurchaseLevel(item.id))`로 다음 가격을 조회한다. 최고 단계나 설정 오류에서는 null을 반환한다. 구매 상태는 새 게임·재도전·앱 재실행에도 유지된다.
 - UI 표현과 장비의 실제 조리 효과는 프론트/B가 연결한다. A는 가격 검증·차감·소유 상태만 처리한다.
 - 튜토리얼 CH 0 화면/씬은 프론트/B가 준비하고 완료 시 StartNewGame으로 본편과 연결한다.
 
@@ -965,7 +965,7 @@ B 정산 확정 후 기존 `PublishStage1Settlement()`를 호출하면 챕터 2�
 ### 2026-11-11: Store 상점과 주방 기계 구매
 
 - 실제 씬 이름은 `Stage_Select` / `Store`다. 기존 `ShopButton`은 `StageSelectionScreen.OpenStore()` → A의 `OpenStore()`를 호출한다. 소개 대기/영업/일시정지/로딩/중복 전환 중 진입은 거절한다. 상점 뒤로는 기존 `ReturnToStageSelection()`을 사용한다.
-- 등록 데이터는 `Resources/ProgressionSettings.asset`의 `shopItems`다. 구매 1회당 패티·감자튀김 조리 단축은 **8,000원**, 탐 방지는 **5,000원**, 자동 조리·이송은 **20,000원**이며 뒤집개·튀김 가속·두 탐 방지는 `maxLevel=3`, 자동 조리 기계 둘은 `maxLevel=1`이다. 상품 ID는 영구 저장 키이므로 변경하지 않는다.
+- 등록 데이터는 `Resources/ProgressionSettings.asset`의 `shopItems`다. 패티와 감자튀김 각각 조리 단축은 1·2·3단계에 4,000원·6,000원·9,000원, 탐 방지는 2,000원·4,000원·6,000원이다. 자동 조리·이송은 기계당 18,000원에 한 번 설치한다. 상품 ID는 영구 저장 키다.
 - 상점 프론트는 `GameplayLoadingBridge.ShopSession`에서 잔액·구매 단계, `ShopOffers`에서 상품 표시 정보를 읽는다. `ShopChanged`는 OnEnable에서 구독하고 OnDisable에서 해제한다. 구독 직후 현재 값을 즉시 표시한다. `TryBuy(id)` 성공 때만 완료를 표시하며 화면에서 차감하거나 PlayerPrefs를 따로 수정하지 않는다.
 - 구매 검증/잔액 반영/저장은 기존 `GameFlowController.TryBuy` → `GameSession.TryPurchase` → `PlayerProgressStore` 경로다. 강화는 보유 3단계, 일회성 기계는 1단계를 넘지 않으며 기존 지갑·해금과 같은 프로필 JSON에 보존한다. 스테이지 선택과 조리 작업 초기화는 구매 사전을 지우지 않는다.
 - 튀김 가속: `KitchenCookingConfig.FryerCookSeconds(level)`는 기본 패티 시간 8초 × 1.5 = 12초에서 적용 단계당 2초를 빼 **10/8/6초**로 조리한다. 최소 1초이며 탐 유예는 별도 탐 방지 단계로 계산한다. 빈 바구니를 연결할 때만 시간을 구성하고 진행 중인 음식이나 바구니 참조를 바꾸지 않는다. 씬 왕복으로 효과가 중첩되지 않는다.
@@ -977,7 +977,7 @@ B 정산 확정 후 기존 `PublishStage1Settlement()`를 호출하면 챕터 2�
 
 ### 상점 강화 3단계와 적용 단계
 - 강화 상품은 뒤집개(`kitchen.spatula.v1`), 감자튀김 가속기(`kitchen.fryer-speed.v1`), 패티 탐 방지(`catalog.patty-burn-guard`), 감자튀김 탐 방지(`catalog.fry-burn-guard`)다. `ProgressionSettings.IsUpgradeable(id)`/`MaxUpgradeLevel`로 네 상품과 최대 3단계를 공유한다.
-- 첫 구매와 추가 강화는 같은 상품 가격을 사용한다. 보유한 단계 사이에서 적용 단계를 바꾸는 것은 무료다. 네 강화 상품은 3회, 자동 패티·자동 감자튀김 기계는 1회만 구매한다. 프론트 변경은 기존 `TryBuy(id)`/`TrySetAppliedLevel(id,level)` 요청으로 처리하고 금액·저장을 별도로 변경하지 않는다.
+- 다음 강화 가격은 보유 단계를 기준으로 결정한다. 예를 들어 2단계 뒤집개를 보유하고 1단계를 적용 중이면 다음 강화는 3단계 가격인 9,000원이다. 보유 단계 사이의 전환은 무료다. 강화·설치는 `TryBuy(id)`, 적용 단계 변경은 `TrySetAppliedLevel(id,level)`로 요청한다.
 - `PurchaseLevels`는 보유 단계, `GetAppliedLevel(id)`는 선택한 적용 단계다. 네 상품의 적용 단계는 1~보유 단계와 최대 3 이내여야 한다. 추가 강화가 이전 선택을 자동 변경하지 않는다.
 - 기본 패티 조리 8초에서 적용 단계마다 1초 차감해 1/2/3단계는 7/6/5초다. 감자튀김 기본 12초(기본 패티 시간×1.5)에서 단계마다 2초 차감해 10/8/6초다. 둘 다 최소 1초이며 기본값을 수정하거나 효과를 누적하지 않는다.
 - 두 탐 방지는 기본 완성 후 유예 5초에 적용 단계마다 1초만 더해 6/7/8초다. 조리 완료 시간에는 영향을 주지 않는다. 조리 담당은 `KitchenCookingConfig`의 시간 조회 함수를 사용한다.

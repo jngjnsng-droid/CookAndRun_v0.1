@@ -324,13 +324,14 @@ public static class StoreSetup
             product.title.text = product.TitleAtLevel(0);
             product.buy.onClick = new Button.ButtonClickedEvent(); product.buy.interactable = true;
             UnityEventTools.AddStringPersistentListener(product.buy.onClick, store.BuyProduct, product.id);
-            product.buy.GetComponentInChildren<Text>().text = "강화하기";
-            product.price.text = settings.shopItems.Single(offer => offer.id == product.id).price.ToString("N0") + "원";
+            product.buy.GetComponentInChildren<Text>().text = product.ActionLabel(false);
+            int? price = settings.shopItems.Single(offer => offer.id == product.id).GetNextPrice(0);
+            product.price.text = price.HasValue ? price.Value.ToString("N0") + "원" : "가격 미정";
             product.card.gameObject.SetActive(true);
             catalog[i] = product;
         }
         store.products = catalog;
-        store.message.text = "강화한 장비는 다음 조리부터 계속 사용할 수 있어요.";
+        store.message.text = "강화하거나 설치한 장비는 다음 조리부터 사용할 수 있어요.";
         ImportArt("StoreInterior_LeftMerchant");
         store.shopBackdrop.sprite = Art("StoreInterior_LeftMerchant");
         store.shopBackdrop.preserveAspect = true;

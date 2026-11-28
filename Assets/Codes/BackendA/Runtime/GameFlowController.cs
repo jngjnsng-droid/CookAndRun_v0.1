@@ -974,8 +974,9 @@ namespace CookAndRun.Progression
             foreach (var item in items)
             {
                 if (item == null || item.id != itemId) continue;
-                if (string.IsNullOrWhiteSpace(item.id) || item.price < 0 || item.maxLevel < 1) return false;
-                if (!Session.TryPurchase(new ShopOffer(item.id, item.price, item.maxLevel))) return false;
+                if (string.IsNullOrWhiteSpace(item.id)) return false;
+                int? price = item.GetNextPrice(Session.GetPurchaseLevel(item.id));
+                if (!price.HasValue || !Session.TryPurchase(new ShopOffer(item.id, price.Value, item.maxLevel))) return false;
                 SaveProgress();
                 ItemPurchased?.Invoke(item.id);
                 Publish();

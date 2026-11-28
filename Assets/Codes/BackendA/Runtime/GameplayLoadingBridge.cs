@@ -133,7 +133,7 @@ namespace CookAndRun.Progression
         /// 조회로 관리자를 생성하거나 저장/수량을 변경하지 않는다. 화면은 OnEnable에 ShopChanged 구독 후 즉시 조회하고 OnDisable에 해제한다.</summary>
         public static bool HasAutomaticPattyMachine => GameFlowController.Instance != null &&
             GameFlowController.Instance.Session.GetPurchaseLevel(ProgressionSettings.AutoPattyMachineId) > 0;
-        /// <summary>상점 표시용 등록 상품 목록. 가격(원)·ID를 읽으며 플레이 중 수정하지 않는다.</summary>
+        /// <summary>상점 표시용 등록 상품 목록. 보유 단계로 각 상품의 GetNextPrice를 호출해 다음 비용(원)을 읽는다.</summary>
         public static System.Collections.Generic.IReadOnlyList<ShopItemDefinition> ShopOffers => GameFlowController.EnsureExists().Settings.shopItems;
         /// <summary>상점 표시 담당이 OnEnable에서 구독하고 OnDisable에서 해제. 구독 직후 ShopSession을 읽는다.</summary>
         public static event Action ShopChanged

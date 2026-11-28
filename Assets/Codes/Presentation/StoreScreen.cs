@@ -28,11 +28,17 @@ namespace CookAndRun.Presentation
             public StoreRoundedGraphic levelBackground;
             [NonSerialized] internal Text buyLabel, lowerLevelLabel, higherLevelLabel;
             [NonSerialized] internal RectTransform buyRect, lowerLevelRect, higherLevelRect;
-            /// <summary>상점과 편집 미리보기에서 제목을 그릴 때 호출한다. 영구 보유 레벨(미강화는 0)을 표시하고, 카탈로그 이름이 없으면 전달된 상품명을 쓴다.</summary>
+            /// <summary>상점과 편집 미리보기에서 쓰는 제목. 강화 장비에만 영구 보유 레벨(미강화는 0)을 붙인다.</summary>
             public string TitleAtLevel(int owned, string fallbackName = "장비")
             {
                 string name = string.IsNullOrEmpty(catalogTitle) ? fallbackName : catalogTitle;
-                return $"{name} - Lv. {owned}";
+                return IsUpgrade(id) ? $"{name} - Lv. {owned}" : name;
+            }
+            /// <summary>상점과 편집 미리보기에서 구매 가능 여부와 별개로 표시할 버튼 문구. 완료 상태는 비활성으로 표시한다.</summary>
+            public string ActionLabel(bool complete)
+            {
+                if (IsUpgrade(id)) return complete ? "최대 레벨" : "강화하기";
+                return complete ? "설치 완료" : "설치하기";
             }
             internal void CacheUiReferences()
             {
@@ -150,12 +156,12 @@ namespace CookAndRun.Presentation
                 var offer = offers?.FirstOrDefault(x => x != null && x.id == product.id);
                 int owned = session.GetPurchaseLevel(product.id), applied = session.GetAppliedLevel(product.id);
                 bool maximum = offer != null && owned >= offer.maxLevel;
+                int? price = offer?.GetNextPrice(owned);
                 product.title.text = product.TitleAtLevel(owned, offer?.displayName ?? "장비");
-                product.price.text = maximum ? "" : offer == null ? "가격 미정" : offer.price.ToString("N0") + "원";
+                product.price.text = maximum ? "" : price.HasValue ? price.Value.ToString("N0") + "원" : "가격 미정";
                 product.description.text = product.previewOnly ? product.catalogDescription : Description(product.id, owned, applied, offer?.maxLevel ?? ProgressionSettings.MaxUpgradeLevel);
-                product.buyLabel.text = product.previewOnly || offer == null ? "준비 중" :
-                    maximum ? "최대 레벨" : "강화하기";
-                product.buy.interactable = ready && IsCatalogOpen && !product.previewOnly && offer != null && !maximum && session.Wallet >= offer.price;
+                product.buyLabel.text = product.previewOnly || offer == null ? "준비 중" : product.ActionLabel(maximum);
+                product.buy.interactable = ready && IsCatalogOpen && !product.previewOnly && price.HasValue && session.Wallet >= price.Value;
                 if (product.appliedLevelLabel != null)
                 {
                     bool canChooseLevel = owned >= 2;
@@ -204,9 +210,13 @@ namespace CookAndRun.Presentation
             var product = products.FirstOrDefault(x => x.id == id);
             if (leaving || !IsCatalogOpen || product == null || product.previewOnly || !product.buy.interactable) return;
             bool success = GameplayLoadingBridge.TryBuy(id);
-            message.text = success
-                ? (GameplayLoadingBridge.ShopSession.GetPurchaseLevel(id) >= 2 ? "강화 완료! 적용할 단계를 골라 주세요." : "강화 완료! 다음 조리부터 사용할 수 있어요.")
-                : "지금은 강화할 수 없습니다.";
+            if (!IsUpgrade(id))
+                message.text = success ? "설치 완료! 다음 조리부터 사용할 수 있어요." : "지금은 설치할 수 없습니다.";
+            else if (!success)
+                message.text = "지금은 강화할 수 없습니다.";
+            else
+                message.text = GameplayLoadingBridge.ShopSession.GetPurchaseLevel(id) >= 2
+                    ? "강화 완료! 적용할 단계를 골라 주세요." : "강화 완료! 다음 조리부터 사용할 수 있어요.";
             if (success) CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.Packed);
             else Refresh(); // 성공 시에는 관리자의 ShopChanged가 이미 표시를 갱신한다.
         }
