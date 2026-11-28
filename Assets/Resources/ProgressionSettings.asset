@@ -22,37 +22,37 @@ MonoBehaviour:
     displayName: "\uAC10\uC790\uD280\uAE40 \uC870\uB9AC \uAC00\uC18D\uAE30"
     effectDescription: "\uB808\uBCA8\uB9C8\uB2E4 \uAC10\uC790\uD280\uAE40 \uC870\uB9AC
       \uC2DC\uAC04\uC774 2\uCD08 \uC904\uC5B4\uB4ED\uB2C8\uB2E4. \uCD5C\uB300 3\uB808\uBCA8."
-    price: 0
+    price: 8000
     maxLevel: 3
   - id: kitchen.auto-patty.v1
     displayName: "\uD328\uD2F0 \uC790\uB3D9 \uC870\uB9AC\xB7\uC774\uC1A1 \uAE30\uACC4"
     effectDescription: "\uD328\uD2F0\uB97C \uC790\uB3D9\uC73C\uB85C \uAD7D\uACE0
       \uC644\uC131 \uC989\uC2DC \uD2B8\uB808\uC774\uB85C \uC62E\uAE41\uB2C8\uB2E4."
-    price: 0
+    price: 20000
     maxLevel: 1
   - id: kitchen.spatula.v1
     displayName: "\uB4A4\uC9D1\uAC1C \uAC15\uD654"
     effectDescription: "\uB808\uBCA8\uB9C8\uB2E4 \uD328\uD2F0 \uC870\uB9AC \uC2DC\uAC04\uC774
       1\uCD08 \uC904\uC5B4\uB4ED\uB2C8\uB2E4. \uCD5C\uB300 3\uB808\uBCA8."
-    price: 0
+    price: 8000
     maxLevel: 3
   - id: catalog.patty-burn-guard
     displayName: "\uD328\uD2F0 \uD0D0 \uBC29\uC9C0 \uC2DC\uAC04 \uC5F0\uC7A5 \uC7A5\uCE58"
     effectDescription: "\uB808\uBCA8\uB9C8\uB2E4 \uC644\uC131 \uD6C4 \uD0D0 \uC720\uC608\uAC00
       1\uCD08 \uB298\uC5B4\uB0A9\uB2C8\uB2E4. \uCD5C\uB300 3\uB808\uBCA8."
-    price: 0
+    price: 5000
     maxLevel: 3
   - id: catalog.auto-fry-packing
     displayName: "\uAC10\uC790\uD280\uAE40 \uC790\uB3D9 \uC870\uB9AC\xB7\uD3EC\uC7A5\uB300
       \uC774\uC1A1 \uAE30\uACC4"
     effectDescription: "\uAC10\uC790\uD280\uAE40\uC744 \uC790\uB3D9 \uC870\uB9AC\uD574
       \uC644\uC131 \uC989\uC2DC \uD3EC\uC7A5\uB300\uB85C \uC62E\uAE41\uB2C8\uB2E4."
-    price: 0
+    price: 20000
     maxLevel: 1
   - id: catalog.fry-burn-guard
     displayName: "\uAC10\uC790\uD280\uAE40 \uD0D0 \uBC29\uC9C0 \uC2DC\uAC04 \uC5F0\uC7A5
       \uC7A5\uCE58"
     effectDescription: "\uB808\uBCA8\uB9C8\uB2E4 \uC644\uC131 \uD6C4 \uD0D0 \uC720\uC608\uAC00
       1\uCD08 \uB298\uC5B4\uB0A9\uB2C8\uB2E4. \uCD5C\uB300 3\uB808\uBCA8."
-    price: 0
+    price: 5000
     maxLevel: 3

@@ -69,7 +69,8 @@ public static class StageSelectionSetup
         InstallTutorialClearBadge(selection,Part(27));
         var question=Picture(map,"FinalStageQuestion",Part(29),0,0,100,126);Anchor(question.rectTransform,new Vector2(.918f,.65f));
         var title=Picture(root,"StageSelectionTitle",Part(22),0,-24,390,144);Anchor(title.rectTransform,new Vector2(.5f,1));title.rectTransform.pivot=new Vector2(.5f,1);
-        var shop=Picture(root,"ShopButton",Part(19),30,28,276,142);Anchor(shop.rectTransform,Vector2.zero);shop.rectTransform.pivot=Vector2.zero;
+        var shopArt=AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Sprites/Store/ShopMarquee.png");
+        var shop=Picture(root,"ShopButton",shopArt,-30,-24,330,124);Anchor(shop.rectTransform,Vector2.one);shop.rectTransform.pivot=Vector2.one;
         var shopButton=shop.gameObject.AddComponent<Button>();shopButton.targetGraphic=shop;shop.raycastTarget=true;
         UnityEventTools.AddPersistentListener(shopButton.onClick,selection.OpenStore);
         var colors=shopButton.colors;colors.disabledColor=Color.white;shopButton.colors=colors;

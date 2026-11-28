@@ -18,7 +18,19 @@ using Object = UnityEngine.Object;
 public sealed class StoreMachineTests
 {
     const string Scope = "StoreMachineTests";
-    [SetUp] public void SaveProfile() => TutorialTestActions.BeginSavedProfile(Scope, 63);
+    const int FullCatalogCost = 118000;
+    [SetUp] public void SaveProfile()
+    {
+        TutorialTestActions.BeginSavedProfile(Scope, 63);
+        new PlayerProgressStore().Save(FullCatalogCost, 63, new Dictionary<string,int>());
+    }
+    static int ExpectedPrice(string id) => id switch
+    {
+        ProgressionSettings.SpatulaId or ProgressionSettings.FryerSpeedMachineId => 8000,
+        ProgressionSettings.PattyBurnGuardId or ProgressionSettings.FryBurnGuardId => 5000,
+        ProgressionSettings.AutoPattyMachineId or ProgressionSettings.AutoFryMachineId => 20000,
+        _ => throw new ArgumentOutOfRangeException(nameof(id))
+    };
     [TearDown] public void RestoreProfile() => TutorialTestActions.EndSavedProfile(Scope);
     [UnityTearDown] public IEnumerator StopPlay() { if (Application.isPlaying) yield return new ExitPlayMode(); }
     static Type Runtime(string name) => AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType(name)).First(t => t != null);
@@ -45,9 +57,10 @@ public sealed class StoreMachineTests
         foreach (var product in PurchasableProducts)
         {
             var button = (Button)Read(product, "buy"); Assert.IsFalse(button.interactable);
-            bool spatula = IsTool((string)Read(product, "id"));
-            Assert.AreEqual(spatula ? "최대 레벨" : "구매 완료", button.GetComponentInChildren<Text>().text);
-            Assert.AreEqual(spatula ? 3 : 1, GameFlowController.Instance.Session.GetPurchaseLevel((string)Read(product, "id")));
+            int maximum = IsTool((string)Read(product, "id")) ? 3 : 1;
+            Assert.AreEqual("최대 레벨", button.GetComponentInChildren<Text>().text);
+            Assert.AreEqual(maximum, GameFlowController.Instance.Session.GetPurchaseLevel((string)Read(product, "id")));
+            Assert.AreEqual($"{Read(product, "catalogTitle")} - Lv. {maximum}", ((Text)Read(product,"title")).text);
         }
     }
     [Test] public void FreeOffersAreSinglePurchaseAndPaidOffersRequireFunds()
@@ -233,7 +246,7 @@ public sealed class StoreMachineTests
             else UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene,UnityEditor.SceneManagement.NewSceneMode.Single);
         }
     }
-    [Test] public void SixOffersAreFreeAndRespectIndividualPurchaseLimits()
+    [Test] public void SixOffersChargeTheirConfiguredPriceAndRespectPurchaseLimits()
     {
         var defaults=ScriptableObject.CreateInstance<ProgressionSettings>();
         try
@@ -241,12 +254,22 @@ public sealed class StoreMachineTests
             foreach(var settings in new[]{defaults,Resources.Load<ProgressionSettings>("ProgressionSettings")})
             {
                 Assert.IsNotNull(settings); Assert.AreEqual(6,settings.shopItems.Length); Assert.AreEqual(6,settings.shopItems.Select(x=>x.id).Distinct().Count());
-                var session=new GameSession(0,false); Assert.IsTrue(session.TryOpenShop());
+                var session=new GameSession(FullCatalogCost,false); Assert.IsTrue(session.TryOpenShop());
                 foreach(var item in settings.shopItems)
                 {
-                    Assert.AreEqual(0,item.price); Assert.AreEqual(IsTool(item.id)?3:1,item.maxLevel);
-                    for(int i=0;i<item.maxLevel;i++) { Assert.IsTrue(session.TryPurchase(new ShopOffer(item.id,item.price,item.maxLevel))); Assert.AreEqual(0,session.Wallet); }
-                    Assert.IsFalse(session.TryPurchase(new ShopOffer(item.id,item.price,item.maxLevel)));
+                    Assert.AreEqual(ExpectedPrice(item.id),item.price); Assert.AreEqual(IsTool(item.id)?3:1,item.maxLevel);
+                    var offer = new ShopOffer(item.id, item.price, item.maxLevel);
+                    var shortWallet = new GameSession(item.price - 1, false);
+                    Assert.IsTrue(shortWallet.TryOpenShop());
+                    Assert.IsFalse(shortWallet.TryPurchase(offer));
+                    Assert.AreEqual(item.price - 1, shortWallet.Wallet);
+                    for (int level = 0; level < item.maxLevel; level++)
+                    {
+                        long before = session.Wallet;
+                        Assert.IsTrue(session.TryPurchase(offer));
+                        Assert.AreEqual(before - item.price, session.Wallet);
+                    }
+                    Assert.IsFalse(session.TryPurchase(offer));
                 }
             }
         }
@@ -295,7 +318,7 @@ public sealed class StoreMachineTests
             if(IsTool(id))Assert.IsTrue(flow.TrySetAppliedLevel(id,3));
         }
         for(int i=0;i<3;i++)Assert.IsTrue(flow.TryBuy(ProgressionSettings.FryerSpeedMachineId));Assert.IsTrue(flow.TrySetAppliedLevel(ProgressionSettings.FryerSpeedMachineId,3));
-        Assert.AreEqual(0,flow.Session.Wallet);Button("BackToStageSelection").onClick.Invoke();yield return Ready("Stage_Select");Assert.IsTrue(flow.TrySelectStage(1));yield return Ready("Kitchen");yield return Until(()=>flow.CanAcceptActions);
+        Assert.AreEqual(FullCatalogCost-74000,flow.Session.Wallet);Button("BackToStageSelection").onClick.Invoke();yield return Ready("Stage_Select");Assert.IsTrue(flow.TrySelectStage(1));yield return Ready("Kitchen");yield return Until(()=>flow.CanAcceptActions);
         var runtime=Find("CookAndRun.Cooking.FryerCookingRuntime");yield return Until(()=>Read(runtime,"automaticSlot") is FryerSlotState state&&state.ElapsedSeconds>.05);
         var automatic=(FryerSlotState)Read(runtime,"automaticSlot");var manual=(FryerSlotState[])Read(runtime,"slots");
         Assert.AreEqual(6,automatic.CookSeconds,.001);Assert.AreEqual(8,automatic.BurnAfterSeconds);Assert.IsTrue(manual.All(x=>x.State==PattyState.Empty));
@@ -327,14 +350,20 @@ public sealed class StoreMachineTests
         {
             yield return Load("Store"); var screen = Find("CookAndRun.Presentation.StoreScreen");
             var text = (Text)Read(screen, "dialogueText"); var lines = (string[])Read(screen, "merchantLines");
-            Assert.AreEqual(5, lines.Length); Assert.AreEqual(lines[i % 5], text.text); string before = text.text;
+            Assert.AreEqual(5, lines.Length); Assert.AreEqual(lines[i % 5], text.text);
+            var card = (RectTransform)Read(Products[0],"card");
+            ExecuteEvents.Execute(card.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerEnterHandler);
+            StringAssert.Contains("패티",text.text);
+            ExecuteEvents.Execute(((Button)Read(Products[1],"buy")).gameObject, new BaseEventData(EventSystem.current), ExecuteEvents.selectHandler);
+            StringAssert.Contains("감자",text.text);
+            string before = text.text;
             if (i == 0) Assert.IsTrue(GameFlowController.Instance.TryBuy(ProgressionSettings.FryerSpeedMachineId));
             screen.gameObject.SetActive(false); screen.gameObject.SetActive(true); yield return null;
             Assert.AreEqual(before, text.text, "구매와 재활성화는 대사를 넘기지 않는다.");
         }
         yield return new ExitPlayMode();
     }
-    [UnityTest] public IEnumerator ShopButtonsBuyAtZeroOnceAndRestoreAfterRestart()
+    [UnityTest] public IEnumerator ShopButtonsChargeOnceAndRestoreAfterRestart()
     {
         yield return new EnterPlayMode(); yield return ShopJourney(); yield return new ExitPlayMode();
         yield return new EnterPlayMode(); GameplayLoadingBridge.SceneLoader = Direct; yield return Load("Store");
@@ -347,7 +376,7 @@ public sealed class StoreMachineTests
     static IEnumerator ShopJourney()
     {
         GameplayLoadingBridge.SceneLoader = Direct; yield return Load("Stage_Select"); var flow = GameFlowController.Instance;
-        Assert.AreEqual(0, flow.Session.Wallet); Assert.IsFalse(flow.TryBuy(ProgressionSettings.AutoPattyMachineId));
+        Assert.AreEqual(FullCatalogCost, flow.Session.Wallet); Assert.IsFalse(flow.TryBuy(ProgressionSettings.AutoPattyMachineId));
         Button("ShopButton").onClick.Invoke(); Assert.IsFalse(flow.OpenStore()); yield return Ready("Store");
         int purchases = 0; flow.ItemPurchased += _ => purchases++;
         var inputBefore = InputSystem.settings; var input = Object.Instantiate(inputBefore); input.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
@@ -358,34 +387,47 @@ public sealed class StoreMachineTests
             var screen = Find("CookAndRun.Presentation.StoreScreen"); Assert.IsTrue((bool)Read(screen, "IsCatalogOpen"));
             Assert.IsFalse(((Button)Read(screen, "openShop")).gameObject.activeSelf);
             Assert.AreEqual(6, Products.Length); Assert.AreEqual(6, PurchasableProducts.Length); Assert.IsFalse(flow.TrySetAppliedLevel(ProgressionSettings.SpatulaId, 1));
+            CollectionAssert.AreEqual(new[] { ProgressionSettings.SpatulaId, ProgressionSettings.FryerSpeedMachineId,
+                ProgressionSettings.PattyBurnGuardId, ProgressionSettings.FryBurnGuardId,
+                ProgressionSettings.AutoPattyMachineId, ProgressionSettings.AutoFryMachineId },
+                Products.Select(p => (string)Read(p, "id")).ToArray());
             foreach (var product in PurchasableProducts)
             {
-                var buy = (Button)Read(product, "buy"); Assert.IsTrue(buy.interactable); Assert.AreEqual("0원", ((Text)Read(product, "price")).text);
+                var selector = (Button)Read(product, "higherLevel");
+                if (selector != null) Assert.IsFalse(selector.gameObject.activeSelf);
+                var buy = (Button)Read(product, "buy"); Assert.IsTrue(buy.interactable); Assert.AreEqual(ExpectedPrice((string)Read(product,"id")).ToString("N0")+"원", ((Text)Read(product, "price")).text);
+                Assert.AreEqual("강화하기",buy.GetComponentInChildren<Text>().text);
+                var title = (Text)Read(product, "title");
+                string name = (string)Read(product, "catalogTitle");
+                Assert.AreEqual(name + " - Lv. 0", title.text);
                 string id = (string)Read(product, "id"); int maximum = IsTool(id) ? 3 : 1;
                 for (int level = 1; level <= maximum; level++)
                 {
                     yield return Click(mouse, buy); Assert.AreEqual(level, flow.Session.GetPurchaseLevel(id));
+                    Assert.AreEqual($"{name} - Lv. {level}", title.text);
+                    Assert.AreEqual(level < maximum ? "강화하기" : "최대 레벨", buy.GetComponentInChildren<Text>().text);
                     if (IsTool(id))
                     {
                         var text=((Text)Read(product,"description")).text;
-                        StringAssert.StartsWith("현재: ",text);StringAssert.Contains("다음 레벨: ",text);
-                        StringAssert.DoesNotContain("보유",text);StringAssert.DoesNotContain("적용",text);StringAssert.DoesNotContain("레벨당",text);
+                        Assert.AreEqual(level < maximum, text.Contains("→"));
+                        Assert.AreEqual(level >= 2, ((Button)Read(product,"higherLevel")).gameObject.activeSelf);
                     }
                 }
                 buy.onClick.Invoke(); buy.onClick.Invoke();
                 if (!IsTool(id))
                 {
-                    Assert.AreEqual(id==ProgressionSettings.AutoPattyMachineId?"패티를 자동으로 조리하고 트레이로 옮기는 기계":"감자튀김을 자동으로 조리하고 포장대로 옮기는 기계",((Text)Read(product,"description")).text);
+                    Assert.AreEqual(id==ProgressionSettings.AutoPattyMachineId?"구운 패티 → 트레이":"튀긴 감자 → 포장대",((Text)Read(product,"description")).text);
                     continue;
                 }
                 Assert.AreEqual(1, flow.Session.GetAppliedLevel(id));
                 yield return Click(mouse, (Button)Read(product, "higherLevel"));
                 yield return Click(mouse, (Button)Read(product, "higherLevel"));
-                StringAssert.DoesNotContain("다음 레벨",((Text)Read(product,"description")).text);
+                StringAssert.DoesNotContain("→",((Text)Read(product,"description")).text);
                 yield return Click(mouse, (Button)Read(product, "lowerLevel"));
-                StringAssert.Contains("다음 레벨",((Text)Read(product,"description")).text);
+                StringAssert.DoesNotContain("→",((Text)Read(product,"description")).text);
                 Assert.AreEqual(2, flow.Session.GetAppliedLevel(id)); Assert.AreEqual(3, flow.Session.GetPurchaseLevel(id));
-                Assert.AreEqual("적용 Lv.2", ((Text)Read(product, "appliedLevelLabel")).text);
+                Assert.AreEqual("적용 단계 2", ((Text)Read(product, "appliedLevelLabel")).text);
+                Assert.AreEqual(name + " - Lv. 3", title.text);
             }
             Assert.AreEqual(14, purchases, "선택 변경은 구매 이벤트를 발생시키지 않는다."); CheckOwned(); Assert.AreEqual(0, flow.Session.Wallet);
             foreach (var p in Products.Where(p => (bool)Read(p, "previewOnly"))) Assert.IsFalse(((Button)Read(p, "buy")).interactable);
@@ -497,16 +539,17 @@ public sealed class StoreMachineTests
                 for(int owned=0;owned<=3;owned++)for(int applied=owned==0?0:1;applied<=owned;applied++)
                 {
                     string text=(string)Call(screen,"GetUpgradeDescription",id,owned,applied,3);
-                    string expected=$"현재: {Call(config,method,applied):0.#}초";
-                    if(applied<3)expected+=$"\n다음 레벨: {Call(config,method,applied+1):0.#}초";
+                    string prefix = id == ProgressionSettings.PattyBurnGuardId || id == ProgressionSettings.FryBurnGuardId ? "완성 후 여유\n" : "";
+                    string expected=$"{prefix}{Call(config,method,applied):0.#}초";
+                    if(owned<3)expected+=" → "+(owned==applied?"":$"{owned+1}단계 ")+$"{Call(config,method,owned+1):0.#}초";
                     Assert.AreEqual(expected,text,$"{id} owned={owned}, selected={applied}");
                 }
             }
             config.GetType().GetField("cookSeconds").SetValue(config,10f);config.GetType().GetField("burnAfterSeconds").SetValue(config,9f);
-            Assert.AreEqual("현재: 9초\n다음 레벨: 8초",Call(screen,"GetUpgradeDescription",ProgressionSettings.SpatulaId,3,1,3));
-            Assert.AreEqual("현재: 13초\n다음 레벨: 11초",Call(screen,"GetUpgradeDescription",ProgressionSettings.FryerSpeedMachineId,3,1,3));
+            Assert.AreEqual("9초",Call(screen,"GetUpgradeDescription",ProgressionSettings.SpatulaId,3,1,3));
+            Assert.AreEqual("13초",Call(screen,"GetUpgradeDescription",ProgressionSettings.FryerSpeedMachineId,3,1,3));
             foreach(var id in new[]{ProgressionSettings.PattyBurnGuardId,ProgressionSettings.FryBurnGuardId})
-            {Assert.AreEqual("현재: 10초\n다음 레벨: 11초",Call(screen,"GetUpgradeDescription",id,3,1,3));Assert.AreEqual("현재: 12초",Call(screen,"GetUpgradeDescription",id,3,3,3));}
+            {Assert.AreEqual("완성 후 여유\n10초",Call(screen,"GetUpgradeDescription",id,3,1,3));Assert.AreEqual("완성 후 여유\n12초",Call(screen,"GetUpgradeDescription",id,3,3,3));}
             Assert.AreEqual(10f,Read(config,"cookSeconds"));Assert.AreEqual(9f,Read(config,"burnAfterSeconds"));
         }
         finally{Object.DestroyImmediate(go);Object.DestroyImmediate(config);}
@@ -542,12 +585,17 @@ public sealed class StoreMachineTests
                 var balance=Bounds((RectTransform)Read(screen,"walletBadge"),camera); var back=Bounds((RectTransform)((Button)Read(screen,"back")).transform,camera);
                 Assert.AreEqual(balance.xMax,back.xMax,1); Assert.Less(back.yMax,balance.yMin);
                 var title=(Text)Read(screen,"heading"); var titleBounds=Bounds(title.rectTransform,camera);
-                Assert.AreEqual("상점",title.text); Inside(titleBounds,size); Assert.AreEqual(size.x*.5f,titleBounds.center.x,1);
+                Assert.AreEqual("상점",title.text); Inside(titleBounds,size); Assert.Less(titleBounds.xMax, size.x * .5f);
+                var marquee = title.transform.Find("Marquee").GetComponent<Image>();
+                Assert.AreEqual("ShopMarquee", marquee.sprite.name); Assert.IsFalse(marquee.raycastTarget);
+                Assert.IsFalse(titleBounds.Overlaps(dialogueBounds));
+                Assert.AreEqual("money_UI_0", ((RectTransform)Read(screen,"walletBadge")).GetComponent<Image>().sprite.name);
                 Assert.IsFalse(titleBounds.Overlaps(balance)); Assert.IsFalse(titleBounds.Overlaps(back)); Assert.IsFalse(cards.Any(card=>card.Overlaps(titleBounds)));
                 Assert.IsNull(Read(screen,"closeCatalog")); Assert.IsNull(window.Find("CloseCatalog"));
                 Assert.IsFalse(canvas.GetComponentsInChildren<Button>(true).Any(button=>button.name=="CloseCatalog"));
                 var returnButton=(Button)Read(screen,"back"); var returnText=returnButton.GetComponentInChildren<Text>(true);
-                Assert.AreEqual("뒤로 가기",returnText.text); Assert.AreEqual(returnText.preferredWidth+32,((RectTransform)returnButton.transform).rect.width,1);
+                Assert.AreEqual("뒤로 가기",returnText.text);
+                Assert.AreEqual("Go_To_Back_UI_0", ((Image)returnButton.targetGraphic).sprite.name);
                 var font=Resources.Load<Font>("Fonts/Cafe24Ssurround-v2.0"); Assert.IsNotNull(font);
                 foreach(var text in canvas.GetComponentsInChildren<Text>(true))
                 {
@@ -559,7 +607,7 @@ public sealed class StoreMachineTests
                 var roundedType=Runtime("CookAndRun.Presentation.StoreRoundedGraphic");
                 foreach(var product in Products)
                 {
-                    Assert.AreEqual("0원",((Text)Read(product,"price")).text);
+                    Assert.AreEqual(ExpectedPrice((string)Read(product,"id")).ToString("N0")+"원",((Text)Read(product,"price")).text);
                     Assert.IsNotNull(((RectTransform)Read(product,"card")).Find("CasualFrame").GetComponent(roundedType));
                     var titleText=(Text)Read(product,"title");var description=(Text)Read(product,"description");var price=(Text)Read(product,"price");var buyLabel=((Button)Read(product,"buy")).GetComponentInChildren<Text>(true);
                     bool portrait=size.x<size.y;
@@ -586,6 +634,7 @@ public sealed class StoreMachineTests
                 }
                 foreach(var button in canvas.GetComponentsInChildren<Button>())
                 {
+                    if (button == returnButton) { Assert.IsTrue(button.targetGraphic.raycastTarget); continue; }
                     Assert.AreEqual(roundedType,button.targetGraphic.GetType());
                     var graphic=button.targetGraphic; var rect=graphic.rectTransform.rect;
                     var center=RectTransformUtility.WorldToScreenPoint(camera,graphic.transform.TransformPoint(rect.center));
