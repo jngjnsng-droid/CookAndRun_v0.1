@@ -25,7 +25,7 @@ public static class Stage5FoulLocalRunner
             if (importer != null && !importer.isReadable) { importer.isReadable = true; importer.SaveAndReimport(); }
         }
         runner.Execute(new ExecutionSettings(new Filter { testMode = TestMode.EditMode,
-            testNames = new[] { "Stage5KitchenFoulTests.ScreenHintRequiresDirectWitnessAndReportFollowsPlayerWithVoiceAndCard", "Stage5DuelTests.Stage5KeepsKitchenAndDeliveryInOneAttempt" } }));
+            testNames = new[] { "Stage5KitchenFoulTests", "Stage5DuelTests.RivalUsesOnlyActiveBusinessTimeAndResetsOnRetry" } }));
     }
     sealed class Results : ICallbacks
     {

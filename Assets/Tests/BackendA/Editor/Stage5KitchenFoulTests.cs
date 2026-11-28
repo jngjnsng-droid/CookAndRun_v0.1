@@ -217,8 +217,11 @@ public sealed class Stage5KitchenFoulTests
         float[] old = { settings.stage5FoulFirstDelay, settings.stage5FoulHelpDuration, settings.stage5FoulInterval, settings.stage5FoulHelpMultiplier };
         bool oldEnabled = settings.stage5KitchenFoulsEnabled;
         var keyboard = InputSystem.AddDevice<Keyboard>(); keyboard.MakeCurrent(); InputSystem.EnableDevice(keyboard);
-        var oldInput = InputSystem.settings.backgroundBehavior;
-        InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+        var oldInput = InputSystem.settings;
+        var testInput = Object.Instantiate(oldInput);
+        testInput.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+        testInput.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        InputSystem.settings = testInput;
         try
         {
             settings.stage5KitchenFoulsEnabled = true; settings.stage5FoulFirstDelay = .25f;
@@ -334,7 +337,7 @@ public sealed class Stage5KitchenFoulTests
         {
             settings.stage5KitchenFoulsEnabled = oldEnabled; settings.stage5FoulFirstDelay = old[0];
             settings.stage5FoulHelpDuration = old[1]; settings.stage5FoulInterval = old[2]; settings.stage5FoulHelpMultiplier = old[3];
-            InputSystem.RemoveDevice(keyboard); InputSystem.settings.backgroundBehavior = oldInput;
+            InputSystem.RemoveDevice(keyboard); InputSystem.settings = oldInput; Object.Destroy(testInput);
         }
     }
     static IEnumerator Until(Func<bool> ready, float seconds = 30)

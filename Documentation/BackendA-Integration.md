@@ -1408,3 +1408,5 @@ Stage2만 `stage2`의 학교 주문·포장 시계·C 즉시 은신·F부터 1�
 - stage5의 주방 수정 커밋 `9a29427`을 선별 반영한다. Test의 공통 이동 속도·모든 배달 씬의 카메라 보정·로딩/ESC 이동 제한과 4번 추격 초기화, 기존 연결 문서를 유지한다. 기존 씬·프리팹·빌드 설정은 교체하지 않는다.
 - 기존 결승 여정/구매 기계 테스트는 실제 경기 시간 대신 사장 진행 시간으로 종료 직전까지 전진한 뒤 Flow의 실제 틱으로 마감을 검증한다. 새 도움/제재 기능 검사는 별도 `Stage5KitchenFoulTests`에서 수행한다.
 - 실행 중 PNG 파일 잠금과 기존 자료 덮어쓰기를 피하기 위해 신고 테스트의 새 캡처는 `Logs/Stage5FoulValidation`에 기록한다. 자동화 결과는 기존 `Documentation/Stage5FoulValidation/Results.xml`을 사용한다.
+- 결승 여정 테스트 캡처도 `Logs/Stage5Validation`에 기록한다. 전체 오프닝이 재생되는 재도전 대기는 stage5 원본과 동일하게 최대 90초를 허용한다. 신고 키 입력 검사는 테스트용 InputSettings 복제본에서 게임 뷰 입력을 허용한 뒤 원래 설정을 복구한다. 실제 게임의 입력 설정은 변경하지 않는다.
+- Test 통합 검증에서는 신고·심판·음성 이동 정지, 모든 배달 씬 이동/ESC, 결승 설정·직접 진입·주방 왕복·재도전과 구매 기계 유지 등 20개의 개별 검사를 재실행 포함 모두 확인했다. 최종 주방 결과는 `Stage5FoulValidation/Results.xml`, 정상 설정의 구매 기계/재도전 재검증 결과는 `Stage5FoulValidation/MachineResults.xml`에 기록한다. 중간 실행의 키 입력·PNG 잠금·조립창 가독성 실패는 재검증 후 통과했으며 관련 실행 로그는 `Logs/Stage5TestBranch*`에 남긴다.
