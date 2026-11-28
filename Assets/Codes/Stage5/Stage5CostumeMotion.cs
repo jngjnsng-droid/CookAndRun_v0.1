@@ -38,6 +38,10 @@ namespace CookAndRun.Stage5
         public float ReferenceHeight => worldHeight;
         /// <summary>사장 연출 담당이 설비 도착/작업 종료 때 지정한다. 실제 조리·재고·진행도를 변경하지 않는다.</summary>
         public bool Working { get; set; }
+        /// <summary>5번 제재 표시 담당이 매 프레임 A의 KitchenFoul.IsPenalized를 전달한다.
+        /// true 동안 사장을 정지시킨다. 카드 제재 중에는 오른쪽 심판을 바라보는 기본 자세로 표시한다.
+        /// 자체 타이머·진행도는 변경하지 않는다.</summary>
+        public bool Suspended { get; set; }
 
         /// <summary>프론트 주방/배달 연결이 생성 직후 한 번 호출. source는 기존 표시자, texture는 읽기 가능한 코스튬,
         /// visibleHeight는 기존 캐릭터 실제 높이(월드 단위), boss는 사장 여부. 누락은 false로 원본 유지.
@@ -198,7 +202,8 @@ namespace CookAndRun.Stage5
             var flow = GameplayLoadingBridge.BusinessFlow;
             float speed = Time.deltaTime > 0 ? Mathf.Abs(dx) / Time.deltaTime : 0;
             bool moving = speed > .15f && speed < 40 && Time.deltaTime > 0;
-            bool active = flow != null && flow.CanAcceptActions && !flow.IsClockSuspended;
+            bool active = flow != null && flow.CanAcceptActions && !flow.IsClockSuspended && !Suspended &&
+                !(rival && flow.Session.KitchenFoul?.IsPenalized == true);
             if (!moving) speed = 0;
             var body = rival ? null : GetComponentInParent<Rigidbody2D>();
             if (body != null && body.simulated)
@@ -227,6 +232,13 @@ namespace CookAndRun.Stage5
             float direction = body != null ? body.linearVelocity.x : dx;
             if (active && inputDriven) actor.flipX = movement.GetComponent<SpriteRenderer>().flipX;
             else if (active && moving && Mathf.Abs(direction) > .0001f) actor.flipX = rival ? direction > 0 : direction < 0;
+            if (rival && flow.Session.KitchenFoul?.IsPenalized == true)
+            {
+                // 사장 원화는 왼쪽을 향하므로 뒤집어 오른쪽 심판과 마주본다.
+                actor.flipX = true;
+                showingRun = showingWalk = false;
+                workAmount = 0;
+            }
             float work = Mathf.Sin(phase) * workAmount;
             for (int i = 0; i < pose.Length; i++)
             {

@@ -182,6 +182,9 @@ namespace CookAndRun.Progression
             if (!next.PrepareSelectedChapter(5) || !next.ConfigureRivalTiming(Settings.stage5RivalCookingSeconds,
                 Settings.stage5RivalDeliverySeconds) || !next.StartChapter()) return false;
             Session = next;
+            if (Settings.stage5KitchenFoulsEnabled)
+                Session.ConfigureKitchenFouls(Settings.stage5FoulFirstDelay, Settings.stage5FoulHelpDuration,
+                    Settings.stage5FoulInterval, Settings.stage5FoulHelpMultiplier);
             IsStage5OpeningPending = true;
             IsStage3OpeningPending = scene != "Stage5_Kitchen";
             Stage1Mode = true;
@@ -1065,6 +1068,35 @@ namespace CookAndRun.Progression
         {
             if(!Stage1Mode || !CanAcceptActions || !Session.TrySettleOrder(outcome))return false;
             SaveProgress();return true;
+        }
+
+        UnityEngine.Object kitchenWitnessOwner;
+        int kitchenWitnessFrame = -1, kitchenWitnessIncident;
+        /// <summary>5번 직접 목격 담당: 매 Update에 실제 메인 카메라/플레이어 위치를 검사한 결과를 전달한다.
+        /// owner=연출 컴포넌트, runId=현재 회차, incidentId=직원 출현 번호, directWitness=상대 주방에서 실제로 본 경우만 true.
+        /// 모니터 영상은 false다. OnDisable에서 false로 해제한다. 무효 회차/다른 씬/미도움은 무시하며 시간·재화를 변경하지 않는다.</summary>
+        public void SetStage5KitchenWitness(UnityEngine.Object owner, int runId, int incidentId, bool directWitness)
+        {
+            if (owner == null) return;
+            if (!directWitness) { if (kitchenWitnessOwner == owner) { kitchenWitnessOwner = null; kitchenWitnessFrame = -1; } return; }
+            if (!Stage5Mode || Session.RunId != runId || Session.KitchenFoul?.IsHelping != true ||
+                Session.KitchenFoul.IncidentId != incidentId || SceneManager.GetActiveScene().name != "Stage5_Kitchen") return;
+            kitchenWitnessOwner = owner; kitchenWitnessIncident = incidentId; kitchenWitnessFrame = Time.frameCount;
+        }
+        /// <summary>5번 F 신고 담당: 같은 프레임에 직접 목격을 등록한 owner와 현재 회차·출현 번호로 요청한다.
+        /// 첫 유효 신고만 true이며 화면은 이때 말풍선/음성을 한 번 재생한다. 모니터만 관찰/이전 회차/중복/정지/로딩은 false다.
+        /// 제재·게이지는 A가 처리하므로 화면은 시간을 추가 차감하거나 5초를 별도 적용하지 않는다.</summary>
+        /// <remarks>표시 담당은 approachSeconds에 거리/속도로 계산한 접근 시간(영업 초)을 전달한다.
+        /// 생략 시 호환용 2초, 0 이하/비유한 값은 false다. A가 이 시간 이후 카드 제재를 시작하므로 화면은 시간을 중복 변경하지 않는다.</remarks>
+        public bool TryReportStage5KitchenFoul(UnityEngine.Object owner, int runId, int incidentId,
+            double approachSeconds = Stage5KitchenFoulState.RefereeSeconds)
+        {
+            if (!Stage5Mode || !CanAcceptActions || IsClockSuspended || IsSystemMenuOpen || IsSwitchingScene ||
+                SceneManager.GetActiveScene().name != "Stage5_Kitchen" || owner == null || owner != kitchenWitnessOwner ||
+                kitchenWitnessFrame != Time.frameCount || kitchenWitnessIncident != incidentId || Session.RunId != runId) return false;
+            AdvanceStudioClock();
+            if (!Session.TryReportKitchenFoul(runId, incidentId, approachSeconds)) return false;
+            kitchenWitnessOwner = null; kitchenWitnessFrame = -1; Publish(); return true;
         }
 
         private void AdvanceStudioClock()

@@ -144,7 +144,7 @@ namespace CookAndRun.Stage5
                 player.transform.position = new Vector3(startX, player.transform.position.y, player.transform.position.z);
                 token = GameplayLoadingBridge.BusinessFlow.BeginLoading(); holding = true;
             }
-            actor.sortingOrder = 15; // 설비(6) 앞, 기존 F 안내(20/30) 뒤.
+            actor.sortingOrder = 18; // 사장(15)·직원/심판(16) 앞, 기존 F 안내(20/30) 뒤.
             AttachCostume(player, Resources.Load<Texture2D>("Stage5/ProtagonistIdleWalkV4"), actorHeight, floor);
             GameObject bossObject = null;
             foreach (var root in scene.GetRootGameObjects())
@@ -155,16 +155,17 @@ namespace CookAndRun.Stage5
             float rivalStart = Mathf.Lerp(fullBounds.min.x, fullBounds.max.x, opening != null ? opening.rivalStartX : .616f);
             bossObject.transform.position = new Vector3(rivalStart, floor, actor.transform.position.z);
             boss = bossObject.GetComponent<SpriteRenderer>(); if (boss == null) boss = bossObject.AddComponent<SpriteRenderer>(); boss.sprite = actor.sprite;
-            boss.sharedMaterial = actor.sharedMaterial; boss.sortingLayerID = actor.sortingLayerID; boss.sortingOrder = actor.sortingOrder;
+            boss.sharedMaterial = actor.sharedMaterial; boss.sortingLayerID = actor.sortingLayerID; boss.sortingOrder = 15;
             bossMotion = bossObject.AddComponent<Stage5CostumeMotion>();
             bossMotion.Initialize(boss, Resources.Load<Texture2D>("Stage5/Rival"), actorHeight * RivalVisualScale, true);
             boss.flipX = false; // 사장 원화는 왼쪽을 향한다.
             rivalCooking = gameObject.AddComponent<Stage5RivalCooking>();
             rivalCooking.Initialize(rendererRight, boss, bossMotion, player.runSpeed);
-            if (!initial) rivalCooking.Refresh(GameplayLoadingBridge.BusinessFlow.Session.ElapsedSeconds,
+            if (!initial) rivalCooking.Refresh(GameplayLoadingBridge.BusinessFlow.Session.RivalElapsedSeconds,
                 GameplayLoadingBridge.BusinessFlow.Session.RivalCookingSeconds,
                 GameplayLoadingBridge.BusinessFlow.Session.RivalProgress01 >= 1);
             gameObject.AddComponent<Stage5KitchenMonitors>().Initialize(background, rendererRight, floor);
+            gameObject.AddComponent<Stage5KitchenFoulPresentation>().Initialize(rendererRight, boss, player, rivalCooking, floor, actorHeight);
             view = Camera.main;
             if (view != null)
             {
@@ -252,7 +253,8 @@ namespace CookAndRun.Stage5
             if (!firstEntry) FollowCamera(false);
             var flow = GameplayLoadingBridge.BusinessFlow;
             if (firstEntry || !flow.CanAcceptActions || flow.IsClockSuspended) return;
-            rivalCooking.Refresh(flow.Session.ElapsedSeconds, flow.Session.RivalCookingSeconds, flow.Session.RivalProgress01 >= 1);
+            bossMotion.Suspended = flow.Session.KitchenFoul?.IsPenalized == true;
+            rivalCooking.Refresh(flow.Session.RivalElapsedSeconds, flow.Session.RivalCookingSeconds, flow.Session.RivalProgress01 >= 1);
         }
 
         Vector3 FollowPosition()

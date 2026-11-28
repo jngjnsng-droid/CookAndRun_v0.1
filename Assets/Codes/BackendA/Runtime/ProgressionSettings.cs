@@ -21,9 +21,17 @@ namespace CookAndRun.Progression
         public int[] chapterTargets = { 20000, 30000, 45000, 60000, 80000 };
         /// <summary>이전 기획의 CH 5 정확도. 통계 호환용이며 현재 통과 조건이 아니다.</summary>
         [Range(0, 100)] public int finalAccuracyPercent = 80;
-        /// <summary>결승 설정 담당. 사장의 조리와 배달 시간(각각 영업 초). 합계가 결승 게이지의 100% 시각이다.</summary>
+        /// <summary>결승 설정 담당. 사장의 기본 조리·배달 진행 목표 초. 합계가 게이지 100% 기준이며 실제 영업 소요 시간은 도움/제재에 따라 달라진다.</summary>
         [Min(.1f)] public float stage5RivalCookingSeconds = 108;
         [Min(.1f)] public float stage5RivalDeliverySeconds = 72;
+        /// <summary>5번 기획 조정용 임시 값: 부정행위 사용 여부. 새 회차부터 적용하며 기존 씬은 재저장하지 않는다.</summary>
+        public bool stage5KitchenFoulsEnabled = true;
+        /// <summary>5번 임시 밸런스: 첫 직원 출현/신고 후 다음 출현 대기(영업 초). 확정 기획 수치가 아니다.</summary>
+        [Min(.1f)] public float stage5FoulFirstDelay = 18, stage5FoulInterval = 22;
+        /// <summary>이전 설정 파일/코드 연결 호환용 값이며 사용하지 않는다. 도움은 신고 또는 사장 배달 출발까지 지속한다.</summary>
+        [HideInInspector] public float stage5FoulHelpDuration = 14;
+        /// <summary>5번 임시 밸런스: 들키지 않은 조리 도움 중 사장 진행 배율. 1보다 커야 한다. 제재는 별도로 정확히 5초다.</summary>
+        [Min(1.01f)] public float stage5FoulHelpMultiplier = 1.8f;
         /// <summary>B 조리/상점 프론트가 GetPurchaseLevel로 조회하는 영구 상품 ID. 저장 호환성을 위해 변경하지 않는다.</summary>
         public const string FryerSpeedMachineId = "kitchen.fryer-speed.v1";
         public const string AutoPattyMachineId = "kitchen.auto-patty.v1";

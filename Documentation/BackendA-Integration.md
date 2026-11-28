@@ -1378,3 +1378,33 @@ Stage2만 `stage2`의 학교 주문·포장 시계·C 즉시 은신·F부터 1�
 - 환경설정은 진행 데이터와 독립적이다. `CookAndRun.Audio.GamePreferences`의 Master/Music/Effects 음량(0~1), 각 음소거 및 `PlayGuideEnabled`를 읽는다. UI 변경은 해당 setter를 사용하며 재화/남은 시간은 변경하지 않는다.
 - `Changed`는 OnEnable 구독 / OnDisable 해제하고 구독 직후 getter로 현재 상태를 읽는다. 닫기/앱 중단/종료 때 PlayerPrefs를 저장하며 새 게임 시작으로 설정을 초기화하지 않는다.
 - 플레이 가이드는 기본 OFF인 선택형 상세 안내 옵션이다. 이번 변경은 ON/OFF 저장 및 연결 API까지이며 상세 안내 단계/난이도/콘텐츠는 아직 구현하지 않았다. 기존 필수 튜토리얼 진행을 끄는 옵션이 아니다.
+
+## 5번 주방: 직원의 조리 도움과 F 신고
+
+- 기존 `Stage5_Start`·`Stage5_Kitchen` 씬과 `Stage5Session` 프리팹은 재저장하지 않는다. `Stage5KitchenPresentation`이 실제 오른쪽 주방에 직원/심판 표시자를 설치한다. 기존 생중계 카메라가 같은 직원을 촬영하므로 모니터와 실제 주방의 출현·조리 동작이 일치한다.
+- 미정 밸런스는 `ProgressionSettings`의 `stage5KitchenFoulsEnabled`, `stage5FoulFirstDelay`(임시 18초), `stage5FoulInterval`(신고 후 재출현 대기 22초), `stage5FoulHelpMultiplier`(1.8배)로 조정한다. 모두 새 회차부터 적용한다. 이 값은 확정 기획이 아니다. 직원 입장은 1.2초, 심판 접근은 이동 거리와 속도로 계산한 시간, 퇴장은 0.8초의 연출 시간이며 필요하면 모델 상수를 조정한다. 이전 `stage5FoulHelpDuration`/`ConfigureKitchenFouls`의 `duration` 인자는 연결 호환용으로만 남기고 무시한다.
+- 직원은 **F 신고가 수락되거나 사장이 배달을 출발할 때까지 계속 조리를 돕는다.** 시간이 지나도 자동 퇴장하거나 다른 직원으로 교체하지 않는다. 도움 중에는 사장 진행 가속이 계속 적용되고 `SecondsRemaining`은 `PositiveInfinity`이므로 도움 종료 카운트다운을 표시하지 않는다. 사장이 배달 구간에 들어가면 도움과 가속이 종료된다. 플레이어의 조리·주문·재화·실제 경기 경과 시간에는 가속을 적용하지 않는다.
+- `Session.ElapsedSeconds`는 실제 영업 시간이다. **사장 NPC/진행률은 `Session.RivalElapsedSeconds`와 `RivalProgress01`을 읽는다.** 프론트가 영업 시간으로 사장 진행률을 다시 계산하거나 시계를 더하지 않는다. 방해 실패의 기존 3초 회복은 계속 실제 영업 시간을 사용한다.
+- `Stage5KitchenFoulPresentation`은 상대 주방에 있는 플레이어와 메인 카메라에 실제로 보이는 직원만 직접 목격으로 판정한다. 모니터로만 보거나 직원이 조리하지 않으면 F 안내가 없다. 직접 목격 담당은 매 Update `Flow.SetStage5KitchenWitness(owner, runId, incidentId, directWitness)`를 호출하고 OnDisable에서 false로 해제한다. 다른 회차·출현 번호나 이전 프레임의 목격 정보는 재사용할 수 없다.
+- F 입력 담당은 같은 프레임 `Flow.TryReportStage5KitchenFoul(owner, runId, incidentId)`를 한 번 요청한다. 수락(true) 때만 `여기 부정행위해요!!` 말풍선과 기존 남성 웅얼거림 음성을 재생한다. 중복/이전 회차/모니터만 관찰/정지/로딩/도움 종료는 false다. 말풍선은 움직이는 주인공 머리를 추적하고 화면 경계와 사장 게이지를 피해 배치한다. 음성은 게임 메뉴 정지 시 함께 보류한다.
+- 신고가 수락되면 직원은 그 자리에서 즉시 오른쪽으로 달려 주방/화면 밖까지 도망친다. `KitchenFoul.ReportElapsedSeconds`는 신고 뒤 지난 실제 영업 초이며, 심판 접근→카드 제재로 단계가 바뀌어도 초기화하지 않는다. 표시 담당은 `HelperPoseSeconds`의 신고 위치와 이 경과 시간으로 도주를 복원한다. 일시정지·로딩에서는 도주도 멈추고, 이미 빠져나간 직원은 제재 종료 때 다시 표시하지 않는다. 심판의 판정과 사장 5초 정지는 동시에 기존 순서대로 진행한다.
+- 신고 수락 후 심판이 오른쪽 주방 밖에서 사장 오른쪽으로 달려와 옐로카드를 들고, 그때부터 **사장 동작과 게이지가 정확히 영업 시간 5초 동안 정지**한다. 플레이어는 계속 움직이고 조리할 수 있다. 심판 접근 중 사장이 조리 구간 끝에 도달해도 이미 수락한 카드는 생략하지 않는다. 프론트는 별도 5초 타이머로 진행도를 수정하지 않는다.
+- 새 화면은 `Session.KitchenFoul`의 `Phase`, `IncidentId`, `PhaseElapsed`, `SecondsRemaining`, `HelperPoseSeconds`, `ReportAccepted`, `ReportElapsedSeconds`를 즉시 읽어 복원한다. `Flow.Changed`는 OnEnable에서 구독하고 OnDisable에서 해제한다. 재도전은 기존 `RetryCurrentStage` 경로로 새 회차·직원 출현·제재를 초기화하며 보상/해금 이벤트는 기존 연결을 유지한다.
+- 에셋은 `Assets/Resources/Stage5/Fouls`에 있다. 직원은 최종 첨부 도둑의 길고 마른 체형·얼굴·픽셀 질감을 기준으로 검정 조리 유니폼만 입혔다. 뒤집개·음식·추가 소품은 사용하지 않는다. 기존 사장과 같은 설비 방문/대기 리듬과 이동 거리 기반 프레임을 사용한다. 제작 프롬프트·프레임 배치·교체 방법은 해당 폴더 README를 참조한다.
+- 직원 표시 키는 주인공 기준 키 × `Stage5KitchenFoulPresentation.EmployeeVisualScale`(1.35)이다. 부모 오브젝트의 축척을 상쇄해 실제 월드에서도 이 크기를 유지한다. 기존 그림의 종횡 비율과 바닥의 발 위치는 그대로 유지하며, 사장 옆과 모니터에서도 잘 보이도록 전체 키만 키운다. 도주 속도는 주인공 달리기 기준의 1.35배(직전 0.9배에서 1.5배 증가)이고 오른쪽 이동 프레임을 이동 거리에 맞춰 재생한다.
+- 신고 음성은 기존 남성 웅얼거림 `GameAudio.ReactionClip(NpcVoice.Male, false)`를 재사용한다. 심판은 오른쪽 주방 밖에서 사장 오른쪽으로 접근하고 오른쪽으로 퇴장한다. 심판은 조정 전 도둑 속도(주인공 달리기의 0.9배)보다 10% 빠른 일정 속도로 접근하며 카드 이후 5초 제재는 유지한다. 경고 중에는 사장이 달리기 대신 정지 자세로 오른쪽을 보고, 심판은 카드 포즈에서 왼쪽을 보며 서로 마주본다. 연출 수치는 확정 기획이 아니다.
+- 검증: `Assets/Tests/BackendA/Editor/Stage5KitchenFoulTests.cs`의 순수 모델 및 실제 주방 자동화 테스트를 실행한다. 별도 테스트용 화면을 추가하지 않는다. 열려 있는 에디터에서는 `Temp/Stage5Foul.run` 마커로 동일 테스트를 실행할 수 있고, 결과/장면 캡처는 `Documentation/Stage5FoulValidation`에 저장한다.
+
+- 심판 접근 담당은 신고 시 도착할 사장 위치와 오른쪽 진입점 사이의 거리/속도로 계산한 영업 초를 Flow.TryReportStage5KitchenFoul(owner, runId, incidentId, approachSeconds)에 전달한다. 생략 시 호환용 2초, 0 이하/NaN/무한대는 false다. 새 표시에서는 KitchenFoul.RefereeApproachSeconds와 PhaseElapsed로 복원하고 별도 시계를 더하지 않는다. 접근 중 목표를 매 프레임 바꾸거나 SmoothStep으로 급가속하지 않는다.
+
+- 심판 달리기는 달리기용 보폭(기준 키의 1.3배 이동당 4컷 한 주기)을 사용한다. 짧은 걷기 보폭(0.42배)으로 빠르게 반복하던 동작을 완화하고, 달리기 4컷의 머리 높이와 가로 중심을 맞춰 프레임별 발끝 재정렬에서 생기던 상하·좌우 흔들림을 줄인다. 카드 포즈와 도둑 프레임, 이동 속도는 이 정렬 보정에서 변경하지 않는다.
+
+- 5번 주방에서 주인공의 정지 Mesh와 걷기/달리기 Sprite는 표시 순서 18, 사장은 15, 직원/심판은 16을 사용한다. NPC와 겹쳐 지나갈 때 주인공이 앞에 보이며, F 안내(20/30)는 계속 캐릭터보다 앞에 보인다. 배달 복도의 경쟁사 비서는 주인공 표시보다 한 단계 뒤에 배치한다. 씬·프리팹·충돌·진행 상태는 이 표시 순서 조정으로 변경하지 않는다.
+
+- F 신고 수락 후 기존 웅얼거림 음성을 재생하는 동안만 주인공의 좌우 이동과 걷기/달리기 자세를 멈춘다. 음성이 끝나면 자동 해제하고, 음성이 없거나 신고가 거절되면 제한하지 않는다. 메뉴/일시정지로 음성이 보류되면 제한도 유지하며 재개 후 남은 음성이 끝나면 해제한다. 표시 종료·회차 종료·OnDisable에서는 즉시 해제한다. PlayerMovement.SetMovementBlocked(owner, blocked)는 연출별 소유자로 제한을 관리하므로 다른 연출의 이동 제한을 해제하지 않는다. 경기 시간·NPC·심판 접근과 제재는 계속 A 시계를 따른다.
+
+### Test 브랜치 반영 (2026-11-28)
+
+- stage5의 주방 수정 커밋 `9a29427`을 선별 반영한다. Test의 공통 이동 속도·모든 배달 씬의 카메라 보정·로딩/ESC 이동 제한과 4번 추격 초기화, 기존 연결 문서를 유지한다. 기존 씬·프리팹·빌드 설정은 교체하지 않는다.
+- 기존 결승 여정/구매 기계 테스트는 실제 경기 시간 대신 사장 진행 시간으로 종료 직전까지 전진한 뒤 Flow의 실제 틱으로 마감을 검증한다. 새 도움/제재 기능 검사는 별도 `Stage5KitchenFoulTests`에서 수행한다.
+- 실행 중 PNG 파일 잠금과 기존 자료 덮어쓰기를 피하기 위해 신고 테스트의 새 캡처는 `Logs/Stage5FoulValidation`에 기록한다. 자동화 결과는 기존 `Documentation/Stage5FoulValidation/Results.xml`을 사용한다.
