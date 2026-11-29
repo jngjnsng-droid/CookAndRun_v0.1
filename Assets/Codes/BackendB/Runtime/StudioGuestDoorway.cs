@@ -17,6 +17,7 @@ namespace CookAndRun.Delivery
         readonly int room;
         readonly StudioCast cast;
         readonly RectTransform opening, leaf;
+        readonly StudioDoorFrames doorFrames;
         readonly RectMask2D doorMask;
         readonly Image guest, legs, hands, envelope, standingGiant;
         readonly DeliveryFirstPersonMotionPack motion;
@@ -72,8 +73,10 @@ namespace CookAndRun.Delivery
                 standingGiant.gameObject.SetActive(false);
             }
             leaf = Raw(opening,"DoorLeaf",hall,UV(door),Vector2.zero,doorSize).rectTransform;
-            leaf.pivot = new Vector2(1,.5f);
-            leaf.anchoredPosition = Vector2.right * doorSize.x / 2;
+            // 기존 문틀은 보존하고 문짝만 두께가 그려진 각도별 원화로 재생한다.
+            // 왼쪽 경첩은 고정하고 오른쪽 손잡이와 래치가 관객 쪽으로 나온다.
+            doorFrames = new StudioDoorFrames(leaf.GetComponent<RawImage>(), room, doorSize);
+            Swing(0);
             motion = scene.firstPerson.stage1Art.playerHands;
             envelope = Picture(desk,"CarriedBag",scene.view.assetPack.envelope,Vector2.zero,new Vector2(108,110));
             hands = Picture(desk,"CourierHands",motion.handoff[3],Vector2.zero,Vector2.one);
@@ -86,7 +89,7 @@ namespace CookAndRun.Delivery
 
         internal void Swing(float open)
         {
-            leaf.localScale = new Vector3(Mathf.Lerp(1,.045f,Mathf.SmoothStep(0,1,open)),1,1);
+            doorFrames.SetOpen(open);
         }
 
         void SetPose(StudioGuestPose pose)

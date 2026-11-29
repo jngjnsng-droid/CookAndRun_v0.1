@@ -1,0 +1,14 @@
+Current asset: Assets/Sprites/Stage5/Delivery/Resources/Stage5/StudioDoorsV4.png
+Jamb alignment fix (all three delivery doors): place each measured hinge axis directly on its doorway's left inner edge, without the former 8-source-pixel inset. Use the measured V4 closed hinge-to-latch span (215px) as the horizontal scale reference so the opposite side still closes without a gap. Tests check upper/lower hinge contact for all four poses in all three rooms, fixed hinge coordinates, and closed latch-edge coverage. All three doorway captures are refreshed for review.
+Floor clipping fix: StudioDoorFrames now calls RawImage.RecalculateClipping() immediately after maskable=false. Unity's maskable setter does not unregister the existing RectMask2D clipping parent, which previously cut the outward bottom corner off at the threshold.
+Validation updated: all 6 tests passed with assertions for CanvasRenderer.hasRectClipping=false and the opened bottom corner projecting below the doorway threshold. Room1/2/3-Open.png were re-rendered and visually inspected with this fix.
+Method: built-in image_gen, transparent_background=true.
+Edit target: StudioDoorsV3.png.
+Change: smaller hinge cylinders at the same hinge centers; retain thin door sides and the narrow final opening pose.
+Validation: StudioDoorFramesTests and StudioDoorwayVisibilityTests, 6 passed. All delivery runtime sources compiled successfully.
+Room1-Open.png, Room2-Open.png, Room3-Open.png were re-rendered with the real doorway presentation code and visually inspected.
+Captures show the doorway without gameplay HUD or payment panels. Full hall play tests were not run.
+
+Final generation prompt:
+Use case: precise-object-edit. Make ONE extremely localized edit to this existing 1254x1254 transparent RGBA 4-column x 3-row door sprite atlas: reduce ALL silver hinge cylinders on the LEFT of every door to 45% of their current HEIGHT and 55% of current WIDTH, around each hinge's exact existing center. There are two silver hinges per door, twelve doors total. They should be small understated realistic hardware, about 18 pixels tall and 7 pixels wide compared to current 44x14. Reconstruct only the tiny door-edge/background areas uncovered by the smaller hinges. Keep exact hinge CENTER positions so the animation remains registered. Keep EVERY OTHER PIXEL as unchanged as possible: same canvas1254x1254, same grid, same door silhouettes and angles and scales, same right silver lever handles and latches, same narrow 49px final open-column silhouettes, same thin side edges, same red/black colors, mesh windows, tufted panels. Do NOT change opening angle, door dimensions, shading, handles, transparency, composition or cell alignment. No added hinges or new objects. Transparent alpha background preserved. Only the hinge size is being corrected. This is an asset patch, not a redesign.
+

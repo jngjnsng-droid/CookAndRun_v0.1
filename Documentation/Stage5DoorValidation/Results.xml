@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="6" result="Passed" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-29 13:46:13Z" end-time="2026-11-29 13:46:13Z" duration="0.3379135">
+  <test-suite type="TestSuite" id="1000" name="DoorFramesProject" fullname="DoorFramesProject" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-11-29 13:46:13Z" end-time="2026-11-29 13:46:13Z" duration="0.337914" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1011" name="StudioDoor.Tests.dll" fullname="C:/Users/김재우/Documents/GitHub/CookAndRun_v0.1/.utmp/DoorFramesProject/Library/ScriptAssemblies/StudioDoor.Tests.dll" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-11-29 13:46:13Z" end-time="2026-11-29 13:46:13Z" duration="0.329922" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="23156" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1001" name="StudioDoorFramesTests" fullname="StudioDoorFramesTests" classname="StudioDoorFramesTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-29 13:46:13Z" end-time="2026-11-29 13:46:13Z" duration="0.085411" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="ParameterizedMethod" id="1005" name="SeparateThickDoorPosesKeepTheirHingeFixedAndCloseInReverse" fullname="StudioDoorFramesTests.SeparateThickDoorPosesKeepTheirHingeFixedAndCloseInReverse" classname="StudioDoorFramesTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-29 13:46:13Z" end-time="2026-11-29 13:46:13Z" duration="0.081690" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1002" name="SeparateThickDoorPosesKeepTheirHingeFixedAndCloseInReverse(1,126,198)" fullname="StudioDoorFramesTests.SeparateThickDoorPosesKeepTheirHingeFixedAndCloseInReverse(1,126,198)" methodname="SeparateThickDoorPosesKeepTheirHingeFixedAndCloseInReverse" classname="StudioDoorFramesTests" runstate="Runnable" seed="1567551290" result="Passed" start-time="2026-11-29 13:46:13Z" end-time="2026-11-29 13:46:13Z" duration="0.052755" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1003" name="SeparateThickDoorPosesKeepTheirHingeFixedAndCloseInReverse(2,112,196)" fullname="StudioDoorFramesTests.SeparateThickDoorPosesKeepTheirHingeFixedAndCloseInReverse(2,112,196)" methodname="SeparateThickDoorPosesKeepTheirHingeFixedAndCloseInReverse" classname="StudioDoorFramesTests" runstate="Runnable" seed="367370518" result="Passed" start-time="2026-11-29 13:46:13Z" end-time="2026-11-29 13:46:13Z" duration="0.010001" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1004" name="SeparateThickDoorPosesKeepTheirHingeFixedAndCloseInReverse(3,134,197)" fullname="StudioDoorFramesTests.SeparateThickDoorPosesKeepTheirHingeFixedAndCloseInReverse(3,134,197)" methodname="SeparateThickDoorPosesKeepTheirHingeFixedAndCloseInReverse" classname="StudioDoorFramesTests" runstate="Runnable" seed="86425552" result="Passed" start-time="2026-11-29 13:46:13Z" end-time="2026-11-29 13:46:13Z" duration="0.009845" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+        </test-suite>
+      </test-suite>
+      <test-suite type="TestFixture" id="1006" name="StudioDoorwayVisibilityTests" fullname="StudioDoorwayVisibilityTests" classname="StudioDoorwayVisibilityTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-29 13:46:13Z" end-time="2026-11-29 13:46:13Z" duration="0.243342" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="ParameterizedMethod" id="1010" name="ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident" fullname="StudioDoorwayVisibilityTests.ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident" classname="StudioDoorwayVisibilityTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-29 13:46:13Z" end-time="2026-11-29 13:46:13Z" duration="0.240449" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1007" name="ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident(1)" fullname="StudioDoorwayVisibilityTests.ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident(1)" methodname="ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident" classname="StudioDoorwayVisibilityTests" runstate="Runnable" seed="2137906944" result="Passed" start-time="2026-11-29 13:46:13Z" end-time="2026-11-29 13:46:13Z" duration="0.131716" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1008" name="ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident(2)" fullname="StudioDoorwayVisibilityTests.ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident(2)" methodname="ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident" classname="StudioDoorwayVisibilityTests" runstate="Runnable" seed="1079490768" result="Passed" start-time="2026-11-29 13:46:13Z" end-time="2026-11-29 13:46:13Z" duration="0.058367" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+          </test-case>
+          <test-case id="1009" name="ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident(3)" fullname="StudioDoorwayVisibilityTests.ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident(3)" methodname="ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident" classname="StudioDoorwayVisibilityTests" runstate="Runnable" seed="2114037800" result="Passed" start-time="2026-11-29 13:46:13Z" end-time="2026-11-29 13:46:13Z" duration="0.049407" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+            <output><![CDATA[Saving results to: C:\Users\김재우\Documents\GitHub\CookAndRun_v0.1\Documentation\Stage5DoorValidation\Results.xml
+]]></output>
+          </test-case>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

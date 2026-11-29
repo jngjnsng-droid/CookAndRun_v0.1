@@ -1,0 +1,19 @@
+Previous asset (superseded by V4; see Revision4.txt): Assets/Sprites/Stage5/Delivery/Resources/Stage5/StudioDoorsV3.png
+Method: built-in image_gen, transparent_background=true.
+Edit target: StudioDoorsV2.png.
+Geometry/thickness reference: Assets/Sprites/Stage3/Delivery/Environment/door_10_outward_right_4.png.
+Output: 1254 x 1254 RGBA; 3 door designs x 4 opening stages.
+Final silhouette width (including handle): 49 to 50 pixels vs closed width 221 pixels.
+Each frame is registered to its measured hinge axis; the final silhouette remains inside the left quarter of the doorway.
+
+Final generation prompt:
+Use case: precise-object-edit. Edit image 1, the 4 column x 3 row burgundy/black studio door animation atlas. Image 2 wooden door sheet is the STRICT reference for thinness, geometry and opening progression, mirrored horizontally because studio hinges are LEFT. Keep 3 rows,4 columns, same 1254x1254 transparent RGBA canvas and cell layout. Keep the existing three door designs and colors, silver lever RIGHT, hinges LEFT. CRITICAL FIX: existing open doors are much too bulky and not nearly open enough. Make side thickness just 4 percent of CLOSED door width (approximately 8 pixels vs closed width 218), like image 2. Remove enormous bolt protrusion; small realistic latch only. Do not enlarge the handle. At final column show a nearly edge-on FULLY OPEN door about 86 degrees: visible total silhouette including handle must occupy at most 25 percent of the CLOSED door width, maximum 54 pixels, NOT the current 110 pixels. Free edge moves LEFT toward the fixed LEFT hinge so the middle and right of a doorway are completely unobstructed. Column closed retains its original dimensions exactly. Column2 should be roughly 80 percent closed width, column3 roughly 48 percent, column4 <=25 percent. Draw actual slim bevel and thin side with warm highlights, correct surface foreshortening, not a crushed flat image. Every hinge stays in the same local x position and same vertical y endpoints in all columns, no lateral drift; do not move door silhouettes to the center of cells. Per-cell hinge x is approximately 69px. Three rows represent burgundy wire-glass, charcoal wire-glass, burgundy diamond padded door. Isolated door leaves only; NO frame, walls, backgrounds, labels. True transparent alpha. Reference image2's proportionate thin visible edge, not exaggerated thick vault door. Ensure final column doors truly reach edge-on and remain under 54px wide, this is essential to keep resident visible in the game.
+
+Validation:
+- StudioDoorFramesTests: 3 passed; includes actual alpha bounds, open/reverse-close registration and doorway center clearance.
+- StudioDoorwayVisibilityTests: 3 passed, constructing the real StudioGuestDoorway with actual StudioCast sprites and StudioHall artwork in an isolated Unity 6000.0.65f1 project.
+- Room1-Open.png, Room2-Open.png, Room3-Open.png: rendered from the real doorway presentation code and visually inspected. Room 2 uses the actual leaning receiving pose.
+- Captures isolate the doorway; they do not include the gameplay HUD or bag/payment panels.
+- All delivery runtime sources recompiled with Unity's C# compiler using existing project references: passed.
+- Full Stage5HallPlayTests were not run in this session.
+
