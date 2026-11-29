@@ -45,6 +45,53 @@ public sealed class StudioRaceSessionTests
     }
 
     [Test]
+    public void ThirdDeliveryInSameFrameAsRivalAssistancePaysAndWinsTogether()
+    {
+        session = new GameSession();
+        Assert.IsTrue(session.StartSelectedChapter(5));
+        Assert.IsTrue(session.ConfigureKitchenFouls(18, 14, 22, 1.8f));
+        for (int room = 1; room <= 2; room++)
+        {
+            ClearEncounter(room);
+            Assert.IsTrue(session.TrySettleStudioOrder(room, Order(room)));
+        }
+
+        ClearEncounter(3);
+        // 60 FPS에서 19.2초에 같은 프레임의 입력을 보낸다. 보조 직원 때문에 두 시계는 다른 값이다.
+        for (int frame = 0; frame < 1152; frame++)
+            session.AdvanceTime(1f / 60f);
+        Assert.Greater(session.RivalElapsedSeconds, session.ElapsedSeconds);
+        Assert.IsTrue(session.TrySettleStudioOrder(3, Order(3)));
+        Assert.AreEqual(3, session.StudioRace.CompletedRooms);
+        Assert.AreEqual(3, session.CompletedOrders);
+        Assert.AreEqual(3000, session.Wallet);
+        Assert.AreEqual(Stage5RacePhase.Won, session.StudioRace.Phase);
+        Assert.IsTrue(session.LastResult.Passed);
+        Assert.IsFalse(session.TrySettleStudioOrder(3, Order(3)));
+        Assert.AreEqual(3000, session.Wallet);
+    }
+
+    [Test]
+    public void WalletOverflowLeavesRoomAndOrderAvailableForRetry()
+    {
+        session = new GameSession(long.MaxValue - 1);
+        Assert.IsTrue(session.StartSelectedChapter(5));
+        ClearEncounter(1);
+        Assert.IsFalse(session.TrySettleStudioOrder(1, Order(1)));
+        Assert.AreEqual(long.MaxValue - 1, session.Wallet);
+        Assert.AreEqual(0, session.CompletedOrders);
+        Assert.AreEqual(0, session.ChapterRevenue);
+        Assert.AreEqual(0, session.StudioRace.CompletedRooms);
+        Assert.AreEqual(Stage5RacePhase.AwaitingDelivery, session.StudioRace.Phase);
+
+        var affordable = new OrderOutcome(session.RunId, 5, "order-1", 1);
+        Assert.IsTrue(session.TrySettleStudioOrder(1, affordable));
+        Assert.AreEqual(long.MaxValue, session.Wallet);
+        Assert.AreEqual(1, session.StudioRace.CompletedRooms);
+        Assert.AreEqual(1, session.CompletedOrders);
+    }
+
+    [Test]
     public void FinalIgnoresLegacyTimeLimitUntilRivalActuallyFinishes()
     {
         var rules = ChapterRules.CreateDefaults();

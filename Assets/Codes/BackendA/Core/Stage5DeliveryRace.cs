@@ -49,7 +49,8 @@ namespace CookAndRun.Progression
         /// <summary>A 시계 담당: 매 영업 시계 갱신 및 입력 직전에 세션의 절대 경과 초로 동기화한다.
         /// 같은 시각을 여러 번 전달해도 회복 시간은 한 번만 흐른다. 완료·잘못된 시간·과거 시간은 false이며 무변경이다.</summary>
         public bool AdvanceTo(double elapsedBusinessSeconds)
-            => AdvanceTo(elapsedBusinessSeconds, rivalElapsedSeconds + elapsedBusinessSeconds - elapsedSeconds);
+            // 같은 프레임의 두 번째 판정에서는 정확히 0초를 더해 사장 시계가 반올림으로 역행하지 않게 한다.
+            => AdvanceTo(elapsedBusinessSeconds, rivalElapsedSeconds + (elapsedBusinessSeconds - elapsedSeconds));
 
         internal bool AdvanceTo(double elapsedBusinessSeconds, double rivalWorkSeconds)
         {

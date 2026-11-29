@@ -250,16 +250,13 @@ namespace CookAndRun.Progression
         /// <summary>A 내부. 선택한 방(1~3)의 주문을 검증하고 정산한다. 세 번째 방이 정확하면 즉시 마감한다.</summary>
         public bool TrySettleStudioOrder(int roomNumber, OrderOutcome outcome)
         {
-            if (StudioRace == null || StudioRace.RoomNumber != roomNumber ||
-                StudioRace.Phase != Stage5RacePhase.AwaitingDelivery || !TryCommitOrder(outcome)) return false;
-            bool accurate = settledOrders[settledOrders.Count - 1].IsAccurate;
-            StudioRace.TryDeliver(roomNumber, accurate, ElapsedSeconds);
+            if (StudioRace == null || !TryCommitOrder(outcome, roomNumber)) return false;
             if (StudioRace.Phase == Stage5RacePhase.Won) FinishChapter();
-            else if (!accurate) FinishChapter("대기실 주문과 다르게 배달했어요!");
+            else if (StudioRace.Phase == Stage5RacePhase.WrongDelivery) FinishChapter("대기실 주문과 다르게 배달했어요!");
             return true;
         }
 
-        private bool TryCommitOrder(OrderOutcome outcome)
+        private bool TryCommitOrder(OrderOutcome outcome, int? studioRoom = null)
         {
             if (ChapterNumber == 0 || outcome == null || !CanAcceptActions || outcome.RunId != RunId ||
                 outcome.ChapterNumber != ChapterNumber || settledOrderIds.Contains(outcome.OrderId)) return false;
@@ -283,6 +280,10 @@ namespace CookAndRun.Progression
             {
                 return false;
             }
+
+            // 금액 검사가 끝난 뒤 대기실 판정을 한 번만 요청한다. 거절된 봉투는 보상과 장부 양쪽에 남기지 않는다.
+            if (studioRoom.HasValue && !StudioRace.TryDeliver(studioRoom.Value, settlement.IsAccurate, ElapsedSeconds))
+                return false;
 
             Wallet = allowNegativeWallet ? newWallet : Math.Max(0, newWallet);
             ChapterRevenue = newRevenue;
