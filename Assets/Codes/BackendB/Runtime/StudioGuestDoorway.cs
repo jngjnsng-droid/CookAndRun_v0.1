@@ -18,13 +18,13 @@ namespace CookAndRun.Delivery
         readonly StudioCast cast;
         readonly RectTransform opening, leaf;
         readonly StudioDoorFrames doorFrames;
-        readonly RectMask2D doorMask;
-        readonly Image guest, legs, hands, envelope, standingGiant;
+        readonly Image guest, legs, hands, envelope;
         readonly DeliveryFirstPersonMotionPack motion;
         readonly Vector2 doorSize;
         readonly Text line;
         readonly RectTransform bubble;
         readonly float floor, poseWaist;
+        const float GiantStandingZoom = 2.08f;
         bool reached;
 
         internal StudioGuestDoorway(RectTransform desk, int room, Stage1DeliveryController scene)
@@ -43,9 +43,7 @@ namespace CookAndRun.Delivery
             Raw(desk, "HallEnd", hall, new Rect(1,0,-1,1), center + Vector2.right * hallSize.x, hallSize);
             var doorCenter = new Vector2(0, floor + doorSize.y / 2);
             opening = Node(desk, "Doorway", doorCenter, doorSize);
-            doorMask = opening.gameObject.AddComponent<RectMask2D>();
-            // 최홍만의 손가락 한 마디가 금색 윗문틀 앞으로 걸쳐 보일 공간.
-            if (room == 2) doorMask.padding = new Vector4(0, 0, 0, -16);
+            opening.gameObject.AddComponent<RectMask2D>();
             var interior = Interiors[room-1];
             float width = interior.height * door.width / door.height;
             var crop = new Rect(interior.center.x - width/2, interior.y, width, interior.height);
@@ -65,13 +63,6 @@ namespace CookAndRun.Delivery
             }
             guest = Picture(opening, "Resident", cast.Guest(room, StudioGuestPose.Idle), Vector2.zero, doorSize);
             SetPose(StudioGuestPose.Idle);
-            if (room == 2)
-            {
-                // 수령 동작의 첫 프레임은 방금까지 보던 전신 그림과 정확히 이어진다.
-                standingGiant = Object.Instantiate(guest, opening);
-                standingGiant.name = "StandingPose";
-                standingGiant.gameObject.SetActive(false);
-            }
             leaf = Raw(opening,"DoorLeaf",hall,UV(door),Vector2.zero,doorSize).rectTransform;
             // 기존 문틀은 보존하고 문짝만 두께가 그려진 각도별 원화로 재생한다.
             // 왼쪽 경첩은 고정하고 오른쪽 손잡이와 래치가 관객 쪽으로 나온다.
@@ -94,7 +85,8 @@ namespace CookAndRun.Delivery
 
         void SetPose(StudioGuestPose pose)
         {
-            var sprite = cast.Guest(room,pose);
+            // 최홍만은 등장과 수령에 같은 전신을 쓴다. 봉투가 닿은 뒤에만 표정이 바뀐다.
+            var sprite = cast.Guest(room, room == 2 && pose == StudioGuestPose.Idle ? StudioGuestPose.Reach : pose);
             guest.sprite = sprite;
             if (room == 2)
             {
@@ -102,13 +94,7 @@ namespace CookAndRun.Delivery
                 var rect = guest.rectTransform;
                 rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, 0);
                 guest.preserveAspect = true;
-                if (pose == StudioGuestPose.Idle)
-                {
-                    float scale = doorSize.y / 210f;
-                    rect.sizeDelta = sprite.rect.size * scale;
-                    rect.anchoredPosition = Vector2.down * (5 * scale);
-                }
-                else SetBracedBody(sprite, 1);
+                PositionGiant(pose == StudioGuestPose.Idle ? GiantStandingZoom : 1);
                 return;
             }
             bool activePose = pose != StudioGuestPose.Idle;
@@ -122,20 +108,14 @@ namespace CookAndRun.Delivery
 
         // 320×400 셀에서 바닥은 위에서 391px, 머리 위 왼손 손마디는 12px 지점이다.
         // 숙이고 나면 모든 컷에서 같은 문틀·바닥을 짚는다. 반대쪽 빈손에만 봉투가 접근한다.
-        void SetBracedBody(Sprite sprite, float zoom)
+        void PositionGiant(float zoom)
         {
-            guest.sprite = sprite;
             float pixelsToDoor = (doorSize.y + 10) / (391 - 12);
-            guest.rectTransform.sizeDelta = sprite.rect.size * pixelsToDoor;
-            guest.rectTransform.localScale = new Vector3(zoom, zoom, 1);
-            guest.rectTransform.anchoredPosition = new Vector2(-8, -9 * pixelsToDoor * zoom);
-        }
-
-        // 숙이면서 문밖으로 나오는 어깨·손은 문틀 앞에, 문 안의 배경은 원래 크기로 그린다.
-        void SetLeanClearance(float lean)
-        {
-            float overhang = (guest.rectTransform.rect.width - doorSize.x) * .5f * lean;
-            doorMask.padding = new Vector4(-overhang, 0, -overhang, -16);
+            var body = guest.rectTransform;
+            body.sizeDelta = guest.sprite.rect.size * pixelsToDoor;
+            body.localScale = new Vector3(zoom, zoom, 1);
+            // 열린 문짝의 우측 가장자리와 오른쪽 문설주 사이에 쥔 손과 양쪽 눈이 함께 보인다.
+            body.anchoredPosition = new Vector2(20, -9 * pixelsToDoor * zoom);
         }
 
         Vector2 GiantParcelCenter(float retract)
@@ -153,22 +133,14 @@ namespace CookAndRun.Delivery
             {
                 HideSpeech();
                 if (room != 2) SetPose(StudioGuestPose.Reach);
-                else leaf.SetSiblingIndex(guest.transform.GetSiblingIndex());
                 reached = true;
             }
             bool giant = room == 2;
             if (giant)
             {
-                // 발바닥을 기준으로 전신 원화 전체를 같은 비율로 움직인다.
-                // 얼굴이 문 위에 있을 때 받는 자세로 전환하고, 봉투가 닿기 전에 문틀을 짚는다.
+                // 한 장의 전신만 움직여 큰 손과 얼굴이 겹치거나 배경이 몸에 비치지 않게 한다.
                 float bow = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.08f, .68f, progress));
-                var pose = progress < .12f ? cast.giantBrace : cast.Guest(room, StudioGuestPose.Reach);
-                SetBracedBody(pose, Mathf.Lerp(1.82f, 1, bow));
-                SetLeanClearance(bow);
-                float reveal = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0, .12f, progress));
-                standingGiant.gameObject.SetActive(reveal < 1);
-                standingGiant.color = new Color(1, 1, 1, 1 - reveal);
-                guest.color = new Color(1, 1, 1, reveal);
+                PositionGiant(Mathf.Lerp(GiantStandingZoom, 1, bow));
             }
             float contact = giant ? .82f : .68f;
             float rise = Mathf.SmoothStep(0,1,Mathf.InverseLerp(giant ? .23f : 0, contact, progress));
@@ -201,17 +173,8 @@ namespace CookAndRun.Delivery
         internal void React(DeliveryResult result)
         {
             hands.gameObject.SetActive(false); envelope.gameObject.SetActive(false);
-            if (standingGiant != null)
-            {
-                standingGiant.gameObject.SetActive(false);
-                guest.color = Color.white;
-            }
             SetPose(result.Success ? StudioGuestPose.Happy : StudioGuestPose.Displeased);
-            if (room == 2)
-            {
-                SetLeanClearance(1);
-                bubble.anchoredPosition = new Vector2(367, 162);
-            }
+            if (room == 2) bubble.anchoredPosition = new Vector2(367, 162);
             bool paymentError = result.PaymentPenaltyPercent > 0 && result.FoodMatches;
             line.text = room switch
             {
@@ -228,11 +191,6 @@ namespace CookAndRun.Delivery
         internal void Shut(float progress)
         {
             bubble.gameObject.SetActive(false);
-            if (room == 2)
-            {
-                leaf.SetAsLastSibling();
-                SetLeanClearance(1 - Mathf.SmoothStep(0, 1, progress));
-            }
             Swing(1-progress);
         }
         internal void Dispose() { foreach(var sprite in owned) Object.Destroy(sprite); }
