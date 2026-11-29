@@ -168,12 +168,8 @@ public static class StoreSetup
             if (!store.products.Any(x => x.id == ProgressionSettings.SpatulaId))
             {
                 var product = Product(store.window, ProgressionSettings.SpatulaId, "SpatulaUpgrade");
-                UnityEventTools.AddPersistentListener(product.buy.onClick, store.BuySpatula);
                 store.products = store.products.Concat(new[] { product }).ToArray();
             }
-            var spatula = store.products.Single(x => x.id == ProgressionSettings.SpatulaId);
-            spatula.title.text = "뒤집개 강화  Lv.0/3";
-            spatula.description.text = $"현재 {store.cooking.PattyCookSeconds(0):0.#}초 · 다음 Lv.1: {store.cooking.PattyCookSeconds(1):0.#}초\n레벨당 1초 단축 · 최대 3레벨";
             ConfigureMerchantDialogue(store); ConfigureCatalogGrid(store);
         }, () => { ImportArt("SpatulaUpgrade"); ImportArt("MerchantSpeechBubble"); PrepareOffers(); }, true);
         Debug.Log("Store merchant dialogue and five-level spatula applied without rebuilding existing buttons.");

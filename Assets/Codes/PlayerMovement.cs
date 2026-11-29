@@ -52,7 +52,6 @@ public class PlayerMovement : MonoBehaviour
     private Animator animator;
 
     private float moveX;
-    private float lastMoveX;
 
     private void Awake()
     {
@@ -114,9 +113,6 @@ public class PlayerMovement : MonoBehaviour
                 !isMoving ? 0f : (isRunning ? 1f : 0.5f)
             );
         }
-
-        if (isMoving)
-            lastMoveX = moveX;
     }
 
     private void FixedUpdate()

@@ -55,7 +55,6 @@ namespace CookAndRun.Cooking
         [SerializeField] private Sprite collectPrompt;
         [SerializeField] private Sprite discardPrompt;
         [SerializeField] private Vector3 promptOffset = new Vector3(0f, 0.8f, 0f);
-        [SerializeField] private Vector2 promptScale = new Vector2(0.12f, 0.12f);
 
         [Header("정렬 (현재 배경 Default/5, 플레이어 Default/10)")]
         [SerializeField] private string sortingLayerName = "Default";
@@ -131,8 +130,6 @@ namespace CookAndRun.Cooking
             cookSeconds = config.cookSeconds; burnAfterSeconds = config.burnAfterSeconds;
             float scale = config.pattyWidth / Mathf.Max(0.01f, rawPatty.bounds.size.x);
             pattyScale = new Vector2(scale, scale);
-            scale = config.promptWidth / Mathf.Max(0.01f, cookPrompt.bounds.size.x);
-            promptScale = new Vector2(scale, scale);
             promptOffset = config.promptOffset;
             ConnectPresentation(inventory, config);
         }
@@ -267,7 +264,7 @@ namespace CookAndRun.Cooking
         {
             if (player != null && !CookAndRun.Stage5.Stage5KitchenPresentation.CanUseKitchenAt(player.position)) return false;
             if (!isActiveAndEnabled || player == null || inputBlocked || BurgerAssemblyOverlay.BlocksKitchenInput || Time.timeScale <= 0f ||
-                flow == null || flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions) ||
+                flow == null || flow.IsLoading ||
                 Input.GetKeyDown(KeyCode.Escape)) return false;
             foreach (GameRuleUI window in ruleWindows)
                 if (window != null && window.IsOpen) return false;

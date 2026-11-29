@@ -99,7 +99,7 @@ namespace CookAndRun.Cooking
         {
             if (inventory == null || Time.timeScale <= 0) return;
             var flow = CookAndRun.Progression.GameFlowController.Instance;
-            if (flow != null && (flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions))) return;
+            if (flow != null && flow.IsLoading) return;
             foreach (var window in ruleWindows)
                 if (window != null && window.IsOpen) return;
             var hud = CookAndRun.Delivery.Stage1Run.Instance == null ? null : CookAndRun.Delivery.Stage1Run.Instance.hud;

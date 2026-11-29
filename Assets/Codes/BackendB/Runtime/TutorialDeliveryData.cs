@@ -26,14 +26,5 @@ namespace CookAndRun.Delivery
             public string response;
         }
         public List<ResponseRule> responses = new List<ResponseRule>();
-        public string GetResponse(DeliveryResult result)
-        {
-            if (result.Success) return successResponse;
-            foreach (var rule in responses)
-                if (!string.IsNullOrEmpty(rule.reasonContains))
-                    foreach (var reason in result.Reasons)
-                        if (reason.Contains(rule.reasonContains)) return rule.response;
-            return failureResponse;
-        }
     }
 }

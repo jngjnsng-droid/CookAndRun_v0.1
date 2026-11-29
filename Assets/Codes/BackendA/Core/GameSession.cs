@@ -92,9 +92,9 @@ namespace CookAndRun.Progression
         /// <summary>회차 식별자. B는 주문 생성 시 보관하고 완료 시 OrderOutcome에 그대로 전달한다.</summary>
         public int RunId { get; private set; }
         /// <summary>B 표시 읽기: 현재 회차 조우/쟁탈 상태. 변경은 GameFlowController를 통한다.</summary>
-        public NeighborhoodTugState Stage3Tug {get;private set;}=new NeighborhoodTugState();
+        public NeighborhoodTugState Stage3Tug {get;private set;}
         /// <summary>B 공원 표시용 현재 회차 도주 위치·방향·점프 높이. 씬 왕복 때 읽고 도주 시작·갱신은 Flow를 호출한다.</summary>
-        public NeighborhoodTugState Stage4CourierChase {get;private set;}=new NeighborhoodTugState();
+        public NeighborhoodTugState Stage4CourierChase {get;private set;}
         /// <summary>B 공원 표시 읽기: 현재 회차의 경쟁사 직원 포박 여부. 변경은 Flow를 호출한다.</summary>
         public bool Stage4CourierBound { get; private set; }
         /// <summary>B 공원 안내 읽기: 주문 세 건 성공 후 포획 대기 상태인지 읽는다.</summary>

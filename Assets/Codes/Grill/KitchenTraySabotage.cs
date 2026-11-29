@@ -41,7 +41,7 @@ namespace CookAndRun.Cooking
         Phase phase;
         int runToken = -1;
         float age, fallingAge, height, doorOpen, movedDistance, footstepDistance;
-        bool spilledThisEvent, trayHeld, trayInFlight;
+        bool trayHeld, trayInFlight;
         int carryFrame;
         float trayFlightAge, releaseAngle, emergeDuration, crawlAge;
         Vector3 throwOrigin, trayGripOffset, throwVelocity;
@@ -298,7 +298,7 @@ namespace CookAndRun.Cooking
         }
         void ResetAttempt()
         {
-            phase = Phase.Waiting; age = 0; spilledThisEvent = false; spillsThisAttempt = 0; runToken = -1;
+            phase = Phase.Waiting; age = 0; spillsThisAttempt = 0; runToken = -1;
             movedDistance = footstepDistance = crawlAge = 0;
             ClearFallingPatties(); RestoreTrayPose(); SetDoorOpen(0); SetVisible(false);
         }
@@ -332,7 +332,7 @@ namespace CookAndRun.Cooking
             if (phase == Phase.Cooldown && (age += delta) >= settings.cooldownSeconds) ChangePhase(Phase.Waiting);
             if (phase == Phase.Waiting && PattyTrayStock.Instance.Count >= Mathf.Max(1, settings.requiredPatties))
             {
-                spilledThisEvent = false; crawlAge = 0;
+                crawlAge = 0;
                 RestoreTrayPose();
                 ChangePhase(Phase.OpeningDoor);
             }
@@ -514,7 +514,7 @@ namespace CookAndRun.Cooking
         void SpillFromHeldTray()
         {
             // 기존 재고를 바꾸기 전에 실제 패티의 월드 위치/회전을 보관한다. 표시 수를 임의로 줄이지 않는다.
-            spilledThisEvent = true; ClearFallingPatties(); fallingAge = 0;
+            ClearFallingPatties(); fallingAge = 0;
             var originals = pattyTray.DisplayedPatties;
             for (int i = 0; i < originals.Count; i++)
             {

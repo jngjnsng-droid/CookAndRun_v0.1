@@ -116,7 +116,7 @@ namespace CookAndRun.Presentation
         {
             CacheUiReferences();
             GameplayLoadingBridge.ShopChanged += Refresh;
-            SetCatalog(true); Refresh(); Layout();
+            ShowCatalog(); Refresh(); Layout();
         }
         void OnDisable() { GameplayLoadingBridge.ShopChanged -= Refresh; }
         void OnValidate() { cachedProducts = null; cachedBack = null; layoutDirty = true; }
@@ -224,10 +224,6 @@ namespace CookAndRun.Presentation
         public void DecreaseAppliedLevel(string id) => ChangeLevel(id, -1);
         /// <summary>상점 + 버튼이 영구 상품 ID를 전달한다. 보유한 최대 3단계 안에서 1 높이며 실패하면 현재 선택을 유지한다.</summary>
         public void IncreaseAppliedLevel(string id) => ChangeLevel(id, 1);
-        public void LowerSpatulaLevel() => ChangeLevel(ProgressionSettings.SpatulaId, -1);
-        public void HigherSpatulaLevel() => ChangeLevel(ProgressionSettings.SpatulaId, 1);
-        public void LowerFryerLevel() => ChangeLevel(ProgressionSettings.FryerSpeedMachineId, -1);
-        public void HigherFryerLevel() => ChangeLevel(ProgressionSettings.FryerSpeedMachineId, 1);
         void ChangeLevel(string id, int delta)
         {
             if (leaving || !IsCatalogOpen) return;
@@ -242,14 +238,13 @@ namespace CookAndRun.Presentation
         public void OpenCatalog()
         {
             if (leaving || IsCatalogOpen || openShop == null || !openShop.interactable) return;
-            SetCatalog(true); Refresh(); Layout();
+            ShowCatalog(); Refresh(); Layout();
         }
-        public void CloseCatalog() { SetCatalog(false); Refresh(); }
-        void SetCatalog(bool visible)
+        void ShowCatalog()
         {
             layoutDirty = true;
-            if (catalogLayer != null) catalogLayer.SetActive(visible);
-            if (openShop != null) openShop.gameObject.SetActive(!visible);
+            if (catalogLayer != null) catalogLayer.SetActive(true);
+            if (openShop != null) openShop.gameObject.SetActive(false);
         }
         /// <summary>상점 설치/편집 담당이 배치를 명시적으로 갱신할 때 호출한다. 화면만 갱신하며 구매·재고·저장은 변경하지 않는다.</summary>
         public void RefreshLayout() => Layout();
