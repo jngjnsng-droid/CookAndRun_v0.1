@@ -1,0 +1,17 @@
+Previous asset (superseded by V3; see Revision3.txt): Assets/Sprites/Stage5/Delivery/Resources/Stage5/StudioDoorsV2.png
+Method: built-in image_gen (transparent_background=true).
+Reference: Assets/Sprites/Stage5/Delivery/Resources/Stage5/StudioHall.png
+Output: 1254 x 1254 RGBA, 4 columns x 3 rows.
+Rows: burgundy wire-glass door, charcoal wire-glass door, burgundy padded door.
+Columns: closed, slightly open, half open, open.
+The prompt requested nominal angles; the artwork is stylized and is not a measured 3D rotation.
+
+Final generation prompt:
+Use case: stylized-concept. Create ONE production game animation sprite atlas PNG with real transparent alpha background, a precise 4 COLUMN x 3 ROW grid of twelve isolated thick solid door leaves. Match the warm shaded pixel-art game environment in the reference, preserving the three existing doors' designs. NO wall, NO frame, NO room, NO signage, NO text, NO gridlines. Row 1: burgundy door with upper rectangular diamond-wire reinforced window, silver horizontal lever handle on RIGHT, hinges LEFT, lower inset rectangle. Row 2: charcoal black door with tall diamond-wire upper window, silver lever handle on RIGHT, hinges LEFT, lower inset rectangle. Row 3: burgundy padded diamond tufted solid door, no window, silver lever handle RIGHT, hinges LEFT. Each row shows same single door at closed 0 degrees, 25 degrees open, 50 degrees open, 78 degrees open. Doors swing OUTWARD toward viewer about their LEFT vertical hinge, RIGHT latch/handle edge comes toward viewer, never reverse handle side. At open angles show a substantial thick, shaded RIGHT latch edge with visible bevel, strike plate, latch bolt, sculpted silver handle that protrudes with correct foreshortening. This is solid joinery, not paper. Consistent lighting, exact same design and hinges in each row. Use 1536x1536 canvas with each cell 384x512. Within EVERY cell register the LEFT HINGE vertical axis at x=80, from y=64 to y=448, midpoint y=256, independent of angle. Closed leaf right edge x=326. Keep hinge position and height FIXED between frames, the far free edge grows slightly in perspective and moves left as it opens. All sprites fully inside their cells with transparent padding. Medium bold pixel-art outlines, rich warm highlights, metal thickness 12-16 pixels visibly drawn in the open poses. Do NOT include the reference hallway or any backgrounds. Exactly twelve doors, evenly spaced grid. Make windows dark opaque glass with wire mesh, not holes.
+
+Validation:
+- Visually inspected the generated atlas for door thickness, latch, lever and hinge direction.
+- StudioDoorFramesTests: 3 passed, 0 failed in an isolated Unity 6000.0.65f1 project using the actual PNG and runtime frame player.
+- Recompiled all Assets/Codes/BackendB/Runtime sources using Unity's C# compiler and the existing project references: passed.
+- Stage5HallPlayTests expectations updated for the new atlas; full hall play tests were not run in this session.
+- In-game visual review remains outstanding.

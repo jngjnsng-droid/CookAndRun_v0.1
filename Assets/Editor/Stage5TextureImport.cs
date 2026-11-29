@@ -9,7 +9,7 @@ public sealed class Stage5TextureImport : AssetPostprocessor
         if (!assetPath.StartsWith("Assets/Sprites/Stage5/") || !assetPath.Contains("/Resources/Stage5/")) return;
         var name=System.IO.Path.GetFileNameWithoutExtension(assetPath);
         if (name != "DuelKitchen" && name != "Rival" && name != "Protagonist" &&
-            name != "ProtagonistIdleWalkV4" && !name.StartsWith("ProtagonistRunV") &&
+            name != "ProtagonistIdleWalkV4" && !name.StartsWith("StudioDoorsV") && !name.StartsWith("ProtagonistRunV") &&
             !name.StartsWith("RivalRunV") && !name.StartsWith("RivalGauge")) return;
         var importer = (TextureImporter)assetImporter;
         importer.textureType = TextureImporterType.Default; importer.isReadable = true;

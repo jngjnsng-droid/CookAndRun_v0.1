@@ -221,7 +221,12 @@ public sealed class Stage5HallPlayTests
                 var speech = guest.transform.Find("Desk/Reaction").GetComponentInChildren<Text>();
                 Assert.That(speech.text, Does.Contain(room == 1 ? "기자 회견" : room == 2 ? "손을 내릴게요" : "사장님"));
                 var leaf=guest.transform.Find("Desk/Doorway/DoorLeaf");
-                Assert.Less(leaf.localScale.x,.1f,"열린 문을 통과해 손님이 보여야 한다.");
+                Assert.AreEqual(Vector3.one, leaf.localScale, "문을 가로로 찌그러뜨리지 않는다.");
+                var doorImage = leaf.GetComponent<RawImage>();
+                Assert.AreEqual("StudioDoorsV4", doorImage.texture.name, "얇은 옆면과 작은 경첩을 그린 열림 원화를 사용한다.");
+                Assert.That(doorImage.uvRect.x, Is.EqualTo(940f / 1254).Within(.001f), "최종 열림 컷을 표시한다.");
+                Assert.IsNull(leaf.GetComponent<BaseMeshEffect>(), "한 장의 문을 메시로 납작하게 투영하지 않는다.");
+                Assert.IsFalse(leaf.GetComponent<RawImage>().maskable, "바깥으로 열린 문을 출입구 마스크로 자르지 않는다.");
                 var resident=guest.transform.Find("Desk/Doorway/Resident").GetComponent<Image>();
                 if (room == 2)
                 {
