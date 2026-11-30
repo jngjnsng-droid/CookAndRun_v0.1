@@ -241,6 +241,11 @@ namespace CookAndRun.Opening
             SetFrame(resolve[3]); yield return WaitForPresentation(Mathf.Max(0,ReadSeconds(settings.startLine,settings.startSeconds)-.45f));
             Say(null);
             yield return MoveCamera(closePosition, closeSize, cameraPosition, cameraSize, 0.8f);
+            CompleteOpening();
+        }
+
+        private void CompleteOpening()
+        {
             if (GameplayLoadingBridge.IsTutorialMode)
             {
                 GameplayLoadingBridge.ConfirmTutorialRules();
@@ -458,8 +463,50 @@ namespace CookAndRun.Opening
             }
             dialogueCard.Show(text, face);
         }
-        /// <summary>프론트 입력 담당: 오프닝 중 호출. 인자/반환 없음. 연출만 건너뛰며 튜토리얼 안내와 첫 주문 확인은 유지한다.</summary>
-        public void Skip() { if (holding && !restored) skip = true; }
+        /// <summary>프론트 입력 담당: 오프닝 중 호출. 인자/반환 없음. 현재 화면을 짧게 페이드 아웃/인한 뒤 연출을 건너뛴다. 전환 중 중복/시스템 메뉴 요청은 무시하고 첫 주문 확인은 유지한다.</summary>
+        public void Skip()
+        {
+            if (!holding || restored || skip || GameplayLoadingBridge.IsSystemMenuOpen) return;
+            skip = true;
+            if (blocker == null) return;
+            // 진행 중인 연출의 끝 좌표로 순간 이동하지 않고 현재 구도에서 전환한다.
+            StopAllCoroutines();
+            StartCoroutine(SkipToFirstOrder());
+        }
+        private IEnumerator SkipToFirstOrder()
+        {
+            skipRing.SetVisible(false);
+            blocker.transform.SetAsLastSibling();
+            yield return FadeSkip(0, 1, .25f);
+            Say(null);
+            phoneCut.alpha = 0;
+            phoneCut.gameObject.SetActive(false);
+            money.gameObject.SetActive(false);
+            notice.enabled = false;
+            playerTransform.position = playerStartPosition;
+            view.transform.position = cameraPosition;
+            view.orthographicSize = cameraSize;
+            actor.gameObject.SetActive(false);
+            playerRenderer.sprite = originalSprite;
+            playerRenderer.enabled = playerWasVisible;
+            yield return FadeSkip(1, 0, .4f);
+            // 화면이 밝아질 때까지 기존 로딩 잠금을 유지해 이동/첫 주문 입력을 차단한다.
+            CompleteOpening();
+        }
+        private IEnumerator FadeSkip(float from, float to, float seconds)
+        {
+            float elapsed = 0;
+            blocker.color = new Color(0, 0, 0, from);
+            while (elapsed < seconds)
+            {
+                if (GameplayLoadingBridge.IsSystemMenuOpen) { yield return null; continue; }
+                elapsed += Time.unscaledDeltaTime;
+                blocker.color = new Color(0, 0, 0,
+                    Mathf.Lerp(from, to, Mathf.SmoothStep(0, 1, Mathf.Clamp01(elapsed / seconds))));
+                yield return null;
+            }
+            blocker.color = new Color(0, 0, 0, to);
+        }
         private void Update()
         {
             if (skipRing == null) return;

@@ -25,6 +25,7 @@ namespace CookAndRun.Presentation
         TutorialPortraitDialogue dialoguePanel;
         Text nextHint;
         readonly HashSet<string> readLines = new HashSet<string>();
+        const string BurnDialogue = "앗... 불조절 좀 해야겠다. 패티가 타버렸네...";
         string currentLine;
         bool dialogueSpaceReleased;
         bool focusOrderRow;
@@ -107,10 +108,31 @@ namespace CookAndRun.Presentation
         void FinishDialogue()
         {
             if (currentLine == null || !dialoguePanel.isActiveAndEnabled || GameplayLoadingBridge.IsSystemMenuOpen) return;
+            if (currentLine == BurnDialogue && !GameplayLoadingBridge.ConfirmTutorialBurn()) return;
             readLines.Add(currentLine);
             currentLine = null;
             dialoguePanel.gameObject.SetActive(false);
             changedAt = Time.unscaledTime;
+        }
+
+        void UpdateBurnDialogue()
+        {
+            var grill = Object.FindFirstObjectByType<GrillSystem>();
+            if (!GameplayLoadingBridge.CanGuideTutorial || GameplayLoadingBridge.IsSystemMenuOpen ||
+                GameplayLoadingBridge.TutorialBurnExplained || grill == null || grill.TutorialPattyState != PattyState.Burnt)
+            {
+                HideDialogue();
+                return;
+            }
+            if (currentLine != BurnDialogue)
+            {
+                currentLine = BurnDialogue;
+                dialogueSpaceReleased = false;
+                dialoguePanel.Show(BurnDialogue, art.surprised);
+            }
+            bool pressed = Keyboard.current?.spaceKey.isPressed == true;
+            if (dialogueSpaceReleased && pressed) FinishDialogue();
+            dialogueSpaceReleased = !pressed;
         }
 
         void HideDialogue()
@@ -154,7 +176,7 @@ namespace CookAndRun.Presentation
         void Update()
         {
             cardVisibility.alpha=1;
-            if(showingCookingLesson){HideDialogue();panel.SetActive(false);return;}
+            if(showingCookingLesson){UpdateBurnDialogue();panel.SetActive(false);return;}
             if(GameplayLoadingBridge.IsTutorialMode && GameplayLoadingBridge.GuideStep==TutorialGuideStep.StageRules && !GameplayLoadingBridge.IsSceneSwitching) {
                 HideDialogue();panel.SetActive(false);HideTarget();
                 if(!showingRules){showingRules=true;StartCoroutine(ShowRules());}
@@ -182,14 +204,12 @@ namespace CookAndRun.Presentation
             assemblyController=Object.FindFirstObjectByType<BurgerAssemblyController>();
             var state=GameplayLoadingBridge.GuideStep;
             var lessonGrill=Object.FindFirstObjectByType<GrillSystem>();var lessonFryer=Object.FindFirstObjectByType<FryerSystem>();
-            if (state == TutorialGuideStep.CookPatty && lessonGrill != null &&
-                lessonGrill.TutorialPattyState == PattyState.Burnt && !GameplayLoadingBridge.TutorialBurnExplained)
-                GameplayLoadingBridge.ConfirmTutorialBurn();
-            bool pattyLesson= state==TutorialGuideStep.CookPatty && !GameplayLoadingBridge.TutorialPattyLessonRead && lessonGrill!=null && GameplayLoadingBridge.TutorialBurnExplained &&
-                (lessonGrill.TutorialPattyState==PattyState.Burnt || lessonGrill.TutorialPattyState==PattyState.Cooking);
+            bool pattyLesson= state==TutorialGuideStep.CookPatty && !GameplayLoadingBridge.TutorialPattyLessonRead && lessonGrill!=null &&
+                (lessonGrill.TutorialPattyState==PattyState.Burnt ||
+                 GameplayLoadingBridge.TutorialBurnExplained && lessonGrill.TutorialPattyState==PattyState.Cooking);
             bool friesLesson=state==TutorialGuideStep.FryFries && !GameplayLoadingBridge.TutorialFriesLessonRead && lessonFryer!=null && lessonFryer.TutorialCookingState==PattyState.Cooking;
             if((pattyLesson || friesLesson) && !ownedPacking && GameplayLoadingBridge.CanGuideTutorial) {
-                showingCookingLesson=true;HideDialogue();panel.SetActive(false);HideTarget();
+                showingCookingLesson=true;UpdateBurnDialogue();panel.SetActive(false);HideTarget();
                 uiTarget = null;
                 arrowFromAbove = true;
                 Target(friesLesson ? lessonFryer.TutorialTargetPosition : lessonGrill.TutorialTargetPosition, "");

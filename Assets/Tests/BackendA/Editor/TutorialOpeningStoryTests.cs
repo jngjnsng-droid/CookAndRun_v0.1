@@ -88,6 +88,28 @@ public sealed class TutorialOpeningStoryTests
         {
             opening.GetType().GetMethod("Skip").Invoke(opening,null);
             opening.GetType().GetMethod("Skip").Invoke(opening,null);
+            var fade = opening.GetComponentsInChildren<Image>(true).Single(image => image.name == "InputBlocker");
+            var cameraBefore = Camera.main.transform.position;
+            var sizeBefore = Camera.main.orthographicSize;
+            Assert.IsTrue(GameplayLoadingBridge.IsLoading);
+            Assert.IsFalse(Stage1HUD.OpeningOrderReady);
+            yield return Until(() => fade.color.a > .05f);
+            Assert.Less(fade.color.a, 1f, "검정 화면으로 즉시 바뀌지 않는다.");
+            Assert.AreEqual(cameraBefore, Camera.main.transform.position);
+            Assert.AreEqual(sizeBefore, Camera.main.orthographicSize);
+            flow.SetSystemMenuOpen(true);
+            float pausedAlpha = fade.color.a;
+            yield return new WaitForSecondsRealtime(.15f);
+            Assert.AreEqual(pausedAlpha, fade.color.a, "시스템 메뉴 중에는 전환을 멈춘다.");
+            flow.SetSystemMenuOpen(false);
+            Capture("SkipFadeOut");
+            yield return Until(() => fade.color.a >= .99f);
+            Assert.IsFalse(flow.CanAcceptActions);
+            yield return Until(() => fade.color.a < .8f);
+            Assert.Greater(fade.color.a, 0f, "주방을 서서히 다시 밝힌다.");
+            Assert.IsFalse(flow.CanAcceptActions);
+            Assert.IsNull(GameObject.Find("TutorialPhoneCut"));
+            Capture("SkipFadeIn");
         }
         else
         {

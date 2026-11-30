@@ -1425,3 +1425,9 @@ Stage2만 `stage2`의 학교 주문·포장 시계·C 즉시 은신·F부터 1�
 - 튜토리얼은 기존 중앙 안내와 포장 배치를 유지한다. 본편의 통합 주문서·포장 개선 및 이동 연출 차단은 함께 사용하되, 사장 대사 중 입력 제한과 첫 주문 확인 중 이동 제한도 유지한다.
 - 표시 담당은 주문·재고·시간을 직접 변경하지 않는다. 기존 진행 요청은 `GameFlowController`를 통하며 `Session`은 표시/판정용 조회로 사용한다.
 - 병합 검증: 별도 복사본의 Unity 6000.0.65f1 EditMode 집중 검사 77개 중 57개 통과, 20개 실패. 조리 안내 관련 실패 4개는 병합 전 tutorial에서도 재현했다. 나머지 실패 원인은 미확정이며 전체 통과를 의미하지 않는다. 결과는 `TutorialTestMergeValidation/`에 보관한다.
+
+- 첫 패티 과열 안내 복구: 첫 패티가 타면 하단에 “앗... 불조절 좀 해야겠다. 패티가 타버렸네...”와 기존 패티 굽는 과정 설명(조리·완성·탐 이미지/게이지)을 함께 표시한다. 과정 설명 아래 문구는 “F 키를 눌러서 패티를 치우세요.”이며 별도 F 키 이미지 카드는 만들지 않는다. 대사를 Space/다음 버튼으로 넘길 때만 기존 `GameFlowController.ConfirmTutorialBurn`을 호출한다. 확인 전에는 폐기할 수 없으며, 확인 후 F로 치우고 새 패티를 올릴 때도 같은 과정 설명을 유지하며 조리 시간 안내로 전환한다. 시스템 메뉴 중에는 확인하지 않는다.
+- 검증: `TutorialLessonRevisionTests.PattyCooksNaturallyWithoutSpaceAndLessonCloses` 통과. 첫 과열 시 대사·기존 조리 과정 이미지 동시 표시, 확인 전 폐기 차단, 시스템 메뉴 중 확인 차단, 대사 확인 후 폐기·새 패티 자연 조리·회수를 검사했다. 결과와 화면은 `TutorialBurnValidation/`에 보관한다.
+
+- 튜토리얼 오프닝 `KitchenOpening.Skip()`은 현재 구도에서 0.25초 페이드 아웃 → 카메라/배우 복원 → 0.4초 페이드 인 후 첫 주문 확인으로 이어진다. 기존 입력 차단 이미지를 재사용하며 전환 완료까지 로딩 잠금을 유지한다. 중복 스킵은 무시하고 시스템 메뉴 중에는 전환을 멈춘다.
+- 스킵 전환 검증: `SkippingPhonePreservesBriefingAndFirstOrder`, `DisablingDuringPhoneRestoresPlayerCameraAndLoading`, `PhoneBalanceSighNewsDreamAndFirstOrderKeepGameplayState` 3개 통과. 페이드 중 카메라 유지·입력 차단·메뉴 일시정지와 완료 후 첫 주문/재화 보존을 확인했다. 결과는 `TutorialSkipValidation/`에 보관한다.

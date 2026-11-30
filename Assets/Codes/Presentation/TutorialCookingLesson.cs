@@ -8,7 +8,7 @@ using UnityEngine.UI;
 using UnityEngine.InputSystem;
 namespace CookAndRun.Presentation
 {
-    /// <summary>실제 조리를 시작했을 때 상단 중앙에서 익음/탐/게이지를 설명한다. 음식 지급과 실제 조리 상태는 변경하지 않는다.</summary>
+    /// <summary>첫 패티 과열 또는 실제 조리 시작 시 상단 중앙에서 익음/탐/게이지를 설명한다. 음식 지급과 실제 조리 상태는 변경하지 않는다.</summary>
     public sealed class TutorialCookingLesson : MonoBehaviour
     {
         /// <summary>프론트/검증 담당이 현재 조리 안내 카드의 위치를 읽는다. Present 전에는 null이다.</summary>
@@ -17,7 +17,7 @@ namespace CookAndRun.Presentation
         public Button ContinueButton { get; private set; }
         GameObject root;bool confirmed;
         readonly List<Sprite> owned=new List<Sprite>();
-        /// <summary>안내 담당이 0번 패티/튀김의 실제 Cooking 상태에서 한 번 호출한다. fries=true는 튀김.
+        /// <summary>안내 담당이 0번 첫 패티의 Burnt 상태 또는 패티/튀김의 Cooking 상태에서 호출한다. fries=true는 튀김.
         /// cook/burn은 실제 설정 시간(초). 이동/조리를 잠그지 않고 S 키로 조리 시간 생략만 A에 요청한다. 자연 완성/다른 단계에서는 닫는다.</summary>
         public IEnumerator Present(Transform parent,bool fries,double cook,double burn)
         {
@@ -52,7 +52,7 @@ namespace CookAndRun.Presentation
                 bool practicing = !fries && grill != null && (grill.TutorialPattyState == PattyState.Burnt || grill.TutorialPattyState == PattyState.Empty);
                 if ((!cooking && !practicing) || GameplayLoadingBridge.GuideStep!=(fries?TutorialGuideStep.FryFries:TutorialGuideStep.CookPatty))break;
                 hint.text = cooking ? "S 키를 누르면 조리 시간을 건너뛰어요." :
-                    grill.TutorialPattyState == PattyState.Burnt ? "그릴 앞에서 F 키를 누르세요." : "다시 F 키를 눌러 새 패티를 올리세요.";
+                    grill.TutorialPattyState == PattyState.Burnt ? "F 키를 눌러서 패티를 치우세요." : "다시 F 키를 눌러 새 패티를 올리세요.";
                 bool visible = GameplayLoadingBridge.CanGuideTutorial && !BurgerAssemblyOverlay.BlocksKitchenInput;
                 root.SetActive(visible);
                 var skipKey = Keyboard.current?.sKey;
