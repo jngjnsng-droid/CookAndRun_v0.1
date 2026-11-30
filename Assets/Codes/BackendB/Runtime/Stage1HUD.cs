@@ -31,14 +31,14 @@ namespace CookAndRun.Delivery
         [SerializeField] Text walletValue, stageSummary;
         Flow displayFlow;
         bool HasCounterPanels => statusGroup != null && timerPanel != null && moneyPanel != null && walletValue != null && stageSummary != null;
-        /// <summary>조립 화면 표시 담당이 읽는 공용 헤더와 스테이지 이미지 연결 여부.</summary>
-        public RectTransform HeaderRect => UseCounterPanels ? statusGroup : timerRoot;
+        /// <summary>조립·배달 표시 담당이 읽는 공용 헤더. 결승은 상단 카운터와 타이머를 쓰지 않아 null을 반환한다.</summary>
+        public RectTransform HeaderRect => run?.IsStudio == true ? null : UseCounterPanels ? statusGroup : timerRoot;
         public bool HasStagePanel => stagePanel != null;
         // 4번 주방과 조립은 3번의 중앙 타이머와 주문 창을 공유한다.
         bool UsesStage4CookingLayout => run != null && run.StageNumber == 4 &&
             (SceneManager.GetActiveScene().name == "Kitchen" || AssemblyOpen);
         internal bool UsesParkDeliveryLayout => run?.StageNumber == 4 && SceneManager.GetActiveScene().name == "Stage4_Delivery";
-        bool UseCounterPanels => HasCounterPanels && run != null && !run.IsTutorial && !run.IsSchool &&
+        bool UseCounterPanels => HasCounterPanels && run != null && !run.IsTutorial && !run.IsSchool && !run.IsStudio &&
             Flow.Instance != null && Flow.Instance.Session.ChapterNumber > 1 && run.StageNumber != 3 && !UsesStage4CookingLayout && !UsesParkDeliveryLayout;
         bool AssemblyOpen => CookAndRun.Cooking.BurgerAssemblyHud.Active != null || SceneManager.GetActiveScene().name=="Making_Burger";
         Stage1Run run;
@@ -181,8 +181,8 @@ namespace CookAndRun.Delivery
         void LateUpdate() {
             SyncDestinationOrders();
             RefreshResponsiveLayout();
-            // 작은 타이머 UI(0/1번)에는 재화 칸이 없다. 숨긴 칸을 따라가는 정산 금액 효과도 생략한다.
-            CookAndRun.Feedback.SessionFeedback.Bind(TimerRect, UseCounterPanels && !(run != null && run.IsStudio && delivery != null && delivery.IsModalOpen) ? moneyPanel.rectTransform : null,
+            // 재화 칸을 표시하는 화면에만 정산 금액 효과를 연결한다.
+            CookAndRun.Feedback.SessionFeedback.Bind(TimerRect, UseCounterPanels ? moneyPanel.rectTransform : null,
                 resultImage!=null?resultImage.rectTransform:null);
         }
         void SyncDestinationOrders()
@@ -291,8 +291,6 @@ namespace CookAndRun.Delivery
             if(DeliveryUiLayout.ResidentialFirstPerson!=null || (parkDelivery && automaticDestinationView))panelTop=16;
             if(compact && DeliveryUiLayout.Visible(timerRoot))
                 panelTop=Mathf.Max(panelTop,root.rect.yMax-InHudSpace(timerRoot,root).yMin+8);
-            if(run!=null && run.IsStudio && UseCounterPanels)
-                panelTop=Mathf.Max(panelTop,root.rect.yMax-InHudSpace(top,root).yMin+8);
             if(run!=null && (run.IsTutorial || run.IsSchool || run.IsStudio || run.StageNumber==1)) {
             bool schoolAssembly=assembly && run!=null;
             if(schoolAssembly && CookAndRun.Cooking.BurgerAssemblyHud.Active!=null)
@@ -397,7 +395,7 @@ namespace CookAndRun.Delivery
             float width=240*scale, gap=12*scale;
             top.anchorMin=new Vector2(0,1);top.anchorMax=Vector2.one;top.pivot=new Vector2(.5f,1);
             top.anchoredPosition=new Vector2(0,-12);
-            timerPanel.gameObject.SetActive(!run.IsStudio);
+            timerPanel.gameObject.SetActive(true);
             PlaceCounterPanel(timerPanel,width);
             PlaceCounterPanel(moneyPanel,width);
             CounterValueArea(status);CounterValueArea(walletValue);
@@ -417,10 +415,8 @@ namespace CookAndRun.Delivery
                 FitCounterValue(stageSummary);
             }
             else HeaderDetail(stageSummary,width*2+gap+16,6,32,26);
-            // 결승은 왼쪽에 주문 버튼을 두고 중앙에 진행 상황, 오른쪽에 보유금을 표시한다.
-            float counterLeft=run.IsStudio?top.rect.width-2*width-gap:0;
-            timerPanel.rectTransform.anchoredPosition=new Vector2(counterLeft,-(headerHeight-PanelHeight(timerPanel,width))/2);
-            moneyPanel.rectTransform.anchoredPosition=new Vector2(counterLeft+width+gap,-(headerHeight-PanelHeight(moneyPanel,width))/2);
+            timerPanel.rectTransform.anchoredPosition=new Vector2(0,-(headerHeight-PanelHeight(timerPanel,width))/2);
+            moneyPanel.rectTransform.anchoredPosition=new Vector2(width+gap,-(headerHeight-PanelHeight(moneyPanel,width))/2);
             // 주문 도착 문구는 별도 알림 카드가 소유한다. 헤더에서 재배치하지 않는다.
             modeLabel.color=GameplayLoadingBridge.IsKitchenScene(SceneManager.GetActiveScene().name)?new Color(1,.95f,.8f):DeliveryReadableStyle.Ink;
             top.sizeDelta=new Vector2(-32,headerHeight);
