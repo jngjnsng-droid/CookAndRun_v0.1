@@ -9,7 +9,7 @@ using Flow = CookAndRun.Progression.GameFlowController;
 namespace CookAndRun.Audio
 {
     /// <summary>표현 담당이 사용하는 효과음 종류. 시간·주문·재화 판정에는 사용하지 않는다.</summary>
-    public enum SoundCue { Click, Cancel, Rejected, OrderPaper, Ingredient, BurgerReady, Packed, DeliverySuccess, DeliveryFailure, StageSuccess, StageFailure, GrillStart, FryerStart, Knock, Bell, Handoff, DoorClose, DrinkPickup, FoodPickup, Discard, KnockTap, OrderArrived, CookingReady, TrayPlace, FoodDeposit, BagOpen, TimeWarning, TutorialStep, DoorOpen, FootstepKitchen, FootstepOutdoor, NpcStep, Departure, MenuOpen }
+    public enum SoundCue { Click, Cancel, Rejected, OrderPaper, Ingredient, BurgerReady, Packed, DeliverySuccess, DeliveryFailure, StageSuccess, StageFailure, GrillStart, FryerStart, Knock, Bell, Handoff, DoorClose, DrinkPickup, FoodPickup, Discard, KnockTap, OrderArrived, CookingReady, TrayPlace, FoodDeposit, BagOpen, TimeWarning, TutorialStep, DoorOpen, FootstepKitchen, FootstepOutdoor, NpcStep, Departure, MenuOpen, MainMenuHover, EffectsVolumePreview, PurchaseSuccess }
     /// <summary>프론트가 실제 NPC에 맞춰 지정하는 음성. None은 NPC가 없는 현관이며 음성을 재생하지 않는다.</summary>
     public enum NpcVoice { None, Female, Male }
 
@@ -18,7 +18,7 @@ namespace CookAndRun.Audio
     public sealed class GameAudio : MonoBehaviour
     {
         const string Root = "Audio/CookAndRun/";
-        static readonly string[] Files = { "01-click", "02-cancel", "03-rejected", "04-order-paper", "05-ingredient", "06-burger-ready", "07-packed", "08-delivery-success", "09-delivery-failure", "10-stage-success", "11-stage-failure", "12-grill-start", "13-fryer-start", "14-knock", "15-bell", "16-handoff", "17-door-close", "18-drink-pickup", "19-food-pickup", "20-discard", "21-knock-tap", "22-order-arrived", "23-cooking-ready", "24-tray-place", "25-food-deposit", "26-bag-open", "27-time-warning", "28-tutorial-step", "29-door-open", "30-step-kitchen", "31-step-outdoor", "32-npc-step", "33-departure", "34-menu-open" };
+        static readonly string[] Files = { "01-click", "02-cancel", "03-rejected", "04-order-paper", "05-ingredient", "06-burger-ready", "07-packed", "08-delivery-success", "09-delivery-failure", "10-stage-success", "11-stage-failure", "12-grill-start", "13-fryer-start", "14-knock", "15-bell", "16-handoff", "17-door-close", "18-drink-pickup", "19-food-pickup", "20-discard", "21-knock-tap", "22-order-arrived", "23-cooking-ready", "24-tray-place", "25-food-deposit", "26-bag-open", "27-time-warning", "28-tutorial-step", "29-door-open", "30-step-kitchen", "31-step-outdoor", "32-npc-step", "33-departure", "34-menu-open", "35-main-menu-hover", "36-effects-volume-preview", "37-store-purchase-drop-coin" };
         static GameAudio instance;
         static bool shuttingDown;
         readonly Dictionary<SoundCue, AudioClip> clips = new Dictionary<SoundCue, AudioClip>();
@@ -52,7 +52,7 @@ namespace CookAndRun.Audio
             effects = Source(.7f); speech = Source(.9f); ui = Source(.85f); footsteps = Source(.7f);
             fallbackListener = gameObject.AddComponent<AudioListener>(); fallbackListener.enabled = false;
             // 첫 메뉴 입력부터 준비한다. BGM 소스와 분리하여 씬 전환에도 클릭을 끝까지 재생한다.
-            foreach (var cue in new[] { SoundCue.Click, SoundCue.Cancel, SoundCue.Departure }) {
+            foreach (var cue in new[] { SoundCue.Click, SoundCue.Cancel, SoundCue.Departure, SoundCue.MainMenuHover }) {
                 var clip = Resources.Load<AudioClip>(Root + Files[(int)cue]);
                 clips[cue] = clip; if (clip != null) clip.LoadAudioData();
             }
@@ -148,14 +148,17 @@ namespace CookAndRun.Audio
         {
             var a = Ensure(); if (a == null || (int)cue < 0 || (int)cue >= Files.Length) return 0;
             if (cue == SoundCue.Cancel && a.feedbackFrame == Time.frameCount) return 0;
+            if (cue == SoundCue.EffectsVolumePreview &&
+                (GamePreferences.Volume("Effects") <= 0 || GamePreferences.Muted("Effects") ||
+                 GamePreferences.Volume("Master") <= 0 || GamePreferences.Muted("Master"))) return 0;
             if (!a.clips.TryGetValue(cue, out var clip)) { clip = Resources.Load<AudioClip>(Root + Files[(int)cue]); a.clips[cue] = clip; }
             if (clip == null) return 0;
-            if (a.playedFrames[(int)cue] == Time.frameCount) return 0;
+            if (cue != SoundCue.MainMenuHover && a.playedFrames[(int)cue] == Time.frameCount) return 0;
             a.playedFrames[(int)cue] = Time.frameCount;
             if (ReplacesClick(cue)) a.feedbackFrame = Time.frameCount;
-            // 지속되는 치익 소리는 짧은 재료/버튼음보다 크게 들리므로 해당 두 동작만 약 7 dB 낮춘다.
-            float gain = cue == SoundCue.GrillStart || cue == SoundCue.FryerStart ? .45f : 1f;
-            if (cue == SoundCue.Click || cue == SoundCue.Cancel) a.ui.PlayOneShot(clip, gain);
+            float gain = CueGain(cue);
+            if (cue == SoundCue.Click || cue == SoundCue.Cancel || cue == SoundCue.MainMenuHover ||
+                cue == SoundCue.EffectsVolumePreview) a.ui.PlayOneShot(clip, gain);
             else if (cue == SoundCue.FootstepKitchen || cue == SoundCue.FootstepOutdoor || cue == SoundCue.NpcStep) {
                 // 작은 좌우 보행 차이만 적용한다. 효과음 전체의 피치를 바꾸지 않는다.
                 a.footsteps.pitch = (++a.stepSequence % 2 == 0) ? .97f : 1.03f;
@@ -164,6 +167,19 @@ namespace CookAndRun.Audio
             else a.effects.PlayOneShot(clip, gain);
             return clip.length;
         }
+        static float CueGain(SoundCue cue) => cue switch
+        {
+            // BGM과 겹치기 쉬운 입력·상태 확인음만 개별 보정한다. 믹서의 사용자 음량은 그대로 적용된다.
+            SoundCue.Click or SoundCue.Cancel => 1.7f,
+            SoundCue.MainMenuHover => 1.6f,
+            SoundCue.MenuOpen or SoundCue.OrderPaper => 1.35f,
+            SoundCue.CookingReady => 1.45f,
+            SoundCue.Packed => 1.4f,
+            SoundCue.Handoff => 1.2f,
+            // 지속되는 치익 소리는 짧은 완료음을 덮기 쉬워 약 7 dB 낮게 재생한다.
+            SoundCue.GrillStart or SoundCue.FryerStart => .45f,
+            _ => 1f
+        };
         static bool ReplacesClick(SoundCue cue)
         {
             // 조리 완료·주문 도착·시계·이동·재료 착지는 독립 이벤트이며 같은 순간의 버튼음을 가로채지 않는다.
@@ -172,7 +188,7 @@ namespace CookAndRun.Audio
                 case SoundCue.BurgerReady: case SoundCue.Packed: case SoundCue.GrillStart: case SoundCue.FryerStart:
                 case SoundCue.Knock: case SoundCue.Bell: case SoundCue.DrinkPickup: case SoundCue.FoodPickup:
                 case SoundCue.Discard: case SoundCue.KnockTap: case SoundCue.TrayPlace: case SoundCue.FoodDeposit:
-                case SoundCue.BagOpen: case SoundCue.MenuOpen: return true;
+                case SoundCue.BagOpen: case SoundCue.MenuOpen: case SoundCue.PurchaseSuccess: return true;
                 default: return false;
             }
         }

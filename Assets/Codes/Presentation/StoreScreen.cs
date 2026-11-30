@@ -217,7 +217,7 @@ namespace CookAndRun.Presentation
             else
                 message.text = GameplayLoadingBridge.ShopSession.GetPurchaseLevel(id) >= 2
                     ? "강화 완료! 적용할 단계를 골라 주세요." : "강화 완료! 다음 조리부터 사용할 수 있어요.";
-            if (success) CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.Packed);
+            if (success) CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.PurchaseSuccess);
             else Refresh(); // 성공 시에는 관리자의 ShopChanged가 이미 표시를 갱신한다.
         }
         /// <summary>상점 − 버튼이 영구 상품 ID를 전달한다. 비용 없이 적용 단계를 1 낮추며 범위 밖/전환 중 요청은 무시한다.</summary>

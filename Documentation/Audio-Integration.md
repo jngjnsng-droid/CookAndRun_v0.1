@@ -1,5 +1,14 @@
 # 효과음 및 NPC 음성 연결
 
+## 메인 버튼·환경설정·상점 효과음
+
+UI 효과음의 Unity 프로젝트 폴더는 `Assets/Audio/Resources/Audio/CookAndRun`이다. `GameAudio`는 기존 `Audio/CookAndRun` 리소스 경로로 불러온다.
+
+- 메인 메뉴 두 씬(본편 `MainPlay`, 기존 `MainMenuScene`)에서 사용 가능한 버튼에 마우스가 들어올 때 `35-main-menu-hover`를 한 번 재생한다. 클릭과 키보드 Submit은 기존 소리를 쓴다.
+- 효과음 슬라이더는 기존처럼 변경 중에도 바로 저장값과 믹서를 갱신한다. 마우스를 놓았을 때 누르기 전의 값과 다르면 `36-effects-volume-preview`를 현재 Effects 믹서 음량으로 재생한다. 0 또는 음소거면 샘플은 무음이다.
+- `StoreScreen`에서 기존 구매 요청이 성공한 경우에만 `37-store-purchase-drop-coin`을 Effects 믹서로 재생한다. `drop_coin.mp3`의 시작과 끝을 정리해 0.51초로 맞췄다. 일반 버튼 클릭과 포장 완료음은 이 성공음과 겹치지 않는다.
+- 클릭·닫기, 호버, 메뉴·주문서 열기, 조리 완료, 포장, 건네기 효과음의 개별 재생 레벨을 약 1.6~4.6 dB 올렸다. 구매 동전음과 배달 결과음은 기존 레벨을 사용한다. Music과 Effects의 음량·음소거는 환경설정에서 계속 적용한다.
+
 ## 2026-11-09 Stage1 NPC 1인칭 응대
 
 - Stage1의 호출이 수락되면 새 1인칭 표시가 노크 두 접촉에 `KnockTap`, 벨 버튼 접촉에 `Bell`을 재생한다. 기존 Controller 호출음은 `firstPerson == null`일 때만 사용해 중복을 막는다.
