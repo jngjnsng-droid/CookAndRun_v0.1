@@ -20,8 +20,8 @@ public static class StoreSetup
 {
     const string ScenePath = "Assets/Scenes/Store.unity", ArtPath = "Assets/Sprites/Store/";
     static readonly string[] MachineArtwork = {
-        "PattySpeedMachine", "FrySpeedMachine", "AutoPattyTrayMachine",
-        "PattyBurnGuard", "AutoFryPackingMachine", "FryBurnGuard"
+        "PattySpeedMachine", "FrySpeedMachine", "PattyBurnGuard",
+        "FryBurnGuard", "AutoPattyTrayMachine", "AutoFryPackingMachine"
     };
     [MenuItem("CookAndRun/개발 도구/상점/상점 전체 구성 및 연결")]
     public static void Build()
@@ -37,7 +37,7 @@ public static class StoreSetup
             if (index < 0) scenes.Add(new EditorBuildSettingsScene(ScenePath, true)); else scenes[index].enabled = true;
             EditorBuildSettings.scenes = scenes.ToArray(); AssetDatabase.SaveAssets();
         });
-        Debug.Log("Store scene, 0-won machine offers, stage-selection connection saved.");
+        Debug.Log("Store scene, machine offers, stage-selection connection saved.");
     }
     static void WithSceneSetup(Action edit)
     {
@@ -90,7 +90,7 @@ public static class StoreSetup
         foreach (var item in defaults.shopItems)
         {
             var existing = offers.FirstOrDefault(x => x != null && x.id == item.id);
-            if (existing == null) offers.Add(item); else { existing.price = 0; existing.maxLevel = item.maxLevel; if (ProgressionSettings.IsUpgradeable(item.id)) existing.effectDescription = item.effectDescription; }
+            if (existing == null) offers.Add(item); else { existing.maxLevel = item.maxLevel; if (ProgressionSettings.IsUpgradeable(item.id)) existing.effectDescription = item.effectDescription; }
         }
         settings.shopItems = offers.ToArray(); EditorUtility.SetDirty(settings); Object.DestroyImmediate(defaults);
     }
@@ -124,7 +124,7 @@ public static class StoreSetup
         store.cooking = Resources.Load<KitchenCookingConfig>("KitchenCookingConfig");
         store.heading = Label("StoreTitle", window, "상점", 64);
         store.wallet = Label("Wallet", window, "보유 금액  0원", 32);
-        store.message = Label("StoreMessage", window, "기계는 한 번 구매하면 계속 사용할 수 있어요.", 24);
+        store.message = Label("StoreMessage", window, "강화한 장비는 다음 조리부터 계속 사용할 수 있어요.", 24);
         store.back = DeliveryReadableStyle.CreateButton(window, "BackToStageSelection", "뒤로 가기");
         Center((RectTransform)store.back.transform); UnityEventTools.AddPersistentListener(store.back.onClick, store.BackToSelection);
         store.products = new[] {
@@ -168,12 +168,8 @@ public static class StoreSetup
             if (!store.products.Any(x => x.id == ProgressionSettings.SpatulaId))
             {
                 var product = Product(store.window, ProgressionSettings.SpatulaId, "SpatulaUpgrade");
-                UnityEventTools.AddPersistentListener(product.buy.onClick, store.BuySpatula);
                 store.products = store.products.Concat(new[] { product }).ToArray();
             }
-            var spatula = store.products.Single(x => x.id == ProgressionSettings.SpatulaId);
-            spatula.title.text = "뒤집개 강화  Lv.0/3";
-            spatula.description.text = $"현재 {store.cooking.PattyCookSeconds(0):0.#}초 · 다음 Lv.1: {store.cooking.PattyCookSeconds(1):0.#}초\n레벨당 1초 단축 · 최대 3레벨";
             ConfigureMerchantDialogue(store); ConfigureCatalogGrid(store);
         }, () => { ImportArt("SpatulaUpgrade"); ImportArt("MerchantSpeechBubble"); PrepareOffers(); }, true);
         Debug.Log("Store merchant dialogue and five-level spatula applied without rebuilding existing buttons.");
@@ -253,8 +249,8 @@ public static class StoreSetup
     {
         EditStore(store =>
         {
-            string[] ids = { ProgressionSettings.SpatulaId, ProgressionSettings.FryerSpeedMachineId, ProgressionSettings.AutoPattyMachineId,
-                ProgressionSettings.PattyBurnGuardId, ProgressionSettings.AutoFryMachineId, ProgressionSettings.FryBurnGuardId };
+            string[] ids = { ProgressionSettings.SpatulaId, ProgressionSettings.FryerSpeedMachineId, ProgressionSettings.PattyBurnGuardId,
+                ProgressionSettings.FryBurnGuardId, ProgressionSettings.AutoPattyMachineId, ProgressionSettings.AutoFryMachineId };
             for (int i = 0; i < ids.Length; i++)
             {
                 var product = store.products.Single(p => p.id == ids[i]);
@@ -308,14 +304,11 @@ public static class StoreSetup
     }
     static void ConfigureCatalogGrid(StoreScreen store)
     {
-        string[] ids = { ProgressionSettings.SpatulaId, ProgressionSettings.FryerSpeedMachineId, ProgressionSettings.AutoPattyMachineId,
-            ProgressionSettings.PattyBurnGuardId, ProgressionSettings.AutoFryMachineId, ProgressionSettings.FryBurnGuardId };
-        string[] titles = { "패티 조리 시간\n단축 기계", "감자튀김 조리\n시간 단축 기계", "패티 자동 조리·\n트레이 이송 기계",
-            "패티 탐 방지\n시간 연장 장치", "감자튀김 자동 조리·\n포장대 이송 기계", "감자튀김 탐 방지\n시간 연장 장치" };
-        string[] descriptions = { "", "", StoreScreen.AutoPattyDescription,
-            "익은 패티가 타기까지의\n여유 시간을 늘려주는 장치",
-            StoreScreen.AutoFryDescription,
-            "익은 감자튀김이 타기까지의\n여유 시간을 늘려주는 장치" };
+        string[] ids = { ProgressionSettings.SpatulaId, ProgressionSettings.FryerSpeedMachineId, ProgressionSettings.PattyBurnGuardId,
+            ProgressionSettings.FryBurnGuardId, ProgressionSettings.AutoPattyMachineId, ProgressionSettings.AutoFryMachineId };
+        string[] titles = { "패티 조리 단축", "감자튀김 조리 단축", "패티 탐 방지", "감자튀김 탐 방지", "패티 자동 조리", "감자튀김 자동 조리" };
+        string[] descriptions = { "", "", "", "", StoreScreen.AutoPattyDescription, StoreScreen.AutoFryDescription };
+        var settings = AssetDatabase.LoadAssetAtPath<ProgressionSettings>("Assets/Resources/ProgressionSettings.asset");
         var existing = store.products.ToDictionary(x => x.id);
         var catalog = new StoreScreen.Product[ids.Length];
         for (int i = 0; i < ids.Length; i++)
@@ -324,16 +317,17 @@ public static class StoreSetup
                 product = Product(store.window, ids[i], MachineArtwork[i]);
             product.catalogTitle = titles[i]; product.catalogDescription = descriptions[i]; product.previewOnly = false;
             product.artwork.sprite = Art(MachineArtwork[i]); product.artwork.preserveAspect = true; product.artwork.raycastTarget = false;
-            product.title.text = titles[i];
+            product.title.text = product.TitleAtLevel(0);
             product.buy.onClick = new Button.ButtonClickedEvent(); product.buy.interactable = true;
             UnityEventTools.AddStringPersistentListener(product.buy.onClick, store.BuyProduct, product.id);
-            product.buy.GetComponentInChildren<Text>().text = ProgressionSettings.IsUpgradeable(product.id) ? "강화하기" : "구매하기";
-            product.price.text = "0원";
-            if (i >= 3) product.description.text = descriptions[i];
+            product.buy.GetComponentInChildren<Text>().text = product.ActionLabel(false);
+            int? price = settings.shopItems.Single(offer => offer.id == product.id).GetNextPrice(0);
+            product.price.text = price.HasValue ? price.Value.ToString("N0") + "원" : "가격 미정";
             product.card.gameObject.SetActive(true);
             catalog[i] = product;
         }
         store.products = catalog;
+        store.message.text = "강화하거나 설치한 장비는 다음 조리부터 사용할 수 있어요.";
         ImportArt("StoreInterior_LeftMerchant");
         store.shopBackdrop.sprite = Art("StoreInterior_LeftMerchant");
         store.shopBackdrop.preserveAspect = true;
@@ -357,6 +351,9 @@ public static class StoreSetup
             UnityEventTools.AddStringPersistentListener(product.lowerLevel.onClick, store.DecreaseAppliedLevel, product.id);
             UnityEventTools.AddStringPersistentListener(product.higherLevel.onClick, store.IncreaseAppliedLevel, product.id);
             product.lowerLevel.interactable = product.higherLevel.interactable = false;
+            product.lowerLevel.gameObject.SetActive(false);
+            product.higherLevel.gameObject.SetActive(false);
+            product.appliedLevelLabel.gameObject.SetActive(false);
         }
         ConfigureDescriptionPreviews(store);
         ConfigureSeparatedMerchant(store);
@@ -393,6 +390,13 @@ public static class StoreSetup
         }
         foreach (var product in store.products)
         {
+            var face = product.card.Find("CasualFrame").GetComponent<StoreRoundedGraphic>();
+            face.catalogBand = product.id switch {
+                ProgressionSettings.SpatulaId or ProgressionSettings.FryerSpeedMachineId => StoreRoundedGraphic.CatalogBand.CookingTime,
+                ProgressionSettings.PattyBurnGuardId or ProgressionSettings.FryBurnGuardId => StoreRoundedGraphic.CatalogBand.BurnGuard,
+                _ => StoreRoundedGraphic.CatalogBand.Automation
+            };
+            product.title.color = new Color32(255, 248, 224, 255);
             if (product.appliedLevelLabel == null) continue;
             var label = product.appliedLevelLabel.rectTransform;
             var bg = product.card.Find("AppliedLevelBackground") as RectTransform;
@@ -403,7 +407,39 @@ public static class StoreSetup
             product.levelBackground = bg.GetComponent<StoreRoundedGraphic>() ?? bg.gameObject.AddComponent<StoreRoundedGraphic>();
             product.levelBackground.color = new Color(1, .96f, .84f); product.levelBackground.borderWidth = 3;
             product.levelBackground.cornerRadius = 12; product.levelBackground.raycastTarget = false;
+            bg.gameObject.SetActive(product.appliedLevelLabel.gameObject.activeSelf);
         }
+        ConfigureSigns(store);
+    }
+    static void ConfigureSigns(StoreScreen store)
+    {
+        // 지도와 같은 간판, 플레이 화면과 같은 지갑·복귀 스프라이트를 사용한다.
+        var sign = store.heading.transform.Find("Marquee") as RectTransform;
+        if (sign == null) sign = Rect("Marquee", store.heading.transform, Vector2.zero);
+        Stretch(sign);
+        var titleArt = sign.GetComponent<Image>() ?? sign.gameObject.AddComponent<Image>();
+        titleArt.sprite = Art("ShopMarquee"); titleArt.preserveAspect = true; titleArt.raycastTarget = false;
+        store.heading.enabled = titleArt.sprite == null;
+
+        var walletArt = store.walletBadge.GetComponent<Image>() ?? store.walletBadge.gameObject.AddComponent<Image>();
+        walletArt.sprite = HudSprite("money_UI"); walletArt.color = Color.white;
+        walletArt.preserveAspect = true; walletArt.raycastTarget = false;
+        store.walletBadge.Find("CasualFrame").gameObject.SetActive(false);
+        var amount = store.wallet.rectTransform;
+        amount.anchorMin = new Vector2(.28f, .14f); amount.anchorMax = new Vector2(.90f, .86f);
+        amount.offsetMin = amount.offsetMax = Vector2.zero;
+        store.wallet.lineSpacing = .9f; store.wallet.text = "보유 금액\n0원";
+
+        var arrow = store.back.GetComponent<Image>();
+        arrow.sprite = HudSprite("Go_To_Back_UI"); arrow.enabled = true; arrow.color = Color.white;
+        arrow.preserveAspect = true; arrow.raycastTarget = true;
+        store.back.targetGraphic = arrow; store.back.transform.Find("PixelFrame").gameObject.SetActive(false);
+        store.back.GetComponentInChildren<Text>(true).enabled = false;
+    }
+    static Sprite HudSprite(string name)
+    {
+        string path = "Assets/Sprites/Button_UI/" + name + ".png";
+        return AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().Single(s => s.name == name + "_0");
     }
     static void Stretch(RectTransform rect)
     {
@@ -442,7 +478,7 @@ public static class StoreSetup
         image.sprite = Art(artwork); image.preserveAspect = true; image.raycastTarget = false;
         var product = new StoreScreen.Product { id = id, card = card, artwork = image,
             title = Label("ProductName", card, "", 28), description = Label("EffectDescription", card, "", 24),
-            price = Label("Price", card, "0원", 30), buy = DeliveryReadableStyle.CreateButton(card, "BuyMachine", "구매하기") };
+            price = Label("Price", card, "0원", 30), buy = DeliveryReadableStyle.CreateButton(card, "BuyMachine", "강화하기") };
         Center((RectTransform)product.buy.transform); return product;
     }
     static Sprite Art(string name) => AssetDatabase.LoadAssetAtPath<Sprite>(ArtPath + name + ".png");

@@ -5,6 +5,7 @@ using UnityEngine;
 namespace CookAndRun.Feedback
 {
     /// <summary>프론트 표현 전용. A의 현재 회차/시간/정산을 읽으며 장면 왕복에도 알림을 반복하지 않는다.</summary>
+    [DefaultExecutionOrder(10001)] // GameFlowController가 현재 프레임의 시간 차감을 마친 뒤 읽는다.
     public sealed class SessionFeedback : MonoBehaviour
     {
         static SessionFeedback instance;
@@ -44,16 +45,18 @@ namespace CookAndRun.Feedback
                 revenue=s.ChapterRevenue;guide=step;warned30=warned10=false;chapter=s.LastResult;
                 return;
             }
-            if(s.CurrentRules.HasTimeLimit && s.State==SessionState.Playing) {
-                bool warning=false;
-                if(!warned30 && remaining>30 && s.RemainingSeconds<=30){warned30=true;warning=true;}
-                if(!warned10 && remaining>10 && s.RemainingSeconds<=10){warned10=true;warning=true;}
-                if(warning) {
-                    GameAudio.PlayThrottled(SoundCue.TimeWarning,.2f);
+            if(s.CurrentRules.HasTimeLimit && s.State==SessionState.Playing && !s.IsPaused &&
+                s.LoadingDepth==0 && !flow.IsSwitchingScene && !flow.IsClockSuspended) {
+                bool crossed30 = !warned30 && remaining > 30 && s.RemainingSeconds <= 30;
+                bool crossed10 = !warned10 && remaining > 10 && s.RemainingSeconds <= 10;
+                warned30 |= crossed30;
+                warned10 |= crossed10;
+                if(crossed30 || crossed10) {
+                    GameAudio.Play(crossed30 ? SoundCue.TimeWarning30 : SoundCue.TimeWarning);
                     GameFeedback.Pulse(timer,s.RemainingSeconds<=10?new Color(1,.3f,.15f):GameFeedback.Gold);
                 }
+                remaining=s.RemainingSeconds;
             }
-            remaining=s.RemainingSeconds;
             if(flow.TutorialMode) {
                 if(step>guide) GameAudio.PlayThrottled(SoundCue.TutorialStep,.2f);
                 guide=step; // 재도전의 뒤로 이동은 무음, 다시 달성한 단계는 실제 전진 때만 알린다.

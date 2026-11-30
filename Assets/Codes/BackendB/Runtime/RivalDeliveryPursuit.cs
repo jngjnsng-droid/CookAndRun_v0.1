@@ -121,20 +121,22 @@ namespace CookAndRun.Delivery
 
         void SetDoorstep(int stop, Stage4ParkResident recipient)
         {
+            if (doorstepResident != null && doorstepResident != recipient) doorstepResident.ReserveHandoff(false);
             run.RivalDeliveryStop = stop;
             doorstepResident = recipient;
+            recipient.ReserveHandoff(true);
             ground = recipient.transform.position.y;
             var art = Array.Find(settings.residentHandoffs, entry => entry.residentId == recipient.RecipientId);
-            residentReach = art.reach;
-            residentHold = art.hold;
+            residentReach = recipient.Pose(15);
+            residentHold = recipient.Pose(16);
             var grip = art.hold != null ? art.grip : new Vector2(-.70f, .99f);
             if (recipient.RecipientId == "stage4-sky-beanie-man" && residentHold == null)
             {
                 residentReach = settings.handoffFrames[2];
                 residentHold = settings.handoffFrames[3];
             }
-            residentHand = recipient.transform.TransformPoint(grip);
-            doorstepX = BoundX(residentHand.x - height * .275f);
+            residentHand = recipient.transform.TransformPoint(new Vector3(0, recipient.IdleSprite.bounds.size.y * .31f, 0));
+            doorstepX = BoundX(recipient.transform.TransformPoint(grip).x - height * .275f);
             courierHand = new Vector3(doorstepX + height * .275f, ground + height * .44f, 0);
             if (doorstepBag != null)
             {
@@ -363,19 +365,21 @@ namespace CookAndRun.Delivery
             bool holding = run.RivalBagHandedOff && !IsBound &&
                 (chasing ? elapsed < ResidentHoldUntil && Chase.PhaseSeconds < .45 : elapsed < ResidentHoldUntil);
             bool offering = !chasing && !run.RivalBagHandedOff && elapsed >= ReachAt;
+            doorstepResident.ReserveHandoff(visible && (holding || offering));
             doorstepResident.SetHandoffPose(visible && (holding || offering)
                 ? (holding ? residentHold : residentReach) : null);
 
-            doorstepBag.enabled = visible && (holding || offering);
-            if (!doorstepBag.enabled) return;
+            // 수령 뒤에는 두 손과 봉투가 함께 그려진 원화를 표시한다. 별도 봉투를 중복으로 겹치지 않는다.
+            doorstepBag.enabled = visible && offering;
+            if (!visible || !(holding || offering)) return;
 
             // 손이 맞닿는 프레임에 같은 봉투의 부모만 바꾼다.
             var holder = holding ? doorstepResident.transform : actor.transform;
             if (doorstepBag.transform.parent != holder)
                 doorstepBag.transform.SetParent(holder, true);
-            Vector3 grip = holding ? residentHand : courierHand;
-            // 투명 여백을 포함한 스프라이트에서 봉투 입구를 손 위치에 맞춘다.
-            doorstepBag.transform.position = grip - Vector3.up * doorstepBag.bounds.extents.y * .50f;
+            float reach = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(ReachAt, HandoffAt, elapsed));
+            Vector3 center = holding ? residentHand : Vector3.Lerp(courierHand, residentHand, reach);
+            doorstepBag.transform.position = center - doorstepBag.transform.TransformVector(doorstepBag.sprite.bounds.center);
         }
 
         void Flee(float delta)
@@ -607,7 +611,7 @@ namespace CookAndRun.Delivery
         {
             if (actor != null) actor.enabled = false;
             if (doorstepBag != null) doorstepBag.enabled = false;
-            if (doorstepResident != null) doorstepResident.SetHandoffPose(null);
+            if (doorstepResident != null) { doorstepResident.SetHandoffPose(null); doorstepResident.ReserveHandoff(false); }
             if (prompt != null) prompt.gameObject.SetActive(false);
             if (chaseHint != null) chaseHint.gameObject.SetActive(false);
         }

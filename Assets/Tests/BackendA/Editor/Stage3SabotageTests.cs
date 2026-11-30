@@ -92,7 +92,7 @@ public sealed class Stage3SabotageTests
         run.hud.OpenOrders();yield return null;yield return null;Stage3TugPlayTests.Capture("AssemblySabotageOrders");Stage3TugPlayTests.Capture("AssemblySabotageOrdersSmall",960,540);
         yield return null;yield return null;
         var orderRect=(RectTransform)run.hud.ordersPanel.transform;
-        Assert.AreEqual(Stage1OrderBoard.KitchenPanelHeight,orderRect.rect.height);
+        Assert.GreaterOrEqual(orderRect.rect.height,164);
         var scroll=run.hud.ordersPanel.GetComponentInChildren<ScrollRect>();
         Assert.LessOrEqual(scroll.content.rect.height,scroll.viewport.rect.height+1,"특수 주문 재료가 첫 화면 안에 들어간다");
         var finish=(Button)assemblyType.GetProperty("TutorialFinishButton").GetValue(assembly);

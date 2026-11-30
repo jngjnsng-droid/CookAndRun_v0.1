@@ -1,5 +1,12 @@
 # 백엔드 A 작동 코드 연결 안내
 
+## 2026-11-30 상점·클리어 보상과 배달 시계
+
+- 본편 Stage1~5의 성공 결과가 확정되면 주문별 수익과 별도로 4,000원을 지급한다. 튜토리얼과 배달 연습은 0원이다. 결과 화면은 `LastResult.ClearBonus`에 기록된 실제 지급액과 `WalletAtFinish`를 읽는다. 판정 수익은 `NetRevenue`를 읽는다.
+- 상점의 패티 자동 조리·이송은 62,000원, 감자튀김 자동 조리·이송은 58,000원이다. 보유 장비와 현재 적용 단계는 기존 저장값에서 읽는다.
+- Stage3의 가방 탈취, 추격, 쟁탈과 후속 대화 중에도 영업 시계가 흐른다. 실제 일시정지와 로딩은 공용 시계 잠금을 사용한다.
+- 주방에서는 주문 음식과 조리 조건을, 배달에서는 호출·전달·결제 조건을 함께 읽는다. 포장 화면의 배달지 메모와 봉투 해체는 [포장대 연결](Packing-Integration.md)을 참조한다.
+
 ## 2026-11-15 발표용 주문창 배치 개선
 
 - 튜토리얼과 Stage1의 주방·조립 요청사항은 학교의 상단 요약 배치를 재사용한다. 음식/버거별 전체 재료/배달 조건을 구분하고 재료는 조립대 왼쪽부터 표시한다. 이름과 실제 수량은 한 줄에 묶는다.
@@ -436,9 +443,9 @@ flow.TryFinishCustomerReaction();
 
 - 제한시간 180초, 목표 수익 20,000 / 30,000 / 45,000 / 60,000 / 80,000원, CH 5 정확도 80%.
 - 초기 보유금 0원, 손실은 음수까지 기록. 상점 구매는 보유금만 변경하며 통과 판정용 수익은 바꾸지 않는다.
-- 실제 상품 가격은 미정이라 shopItems 기본값은 빈 목록이다.
-- 상품마다 중복되지 않는 id, displayName, effectDescription, price, maxLevel을 팀이 등록한다.
-- 같은 상품은 현재 단일 가격으로 maxLevel까지 구매한다. 구매 상태는 새 게임·재도전·앱 재실행에도 유지된다.
+- `shopItems`에는 강화 장비 네 종류와 자동 조리 기계 두 종류가 등록되어 있다.
+- `price`는 첫 강화 또는 설치 비용(원)이다. `upgradePrices`는 2단계부터 순서대로 매기는 개별 강화 비용이며, 비워 둔 상품은 매번 `price`를 적용한다.
+- 표시와 구매는 `item.GetNextPrice(Session.GetPurchaseLevel(item.id))`로 다음 가격을 조회한다. 최고 단계나 설정 오류에서는 null을 반환한다. 구매 상태는 새 게임·재도전·앱 재실행에도 유지된다.
 - UI 표현과 장비의 실제 조리 효과는 프론트/B가 연결한다. A는 가격 검증·차감·소유 상태만 처리한다.
 - 튜토리얼 CH 0 화면/씬은 프론트/B가 준비하고 완료 시 StartNewGame으로 본편과 연결한다.
 
@@ -966,7 +973,7 @@ B 정산 확정 후 기존 `PublishStage1Settlement()`를 호출하면 챕터 2�
 ### 2026-11-11: Store 상점과 주방 기계 구매
 
 - 실제 씬 이름은 `Stage_Select` / `Store`다. 기존 `ShopButton`은 `StageSelectionScreen.OpenStore()` → A의 `OpenStore()`를 호출한다. 소개 대기/영업/일시정지/로딩/중복 전환 중 진입은 거절한다. 상점 뒤로는 기존 `ReturnToStageSelection()`을 사용한다.
-- 등록 데이터는 `Resources/ProgressionSettings.asset`의 `shopItems`다. 여섯 상품의 가격은 모두 **0원**이며 뒤집개·튀김 가속·두 탐 방지는 `maxLevel=3`, 자동 조리 기계 둘은 `maxLevel=1`이다. 상품 ID는 영구 저장 키이므로 변경하지 않는다.
+- 등록 데이터는 `Resources/ProgressionSettings.asset`의 `shopItems`다. 패티와 감자튀김 각각 조리 단축은 1·2·3단계에 4,000원·6,000원·9,000원, 탐 방지는 2,000원·4,000원·6,000원이다. 자동 조리·이송은 기계당 18,000원에 한 번 설치한다. 상품 ID는 영구 저장 키다.
 - 상점 프론트는 `GameplayLoadingBridge.ShopSession`에서 잔액·구매 단계, `ShopOffers`에서 상품 표시 정보를 읽는다. `ShopChanged`는 OnEnable에서 구독하고 OnDisable에서 해제한다. 구독 직후 현재 값을 즉시 표시한다. `TryBuy(id)` 성공 때만 완료를 표시하며 화면에서 차감하거나 PlayerPrefs를 따로 수정하지 않는다.
 - 구매 검증/잔액 반영/저장은 기존 `GameFlowController.TryBuy` → `GameSession.TryPurchase` → `PlayerProgressStore` 경로다. 강화는 보유 3단계, 일회성 기계는 1단계를 넘지 않으며 기존 지갑·해금과 같은 프로필 JSON에 보존한다. 스테이지 선택과 조리 작업 초기화는 구매 사전을 지우지 않는다.
 - 튀김 가속: `KitchenCookingConfig.FryerCookSeconds(level)`는 기본 패티 시간 8초 × 1.5 = 12초에서 적용 단계당 2초를 빼 **10/8/6초**로 조리한다. 최소 1초이며 탐 유예는 별도 탐 방지 단계로 계산한다. 빈 바구니를 연결할 때만 시간을 구성하고 진행 중인 음식이나 바구니 참조를 바꾸지 않는다. 씬 왕복으로 효과가 중첩되지 않는다.
@@ -978,7 +985,7 @@ B 정산 확정 후 기존 `PublishStage1Settlement()`를 호출하면 챕터 2�
 
 ### 상점 강화 3단계와 적용 단계
 - 강화 상품은 뒤집개(`kitchen.spatula.v1`), 감자튀김 가속기(`kitchen.fryer-speed.v1`), 패티 탐 방지(`catalog.patty-burn-guard`), 감자튀김 탐 방지(`catalog.fry-burn-guard`)다. `ProgressionSettings.IsUpgradeable(id)`/`MaxUpgradeLevel`로 네 상품과 최대 3단계를 공유한다.
-- 여섯 상품과 모든 강화는 0원이다. 네 강화 상품은 3회, 자동 패티·자동 감자튀김 기계는 1회만 구매한다. 프론트 변경은 기존 `TryBuy(id)`/`TrySetAppliedLevel(id,level)` 요청으로 처리하고 금액·저장을 별도로 변경하지 않는다.
+- 다음 강화 가격은 보유 단계를 기준으로 결정한다. 예를 들어 2단계 뒤집개를 보유하고 1단계를 적용 중이면 다음 강화는 3단계 가격인 9,000원이다. 보유 단계 사이의 전환은 무료다. 강화·설치는 `TryBuy(id)`, 적용 단계 변경은 `TrySetAppliedLevel(id,level)`로 요청한다.
 - `PurchaseLevels`는 보유 단계, `GetAppliedLevel(id)`는 선택한 적용 단계다. 네 상품의 적용 단계는 1~보유 단계와 최대 3 이내여야 한다. 추가 강화가 이전 선택을 자동 변경하지 않는다.
 - 기본 패티 조리 8초에서 적용 단계마다 1초 차감해 1/2/3단계는 7/6/5초다. 감자튀김 기본 12초(기본 패티 시간×1.5)에서 단계마다 2초 차감해 10/8/6초다. 둘 다 최소 1초이며 기본값을 수정하거나 효과를 누적하지 않는다.
 - 두 탐 방지는 기본 완성 후 유예 5초에 적용 단계마다 1초만 더해 6/7/8초다. 조리 완료 시간에는 영향을 주지 않는다. 조리 담당은 `KitchenCookingConfig`의 시간 조회 함수를 사용한다.
@@ -1379,3 +1386,41 @@ Stage2만 `stage2`의 학교 주문·포장 시계·C 즉시 은신·F부터 1�
 - 환경설정은 진행 데이터와 독립적이다. `CookAndRun.Audio.GamePreferences`의 Master/Music/Effects 음량(0~1), 각 음소거 및 `PlayGuideEnabled`를 읽는다. UI 변경은 해당 setter를 사용하며 재화/남은 시간은 변경하지 않는다.
 - `Changed`는 OnEnable 구독 / OnDisable 해제하고 구독 직후 getter로 현재 상태를 읽는다. 닫기/앱 중단/종료 때 PlayerPrefs를 저장하며 새 게임 시작으로 설정을 초기화하지 않는다.
 - 플레이 가이드는 기본 OFF인 선택형 상세 안내 옵션이다. 이번 변경은 ON/OFF 저장 및 연결 API까지이며 상세 안내 단계/난이도/콘텐츠는 아직 구현하지 않았다. 기존 필수 튜토리얼 진행을 끄는 옵션이 아니다.
+
+## 5번 주방: 직원의 조리 도움과 F 신고
+
+- 기존 `Stage5_Start`·`Stage5_Kitchen` 씬과 `Stage5Session` 프리팹은 재저장하지 않는다. `Stage5KitchenPresentation`이 실제 오른쪽 주방에 직원/심판 표시자를 설치한다. 기존 생중계 카메라가 같은 직원을 촬영하므로 모니터와 실제 주방의 출현·조리 동작이 일치한다.
+- 미정 밸런스는 `ProgressionSettings`의 `stage5KitchenFoulsEnabled`, `stage5FoulFirstDelay`(임시 18초), `stage5FoulInterval`(신고 후 재출현 대기 22초), `stage5FoulHelpMultiplier`(1.8배)로 조정한다. 모두 새 회차부터 적용한다. 이 값은 확정 기획이 아니다. 직원 입장은 1.2초, 심판 접근은 이동 거리와 속도로 계산한 시간, 퇴장은 0.8초의 연출 시간이며 필요하면 모델 상수를 조정한다. 이전 `stage5FoulHelpDuration`/`ConfigureKitchenFouls`의 `duration` 인자는 연결 호환용으로만 남기고 무시한다.
+- 직원은 **F 신고가 수락되거나 사장이 배달을 출발할 때까지 계속 조리를 돕는다.** 시간이 지나도 자동 퇴장하거나 다른 직원으로 교체하지 않는다. 도움 중에는 사장 진행 가속이 계속 적용되고 `SecondsRemaining`은 `PositiveInfinity`이므로 도움 종료 카운트다운을 표시하지 않는다. 사장이 배달 구간에 들어가면 도움과 가속이 종료된다. 플레이어의 조리·주문·재화·실제 경기 경과 시간에는 가속을 적용하지 않는다.
+- `Session.ElapsedSeconds`는 실제 영업 시간이다. **사장 NPC/진행률은 `Session.RivalElapsedSeconds`와 `RivalProgress01`을 읽는다.** 프론트가 영업 시간으로 사장 진행률을 다시 계산하거나 시계를 더하지 않는다. 방해 실패의 기존 3초 회복은 계속 실제 영업 시간을 사용한다.
+- `Stage5KitchenFoulPresentation`은 상대 주방에 있는 플레이어와 메인 카메라에 실제로 보이는 직원만 직접 목격으로 판정한다. 모니터로만 보거나 직원이 조리하지 않으면 F 안내가 없다. 직접 목격 담당은 매 Update `Flow.SetStage5KitchenWitness(owner, runId, incidentId, directWitness)`를 호출하고 OnDisable에서 false로 해제한다. 다른 회차·출현 번호나 이전 프레임의 목격 정보는 재사용할 수 없다.
+- F 입력 담당은 같은 프레임 `Flow.TryReportStage5KitchenFoul(owner, runId, incidentId)`를 한 번 요청한다. 수락(true) 때만 `여기 부정행위해요!!` 말풍선과 기존 남성 웅얼거림 음성을 재생한다. 중복/이전 회차/모니터만 관찰/정지/로딩/도움 종료는 false다. 말풍선은 움직이는 주인공 머리를 추적하고 화면 경계와 사장 게이지를 피해 배치한다. 음성은 게임 메뉴 정지 시 함께 보류한다.
+- 신고가 수락되면 직원은 그 자리에서 즉시 오른쪽으로 달려 주방/화면 밖까지 도망친다. `KitchenFoul.ReportElapsedSeconds`는 신고 뒤 지난 실제 영업 초이며, 심판 접근→카드 제재로 단계가 바뀌어도 초기화하지 않는다. 표시 담당은 `HelperPoseSeconds`의 신고 위치와 이 경과 시간으로 도주를 복원한다. 일시정지·로딩에서는 도주도 멈추고, 이미 빠져나간 직원은 제재 종료 때 다시 표시하지 않는다. 심판의 판정과 사장 5초 정지는 동시에 기존 순서대로 진행한다.
+- 신고 수락 후 심판이 오른쪽 주방 밖에서 사장 오른쪽으로 달려와 옐로카드를 들고, 그때부터 **사장 동작과 게이지가 정확히 영업 시간 5초 동안 정지**한다. 플레이어는 계속 움직이고 조리할 수 있다. 심판 접근 중 사장이 조리 구간 끝에 도달해도 이미 수락한 카드는 생략하지 않는다. 프론트는 별도 5초 타이머로 진행도를 수정하지 않는다.
+- 새 화면은 `Session.KitchenFoul`의 `Phase`, `IncidentId`, `PhaseElapsed`, `SecondsRemaining`, `HelperPoseSeconds`, `ReportAccepted`, `ReportElapsedSeconds`를 즉시 읽어 복원한다. `Flow.Changed`는 OnEnable에서 구독하고 OnDisable에서 해제한다. 재도전은 기존 `RetryCurrentStage` 경로로 새 회차·직원 출현·제재를 초기화하며 보상/해금 이벤트는 기존 연결을 유지한다.
+- 에셋은 `Assets/Resources/Stage5/Fouls`에 있다. 직원은 최종 첨부 도둑의 길고 마른 체형·얼굴·픽셀 질감을 기준으로 검정 조리 유니폼만 입혔다. 뒤집개·음식·추가 소품은 사용하지 않는다. 기존 사장과 같은 설비 방문/대기 리듬과 이동 거리 기반 프레임을 사용한다. 제작 프롬프트·프레임 배치·교체 방법은 해당 폴더 README를 참조한다.
+- 직원 표시 키는 주인공 기준 키 × `Stage5KitchenFoulPresentation.EmployeeVisualScale`(1.35)이다. 부모 오브젝트의 축척을 상쇄해 실제 월드에서도 이 크기를 유지한다. 기존 그림의 종횡 비율과 바닥의 발 위치는 그대로 유지하며, 사장 옆과 모니터에서도 잘 보이도록 전체 키만 키운다. 도주 속도는 주인공 달리기 기준의 1.35배(직전 0.9배에서 1.5배 증가)이고 오른쪽 이동 프레임을 이동 거리에 맞춰 재생한다.
+- 신고 음성은 기존 남성 웅얼거림 `GameAudio.ReactionClip(NpcVoice.Male, false)`를 재사용한다. 심판은 오른쪽 주방 밖에서 사장 오른쪽으로 접근하고 오른쪽으로 퇴장한다. 심판은 조정 전 도둑 속도(주인공 달리기의 0.9배)보다 10% 빠른 일정 속도로 접근하며 카드 이후 5초 제재는 유지한다. 경고 중에는 사장이 달리기 대신 정지 자세로 오른쪽을 보고, 심판은 카드 포즈에서 왼쪽을 보며 서로 마주본다. 연출 수치는 확정 기획이 아니다.
+- 검증: `Assets/Tests/BackendA/Editor/Stage5KitchenFoulTests.cs`의 순수 모델 및 실제 주방 자동화 테스트를 실행한다. 별도 테스트용 화면을 추가하지 않는다. 열려 있는 에디터에서는 `Temp/Stage5Foul.run` 마커로 동일 테스트를 실행할 수 있고, 결과/장면 캡처는 `Documentation/Stage5FoulValidation`에 저장한다.
+
+- 심판 접근 담당은 신고 시 도착할 사장 위치와 오른쪽 진입점 사이의 거리/속도로 계산한 영업 초를 Flow.TryReportStage5KitchenFoul(owner, runId, incidentId, approachSeconds)에 전달한다. 생략 시 호환용 2초, 0 이하/NaN/무한대는 false다. 새 표시에서는 KitchenFoul.RefereeApproachSeconds와 PhaseElapsed로 복원하고 별도 시계를 더하지 않는다. 접근 중 목표를 매 프레임 바꾸거나 SmoothStep으로 급가속하지 않는다.
+
+- 심판 달리기는 달리기용 보폭(기준 키의 1.3배 이동당 4컷 한 주기)을 사용한다. 짧은 걷기 보폭(0.42배)으로 빠르게 반복하던 동작을 완화하고, 달리기 4컷의 머리 높이와 가로 중심을 맞춰 프레임별 발끝 재정렬에서 생기던 상하·좌우 흔들림을 줄인다. 카드 포즈와 도둑 프레임, 이동 속도는 이 정렬 보정에서 변경하지 않는다.
+
+- 5번 주방에서 주인공의 정지 Mesh와 걷기/달리기 Sprite는 표시 순서 18, 사장은 15, 직원/심판은 16을 사용한다. NPC와 겹쳐 지나갈 때 주인공이 앞에 보이며, F 안내(20/30)는 계속 캐릭터보다 앞에 보인다. 배달 복도의 경쟁사 비서는 주인공 표시보다 한 단계 뒤에 배치한다. 씬·프리팹·충돌·진행 상태는 이 표시 순서 조정으로 변경하지 않는다.
+
+- F 신고 수락 후 기존 웅얼거림 음성을 재생하는 동안만 주인공의 좌우 이동과 걷기/달리기 자세를 멈춘다. 음성이 끝나면 자동 해제하고, 음성이 없거나 신고가 거절되면 제한하지 않는다. 메뉴/일시정지로 음성이 보류되면 제한도 유지하며 재개 후 남은 음성이 끝나면 해제한다. 표시 종료·회차 종료·OnDisable에서는 즉시 해제한다. PlayerMovement.SetMovementBlocked(owner, blocked)는 연출별 소유자로 제한을 관리하므로 다른 연출의 이동 제한을 해제하지 않는다. 경기 시간·NPC·심판 접근과 제재는 계속 A 시계를 따른다.
+
+### Test 브랜치 반영 (2026-11-28)
+
+- stage5의 주방 수정 커밋 `9a29427`을 선별 반영한다. Test의 공통 이동 속도·모든 배달 씬의 카메라 보정·로딩/ESC 이동 제한과 4번 추격 초기화, 기존 연결 문서를 유지한다. 기존 씬·프리팹·빌드 설정은 교체하지 않는다.
+- 기존 결승 여정/구매 기계 테스트는 실제 경기 시간 대신 사장 진행 시간으로 종료 직전까지 전진한 뒤 Flow의 실제 틱으로 마감을 검증한다. 새 도움/제재 기능 검사는 별도 `Stage5KitchenFoulTests`에서 수행한다.
+- 실행 중 PNG 파일 잠금과 기존 자료 덮어쓰기를 피하기 위해 신고 테스트의 새 캡처는 `Logs/Stage5FoulValidation`에 기록한다. 자동화 결과는 기존 `Documentation/Stage5FoulValidation/Results.xml`을 사용한다.
+- 결승 여정 테스트 캡처도 `Logs/Stage5Validation`에 기록한다. 전체 오프닝이 재생되는 재도전 대기는 stage5 원본과 동일하게 최대 90초를 허용한다. 신고 키 입력 검사는 테스트용 InputSettings 복제본에서 게임 뷰 입력을 허용한 뒤 원래 설정을 복구한다. 실제 게임의 입력 설정은 변경하지 않는다.
+- Test 통합 검증에서는 신고·심판·음성 이동 정지, 모든 배달 씬 이동/ESC, 결승 설정·직접 진입·주방 왕복·재도전과 구매 기계 유지 등 20개의 개별 검사를 재실행 포함 모두 확인했다. 최종 주방 결과는 `Stage5FoulValidation/Results.xml`, 정상 설정의 구매 기계/재도전 재검증 결과는 `Stage5FoulValidation/MachineResults.xml`에 기록한다. 중간 실행의 키 입력·PNG 잠금·조립창 가독성 실패는 재검증 후 통과했으며 관련 실행 로그는 `Logs/Stage5TestBranch*`에 남긴다.
+
+## tutorial / Test 병합 연결 보완
+
+- 공용 `Stage1OrderBoard`는 모든 스테이지의 주문 표시를 `SchoolOrderBoard`에 위임한다. 튜토리얼의 `SetTutorialKitchenSize` 연결도 이 경로로 전달하며 첫 주문의 재료·사이드 설명 대상(`TutorialChangesRow`, `TutorialFoodsHeading`)을 유지한다.
+- 튜토리얼은 기존 중앙 안내와 포장 배치를 유지한다. 본편의 통합 주문서·포장 개선 및 이동 연출 차단은 함께 사용하되, 사장 대사 중 입력 제한과 첫 주문 확인 중 이동 제한도 유지한다.
+- 표시 담당은 주문·재고·시간을 직접 변경하지 않는다. 기존 진행 요청은 `GameFlowController`를 통하며 `Session`은 표시/판정용 조회로 사용한다.

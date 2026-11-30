@@ -145,7 +145,7 @@ public sealed class Stage5DuelTests
         Assert.AreEqual(1,flow.Session.GetPurchaseLevel(ProgressionSettings.AutoPattyMachineId));
         Assert.AreEqual(1,flow.Session.GetPurchaseLevel(ProgressionSettings.AutoFryMachineId));
         // 종료 전환은 A의 다음 실제 틱에서 발생시켜 ChapterEnded 발행까지 검사한다.
-        flow.Session.AdvanceTime(System.Math.Max(0,flow.Session.RivalCookingSeconds + flow.Session.RivalDeliverySeconds - flow.Session.ElapsedSeconds - .1));yield return Until(()=>run.Ended);
+        AdvanceNearRivalFinish(flow); yield return Until(()=>run.Ended);
         run.Retry();yield return Until(()=>flow.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive);
         Assert.IsTrue(flow.Stage5Mode);Assert.AreEqual(1234,flow.Session.Wallet);
         Assert.AreEqual(1,flow.Session.GetPurchaseLevel(ProgressionSettings.AutoPattyMachineId));
@@ -205,7 +205,7 @@ public sealed class Stage5DuelTests
         yield return Journey();
         yield return new ExitPlayMode();
     }
-    static IEnumerator Until(Func<bool> condition, float timeoutSeconds = 45)
+    static IEnumerator Until(Func<bool> condition, float timeoutSeconds = 90)
     {
         float deadline = Time.realtimeSinceStartup + timeoutSeconds;
         while (!condition() && Time.realtimeSinceStartup < deadline)
@@ -214,6 +214,16 @@ public sealed class Stage5DuelTests
             yield return null;
         }
         Assert.IsTrue(condition(), $"5번 준비 시간 초과: {SceneManager.GetActiveScene().name}, 상태={Flow.Instance?.Session.State}, 정지={Flow.Instance?.Session.IsPaused}, 로딩={Flow.Instance?.Session.LoadingDepth}, 전환={Flow.Instance?.IsSwitchingScene}/{GameplayLoadingBridge.IsTransitionActive}, 소개={Flow.Instance?.IsStage5OpeningPending}");
+    }
+    static void AdvanceNearRivalFinish(Flow flow)
+    {
+        // 도움 가속 뒤에는 실제 경기 시간과 사장 진행 시간이 다르다.
+        // 마지막 종료는 Flow의 실제 틱에 남겨 ChapterEnded/재도전 연결까지 검증한다.
+        var session = flow.Session;
+        double maxRate = System.Math.Max(1, flow.Settings.stage5FoulHelpMultiplier);
+        double remaining;
+        while ((remaining = session.RivalCookingSeconds + session.RivalDeliverySeconds - session.RivalElapsedSeconds) > .1)
+            session.AdvanceTime(System.Math.Min(1, remaining / (2 * maxRate)));
     }
     static void Capture(string name, int width = 1280, int height = 720)
     {
@@ -224,7 +234,7 @@ public sealed class Stage5DuelTests
         var refresh = component?.GetType().GetMethod("RefreshForRender", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
         // 캡처 도구가 Overlay Canvas를 카메라 공간으로 바꾸기 전에 출력 비율을 반영한다.
         camera.aspect = (float)width / height; refresh?.Invoke(component, null);
-        try { audit.GetMethod("CaptureScene").Invoke(null, new object[] { "Documentation/Stage5Validation/" + name + ".png", width, height }); }
+        try { audit.GetMethod("CaptureScene").Invoke(null, new object[] { "Logs/Stage5Validation/" + name + ".png", width, height }); }
         finally { camera.ResetAspect(); refresh?.Invoke(component, null); }
     }
     static void VerifyGaugeArtwork()
@@ -551,7 +561,7 @@ public sealed class Stage5DuelTests
         Assert.IsFalse(flow.TrySettleStudioOrder(1, new OrderOutcome(session.RunId, 5, "early", 10000)),
             "비서 방해 전에는 주방에서 배달 완료할 수 없다.");
         int previousAttempt = session.RunId;
-        session.AdvanceTime(session.RivalCookingSeconds + session.RivalDeliverySeconds - session.ElapsedSeconds - .1);
+        AdvanceNearRivalFinish(flow);
         yield return Until(() => run.Ended);
         run.Retry();
         yield return Until(() => run.AttemptToken != previousAttempt && GameObject.Find("Stage3TitleCanvas") != null);

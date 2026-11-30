@@ -6,6 +6,7 @@ using CookAndRun.Audio;
 using CookAndRun.Cooking;
 using CookAndRun.Delivery;
 using CookAndRun.Feedback;
+using CookAndRun.Progression;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -44,13 +45,34 @@ public sealed class GameplayFeedbackTests
     {
         var names=(string[])typeof(GameAudio).GetField("Files",BindingFlags.Static|BindingFlags.NonPublic).GetValue(null);
         Assert.AreEqual(Enum.GetValues(typeof(SoundCue)).Length,names.Length);
-        for(int i=(int)SoundCue.CookingReady;i<names.Length;i++) {
+        for(int i=(int)SoundCue.CookingReady;i<=(int)SoundCue.MenuOpen;i++) {
             var clip=Resources.Load<AudioClip>("Audio/CookAndRun/"+names[i]);Assert.IsNotNull(clip,names[i]);
             Assert.That(clip.length,Is.InRange(.08f,.8f));clip.LoadAudioData();
             var samples=new float[clip.samples*clip.channels];Assert.IsTrue(clip.GetData(samples,0));
             float peak=samples.Max(Mathf.Abs);Assert.That(peak,Is.InRange(.08f,.28f),names[i]);
             if(i>=(int)SoundCue.FootstepKitchen&&i<=(int)SoundCue.NpcStep)Assert.Less(peak,.15f);
         }
+    }
+
+    [Test] public void WarningClipsAreDistinctWithRoomForTheBackgroundMix()
+    {
+        var names=(string[])typeof(GameAudio).GetField("Files",BindingFlags.Static|BindingFlags.NonPublic).GetValue(null);
+        var warnings=new[]{SoundCue.TeacherApproach7,SoundCue.TeacherApproach5,SoundCue.TimeWarning30};
+        Assert.AreEqual(3,warnings.Select(cue=>names[(int)cue]).Distinct().Count());
+        var lengths=warnings.Select(cue=>{
+            var clip=Resources.Load<AudioClip>("Audio/CookAndRun/"+names[(int)cue]);
+            Assert.IsNotNull(clip,cue.ToString());
+            clip.LoadAudioData();
+            var samples=new float[clip.samples*clip.channels];
+            Assert.IsTrue(clip.GetData(samples,0));
+            var peakRange=cue==SoundCue.TimeWarning30?Is.InRange(.28f,.40f):Is.InRange(.42f,.52f);
+            Assert.That(samples.Max(Mathf.Abs),peakRange);
+            Assert.AreEqual(1,clip.channels);
+            return clip.length;
+        }).ToArray();
+        Assert.That(lengths[0],Is.InRange(.84f,.93f));
+        Assert.That(lengths[1],Is.InRange(.47f,.60f));
+        Assert.That(lengths[2],Is.InRange(.27f,.31f));
     }
 
     [UnityTest] public IEnumerator AssemblyLandingPausesAndDraftRestoreDoesNotReplay()
@@ -129,8 +151,8 @@ public sealed class GameplayFeedbackTests
         yield return Kitchen();var flow=Flow.Instance;var session=flow.Session;var feedback=Object.FindFirstObjectByType<SessionFeedback>();
         long wallet=session.Wallet;
         session.AdvanceTime(session.RemainingSeconds-30);Call(feedback,"LateUpdate");
-        int first=Played(SoundCue.TimeWarning);Assert.AreEqual(Time.frameCount,first);
-        yield return new WaitForSecondsRealtime(.25f);Call(feedback,"LateUpdate");Assert.AreEqual(first,Played(SoundCue.TimeWarning));
+        int first=Played(SoundCue.TimeWarning30);Assert.AreEqual(Time.frameCount,first);
+        yield return new WaitForSecondsRealtime(.25f);Assert.AreEqual(first,Played(SoundCue.TimeWarning30));
         session.AdvanceTime(session.RemainingSeconds-10);Call(feedback,"LateUpdate");
         int second=Played(SoundCue.TimeWarning);Assert.Greater(second,first);
         flow.SetPaused(true);double seconds=session.RemainingSeconds;session.AdvanceTime(4);Call(feedback,"LateUpdate");
@@ -151,7 +173,7 @@ public sealed class GameplayFeedbackTests
         while((!flow.CanAcceptActions||SceneManager.GetActiveScene().name!="Kitchen")&&Time.realtimeSinceStartup<end)yield return null;
         yield return null;Stage1Run.Instance.hud.CloseOrders();yield return null;
         session=flow.Session;session.AdvanceTime(session.RemainingSeconds-30);Call(feedback,"LateUpdate");
-        Assert.AreEqual(Time.frameCount,Played(SoundCue.TimeWarning),"new attempt resets warning latch");
+        Assert.AreEqual(Time.frameCount,Played(SoundCue.TimeWarning30),"new attempt resets warning latch");
         Assert.IsTrue(flow.TrySettleStage1Order(new CookAndRun.Progression.OrderOutcome(session.RunId,session.ChapterNumber,"feedback-clear",session.CurrentRules.RevenueTarget)));
         flow.PublishStage1Settlement();TutorialTestActions.FinishStage1Ending();
         yield return null;yield return null;Capture("StageClear");
@@ -159,6 +181,117 @@ public sealed class GameplayFeedbackTests
         Assert.IsTrue(Object.FindFirstObjectByType<GameFeedback>().GetComponentsInChildren<Image>().Any(i=>i.sprite==Stage1Run.Instance.hud.passed),"clear stamp reuses actual passed artwork");
         Assert.IsTrue(Object.FindFirstObjectByType<GameFeedback>().GetComponentsInChildren<Image>().Where(i=>i.sprite==Stage1Run.Instance.hud.passed).All(i=>i.color.a<=.3f),"도장 효과가 실제 정산 텍스트를 덮지 않는다.");
         Assert.AreEqual("20,000원",Stage1Run.Instance.hud.revenueValue.text);
+    }
+
+    [UnityTest] public IEnumerator ThirtySecondCueReachesEachTimedStageAndRespectsEffectsMixer()
+    {
+        yield return new EnterPlayMode();
+        var keys=new[]{"Master","Effects"};
+        var volumes=keys.Select(GamePreferences.Volume).ToArray();
+        var mutes=keys.Select(GamePreferences.Muted).ToArray();
+        try {
+            GamePreferences.SetVolume("Master",1);
+            GamePreferences.SetMuted("Master",false);
+            GamePreferences.SetVolume("Effects",.4f);
+            GamePreferences.SetMuted("Effects",false);
+            var effects=(AudioSource)Get(Object.FindFirstObjectByType<GameAudio>(),"effects");
+            Assert.AreEqual("Effects",effects.outputAudioMixerGroup.name);
+            Assert.IsTrue(effects.outputAudioMixerGroup.audioMixer.GetFloat("EffectsVolume",out float db));
+            Assert.AreEqual(20*Mathf.Log10(.4f),db,.01f);
+
+            yield return Load("Stage_Select");
+            var flow=Flow.Instance;
+            for(int stage=1;stage<=4;stage++) {
+                Assert.IsTrue(flow.BeginEditorStagePlay(stage));
+                float end=Time.realtimeSinceStartup+40;
+                while((!flow.CanAcceptActions || SceneManager.GetActiveScene().name!="Kitchen") && Time.realtimeSinceStartup<end) {
+                    if(SceneManager.GetActiveScene().name=="Kitchen") {
+                        GameObject.Find("KitchenOpening")?.SendMessage("Skip",SendMessageOptions.DontRequireReceiver);
+                        GameObject.Find("Stage2Opening")?.SendMessage("Skip",SendMessageOptions.DontRequireReceiver);
+                        GameObject.Find("Stage3Opening")?.SendMessage("Skip",SendMessageOptions.DontRequireReceiver);
+                        TutorialTestActions.ClickBriefingIfVisible();
+                    }
+                    yield return null;
+                }
+                Assert.IsTrue(flow.CanAcceptActions);
+                Assert.AreEqual("Kitchen",SceneManager.GetActiveScene().name);
+                var session=flow.Session;
+                Assert.AreEqual(stage,session.ChapterNumber);
+                Assert.IsTrue(session.CurrentRules.HasTimeLimit);
+                int before=Played(SoundCue.TimeWarning30);
+                if(stage==1)yield return CheckCountdownFreeze(flow);
+                session.AdvanceTime(session.RemainingSeconds-30);
+                yield return null;
+                Assert.Greater(Played(SoundCue.TimeWarning30),before,$"Stage {stage}");
+                int warned=Played(SoundCue.TimeWarning30);
+                GamePreferences.SetMuted("Effects",true);
+                Assert.AreEqual(0,GameAudio.Play(SoundCue.TimeWarning30));
+                GamePreferences.SetMuted("Effects",false);
+                GamePreferences.SetVolume("Effects",0);
+                Assert.AreEqual(0,GameAudio.Play(SoundCue.TimeWarning30));
+                GamePreferences.SetVolume("Effects",.4f);
+                yield return null;
+                Assert.AreEqual(warned,Played(SoundCue.TimeWarning30));
+                if(stage==1)yield return CheckWarningAfterRetry(flow,warned);
+                if(stage==4)break;
+                Assert.IsTrue(flow.ReturnToStageSelection());
+                end=Time.realtimeSinceStartup+25;
+                while((flow.IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive || SceneManager.GetActiveScene().name!="Stage_Select") &&
+                    Time.realtimeSinceStartup<end)yield return null;
+                Assert.AreEqual("Stage_Select",SceneManager.GetActiveScene().name);
+            }
+        }
+        finally {
+            for(int i=0;i<keys.Length;i++) {
+                GamePreferences.SetVolume(keys[i],volumes[i]);
+                GamePreferences.SetMuted(keys[i],mutes[i]);
+            }
+        }
+        yield return new ExitPlayMode();
+    }
+
+    static IEnumerator CheckCountdownFreeze(Flow flow)
+    {
+        var session=flow.Session;
+        session.AdvanceTime(session.RemainingSeconds-30.15);
+        int before=Played(SoundCue.TimeWarning30);
+        double frozen=session.RemainingSeconds;
+        flow.SetPaused(true);
+        yield return new WaitForSecondsRealtime(.3f);
+        Assert.AreEqual(frozen,session.RemainingSeconds);
+        Assert.AreEqual(before,Played(SoundCue.TimeWarning30));
+        flow.SetPaused(false);
+        int token=flow.BeginLoading();
+        yield return new WaitForSecondsRealtime(.3f);
+        Assert.AreEqual(frozen,session.RemainingSeconds);
+        Assert.AreEqual(before,Played(SoundCue.TimeWarning30));
+        flow.EndLoading(token);
+    }
+
+    static IEnumerator CheckWarningAfterRetry(Flow flow,int warned)
+    {
+        var run=Stage1Run.Instance;
+        var session=flow.Session;
+        int attempt=session.RunId;
+        int legacy=Played(SoundCue.TimeWarning);
+        session.AdvanceTime(session.RemainingSeconds-10);
+        yield return null;
+        Assert.Greater(Played(SoundCue.TimeWarning),legacy,"기존 10초 경고도 재생한다.");
+        Assert.AreEqual(warned,Played(SoundCue.TimeWarning30));
+        session.AdvanceTime(session.RemainingSeconds-.025);
+        float end=Time.realtimeSinceStartup+10;
+        while(!run.Ended && Time.realtimeSinceStartup<end)yield return null;
+        Assert.IsTrue(run.Ended,"재도전 전에 실제 시간 초과 결과가 열린다.");
+        run.Retry();
+        end=Time.realtimeSinceStartup+25;
+        while((!flow.CanAcceptActions || SceneManager.GetActiveScene().name!="Kitchen") && Time.realtimeSinceStartup<end)yield return null;
+        Assert.IsTrue(flow.CanAcceptActions);
+        Assert.AreNotEqual(attempt,flow.Session.RunId);
+        Assert.Greater(flow.Session.RemainingSeconds,30);
+        yield return null;
+        flow.Session.AdvanceTime(flow.Session.RemainingSeconds-30);
+        yield return null;
+        Assert.Greater(Played(SoundCue.TimeWarning30),warned,"새 회차가 30초에 다시 경고한다.");
     }
 
     [UnityTest] public IEnumerator TutorialHasNoCountdownWarningAndMovementIsSilentWhenBlocked()
@@ -169,9 +302,9 @@ public sealed class GameplayFeedbackTests
         float end=Time.realtimeSinceStartup+40;
         while((SceneManager.GetActiveScene().name!="Kitchen"||!flow.CanAcceptActions)&&Time.realtimeSinceStartup<end)yield return null;
         Assert.IsTrue(flow.TutorialMode);Assert.IsTrue(flow.CanAcceptActions);Stage1Run.Instance.hud.CloseOrders();yield return null;
-        var feedback=Object.FindFirstObjectByType<SessionFeedback>();int warning=Played(SoundCue.TimeWarning);
+        var feedback=Object.FindFirstObjectByType<SessionFeedback>();int warning=Played(SoundCue.TimeWarning30);
         long wallet=flow.Session.Wallet;flow.Session.AdvanceTime(200);Call(feedback,"LateUpdate");
-        Assert.AreEqual(warning,Played(SoundCue.TimeWarning));Assert.AreEqual(wallet,flow.Session.Wallet);
+        Assert.AreEqual(warning,Played(SoundCue.TimeWarning30));Assert.AreEqual(wallet,flow.Session.Wallet);
         yield return new WaitForSecondsRealtime(.25f);
         Assert.IsTrue(flow.ObserveTutorialGuide(new CookAndRun.Progression.TutorialGuideObservation { orderChecked=true, walkedDistance=2, ranDistance=2 }));
         Call(feedback,"LateUpdate");Assert.AreEqual(Time.frameCount,Played(SoundCue.TutorialStep));

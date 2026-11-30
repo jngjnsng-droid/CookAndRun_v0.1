@@ -217,12 +217,12 @@ public sealed class Stage0JourneyTests
         Assert.IsTrue(hud.ordersPanel.activeSelf);
         var board=hud.ordersPanel.GetComponent<Stage1OrderBoard>();Assert.IsNotNull(board);
         Assert.IsFalse(hud.ordersText.gameObject.activeSelf);
-        Assert.IsNull(board.transform.Find("OrderViewport"),"튜토리얼은 본편 전체 주문창 대신 작은 요약을 사용함");
+        Assert.IsNotNull(board.transform.Find("OrderViewport"));
         var tutorialFoods=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[0]).expected.foods;
         var art=Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork");
         for(int i=0;i<tutorialFoods.Count;i++)
-            Assert.AreSame(art.Food(tutorialFoods[i].id),board.transform.Find("Summary/FoodIcon_"+i).GetComponent<UnityEngine.UI.Image>().sprite);
-        Assert.AreEqual("양파 빼기",board.transform.Find("Summary/Request_0").GetComponent<UnityEngine.UI.Text>().text);
+            Assert.AreSame(art.Food(tutorialFoods[i].id),board.transform.Find("OrderViewport/Details/Food_"+i+"/Icon").GetComponent<UnityEngine.UI.Image>().sprite);
+        Assert.IsNull(board.transform.Find("OrderViewport/Details/DeliveryHeading"));
         double before=Flow.Instance.Session.ElapsedSeconds;
         yield return new WaitForSecondsRealtime(.2f);Assert.Greater(Flow.Instance.Session.ElapsedSeconds,before);
         var title=board.transform.Find("Title").GetComponent<UnityEngine.UI.Text>();

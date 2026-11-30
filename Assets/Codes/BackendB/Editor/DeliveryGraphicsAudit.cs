@@ -99,6 +99,8 @@ namespace CookAndRun.Delivery.Editor
                 foreach(var view in Object.FindObjectsByType<DeliveryFirstPersonPresentation>(FindObjectsSortMode.None))view.SendMessage("LateUpdate");
                 foreach(var view in Object.FindObjectsByType<SchoolPaymentView>(FindObjectsSortMode.None))view.SendMessage("LateUpdate");
                 foreach(var school in Object.FindObjectsByType<SchoolDeliveryController>(FindObjectsSortMode.None))if(school.Patrol!=null)school.SendMessage("UpdateTeacher");
+                foreach(var light in Object.FindObjectsByType<SchoolApproachLight>(FindObjectsSortMode.None))light.SendMessage("RefreshLayout");
+                foreach(var dialogue in Object.FindObjectsByType<SchoolTeacherDialogue>(FindObjectsSortMode.None))dialogue.SendMessage("RefreshLayout");
                 // 해상도 변경 뒤 안내 카드도 실제 Canvas 크기로 재배치한 후 캡처한다.
                 foreach(var guide in Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
                     if(guide.GetType().Name=="GuidedKitchenTutorial" || guide.GetType().Name=="TutorialCookingLesson" || guide is Stage3RuleBriefing)guide.SendMessage("LateUpdate");

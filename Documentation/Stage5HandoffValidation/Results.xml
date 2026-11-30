@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<test-run id="2" testcasecount="5" result="Failed(Child)" total="5" passed="0" failed="5" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-26 09:24:54Z" end-time="2026-11-26 09:25:40Z" duration="46.3617204">
-  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="526" result="Failed" site="Child" start-time="2026-11-26 09:24:54Z" end-time="2026-11-26 09:25:40Z" duration="46.361720" total="5" passed="0" failed="5" inconclusive="0" skipped="0" asserts="0">
+<test-run id="2" testcasecount="19" result="Failed(Child)" total="19" passed="17" failed="2" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-28 07:34:14Z" end-time="2026-11-28 07:34:23Z" duration="9.0618453">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="538" result="Failed" site="Child" start-time="2026-11-28 07:34:14Z" end-time="2026-11-28 07:34:23Z" duration="9.061845" total="19" passed="17" failed="2" inconclusive="0" skipped="0" asserts="0">
     <properties>
       <property name="platform" value="EditMode" />
     </properties>
     <failure>
       <message><![CDATA[One or more child tests had errors]]></message>
     </failure>
-    <test-suite type="Assembly" id="1655" name="CookAndRun.Transition.Tests.dll" fullname="/Users/jeongjinseong/Documents/Unity_Game/CookAndRun_Test/CookAndRun_v0.1/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="360" result="Failed" site="Child" start-time="2026-11-26 09:24:54Z" end-time="2026-11-26 09:25:40Z" duration="46.277676" total="5" passed="0" failed="5" inconclusive="0" skipped="0" asserts="0">
+    <test-suite type="Assembly" id="1668" name="CookAndRun.Transition.Tests.dll" fullname="C:/Users/김재우/Documents/GitHub/CookAndRun_v0.1/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="372" result="Failed" site="Child" start-time="2026-11-28 07:34:14Z" end-time="2026-11-28 07:34:23Z" duration="8.915066" total="19" passed="17" failed="2" inconclusive="0" skipped="0" asserts="0">
       <properties>
-        <property name="_PID" value="1046" />
+        <property name="_PID" value="38100" />
         <property name="_APPDOMAIN" value="Unity Child Domain" />
         <property name="platform" value="EditMode" />
         <property name="EditorOnly" value="True" />
@@ -17,102 +17,154 @@
       <failure>
         <message><![CDATA[One or more child tests had errors]]></message>
       </failure>
-      <test-suite type="TestFixture" id="1552" name="StageCutscenePreviewTests" fullname="StageCutscenePreviewTests" classname="StageCutscenePreviewTests" runstate="Runnable" testcasecount="3" result="Failed" site="Child" start-time="2026-11-26 09:23:15Z" end-time="2026-11-26 09:24:02Z" duration="47.057793" total="3" passed="0" failed="3" inconclusive="0" skipped="0" asserts="0">
+      <test-suite type="TestFixture" id="1233" name="DeliveryPauseMovementTests" fullname="DeliveryPauseMovementTests" classname="DeliveryPauseMovementTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-11-28 07:31:55Z" end-time="2026-11-28 07:31:57Z" duration="1.180615" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
         <properties />
-        <failure>
-          <message><![CDATA[One or more child tests had errors]]></message>
-        </failure>
-        <test-case id="1553" name="EveryEndingCanPreviewWithoutWritingProgress" fullname="StageCutscenePreviewTests.EveryEndingCanPreviewWithoutWritingProgress" methodname="EveryEndingCanPreviewWithoutWritingProgress" classname="StageCutscenePreviewTests" runstate="Runnable" seed="301334733" result="Failed" start-time="2026-11-26 09:21:21Z" end-time="2026-11-26 09:22:22Z" duration="60.881887" asserts="0">
+        <test-case id="1234" name="EveryDeliveryUsesKitchenSpeedsAndExistingEscapeMenu" fullname="DeliveryPauseMovementTests.EveryDeliveryUsesKitchenSpeedsAndExistingEscapeMenu" methodname="EveryDeliveryUsesKitchenSpeedsAndExistingEscapeMenu" classname="DeliveryPauseMovementTests" runstate="Runnable" seed="2123632466" result="Passed" start-time="2026-11-28 07:31:51Z" end-time="2026-11-28 07:31:57Z" duration="5.932466" asserts="0">
           <properties>
             <property name="_JOINTYPE" value="UnityCombinatorial" />
           </properties>
-          <failure>
-            <message><![CDATA[  미리보기 초기화/종료 대기 초과: Stage_Select, stage=2, ending=False, loading=2
-  Expected: True
-  But was:  False
-]]></message>
-            <stack-trace><![CDATA[at StageCutscenePreviewTests+<Until>d__9.MoveNext () [0x0005b] in /Users/jeongjinseong/Documents/Unity_Game/CookAndRun_Test/CookAndRun_v0.1/Assets/Tests/BackendA/Editor/StageCutscenePreviewTests.cs:76
-at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@24afccc4ed24/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
-]]></stack-trace>
-          </failure>
-          <output><![CDATA[Cutscene preview prepare: 1
-Cutscene preview requested: 1
-Cutscene preview skip: 1
-Cutscene preview finished: 1
-Cutscene preview prepare: 2
-Cutscene preview requested: 2
-Cutscene preview skip: 2
-Cutscene preview finished: 2
+          <output><![CDATA[STAGE5_FOUL_TEST: EveryDeliveryUsesKitchenSpeedsAndExistingEscapeMenu Passed 
 ]]></output>
         </test-case>
-        <test-case id="1554" name="StageOneOpeningBypassesUnlockWithoutSaving" fullname="StageCutscenePreviewTests.StageOneOpeningBypassesUnlockWithoutSaving" methodname="StageOneOpeningBypassesUnlockWithoutSaving" classname="StageCutscenePreviewTests" runstate="Runnable" seed="681129446" result="Failed" start-time="2026-11-26 09:22:22Z" end-time="2026-11-26 09:23:12Z" duration="50.218033" asserts="0">
-          <properties>
-            <property name="_JOINTYPE" value="UnityCombinatorial" />
-          </properties>
-          <failure>
-            <message><![CDATA[  미리보기 초기화/종료 대기 초과: Stage_Select, stage=1, ending=False, loading=2
-  Expected: True
-  But was:  False
-]]></message>
-            <stack-trace><![CDATA[at StageCutscenePreviewTests+<Until>d__9.MoveNext () [0x0005b] in /Users/jeongjinseong/Documents/Unity_Game/CookAndRun_Test/CookAndRun_v0.1/Assets/Tests/BackendA/Editor/StageCutscenePreviewTests.cs:76
-at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@24afccc4ed24/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
-]]></stack-trace>
-          </failure>
-        </test-case>
-        <test-case id="1555" name="TutorialEndingPreviewsExistingMapIntroduction" fullname="StageCutscenePreviewTests.TutorialEndingPreviewsExistingMapIntroduction" methodname="TutorialEndingPreviewsExistingMapIntroduction" classname="StageCutscenePreviewTests" runstate="Runnable" seed="1183734957" result="Failed" start-time="2026-11-26 09:23:12Z" end-time="2026-11-26 09:24:02Z" duration="50.019084" asserts="0">
-          <properties>
-            <property name="_JOINTYPE" value="UnityCombinatorial" />
-          </properties>
-          <failure>
-            <message><![CDATA[  미리보기 초기화/종료 대기 초과: Stage_Select, stage=1, ending=False, loading=2
-  Expected: True
-  But was:  False
-]]></message>
-            <stack-trace><![CDATA[at StageCutscenePreviewTests+<Until>d__9.MoveNext () [0x0005b] in /Users/jeongjinseong/Documents/Unity_Game/CookAndRun_Test/CookAndRun_v0.1/Assets/Tests/BackendA/Editor/StageCutscenePreviewTests.cs:76
-at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@24afccc4ed24/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
-]]></stack-trace>
-          </failure>
-        </test-case>
       </test-suite>
-      <test-suite type="TestFixture" id="1618" name="StudioRetryJourneyTests" fullname="StudioRetryJourneyTests" classname="StudioRetryJourneyTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-11-26 09:24:54Z" end-time="2026-11-26 09:25:40Z" duration="46.270864" total="2" passed="0" failed="2" inconclusive="0" skipped="0" asserts="0">
+      <test-suite type="TestFixture" id="1523" name="Stage5DuelTests" fullname="Stage5DuelTests" classname="Stage5DuelTests" runstate="Runnable" testcasecount="7" result="Failed" site="Child" start-time="2026-11-28 07:33:05Z" end-time="2026-11-28 07:34:08Z" duration="62.404581" total="6" passed="5" failed="1" inconclusive="0" skipped="0" asserts="0">
         <properties />
         <failure>
           <message><![CDATA[One or more child tests had errors]]></message>
         </failure>
-        <test-case id="1619" name="DirectPlayRestartsFromPauseAndWrongHandoffRetriesFromFailure" fullname="StudioRetryJourneyTests.DirectPlayRestartsFromPauseAndWrongHandoffRetriesFromFailure" methodname="DirectPlayRestartsFromPauseAndWrongHandoffRetriesFromFailure" classname="StudioRetryJourneyTests" runstate="Runnable" seed="1734083558" result="Failed" start-time="2026-11-26 09:24:02Z" end-time="2026-11-26 09:24:52Z" duration="49.595179" asserts="0">
+        <test-case id="1525" name="DirectKitchenAndSelectionStartUseTheSameSavedDuel" fullname="Stage5DuelTests.DirectKitchenAndSelectionStartUseTheSameSavedDuel" methodname="DirectKitchenAndSelectionStartUseTheSameSavedDuel" classname="Stage5DuelTests" runstate="Runnable" seed="554375798" result="Passed" start-time="2026-11-28 07:31:57Z" end-time="2026-11-28 07:32:59Z" duration="62.510395" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[STAGE5_FOUL_TEST: DirectKitchenAndSelectionStartUseTheSameSavedDuel Passed 
+]]></output>
+        </test-case>
+        <test-case id="1529" name="OtherChaptersNeverShowRivalAndSelectionPreservesWallet" fullname="Stage5DuelTests.OtherChaptersNeverShowRivalAndSelectionPreservesWallet" methodname="OtherChaptersNeverShowRivalAndSelectionPreservesWallet" classname="Stage5DuelTests" runstate="Runnable" seed="612725286" result="Passed" start-time="2026-11-28 07:32:59Z" end-time="2026-11-28 07:32:59Z" duration="0.002416" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: OtherChaptersNeverShowRivalAndSelectionPreservesWallet Passed 
+]]></output>
+        </test-case>
+        <test-case id="1528" name="RivalTimingIsConfigurableAndFinishingFirstWinsTheDuel" fullname="Stage5DuelTests.RivalTimingIsConfigurableAndFinishingFirstWinsTheDuel" methodname="RivalTimingIsConfigurableAndFinishingFirstWinsTheDuel" classname="Stage5DuelTests" runstate="Runnable" seed="1961384871" result="Passed" start-time="2026-11-28 07:32:59Z" end-time="2026-11-28 07:32:59Z" duration="0.001789" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: RivalTimingIsConfigurableAndFinishingFirstWinsTheDuel Passed 
+]]></output>
+        </test-case>
+        <test-case id="1527" name="RivalUsesOnlyActiveBusinessTimeAndResetsOnRetry" fullname="Stage5DuelTests.RivalUsesOnlyActiveBusinessTimeAndResetsOnRetry" methodname="RivalUsesOnlyActiveBusinessTimeAndResetsOnRetry" classname="Stage5DuelTests" runstate="Runnable" seed="103203089" result="Passed" start-time="2026-11-28 07:32:59Z" end-time="2026-11-28 07:32:59Z" duration="0.000589" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: RivalUsesOnlyActiveBusinessTimeAndResetsOnRetry Passed 
+]]></output>
+        </test-case>
+        <test-case id="1524" name="SavedGameplaySceneContainsTheDuelKitchen" fullname="Stage5DuelTests.SavedGameplaySceneContainsTheDuelKitchen" methodname="SavedGameplaySceneContainsTheDuelKitchen" classname="Stage5DuelTests" runstate="Runnable" seed="282346893" result="Passed" start-time="2026-11-28 07:32:59Z" end-time="2026-11-28 07:33:00Z" duration="0.454351" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: SavedGameplaySceneContainsTheDuelKitchen Passed 
+]]></output>
+        </test-case>
+        <test-case id="1530" name="Stage5KeepsKitchenAndDeliveryInOneAttempt" fullname="Stage5DuelTests.Stage5KeepsKitchenAndDeliveryInOneAttempt" methodname="Stage5KeepsKitchenAndDeliveryInOneAttempt" classname="Stage5DuelTests" runstate="Runnable" seed="1732157004" result="Failed" start-time="2026-11-28 07:33:00Z" end-time="2026-11-28 07:34:08Z" duration="68.339741" asserts="0">
           <properties>
             <property name="_JOINTYPE" value="UnityCombinatorial" />
           </properties>
           <failure>
-            <message><![CDATA[  결승 재도전 대기 시간 초과 / Stage5_Kitchen
+            <message><![CDATA[  5번 준비 시간 초과: Stage5_Start, 상태=Playing, 정지=False, 로딩=0, 전환=False/False, 소개=True
   Expected: True
   But was:  False
 ]]></message>
-            <stack-trace><![CDATA[at StudioRetryJourneyTests+<Until>d__7.MoveNext () [0x000a7] in /Users/jeongjinseong/Documents/Unity_Game/CookAndRun_Test/CookAndRun_v0.1/Assets/Tests/BackendA/Editor/StudioRetryJourneyTests.cs:125
-at StudioTestSteps+<Frames>d__0.MoveNext () [0x0005c] in /Users/jeongjinseong/Documents/Unity_Game/CookAndRun_Test/CookAndRun_v0.1/Assets/Tests/BackendA/Editor/StudioTestSteps.cs:17
-at StudioRetryJourneyTests+<DirectPlayRestartsFromPauseAndWrongHandoffRetriesFromFailure>d__3.MoveNext () [0x0009a] in /Users/jeongjinseong/Documents/Unity_Game/CookAndRun_Test/CookAndRun_v0.1/Assets/Tests/BackendA/Editor/StudioRetryJourneyTests.cs:24
-at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@24afccc4ed24/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+            <stack-trace><![CDATA[at Stage5DuelTests+<Until>d__11.MoveNext () [0x0007b] in C:\Users\김재우\Documents\GitHub\CookAndRun_v0.1\Assets\Tests\BackendA\Editor\Stage5DuelTests.cs:216
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@24afccc4ed24\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
 ]]></stack-trace>
           </failure>
+          <output><![CDATA[STAGE5_FOUL_TEST: Stage5KeepsKitchenAndDeliveryInOneAttempt Failed   5번 준비 시간 초과: Stage5_Start, 상태=Playing, 정지=False, 로딩=0, 전환=False/False, 소개=True
+  Expected: True
+  But was:  False
+
+]]></output>
         </test-case>
-        <test-case id="1620" name="EditorStagePlayReachesFinalKitchenAndRetriesWithoutSaving" fullname="StudioRetryJourneyTests.EditorStagePlayReachesFinalKitchenAndRetriesWithoutSaving" methodname="EditorStagePlayReachesFinalKitchenAndRetriesWithoutSaving" classname="StudioRetryJourneyTests" runstate="Runnable" seed="2074669463" result="Failed" start-time="2026-11-26 09:24:52Z" end-time="2026-11-26 09:25:40Z" duration="48.795349" asserts="0">
+      </test-suite>
+      <test-suite type="TestFixture" id="1542" name="Stage5KitchenFoulTests" fullname="Stage5KitchenFoulTests" classname="Stage5KitchenFoulTests" runstate="Runnable" testcasecount="12" result="Failed" site="Child" start-time="2026-11-28 07:34:14Z" end-time="2026-11-28 07:34:23Z" duration="8.893836" total="12" passed="11" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1549" name="AssistanceStopsAtCookingBoundaryAndNeverAcceleratesDelivery" fullname="Stage5KitchenFoulTests.AssistanceStopsAtCookingBoundaryAndNeverAcceleratesDelivery" methodname="AssistanceStopsAtCookingBoundaryAndNeverAcceleratesDelivery" classname="Stage5KitchenFoulTests" runstate="Runnable" seed="1098716109" result="Passed" start-time="2026-11-28 07:34:08Z" end-time="2026-11-28 07:34:08Z" duration="0.001768" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: AssistanceStopsAtCookingBoundaryAndNeverAcceleratesDelivery Passed 
+]]></output>
+        </test-case>
+        <test-case id="1548" name="DeliveryRecoveryUsesBusinessTimeWhileBossIsPenalized" fullname="Stage5KitchenFoulTests.DeliveryRecoveryUsesBusinessTimeWhileBossIsPenalized" methodname="DeliveryRecoveryUsesBusinessTimeWhileBossIsPenalized" classname="Stage5KitchenFoulTests" runstate="Runnable" seed="1255741323" result="Passed" start-time="2026-11-28 07:34:08Z" end-time="2026-11-28 07:34:08Z" duration="0.000530" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: DeliveryRecoveryUsesBusinessTimeWhileBossIsPenalized Passed 
+]]></output>
+        </test-case>
+        <test-case id="1551" name="ExistingSessionWithoutFeatureKeepsOriginalRaceAndFreshChapterClearsFoul" fullname="Stage5KitchenFoulTests.ExistingSessionWithoutFeatureKeepsOriginalRaceAndFreshChapterClearsFoul" methodname="ExistingSessionWithoutFeatureKeepsOriginalRaceAndFreshChapterClearsFoul" classname="Stage5KitchenFoulTests" runstate="Runnable" seed="582351404" result="Passed" start-time="2026-11-28 07:34:08Z" end-time="2026-11-28 07:34:08Z" duration="0.000510" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: ExistingSessionWithoutFeatureKeepsOriginalRaceAndFreshChapterClearsFoul Passed 
+]]></output>
+        </test-case>
+        <test-case id="1547" name="LargeFrameMatchesSmallFramesAcrossHelpPenaltyAndExit" fullname="Stage5KitchenFoulTests.LargeFrameMatchesSmallFramesAcrossHelpPenaltyAndExit" methodname="LargeFrameMatchesSmallFramesAcrossHelpPenaltyAndExit" classname="Stage5KitchenFoulTests" runstate="Runnable" seed="639595629" result="Passed" start-time="2026-11-28 07:34:08Z" end-time="2026-11-28 07:34:08Z" duration="0.000361" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: LargeFrameMatchesSmallFramesAcrossHelpPenaltyAndExit Passed 
+]]></output>
+        </test-case>
+        <test-case id="1546" name="PauseAndLoadingFreezeAssistanceAndPenalty" fullname="Stage5KitchenFoulTests.PauseAndLoadingFreezeAssistanceAndPenalty" methodname="PauseAndLoadingFreezeAssistanceAndPenalty" classname="Stage5KitchenFoulTests" runstate="Runnable" seed="130531801" result="Passed" start-time="2026-11-28 07:34:08Z" end-time="2026-11-28 07:34:08Z" duration="0.000326" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: PauseAndLoadingFreezeAssistanceAndPenalty Passed 
+]]></output>
+        </test-case>
+        <test-case id="1550" name="PendingCardStillAppliesIfRivalReachesCookingBoundaryDuringApproach" fullname="Stage5KitchenFoulTests.PendingCardStillAppliesIfRivalReachesCookingBoundaryDuringApproach" methodname="PendingCardStillAppliesIfRivalReachesCookingBoundaryDuringApproach" classname="Stage5KitchenFoulTests" runstate="Runnable" seed="332067823" result="Passed" start-time="2026-11-28 07:34:08Z" end-time="2026-11-28 07:34:08Z" duration="0.000217" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: PendingCardStillAppliesIfRivalReachesCookingBoundaryDuringApproach Passed 
+]]></output>
+        </test-case>
+        <test-case id="1545" name="RefereeArrivalUsesRequestedBusinessDurationAndRejectsInvalidDurations" fullname="Stage5KitchenFoulTests.RefereeArrivalUsesRequestedBusinessDurationAndRejectsInvalidDurations" methodname="RefereeArrivalUsesRequestedBusinessDurationAndRejectsInvalidDurations" classname="Stage5KitchenFoulTests" runstate="Runnable" seed="159544048" result="Passed" start-time="2026-11-28 07:34:08Z" end-time="2026-11-28 07:34:08Z" duration="0.000273" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: RefereeArrivalUsesRequestedBusinessDurationAndRejectsInvalidDurations Passed 
+]]></output>
+        </test-case>
+        <test-case id="1554" name="RefereeRunKeepsHeadHeightAndUsesLongerStride" fullname="Stage5KitchenFoulTests.RefereeRunKeepsHeadHeightAndUsesLongerStride" methodname="RefereeRunKeepsHeadHeightAndUsesLongerStride" classname="Stage5KitchenFoulTests" runstate="Runnable" seed="1496547630" result="Passed" start-time="2026-11-28 07:34:08Z" end-time="2026-11-28 07:34:08Z" duration="0.030220" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: RefereeRunKeepsHeadHeightAndUsesLongerStride Passed 
+]]></output>
+        </test-case>
+        <test-case id="1544" name="ReportAcceptsOnceThenCardFreezesExactlyFiveBusinessSeconds" fullname="Stage5KitchenFoulTests.ReportAcceptsOnceThenCardFreezesExactlyFiveBusinessSeconds" methodname="ReportAcceptsOnceThenCardFreezesExactlyFiveBusinessSeconds" classname="Stage5KitchenFoulTests" runstate="Runnable" seed="855825939" result="Passed" start-time="2026-11-28 07:34:08Z" end-time="2026-11-28 07:34:08Z" duration="0.000417" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: ReportAcceptsOnceThenCardFreezesExactlyFiveBusinessSeconds Passed 
+]]></output>
+        </test-case>
+        <test-case id="1552" name="RivalFinishesWhenOnlyFloatingPointRemainderIsLeft" fullname="Stage5KitchenFoulTests.RivalFinishesWhenOnlyFloatingPointRemainderIsLeft" methodname="RivalFinishesWhenOnlyFloatingPointRemainderIsLeft" classname="Stage5KitchenFoulTests" runstate="Runnable" seed="1349782188" result="Passed" start-time="2026-11-28 07:34:08Z" end-time="2026-11-28 07:34:08Z" duration="0.000212" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: RivalFinishesWhenOnlyFloatingPointRemainderIsLeft Passed 
+]]></output>
+        </test-case>
+        <test-case id="1553" name="ScreenHintRequiresDirectWitnessAndReportFollowsPlayerWithVoiceAndCard" fullname="Stage5KitchenFoulTests.ScreenHintRequiresDirectWitnessAndReportFollowsPlayerWithVoiceAndCard" methodname="ScreenHintRequiresDirectWitnessAndReportFollowsPlayerWithVoiceAndCard" classname="Stage5KitchenFoulTests" runstate="Runnable" seed="72403102" result="Failed" start-time="2026-11-28 07:34:08Z" end-time="2026-11-28 07:34:23Z" duration="14.664442" asserts="0">
           <properties>
             <property name="_JOINTYPE" value="UnityCombinatorial" />
             <property name="retryIteration" value="0" />
             <property name="repeatIteration" value="0" />
           </properties>
           <failure>
-            <message><![CDATA[  결승 재도전 대기 시간 초과 / Stage5_Kitchen
-  Expected: True
-  But was:  False
+            <message><![CDATA[  Expected: RefereeApproaching
+  But was:  Helping
 ]]></message>
-            <stack-trace><![CDATA[at StudioRetryJourneyTests+<Until>d__7.MoveNext () [0x000a7] in /Users/jeongjinseong/Documents/Unity_Game/CookAndRun_Test/CookAndRun_v0.1/Assets/Tests/BackendA/Editor/StudioRetryJourneyTests.cs:125
-at StudioTestSteps+<Frames>d__0.MoveNext () [0x0005c] in /Users/jeongjinseong/Documents/Unity_Game/CookAndRun_Test/CookAndRun_v0.1/Assets/Tests/BackendA/Editor/StudioTestSteps.cs:17
-at StudioRetryJourneyTests+<EditorStagePlayReachesFinalKitchenAndRetriesWithoutSaving>d__4.MoveNext () [0x0009a] in /Users/jeongjinseong/Documents/Unity_Game/CookAndRun_Test/CookAndRun_v0.1/Assets/Tests/BackendA/Editor/StudioRetryJourneyTests.cs:33
-at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in ./Library/PackageCache/com.unity.test-framework@24afccc4ed24/UnityEngine.TestRunner/NUnitExtensions/Attributes/TestEnumerator.cs:44
+            <stack-trace><![CDATA[at Stage5KitchenFoulTests+<Journey>d__21.MoveNext () [0x005fe] in C:\Users\김재우\Documents\GitHub\CookAndRun_v0.1\Assets\Tests\BackendA\Editor\Stage5KitchenFoulTests.cs:257
+at StudioTestSteps+<Frames>d__0.MoveNext () [0x0005c] in C:\Users\김재우\Documents\GitHub\CookAndRun_v0.1\Assets\Tests\BackendA\Editor\StudioTestSteps.cs:17
+at Stage5KitchenFoulTests+<ScreenHintRequiresDirectWitnessAndReportFollowsPlayerWithVoiceAndCard>d__17.MoveNext () [0x000d4] in C:\Users\김재우\Documents\GitHub\CookAndRun_v0.1\Assets\Tests\BackendA\Editor\Stage5KitchenFoulTests.cs:176
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@24afccc4ed24\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
 ]]></stack-trace>
           </failure>
-          <output><![CDATA[Saving results to: Documentation/Stage5HandoffValidation/Results.xml
+          <output><![CDATA[STAGE5_FOUL_TEST: ScreenHintRequiresDirectWitnessAndReportFollowsPlayerWithVoiceAndCard Failed   Expected: RefereeApproaching
+  But was:  Helping
+
+]]></output>
+        </test-case>
+        <test-case id="1543" name="UnreportedEmployeeKeepsHelpingPastOldTimeoutUntilCookingEnds" fullname="Stage5KitchenFoulTests.UnreportedEmployeeKeepsHelpingPastOldTimeoutUntilCookingEnds" methodname="UnreportedEmployeeKeepsHelpingPastOldTimeoutUntilCookingEnds" classname="Stage5KitchenFoulTests" runstate="Runnable" seed="1753936352" result="Passed" start-time="2026-11-28 07:34:23Z" end-time="2026-11-28 07:34:23Z" duration="0.004076" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[STAGE5_FOUL_TEST: UnreportedEmployeeKeepsHelpingPastOldTimeoutUntilCookingEnds Passed 
+STAGE5_FOUL_TEST: Stage5KitchenFoulTests Failed One or more child tests had errors
+STAGE5_FOUL_TEST: CookAndRun.Transition.Tests.dll Failed One or more child tests had errors
+STAGE5_FOUL_TEST: CookAndRun_0.1 Failed One or more child tests had errors
+Saving results to: Documentation/Stage5HandoffValidation/Results.xml
 ]]></output>
         </test-case>
       </test-suite>

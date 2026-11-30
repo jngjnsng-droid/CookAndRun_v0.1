@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="13" result="Passed" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-28 07:49:04Z" end-time="2026-11-28 07:49:19Z" duration="14.3898503">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="538" result="Passed" start-time="2026-11-28 07:49:04Z" end-time="2026-11-28 07:49:19Z" duration="14.389850" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1668" name="CookAndRun.Transition.Tests.dll" fullname="C:/Users/김재우/Documents/GitHub/CookAndRun_v0.1/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="372" result="Passed" start-time="2026-11-28 07:49:04Z" end-time="2026-11-28 07:49:19Z" duration="14.285460" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="27240" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1523" name="Stage5DuelTests" fullname="Stage5DuelTests" classname="Stage5DuelTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-11-28 07:49:01Z" end-time="2026-11-28 07:49:01Z" duration="0.034688" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1527" name="RivalUsesOnlyActiveBusinessTimeAndResetsOnRetry" fullname="Stage5DuelTests.RivalUsesOnlyActiveBusinessTimeAndResetsOnRetry" methodname="RivalUsesOnlyActiveBusinessTimeAndResetsOnRetry" classname="Stage5DuelTests" runstate="Runnable" seed="1858970919" result="Passed" start-time="2026-11-28 07:49:01Z" end-time="2026-11-28 07:49:01Z" duration="0.018661" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: RivalUsesOnlyActiveBusinessTimeAndResetsOnRetry Passed
+]]></output>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1542" name="Stage5KitchenFoulTests" fullname="Stage5KitchenFoulTests" classname="Stage5KitchenFoulTests" runstate="Runnable" testcasecount="12" result="Passed" start-time="2026-11-28 07:49:04Z" end-time="2026-11-28 07:49:19Z" duration="14.267408" total="12" passed="12" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1549" name="AssistanceStopsAtCookingBoundaryAndNeverAcceleratesDelivery" fullname="Stage5KitchenFoulTests.AssistanceStopsAtCookingBoundaryAndNeverAcceleratesDelivery" methodname="AssistanceStopsAtCookingBoundaryAndNeverAcceleratesDelivery" classname="Stage5KitchenFoulTests" runstate="Runnable" seed="361952208" result="Passed" start-time="2026-11-28 07:49:01Z" end-time="2026-11-28 07:49:01Z" duration="0.002492" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: AssistanceStopsAtCookingBoundaryAndNeverAcceleratesDelivery Passed
+]]></output>
+        </test-case>
+        <test-case id="1548" name="DeliveryRecoveryUsesBusinessTimeWhileBossIsPenalized" fullname="Stage5KitchenFoulTests.DeliveryRecoveryUsesBusinessTimeWhileBossIsPenalized" methodname="DeliveryRecoveryUsesBusinessTimeWhileBossIsPenalized" classname="Stage5KitchenFoulTests" runstate="Runnable" seed="1850582905" result="Passed" start-time="2026-11-28 07:49:01Z" end-time="2026-11-28 07:49:01Z" duration="0.001037" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: DeliveryRecoveryUsesBusinessTimeWhileBossIsPenalized Passed
+]]></output>
+        </test-case>
+        <test-case id="1551" name="ExistingSessionWithoutFeatureKeepsOriginalRaceAndFreshChapterClearsFoul" fullname="Stage5KitchenFoulTests.ExistingSessionWithoutFeatureKeepsOriginalRaceAndFreshChapterClearsFoul" methodname="ExistingSessionWithoutFeatureKeepsOriginalRaceAndFreshChapterClearsFoul" classname="Stage5KitchenFoulTests" runstate="Runnable" seed="684969384" result="Passed" start-time="2026-11-28 07:49:01Z" end-time="2026-11-28 07:49:01Z" duration="0.000557" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: ExistingSessionWithoutFeatureKeepsOriginalRaceAndFreshChapterClearsFoul Passed
+]]></output>
+        </test-case>
+        <test-case id="1547" name="LargeFrameMatchesSmallFramesAcrossHelpPenaltyAndExit" fullname="Stage5KitchenFoulTests.LargeFrameMatchesSmallFramesAcrossHelpPenaltyAndExit" methodname="LargeFrameMatchesSmallFramesAcrossHelpPenaltyAndExit" classname="Stage5KitchenFoulTests" runstate="Runnable" seed="64686567" result="Passed" start-time="2026-11-28 07:49:01Z" end-time="2026-11-28 07:49:01Z" duration="0.000407" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: LargeFrameMatchesSmallFramesAcrossHelpPenaltyAndExit Passed
+]]></output>
+        </test-case>
+        <test-case id="1546" name="PauseAndLoadingFreezeAssistanceAndPenalty" fullname="Stage5KitchenFoulTests.PauseAndLoadingFreezeAssistanceAndPenalty" methodname="PauseAndLoadingFreezeAssistanceAndPenalty" classname="Stage5KitchenFoulTests" runstate="Runnable" seed="841366718" result="Passed" start-time="2026-11-28 07:49:01Z" end-time="2026-11-28 07:49:01Z" duration="0.000352" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: PauseAndLoadingFreezeAssistanceAndPenalty Passed
+]]></output>
+        </test-case>
+        <test-case id="1550" name="PendingCardStillAppliesIfRivalReachesCookingBoundaryDuringApproach" fullname="Stage5KitchenFoulTests.PendingCardStillAppliesIfRivalReachesCookingBoundaryDuringApproach" methodname="PendingCardStillAppliesIfRivalReachesCookingBoundaryDuringApproach" classname="Stage5KitchenFoulTests" runstate="Runnable" seed="1193851238" result="Passed" start-time="2026-11-28 07:49:01Z" end-time="2026-11-28 07:49:01Z" duration="0.003109" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: PendingCardStillAppliesIfRivalReachesCookingBoundaryDuringApproach Passed
+]]></output>
+        </test-case>
+        <test-case id="1545" name="RefereeArrivalUsesRequestedBusinessDurationAndRejectsInvalidDurations" fullname="Stage5KitchenFoulTests.RefereeArrivalUsesRequestedBusinessDurationAndRejectsInvalidDurations" methodname="RefereeArrivalUsesRequestedBusinessDurationAndRejectsInvalidDurations" classname="Stage5KitchenFoulTests" runstate="Runnable" seed="221876304" result="Passed" start-time="2026-11-28 07:49:01Z" end-time="2026-11-28 07:49:01Z" duration="0.000535" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: RefereeArrivalUsesRequestedBusinessDurationAndRejectsInvalidDurations Passed
+]]></output>
+        </test-case>
+        <test-case id="1554" name="RefereeRunKeepsHeadHeightAndUsesLongerStride" fullname="Stage5KitchenFoulTests.RefereeRunKeepsHeadHeightAndUsesLongerStride" methodname="RefereeRunKeepsHeadHeightAndUsesLongerStride" classname="Stage5KitchenFoulTests" runstate="Runnable" seed="2116345917" result="Passed" start-time="2026-11-28 07:49:01Z" end-time="2026-11-28 07:49:01Z" duration="0.094840" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: RefereeRunKeepsHeadHeightAndUsesLongerStride Passed
+]]></output>
+        </test-case>
+        <test-case id="1544" name="ReportAcceptsOnceThenCardFreezesExactlyFiveBusinessSeconds" fullname="Stage5KitchenFoulTests.ReportAcceptsOnceThenCardFreezesExactlyFiveBusinessSeconds" methodname="ReportAcceptsOnceThenCardFreezesExactlyFiveBusinessSeconds" classname="Stage5KitchenFoulTests" runstate="Runnable" seed="997534495" result="Passed" start-time="2026-11-28 07:49:01Z" end-time="2026-11-28 07:49:01Z" duration="0.000798" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: ReportAcceptsOnceThenCardFreezesExactlyFiveBusinessSeconds Passed
+]]></output>
+        </test-case>
+        <test-case id="1552" name="RivalFinishesWhenOnlyFloatingPointRemainderIsLeft" fullname="Stage5KitchenFoulTests.RivalFinishesWhenOnlyFloatingPointRemainderIsLeft" methodname="RivalFinishesWhenOnlyFloatingPointRemainderIsLeft" classname="Stage5KitchenFoulTests" runstate="Runnable" seed="1689529363" result="Passed" start-time="2026-11-28 07:49:01Z" end-time="2026-11-28 07:49:01Z" duration="0.000391" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: RivalFinishesWhenOnlyFloatingPointRemainderIsLeft Passed
+]]></output>
+        </test-case>
+        <test-case id="1553" name="ScreenHintRequiresDirectWitnessAndReportFollowsPlayerWithVoiceAndCard" fullname="Stage5KitchenFoulTests.ScreenHintRequiresDirectWitnessAndReportFollowsPlayerWithVoiceAndCard" methodname="ScreenHintRequiresDirectWitnessAndReportFollowsPlayerWithVoiceAndCard" classname="Stage5KitchenFoulTests" runstate="Runnable" seed="387983633" result="Passed" start-time="2026-11-28 07:49:01Z" end-time="2026-11-28 07:49:19Z" duration="17.575909" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[STAGE5_FOUL_TEST: ScreenHintRequiresDirectWitnessAndReportFollowsPlayerWithVoiceAndCard Passed
+]]></output>
+        </test-case>
+        <test-case id="1543" name="UnreportedEmployeeKeepsHelpingPastOldTimeoutUntilCookingEnds" fullname="Stage5KitchenFoulTests.UnreportedEmployeeKeepsHelpingPastOldTimeoutUntilCookingEnds" methodname="UnreportedEmployeeKeepsHelpingPastOldTimeoutUntilCookingEnds" classname="Stage5KitchenFoulTests" runstate="Runnable" seed="281888541" result="Passed" start-time="2026-11-28 07:49:19Z" end-time="2026-11-28 07:49:19Z" duration="0.001597" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[STAGE5_FOUL_TEST: UnreportedEmployeeKeepsHelpingPastOldTimeoutUntilCookingEnds Passed
+STAGE5_FOUL_TEST: Stage5KitchenFoulTests Passed
+STAGE5_FOUL_TEST: CookAndRun.Transition.Tests.dll Passed
+STAGE5_FOUL_TEST: CookAndRun_0.1 Passed
+Saving results to: Documentation/Stage5HandoffValidation/Results.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

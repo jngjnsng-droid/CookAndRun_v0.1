@@ -66,9 +66,9 @@ namespace CookAndRun.Delivery
         bool resultLayout, hoverPending, skipHandoff;
         Image[] resultStatusIcons;
         float hideAt;
-        bool resumeMenu, resumeWindow;
         bool confirmationScrollLayout;
         RectTransform schoolMethods;
+        internal RectTransform SchoolMethodsPanel => schoolMethods;
         Button schoolKnock,schoolQuiet,schoolHand,schoolMethodBack;
         Transform confirmationBagParent;
         int confirmationBagSibling;
@@ -94,13 +94,15 @@ namespace CookAndRun.Delivery
             DeliveryReadableStyle.TextStyle(confirmationPlan,19,true);
             DeliveryReadableStyle.TextStyle(contentsTitle,16,true);
             controller = owner; close.onClick.AddListener(controller.Close);
-            if(owner is Stage1DeliveryController)SetReceiptButton(false);
             if(assetPack!=null && assetPack.prompt!=null && assetPack.prompt.normal!=null) {
                 var image=prompt.GetComponent<Image>();image.enabled=true;image.color=Color.white;image.sprite=assetPack.prompt.normal;image.overrideSprite=null;
                 image.type=Image.Type.Simple;image.preserveAspect=true;
                 foreach(Transform child in prompt.transform)child.gameObject.SetActive(false);
             }
             if(SchoolDelivery)DeliverySharedArtwork.DoorPrompt(prompt);
+            foreach (var slot in slots)
+                if (slot.label.transform.parent.name != "BagTag")
+                    DeliverySharedArtwork.BagTag(slot.label, new Vector2(0, -23), new Vector2(64, 22), 17);
             // 기존 씬 참조는 보존하되 영수증 진입과 잔여 콜백을 모두 해제한다.
             foreach(var button in new[]{receiptButton,receiptEntry,receiptBack,receiptClose})button.onClick.RemoveAllListeners();
             SetReceiptButton(false);CloseReceipts();
@@ -224,16 +226,8 @@ namespace CookAndRun.Delivery
         public void SetPrompt(bool value) { prompt.SetActive(value && (controller==null || controller.CanStartInteraction)); }
         public void CloseReceipts()
         {
-
             receiptPanel.SetActive(false); receipt.hint.gameObject.SetActive(false);
-            if (resumeMenu) { actionArea.SetActive(true); resumeMenu = false; }
-            if (resumeWindow) { window.SetActive(true); resumeWindow = false; if(bagArea.activeSelf)Highlight(selectedId); }
         }
-        /// <summary>이전 씬/콜백 호환용. 영수증 대신 HUD가 현관의 주문 요청사항을 표시한다.</summary>
-        public void OpenReceiptList(DeliveryOrder value, bool completed) { CloseReceipts(); }
-        /// <summary>이전 상세 조회 콜백도 영수증 창을 다시 열지 않는다.</summary>
-        public void ShowReceiptDetail(DeliveryOrder value,string destination) { CloseReceipts(); }
-        public void ShowTravelReceipt(DeliveryOrder value) { OpenReceiptList(value, false); }
         /// <summary>기존 버튼만 재배치한다. 집 안은 1/2/3, 고객 등장 후는 1 직접 전달만 표시한다.
         /// 키캡 Sprite는 저장된 노크/벨/문앞 버튼에서 재사용하며 새 UI나 에셋을 만들지 않는다.</summary>
         public void ShowInteractionMenu(DeliveryCustomerState state)
@@ -309,17 +303,11 @@ namespace CookAndRun.Delivery
         }
         void RefreshBags()
         {
-            HideTooltip(); var ids = session.BagIds;
+            HideTooltip(); var ids = session.PackedBagIds;
             displayedRevision = session.Revision;
             page = Mathf.Clamp(page, 0, Mathf.Max(0, (ids.Length - 1) / slots.Length));
             for (int i = 0; i < slots.Length; i++) {
                 int index = page * slots.Length + i; slots[i].Bind(this, index < ids.Length ? session.ReadBag(ids[index]) : null);
-                if(SchoolDelivery) {
-                    // 짧은 수동 반 메모를 봉투 앞면에 표시한다. 실제 음식/대상 판정과 분리한다.
-                    var label=slots[i].label;label.gameObject.SetActive(true);DeliveryReadableStyle.TextStyle(label,16);
-                    var r=label.rectTransform;r.anchorMin=r.anchorMax=r.pivot=Vector2.one*.5f;r.anchoredPosition=new Vector2(0,-18);r.sizeDelta=new Vector2(80,26);
-                    var outline=label.GetComponent<Outline>()??label.gameObject.AddComponent<Outline>();outline.enabled=true;outline.effectColor=new Color(1,.97f,.85f);outline.effectDistance=Vector2.one;
-                }
             }
             Highlight(selectedId); count.text = "남은 봉투 " + session.BagCount;
             previousPage.gameObject.SetActive(page > 0); nextPage.gameObject.SetActive((page + 1) * slots.Length < ids.Length);
@@ -356,12 +344,11 @@ namespace CookAndRun.Delivery
         /// <summary>가방 슬롯과 상세 창이 공유하는 표시 이름. 내부 ID와 주문 연결은 변경하지 않는다.</summary>
         public string FriendlyBagName(string id) {
             if(!bagDisplayNumbers.ContainsKey(id))bagDisplayNumbers[id]=bagDisplayNumbers.Count+1;
-            string note=SchoolDelivery?Stage1Run.Instance.ReadBagNote(id):"";
+            string note = Stage1Run.Instance?.ReadBagNote(id) ?? "";
             return string.IsNullOrEmpty(note)?"봉투 "+bagDisplayNumbers[id]:note.Replace("학년 ","-");
         }
         public void HideTooltip() { tooltip.SetActive(false); hoverPending = false; hoveredId = null; }
         public void ScrollTooltip(PointerEventData e) { if (tooltip.activeSelf) contents.Scroll(e); }
-        public void ShowActions(DeliveryAction plan) { UpdateActions(plan); }
         public void UpdateActions(DeliveryAction plan)
         {
             currentActions = plan;
@@ -579,15 +566,6 @@ namespace CookAndRun.Delivery
             outline.effectColor=new Color(.25f,.12f,.05f);outline.effectDistance=new Vector2(3,-3);
             speechText.color=new Color(.20f,.09f,.04f);
         }
-        /// <summary>실제 튜토리얼의 재조리 필요 여부를 Controller가 명확한 안내로 전달한다.</summary>
-        public void ShowContinuationMessage(string text)
-        {
-            if(resultStatusIcons!=null)foreach(var icon in resultStatusIcons)icon.gameObject.SetActive(false);
-            resultDetails.gameObject.SetActive(false);
-            if(resultSummary!=null)resultSummary.SetActive(false);
-            body.text=text;body.gameObject.SetActive(true);resultScroll.gameObject.SetActive(true);
-            body.rectTransform.sizeDelta=new Vector2(body.rectTransform.sizeDelta.x,Mathf.Max(130,body.preferredHeight));
-        }
         /// <summary>튜토리얼 결과 표시 담당: 실제 판정 두 구역과 다음 행동을 기존 상세 스크롤/고정 안내 칸에 표시한다.
         /// null 판정은 확인하지 않음이며 음식·보상·재시도 상태를 변경하지 않는다.</summary>
         public void ShowDeliveryOutcome(DeliveryResult result,string nextAction)
@@ -777,7 +755,7 @@ namespace CookAndRun.Delivery
             }
             if (prompt.activeSelf) {
                 if(!controller.CanStartInteraction)prompt.SetActive(false);
-                float promptHeight = controller is Stage1DeliveryController { UsesParkInteraction: true } ? 1.7f : 1.2f;
+                float promptHeight = SchoolDelivery ? 1.2f : controller is Stage1DeliveryController { UsesParkInteraction: true } ? 1.7f : 2.05f;
                 Vector2 p = WorldPoint(controller.InteractionTarget.position + Vector3.up * promptHeight);
                 if(SchoolDelivery)p.y+=38; // 같은 크기의 F/C 안내 두 줄이 캐릭터 머리를 가리지 않게 하단 위치를 유지한다.
                 var promptRect=(RectTransform)prompt.transform;

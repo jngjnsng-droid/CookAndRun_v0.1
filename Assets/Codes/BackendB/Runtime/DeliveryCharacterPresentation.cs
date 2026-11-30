@@ -19,6 +19,16 @@ namespace CookAndRun.Delivery
         public Sprite[] calibratedFrames;
         public float[] calibratedScales, calibratedFeet;
         bool originalForceRenderingOff;
+        Animator gait;
+        static readonly int RunCycle = Animator.StringToHash("RunCycle");
+        static readonly int SpeedY = Animator.StringToHash("SpeedY");
+        void Awake()
+        {
+            var animator = GetComponent<Animator>();
+            if (animator == null) return;
+            foreach (var parameter in animator.parameters)
+                if (parameter.nameHash == RunCycle) { gait = animator; break; }
+        }
         void OnEnable() { if(source!=null) originalForceRenderingOff=source.forceRenderingOff; RefreshPresentation(); }
         void LateUpdate() { RefreshPresentation(); }
         /// <summary>표시/검증 담당: Animator 또는 반응 Sprite 변경 뒤 현재 시각 상태를 복사한다. 판정·거리·이동·재화는 변경하지 않는다.</summary>
@@ -30,6 +40,12 @@ namespace CookAndRun.Delivery
                 for(int i=0;i<calibratedFrames.Length;i++)
                     if(calibratedFrames[i]==source.sprite && i<calibratedScales.Length && i<calibratedFeet.Length)
                     {scale=calibratedScales[i];feet=calibratedFeet[i];break;}
+            if (Application.isPlaying && source.enabled && gait != null && gait.GetFloat(SpeedY) > .8f)
+            {
+                // 두 번의 발 디딤 사이에서만 몸이 살짝 올라가도록 접지 보정을 더한다.
+                float airborne = Mathf.Sin(gait.GetFloat(RunCycle) * Mathf.PI * 2f);
+                feet += .06f * airborne * airborne * uniformWorldScale;
+            }
             var parent=display.transform.parent.lossyScale;
             display.transform.localScale=new Vector3(scale/Mathf.Max(.0001f,Mathf.Abs(parent.x)),scale/Mathf.Max(.0001f,Mathf.Abs(parent.y)),1);
             display.transform.localPosition=new Vector3(0,feet/Mathf.Max(.0001f,Mathf.Abs(parent.y)),0);

@@ -150,9 +150,9 @@ public sealed class Stage3TugPlayTests
         c.player.position=new Vector3(plaza,c.player.position.y,0);c.playerBody.linearVelocity=Vector2.zero;
         yield return Until(()=>run.Tug.Encountered);Assert.AreEqual(ThiefEncounterPhase.Snatching,run.Tug.Phase);
         double encounterTime=flow.Session.RemainingSeconds;yield return Catch(c,run);
-        Assert.AreEqual(encounterTime,flow.Session.RemainingSeconds,.001);Assert.AreEqual(0,flow.Session.CompletedOrders,"배달 전에 최초 통과로 발동");
+        Assert.Less(flow.Session.RemainingSeconds,encounterTime);Assert.AreEqual(0,flow.Session.CompletedOrders,"배달 전에 최초 통과로 발동");
         Assert.IsFalse(c.playerMovement.enabled);double time=flow.Session.RemainingSeconds;
-        for(int i=0;i<30;i++)yield return null;Assert.Less(run.Tug.Gauge,50,"F 유지로 점수 증가 없음");Assert.AreEqual(time,flow.Session.RemainingSeconds,.001);
+        for(int i=0;i<30;i++)yield return null;Assert.Less(run.Tug.Gauge,50,"F 유지로 점수 증가 없음");Assert.Less(flow.Session.RemainingSeconds,time);
         Capture(practice?"PracticeTug":"NormalTug");
         var courier=c.transform.Find("가방을 지키는 배달원").GetComponent<SpriteRenderer>();
         var tugScale=courier.transform.localScale;
@@ -190,7 +190,7 @@ public sealed class Stage3TugPlayTests
         Assert.IsTrue(c.GetComponent<Stage3TugView>().IsShowing);Assert.IsFalse(c.playerMovement.enabled);
         Assert.IsTrue(c.transform.Find("벗겨진 검은 비니").GetComponent<SpriteRenderer>().enabled);
         Capture(practice?"PracticeSpyLift":"NormalSpyLift");
-        CollectionAssert.AreEqual(bags,run.Batch.Delivery.BagIds);Assert.AreEqual(time,flow.Session.RemainingSeconds,.001);
+        CollectionAssert.AreEqual(bags,run.Batch.Delivery.BagIds);Assert.Less(flow.Session.RemainingSeconds,time);
         flow.SetPaused(true);var revealPose=c.transform.Find("가방을 지키는 배달원").GetComponent<SpriteRenderer>().sprite;
         for(int i=0;i<10;i++)yield return null;
         Assert.AreSame(revealPose,c.transform.Find("가방을 지키는 배달원").GetComponent<SpriteRenderer>().sprite);flow.SetPaused(false);

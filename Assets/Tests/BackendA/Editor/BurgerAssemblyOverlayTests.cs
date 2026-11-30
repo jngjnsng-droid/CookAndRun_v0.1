@@ -141,22 +141,16 @@ public sealed class BurgerAssemblyOverlayTests
         Assert.AreEqual(trayCount,tray.GetType().GetProperty("Count").GetValue(tray),"취소는 미차감 패티를 복제하지 않는다.");
         Call(assembly,"SelectIngredient",-9);
         Assert.IsTrue((bool)Call(assembly,"TryPlaceSelectedIngredient"));
-        Assert.IsTrue((bool)Call(assembly,"SelectDraft",1));
-        Assert.IsTrue((bool)Call(assembly,"TryPlaceSelectedIngredient"));
-        Call(assembly,"SelectIngredient",-9);
-        Assert.IsFalse((bool)Call(assembly,"TryPlaceSelectedIngredient"),"다른 슬롯이 예약한 마지막 패티를 중복 예약하지 않는다.");
-        Assert.IsTrue((bool)Call(assembly,"TryUndoLastIngredient"));
-        Assert.IsFalse((bool)Call(assembly,"TryUndoLastIngredient"));
-        Assert.IsTrue((bool)Call(assembly,"SelectDraft",2));
-        Assert.IsTrue((bool)Call(assembly,"TryPlaceSelectedIngredient"));
-        Call(assembly,"SelectIngredient",-8); // 양상추
-        Assert.IsTrue((bool)Call(assembly,"TryPlaceSelectedIngredient"));
+        Assert.IsFalse((bool)Call(assembly,"SelectDraft",1));
+        Assert.IsFalse((bool)Call(assembly,"SelectDraft",2));
+        Assert.IsNull(GameObject.Find("BurgerSlot1"));
+        Assert.IsNull(GameObject.Find("BurgerSlot2"));
         Assert.IsTrue((bool)Call(assembly,"SelectDraft",0));
         foreach(var button in Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)) {
             var frame=button.transform.Find("PixelFrame");
             if(frame!=null)Assert.IsNotNull(frame.GetComponent<CanvasRenderer>(),"버튼 배경 렌더러 누락");
         }
-        Capture("ThreeSlots",1920,1080);Capture("ThreeSlotsSmall",960,540);
+        Capture("SingleAssembly",1920,1080);Capture("SingleAssemblySmall",960,540);
         var back = GameObject.Find("Go_To_Back_UI").GetComponent<Button>();
         back.onClick.Invoke();
         Assert.AreEqual(trayCount, tray.GetType().GetProperty("Count").GetValue(tray));
@@ -180,10 +174,10 @@ public sealed class BurgerAssemblyOverlayTests
         finish.onClick.Invoke();
         Assert.IsNull(Call(inventory,"GetBurger",1),"같은 완료 입력으로 중복 저장하지 않는다.");
         Assert.AreEqual(trayCount-1,tray.GetType().GetProperty("Count").GetValue(tray));
-        Assert.IsTrue((bool)Call(assembly,"SelectDraft",2));
-        Assert.AreEqual(2,assemblyType.GetProperty("LayerCount").GetValue(assembly));
+        Place((Component)assembly, 9);
+        Place((Component)assembly, 9);
         finish.onClick.Invoke();yield return null;
-        Assert.IsNotNull(Object.FindFirstObjectByType(overlayType),"다른 초안을 완성해도 계속 조리한다.");
+        Assert.IsNotNull(Object.FindFirstObjectByType(overlayType),"두 번째 버거를 완성해도 계속 조리한다.");
         Assert.AreEqual(0,assemblyType.GetProperty("LayerCount").GetValue(assembly));
         var second=Call(inventory,"GetBurger",1);
         Assert.IsNotNull(second);Assert.AreEqual(0,second.GetType().GetProperty("PattyCount").GetValue(second));
@@ -212,10 +206,10 @@ public sealed class BurgerAssemblyOverlayTests
     }
 
     [UnityTest]
-    public IEnumerator NumberKeysPreserveThreeBurgerLayoutsAndSaveOnlySelectedDraft()
+    public IEnumerator SingleWorkspaceIgnoresNumberKeysAndSavesThreeSequentialRecipes()
     {
         yield return new EnterPlayMode();
-        yield return VerifyThreeBurgerWorkspaces();
+        yield return VerifySequentialBurgers();
         yield return new ExitPlayMode();
     }
 
@@ -309,7 +303,7 @@ public sealed class BurgerAssemblyOverlayTests
         return settings;
     }
 
-    private static IEnumerator VerifyThreeBurgerWorkspaces()
+    private static IEnumerator VerifySequentialBurgers()
     {
         yield return OpenAssemblyWorkspace();
         var assembly = (Component)Object.FindFirstObjectByType(RuntimeType("BurgerAssemblyController"));
@@ -324,66 +318,27 @@ public sealed class BurgerAssemblyOverlayTests
         {
             int scene = SceneManager.GetActiveScene().handle;
             int[][] ingredients = { new[] { 9, 0, 4, 6, 9 }, new[] { 9, 0, 3, 5, 9 }, new[] { 1, 0, 8 } };
-            var images = new DraftImage[3];
-            var recipes = new BurgerIngredient[3][];
-            Key[] keys = { Key.Digit1, Key.Digit2, Key.Digit3 };
+            ingredients[2] = new[] { 9, 0, 8, 9 };
             for (int slot = 0; slot < 3; slot++)
             {
-                Press(assembly, keyboard, keys[slot]);
-                Assert.AreEqual(slot, Read(assembly, "SelectedDraft"));
                 foreach (int ingredient in ingredients[slot]) Place(assembly, ingredient);
                 yield return WaitForLanding(assembly);
-                images[slot] = Image(assembly);
-                recipes[slot] = BurgerDraftWorkspace.Read(slot).ToArray();
-                Assert.AreEqual(3, Read(tray, "Count"), "작업 중에는 패티를 차감하지 않는다.");
+                var image = Image(assembly);
+                var recipe = BurgerDraftWorkspace.Read(0).ToArray();
+                Press(assembly, keyboard, Key.Digit2);
+                Press(assembly, keyboard, Key.Numpad3);
+                Assert.AreEqual(0, Read(assembly, "SelectedDraft"));
+                AssertImage(assembly, image);
+                Assert.AreEqual(3 - slot, Read(tray, "Count"));
+                CompleteViaButton(assembly);
+                Assert.AreEqual(0, Read(assembly, "LayerCount"));
+                Assert.AreEqual(2 - slot, Read(tray, "Count"));
+                CollectionAssert.AreEqual(recipe, ((BurgerRecipe)Call(inventory, "GetBurger", slot)).Layers);
+                Assert.AreEqual(scene, SceneManager.GetActiveScene().handle);
                 yield return null;
             }
-            Call(assembly, "SelectIngredient", -(int)Read(assembly, "SelectedIngredientIndex"));
-            Assert.IsFalse((bool)Call(assembly, "TryPlaceSelectedIngredient"), "세 작업의 패티 예약 합계가 재고를 넘지 않는다.");
-            Place(assembly, 2);
-            yield return WaitForLanding(assembly);
-            images[2] = Image(assembly);
-            recipes[2] = BurgerDraftWorkspace.Read(2).ToArray();
-            for (int repeat = 0; repeat < 3; repeat++)
-                for (int slot = 0; slot < 3; slot++)
-                {
-                    Press(assembly, keyboard, keys[slot]);
-                    AssertImage(assembly, images[slot]);
-                    CollectionAssert.AreEqual(recipes[slot], BurgerDraftWorkspace.Read(slot));
-                }
-            Press(assembly, keyboard, Key.Digit1);
-            CompleteViaButton(assembly);
-            Assert.AreEqual(0, Read(assembly, "LayerCount"), "저장한 작업만 비우며 같은 입력으로 재료를 추가하지 않는다.");
-            Assert.AreEqual(0, BurgerDraftWorkspace.Read(0).Count);
-            Assert.AreEqual(2, Read(tray, "Count"));
-            CollectionAssert.AreEqual(recipes[0], ((BurgerRecipe)Call(inventory, "GetBurger", 0)).Layers);
-            GameObject.Find("Finish_Making_Burger_UI").GetComponent<Button>().onClick.Invoke();
-            Assert.IsNull(Call(inventory, "GetBurger", 1), "완료 버튼이 이어서 호출돼도 중복 저장하지 않는다.");
-            Assert.AreEqual(scene, SceneManager.GetActiveScene().handle);
-            Assert.IsTrue(assembly.gameObject.activeInHierarchy);
-            yield return null;
-            Press(assembly, keyboard, Key.F);
-            Assert.AreEqual(1, Read(assembly, "LayerCount"), "비워진 같은 번호에서 다음 햄버거를 시작한다.");
-            Assert.AreEqual(1, Read(inventory, "Count"));
-            Press(assembly, keyboard, Key.Numpad2);
-            AssertImage(assembly, images[1]);
-            CompleteViaButton(assembly);
-            Assert.AreEqual(1, Read(tray, "Count"));
-            CollectionAssert.AreEqual(recipes[1], ((BurgerRecipe)Call(inventory, "GetBurger", 1)).Layers);
-            Press(assembly, keyboard, Key.Numpad3);
-            AssertImage(assembly, images[2]);
-            Call(assembly, "SelectIngredient", 9 - (int)Read(assembly, "SelectedIngredientIndex"));
-            Press(assembly, keyboard, Key.F);
-            Assert.AreEqual(recipes[2].Length + 1, Read(assembly, "LayerCount"), "윗번이 없으면 F는 재료만 추가한다.");
-            var thirdRecipe = BurgerDraftWorkspace.Read(2).ToArray();
-            CompleteViaButton(assembly);
-            Assert.AreEqual(0, Read(tray, "Count"));
-            CollectionAssert.AreEqual(thirdRecipe, ((BurgerRecipe)Call(inventory, "GetBurger", 2)).Layers);
             Assert.AreEqual(3, Read(inventory, "Count"));
-            Assert.AreEqual(0, Read(assembly, "LayerCount"));
             Assert.AreNotEqual(((BurgerRecipe)Call(inventory, "GetBurger", 0)).Id, ((BurgerRecipe)Call(inventory, "GetBurger", 1)).Id);
-            Press(assembly, keyboard, Key.Numpad1);
-            Assert.AreEqual(1, Read(assembly, "LayerCount"), "다른 작업에서 새로 시작한 햄버거는 유지한다.");
         }
         finally
         {
@@ -542,19 +497,16 @@ public sealed class BurgerAssemblyOverlayTests
             Assert.AreEqual(0, Read(assembly, "SelectedIngredientIndex"));
             Press(assembly, keyboard, Key.LeftArrow);
             Assert.AreEqual(9, Read(assembly, "SelectedIngredientIndex"));
-            Press(assembly, keyboard, Key.Digit2); Press(assembly, keyboard, Key.F);
-            Assert.AreEqual(1, Read(assembly, "SelectedDraft"));
-            Assert.AreEqual(1, Read(assembly, "LayerCount"));
-            Press(assembly, keyboard, Key.Digit3); Press(assembly, keyboard, Key.F);
-            Assert.AreEqual(2, Read(assembly, "SelectedDraft"));
-            Press(assembly, keyboard, Key.Digit1);
+            Press(assembly, keyboard, Key.Digit2);
+            Press(assembly, keyboard, Key.Digit3);
+            Assert.AreEqual(0, Read(assembly, "SelectedDraft"));
             Assert.AreEqual(2, Read(assembly, "LayerCount"));
             Press(assembly, keyboard, Key.F); CompleteViaButton(assembly);
             Assert.AreEqual(0, Read(assembly, "LayerCount"));
             Assert.AreEqual(1, Read(tray, "Count"));
             Assert.AreEqual(1, ((BurgerRecipe)Call(inventory, "GetBurger", 0)).PattyCount);
-            Assert.AreEqual(1, BurgerDraftWorkspace.Read(1).Count);
-            Assert.AreEqual(1, BurgerDraftWorkspace.Read(2).Count);
+
+
             Assert.IsTrue(hud.ordersPanel.activeInHierarchy, "저장 후에도 보고 있던 주문창과 조립 화면을 유지한다.");
             Assert.IsTrue(PointerBlocked(assembly, UIPosition((RectTransform)hud.ordersPanel.transform)), "주문창 배경도 뒤쪽 재료 클릭을 차단한다.");
             var point = (Vector3)assembly.GetType().GetMethod("MapPoint", BindingFlags.Instance | BindingFlags.NonPublic)

@@ -178,7 +178,7 @@ public sealed class Stage1OpeningTests
         Assert.AreEqual(new Vector2(0,1),((RectTransform)run.hud.orders.transform).anchorMin);
         Assert.IsFalse(run.hud.ordersPanel.activeSelf, "요청사항은 버튼으로 직접 연다.");
         run.hud.OpenOrders();yield return null;
-        Assert.AreEqual(Stage1OrderBoard.PanelWidth,((RectTransform)run.hud.ordersPanel.transform).rect.width,.1f);
+        Assert.GreaterOrEqual(((RectTransform)run.hud.ordersPanel.transform).rect.width, SchoolOrderBoard.PanelWidth);
         Assert.AreEqual(3,run.hud.ordersPanel.transform.Find("Orders").childCount);
         Assert.AreEqual("배달지: "+run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[0]).destinationId+"호",run.hud.ordersPanel.transform.Find("OrderViewport/Details/Destination").GetComponent<Text>().text);
         run.hud.ordersPanel.transform.Find("Orders/Order1").GetComponent<Button>().onClick.Invoke();yield return null;

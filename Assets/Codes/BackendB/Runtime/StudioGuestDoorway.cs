@@ -17,13 +17,14 @@ namespace CookAndRun.Delivery
         readonly int room;
         readonly StudioCast cast;
         readonly RectTransform opening, leaf;
+        readonly StudioDoorFrames doorFrames;
         readonly Image guest, legs, hands, envelope;
         readonly DeliveryFirstPersonMotionPack motion;
-        readonly StudioGiantBowMotion giantBow;
         readonly Vector2 doorSize;
         readonly Text line;
         readonly RectTransform bubble;
         readonly float floor, poseWaist;
+        const float GiantStandingZoom = 2.08f;
         bool reached;
 
         internal StudioGuestDoorway(RectTransform desk, int room, Stage1DeliveryController scene)
@@ -42,9 +43,7 @@ namespace CookAndRun.Delivery
             Raw(desk, "HallEnd", hall, new Rect(1,0,-1,1), center + Vector2.right * hallSize.x, hallSize);
             var doorCenter = new Vector2(0, floor + doorSize.y / 2);
             opening = Node(desk, "Doorway", doorCenter, doorSize);
-            var doorMask = opening.gameObject.AddComponent<RectMask2D>();
-            // 최홍만의 손가락 한 마디가 금색 윗문틀 앞으로 걸쳐 보일 공간.
-            if (room == 2) doorMask.padding = new Vector4(0, 0, 0, -16);
+            opening.gameObject.AddComponent<RectMask2D>();
             var interior = Interiors[room-1];
             float width = interior.height * door.width / door.height;
             var crop = new Rect(interior.center.x - width/2, interior.y, width, interior.height);
@@ -63,11 +62,12 @@ namespace CookAndRun.Delivery
                 legs.gameObject.SetActive(false);
             }
             guest = Picture(opening, "Resident", cast.Guest(room, StudioGuestPose.Idle), Vector2.zero, doorSize);
-            if (room == 2) giantBow = guest.gameObject.AddComponent<StudioGiantBowMotion>();
             SetPose(StudioGuestPose.Idle);
             leaf = Raw(opening,"DoorLeaf",hall,UV(door),Vector2.zero,doorSize).rectTransform;
-            leaf.pivot = new Vector2(1,.5f);
-            leaf.anchoredPosition = Vector2.right * doorSize.x / 2;
+            // 기존 문틀은 보존하고 문짝만 두께가 그려진 각도별 원화로 재생한다.
+            // 왼쪽 경첩은 고정하고 오른쪽 손잡이와 래치가 관객 쪽으로 나온다.
+            doorFrames = new StudioDoorFrames(leaf.GetComponent<RawImage>(), room, doorSize);
+            Swing(0);
             motion = scene.firstPerson.stage1Art.playerHands;
             envelope = Picture(desk,"CarriedBag",scene.view.assetPack.envelope,Vector2.zero,new Vector2(108,110));
             hands = Picture(desk,"CourierHands",motion.handoff[3],Vector2.zero,Vector2.one);
@@ -80,27 +80,21 @@ namespace CookAndRun.Delivery
 
         internal void Swing(float open)
         {
-            leaf.localScale = new Vector3(Mathf.Lerp(1,.045f,Mathf.SmoothStep(0,1,open)),1,1);
+            doorFrames.SetOpen(open);
         }
 
         void SetPose(StudioGuestPose pose)
         {
-            var sprite = cast.Guest(room,pose);
+            // 최홍만은 등장과 수령에 같은 전신을 쓴다. 봉투가 닿은 뒤에만 표정이 바뀐다.
+            var sprite = cast.Guest(room, room == 2 && pose == StudioGuestPose.Idle ? StudioGuestPose.Reach : pose);
             guest.sprite = sprite;
             if (room == 2)
             {
                 // 같은 전신을 발바닥 기준으로 배치한다. 대기 자세의 얼굴은 실제 문의 마스크 위에 있다.
                 var rect = guest.rectTransform;
                 rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, 0);
-                guest.preserveAspect = false;
-                if (pose == StudioGuestPose.Idle)
-                {
-                    float scale = doorSize.y / 210f;
-                    rect.sizeDelta = sprite.rect.size * scale;
-                    rect.anchoredPosition = Vector2.down * (5 * scale);
-                }
-                else SetBracedBody(sprite);
-                giantBow.SetLift(0);
+                guest.preserveAspect = true;
+                PositionGiant(pose == StudioGuestPose.Idle ? GiantStandingZoom : 1);
                 return;
             }
             bool activePose = pose != StudioGuestPose.Idle;
@@ -114,19 +108,21 @@ namespace CookAndRun.Delivery
 
         // 320×400 셀에서 바닥은 위에서 391px, 머리 위 왼손 손마디는 12px 지점이다.
         // 숙이고 나면 모든 컷에서 같은 문틀·바닥을 짚는다. 반대쪽 빈손에만 봉투가 접근한다.
-        void SetBracedBody(Sprite sprite)
+        void PositionGiant(float zoom)
         {
-            guest.sprite = sprite;
-            float scaleY = (doorSize.y + 10) / (391 - 12);
-            guest.rectTransform.sizeDelta = new Vector2(doorSize.x * 1.10f, 400 * scaleY);
-            guest.rectTransform.anchoredPosition = new Vector2(6, -9 * scaleY);
+            float pixelsToDoor = (doorSize.y + 10) / (391 - 12);
+            var body = guest.rectTransform;
+            body.sizeDelta = guest.sprite.rect.size * pixelsToDoor;
+            body.localScale = new Vector3(zoom, zoom, 1);
+            // 열린 문짝의 우측 가장자리와 오른쪽 문설주 사이에 쥔 손과 양쪽 눈이 함께 보인다.
+            body.anchoredPosition = new Vector2(20, -9 * pixelsToDoor * zoom);
         }
 
         Vector2 GiantParcelCenter(float retract)
         {
             // 빈 손바닥 위에 올린 뒤, 반응 컷에 그려진 봉투 중심으로 살짝 당긴다 (원화 좌상단 기준).
             var pixel = Vector2.Lerp(new Vector2(174, 264), new Vector2(162, 250), retract);
-            var size = guest.rectTransform.sizeDelta;
+            var size = guest.rectTransform.sizeDelta * guest.rectTransform.localScale.x;
             return new Vector2(guest.rectTransform.anchoredPosition.x + (pixel.x / 320 - .5f) * size.x,
                 floor + guest.rectTransform.anchoredPosition.y + (1 - pixel.y / 400) * size.y);
         }
@@ -142,10 +138,9 @@ namespace CookAndRun.Delivery
             bool giant = room == 2;
             if (giant)
             {
-                // 손잡이와 신발 위치는 그대로다. 얼굴이 문틀 위에 있을 때만 준비 컷을 바꾼다.
-                var bow = progress < .10f ? cast.giantBrace : cast.Guest(room, StudioGuestPose.Reach);
-                SetBracedBody(bow);
-                giantBow.SetLift(1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.06f, .68f, progress)));
+                // 한 장의 전신만 움직여 큰 손과 얼굴이 겹치거나 배경이 몸에 비치지 않게 한다.
+                float bow = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.08f, .68f, progress));
+                PositionGiant(Mathf.Lerp(GiantStandingZoom, 1, bow));
             }
             float contact = giant ? .82f : .68f;
             float rise = Mathf.SmoothStep(0,1,Mathf.InverseLerp(giant ? .23f : 0, contact, progress));

@@ -67,7 +67,7 @@ namespace CookAndRun.Opening
             {
                 if(settings==null){settings=ScriptableObject.CreateInstance<Stage2EndingSettings>();ownsSettings=true;}
                 BuildUI();
-                yield return Animate(settings.fadeSeconds,t=>SetFade(t));SetFade(1);
+                yield return Animate(settings.fadeSeconds, t => { SetFade(t); CookAndRun.Presentation.SceneTransition.CoverMusic(t); });SetFade(1);
                 if(!Current || !GameplayLoadingBridge.ReturnToStage2EndingKitchen(token))yield break;
                 while(Current && (GameplayLoadingBridge.IsSceneLoading || GameplayLoadingBridge.IsTransitionActive))yield return null;
                 if(!Current)yield break;
@@ -75,6 +75,7 @@ namespace CookAndRun.Opening
                 if(settings.characterFrames==null || settings.characterFrames.Length!=12 || Array.Exists(settings.characterFrames,f=>f==null) || !Capture())
                 { Debug.LogWarning("Stage2Ending: 캐릭터 참조 누락. 주방 복귀 후 기존 성공 결과로 연결합니다.");yield break; }
                 yield return Animate(settings.fadeSeconds,t=>SetFade(1-t));SetFade(0);
+                CookAndRun.Presentation.SceneTransition.RevealCoveredMusic();
                 yield return Pose(0);yield return Pose(1);
                 Bounds bounds=settings.characterFrames[0].bounds;
                 foreach(var frame in settings.characterFrames)bounds.Encapsulate(frame.bounds);
@@ -128,7 +129,7 @@ namespace CookAndRun.Opening
                 }
                 actor.transform.position=foot;
                 yield return Animate(settings.finalHoldSeconds,null);Say(null);
-                yield return Animate(settings.finalFadeSeconds,t=>SetFade(Mathf.SmoothStep(0,1,t)));SetFade(1);
+                yield return Animate(settings.finalFadeSeconds,t=>{float cover=Mathf.SmoothStep(0,1,t);SetFade(cover);CookAndRun.Presentation.SceneTransition.CoverMusic(cover);});SetFade(1);
             }
             finally { if(running && isActiveAndEnabled && Current)StartCoroutine(CookAndRun.Presentation.SceneTransition.RevealResult(Finish));else Finish(); }
         }
@@ -248,6 +249,6 @@ namespace CookAndRun.Opening
             if(ownsSettings){Destroy(settings);settings=null;ownsSettings=false;}
             running=false;
         }
-        void OnDisable() { StopAllCoroutines(); Finish(); }
+        void OnDisable() { StopAllCoroutines(); Finish(); if (!GameplayLoadingBridge.IsReturningFromEnding) CookAndRun.Presentation.SceneTransition.RevealCoveredMusic(); }
     }
 }

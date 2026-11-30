@@ -63,7 +63,8 @@ namespace CookAndRun.Presentation
                 slider.handleRect.SetParent(handleArea, false); slider.handleRect.sizeDelta = new Vector2(14, 24);
                 var handleImage = slider.handleRect.GetComponent<Image>();
                 handleImage.sprite = track.sprite; handleImage.color = new Color(1, .94f, .77f);
-                slider.onValueChanged.AddListener(v => GamePreferences.SetVolume(channels[index], v));
+                if (channels[i] == "Effects") slider.gameObject.AddComponent<EffectsVolumePreview>();
+                else slider.onValueChanged.AddListener(v => GamePreferences.SetVolume(channels[index], v));
                 values[i] = Instantiate(template, transform); values[i].fontSize = 24;
                 Place(values[i].rectTransform, 100, y - 39, 116, 40);
                 var mute = CopyButton(channels[i] + "Mute", 255, y, 110, 42);

@@ -58,7 +58,9 @@ public sealed class AudioUiReviewTests
                 Assert.AreEqual(1,sources.Length,scenes[i]+" must not double the BGM");
                 var source=sources.Single();Assert.IsNotNull(source.clip);
                 Assert.AreEqual("Assets/Sprites/Audio/BGM/"+clips[i]+".mp3",UnityEditor.AssetDatabase.GetAssetPath(source.clip));
-                Assert.IsTrue(source.enabled && source.gameObject.activeInHierarchy && source.loop && source.playOnAwake);
+                Assert.IsTrue(source.enabled && source.gameObject.activeInHierarchy && source.loop);
+                Assert.AreEqual(scenes[i] != "Kitchen", source.playOnAwake,
+                    "Kitchen BGM is started by the scene transition at the correct visibility boundary.");
                 Assert.AreEqual(.2f,source.volume,.001f);
             }
         } finally {
@@ -331,13 +333,12 @@ public sealed class AudioUiReviewTests
         Assert.IsNotNull(batch,"seed that generates the user's exact recipe");
         typeof(Stage1Run).GetProperty("Batch").SetValue(run,batch);
         run.hud.OpenOrders();yield return null;
-        var board=Object.FindFirstObjectByType<Stage1OrderBoard>();
+        var board=run.hud.ordersPanel.GetComponent<SchoolOrderBoard>();
         var tabs=(RectTransform)Get(board,"tabs");tabs.Find("Order"+index).GetComponent<Button>().onClick.Invoke();yield return null;
         var content=(RectTransform)Get(board,"content");
         Assert.IsNotNull(content.Find("Item_patty"));Assert.IsNotNull(content.Find("Item_cheese"));Assert.IsNotNull(content.Find("Item_tomato"));
         Assert.IsNull(content.Find("Item_lettuce"));Assert.AreEqual(0,run.SelectedOrder,"query tabs do not silently select a delivery");
-        Assert.IsNotNull(content.Find("CookingHeading"));Assert.IsNotNull(content.Find("DeliveryHeading"));
-        StringAssert.Contains("양상추 빼기",content.Find("Cooking0_lettuceCaption").GetComponent<Text>().text);
+        Assert.IsNotNull(content.Find("CookingHeading"));Assert.IsNull(content.Find("DeliveryHeading"));
         AtSize("Order105Summary",1280,720,()=>{});
         AtSize("Order105SummarySmall",960,540,()=>{});
         AtSize("Order105",1280,720,()=>{

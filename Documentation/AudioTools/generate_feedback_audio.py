@@ -1,7 +1,7 @@
 """Original small gameplay foley. Run from repo root; never plays audio.
 Leaves chosen C4/I4, NPC voices and BGM unchanged.
 """
-from generate_character_audio import write, foley, RATE
+from generate_character_audio import write, foley, RATE, ROOT
 import math
 import random
 
@@ -45,6 +45,31 @@ def write_steps():
     write('31-step-outdoor', shoe_step(True, 181), .14)
     write('32-npc-step', shoe_step(False, 182), .11)
 
+def warning_pulses(notes):
+    """Band-limited chiptune pulses with smooth attacks and releases."""
+    samples = [0.] * round(max(start + duration for start, duration, *_ in notes) * RATE)
+    for start, duration, frequency, bend, duty, volume in notes:
+        phase = 0.
+        for i in range(round(duration * RATE)):
+            t = i / RATE
+            phase += (frequency + bend * (t / duration)**2) / RATE
+            pulse = sum(
+                math.sin(math.pi * harmonic * duty) / harmonic *
+                math.cos(2 * math.pi * harmonic * (phase - duty / 2))
+                for harmonic in range(1, 6)
+            )
+            envelope = min(1., t / .003, (duration - t) / .022)**1.4
+            samples[round(start * RATE) + i] = (.68 * pulse + .32 * math.sin(2 * math.pi * phase)) * envelope * volume
+    return samples
+
+
+def write_time_warning():
+    directory = ROOT.parents[2] / 'Audio/Resources/Audio/CookAndRun'
+    # Note onset, length, pitch (Hz), pitch bend (Hz), pulse duty, relative volume.
+    notes = [(0., .10, 965, -30, .48, 1.), (.13, .16, 645, -42, .46, .9)]
+    write('40-time-warning-30s', warning_pulses(notes), .32, directory=directory, preserve_gain=True)
+
+
 if __name__ == '__main__':
     write_steps()
     for name, (duration, events, noise, peak) in DEFINITIONS.items():
@@ -58,4 +83,5 @@ if __name__ == '__main__':
         envelope = min(1, t / .035) * max(0, 1 - t / .65)**1.4
         samples.append((math.sin(2*math.pi*phase) + .3*math.sin(6*math.pi*phase)) * envelope)
     write('33-departure', samples, .19)
-    print('Generated 12 gameplay cues without playback.')
+    write_time_warning()
+    print('Generated 13 gameplay cues without playback.')

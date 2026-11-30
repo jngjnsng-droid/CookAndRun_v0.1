@@ -71,7 +71,7 @@ namespace CookAndRun.Cooking
             if (!isActiveAndEnabled || player == null || !player.gameObject.activeInHierarchy || inventory == null || config == null ||
                 inputBlocked || BurgerAssemblyOverlay.BlocksKitchenInput || Time.timeScale <= 0 || !IsInRange) return false;
             var flow = GameFlowController.Instance;
-            if (flow != null && (flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions))) return false;
+            if (flow != null && flow.IsLoading) return false;
             foreach (var window in ruleWindows)
                 if (window != null && window.IsOpen) return false;
             return true;

@@ -25,6 +25,27 @@ namespace CookAndRun.Delivery
                 selectedSprite=gold?ui.highlightedButton:ui.confirmation,pressedSprite=gold?ui.pressedButton:ui.result,disabledSprite=image.sprite};
             var label=button.GetComponentInChildren<Text>(true);if(label!=null){label.gameObject.SetActive(true);DeliveryReadableStyle.TextStyle(label,20);}
         }
+        /// <summary>봉투 슬롯 담당이 읽기 라벨을 한 번 구성한다. 어두운 글씨와 밝은 바탕을 사용하며 클릭은 슬롯이 받는다.</summary>
+        public static void BagTag(Text label, Vector2 position, Vector2 size, int fontSize)
+        {
+            var plate = new GameObject("BagTag", typeof(RectTransform)).GetComponent<RectTransform>();
+            plate.SetParent(label.transform.parent, false);
+            Place(plate, position, size);
+            Panel(plate.gameObject);
+            plate.GetComponent<Image>().raycastTarget = false;
+            label.transform.SetParent(plate, false);
+            Place(label.rectTransform, Vector2.zero, size - new Vector2(8, 2));
+            DeliveryReadableStyle.TextStyle(label, fontSize);
+            label.alignment = TextAnchor.MiddleCenter;
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = Mathf.CeilToInt(fontSize * .58f);
+            label.resizeTextMaxSize = fontSize;
+            label.raycastTarget = false;
+            var outline = label.GetComponent<Outline>();
+            if (outline != null) outline.enabled = false;
+            label.gameObject.SetActive(true);
+        }
         internal static void Action(Button button,string caption,Sprite icon,Sprite key,bool compact=false)
         {
             Button(button);var r=(RectTransform)button.transform;float w=r.sizeDelta.x;

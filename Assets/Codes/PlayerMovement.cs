@@ -1,5 +1,6 @@
 
 using UnityEngine;
+using System.Collections.Generic;
 
 public class PlayerMovement : MonoBehaviour
 {
@@ -7,6 +8,27 @@ public class PlayerMovement : MonoBehaviour
     public float runSpeed = 5.6f;
     [Tooltip("주방과 모든 배달 씬은 달리기를 허용한다.")]
     public bool allowRunning = true;
+    readonly HashSet<Object> movementBlockers = new HashSet<Object>();
+    /// <summary>연출/검증 담당 읽기: 이동을 막는 연출이 하나라도 남으면 true다. 파괴된 소유자는 자동 해제한다.</summary>
+    public bool IsMovementBlocked
+    {
+        get { movementBlockers.RemoveWhere(owner => owner == null); return movementBlockers.Count > 0; }
+    }
+    /// <summary>연출 담당은 시작 시 자신의 owner와 true, 종료/OnDisable 시 같은 owner와 false를 전달한다.
+    /// true는 좌우 속도·이동 입력·걷기 자세를 즉시 정지한다. false는 이 소유자의 제한만 해제하며 다른 연출 제한은 유지한다.
+    /// 인자는 소유 객체와 차단 여부(단위 없음), 반환값은 없다. null 소유자는 무시하며 세션 시간/진행은 변경하지 않는다.</summary>
+    public void SetMovementBlocked(Object owner, bool blocked)
+    {
+        if (owner == null) return;
+        if (blocked)
+        {
+            movementBlockers.Add(owner);
+            moveX = 0;
+            if (rb != null) rb.linearVelocity = new Vector2(0, rb.linearVelocity.y);
+            if (animator != null) { animator.SetBool("isWalking", false); animator.SetFloat("SpeedY", 0); }
+        }
+        else movementBlockers.Remove(owner);
+    }
 
     /// <summary>이동/발소리 담당 읽기: 배달 카메라 배율에 따른 월드 이동 보정값(무단위).
     /// 매 물리 프레임 읽으며 주방은 1이다. 카메라가 없거나 원근 카메라이면 1로 유지한다.
@@ -30,13 +52,18 @@ public class PlayerMovement : MonoBehaviour
     private Animator animator;
 
     private float moveX;
-    private float lastMoveX;
+    private float runCycle;
+    private bool usesRunCycle;
+    private static readonly int RunCycleParameter = Animator.StringToHash("RunCycle");
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         spriteRenderer = GetComponent<SpriteRenderer>();
         animator = GetComponent<Animator>();
+        if (animator != null)
+            foreach (var parameter in animator.parameters)
+                if (parameter.nameHash == RunCycleParameter) usesRunCycle = true;
 
         string scene = gameObject.scene.name;
         if (CookAndRun.Progression.GameplayLoadingBridge.IsKitchenScene(scene) ||
@@ -53,7 +80,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
-        if ((CookAndRun.Progression.GameplayLoadingBridge.IsTutorialMode && gameObject.scene.name == "Kitchen" &&
+        if (IsMovementBlocked || (CookAndRun.Progression.GameplayLoadingBridge.IsTutorialMode && gameObject.scene.name == "Kitchen" &&
              CookAndRun.Progression.GameplayLoadingBridge.GuideStep == CookAndRun.Progression.TutorialGuideStep.ReadOrder) ||
             CookAndRun.Delivery.Stage1HUD.ReadingChefDialogue ||
             CookAndRun.Cooking.BurgerAssemblyOverlay.BlocksKitchenInput ||
@@ -61,6 +88,7 @@ public class PlayerMovement : MonoBehaviour
             CookAndRun.Progression.GameplayLoadingBridge.IsSystemMenuOpen)
         {
             moveX = 0f;
+            runCycle = 0f;
             if (animator != null) { animator.SetBool("isWalking", false); animator.SetFloat("SpeedY", 0f); }
             return;
         }
@@ -89,22 +117,25 @@ public class PlayerMovement : MonoBehaviour
         if (animator != null)
         {
             animator.SetBool("isWalking", isMoving);
+            if (usesRunCycle)
+            {
+                // 결승처럼 달리기 6컷을 이동 5유닛에 한 번 재생한다.
+                runCycle = isRunning ? Mathf.Repeat(runCycle + Mathf.Abs(moveX) * runSpeed * Time.deltaTime / 5f, 1f) : 0f;
+                animator.SetFloat(RunCycleParameter, runCycle);
+            }
 
             animator.SetFloat(
                 "SpeedY",
                 !isMoving ? 0f : (isRunning ? 1f : 0.5f)
             );
         }
-
-        if (isMoving)
-            lastMoveX = moveX;
     }
 
     private void FixedUpdate()
     {
         if (rb == null) return;
 
-        if (CookAndRun.Delivery.Stage1HUD.ReadingChefDialogue ||
+        if (IsMovementBlocked || CookAndRun.Delivery.Stage1HUD.ReadingChefDialogue ||
             CookAndRun.Cooking.BurgerAssemblyOverlay.BlocksKitchenInput ||
             CookAndRun.Progression.GameplayLoadingBridge.IsLoading ||
             CookAndRun.Progression.GameplayLoadingBridge.IsSystemMenuOpen)

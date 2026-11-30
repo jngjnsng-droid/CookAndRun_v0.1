@@ -101,7 +101,6 @@ namespace CookAndRun.Cooking
         private KitchenTraySabotageSettings sabotageSettings;
         private readonly Sprite[] legacySabotageSprites = new Sprite[2];
         private Button undoButton;
-        private readonly List<Button> draftButtons = new List<Button>();
         public int SelectedDraft => BurgerDraftWorkspace.Selected;
         private int AvailablePatties => stock == null ? 0 : System.Math.Max(0,stock.Count-BurgerDraftWorkspace.OtherPatties(SelectedDraft));
         /// <summary>표시/버튼 연결용. 미완성 현재 슬롯의 마지막 재료가 있을 때만 취소 가능하다.</summary>
@@ -192,11 +191,6 @@ namespace CookAndRun.Cooking
             if (finishButton != null) finishButton.interactable = CanCompleteBurger;
             if (backButton != null) backButton.interactable = CanUseInput(true);
             if(undoButton!=null)undoButton.interactable=CanUndoIngredient;
-            for(int i=0;i<draftButtons.Count;i++) {
-                var t=draftButtons[i].GetComponentInChildren<Text>();
-                t.text=(i==SelectedDraft?"● ":"")+"햄버거 "+(i+1);
-                draftButtons[i].interactable=CanUseInput() && i!=SelectedDraft;
-            }
         }
 
         /// <summary>
@@ -313,8 +307,10 @@ namespace CookAndRun.Cooking
         /// <summary>슬롯 버튼이 0~2 번호로 호출. 다른 버거의 재료/완성품을 변경하지 않는다.</summary>
         public bool SelectDraft(int index)
         {
-            if(!CanUseInput() || (tutorialPlan != null && index != 0) || !BurgerDraftWorkspace.Select(index))return false;
-            LoadDraft();if(index<draftButtons.Count)CookAndRun.Feedback.GameFeedback.Pulse((RectTransform)draftButtons[index].transform);return true;
+            if (index != 0 || !CanUseInput()) return false;
+            if (!BurgerDraftWorkspace.Select(0)) return false;
+            LoadDraft();
+            return true;
         }
         void LoadDraft()
         {
@@ -348,18 +344,15 @@ namespace CookAndRun.Cooking
 
         void BuildDraftControls()
         {
-            if(finishButton==null || tutorialPlan!=null)return; // 튜토리얼은 한 주문만 연습한다. 본편의 3슬롯 탭은 유지한다.
+            if(finishButton==null || tutorialPlan!=null)return;
             var canvas=finishButton.GetComponentInParent<Canvas>();
             var bar=new GameObject("BurgerDraftControls",typeof(RectTransform));bar.transform.SetParent(canvas.transform,false);
             var rect=(RectTransform)bar.transform;rect.anchorMin=new Vector2(0,1);rect.anchorMax=Vector2.one;rect.pivot=new Vector2(.5f,1);
             draftControls=rect;
             rect.anchoredPosition=new Vector2(0,-88);rect.sizeDelta=new Vector2(-40,48);
             var layout=bar.AddComponent<HorizontalLayoutGroup>();layout.spacing=10;layout.childControlWidth=true;layout.childControlHeight=true;layout.childForceExpandWidth=true;
-            for(int i=0;i<3;i++) {
-                int index=i;var b=CookAndRun.Delivery.DeliveryReadableStyle.CreateButton(bar.transform,"BurgerSlot"+i,"");
-                b.onClick.AddListener(()=>SelectDraft(index));draftButtons.Add(b);
-            }
             undoButton=CookAndRun.Delivery.DeliveryReadableStyle.CreateButton(bar.transform,"UndoIngredient","재료 되돌리기");
+            DeliverySharedArtwork.Button(undoButton);
             undoButton.onClick.AddListener(()=>TryUndoLastIngredient());
             if (Stage1Run.Instance?.IsStudio == true)
             {
@@ -384,7 +377,7 @@ namespace CookAndRun.Cooking
             if (!isActiveAndEnabled || Stage1HUD.ReadingChefDialogue || (completion.IsLocked && !(allowTutorialExit && TutorialExitReady)) ||
                 Time.timeScale <= 0 || (Keyboard.current?.escapeKey.wasPressedThisFrame ?? false)) return false;
             var flow = GameFlowController.Instance;
-            if (flow != null && (flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions))) return false;
+            if (flow != null && flow.IsLoading) return false;
             // 주문서는 참고용이다. 실제 상세 모달만 제작 입력을 막고 주문서 위 클릭은 UI 레이캐스트로 거른다.
             if (FindFirstObjectByType<BurgerDetailsPanel>() != null) return false;
             if (ruleWindows != null)
@@ -399,9 +392,6 @@ namespace CookAndRun.Cooking
             if (Time.frameCount <= initializedFrame || !CanUseInput()) return;
             var keyboard = Keyboard.current;
             if (keyboard != null) {
-                if (keyboard.digit1Key.wasPressedThisFrame || keyboard.numpad1Key.wasPressedThisFrame) { SelectDraft(0); return; }
-                if (keyboard.digit2Key.wasPressedThisFrame || keyboard.numpad2Key.wasPressedThisFrame) { SelectDraft(1); return; }
-                if (keyboard.digit3Key.wasPressedThisFrame || keyboard.numpad3Key.wasPressedThisFrame) { SelectDraft(2); return; }
                 if (keyboard.backspaceKey.wasPressedThisFrame) { TryUndoLastIngredient(); return; }
                 if (keyboard.aKey.wasPressedThisFrame || keyboard.leftArrowKey.wasPressedThisFrame) SelectIngredient(-1);
                 if (keyboard.dKey.wasPressedThisFrame || keyboard.rightArrowKey.wasPressedThisFrame) SelectIngredient(1);

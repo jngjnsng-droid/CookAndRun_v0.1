@@ -8,7 +8,6 @@ namespace CookAndRun.Cooking
         public Sprite makingBurgerUI;
         public Vector2 preparationPoint = new Vector2(1010, 310);
         public float interactionDistance = 0.9f;
-        public float promptWidth = 3.2f;
         public Vector3 promptOffset = new Vector3(0, 1.05f, 0);
     }
 }

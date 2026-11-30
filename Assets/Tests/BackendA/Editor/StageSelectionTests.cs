@@ -34,6 +34,8 @@ public sealed class StageSelectionTests
             }
             var shop = buttons.Single(b => b.name == "ShopButton");
             Assert.IsTrue(shop.interactable);
+            Assert.AreEqual("ShopMarquee", shop.GetComponent<Image>().sprite.name);
+            Assert.AreEqual(Vector2.one, ((RectTransform)shop.transform).anchorMax);
             Assert.AreEqual(1, shop.onClick.GetPersistentEventCount());
             Assert.AreEqual("OpenStore", shop.onClick.GetPersistentMethodName(0));
             Assert.IsNotNull(GameObject.Find("FinalStageQuestion").GetComponent<Image>().sprite);

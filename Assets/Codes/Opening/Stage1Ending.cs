@@ -65,7 +65,7 @@ namespace CookAndRun.Opening
                     Array.Exists(settings.characterFrames, s => s == null) || settings.phoneBefore == null || settings.phoneAfter == null)
                 { Debug.LogError("Stage1Ending: 필수 참조 누락. 기존 클리어 결과로 연결합니다."); yield break; }
                 BuildUI();
-                yield return Animate(settings.fadeSeconds, t => SetFade(t));
+                yield return Animate(settings.fadeSeconds, t => { SetFade(t); CookAndRun.Presentation.SceneTransition.CoverMusic(t); });
                 SetFade(1);
                 if(!Current || !GameplayLoadingBridge.ReturnToStage1EndingKitchen(token))yield break;
                 while(Current && (GameplayLoadingBridge.IsSceneLoading || GameplayLoadingBridge.IsTransitionActive))yield return null;
@@ -74,6 +74,7 @@ namespace CookAndRun.Opening
                 if(!Capture())yield break;
                 yield return Animate(settings.fadeSeconds, t => SetFade(1-t));
                 SetFade(0);
+                CookAndRun.Presentation.SceneTransition.RevealCoveredMusic();
                 Bounds bounds = settings.characterFrames[0].bounds;
                 foreach(var frame in settings.characterFrames)bounds.Encapsulate(frame.bounds);
                 float scale = actor.transform.localScale.x;
@@ -114,7 +115,7 @@ namespace CookAndRun.Opening
                     phone.sprite = settings.phoneAfter;
                     if(!skip && settings.notificationSound != null)sound.PlayOneShot(settings.notificationSound);
                     yield return Animate(settings.reviewSeconds,null);
-                    yield return Animate(settings.finalFadeSeconds,t => SetFade(t));
+                    yield return Animate(settings.finalFadeSeconds,t => { SetFade(t); CookAndRun.Presentation.SceneTransition.CoverMusic(t); });
                 }
                 SetFade(1);
             }
@@ -212,6 +213,6 @@ namespace CookAndRun.Opening
             if(Current)GameplayLoadingBridge.CompleteStage1Ending(token);
             running=false;
         }
-        void OnDisable() { StopAllCoroutines(); Finish(); }
+        void OnDisable() { StopAllCoroutines(); Finish(); if (!GameplayLoadingBridge.IsReturningFromEnding) CookAndRun.Presentation.SceneTransition.RevealCoveredMusic(); }
     }
 }

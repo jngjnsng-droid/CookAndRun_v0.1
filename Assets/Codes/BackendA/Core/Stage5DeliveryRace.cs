@@ -19,6 +19,7 @@ namespace CookAndRun.Progression
 
         private readonly double rivalFinishSeconds;
         private double elapsedSeconds;
+        private double rivalElapsedSeconds;
         private double recoveryEndsAt;
 
         /// <summary>B 표시 담당: 초기 상태는 첫 방 조우 전. 회차가 끝나면 확정한 단계가 유지된다.</summary>
@@ -37,7 +38,7 @@ namespace CookAndRun.Progression
         /// <summary>B 연출 담당: 현재 회복 연출의 남은 영업 초. 다른 단계에서는 0이다.</summary>
         public double RecoverySecondsRemaining => Phase == Stage5RacePhase.Recovering ? recoveryEndsAt - elapsedSeconds : 0;
 
-        /// <summary>A가 새 회차 시작에 생성한다. rivalFinishSeconds는 사장 게이지가 100%가 되는 영업 경과 초이며 유한한 양수여야 한다.</summary>
+        /// <summary>A가 새 회차 시작에 생성한다. rivalFinishSeconds는 사장 게이지 100%의 진행 목표 초(기본 조리+배달 합계)이며 유한한 양수여야 한다.</summary>
         public Stage5DeliveryRace(double rivalFinishSeconds)
         {
             if (!(rivalFinishSeconds > 0) || double.IsInfinity(rivalFinishSeconds))
@@ -48,13 +49,19 @@ namespace CookAndRun.Progression
         /// <summary>A 시계 담당: 매 영업 시계 갱신 및 입력 직전에 세션의 절대 경과 초로 동기화한다.
         /// 같은 시각을 여러 번 전달해도 회복 시간은 한 번만 흐른다. 완료·잘못된 시간·과거 시간은 false이며 무변경이다.</summary>
         public bool AdvanceTo(double elapsedBusinessSeconds)
+            // 같은 프레임의 두 번째 판정에서는 정확히 0초를 더해 사장 시계가 반올림으로 역행하지 않게 한다.
+            => AdvanceTo(elapsedBusinessSeconds, rivalElapsedSeconds + (elapsedBusinessSeconds - elapsedSeconds));
+
+        internal bool AdvanceTo(double elapsedBusinessSeconds, double rivalWorkSeconds)
         {
             if (IsFinished || double.IsNaN(elapsedBusinessSeconds) || double.IsInfinity(elapsedBusinessSeconds) ||
-                elapsedBusinessSeconds < elapsedSeconds)
+                elapsedBusinessSeconds < elapsedSeconds || double.IsNaN(rivalWorkSeconds) ||
+                double.IsInfinity(rivalWorkSeconds) || rivalWorkSeconds < rivalElapsedSeconds)
                 return false;
 
             elapsedSeconds = elapsedBusinessSeconds;
-            if (elapsedSeconds >= rivalFinishSeconds)
+            rivalElapsedSeconds = rivalWorkSeconds;
+            if (rivalElapsedSeconds >= rivalFinishSeconds)
                 Phase = Stage5RacePhase.RivalFinished;
             else if (Phase == Stage5RacePhase.Recovering && elapsedSeconds >= recoveryEndsAt)
                 Phase = Stage5RacePhase.AwaitingDelivery;

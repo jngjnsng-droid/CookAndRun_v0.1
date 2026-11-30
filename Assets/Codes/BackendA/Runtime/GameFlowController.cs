@@ -182,6 +182,9 @@ namespace CookAndRun.Progression
             if (!next.PrepareSelectedChapter(5) || !next.ConfigureRivalTiming(Settings.stage5RivalCookingSeconds,
                 Settings.stage5RivalDeliverySeconds) || !next.StartChapter()) return false;
             Session = next;
+            if (Settings.stage5KitchenFoulsEnabled)
+                Session.ConfigureKitchenFouls(Settings.stage5FoulFirstDelay, Settings.stage5FoulHelpDuration,
+                    Settings.stage5FoulInterval, Settings.stage5FoulHelpMultiplier);
             IsStage5OpeningPending = true;
             IsStage3OpeningPending = scene != "Stage5_Kitchen";
             Stage1Mode = true;
@@ -349,7 +352,17 @@ namespace CookAndRun.Progression
             Session=beforePractice;beforePractice=null;IsDeliveryPractice=false;
             HasRun=false;Stage1Mode=false;clockHolders.Clear();
         }
-        GameSession FreshSession(ChapterRules[] rules) => new GameSession(Session.Wallet,Settings.allowNegativeWallet,rules.Select(r => r.ChapterNumber>=1 && r.ChapterNumber<=3 ? new ChapterRules(r.ChapterNumber,180,r.RevenueTarget,r.MinimumAccuracyPercent,3) : r).ToArray(),Session.PurchaseLevels,Session.AppliedLevels);
+        GameSession FreshSession(ChapterRules[] rules)
+        {
+            var gameplayRules = rules.Select(rule =>
+            {
+                bool standardDelivery = rule.ChapterNumber is >= 1 and <= 3;
+                return new ChapterRules(rule.ChapterNumber, standardDelivery ? 180 : rule.DurationSeconds,
+                    rule.RevenueTarget, rule.MinimumAccuracyPercent, standardDelivery ? 3 : rule.CompletedOrderTarget,
+                    IsDeliveryPractice || rule.ChapterNumber == 0 ? 0 : 4000);
+            }).ToArray();
+            return new GameSession(Session.Wallet, Settings.allowNegativeWallet, gameplayRules, Session.PurchaseLevels, Session.AppliedLevels);
+        }
         /// <summary>선택 프론트가 단계 번호(단위 없음)로 진입 가능 여부를 읽는다. 구현된 0~5번은 클리어 기록과 관계없이 true다.
         /// 범위 오류는 false. StageClearsChanged를 활성화 때 구독하고 비활성화 때 해제한 뒤 새 화면에서는 즉시 읽는다.</summary>
         public bool IsStageUnlocked(int stageNumber) => stageNumber >= 0 && stageNumber <= 5;
@@ -602,7 +615,7 @@ namespace CookAndRun.Progression
             // 재개/로딩 완료 프레임의 delta에 정지 구간이 섞이는 것을 막는다.
             double delta = Time.frameCount <= skipClockThroughFrame ? 0d : Time.unscaledDeltaTime;
             clockHolders.RemoveWhere(owner=>owner==null);
-            Session.AdvanceTime(IsClockSuspended || Session.Stage3Tug.InProgress?0:delta);
+            Session.AdvanceTime(IsClockSuspended ? 0 : delta);
             if (wasPlaying && Session.State == SessionState.Result)
             {
                 // 시간 종료로 성공한 2번도 결과 표시/해금 전에 같은 엔딩을 거친다.
@@ -610,7 +623,7 @@ namespace CookAndRun.Progression
                 { IsStage2EndingPending=true;Publish();return; }
                 if(Session.ChapterNumber==3 && Session.LastResult!=null && Session.LastResult.Passed)
                 { IsStage3EndingPending=true;Publish();return; }
-                if((Session.ChapterNumber==5 || Session.ChapterNumber==4 && !IsDeliveryPractice) && Session.LastResult!=null && Session.LastResult.Passed)
+                if(Session.ChapterNumber==4 && !IsDeliveryPractice && Session.LastResult?.Passed==true)
                 { IsGenericEndingPending=true;Publish();return; }
                 if (Session.LastResult?.Passed == true)
                 {
@@ -984,8 +997,9 @@ namespace CookAndRun.Progression
             foreach (var item in items)
             {
                 if (item == null || item.id != itemId) continue;
-                if (string.IsNullOrWhiteSpace(item.id) || item.price < 0 || item.maxLevel < 1) return false;
-                if (!Session.TryPurchase(new ShopOffer(item.id, item.price, item.maxLevel))) return false;
+                if (string.IsNullOrWhiteSpace(item.id)) return false;
+                int? price = item.GetNextPrice(Session.GetPurchaseLevel(item.id));
+                if (!price.HasValue || !Session.TryPurchase(new ShopOffer(item.id, price.Value, item.maxLevel))) return false;
                 SaveProgress();
                 ItemPurchased?.Invoke(item.id);
                 Publish();
@@ -1080,6 +1094,35 @@ namespace CookAndRun.Progression
             SaveProgress();return true;
         }
 
+        UnityEngine.Object kitchenWitnessOwner;
+        int kitchenWitnessFrame = -1, kitchenWitnessIncident;
+        /// <summary>5번 직접 목격 담당: 매 Update에 실제 메인 카메라/플레이어 위치를 검사한 결과를 전달한다.
+        /// owner=연출 컴포넌트, runId=현재 회차, incidentId=직원 출현 번호, directWitness=상대 주방에서 실제로 본 경우만 true.
+        /// 모니터 영상은 false다. OnDisable에서 false로 해제한다. 무효 회차/다른 씬/미도움은 무시하며 시간·재화를 변경하지 않는다.</summary>
+        public void SetStage5KitchenWitness(UnityEngine.Object owner, int runId, int incidentId, bool directWitness)
+        {
+            if (owner == null) return;
+            if (!directWitness) { if (kitchenWitnessOwner == owner) { kitchenWitnessOwner = null; kitchenWitnessFrame = -1; } return; }
+            if (!Stage5Mode || Session.RunId != runId || Session.KitchenFoul?.IsHelping != true ||
+                Session.KitchenFoul.IncidentId != incidentId || SceneManager.GetActiveScene().name != "Stage5_Kitchen") return;
+            kitchenWitnessOwner = owner; kitchenWitnessIncident = incidentId; kitchenWitnessFrame = Time.frameCount;
+        }
+        /// <summary>5번 F 신고 담당: 같은 프레임에 직접 목격을 등록한 owner와 현재 회차·출현 번호로 요청한다.
+        /// 첫 유효 신고만 true이며 화면은 이때 말풍선/음성을 한 번 재생한다. 모니터만 관찰/이전 회차/중복/정지/로딩은 false다.
+        /// 제재·게이지는 A가 처리하므로 화면은 시간을 추가 차감하거나 5초를 별도 적용하지 않는다.</summary>
+        /// <remarks>표시 담당은 approachSeconds에 거리/속도로 계산한 접근 시간(영업 초)을 전달한다.
+        /// 생략 시 호환용 2초, 0 이하/비유한 값은 false다. A가 이 시간 이후 카드 제재를 시작하므로 화면은 시간을 중복 변경하지 않는다.</remarks>
+        public bool TryReportStage5KitchenFoul(UnityEngine.Object owner, int runId, int incidentId,
+            double approachSeconds = Stage5KitchenFoulState.RefereeSeconds)
+        {
+            if (!Stage5Mode || !CanAcceptActions || IsClockSuspended || IsSystemMenuOpen || IsSwitchingScene ||
+                SceneManager.GetActiveScene().name != "Stage5_Kitchen" || owner == null || owner != kitchenWitnessOwner ||
+                kitchenWitnessFrame != Time.frameCount || kitchenWitnessIncident != incidentId || Session.RunId != runId) return false;
+            AdvanceStudioClock();
+            if (!Session.TryReportKitchenFoul(runId, incidentId, approachSeconds)) return false;
+            kitchenWitnessOwner = null; kitchenWitnessFrame = -1; Publish(); return true;
+        }
+
         private void AdvanceStudioClock()
         {
             if (studioClockFrame == Time.frameCount || Session.State != SessionState.Playing) return;
@@ -1160,6 +1203,7 @@ namespace CookAndRun.Progression
         bool PrepareStageClear()
         {
             if(IsStageClearPending || !Session.TryFinishEarly())return false;
+            if (Session.LastResult.ClearBonus > 0) SaveProgress();
             // 4번은 기존 세 건 정확 배달 + 포획 판정 이후 엔딩을 먼저 보여 준다.
             bool parkEnding=Session.ChapterNumber==4 && Session.LastResult.Passed && !IsDeliveryPractice;
             IsGenericEndingPending=parkEnding;
@@ -1193,7 +1237,7 @@ namespace CookAndRun.Progression
         /// Changed를 OnEnable 구독/OnDisable 해제하고 새 화면은 즉시 이 값을 읽는다. 시간/돈을 직접 바꾸지 않는다.</summary>
         public bool IsStage1EndingPending { get; private set; }
         /// <summary>B 정산 확정 뒤 자동 호출. 세 건 처리 후 마감을 수락하면 true이며 전부 정확할 때만 클리어한다.
-        /// 실패는 LastResult.Passed=false로 기존 재도전 화면을 사용한다. 부족/중복/종료는 false·무변경. 보상은 추가하지 않는다.</summary>
+        /// 실패면 LastResult.Passed=false, 미달·중복·종료면 false다. 성공 보상은 마감 시 한 번 기록한다.</summary>
         public bool TryClearStage1()
         {
             if(!Stage1Mode || Session.ChapterNumber != 1 || !CanAcceptActions || Session.CompletedOrders < 3)return false;
@@ -1239,8 +1283,6 @@ namespace CookAndRun.Progression
             if(!IsGenericEndingPending || Session.RunId!=runId || IsSwitchingScene || Session.LoadingDepth>0)return false;
             if(Session.ChapterNumber==5) {
                 if(!IsStage5EndingPending)return false;
-                if(Session.State==SessionState.Playing && !Session.TryFinishEarly())return false;
-                if(Session.LastResult==null || !Session.LastResult.Passed)return false;
             } else if(!Session.TryFinishEarly())return false;
             IsGenericEndingPending=false;RecordStageClear(Session.ChapterNumber);
             ActiveOrderId=null;Phase=OrderPhase.AwaitingOrder;Publish();ChapterEnded?.Invoke(Session.LastResult);return true;
@@ -1275,7 +1317,7 @@ namespace CookAndRun.Progression
             Publish();return true;
         }
         /// <summary>B 정산 확정 후 호출. 2번 세 건 정산 후 마감 수락은 true. 전부 정확하면 클리어 확인, 오배달이 있으면 실패·재도전이다.
-        /// 인자 없음. 미달/다른 단계/정지/중복은 false, 보상/클리어/해금은 추가하지 않는다.</summary>
+        /// 인자 없음. 미달/다른 단계/정지/중복은 false다. 성공 보상은 마감 시 한 번 기록한다.</summary>
         public bool TryClearStage2()
         {
             if(!Stage1Mode || Session.ChapterNumber!=2 || !CanAcceptActions ||
@@ -1305,7 +1347,7 @@ namespace CookAndRun.Progression
         /// <summary>3번 엔딩 예약 여부. Changed를 OnEnable 구독/OnDisable 해제하며 시간·돈은 직접 바꾸지 않는다.</summary>
         public bool IsStage3EndingPending { get; private set; }
         /// <summary>B 정산 확정 후 호출. 3번 세 건 정산 후 마감 수락은 true. 전부 정확하면 클리어 확인, 오배달이 있으면 실패·재도전이다.
-        /// 인자 없음. 미달/다른 단계/정지/중복은 false, 보상/클리어/해금은 추가하지 않는다.</summary>
+        /// 인자 없음. 미달/다른 단계/정지/중복은 false다. 성공 보상은 마감 시 한 번 기록한다.</summary>
         public bool TryClearStage3()
         {
             if(!Stage1Mode || Session.ChapterNumber!=3 || !CanAcceptActions ||

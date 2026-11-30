@@ -97,6 +97,8 @@ namespace CookAndRun.Delivery
             float secretaryPixel = worldHeight * .93f / 248;
             secretaryFootInset = 4 * secretaryPixel;
             secretary = Actor("경쟁사 비서", idle, idle != null ? idle.rect.height * secretaryPixel : worldHeight);
+            // 복도에서 겹쳐 지나가거나 방해받는 동안에도 주인공이 NPC 앞에 표시된다.
+            secretary.sortingOrder = playerArt.sortingOrder - 1;
             bag = Actor("떨어진 배달 가방", scene.view.art.Food("bag"), worldHeight * .44f);
             faceplant = Actor("얼굴부터 착지", cast.courierFaceplant, worldHeight * .55f);
             fallScale = faceplant.transform.localScale;

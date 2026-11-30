@@ -34,7 +34,9 @@ namespace CookAndRun.Delivery.Editor
             if(stored==null){stored=mesh;AssetDatabase.CreateAsset(stored,Root+"SchoolCorridorExpanded.asset");}
             else {EditorUtility.CopySerialized(mesh,stored);Object.DestroyImmediate(mesh);EditorUtility.SetDirty(stored);}
             var material=AssetDatabase.LoadAssetAtPath<Material>(Root+"SchoolCorridorExpanded.mat");
-            if(material==null){material=new Material(Shader.Find("Sprites/Default"));AssetDatabase.CreateAsset(material,Root+"SchoolCorridorExpanded.mat");}
+            var shader = Shader.Find("CookAndRun/School Corridor Light");
+            if(material==null){material=new Material(shader);AssetDatabase.CreateAsset(material,Root+"SchoolCorridorExpanded.mat");}
+            else material.shader = shader;
             material.mainTexture=map.sprite.texture;material.color=map.color;EditorUtility.SetDirty(material);
             var display=map.transform.Find("Expanded Corridor Artwork");
             if(display==null) {

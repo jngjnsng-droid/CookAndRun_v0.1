@@ -224,7 +224,18 @@ public sealed class Stage1CustomerInteractionTests
         }
         c.player.position=c.doors[emptyRoom-101].position;yield return null;c.OpenInteraction();yield return null;
         Assert.IsTrue(c.ActivateInteractionSlot(1));yield return Until(()=>c.CustomerState==DeliveryCustomerState.Available);
-        c.ChooseDelivery(DeliveryAction.Hand);c.SelectBag(run.Batch.Delivery.BagIds[0]);c.OpenConfirmation();int bags=c.RemainingBags;
+        string bagId = run.Batch.Delivery.BagIds[0];
+        run.SetBagNote(bagId, "105");
+        c.ChooseDelivery(DeliveryAction.Hand);
+        yield return null;
+        var taggedSlot = c.view.slots.Single(slot => slot.BagId == bagId);
+        Assert.AreEqual("105호", taggedSlot.label.text);
+        Assert.IsTrue(taggedSlot.label.gameObject.activeInHierarchy);
+        var labelPlate = taggedSlot.label.transform.parent;
+        Assert.AreEqual("BagTag", labelPlate.name);
+        Assert.IsNotNull(labelPlate.GetComponent<UnityEngine.UI.Image>().sprite);
+        Capture("BagAddressLabel");
+        c.SelectBag(bagId);c.OpenConfirmation();int bags=c.RemainingBags;
         c.Confirm();yield return Until(()=>c.ReactionFinished);
         Assert.NotNull(c.LastResult);Assert.IsFalse(c.LastResult.Success);Assert.AreEqual(bags-1,c.RemainingBags);
         Assert.AreEqual(100,GameFlowController.Instance.Session.SettledOrders.Last().AppliedPenaltyPercent);

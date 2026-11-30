@@ -130,7 +130,7 @@ public sealed class Stage3DeliveryTests
         var details=run.hud.ordersPanel.transform.Find("OrderViewport/Details");
         Assert.IsNull(details.Find("SpecialRequest"),"현관 주문 요약에는 긴 요청 원문을 반복하지 않는다.");
         Assert.IsNull(details.Find("CookingHeading"));Assert.IsNull(details.Find("LayerOrder_0"));
-        Assert.IsTrue(details.GetComponentsInChildren<Text>().Any(t=>t.name.StartsWith("FoodName_")));
+        Assert.IsTrue(details.GetComponentsInChildren<Text>().Any(t=>t.transform.parent.name.StartsWith("Food_")));
         Assert.IsTrue(details.GetComponentsInChildren<Text>().Any(t=>t.transform.parent.name.StartsWith("Item_")),"재료와 실제 수량은 계속 조회할 수 있다.");
         Assert.IsNotNull(details.Find("DeliveryHeading"));
         Assert.IsFalse(details.Find("DeliveryConditions").gameObject.activeSelf);

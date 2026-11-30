@@ -183,7 +183,8 @@ namespace CookAndRun.Delivery
                 AddGroup($"햄버거 {i+1} · 구성 재료",bag.contents.burgers[i].ingredients,ref y);
             bagRows.sizeDelta=new Vector2(303,Mathf.Max(-y,324));
             bagContents.StopMovement();bagContents.verticalNormalizedPosition=1;
-            instruction.text=$"봉투 {number} 선택";
+            string note = run.ReadBagNote(id);
+            instruction.text = string.IsNullOrEmpty(note) ? $"봉투 {number} 선택" : $"봉투 {number} · {note}";
             GameAudio.Play(SoundCue.BagOpen);
         }
 

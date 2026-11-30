@@ -35,7 +35,6 @@ namespace CookAndRun.Cooking
             Mathf.Max(Mathf.Max(.01f, minimumPattyCookSeconds), cookSeconds - Mathf.Clamp(level, 0, ProgressionSettings.MaxUpgradeLevel));
         [Header("월드 표시 크기")]
         public float pattyWidth = 0.68f;
-        public float promptWidth = 2.3f;
         public Vector3 promptOffset = new Vector3(0, 1.05f, 0);
         [Header("감자튀김: 기본 패티 시간의 1.5배, 단계당 2초 단축, 최대 3레벨")]
         [Min(.01f)] public float minimumFryerCookSeconds = 1f;
@@ -55,10 +54,6 @@ namespace CookAndRun.Cooking
         public Vector2 fryPromptSourceSize = new Vector2(2058, 764);
         public Rect fryCookPromptRect = new Rect(137, 385, 1785, 341);
         public Rect fryCollectPromptRect = new Rect(137, 29, 1785, 341);
-        public Vector2 fryerHorizontalRange = new Vector2(0.198f, 0.303f);
-        [Range(0, 1)] public float fryerHeight = 0.465f;
-        [Min(0.01f)] public float fryerBasketWidth = 1.12f;
-        public float fryerPromptWidth = 2.3f;
         public Vector3 fryerPromptOffset = new Vector3(0, 1.1f, 0);
         [Header("냉장고: 1 캔 / 2 페트 / 3 제로 캔 / 4 제로 페트")]
         public Texture2D[] beverageTextures = new Texture2D[4];

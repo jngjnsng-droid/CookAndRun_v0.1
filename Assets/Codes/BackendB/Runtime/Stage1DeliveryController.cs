@@ -50,6 +50,7 @@ namespace CookAndRun.Delivery
         DeliveryAction method;
         DeliveryAction schoolPlan;
         SchoolPaymentView paymentView;
+        internal RectTransform SchoolPaymentPanel => paymentView!=null?(RectTransform)paymentView.transform:null;
         bool paymentChosen,cashChosen,schoolKnockChosen,schoolChoosingKnock;
         /// <summary>학교 가방 표시 담당 읽기: 방식 선택 뒤 노크 O/X 단계인지 여부. 정산/호출 이력은 변경하지 않는다.</summary>
         public bool SchoolChoosingKnock => IsSchoolDelivery && stage==2 && schoolChoosingKnock;
@@ -112,8 +113,9 @@ namespace CookAndRun.Delivery
         // 3번째 정산은 이미 확정한다. 학교의 마지막 봉투/학생 연출을 마친 뒤 성공 확인 또는 실패 화면을 표시한다.
         bool CompletingSchoolResult => finishingSchoolDelivery && Flow.Instance.Stage2ResultPresentationPending;
         /// <summary>프론트/B 읽기: 가까운 문에서 F 안내와 메뉴 진입이 공유하는 조건. NPC가 안에 있어도 동작하며
-        /// 다른 창·일시정지·로딩·등장·결과·공원 포획 대기 중은 false다. 반경은 Inspector의 doorInteractionRadius(월드 단위)다.</summary>
-        public bool CanStartInteraction => stage==0 && CanAct && rival?.RequiresCapture != true && !view.IsReceiptOpen && !view.window.activeSelf && !emerging &&
+        /// 다른 창·일시정지·로딩·등장·결과 중은 false다. 공원 주민은 도둑 포획 전에도 응대할 수 있다.
+        /// 반경은 Inspector의 doorInteractionRadius(월드 단위)다.</summary>
+        public bool CanStartInteraction => stage==0 && CanAct && !view.IsReceiptOpen && !view.window.activeSelf && !emerging &&
             Vector2.Distance(player.position,InteractionTarget.position)<=doorInteractionRadius;
         internal bool UsesParkInteraction => run?.StageNumber == 4;
         internal bool ParkDeliveryUiFocused => UsesParkInteraction && (ActiveDestinationId != null ||
@@ -179,11 +181,17 @@ namespace CookAndRun.Delivery
             foreach(var entry in receiptEntries) {entry.onClick.RemoveAllListeners();entry.gameObject.SetActive(false);}
             if(run.ReturnPositionX.HasValue)player.position=new Vector3(run.ReturnPositionX.Value,player.position.y,player.position.z);
             // 월드 복귀 뒤에도 문/벽 장식보다 앞에서 바닥 봉투를 유지한다. 크기와 에셋은 보존한다.
-            foreach(var bag in doorBags) {
+            for (int i = 0; i < doorBags.Length; i++) {
+                var bag = doorBags[i];
                 if(map!=null)bag.sortingLayerID=map.sortingLayerID;
                 bag.sortingOrder=Mathf.Max(30,map!=null?map.sortingOrder+1:30);
                 bag.maskInteraction=SpriteMaskInteraction.None;
-                bag.transform.position+=Vector3.down*.12f;
+                if (run.IsSchool) bag.transform.position += Vector3.down * .12f;
+                else if (i < doors.Length) {
+                    var position = bag.transform.position;
+                    position.x = doors[i].position.x + Mathf.Max(.72f, Mathf.Abs(position.x - doors[i].position.x));
+                    bag.transform.position = position;
+                }
             }
             RefreshWorld();
             if(run.StageNumber==3)gameObject.AddComponent<Stage3TugView>();
@@ -225,7 +233,7 @@ namespace CookAndRun.Delivery
             if(CompletingSchoolResult)return;
             RefreshWorld();
             if(stage==0)targetRoom=NearestRoom();
-            view.SetPrompt(CanStartInteraction);
+            view.SetPrompt(CanStartInteraction && rival?.CanCapture() != true);
             if(stage==1 && !InRange)Close();
             var k=Keyboard.current;if(k==null)return;
             if(k.escapeKey.wasPressedThisFrame && !CookAndRun.Progression.GameplayLoadingBridge.PauseShortcutConsumedThisFrame) {
@@ -233,9 +241,8 @@ namespace CookAndRun.Delivery
                 else if(stage!=0) {Flow.Instance.ConsumePauseShortcut();Close();}
                 return;
             }
-            if (k.fKey.wasPressedThisFrame && rival?.RequiresCapture == true)
+            if (k.fKey.wasPressedThisFrame && rival != null && rival.TryCapture())
             {
-                rival.TryCapture();
                 return;
             }
             if(IsSchoolDelivery && stage==3 && CanAct && menuFrame!=Time.frameCount &&

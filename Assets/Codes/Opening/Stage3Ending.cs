@@ -65,7 +65,7 @@ namespace CookAndRun.Opening
             {
                 if(settings==null){settings=ScriptableObject.CreateInstance<Stage3EndingSettings>();ownsSettings=true;}
                 BuildUI();
-                yield return Animate(settings.fadeSeconds,t=>SetFade(t));SetFade(1);
+                yield return Animate(settings.fadeSeconds, t => { SetFade(t); CookAndRun.Presentation.SceneTransition.CoverMusic(t); });SetFade(1);
                 if(!Current || !GameplayLoadingBridge.ReturnToStage3EndingKitchen(token))yield break;
                 while(Current && (GameplayLoadingBridge.IsSceneLoading || GameplayLoadingBridge.IsTransitionActive))yield return null;
                 if(!Current)yield break;
@@ -73,6 +73,7 @@ namespace CookAndRun.Opening
                 if(settings.characterFrames==null || settings.characterFrames.Length!=12 || Array.Exists(settings.characterFrames,f=>f==null) || !Capture())
                 { Debug.LogWarning("Stage3Ending: 캐릭터 참조 누락. 주방 복귀 후 기존 성공 결과로 연결합니다.");yield break; }
                 yield return Animate(settings.fadeSeconds,t=>SetFade(1-t));SetFade(0);
+                CookAndRun.Presentation.SceneTransition.RevealCoveredMusic();
                 Vector3 closePosition=cameraPosition;
                 closePosition.x=actor.transform.position.x;
                 // 기존 주방의 수직 구도를 유지해 확대 시 맵 아래 빈 공간이 드러나지 않게 한다.
@@ -196,6 +197,6 @@ namespace CookAndRun.Opening
             if(ownsSettings){Destroy(settings);settings=null;ownsSettings=false;}
             running=false;
         }
-        void OnDisable() { StopAllCoroutines(); Finish(); }
+        void OnDisable() { StopAllCoroutines(); Finish(); if (!GameplayLoadingBridge.IsReturningFromEnding) CookAndRun.Presentation.SceneTransition.RevealCoveredMusic(); }
     }
 }

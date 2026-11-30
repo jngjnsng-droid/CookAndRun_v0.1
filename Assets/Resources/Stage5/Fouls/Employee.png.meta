@@ -1,0 +1,871 @@
+fileFormatVersion: 2
+guid: 0d3f66d66dfb6c042af9f06b9ba15901
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6482938361290169228
+    second: Employee_0
+  - first:
+      213: 752928300251578721
+    second: Employee_1
+  - first:
+      213: -4638195672833611830
+    second: Employee_2
+  - first:
+      213: -1932812540947835563
+    second: Employee_3
+  - first:
+      213: -5722591886250775371
+    second: Employee_4
+  - first:
+      213: -1040445203006222817
+    second: Employee_5
+  - first:
+      213: 2507319889149615993
+    second: Employee_6
+  - first:
+      213: 3093419735878247575
+    second: Employee_7
+  - first:
+      213: -9022463249456175221
+    second: Employee_8
+  - first:
+      213: 5062220396555380202
+    second: Employee_9
+  - first:
+      213: -970668122971074895
+    second: Employee_10
+  - first:
+      213: -2371471866548205342
+    second: Employee_11
+  - first:
+      213: 569026515119439107
+    second: Employee_12
+  - first:
+      213: 7427156829559691935
+    second: Employee_13
+  - first:
+      213: -8607121862264848346
+    second: Employee_14
+  - first:
+      213: 7050149401777663711
+    second: Employee_15
+  - first:
+      213: -5742835363134934716
+    second: Employee_16
+  - first:
+      213: 6111164039513821404
+    second: Employee_17
+  - first:
+      213: 706164886181156545
+    second: Employee_18
+  - first:
+      213: 8007479378995794471
+    second: Employee_19
+  - first:
+      213: 8504603505314930661
+    second: Employee_20
+  - first:
+      213: -8680680035954832428
+    second: Employee_21
+  - first:
+      213: 1606487676525349758
+    second: Employee_22
+  - first:
+      213: 5909799117639880471
+    second: Employee_23
+  - first:
+      213: -6758554513285623976
+    second: Employee_24
+  - first:
+      213: -3118645264570251764
+    second: Employee_25
+  - first:
+      213: 4515463463939974638
+    second: Employee_26
+  - first:
+      213: 6847919801244807833
+    second: Employee_27
+  - first:
+      213: -6744242188760668532
+    second: Employee_28
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 1
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 0
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Employee_0
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 594
+        width: 280
+        height: 283
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 474eb8298e9f706a0800000000000000
+      internalID: -6482938361290169228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Employee_1
+      rect:
+        serializedVersion: 2
+        x: 385
+        y: 485
+        width: 277
+        height: 391
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16185d5cc40f27a00800000000000000
+      internalID: 752928300251578721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Employee_2
+      rect:
+        serializedVersion: 2
+        x: 705
+        y: 593
+        width: 215
+        height: 283
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac7aff91c91d1afb0800000000000000
+      internalID: -4638195672833611830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Employee_3
+      rect:
+        serializedVersion: 2
+        x: 917
+        y: 761
+        width: 50
+        height: 93
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 55552670c354d25e0800000000000000
+      internalID: -1932812540947835563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Employee_4
+      rect:
+        serializedVersion: 2
+        x: 984
+        y: 592
+        width: 269
+        height: 285
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5bc6d71cff44590b0800000000000000
+      internalID: -5722591886250775371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Employee_5
+      rect:
+        serializedVersion: 2
+        x: 1300
+        y: 589
+        width: 249
+        height: 288
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1e0e82b9989f81f0800000000000000
+      internalID: -1040445203006222817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Employee_6
+      rect:
+        serializedVersion: 2
+        x: 1531
+        y: 854
+        width: 20
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97fd803a72acbc220800000000000000
+      internalID: 2507319889149615993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Employee_7
+      rect:
+        serializedVersion: 2
+        x: 1597
+        y: 593
+        width: 156
+        height: 283
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 794a4323cd80eea20800000000000000
+      internalID: 3093419735878247575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Employee_8
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 683
+        width: 16
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b87e5294a75c9c280800000000000000
+      internalID: -9022463249456175221
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Employee_9
+      rect:
+        serializedVersion: 2
+        x: 591
+        y: 634
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae5ab6f31ae904640800000000000000
+      internalID: 5062220396555380202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Employee_10
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 301
+        width: 236
+        height: 281
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1be83872c7e7782f0800000000000000
+      internalID: -970668122971074895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Employee_11
+      rect:
+        serializedVersion: 2
+        x: 302
+        y: 505
+        width: 10
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e8cf87e6e6d61fd0800000000000000
+      internalID: -2371471866548205342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Employee_12
+      rect:
+        serializedVersion: 2
+        x: 322
+        y: 298
+        width: 195
+        height: 293
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30df875c99695e700800000000000000
+      internalID: 569026515119439107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Employee_13
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 23
+        width: 326
+        height: 562
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9a950529cf821760800000000000000
+      internalID: 7427156829559691935
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Employee_14
+      rect:
+        serializedVersion: 2
+        x: 927
+        y: 82
+        width: 300
+        height: 500
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 620843dc44c5d8880800000000000000
+      internalID: -8607121862264848346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Employee_15
+      rect:
+        serializedVersion: 2
+        x: 1242
+        y: 302
+        width: 162
+        height: 280
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fdee362178927d160800000000000000
+      internalID: 7050149401777663711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Employee_16
+      rect:
+        serializedVersion: 2
+        x: 1531
+        y: 301
+        width: 179
+        height: 281
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4417ac00aa95d40b0800000000000000
+      internalID: -5742835363134934716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Employee_17
+      rect:
+        serializedVersion: 2
+        x: 314
+        y: 471
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd0dc5bc0573fc450800000000000000
+      internalID: 6111164039513821404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Employee_18
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 362
+        width: 74
+        height: 90
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c69ea9f83dccc900800000000000000
+      internalID: 706164886181156545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Employee_19
+      rect:
+        serializedVersion: 2
+        x: 1455
+        y: 398
+        width: 36
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7225f4bd118402f60800000000000000
+      internalID: 8007479378995794471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Employee_20
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 7
+        width: 198
+        height: 283
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ef96d924db660670800000000000000
+      internalID: 8504603505314930661
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Employee_21
+      rect:
+        serializedVersion: 2
+        x: 310
+        y: 237
+        width: 14
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4db4610ef77088780800000000000000
+      internalID: -8680680035954832428
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Employee_22
+      rect:
+        serializedVersion: 2
+        x: 371
+        y: 0
+        width: 161
+        height: 294
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7b065fb7046b4610800000000000000
+      internalID: 1606487676525349758
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Employee_23
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 0
+        width: 160
+        height: 288
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 71f87dc6cf2d30250800000000000000
+      internalID: 5909799117639880471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Employee_24
+      rect:
+        serializedVersion: 2
+        x: 933
+        y: 0
+        width: 251
+        height: 292
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85f4f708a7ac432a0800000000000000
+      internalID: -6758554513285623976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Employee_25
+      rect:
+        serializedVersion: 2
+        x: 1256
+        y: 0
+        width: 259
+        height: 293
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0606d8b7a858b4d0800000000000000
+      internalID: -3118645264570251764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Employee_26
+      rect:
+        serializedVersion: 2
+        x: 1542
+        y: 0
+        width: 181
+        height: 290
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee5a564b8162aae30800000000000000
+      internalID: 4515463463939974638
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Employee_27
+      rect:
+        serializedVersion: 2
+        x: 1445
+        y: 162
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9927f8307c2b80f50800000000000000
+      internalID: 6847919801244807833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Employee_28
+      rect:
+        serializedVersion: 2
+        x: 278
+        y: 121
+        width: 13
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c86a7bb3673a762a0800000000000000
+      internalID: -6744242188760668532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Employee_0: -6482938361290169228
+      Employee_1: 752928300251578721
+      Employee_10: -970668122971074895
+      Employee_11: -2371471866548205342
+      Employee_12: 569026515119439107
+      Employee_13: 7427156829559691935
+      Employee_14: -8607121862264848346
+      Employee_15: 7050149401777663711
+      Employee_16: -5742835363134934716
+      Employee_17: 6111164039513821404
+      Employee_18: 706164886181156545
+      Employee_19: 8007479378995794471
+      Employee_2: -4638195672833611830
+      Employee_20: 8504603505314930661
+      Employee_21: -8680680035954832428
+      Employee_22: 1606487676525349758
+      Employee_23: 5909799117639880471
+      Employee_24: -6758554513285623976
+      Employee_25: -3118645264570251764
+      Employee_26: 4515463463939974638
+      Employee_27: 6847919801244807833
+      Employee_28: -6744242188760668532
+      Employee_3: -1932812540947835563
+      Employee_4: -5722591886250775371
+      Employee_5: -1040445203006222817
+      Employee_6: 2507319889149615993
+      Employee_7: 3093419735878247575
+      Employee_8: -9022463249456175221
+      Employee_9: 5062220396555380202
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

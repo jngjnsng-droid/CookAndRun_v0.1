@@ -19,6 +19,8 @@ namespace CookAndRun.Progression
         public long NetRevenue { get; }
         /// <summary>영업 종료 시점의 보유금 기록. 상점의 현재 잔액은 Session.Wallet을 읽는다.</summary>
         public long WalletAtFinish { get; }
+        /// <summary>결과 표시 담당이 종료 후 읽는 실제 클리어 보상(원). 실패 또는 보상 비활성은 0이다.</summary>
+        public long ClearBonus { get; }
         public int CompletedOrders { get; }
         public int AccurateOrders { get; }
         public double AccuracyPercent { get; }
@@ -42,7 +44,6 @@ namespace CookAndRun.Progression
             DiscountTotal = discountTotal;
             ChangeLossTotal = changeLossTotal;
             NetRevenue = netRevenue;
-            WalletAtFinish = wallet;
             Orders = new ReadOnlyCollection<OrderSettlement>(new List<OrderSettlement>(orders));
             CompletedOrders = orders.Count;
             AccurateOrders = accurateOrders;
@@ -56,6 +57,8 @@ namespace CookAndRun.Progression
             Passed = string.IsNullOrEmpty(failureReason) && (studioWon ?? (rules.CompletedOrderTarget > 0
                 ? CompletedOrders >= rules.CompletedOrderTarget && AccurateOrders == CompletedOrders
                 : NetRevenue >= rules.RevenueTarget && accuracyPassed));
+            ClearBonus = Passed ? System.Math.Min(rules.ClearBonus, long.MaxValue - System.Math.Max(wallet, 0)) : 0;
+            WalletAtFinish = wallet + ClearBonus;
         }
     }
 }

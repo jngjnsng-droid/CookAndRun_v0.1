@@ -37,11 +37,28 @@ namespace CookAndRun.Progression
         public double ElapsedSeconds { get; private set; }
         /// <summary>결승 HUD/B 담당 읽기. 현재 회차의 방·방해·회복 상태. 다른 스테이지에서는 null이다. 상태 변경은 GameFlowController에 요청한다.</summary>
         public Stage5DeliveryRace StudioRace { get; private set; }
-        /// <summary>결승 HUD 담당 읽기. 현재 영업 시간으로 계산한 사장 게이지(0~1). Changed 구독 후 표시만 갱신한다.</summary>
-        public double RivalProgress01 => StudioRace == null ? 0 : Math.Min(1, ElapsedSeconds / (RivalCookingSeconds + RivalDeliverySeconds));
-        /// <summary>결승 HUD 담당 읽기. 사장이 주방에서 보내는 영업 시간(초).</summary>
+        /// <summary>5번 표시 담당 읽기: 현재 회차의 직원·심판 상태. 다른 단계/미설정 회차는 null. 변경은 Flow로 요청한다.</summary>
+        public Stage5KitchenFoulState KitchenFoul { get; private set; }
+        /// <summary>5번 NPC/게이지 읽기: 도움과 제재를 반영한 사장 진행 초. 플레이어 경과 시간으로 대체하지 않는다.</summary>
+        public double RivalElapsedSeconds { get; private set; }
+        /// <summary>결승 HUD 담당 읽기. 도움/제재를 반영한 사장 진행 초로 계산한 게이지(0~1). Changed 구독 후 표시만 갱신한다.</summary>
+        public double RivalProgress01 => StudioRace == null ? 0 : Math.Min(1, RivalElapsedSeconds / (RivalCookingSeconds + RivalDeliverySeconds));
+        /// <summary>A가 5번 회차 시작 직후 설정한다. 첫 출현/재출현은 영업 초, multiplier는 1보다 큰 배율이다.
+        /// duration은 기존 연결 호환용으로 무시한다. 직원은 신고 수락 또는 사장 조리 종료까지 계속 돕는다.
+        /// 프론트는 직접 호출하지 않는다. 다른 단계/이미 진행한 회차는 false, 잘못된 수치는 구성 예외다.</summary>
+        public bool ConfigureKitchenFouls(double firstDelay, double duration, double interval, double multiplier)
+        {
+            if (StudioRace == null || ElapsedSeconds != 0 || RivalElapsedSeconds != 0) return false;
+            KitchenFoul = new Stage5KitchenFoulState(firstDelay, duration, interval, multiplier); return true;
+        }
+        /// <summary>A가 Flow의 같은 프레임 직접 목격 검사 후 현재 회차·출현 번호로 한 번 호출한다.
+        /// approachSeconds는 심판 이동 거리/속도로 계산한 영업 초(생략 시 호환용 2초)이며 0 이하/비유한 값은 false다.
+        /// 첫 조리 도움 신고만 true. 프론트는 직접 호출하면 목격 검사/Changed 알림이 누락되므로 Flow를 사용한다.</summary>
+        public bool TryReportKitchenFoul(int runId, int incidentId, double approachSeconds = Stage5KitchenFoulState.RefereeSeconds) => CanAcceptActions && runId == RunId &&
+            KitchenFoul != null && KitchenFoul.TryReport(incidentId, approachSeconds);
+        /// <summary>결승 HUD 담당 읽기. 사장 조리 구간의 기본 진행 목표 초. 실제 영업 소요 시간은 도움/제재에 따라 달라진다.</summary>
         public double RivalCookingSeconds { get; private set; } = 108;
-        /// <summary>결승 HUD 담당 읽기. 사장이 배달하는 영업 시간(초). 두 구간의 합이 100% 도달 시각이다.</summary>
+        /// <summary>결승 HUD 담당 읽기. 사장 배달 구간의 기본 진행 목표 초. 두 구간의 합은 게이지 100% 기준이며 실제 영업 도달 시각은 아니다.</summary>
         public double RivalDeliverySeconds { get; private set; } = 72;
 
         /// <summary>A가 결승 회차 시작 전 주방/배달 소요 시간(초)을 설정한다. 준비 상태와 유한한 양수만 허용하고 실패 시 false를 반환한다.</summary>
@@ -75,9 +92,9 @@ namespace CookAndRun.Progression
         /// <summary>회차 식별자. B는 주문 생성 시 보관하고 완료 시 OrderOutcome에 그대로 전달한다.</summary>
         public int RunId { get; private set; }
         /// <summary>B 표시 읽기: 현재 회차 조우/쟁탈 상태. 변경은 GameFlowController를 통한다.</summary>
-        public NeighborhoodTugState Stage3Tug {get;private set;}=new NeighborhoodTugState();
+        public NeighborhoodTugState Stage3Tug {get;private set;}
         /// <summary>B 공원 표시용 현재 회차 도주 위치·방향·점프 높이. 씬 왕복 때 읽고 도주 시작·갱신은 Flow를 호출한다.</summary>
-        public NeighborhoodTugState Stage4CourierChase {get;private set;}=new NeighborhoodTugState();
+        public NeighborhoodTugState Stage4CourierChase {get;private set;}
         /// <summary>B 공원 표시 읽기: 현재 회차의 경쟁사 직원 포박 여부. 변경은 Flow를 호출한다.</summary>
         public bool Stage4CourierBound { get; private set; }
         /// <summary>B 공원 안내 읽기: 주문 세 건 성공 후 포획 대기 상태인지 읽는다.</summary>
@@ -157,14 +174,22 @@ namespace CookAndRun.Progression
             if (double.IsNaN(deltaSeconds) || double.IsInfinity(deltaSeconds) || deltaSeconds < 0)
                 throw new ArgumentOutOfRangeException(nameof(deltaSeconds));
             if (State != SessionState.Playing) return;
-            if (Stage3Tug.InProgress) return;
             if (StudioRace != null)
             {
                 if (IsPaused || LoadingDepth > 0) return;
-                double remainingRace = RivalCookingSeconds + RivalDeliverySeconds - ElapsedSeconds;
-                deltaSeconds = Math.Min(remainingRace, deltaSeconds);
+                double finish = RivalCookingSeconds + RivalDeliverySeconds;
+                if (KitchenFoul == null)
+                {
+                    deltaSeconds = Math.Min(finish - RivalElapsedSeconds, deltaSeconds);
+                    RivalElapsedSeconds += deltaSeconds;
+                }
+                else
+                {
+                    deltaSeconds = KitchenFoul.Advance(deltaSeconds, RivalCookingSeconds, finish);
+                    RivalElapsedSeconds = KitchenFoul.RivalWorkSeconds;
+                }
                 ElapsedSeconds += deltaSeconds;
-                StudioRace.AdvanceTo(ElapsedSeconds);
+                StudioRace.AdvanceTo(ElapsedSeconds, RivalElapsedSeconds);
                 if (StudioRace.Phase == Stage5RacePhase.RivalFinished) FinishChapter("경쟁사 사장이 먼저 배달을 마쳤어요!");
                 return;
             }
@@ -224,16 +249,13 @@ namespace CookAndRun.Progression
         /// <summary>A 내부. 선택한 방(1~3)의 주문을 검증하고 정산한다. 세 번째 방이 정확하면 즉시 마감한다.</summary>
         public bool TrySettleStudioOrder(int roomNumber, OrderOutcome outcome)
         {
-            if (StudioRace == null || StudioRace.RoomNumber != roomNumber ||
-                StudioRace.Phase != Stage5RacePhase.AwaitingDelivery || !TryCommitOrder(outcome)) return false;
-            bool accurate = settledOrders[settledOrders.Count - 1].IsAccurate;
-            StudioRace.TryDeliver(roomNumber, accurate, ElapsedSeconds);
+            if (StudioRace == null || !TryCommitOrder(outcome, roomNumber)) return false;
             if (StudioRace.Phase == Stage5RacePhase.Won) FinishChapter();
-            else if (!accurate) FinishChapter("대기실 주문과 다르게 배달했어요!");
+            else if (StudioRace.Phase == Stage5RacePhase.WrongDelivery) FinishChapter("대기실 주문과 다르게 배달했어요!");
             return true;
         }
 
-        private bool TryCommitOrder(OrderOutcome outcome)
+        private bool TryCommitOrder(OrderOutcome outcome, int? studioRoom = null)
         {
             if (ChapterNumber == 0 || outcome == null || !CanAcceptActions || outcome.RunId != RunId ||
                 outcome.ChapterNumber != ChapterNumber || settledOrderIds.Contains(outcome.OrderId)) return false;
@@ -257,6 +279,10 @@ namespace CookAndRun.Progression
             {
                 return false;
             }
+
+            // 금액 검사가 끝난 뒤 대기실 판정을 한 번만 요청한다. 거절된 봉투는 보상과 장부 양쪽에 남기지 않는다.
+            if (studioRoom.HasValue && !StudioRace.TryDeliver(studioRoom.Value, settlement.IsAccurate, ElapsedSeconds))
+                return false;
 
             Wallet = allowNegativeWallet ? newWallet : Math.Max(0, newWallet);
             ChapterRevenue = newRevenue;
@@ -344,6 +370,7 @@ namespace CookAndRun.Progression
             StudioRace = ChapterNumber == 5 ? new Stage5DeliveryRace(RivalCookingSeconds + RivalDeliverySeconds) : null;
             Stage4CourierChase=new NeighborhoodTugState();
             Stage4CourierBound = false;
+            KitchenFoul = null; RivalElapsedSeconds = 0;
             RemainingSeconds = CurrentRules.DurationSeconds;
             ElapsedSeconds = 0;
             ChapterRevenue = 0;
@@ -443,6 +470,7 @@ namespace CookAndRun.Progression
             LastResult = new ChapterResult(RunId, CurrentRules, baseRewardTotal, discountTotal,
                 changeLossTotal, ChapterRevenue, Wallet, AccurateOrders, settledOrders, failureReason,
                 StudioRace == null ? (bool?)null : StudioRace.Phase == Stage5RacePhase.Won);
+            Wallet = LastResult.WalletAtFinish;
             State = SessionState.Result;
         }
     }
