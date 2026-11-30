@@ -86,9 +86,9 @@ public sealed class DeliveryMotionV4Tests
         }
         if(!wrong)File.WriteAllText(Output+"/IdleSequenceInfo.json","{\"frames\":85,\"fps\":20}");
         CollectionAssert.IsSubsetOf(new[]{0,1,2,3,4,5,6},idle);c.SelectBag(c.data.practiceBags[wrong?0:2].id);c.OpenConfirmation();int before=c.RemainingBags,events=0;c.DeliveryCompleted+=r=>events++;c.Confirm();c.Confirm();Assert.NotNull(c.LastResult);Assert.AreEqual(!wrong,c.LastResult.Success);
-        int frame=0;bool received=false,gripped=false,closed=false;var closePoses=new HashSet<int>();var phases=new HashSet<DeliveryPresentationPhase>();end=Time.realtimeSinceStartup+100;
+        int frame=0;bool received=false,gripped=false;var closePoses=new HashSet<int>();end=Time.realtimeSinceStartup+100;
         while(!c.ReactionFinished && Time.realtimeSinceStartup<end){
-            phases.Add(p.Phase);Assert.AreNotEqual(DeliveryPresentationPhase.WalkingInside,p.Phase);Assert.AreEqual(before-1,c.RemainingBags);Assert.AreEqual(1,events);
+            Assert.AreNotEqual(DeliveryPresentationPhase.WalkingInside,p.Phase);Assert.AreEqual(before-1,c.RemainingBags);Assert.AreEqual(1,events);
             if(p.Phase==DeliveryPresentationPhase.Receiving){received=true;Assert.IsTrue(p.EnvelopeOwnedByNpc);Assert.IsFalse(p.envelope.gameObject.activeSelf);Assert.IsTrue(p.NpcBagVisible);Assert.Less(p.TransferContinuityError,1.5f);}
             if(p.Phase==DeliveryPresentationPhase.Reacting)Assert.AreEqual(p.animationPack.npc[wrong?6:5],p.npc.sprite);
             if(p.Phase==DeliveryPresentationPhase.Turning || p.Phase==DeliveryPresentationPhase.ClosingDoor){
@@ -99,7 +99,6 @@ public sealed class DeliveryMotionV4Tests
                 if(p.ExitFullyOccluded)Assert.IsFalse(p.npc.gameObject.activeSelf);
                 c.Confirm();Assert.AreEqual(1,events);
             }
-            if(p.DoorIsClosed)closed=true;
             Capture(c,label+"Sequence/"+frame.ToString("D4"),960,540);LogFrame(c,label,frame++);yield return null;
         }
         Assert.IsTrue(received && gripped);Assert.IsTrue(c.ReactionFinished);Assert.IsTrue(p.DoorIsClosed);Assert.IsTrue(p.ExitFullyOccluded);Assert.AreEqual(0,p.CompletedWalkSteps);Assert.IsFalse(p.IsOpen);Assert.IsFalse(c.npcRenderer.enabled);Assert.IsFalse(p.worldGroundBag.enabled);Assert.IsTrue(c.playerMovement.enabled);Assert.AreEqual(before-1,c.RemainingBags);Assert.AreEqual(1,events);CollectionAssert.AreEquivalent(Enumerable.Range(0,8),closePoses);
