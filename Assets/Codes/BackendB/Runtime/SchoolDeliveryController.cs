@@ -34,11 +34,17 @@ namespace CookAndRun.Delivery
         public bool BlocksNavigation => IsHidden || Choosing || BriefingOpen;
         Stage1Run run;
         bool briefingHeld;
+        SchoolTeacherDialogue teacherDialogue;
+        int previousApproachLevel;
         int briefingToken;
         float previousPlayerX,walkTime;
         int doorIndex;
         /// <summary>학교 표시/검증 담당 읽기. 1인칭 응대 경고등이며 판정 상태를 변경하지 않는다.</summary>
         public SchoolApproachLight ApproachLight {get;private set;}
+        void OnEnable()
+        {
+            if(delivery!=null && delivery.firstPerson!=null)delivery.firstPerson.OpenChanged+=OnDeliveryViewChanged;
+        }
         IEnumerator Start()
         {
             while(Stage1Run.Instance==null || Stage1Run.Instance.Batch==null)yield return null;
@@ -47,6 +53,7 @@ namespace CookAndRun.Delivery
             delivery.acceptDoorKey=false;
             Patrol=run.SchoolPatrol??(run.SchoolPatrol=new SchoolPatrol(patrolLeft,patrolRight,patrolStart,-1,speed,detectionRange,directionMinSeconds,directionMaxSeconds));
             previousPlayerX=delivery.player.position.x;
+            previousApproachLevel=SchoolApproachLight.LevelAt(Patrol.SecondsToReach(previousPlayerX));
             deliverButton.onClick.AddListener(BeginDelivery);hideButton.onClick.AddListener(HideInClassroom);
             cancelButton.onClick.AddListener(CloseChoice);exitButton.onClick.AddListener(ExitClassroom);
             briefingButton.onClick.AddListener(ConfirmBriefing);
@@ -61,6 +68,7 @@ namespace CookAndRun.Delivery
             }
         }
         bool CanAct => run!=null && !run.Ended && Flow.Instance!=null && Flow.Instance.CanAcceptActions;
+        bool InCorridorWarningRange => Mathf.Abs(delivery.player.position.x-Patrol.X)<Patrol.Range+2;
         void Update()
         {
             if(Patrol==null)return;
@@ -102,7 +110,7 @@ namespace CookAndRun.Delivery
             float edge=Patrol.X+Patrol.Direction*Patrol.Range;
             rangeGraphic.transform.position=new Vector3((Patrol.X+edge)*.5f,-2.08f,0);
             rangeGraphic.size=new Vector2(Patrol.Range,.16f);
-            bool near=!IsHidden && !BriefingOpen && Mathf.Abs(delivery.player.position.x-Patrol.X)<Patrol.Range+2;
+            bool near=!IsHidden && !BriefingOpen && InCorridorWarningRange;
             rangeGraphic.color=new Color(1,.18f,.06f,near?.75f:.5f);
             float arrowBase=edge-Patrol.Direction*.27f;
             rangeBorder.SetPositions(new[]{new Vector3(Patrol.X,-2.08f,0),new Vector3(edge,-2.08f,0),new Vector3(arrowBase,-1.91f,0),new Vector3(edge,-2.08f,0),new Vector3(arrowBase,-2.25f,0)});
@@ -167,12 +175,18 @@ namespace CookAndRun.Delivery
         }
         void LateUpdate()
         {
-            if(ApproachLight!=null) {
-                bool visible=run!=null && !run.Ended && Flow.Instance!=null && !Flow.Instance.IsEndingPending && !BriefingOpen && !IsHidden &&
-                    delivery.IsSchoolFirstPersonOpen && delivery.firstPerson.Phase!=DeliveryPresentationPhase.Finished;
-                ApproachLight.Refresh(visible,Patrol!=null?Patrol.SecondsToReach(delivery.player.position.x):float.PositiveInfinity);
+            if(run==null || run.Ended || Flow.Instance==null || Flow.Instance.IsEndingPending)
+            {
+                if(ApproachLight!=null)ApproachLight.Refresh(false,float.PositiveInfinity);
+                if(teacherDialogue!=null)teacherDialogue.Hide();
+                return;
             }
-            if(run==null || run.Ended || Flow.Instance.IsEndingPending)return;
+            bool atDoor=delivery.IsSchoolFirstPersonOpen && delivery.firstPerson.Phase!=DeliveryPresentationPhase.Finished;
+            bool canWarn=!BriefingOpen && !IsHidden;
+            float seconds=Patrol!=null?Patrol.SecondsToReach(delivery.player.position.x):float.PositiveInfinity;
+            if(ApproachLight!=null)ApproachLight.Refresh(atDoor && canWarn,seconds);
+            if(CanAct && Patrol!=null) UpdateApproachWarning(seconds,atDoor && canWarn);
+            if((!atDoor || !CanAct || !canWarn) && teacherDialogue!=null)teacherDialogue.Hide();
             if(BriefingOpen)SchoolIllustratedGuide.Fit((RectTransform)briefingPanel.transform);
             if(BlocksNavigation) {
                 delivery.SchoolInputBlocked=true;delivery.view.SetPrompt(false);
@@ -180,9 +194,43 @@ namespace CookAndRun.Delivery
                 run.hud.orders.gameObject.SetActive(false);
             }
         }
+        void OnDeliveryViewChanged(bool open)
+        {
+            if(!open)
+            {
+                StopApproachWarning();
+                return;
+            }
+            if(Patrol==null)return;
+            // 화면을 연 순간의 단계부터 비교해 진입 전에 지난 전환은 출력하지 않는다.
+            previousApproachLevel=SchoolApproachLight.LevelAt(Patrol.SecondsToReach(delivery.player.position.x));
+        }
+        void UpdateApproachWarning(float seconds, bool inDeliveryView)
+        {
+            int lastLevel=previousApproachLevel;
+            previousApproachLevel=SchoolApproachLight.LevelAt(seconds);
+            if(!inDeliveryView)return;
+
+            if(lastLevel==SchoolApproachLight.ClearLevel && previousApproachLevel==SchoolApproachLight.NoticeLevel)
+                PlayApproachWarning(SoundCue.TeacherApproach7,"거기, 교실로 들어가!");
+            else if(lastLevel==SchoolApproachLight.NoticeLevel && previousApproachLevel==SchoolApproachLight.UrgentLevel)
+                PlayApproachWarning(SoundCue.TeacherApproach5,"너 누구야?");
+        }
+        void PlayApproachWarning(SoundCue cue,string words)
+        {
+            GameAudio.Play(cue);
+            // 음소거 여부와 관계없이 같은 접근 이벤트에서 대사를 읽을 수 있어야 한다.
+            if(teacherDialogue!=null)teacherDialogue.Show(words);
+        }
+        void StopApproachWarning()
+        {
+            if(teacherDialogue!=null)teacherDialogue.Hide();
+            GameAudio.StopSchoolApproachWarning();
+        }
         void Cleanup()
         {
             StopAllCoroutines();IsHidden=false;
+            StopApproachWarning();
             if(choicePanel!=null)choicePanel.SetActive(false);
             if(hidePanel!=null)hidePanel.SetActive(false);
             if(briefingPanel!=null)briefingPanel.SetActive(false);
@@ -195,11 +243,19 @@ namespace CookAndRun.Delivery
             if(delivery!=null)delivery.SchoolInputBlocked=false;
             if(Flow.Instance!=null)Flow.Instance.SetBusinessClockSuspended(this,false);
         }
-        void OnDisable(){Cleanup();}
+        void OnDisable()
+        {
+            if(delivery!=null && delivery.firstPerson!=null)delivery.firstPerson.OpenChanged-=OnDeliveryViewChanged;
+            Cleanup();
+        }
         void ConfigurePresentation()
         {
             var light=new GameObject("SchoolApproachLight",typeof(RectTransform),typeof(SchoolApproachLight));
             light.transform.SetParent(delivery.view.transform,false);ApproachLight=light.GetComponent<SchoolApproachLight>();ApproachLight.Initialize();
+            var dialogue=new GameObject("SchoolTeacherDialogue",typeof(RectTransform),typeof(Image),typeof(CanvasGroup),typeof(SchoolTeacherDialogue));
+            dialogue.transform.SetParent(warning.transform.parent,false);
+            teacherDialogue=dialogue.GetComponent<SchoolTeacherDialogue>();
+            teacherDialogue.Initialize(this);
             rangeBorder.positionCount=5;rangeBorder.loop=false;rangeBorder.widthMultiplier=.045f;
             hint.rectTransform.sizeDelta=new Vector2(420,44);
             hint.rectTransform.anchoredPosition=new Vector2(0,-282);

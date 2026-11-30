@@ -12,34 +12,42 @@ ROOT = Path(__file__).resolve().parents[2] / 'Assets/Resources/Audio/CookAndRun'
 RATE = 32000
 
 
-def write(name, samples, peak=.48):
+def write(name, samples, peak=.48, *, directory=ROOT, preserve_gain=False):
     scale = peak / max(.001, max(abs(x) for x in samples))
-    with wave.open(str(ROOT / (name + '.wav')), 'wb') as out:
+    with wave.open(str(directory / (name + '.wav')), 'wb') as out:
         out.setparams((1, 2, RATE, 0, 'NONE', 'not compressed'))
         out.writeframes(struct.pack('<' + 'h' * len(samples),
                                     *(round(x * scale * 32767) for x in samples)))
-    meta = ROOT / (name + '.wav.meta')
+    meta = directory / (name + '.wav.meta')
     if not meta.exists():
         template = (ROOT / '01-click.wav.meta').read_text()
         import re
         content = re.sub(r'guid: \w+', 'guid: ' + uuid.uuid4().hex, template)
+        if preserve_gain:
+            content = content.replace('forceToMono: 1', 'forceToMono: 0').replace('normalize: 1', 'normalize: 0')
         meta.write_text('\n'.join(line.rstrip() for line in content.splitlines()) + '\n')
 
 
-def babble(male, success, rhythm=None, seed=None):
+def babble(male, success, rhythm=None, seed=None, *, teacher_steps=None, phrase_breaks=None):
     rng = random.Random(600 + 31 * male + success if seed is None else seed)
     # Uneven syllables grouped like a short spoken phrase, with a held final vowel.
     if rhythm is None:
         rhythm = [.10, .075, .13, .085, .115, .08, .105, .19] if success else [.11, .075, .145, .09, .13, .21]
-    result = [0.] * int(.03 * RATE)
+    teacher = teacher_steps is not None
+    phrase_breaks = phrase_breaks or {}
+    result = [0.] * int((.005 if teacher else .03) * RATE)
     vowels = [(700, 1220), (420, 1760), (330, 870), (520, 1040), (470, 2050)]
     phase = 0.
     breath = jitter = 0.
+    attack, release = (.011, .023) if teacher else (.016, .028)
     for n, beat in enumerate(rhythm):
         vowel = vowels[(n * 3 + male) % len(vowels)]
         next_vowel = vowels[(n * 3 + male + 1) % len(vowels)]
         base = (175 if male else 265) * rng.uniform(.94, 1.06)
         contour = (1 + .20 * n / len(rhythm)) if success else (1.16 - .23 * n / len(rhythm))
+        if teacher:
+            base = 155 * rng.uniform(.97, 1.03)
+            contour = 2 ** (teacher_steps[n] / 12)
         duration = beat * (1.08 if male else 1.) * rng.uniform(.94, 1.06)
         emphasis = rng.uniform(.76, 1.)
         nasal = n % 3 == 1
@@ -55,6 +63,8 @@ def babble(male, success, rhythm=None, seed=None):
             shift = (1.08 if not male else .96)
             f1 = (vowel[0] + (next_vowel[0]-vowel[0]) * u*.24) * shift
             f2 = (vowel[1] + (next_vowel[1]-vowel[1]) * u*.24) * shift
+            if teacher:
+                f2 *= 1.12
             voiced = 0.
             for h in range(1, 20):
                 hz = h * frequency
@@ -62,14 +72,31 @@ def babble(male, success, rhythm=None, seed=None):
                           + .42 * math.exp(-((hz-f2)/290)**2)) / h**.85
                 if nasal: weight *= .55 + .45*min(1., t/.035)
                 voiced += weight * math.sin(2*math.pi*h*phase + .12*h)
-            envelope = math.sin(math.pi*.5*min(1., t/.016)) * math.sin(math.pi*.5*min(1., (duration-t)/.028))
+            envelope = math.sin(math.pi*.5*min(1., t/attack)) * math.sin(math.pi*.5*min(1., (duration-t)/release))
             breath = .65 * breath + .35 * rng.uniform(-1, 1)
             aspiration = breath * (.025 + .10*math.exp(-t*110))
             result.append((voiced * .26 + aspiration) * envelope * emphasis * (1-.14*u))
-        gap = rng.uniform(.008, .024) + (.095 if n==2 else 0)
+        if teacher:
+            gap = .01 if n == len(rhythm)-1 else rng.uniform(.022, .035) + phrase_breaks.get(n+1, 0)
+        else:
+            gap = rng.uniform(.008, .024) + (.095 if n==2 else 0)
         result += [0.] * int(gap * RATE)
-    result += [0.] * int(.04*RATE)
+    if not teacher:
+        result += [0.] * int(.04*RATE)
     return result
+
+
+def write_teacher_warnings():
+    directory = ROOT.parents[2] / 'Audio/Resources/Audio/CookAndRun'
+    # Syllable counts and phrase breaks follow the on-screen Korean. The sounds use the game’s babble synthesis.
+    write('38-teacher-approach',
+          babble(True, False, [.092, .062, .064, .058, .078, .059, .064, .109], 431,
+                 teacher_steps=[4, 0, 2, 0, -1, 1, 2, 0], phrase_breaks={2: .020, 5: .011}),
+          .47, directory=directory, preserve_gain=True)
+    write('39-teacher-approach-5s',
+          babble(True, True, [.098, .070, .082, .126], 432,
+                 teacher_steps=[5, 0, 3, 6], phrase_breaks={1: .023}),
+          .49, directory=directory, preserve_gain=True)
 
 
 def order_chime():
@@ -125,6 +152,10 @@ def foley(duration, events, noise=.0, frequency=180):
 
 if __name__ == '__main__':
     import sys
+    if '--stage2-teacher' in sys.argv:
+        write_teacher_warnings()
+        print('Generated two Stage 2 teacher dialogue clips.')
+        sys.exit(0)
     if '--stage3' in sys.argv:
         write('stage3-question', babble(True, True, [.16, .12, .21, .24], 301), .45)
         write('stage3-resistance', babble(True, False, [.13, .19, .11, .16, .18, .24], 302), .45)

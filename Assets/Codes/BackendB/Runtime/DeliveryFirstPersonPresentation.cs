@@ -27,6 +27,8 @@ namespace CookAndRun.Delivery
         public float doorPixelScale=.893f, npcPixelScale=1.1f;
         /// <summary>Controller/검증 담당 읽기 전용. 표시 여부이며 주문 상태를 바꾸지 않는다.</summary>
         public bool IsOpen => overlay!=null && overlay.activeSelf;
+        // 학교 경고가 실제 1인칭 화면의 진입·종료 경계에서 기준값을 읽거나 재생을 정리한다.
+        internal event Action<bool> OpenChanged;
         /// <summary>Controller/검증 담당 읽기 전용. 정상 화면 복귀는 Finished 및 DoorIsClosed 확인 뒤 실행한다.</summary>
         public DeliveryPresentationPhase Phase {get;private set;}
         public bool DoorIsClosed {get;private set;}=true;
@@ -44,7 +46,9 @@ namespace CookAndRun.Delivery
         {
             if(groundShadow!=null)groundShadow.gameObject.SetActive(false);
             // 파생 V3/V4 경로도 같은 프레임에 전체 미니맵 표시를 전환한다.
+            bool wasOpen=IsOpen;
             overlay.SetActive(true);
+            if(!wasOpen)OpenChanged?.Invoke(true);
             foreach(var map in FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))map.RefreshVisibility();
             if(IsParkView){OpenPark();return;}
             if(stage3Art!=null){OpenStage3(available);return;}
@@ -63,12 +67,14 @@ namespace CookAndRun.Delivery
         /// <summary>Controller가 취소/중단/복귀 시 호출. 표시만 닫는다. 이동 복원은 Controller 담당이며 확정 주문을 되돌리지 않는다.</summary>
         public void Close()
         {
+            bool wasOpen=IsOpen;
             if(groundShadow!=null)groundShadow.gameObject.SetActive(false);
             if(stage3Art!=null)RestoreStage3BellHand();
             CookAndRun.Audio.GameAudio.StopVoice(this);
             if(motionPack!=null)ResetV4();
             if(animationPack!=null)ResetV3();
             overlay.SetActive(false);hands.gameObject.SetActive(false);envelope.gameObject.SetActive(false);noticeBubble.gameObject.SetActive(false);
+            if(wasOpen)OpenChanged?.Invoke(false);
             DeliveryUiLayout.SyncResidentialHud();
             foreach(var map in FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))map.RefreshVisibility();
             gripping=false;if(rightHand!=null)rightHand.gameObject.SetActive(false);

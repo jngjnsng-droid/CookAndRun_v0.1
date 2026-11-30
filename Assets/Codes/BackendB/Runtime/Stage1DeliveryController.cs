@@ -50,6 +50,7 @@ namespace CookAndRun.Delivery
         DeliveryAction method;
         DeliveryAction schoolPlan;
         SchoolPaymentView paymentView;
+        internal RectTransform SchoolPaymentPanel => paymentView!=null?(RectTransform)paymentView.transform:null;
         bool paymentChosen,cashChosen,schoolKnockChosen,schoolChoosingKnock;
         /// <summary>학교 가방 표시 담당 읽기: 방식 선택 뒤 노크 O/X 단계인지 여부. 정산/호출 이력은 변경하지 않는다.</summary>
         public bool SchoolChoosingKnock => IsSchoolDelivery && stage==2 && schoolChoosingKnock;

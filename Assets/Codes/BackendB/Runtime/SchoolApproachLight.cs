@@ -6,6 +6,8 @@ namespace CookAndRun.Delivery
     /// <summary>학교 문 앞 1인칭 화면 전용 경고등. F 진입부터 선택/확인/응대/내려놓기 동안 표시하며 판정/순찰/시계는 변경하지 않는다.</summary>
     public sealed class SchoolApproachLight : MonoBehaviour
     {
+        internal const float NoticeSeconds = 7f, UrgentSeconds = 5f;
+        internal const int ClearLevel = 0, NoticeLevel = 1, UrgentLevel = 2;
         RectTransform panel;
         Image lamp;
         Text caption;
@@ -33,15 +35,21 @@ namespace CookAndRun.Delivery
         public void Refresh(bool visible,float seconds)
         {
             gameObject.SetActive(visible);
-            Level=!visible || float.IsNaN(seconds) || seconds>7?0:seconds<=5?2:1;
-            lamp.color=Level==2?new Color(1,.12f,.06f):Level==1?new Color(1,.78f,.03f):new Color(.35f,.32f,.25f);
-            caption.text=Level==2?"5초 이내!":Level==1?"7초 이내":"경고 없음";
-            caption.color=Level==2?new Color(.72f,.10f,.04f):new Color(.25f,.14f,.05f);
+            Level=visible?LevelAt(seconds):ClearLevel;
+            lamp.color=Level==UrgentLevel?new Color(1,.12f,.06f):Level==NoticeLevel?new Color(1,.78f,.03f):new Color(.35f,.32f,.25f);
+            caption.text=Level==UrgentLevel?"5초 이내!":Level==NoticeLevel?"7초 이내":"경고 없음";
+            caption.color=Level==UrgentLevel?new Color(.72f,.10f,.04f):new Color(.25f,.14f,.05f);
             if(!visible)return;
-            var area=((RectTransform)transform.parent).rect;float scale=Mathf.Min(1,area.width/1280f,area.height/720f);
-            panel.localScale=Vector3.one*scale;panel.anchoredPosition=new Vector2(-20,-20)*scale;
+            RefreshLayout();
             transform.SetAsLastSibling();
         }
+        void RefreshLayout()
+        {
+            var area=((RectTransform)transform.parent).rect;float scale=Mathf.Min(1,area.width/1280f,area.height/720f);
+            panel.localScale=Vector3.one*scale;panel.anchoredPosition=new Vector2(-20,-20)*scale;
+        }
+        internal static int LevelAt(float seconds) =>
+            float.IsNaN(seconds) || seconds>NoticeSeconds?ClearLevel:seconds<=UrgentSeconds?UrgentLevel:NoticeLevel;
         RectTransform Node(string name,Vector2 position,Vector2 size)
         {
             var r=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();r.SetParent(transform,false);

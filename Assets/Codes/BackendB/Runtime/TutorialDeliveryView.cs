@@ -69,6 +69,7 @@ namespace CookAndRun.Delivery
         bool resumeMenu, resumeWindow;
         bool confirmationScrollLayout;
         RectTransform schoolMethods;
+        internal RectTransform SchoolMethodsPanel => schoolMethods;
         Button schoolKnock,schoolQuiet,schoolHand,schoolMethodBack;
         Transform confirmationBagParent;
         int confirmationBagSibling;
