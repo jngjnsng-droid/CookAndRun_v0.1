@@ -29,7 +29,7 @@ MonoBehaviour:
     displayName: "\uD328\uD2F0 \uC790\uB3D9 \uC870\uB9AC\xB7\uC774\uC1A1 \uAE30\uACC4"
     effectDescription: "\uD328\uD2F0\uB97C \uC790\uB3D9\uC73C\uB85C \uAD7D\uACE0
       \uC644\uC131 \uC989\uC2DC \uD2B8\uB808\uC774\uB85C \uC62E\uAE41\uB2C8\uB2E4."
-    price: 18000
+    price: 62000
     upgradePrices:
     maxLevel: 1
   - id: kitchen.spatula.v1
@@ -51,7 +51,7 @@ MonoBehaviour:
       \uC774\uC1A1 \uAE30\uACC4"
     effectDescription: "\uAC10\uC790\uD280\uAE40\uC744 \uC790\uB3D9 \uC870\uB9AC\uD574
       \uC644\uC131 \uC989\uC2DC \uD3EC\uC7A5\uB300\uB85C \uC62E\uAE41\uB2C8\uB2E4."
-    price: 18000
+    price: 58000
     upgradePrices:
     maxLevel: 1
   - id: catalog.fry-burn-guard

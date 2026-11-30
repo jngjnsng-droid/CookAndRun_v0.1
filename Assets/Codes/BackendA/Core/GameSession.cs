@@ -174,7 +174,6 @@ namespace CookAndRun.Progression
             if (double.IsNaN(deltaSeconds) || double.IsInfinity(deltaSeconds) || deltaSeconds < 0)
                 throw new ArgumentOutOfRangeException(nameof(deltaSeconds));
             if (State != SessionState.Playing) return;
-            if (Stage3Tug.InProgress) return;
             if (StudioRace != null)
             {
                 if (IsPaused || LoadingDepth > 0) return;
@@ -471,6 +470,7 @@ namespace CookAndRun.Progression
             LastResult = new ChapterResult(RunId, CurrentRules, baseRewardTotal, discountTotal,
                 changeLossTotal, ChapterRevenue, Wallet, AccurateOrders, settledOrders, failureReason,
                 StudioRace == null ? (bool?)null : StudioRace.Phase == Stage5RacePhase.Won);
+            Wallet = LastResult.WalletAtFinish;
             State = SessionState.Result;
         }
     }

@@ -73,8 +73,13 @@ namespace CookAndRun.Delivery
             hands.gameObject.SetActive(false);yield return Animate(.16f,t=>{});
             // Stage1 Controller는 주문 없는 호수에도 기존 주민 외형을 지정한다.
             if(openDoor && HasStage1Customer) {
-                npc.gameObject.SetActive(true);Stage1Pose(0);
-                for(int i=1;i<=7;i++){Stage1Door(i);yield return Animate(.10f,t=>{});}
+                Stage1Pose(0);
+                for (int i = 1; i <= 7; i++)
+                {
+                    Stage1Door(i);
+                    if (i == 3) npc.gameObject.SetActive(true);
+                    yield return Animate(.075f,t=>{});
+                }
             }
             Phase=DeliveryPresentationPhase.Choosing;
         }

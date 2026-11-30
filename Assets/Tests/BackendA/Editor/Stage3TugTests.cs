@@ -59,7 +59,7 @@ public sealed class Stage3TugTests
     {
         var s=Session();Assert.IsTrue(s.TryBeginStage3Tug(true));double time=s.RemainingSeconds;
         for(int i=0;i<10;i++)s.AdvanceStage3Tug(.1,true);
-        Assert.AreEqual(30,s.Stage3Tug.Gauge,.001);s.AdvanceTime(20);Assert.AreEqual(time,s.RemainingSeconds);
+        Assert.AreEqual(30,s.Stage3Tug.Gauge,.001);s.AdvanceTime(20);Assert.AreEqual(time-20,s.RemainingSeconds);
         s.SetPaused(true);s.AdvanceStage3Tug(90,false);Assert.AreEqual(30,s.Stage3Tug.Gauge,.001);
         s.SetPaused(false);s.AdvanceStage3Tug(0,true);Assert.AreEqual(30,s.Stage3Tug.Gauge,.001);
         s.AdvanceStage3Tug(0,false);s.AdvanceStage3Tug(0,true);Assert.AreEqual(35,s.Stage3Tug.Gauge,.001);
@@ -90,7 +90,7 @@ public sealed class Stage3TugTests
         Assert.AreEqual(x,s.Stage3Tug.ThiefX);s.SetPaused(false);
         s.AdvanceStage3Encounter(NeighborhoodTugState.SurpriseSeconds,player,true);Assert.AreEqual(ThiefEncounterPhase.Chasing,s.Stage3Tug.Phase);
         s.AdvanceStage3Encounter(1,player,true);Assert.IsFalse(s.Stage3Tug.Active);
-        s.AdvanceTime(30);Assert.AreEqual(300,s.RemainingSeconds);
+        s.AdvanceTime(30);Assert.AreEqual(270,s.RemainingSeconds);
         s.AdvanceStage3Encounter(.01,s.Stage3Tug.ThiefX,true);Assert.IsTrue(s.Stage3Tug.IsJumping);Assert.IsFalse(s.Stage3Tug.Active);
         double height=s.Stage3Tug.JumpHeight;s.SetPaused(true);s.AdvanceStage3Encounter(1,player,false);Assert.AreEqual(height,s.Stage3Tug.JumpHeight);s.SetPaused(false);
         s.AdvanceStage3Encounter(.7,player,false);Assert.IsFalse(s.Stage3Tug.IsJumping);

@@ -66,6 +66,12 @@ namespace CookAndRun.Cooking
             items.Add(new Entry(item));
             return true;
         }
+        // 봉투로 옮긴 실제 항목을 복원한다. 버거 ID의 중복 입고 기록은 포장 중에도 남아 있다.
+        internal void RestorePackedFoods(IReadOnlyList<PackedFood> foods)
+        {
+            foreach (var food in foods)
+                items.Add(new Entry(food.Item, food.Burger));
+        }
         /// <summary>클릭한 슬롯 하나를 폐기. 빈 칸이면 false. 남은 항목의 순서를 유지하며 왼쪽으로 모은다.</summary>
         public bool TryDiscardAt(int slotIndex)
         {

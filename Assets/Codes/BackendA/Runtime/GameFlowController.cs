@@ -352,7 +352,17 @@ namespace CookAndRun.Progression
             Session=beforePractice;beforePractice=null;IsDeliveryPractice=false;
             HasRun=false;Stage1Mode=false;clockHolders.Clear();
         }
-        GameSession FreshSession(ChapterRules[] rules) => new GameSession(Session.Wallet,Settings.allowNegativeWallet,rules.Select(r => r.ChapterNumber>=1 && r.ChapterNumber<=3 ? new ChapterRules(r.ChapterNumber,180,r.RevenueTarget,r.MinimumAccuracyPercent,3) : r).ToArray(),Session.PurchaseLevels,Session.AppliedLevels);
+        GameSession FreshSession(ChapterRules[] rules)
+        {
+            var gameplayRules = rules.Select(rule =>
+            {
+                bool standardDelivery = rule.ChapterNumber is >= 1 and <= 3;
+                return new ChapterRules(rule.ChapterNumber, standardDelivery ? 180 : rule.DurationSeconds,
+                    rule.RevenueTarget, rule.MinimumAccuracyPercent, standardDelivery ? 3 : rule.CompletedOrderTarget,
+                    IsDeliveryPractice || rule.ChapterNumber == 0 ? 0 : 4000);
+            }).ToArray();
+            return new GameSession(Session.Wallet, Settings.allowNegativeWallet, gameplayRules, Session.PurchaseLevels, Session.AppliedLevels);
+        }
         /// <summary>선택 프론트가 단계 번호(단위 없음)로 진입 가능 여부를 읽는다. 구현된 0~5번은 클리어 기록과 관계없이 true다.
         /// 범위 오류는 false. StageClearsChanged를 활성화 때 구독하고 비활성화 때 해제한 뒤 새 화면에서는 즉시 읽는다.</summary>
         public bool IsStageUnlocked(int stageNumber) => stageNumber >= 0 && stageNumber <= 5;
@@ -592,7 +602,7 @@ namespace CookAndRun.Progression
             // 재개/로딩 완료 프레임의 delta에 정지 구간이 섞이는 것을 막는다.
             double delta = Time.frameCount <= skipClockThroughFrame ? 0d : Time.unscaledDeltaTime;
             clockHolders.RemoveWhere(owner=>owner==null);
-            Session.AdvanceTime(IsClockSuspended || Session.Stage3Tug.InProgress?0:delta);
+            Session.AdvanceTime(IsClockSuspended ? 0 : delta);
             if (wasPlaying && Session.State == SessionState.Result)
             {
                 // 시간 종료로 성공한 2번도 결과 표시/해금 전에 같은 엔딩을 거친다.
@@ -1180,6 +1190,7 @@ namespace CookAndRun.Progression
         bool PrepareStageClear()
         {
             if(IsStageClearPending || !Session.TryFinishEarly())return false;
+            if (Session.LastResult.ClearBonus > 0) SaveProgress();
             // 4번은 기존 세 건 정확 배달 + 포획 판정 이후 엔딩을 먼저 보여 준다.
             bool parkEnding=Session.ChapterNumber==4 && Session.LastResult.Passed && !IsDeliveryPractice;
             IsGenericEndingPending=parkEnding;
@@ -1213,7 +1224,7 @@ namespace CookAndRun.Progression
         /// Changed를 OnEnable 구독/OnDisable 해제하고 새 화면은 즉시 이 값을 읽는다. 시간/돈을 직접 바꾸지 않는다.</summary>
         public bool IsStage1EndingPending { get; private set; }
         /// <summary>B 정산 확정 뒤 자동 호출. 세 건 처리 후 마감을 수락하면 true이며 전부 정확할 때만 클리어한다.
-        /// 실패는 LastResult.Passed=false로 기존 재도전 화면을 사용한다. 부족/중복/종료는 false·무변경. 보상은 추가하지 않는다.</summary>
+        /// 실패면 LastResult.Passed=false, 미달·중복·종료면 false다. 성공 보상은 마감 시 한 번 기록한다.</summary>
         public bool TryClearStage1()
         {
             if(!Stage1Mode || Session.ChapterNumber != 1 || !CanAcceptActions || Session.CompletedOrders < 3)return false;
@@ -1293,7 +1304,7 @@ namespace CookAndRun.Progression
             Publish();return true;
         }
         /// <summary>B 정산 확정 후 호출. 2번 세 건 정산 후 마감 수락은 true. 전부 정확하면 클리어 확인, 오배달이 있으면 실패·재도전이다.
-        /// 인자 없음. 미달/다른 단계/정지/중복은 false, 보상/클리어/해금은 추가하지 않는다.</summary>
+        /// 인자 없음. 미달/다른 단계/정지/중복은 false다. 성공 보상은 마감 시 한 번 기록한다.</summary>
         public bool TryClearStage2()
         {
             if(!Stage1Mode || Session.ChapterNumber!=2 || !CanAcceptActions ||
@@ -1323,7 +1334,7 @@ namespace CookAndRun.Progression
         /// <summary>3번 엔딩 예약 여부. Changed를 OnEnable 구독/OnDisable 해제하며 시간·돈은 직접 바꾸지 않는다.</summary>
         public bool IsStage3EndingPending { get; private set; }
         /// <summary>B 정산 확정 후 호출. 3번 세 건 정산 후 마감 수락은 true. 전부 정확하면 클리어 확인, 오배달이 있으면 실패·재도전이다.
-        /// 인자 없음. 미달/다른 단계/정지/중복은 false, 보상/클리어/해금은 추가하지 않는다.</summary>
+        /// 인자 없음. 미달/다른 단계/정지/중복은 false다. 성공 보상은 마감 시 한 번 기록한다.</summary>
         public bool TryClearStage3()
         {
             if(!Stage1Mode || Session.ChapterNumber!=3 || !CanAcceptActions ||

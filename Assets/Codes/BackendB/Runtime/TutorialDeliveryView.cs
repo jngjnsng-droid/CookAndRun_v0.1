@@ -100,6 +100,9 @@ namespace CookAndRun.Delivery
                 foreach(Transform child in prompt.transform)child.gameObject.SetActive(false);
             }
             if(SchoolDelivery)DeliverySharedArtwork.DoorPrompt(prompt);
+            foreach (var slot in slots)
+                if (slot.label.transform.parent.name != "BagTag")
+                    DeliverySharedArtwork.BagTag(slot.label, new Vector2(0, -23), new Vector2(64, 22), 17);
             // 기존 씬 참조는 보존하되 영수증 진입과 잔여 콜백을 모두 해제한다.
             foreach(var button in new[]{receiptButton,receiptEntry,receiptBack,receiptClose})button.onClick.RemoveAllListeners();
             SetReceiptButton(false);CloseReceipts();
@@ -300,17 +303,11 @@ namespace CookAndRun.Delivery
         }
         void RefreshBags()
         {
-            HideTooltip(); var ids = session.BagIds;
+            HideTooltip(); var ids = session.PackedBagIds;
             displayedRevision = session.Revision;
             page = Mathf.Clamp(page, 0, Mathf.Max(0, (ids.Length - 1) / slots.Length));
             for (int i = 0; i < slots.Length; i++) {
                 int index = page * slots.Length + i; slots[i].Bind(this, index < ids.Length ? session.ReadBag(ids[index]) : null);
-                if(SchoolDelivery) {
-                    // 짧은 수동 반 메모를 봉투 앞면에 표시한다. 실제 음식/대상 판정과 분리한다.
-                    var label=slots[i].label;label.gameObject.SetActive(true);DeliveryReadableStyle.TextStyle(label,16);
-                    var r=label.rectTransform;r.anchorMin=r.anchorMax=r.pivot=Vector2.one*.5f;r.anchoredPosition=new Vector2(0,-18);r.sizeDelta=new Vector2(80,26);
-                    var outline=label.GetComponent<Outline>()??label.gameObject.AddComponent<Outline>();outline.enabled=true;outline.effectColor=new Color(1,.97f,.85f);outline.effectDistance=Vector2.one;
-                }
             }
             Highlight(selectedId); count.text = "남은 봉투 " + session.BagCount;
             previousPage.gameObject.SetActive(page > 0); nextPage.gameObject.SetActive((page + 1) * slots.Length < ids.Length);
@@ -347,7 +344,7 @@ namespace CookAndRun.Delivery
         /// <summary>가방 슬롯과 상세 창이 공유하는 표시 이름. 내부 ID와 주문 연결은 변경하지 않는다.</summary>
         public string FriendlyBagName(string id) {
             if(!bagDisplayNumbers.ContainsKey(id))bagDisplayNumbers[id]=bagDisplayNumbers.Count+1;
-            string note=SchoolDelivery?Stage1Run.Instance.ReadBagNote(id):"";
+            string note = Stage1Run.Instance?.ReadBagNote(id) ?? "";
             return string.IsNullOrEmpty(note)?"봉투 "+bagDisplayNumbers[id]:note.Replace("학년 ","-");
         }
         public void HideTooltip() { tooltip.SetActive(false); hoverPending = false; hoveredId = null; }
@@ -758,7 +755,7 @@ namespace CookAndRun.Delivery
             }
             if (prompt.activeSelf) {
                 if(!controller.CanStartInteraction)prompt.SetActive(false);
-                float promptHeight = controller is Stage1DeliveryController { UsesParkInteraction: true } ? 1.7f : 1.2f;
+                float promptHeight = SchoolDelivery ? 1.2f : controller is Stage1DeliveryController { UsesParkInteraction: true } ? 1.7f : 2.05f;
                 Vector2 p = WorldPoint(controller.InteractionTarget.position + Vector3.up * promptHeight);
                 if(SchoolDelivery)p.y+=38; // 같은 크기의 F/C 안내 두 줄이 캐릭터 머리를 가리지 않게 하단 위치를 유지한다.
                 var promptRect=(RectTransform)prompt.transform;

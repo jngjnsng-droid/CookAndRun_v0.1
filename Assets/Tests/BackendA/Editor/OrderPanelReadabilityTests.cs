@@ -49,7 +49,8 @@ internal static class OrderPanelReadabilityTests
         }
         var details=hud.ordersPanel.transform.Find("OrderViewport/Details");
         if(order.awkwardKorean) {
-            Assert.AreEqual(order.requestText,details.Find("SchoolOriginalRequest").GetComponent<Text>().text);return;
+            Assert.AreEqual(SchoolOrderWording.Describe(order, true, false), details.Find("SchoolOriginalRequest").GetComponent<Text>().text);
+            return;
         }
         string[] positions={"patty","lettuce","tomato","cheese","onion","olives","ketchup","mustard","mayonnaise","bun"};
         for(int b=0;b<order.expected.burgers.Count;b++) {

@@ -180,11 +180,17 @@ namespace CookAndRun.Delivery
             foreach(var entry in receiptEntries) {entry.onClick.RemoveAllListeners();entry.gameObject.SetActive(false);}
             if(run.ReturnPositionX.HasValue)player.position=new Vector3(run.ReturnPositionX.Value,player.position.y,player.position.z);
             // 월드 복귀 뒤에도 문/벽 장식보다 앞에서 바닥 봉투를 유지한다. 크기와 에셋은 보존한다.
-            foreach(var bag in doorBags) {
+            for (int i = 0; i < doorBags.Length; i++) {
+                var bag = doorBags[i];
                 if(map!=null)bag.sortingLayerID=map.sortingLayerID;
                 bag.sortingOrder=Mathf.Max(30,map!=null?map.sortingOrder+1:30);
                 bag.maskInteraction=SpriteMaskInteraction.None;
-                bag.transform.position+=Vector3.down*.12f;
+                if (run.IsSchool) bag.transform.position += Vector3.down * .12f;
+                else if (i < doors.Length) {
+                    var position = bag.transform.position;
+                    position.x = doors[i].position.x + Mathf.Max(.72f, Mathf.Abs(position.x - doors[i].position.x));
+                    bag.transform.position = position;
+                }
             }
             RefreshWorld();
             if(run.StageNumber==3)gameObject.AddComponent<Stage3TugView>();

@@ -22,9 +22,10 @@ namespace CookAndRun.Progression
             name == "Stage4_Delivery" || name == "Stage5_Delivery" ||
             name == "Stage1_Delivery_Practice" || name == "Stage3_Delivery_Practice";
         /// <summary>이동 담당이 주방/배달 진입 때 읽는 공통 속도(월드 단위/초). x=걷기, y=달리기.
-        /// 최종전은 기존 주방의 5/7, 나머지는 기존 주방의 4/5.6을 반환한다. 구독·상태 변경 없음.</summary>
+        /// 본편은 결승과 같은 5/7, 튜토리얼은 4/5.6을 반환한다. 구독·상태 변경 없음.</summary>
         public static Vector2 GameplayMovementSpeeds(string sceneName) =>
-            sceneName == "Stage5_Kitchen" || sceneName == "Stage5_Delivery" ? new Vector2(5f, 7f) : new Vector2(4f, 5.6f);
+            sceneName == "Tutorial_delivery" || (sceneName == "Kitchen" && CurrentChapterNumber <= 0)
+                ? new Vector2(4f, 5.6f) : new Vector2(5f, 7f);
         /// <summary>결승 배치 담당의 씬 이름 판별. 전용 주방에서만 true다.</summary>
         public static bool IsStage5KitchenScene(string name) => name == "Stage5_Kitchen";
         /// <summary>공통 실패 화면 담당 읽기: 확정된 강제 실패 사유. 일반 실패/진행 중이면 빈 문자열이다.

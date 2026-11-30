@@ -44,34 +44,18 @@ public sealed class OrderHudLayoutTests
     }
 
     [Test]
-    public void CompactTutorialCardShowsFoodAndThreeActionRequests()
+    public void CookingOrderTextKeepsFoodAndOmitsDeliveryRequests()
     {
-        var data=AssetDatabase.LoadAssetAtPath<TutorialDeliveryData>("Assets/Codes/BackendB/TutorialZeroCola.asset");
-        Assert.NotNull(data);
-        var panel=new GameObject("CompactOrder",typeof(RectTransform),typeof(Stage1OrderBoard));
-        try
-        {
-            ((RectTransform)panel.transform).sizeDelta=new Vector2(276,234);
-            var content=Child(panel.transform,"Summary");content.sizeDelta=new Vector2(260,188);
-            var board=panel.GetComponent<Stage1OrderBoard>();
-            var type=typeof(Stage1OrderBoard);
-            type.GetField("content",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(board,content);
-            type.GetField("art",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(board,Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork"));
-            type.GetMethod("CompactOrder",BindingFlags.Instance|BindingFlags.NonPublic).Invoke(board,new object[]{data.order});
-            Assert.AreEqual(7,content.GetComponentsInChildren<Image>().Length); // 음식 3, 요청 3, 구분선 1
-            Assert.IsTrue(content.GetComponentsInChildren<Image>().Where(i=>i.name.StartsWith("FoodIcon_") || i.name.StartsWith("RequestIcon_"))
-                .All(i=>i.sprite!=null),"음식과 요청 아이콘이 모두 연결되어야 한다.");
-            string allText=string.Join("|",System.Array.ConvertAll(content.GetComponentsInChildren<Text>(),t=>t.text));
-            StringAssert.Contains("햄버거",allText);
-            StringAssert.Contains("제로 콜라",allText);
-            StringAssert.Contains("감자튀김",allText);
-            StringAssert.Contains("양파 빼기",allText);
-            StringAssert.Contains("벨 누르지 않기",allText);
-            StringAssert.Contains("문 앞에 놓기",allText);
-        }
-        finally { Object.DestroyImmediate(panel); }
+        var data = AssetDatabase.LoadAssetAtPath<TutorialDeliveryData>("Assets/Codes/BackendB/TutorialZeroCola.asset");
+        Assert.IsNotNull(data);
+        var cooking = SchoolOrderWording.Describe(data.order, true, false);
+        var delivery = SchoolOrderWording.Describe(data.order);
+        StringAssert.Contains("햄버거", cooking);
+        StringAssert.Contains("콜라", cooking);
+        StringAssert.Contains("감자튀김", cooking);
+        StringAssert.StartsWith(cooking, delivery);
+        Assert.Greater(delivery.Length, cooking.Length);
     }
-
     [TestCase(1280, 900)]
     [TestCase(800, 600)]
     [TestCase(1920, 1080)]

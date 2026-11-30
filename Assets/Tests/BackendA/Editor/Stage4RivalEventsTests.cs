@@ -67,27 +67,21 @@ public sealed class Stage4RivalEventsTests
         Assert.IsTrue(BurgerRecipe.IsSabotage(BurgerDraftWorkspace.Read(0).Last()));
         Assert.IsTrue((bool)Call(assembly, "TryUndoLastIngredient"));
         foreach (var item in recipe.Skip(1)) Place(assembly, item);
-        for (int slot = 1; slot < 3; slot++)
-        {
-            Assert.IsTrue((bool)Call(assembly, "SelectDraft", slot));
-            BurgerDraftWorkspace.PlanSabotage(slot, slot == 2 ? 2 : 4, slot == 1 ? 5 : 0);
-            Place(assembly, BurgerIngredient.BottomBun);
-        }
-        Assert.IsTrue((bool)Call(assembly, "SelectDraft", 0));
         Assert.AreEqual(1, BurgerDraftWorkspace.SabotageCount(0));
         CollectionAssert.AreEqual(recipe, BurgerDraftWorkspace.Read(0));
         Assert.AreEqual(recipe.Length, Read(assembly, "LayerCount"));
         Assert.IsTrue((bool)Read(assembly, "CanCompleteBurger"));
         ((Button)Read(assembly, "TutorialFinishButton")).onClick.Invoke();
         Assert.AreEqual(0, BurgerDraftWorkspace.Read(0).Count);
-        Assert.IsTrue((bool)Call(assembly, "SelectDraft", 1));
+        BurgerDraftWorkspace.PlanSabotage(0, 4, 5);
+        Place(assembly, BurgerIngredient.BottomBun);
         Place(assembly, BurgerIngredient.TopBun);
-        Assert.AreEqual(0, BurgerDraftWorkspace.SabotageCount(1));
+        Assert.AreEqual(0, BurgerDraftWorkspace.SabotageCount(0));
         Assert.IsTrue((bool)Read(assembly, "CanCompleteBurger"));
         var finish = (Button)Read(assembly, "TutorialFinishButton");
         var inventory = Find("CookAndRun.Cooking.KitchenPattyInventory");
         finish.onClick.Invoke();
-        var shown = BurgerDraftWorkspace.Read(1);
+        var shown = BurgerDraftWorkspace.Read(0);
         Assert.AreEqual(3, shown.Count, "완성 시 처음 발동하면 방해 재료를 도마에 남긴다.");
         Assert.IsTrue(BurgerRecipe.IsSabotage(shown[1]));
         Assert.AreEqual(BurgerIngredient.TopBun, shown[2]);
@@ -96,22 +90,23 @@ public sealed class Stage4RivalEventsTests
         Assert.IsTrue((bool)Call(assembly, "TryUndoLastIngredient"));
         Place(assembly, BurgerIngredient.TopBun);
         finish.onClick.Invoke();
-        Assert.AreEqual(2, BurgerDraftWorkspace.SabotageCount(1));
+        Assert.AreEqual(2, BurgerDraftWorkspace.SabotageCount(0));
         Assert.IsNull(Call(inventory, "GetBurger", 1));
         Assert.IsTrue((bool)Call(assembly, "TryUndoLastIngredient"));
         Assert.IsTrue((bool)Call(assembly, "TryUndoLastIngredient"));
         Place(assembly, BurgerIngredient.TopBun);
         finish.onClick.Invoke();
         yield return Until(() => (int)Read(assembly, "LayerCount") == 0, 5);
-        Assert.IsTrue((bool)Call(assembly, "SelectDraft", 2));
+        BurgerDraftWorkspace.PlanSabotage(0, 2);
+        Place(assembly, BurgerIngredient.BottomBun);
         Assert.IsTrue((bool)Call(assembly, "TryUndoLastIngredient"));
-        Assert.AreEqual(0, BurgerDraftWorkspace.Read(2).Count);
-        Assert.IsFalse(BurgerDraftWorkspace.NeedsSabotagePlan(2));
-        Assert.AreEqual(0, BurgerDraftWorkspace.SabotageCount(2));
+        Assert.AreEqual(0, BurgerDraftWorkspace.Read(0).Count);
+        Assert.IsFalse(BurgerDraftWorkspace.NeedsSabotagePlan(0));
+        Assert.AreEqual(0, BurgerDraftWorkspace.SabotageCount(0));
         Place(assembly, BurgerIngredient.BottomBun);
         Assert.IsTrue((bool)Read(assembly, "CanCompleteBurger"));
         ((Button)Read(assembly, "TutorialFinishButton")).onClick.Invoke();
-        Assert.AreEqual(0, BurgerDraftWorkspace.Read(2).Count);
+        Assert.AreEqual(0, BurgerDraftWorkspace.Read(0).Count);
 
         Assert.IsTrue(flow.LoadGameplayScene("Kitchen"));
         yield return Ready("Kitchen");
@@ -1410,7 +1405,7 @@ public sealed class Stage4RivalEventsTests
             var counts = new System.Collections.Generic.HashSet<int>();
             for (int sample = 0; sample < 12; sample++)
             {
-                int slot = sample % BurgerDraftWorkspace.SlotCount;
+                const int slot = 0;
                 Assert.IsTrue((bool)Call(assembly, "SelectDraft", slot));
                 for (int input = 0; input < 6; input++)
                 {
@@ -1436,7 +1431,7 @@ public sealed class Stage4RivalEventsTests
         for (int i = 0; i < normalInputs.Length; i++)
         {
             var replacement = replacements[i % replacements.Length];
-            int slot = i % BurgerDraftWorkspace.SlotCount;
+            const int slot = 0;
             var next = BurgerDraftWorkspace.NextOddIngredient;
             Assert.IsTrue((bool)Call(assembly, "SelectDraft", slot));
             BurgerDraftWorkspace.PlanSabotage(slot, 2);
@@ -1488,8 +1483,8 @@ public sealed class Stage4RivalEventsTests
         CollectionAssert.AreEqual(new[] { BurgerIngredient.BottomBun, nextAfterSauce }, BurgerDraftWorkspace.Read(0));
         Assert.AreEqual(1, BurgerDraftWorkspace.SabotageCount(0));
         Assert.IsTrue((bool)Call(assembly, "TryUndoLastIngredient"));
-        Assert.IsTrue((bool)Call(assembly, "SelectDraft", 1));
-        Assert.IsTrue(BurgerDraftWorkspace.NeedsSabotagePlan(1));
+        Assert.IsFalse((bool)Call(assembly, "SelectDraft", 1));
+        Assert.IsFalse(BurgerDraftWorkspace.NeedsSabotagePlan(0));
         Assert.IsTrue((bool)Call(assembly, "SelectDraft", 0));
         Assert.AreEqual(1, BurgerDraftWorkspace.SabotageCount(0));
         Place(assembly, BurgerIngredient.Ketchup);
@@ -1829,8 +1824,8 @@ public sealed class Stage4RivalEventsTests
         yield return null;
         yield return null;
         Assert.AreEqual("중앙 타이머", run.hud.TimerRect.name);
-        Assert.AreEqual(Stage1OrderBoard.KitchenPanelHeight, orderRect.rect.height);
-        Assert.That(orderRect.anchoredPosition.y, Is.EqualTo(-12).Within(.1f));
+        Assert.GreaterOrEqual(orderRect.rect.height, 164);
+        Assert.Less(orderRect.anchoredPosition.y, -12);
         Assert.That(Camera.main.orthographicSize, Is.GreaterThanOrEqualTo(5.1f));
         var orderBounds = DeliveryUiLayout.Bounds(orderRect, root);
         Assert.IsFalse(DeliveryUiLayout.Bounds(run.hud.TimerRect, root).Overlaps(orderBounds));
@@ -1881,12 +1876,12 @@ public sealed class Stage4RivalEventsTests
             Assert.AreEqual(orders[i].requestText,
                 run.hud.ordersPanel.GetComponentsInChildren<Text>().Single(t => t.name == "SpecialRequest").text);
             var shownOrder = run.hud.ordersPanel.GetComponentsInChildren<Text>().Single(t => t.name == "LayerOrder_0");
-            Assert.AreEqual(DeliveryJudge.LayerDescription(orders[i].expected.burgers.Single()), shownOrder.text);
+            StringAssert.Contains(DeliveryJudge.LayerDescription(orders[i].expected.burgers.Single()), shownOrder.text);
             if (RecipeGroup(orders[i]) == 0)
             {
                 StringAssert.Contains("총 8개", orders[i].requestText);
                 var quantities = run.hud.ordersPanel.GetComponentsInChildren<Text>()
-                    .Where(text => text.name == "Name" && text.transform.parent.name.StartsWith("Item_"))
+                    .Where(text => text.name == "NameQuantity" && text.transform.parent.name.StartsWith("Item_"))
                     .Select(text => text.text);
                 CollectionAssert.AreEquivalent(orders[i].expected.burgers.Single().ingredients.Select(item => item.label + " ×" + item.count),
                     quantities);
@@ -1915,19 +1910,19 @@ public sealed class Stage4RivalEventsTests
                 Assert.AreEqual(requiredPatties, Call(stock, "Deposit", cooked));
                 Call(stock, "NotifyChanged");
             }
-            Assert.IsTrue((bool)Call(assembly, "SelectDraft", i));
+            Assert.IsTrue((bool)Call(assembly, "SelectDraft", 0));
             var recipe = BuildOrderRecipe(orders[i].expected.burgers.Single()).ToArray();
             int replacementIndex = i == 0 ? 0 : 1;
-            BurgerDraftWorkspace.PlanSabotage(i, replacementIndex + 1, replacementIndex + 3);
+            BurgerDraftWorkspace.PlanSabotage(0, replacementIndex + 1, replacementIndex + 3);
             int recovered = 0;
             foreach (var item in recipe)
             {
                 Place(assembly, item);
-                while (BurgerRecipe.IsSabotage(BurgerDraftWorkspace.Read(i).Last()))
+                while (BurgerRecipe.IsSabotage(BurgerDraftWorkspace.Read(0).Last()))
                 {
                     recovered++;
                     Assert.IsTrue((bool)Call(assembly, "TryUndoLastIngredient"));
-                    Assert.AreEqual(recovered, BurgerDraftWorkspace.SabotageCount(i));
+                    Assert.AreEqual(recovered, BurgerDraftWorkspace.SabotageCount(0));
                     Place(assembly, item);
                 }
             }

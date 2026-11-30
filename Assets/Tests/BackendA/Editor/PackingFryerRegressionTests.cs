@@ -65,6 +65,9 @@ public sealed class PackingFryerRegressionTests
         yield return null;Assert.IsTrue((bool)Call(fryer,"TryInteract"));
         var table=(Vector3)Get(packing,"table");player.transform.position=new Vector3(table.x,player.transform.position.y,0);
         yield return null;Assert.IsTrue((bool)Call(packing,"SetOpen",true));yield return null;
+        Assert.IsFalse(Stage1Run.Instance.hud.travel.gameObject.activeSelf);
+        Assert.IsNotNull(GameObject.Find("PackingOrder/OrderViewport/Details/Item_bun"), "Stage1 포장대에서 같은 주문을 읽을 수 있다.");
+        Assert.IsTrue((bool)Call(packing, "SelectBagNote", 101));
         var view=Find("PackingView");var buttons=(Button[])Get(view,"foodSlots");var description=(Text)Get(view,"foodDetailsText");
         Hover(buttons[0],true);yield return null;
         var ingredientNames=(Text[])Get(view,"detailNames");var ingredientCounts=(Text[])Get(view,"detailCounts");
@@ -98,6 +101,26 @@ public sealed class PackingFryerRegressionTests
         Assert.IsTrue(ingredientNames.Where(t=>t.gameObject.activeSelf).Any(t=>t.text=="양파"),"포장 후 같은 칸의 새 버거를 호버 재진입 없이 표시한다.");
         Assert.IsFalse(ingredientNames.Where(t=>t.gameObject.activeSelf).Any(t=>t.text=="치즈"));
         Assert.IsTrue(ingredientCounts.Where(t=>t.gameObject.activeSelf).Any(t=>t.text=="× 2"));Assert.AreEqual(5,state.Count);
+        Assert.AreEqual("101호", Stage1Run.Instance.ReadBagNote(state.Bags.Single().Id));
+        yield return new WaitForSecondsRealtime(1.4f);
+        var bag = GameObject.Find("PackedBag0");
+        Assert.AreEqual("101호", bag.transform.Find("BagTag").GetComponentInChildren<Text>().text);
+        bag.GetComponent<Button>().onClick.Invoke();
+        yield return null;
+        var unpack = GameObject.Find("UnpackBag").GetComponent<Button>();
+        var details = GameObject.Find("PackedBagDetails").GetComponent<RectTransform>();
+        var contents = details.Find("ContentsViewport").GetComponent<RectTransform>();
+        Assert.IsFalse(DeliveryUiLayout.Bounds(contents, details).Overlaps(
+            DeliveryUiLayout.Bounds((RectTransform)unpack.transform, details)));
+        Assert.IsFalse(Stage1Run.Instance.hud.travel.gameObject.activeSelf);
+        Capture("PackedBagDetails");
+        unpack.onClick.Invoke();
+        yield return null;
+        Assert.IsFalse(details.gameObject.activeSelf);
+        Capture("AfterUnpack");
+        Assert.AreEqual(6, state.Count);
+        Assert.IsEmpty(state.Bags);
+        Assert.AreSame(burgerA, state.GetBurger(state.Count - 1));
         Assert.IsTrue((bool)Call(packing,"SetOpen",false));Assert.IsFalse(description.gameObject.activeInHierarchy);
         model.Reset();player.transform.position=((Transform)Get(frySlot,"point")).position;
         yield return null;Assert.IsTrue((bool)Call(fryer,"TryInteract"));

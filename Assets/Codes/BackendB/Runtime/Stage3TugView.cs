@@ -269,7 +269,7 @@ namespace CookAndRun.Delivery
             showing=true;movementEnabled=delivery.playerMovement.enabled;
             originals=delivery.player.GetComponentsInChildren<SpriteRenderer>();originalEnabled=new bool[originals.Length];
             for(int i=0;i<originals.Length;i++){originalEnabled[i]=originals[i].enabled;originals[i].enabled=false;}
-            run.hud.CloseOrders();Flow.Instance.SetBusinessClockSuspended(this,true);
+            run.hud.CloseOrders();
             boy.enabled=thief.enabled=true;fill.transform.parent.gameObject.SetActive(false);
             if(run.Tug.Active)BeginVisual();else DrawEncounter();
         }
@@ -376,7 +376,7 @@ namespace CookAndRun.Delivery
             delivery.player.position=new Vector3(plazaX-run.Tug.EscapeDirection*characterHeight*.55f,delivery.player.position.y,delivery.player.position.z);
             boy.flipX=thief.flipX=run.Tug.EscapeDirection<0;fill.transform.parent.gameObject.SetActive(true);
             boy.enabled=thief.enabled=bag.enabled=true;panel.SetActive(false);grabAge=0;
-            run.hud.CloseOrders();Flow.Instance.SetBusinessClockSuspended(this,true);
+            run.hud.CloseOrders();
             instruction.text="F 연타! 배달 가방을 지켜요";Pose();
             Register(boy,0,204,168,plazaX-run.Tug.EscapeDirection*characterHeight*.14f);Register(thief,6,53,173,plazaX+run.Tug.EscapeDirection*characterHeight*.18f);
             Say("놔! 가방은 못 줘!",thief,"stage3-resistance",false,2.4f);
@@ -499,7 +499,6 @@ namespace CookAndRun.Delivery
         void Cleanup()
         {
             dialogue=null;dialogueSpeaker=null;GameAudio.StopVoice(this);
-            if(Flow.Instance!=null)Flow.Instance.SetBusinessClockSuspended(this,false);
             if(!showing)return;showing=false;tugVisual=false;
             if(panel!=null)panel.SetActive(false);if(boy!=null)boy.enabled=false;if(bag!=null)bag.enabled=false;
             if(surpriseBubble!=null)surpriseBubble.SetActive(false);

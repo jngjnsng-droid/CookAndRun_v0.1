@@ -58,6 +58,8 @@ namespace CookAndRun.Delivery
             float scale=stage1Art.npcHeight/bounds.height;
             npc.sprite=s;npc.rectTransform.pivot=new Vector2(bounds.center.x,bounds.yMin)/s.rect.size;
             npc.rectTransform.sizeDelta=s.rect.size*scale;
+            if (UseTutorialDoorstepPlacement)
+                npc.rectTransform.localScale = new Vector3(index >= 8 ? -1 : 1, 1, 1);
             npcHead.anchorMin=npcHead.anchorMax=npc.rectTransform.pivot;
             npcHead.anchoredPosition=new Vector2(0,bounds.height*.80f*scale);
         }
@@ -65,10 +67,14 @@ namespace CookAndRun.Delivery
         {
             OpeningSound(index>0);doorFrame=index;DoorIsClosed=index==0;
             var s=stage1Art.doors[index];var closed=stage1Art.doorOpaque[0];var opening=stage1Art.doorway;
-            door.sprite=s;door.rectTransform.pivot=stage1Art.doorHinges[index]/s.rect.size;
+            bool classroom = UseTutorialDoorstepPlacement;
+            door.rectTransform.localScale = new Vector3(classroom ? -1 : 1, 1, 1);
+            var hinge = stage1Art.doorHinges[index];
+            if (classroom) hinge.y = stage1Art.doorHinges[0].y;
+            door.sprite=s;door.rectTransform.pivot=hinge/s.rect.size;
             door.rectTransform.sizeDelta=Vector2.Scale(s.rect.size,new Vector2(opening.width/closed.width,
-                opening.height/(stage1Art.normalizeDoorHeight?stage1Art.doorOpaque[index].height:closed.height)));
-            door.rectTransform.anchoredPosition=new Vector2(opening.xMax,opening.center.y);
+                opening.height/(!classroom && stage1Art.normalizeDoorHeight?stage1Art.doorOpaque[index].height:closed.height)));
+            door.rectTransform.anchoredPosition=new Vector2(classroom ? opening.xMin : opening.xMax,opening.center.y);
         }
         void Stage1Hand(Sprite[] frames,int index,Vector2 contact,float scale,Vector2 target)
         {

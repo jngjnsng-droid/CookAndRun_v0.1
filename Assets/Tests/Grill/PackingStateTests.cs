@@ -4,6 +4,30 @@ using CookAndRun.Cooking;
 
 public sealed class PackingStateTests
 {
+    [TestCase(false)]
+    [TestCase(true)]
+    public void UnpackReturnsOriginalRecipeAndDrinkExactlyOnce(bool transferred)
+    {
+        var source = new KitchenInventoryState(8);
+        var burger = Burger();
+        Assert.IsTrue(source.TryAddBurger(burger, _ => true));
+        Assert.IsTrue(source.TryAdd(FoodItem.ZeroColaBottle));
+        var state = new PackingState();
+        Assert.AreEqual(2, state.Deposit(source));
+        Assert.IsTrue(state.TryPack(new[] { 0, 1 }, out var bag));
+        if (transferred)
+        {
+            Assert.AreEqual(1, state.TransferAccepted(_ => true));
+            Assert.IsFalse(state.TryUnpack(bag.Id, _ => false));
+            Assert.AreEqual(0, state.Count);
+        }
+        Assert.IsTrue(state.TryUnpack(bag.Id, id => id == bag.Id));
+        Assert.IsFalse(state.TryUnpack(bag.Id, _ => true));
+        Assert.AreSame(burger, state.GetBurger(0));
+        Assert.AreEqual(FoodItem.ZeroColaBottle, state.GetItem(1));
+        Assert.AreEqual(2, state.Count);
+        Assert.AreEqual(0, state.Bags.Count);
+    }
     private static BurgerRecipe Burger() => new BurgerRecipe(new[] { BurgerIngredient.BottomBun, BurgerIngredient.Patty, BurgerIngredient.Cheese, BurgerIngredient.TopBun });
     [Test] public void DepositMovesFinishedFoodAndLeavesPatty()
     {

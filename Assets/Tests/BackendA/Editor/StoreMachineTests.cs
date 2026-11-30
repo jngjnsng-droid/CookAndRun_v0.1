@@ -18,7 +18,7 @@ using Object = UnityEngine.Object;
 public sealed class StoreMachineTests
 {
     const string Scope = "StoreMachineTests";
-    const int FullCatalogCost = 98000;
+    const int FullCatalogCost = 182000;
     [SetUp] public void SaveProfile()
     {
         TutorialTestActions.BeginSavedProfile(Scope, 63);
@@ -28,7 +28,8 @@ public sealed class StoreMachineTests
     {
         ProgressionSettings.SpatulaId or ProgressionSettings.FryerSpeedMachineId => new[] { 4000, 6000, 9000 }[owned],
         ProgressionSettings.PattyBurnGuardId or ProgressionSettings.FryBurnGuardId => new[] { 2000, 4000, 6000 }[owned],
-        ProgressionSettings.AutoPattyMachineId or ProgressionSettings.AutoFryMachineId => 18000,
+        ProgressionSettings.AutoPattyMachineId => 62000,
+        ProgressionSettings.AutoFryMachineId => 58000,
         _ => throw new ArgumentOutOfRangeException(nameof(id))
     };
     [TearDown] public void RestoreProfile() => TutorialTestActions.EndSavedProfile(Scope);

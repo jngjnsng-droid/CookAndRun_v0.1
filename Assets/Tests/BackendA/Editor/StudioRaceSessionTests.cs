@@ -45,6 +45,26 @@ public sealed class StudioRaceSessionTests
     }
 
     [Test]
+    public void ClearBonusPaysExactlyOnceWithoutChangingDeliveryRevenue()
+    {
+        var rules = ChapterRules.CreateDefaults();
+        rules[4] = new ChapterRules(5, 0, 80000, 80, 3, 4000);
+        session = new GameSession(rules: rules);
+        Assert.IsTrue(session.StartSelectedChapter(5));
+        for (int room = 1; room <= 3; room++)
+        {
+            ClearEncounter(room);
+            Assert.IsTrue(session.TrySettleStudioOrder(room, Order(room)));
+        }
+        Assert.IsTrue(session.LastResult.Passed);
+        Assert.AreEqual(3000, session.LastResult.NetRevenue);
+        Assert.AreEqual(4000, session.LastResult.ClearBonus);
+        Assert.AreEqual(7000, session.Wallet);
+        Assert.IsFalse(session.TrySettleStudioOrder(3, Order(3)));
+        Assert.AreEqual(7000, session.LastResult.WalletAtFinish);
+    }
+
+    [Test]
     public void ThirdDeliveryInSameFrameAsRivalAssistancePaysAndWinsTogether()
     {
         session = new GameSession();

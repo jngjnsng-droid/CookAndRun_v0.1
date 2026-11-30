@@ -52,12 +52,18 @@ public class PlayerMovement : MonoBehaviour
     private Animator animator;
 
     private float moveX;
+    private float runCycle;
+    private bool usesRunCycle;
+    private static readonly int RunCycleParameter = Animator.StringToHash("RunCycle");
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         spriteRenderer = GetComponent<SpriteRenderer>();
         animator = GetComponent<Animator>();
+        if (animator != null)
+            foreach (var parameter in animator.parameters)
+                if (parameter.nameHash == RunCycleParameter) usesRunCycle = true;
 
         string scene = gameObject.scene.name;
         if (CookAndRun.Progression.GameplayLoadingBridge.IsKitchenScene(scene) ||
@@ -79,6 +85,7 @@ public class PlayerMovement : MonoBehaviour
             CookAndRun.Progression.GameplayLoadingBridge.IsSystemMenuOpen)
         {
             moveX = 0f;
+            runCycle = 0f;
             if (animator != null) { animator.SetBool("isWalking", false); animator.SetFloat("SpeedY", 0f); }
             return;
         }
@@ -107,6 +114,12 @@ public class PlayerMovement : MonoBehaviour
         if (animator != null)
         {
             animator.SetBool("isWalking", isMoving);
+            if (usesRunCycle)
+            {
+                // 결승처럼 달리기 6컷을 이동 5유닛에 한 번 재생한다.
+                runCycle = isRunning ? Mathf.Repeat(runCycle + Mathf.Abs(moveX) * runSpeed * Time.deltaTime / 5f, 1f) : 0f;
+                animator.SetFloat(RunCycleParameter, runCycle);
+            }
 
             animator.SetFloat(
                 "SpeedY",

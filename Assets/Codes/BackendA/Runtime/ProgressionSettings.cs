@@ -48,10 +48,10 @@ namespace CookAndRun.Progression
         /// <summary>상점 가격(원)과 상품별 구매·강화 한도. 이후 가격 변경은 Resources/ProgressionSettings에서 한다.</summary>
         public ShopItemDefinition[] shopItems = {
             new ShopItemDefinition { id = FryerSpeedMachineId, displayName = "감자튀김 조리 가속기", effectDescription = "레벨마다 감자튀김 조리 시간이 2초 줄어듭니다. 최대 3레벨.", price = 4000, upgradePrices = new[] { 6000, 9000 }, maxLevel = MaxUpgradeLevel },
-            new ShopItemDefinition { id = AutoPattyMachineId, displayName = "패티 자동 조리·이송 기계", effectDescription = "패티를 자동으로 굽고 완성 즉시 트레이로 옮깁니다.", price = 18000, maxLevel = 1 },
+            new ShopItemDefinition { id = AutoPattyMachineId, displayName = "패티 자동 조리·이송 기계", effectDescription = "패티를 자동으로 굽고 완성 즉시 트레이로 옮깁니다.", price = 62000, maxLevel = 1 },
             new ShopItemDefinition { id = SpatulaId, displayName = "뒤집개 강화", effectDescription = "레벨마다 패티 조리 시간이 1초 줄어듭니다. 최대 3레벨.", price = 4000, upgradePrices = new[] { 6000, 9000 }, maxLevel = MaxUpgradeLevel },
             new ShopItemDefinition { id = PattyBurnGuardId, displayName = "패티 탐 방지 시간 연장 장치", effectDescription = "레벨마다 완성 후 탐 유예가 1초 늘어납니다. 최대 3레벨.", price = 2000, upgradePrices = new[] { 4000, 6000 }, maxLevel = MaxUpgradeLevel },
-            new ShopItemDefinition { id = AutoFryMachineId, displayName = "감자튀김 자동 조리·포장대 이송 기계", effectDescription = "감자튀김을 자동 조리해 완성 즉시 포장대로 옮깁니다.", price = 18000, maxLevel = 1 },
+            new ShopItemDefinition { id = AutoFryMachineId, displayName = "감자튀김 자동 조리·포장대 이송 기계", effectDescription = "감자튀김을 자동 조리해 완성 즉시 포장대로 옮깁니다.", price = 58000, maxLevel = 1 },
             new ShopItemDefinition { id = FryBurnGuardId, displayName = "감자튀김 탐 방지 시간 연장 장치", effectDescription = "레벨마다 완성 후 탐 유예가 1초 늘어납니다. 최대 3레벨.", price = 2000, upgradePrices = new[] { 4000, 6000 }, maxLevel = MaxUpgradeLevel }
         };
 
