@@ -360,7 +360,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 147.853052
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 0
   alphaUsage: 1
@@ -412,12 +412,12 @@ TextureImporter:
       name: 00
       rect:
         serializedVersion: 2
-        x: 0
-        y: 1122
-        width: 280
-        height: 280
+        x: 25
+        y: 984
+        width: 183
+        height: 285
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.54644809, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -434,12 +434,12 @@ TextureImporter:
       name: 01
       rect:
         serializedVersion: 2
-        x: 280
-        y: 1122
-        width: 281
-        height: 280
+        x: 273
+        y: 985
+        width: 180
+        height: 284
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.55277778, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -456,12 +456,12 @@ TextureImporter:
       name: 02
       rect:
         serializedVersion: 2
-        x: 561
-        y: 1122
-        width: 281
-        height: 280
+        x: 519
+        y: 985
+        width: 180
+        height: 284
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.54722222, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -478,12 +478,12 @@ TextureImporter:
       name: 03
       rect:
         serializedVersion: 2
-        x: 842
-        y: 1122
-        width: 280
-        height: 280
+        x: 765
+        y: 984
+        width: 181
+        height: 285
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.54972376, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -500,12 +500,12 @@ TextureImporter:
       name: 04
       rect:
         serializedVersion: 2
-        x: 0
-        y: 841
-        width: 280
-        height: 281
+        x: 1012
+        y: 984
+        width: 180
+        height: 285
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.56111111, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -522,12 +522,12 @@ TextureImporter:
       name: 05
       rect:
         serializedVersion: 2
-        x: 280
-        y: 841
-        width: 281
-        height: 281
+        x: 33
+        y: 673
+        width: 178
+        height: 274
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.50056180, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -544,12 +544,12 @@ TextureImporter:
       name: 06
       rect:
         serializedVersion: 2
-        x: 561
-        y: 841
-        width: 281
-        height: 281
+        x: 281
+        y: 678
+        width: 177
+        height: 269
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.48192090, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -566,12 +566,12 @@ TextureImporter:
       name: 07
       rect:
         serializedVersion: 2
-        x: 842
-        y: 841
-        width: 280
-        height: 281
+        x: 526
+        y: 678
+        width: 176
+        height: 269
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.48011364, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -588,12 +588,12 @@ TextureImporter:
       name: 08
       rect:
         serializedVersion: 2
-        x: 0
-        y: 561
-        width: 280
-        height: 280
+        x: 772
+        y: 676
+        width: 177
+        height: 271
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.46723164, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -610,12 +610,12 @@ TextureImporter:
       name: 09
       rect:
         serializedVersion: 2
-        x: 280
-        y: 561
-        width: 281
-        height: 280
+        x: 1019
+        y: 678
+        width: 177
+        height: 269
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.45141243, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -632,12 +632,12 @@ TextureImporter:
       name: 10
       rect:
         serializedVersion: 2
-        x: 561
-        y: 561
-        width: 281
-        height: 280
+        x: 27
+        y: 374
+        width: 179
+        height: 263
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.53128492, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -654,12 +654,12 @@ TextureImporter:
       name: 11
       rect:
         serializedVersion: 2
-        x: 842
-        y: 561
-        width: 280
-        height: 280
+        x: 273
+        y: 372
+        width: 178
+        height: 263
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.52415730, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -676,12 +676,12 @@ TextureImporter:
       name: 12
       rect:
         serializedVersion: 2
-        x: 0
-        y: 280
-        width: 280
-        height: 281
+        x: 517
+        y: 372
+        width: 177
+        height: 264
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.52824859, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -698,12 +698,12 @@ TextureImporter:
       name: 13
       rect:
         serializedVersion: 2
-        x: 280
-        y: 280
-        width: 281
-        height: 281
+        x: 764
+        y: 371
+        width: 179
+        height: 265
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.50670391, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -720,12 +720,12 @@ TextureImporter:
       name: 14
       rect:
         serializedVersion: 2
-        x: 561
-        y: 280
-        width: 281
-        height: 281
+        x: 1010
+        y: 372
+        width: 176
+        height: 263
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.50511364, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -742,12 +742,12 @@ TextureImporter:
       name: 15
       rect:
         serializedVersion: 2
-        x: 842
-        y: 280
-        width: 280
-        height: 281
+        x: 28
+        y: 30
+        width: 189
+        height: 300
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.52116402, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -764,12 +764,12 @@ TextureImporter:
       name: 16
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 280
-        height: 280
+        x: 273
+        y: 30
+        width: 188
+        height: 299
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.52659574, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -786,12 +786,12 @@ TextureImporter:
       name: 17
       rect:
         serializedVersion: 2
-        x: 280
-        y: 0
-        width: 281
-        height: 280
+        x: 517
+        y: 30
+        width: 187
+        height: 299
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.52673797, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -808,12 +808,12 @@ TextureImporter:
       name: 18
       rect:
         serializedVersion: 2
-        x: 561
-        y: 0
-        width: 281
-        height: 280
+        x: 759
+        y: 30
+        width: 189
+        height: 298
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.53174603, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -830,12 +830,12 @@ TextureImporter:
       name: 19
       rect:
         serializedVersion: 2
-        x: 842
-        y: 0
-        width: 280
-        height: 280
+        x: 1006
+        y: 30
+        width: 186
+        height: 299
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.52688172, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
