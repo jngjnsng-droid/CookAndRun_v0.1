@@ -1,0 +1,67 @@
+[
+  {
+    "asset": "Stage4_NPC_FloralVestGrandma_Idle_V4.png",
+    "width": 1230,
+    "height": 1278,
+    "sourceFrames": 20,
+    "importedFrames": 20,
+    "pixelsPerUnit": 149.942848,
+    "heroOpaqueHeight": 247,
+    "heroPixelsPerUnit": 129.04489,
+    "worldScale": 0.59063625,
+    "canonicalOpaqueHeight": 287,
+    "standingPivot": "center of opaque shoes in bottom 14 percent; foot y=0"
+  },
+  {
+    "asset": "Stage4_NPC_SkyBeanieMan_Idle_V4.png",
+    "width": 1402,
+    "height": 1122,
+    "sourceFrames": 20,
+    "importedFrames": 20,
+    "pixelsPerUnit": 129.04489,
+    "heroOpaqueHeight": 247,
+    "heroPixelsPerUnit": 129.04489,
+    "worldScale": 0.59063625,
+    "canonicalOpaqueHeight": 247,
+    "standingPivot": "center of opaque shoes in bottom 14 percent; foot y=0"
+  },
+  {
+    "asset": "Stage4_NPC_PinkBeanieWoman_Idle_V4.png",
+    "width": 1402,
+    "height": 1122,
+    "sourceFrames": 20,
+    "importedFrames": 20,
+    "pixelsPerUnit": 131.134686,
+    "heroOpaqueHeight": 247,
+    "heroPixelsPerUnit": 129.04489,
+    "worldScale": 0.59063625,
+    "canonicalOpaqueHeight": 251,
+    "standingPivot": "center of opaque shoes in bottom 14 percent; foot y=0"
+  },
+  {
+    "asset": "Stage4_NPC_GuitarSinger_Idle_V4.png",
+    "width": 1221,
+    "height": 1288,
+    "sourceFrames": 20,
+    "importedFrames": 20,
+    "pixelsPerUnit": 147.853052,
+    "heroOpaqueHeight": 247,
+    "heroPixelsPerUnit": 129.04489,
+    "worldScale": 0.59063625,
+    "canonicalOpaqueHeight": 283,
+    "standingPivot": "center of opaque shoes in bottom 14 percent; foot y=0"
+  },
+  {
+    "asset": "Stage4_NPC_YellowVestGrandpa_Idle_V4.png",
+    "width": 1173,
+    "height": 1341,
+    "sourceFrames": 20,
+    "importedFrames": 20,
+    "pixelsPerUnit": 150.987746,
+    "heroOpaqueHeight": 247,
+    "heroPixelsPerUnit": 129.04489,
+    "worldScale": 0.59063625,
+    "canonicalOpaqueHeight": 289,
+    "standingPivot": "center of opaque shoes in bottom 14 percent; foot y=0"
+  }
+]

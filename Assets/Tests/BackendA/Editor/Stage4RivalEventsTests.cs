@@ -261,7 +261,7 @@ public sealed class Stage4RivalEventsTests
             var resident = delivery.customers[stop];
             yield return Until(() => actor.sprite.name == "Stage4_Courier_Parcel_Handoff_0");
             Assert.That(Vector3.Distance(planted, actor.transform.position), Is.LessThan(.015f));
-            Assert.AreEqual("Stage4_Resident_SkyBeanieMan_Reach", resident.sprite.name);
+            Assert.AreEqual(((Sprite)Read(chase, "residentReach")).name, resident.sprite.name);
             Assert.IsTrue(bag.enabled);
             Assert.AreSame(actor.transform, bag.transform.parent);
             Assert.IsFalse((bool)Read(run, "RivalBagHandedOff"));
@@ -271,10 +271,11 @@ public sealed class Stage4RivalEventsTests
             yield return Until(() => ReferenceEquals(bag.transform.parent, resident.transform));
             Assert.IsTrue((bool)Read(run, "RivalBagHandedOff"));
             Assert.AreEqual("Stage4_Courier_Parcel_Handoff_1", actor.sprite.name);
-            Assert.AreEqual("Stage4_Resident_SkyBeanieMan_Hold", resident.sprite.name);
-            Assert.That(Vector3.Distance(offeredAt, bag.transform.position), Is.LessThan(.18f));
+            Assert.AreEqual(((Sprite)Read(chase, "residentHold")).name, resident.sprite.name);
+            Assert.IsFalse(bag.enabled, "수령 원화 안의 봉투만 표시해야 합니다.");
+            Assert.That(Vector3.Distance((Vector3)Read(chase, "residentHand"), bag.transform.position), Is.LessThan(.18f));
             Stage3TugPlayTests.Capture("Stage4Rival12ParcelReceived");
-            yield return Until(() => !bag.enabled);
+            yield return Until(() => resident.sprite.name != ((Sprite)Read(chase, "residentHold")).name);
             Assert.AreSame(resident.transform, bag.transform.parent);
             Assert.IsFalse(resident.sprite.name.StartsWith("Stage4_Resident_"));
             Assert.IsFalse(delivery.doorBags[stop].enabled);
@@ -541,7 +542,11 @@ public sealed class Stage4RivalEventsTests
 
                 yield return Until(() => (bool)Read(run, "RivalBagHandedOff"));
                 Assert.AreSame(nearest.sprite.transform, ((SpriteRenderer)Read(chase, "doorstepBag")).transform.parent);
-                Assert.AreSame((Sprite)Read(chase, "residentHold"), nearest.sprite.sprite);
+                var holdSource = (Sprite)Read(chase, "residentHold");
+                Assert.AreEqual(holdSource.name, nearest.sprite.sprite.name);
+                Assert.AreSame(holdSource.texture, nearest.sprite.sprite.texture);
+                Assert.That(nearest.sprite.bounds.size.y,
+                    Is.EqualTo(((Sprite)Read(nearest.sprite.GetComponent(Runtime("CookAndRun.Delivery.Stage4ParkResident")), "IdleSprite")).bounds.size.y * nearest.sprite.transform.lossyScale.y).Within(.02f));
                 Assert.AreEqual(revision, run.Batch.Delivery.Revision);
                 Assert.IsNotNull(run.Batch.Delivery.ReadBag("untouched-by-rival"));
 
@@ -663,7 +668,7 @@ public sealed class Stage4RivalEventsTests
         yield return new ExitPlayMode();
     }
 
-    [UnityTest] public IEnumerator RivalOwnsFWhileChasingAndCanBeCaughtWithOrdersOpen()
+    [UnityTest] public IEnumerator RivalOwnsFOnlyWhenCatchableAndResidentsRemainAvailable()
     {
         if(!Application.isPlaying) UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene,UnityEditor.SceneManagement.NewSceneMode.Single);
         yield return new EnterPlayMode();
@@ -697,14 +702,14 @@ public sealed class Stage4RivalEventsTests
             Assert.AreSame(resident.transform, delivery.InteractionTarget);
             Assert.Less(Vector2.Distance(delivery.Player.position, resident.transform.position), delivery.doorInteractionRadius);
             Assert.IsFalse((bool)Call(rival, "CanCapture"));
-            Assert.IsFalse(delivery.view.prompt.activeInHierarchy);
+            Assert.IsTrue(delivery.view.prompt.activeInHierarchy);
             Assert.IsFalse(catchPrompt.gameObject.activeInHierarchy);
-            Assert.IsFalse(delivery.CanStartInteraction);
-            delivery.OpenInteraction();
+            Assert.IsTrue(delivery.CanStartInteraction);
             yield return PressParkInteract(delivery);
-            Assert.IsFalse(delivery.firstPerson.IsOpen);
-            Assert.IsNull(delivery.ActiveDestinationId);
+            Assert.IsTrue(delivery.firstPerson.IsOpen, "포획 전에도 F로 주민과 대화할 수 있어야 합니다.");
             Assert.IsFalse(flow.Session.Stage4CourierBound);
+            delivery.Close();
+            Assert.IsNull(delivery.ActiveDestinationId);
 
             run.hud.OpenOrders();
             yield return null;
@@ -1572,17 +1577,23 @@ public sealed class Stage4RivalEventsTests
                     var customer = delivery.customers[slot];
                     Assert.AreEqual(ids[slot], Read(customer.GetComponent(Runtime("CookAndRun.Delivery.Stage4ParkResident")), "RecipientId"));
                     Assert.That(customer.transform.position.y, Is.EqualTo(floor.bounds.max.y).Within(.01f));
-                    Assert.That(Mathf.Abs(customer.transform.position.x - delivery.doors[slot].position.x), Is.LessThan(1));
+                    var parkBounds = Camera.main.GetComponent<Stage1CameraFollow>().map.bounds;
+                    Assert.That(customer.transform.position.x, Is.InRange(parkBounds.min.x, parkBounds.max.x));
                     var sprite = (Sprite)Read(customer.GetComponent(Runtime("CookAndRun.Delivery.Stage4ParkResident")), "IdleSprite");
                     Assert.AreEqual(FilterMode.Point, sprite.texture.filterMode);
-                    Assert.AreEqual(new Vector2(1122, 1402), new Vector2(sprite.texture.width, sprite.texture.height));
                     var importer = (UnityEditor.TextureImporter)UnityEditor.AssetImporter.GetAtPath(
                         UnityEditor.AssetDatabase.GetAssetPath(sprite));
+                    importer.GetSourceTextureWidthAndHeight(out int sourceWidth, out int sourceHeight);
+                    Assert.AreEqual(new Vector2(sourceWidth, sourceHeight), new Vector2(sprite.texture.width, sprite.texture.height),
+                        "새 원화도 가져오기 과정에서 축소하지 않고 원본 해상도로 표시한다.");
                     Assert.AreEqual(UnityEditor.TextureImporterCompression.Uncompressed, importer.textureCompression);
                     Assert.AreEqual(UnityEditor.TextureImporterCompression.Uncompressed,
                         importer.GetPlatformTextureSettings("Standalone").textureCompression);
                 }
-                yield return Until(() => delivery.customers.Where((customer, slot) => customer.sprite != idleSprites[slot]).Any());
+                yield return new WaitForSeconds(.65f);
+                for (int slot = 0; slot < idleSprites.Length; slot++)
+                    Assert.AreSame(idleSprites[slot].texture, delivery.customers[slot].sprite.texture,
+                        "보행과 표정도 같은 팔레트의 주민 시트를 사용해야 합니다.");
                 Assert.AreEqual(snapshot, OrderSnapshot(run.Batch));
 
                 foreach (var id in testIds)
@@ -1684,6 +1695,136 @@ public sealed class Stage4RivalEventsTests
         }
         finally { Time.captureDeltaTime = previousDelta; }
         yield return new ExitPlayMode();
+    }
+
+    [UnityTest] public IEnumerator ResidentsWanderPauseAndReceiveAtTheirHand()
+    {
+        if(!Application.isPlaying) UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene,UnityEditor.SceneManagement.NewSceneMode.Single);
+        yield return new EnterPlayMode();
+        float previousDelta = Time.captureDeltaTime;
+        try {
+            Application.runInBackground = true;
+            Time.captureDeltaTime = .05f;
+            GameplayLoadingBridge.SceneLoader = Direct;
+            yield return Direct("Stage_Select");
+            var flow = GameFlowController.Instance;
+            Assert.IsTrue(flow.TrySelectStage(4));
+            yield return Ready("Kitchen");
+            var run = Stage1Run.Instance;
+            yield return Until(() => run.Batch != null && flow.CanAcceptActions);
+            var order = run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[0]);
+            Assert.IsTrue(run.TryReceiveCookedBag(new Bag { id = "natural-handoff", contents = order.expected }, run.AttemptToken));
+            Assert.IsTrue(flow.LoadGameplayScene(run.DeliveryScene));
+            yield return Ready(run.DeliveryScene);
+            var delivery = Object.FindFirstObjectByType<Stage1DeliveryController>();
+            Camera.main.aspect = 16f / 9;
+            yield return null;
+            var resident = delivery.customers.Select(body => body.GetComponent(Runtime("CookAndRun.Delivery.Stage4ParkResident")))
+                .First(component => !(bool)component.GetType().GetField("reserved", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(component));
+            var original = resident.transform.position;
+            resident.GetType().GetField("pauseRemaining", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(resident, 0f);
+            for (int i = 0; i < 15; i++) yield return null;
+            Assert.Greater(Mathf.Abs(resident.transform.position.x - original.x), .05f);
+            Assert.AreEqual((float)delivery.playerMovement.GetType().GetField("walkSpeed").GetValue(delivery.playerMovement) * .5f,
+                (float)Read(resident, "walkSpeed"), .001f, "주인공 걷기 속도보다 조금 느려야 합니다.");
+            Assert.Greater(Mathf.Abs((float)Read(resident, "destinationX") - original.x), 1.25f,
+                "출발 위치 주변에 제한하지 않고 맵 전역을 걸어야 합니다.");
+            Assert.AreEqual(original.y, resident.transform.position.y, .001f);
+            foreach (var body in delivery.customers)
+                Assert.Less(body.sortingOrder, delivery.Player.GetComponent<SpriteRenderer>().sortingOrder);
+            Stage3TugPlayTests.Capture("Stage4NaturalWalking");
+            yield return CaptureParkRival(delivery, Find("CookAndRun.Delivery.RivalDeliveryPursuit"));
+
+            var residents = delivery.customers.Select(body => body.GetComponent(Runtime("CookAndRun.Delivery.Stage4ParkResident"))).ToArray();
+            var originalPositions = residents.Select(component => component.transform.position).ToArray();
+            foreach (var component in residents) Call(component, "ReserveHandoff", true);
+            float meetingX = Camera.main.GetComponent<Stage1CameraFollow>().map.bounds.center.x;
+            for (int i = 0; i < 2; i++) {
+                Call(residents[i], "ReserveHandoff", false);
+                residents[i].transform.position = new Vector3(meetingX + (i == 0 ? -.1f : .1f), originalPositions[i].y);
+                residents[i].GetType().GetField("pauseRemaining", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(residents[i], 99f);
+            }
+            Call(residents[0], "DetectEncounter");
+            Assert.AreEqual(2f, (float)Read(residents[0], "encounterRemaining"), .001f);
+            Assert.AreEqual(2f, (float)Read(residents[1], "encounterRemaining"), .001f);
+            var meetingPositions = residents.Take(2).Select(component => component.transform.position).ToArray();
+            yield return WaitActive(1.5f);
+            for (int i = 0; i < 2; i++) Assert.AreEqual(meetingPositions[i], residents[i].transform.position);
+            yield return Until(() => (bool)Read(residents[0], "walking") && (bool)Read(residents[1], "walking"), 3);
+            yield return WaitActive(.5f);
+            var encounterState = string.Join("; ", residents.Select(component =>
+                Read(component, "RecipientId") + " x=" + component.transform.position.x + " wait=" + Read(component, "encounterRemaining") +
+                " reserved=" + Read(component, "reserved") + " direction=" + Read(component, "departureDirection") + " target=" + Read(component, "destinationX")));
+            Assert.Less(residents[0].transform.position.x, meetingPositions[0].x - .1f, encounterState);
+            Assert.Greater(residents[1].transform.position.x, meetingPositions[1].x + .1f, encounterState);
+            Assert.AreEqual(0f, (float)Read(residents[0], "encounterRemaining"));
+            Assert.AreEqual(0f, (float)Read(residents[1], "encounterRemaining"));
+            Stage3TugPlayTests.Capture("Stage4ResidentsSeparateAfterWaiting");
+            for (int i = 0; i < residents.Length; i++) {
+                residents[i].transform.position = originalPositions[i];
+                Call(residents[i], "StopWalking");
+                Call(residents[i], "ReserveHandoff", false);
+            }
+
+            var portrait = delivery.firstPerson;
+            foreach (var body in delivery.customers) {
+                var component = body.GetComponent(Runtime("CookAndRun.Delivery.Stage4ParkResident"));
+                Call(portrait, "SelectParkResident", component);
+                portrait.Open(true);
+                var at = body.transform.position;
+                var scale = portrait.npc.rectTransform.localScale;
+                yield return WaitActive(.35f);
+                Assert.AreEqual(at, body.transform.position);
+                Assert.Less(portrait.npc.rectTransform.localScale.x, 0);
+                Assert.AreNotEqual(scale.y, portrait.npc.rectTransform.localScale.y);
+                portrait.GetType().GetField("parkBreath", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(portrait, 1.3f);
+                Call(portrait, "TickPark");
+                var resting = (Sprite)Call(component, "Pose", 0);
+                Assert.AreSame(resting, portrait.npc.sprite, "대기 중 입을 반복해서 벌리지 않아야 합니다.");
+                portrait.Close();
+            }
+            int target = Array.FindIndex(delivery.customers, body =>
+                (string)Read(body.GetComponent(Runtime("CookAndRun.Delivery.Stage4ParkResident")), "RecipientId") == order.customerId);
+            delivery.player.position = new Vector3(delivery.customers[target].transform.position.x, delivery.player.position.y);
+            delivery.playerBody.linearVelocity = Vector2.zero;
+            yield return null;
+            yield return PressParkInteract(delivery);
+            yield return null;
+            Assert.IsTrue(portrait.IsOpen);
+            Stage3TugPlayTests.Capture("Stage4NaturalFacing");
+            Assert.IsTrue(delivery.ActivateInteractionSlot(1));
+            delivery.SelectBag("natural-handoff");
+            delivery.OpenConfirmation();
+            var fixedFoot = portrait.npc.rectTransform.anchoredPosition;
+            delivery.Confirm();
+            Assert.AreEqual(fixedFoot, portrait.npc.rectTransform.anchoredPosition);
+            yield return Until(() => portrait.EnvelopeOwnedByNpc);
+            Assert.AreEqual(fixedFoot, portrait.npc.rectTransform.anchoredPosition, "수령 포즈로 바뀌어도 발 위치를 옮기지 않아야 합니다.");
+            Assert.AreEqual(portrait.npcGrip, portrait.envelope.transform.parent);
+            yield return WaitActive(.2f);
+            Assert.IsFalse(portrait.envelope.gameObject.activeSelf, "두 손과 봉투가 함께 그려진 수령 원화로 이어져야 합니다.");
+            Assert.IsTrue(portrait.npc.sprite == (Sprite)Call(delivery.customers[target].GetComponent(Runtime("CookAndRun.Delivery.Stage4ParkResident")), "Pose", 16) ||
+                portrait.npc.sprite == (Sprite)Call(delivery.customers[target].GetComponent(Runtime("CookAndRun.Delivery.Stage4ParkResident")), "Pose", 17));
+            var bagBounds = DeliveryUiLayout.Bounds(portrait.envelope.rectTransform, portrait.composition);
+            var bodyBounds = DeliveryUiLayout.Bounds(portrait.npc.rectTransform, portrait.composition);
+            Assert.Less(bagBounds.yMax, bodyBounds.yMin + bodyBounds.height * .62f, "봉투가 얼굴을 가리지 않아야 합니다.");
+            Assert.Less(portrait.TransferContinuityError, .1f);
+            Stage3TugPlayTests.Capture("Stage4NaturalReceiving");
+            yield return Until(() => portrait.Phase == DeliveryPresentationPhase.Reacting);
+            Stage3TugPlayTests.Capture("Stage4NaturalHeldBag");
+            yield return Until(() => delivery.ReactionFinished);
+            Stage3TugPlayTests.Capture("Stage4NaturalHolding");
+            delivery.AcknowledgeResult();
+            Assert.IsFalse(portrait.IsOpen);
+        }
+        finally { Time.captureDeltaTime = previousDelta; }
+        yield return new ExitPlayMode();
+    }
+
+    static IEnumerator WaitActive(float seconds)
+    {
+        float until = Time.time + seconds;
+        yield return Until(() => Time.time >= until);
     }
 
     [Test] public void Stage4DrawsThreeRegularOrdersAndKeepsTheEightLayerRecipe()
