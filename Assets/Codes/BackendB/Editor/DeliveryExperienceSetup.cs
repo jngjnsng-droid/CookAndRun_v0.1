@@ -99,7 +99,6 @@ namespace CookAndRun.Delivery.Editor
             // 공통 표현 UI만 복제해 저장. 고객/주문/월드 참조는 Bind 시 전달한다.
             var copy=Object.Instantiate(v.gameObject); copy.name="DeliveryPresentation";
             var map=copy.GetComponentInChildren<DeliveryMinimap>(true); if(map!=null) Object.DestroyImmediate(map.gameObject);
-            var cv=copy.GetComponent<TutorialDeliveryView>();
             copy.GetComponent<Canvas>().sortingOrder=30;
             PrefabUtility.SaveAsPrefabAsset(copy,"Assets/Prefabs/Common/Delivery/DeliveryPresentation.prefab"); Object.DestroyImmediate(copy);
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();

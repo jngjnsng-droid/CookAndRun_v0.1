@@ -600,7 +600,7 @@ namespace CookAndRun.Progression
                 { IsStage2EndingPending=true;Publish();return; }
                 if(Session.ChapterNumber==3 && Session.LastResult!=null && Session.LastResult.Passed)
                 { IsStage3EndingPending=true;Publish();return; }
-                if((Session.ChapterNumber==5 || Session.ChapterNumber==4 && !IsDeliveryPractice) && Session.LastResult!=null && Session.LastResult.Passed)
+                if(Session.ChapterNumber==4 && !IsDeliveryPractice && Session.LastResult?.Passed==true)
                 { IsGenericEndingPending=true;Publish();return; }
                 if (Session.LastResult?.Passed == true)
                 {
@@ -1259,8 +1259,6 @@ namespace CookAndRun.Progression
             if(!IsGenericEndingPending || Session.RunId!=runId || IsSwitchingScene || Session.LoadingDepth>0)return false;
             if(Session.ChapterNumber==5) {
                 if(!IsStage5EndingPending)return false;
-                if(Session.State==SessionState.Playing && !Session.TryFinishEarly())return false;
-                if(Session.LastResult==null || !Session.LastResult.Passed)return false;
             } else if(!Session.TryFinishEarly())return false;
             IsGenericEndingPending=false;RecordStageClear(Session.ChapterNumber);
             ActiveOrderId=null;Phase=OrderPhase.AwaitingOrder;Publish();ChapterEnded?.Invoke(Session.LastResult);return true;

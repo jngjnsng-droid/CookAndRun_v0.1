@@ -360,7 +360,7 @@ namespace CookAndRun.Cooking
             if (!isActiveAndEnabled || (completion.IsLocked && !(allowTutorialExit && TutorialExitReady)) ||
                 Time.timeScale <= 0 || (Keyboard.current?.escapeKey.wasPressedThisFrame ?? false)) return false;
             var flow = GameFlowController.Instance;
-            if (flow != null && (flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions))) return false;
+            if (flow != null && flow.IsLoading) return false;
             // 주문서는 참고용이다. 실제 상세 모달만 제작 입력을 막고 주문서 위 클릭은 UI 레이캐스트로 거른다.
             if (FindFirstObjectByType<BurgerDetailsPanel>() != null) return false;
             if (ruleWindows != null)

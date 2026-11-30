@@ -54,7 +54,6 @@ namespace CookAndRun.Progression
         { Phase = phase; SecondsRemaining = seconds; PhaseElapsed = 0; }
         void Next()
         {
-            if (IsHelping) lastHelpSeconds = PhaseElapsed;
             switch (Phase)
             {
                 case Stage5KitchenFoulPhase.Waiting:

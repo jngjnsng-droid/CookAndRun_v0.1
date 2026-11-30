@@ -66,7 +66,6 @@ namespace CookAndRun.Delivery
         bool resultLayout, hoverPending, skipHandoff;
         Image[] resultStatusIcons;
         float hideAt;
-        bool resumeMenu, resumeWindow;
         bool confirmationScrollLayout;
         RectTransform schoolMethods;
         internal RectTransform SchoolMethodsPanel => schoolMethods;
@@ -95,7 +94,6 @@ namespace CookAndRun.Delivery
             DeliveryReadableStyle.TextStyle(confirmationPlan,19,true);
             DeliveryReadableStyle.TextStyle(contentsTitle,16,true);
             controller = owner; close.onClick.AddListener(controller.Close);
-            if(owner is Stage1DeliveryController)SetReceiptButton(false);
             if(assetPack!=null && assetPack.prompt!=null && assetPack.prompt.normal!=null) {
                 var image=prompt.GetComponent<Image>();image.enabled=true;image.color=Color.white;image.sprite=assetPack.prompt.normal;image.overrideSprite=null;
                 image.type=Image.Type.Simple;image.preserveAspect=true;
@@ -225,16 +223,8 @@ namespace CookAndRun.Delivery
         public void SetPrompt(bool value) { prompt.SetActive(value && (controller==null || controller.CanStartInteraction)); }
         public void CloseReceipts()
         {
-
             receiptPanel.SetActive(false); receipt.hint.gameObject.SetActive(false);
-            if (resumeMenu) { actionArea.SetActive(true); resumeMenu = false; }
-            if (resumeWindow) { window.SetActive(true); resumeWindow = false; if(bagArea.activeSelf)Highlight(selectedId); }
         }
-        /// <summary>이전 씬/콜백 호환용. 영수증 대신 HUD가 현관의 주문 요청사항을 표시한다.</summary>
-        public void OpenReceiptList(DeliveryOrder value, bool completed) { CloseReceipts(); }
-        /// <summary>이전 상세 조회 콜백도 영수증 창을 다시 열지 않는다.</summary>
-        public void ShowReceiptDetail(DeliveryOrder value,string destination) { CloseReceipts(); }
-        public void ShowTravelReceipt(DeliveryOrder value) { OpenReceiptList(value, false); }
         /// <summary>기존 버튼만 재배치한다. 집 안은 1/2/3, 고객 등장 후는 1 직접 전달만 표시한다.
         /// 키캡 Sprite는 저장된 노크/벨/문앞 버튼에서 재사용하며 새 UI나 에셋을 만들지 않는다.</summary>
         public void ShowInteractionMenu(DeliveryCustomerState state)
@@ -362,7 +352,6 @@ namespace CookAndRun.Delivery
         }
         public void HideTooltip() { tooltip.SetActive(false); hoverPending = false; hoveredId = null; }
         public void ScrollTooltip(PointerEventData e) { if (tooltip.activeSelf) contents.Scroll(e); }
-        public void ShowActions(DeliveryAction plan) { UpdateActions(plan); }
         public void UpdateActions(DeliveryAction plan)
         {
             currentActions = plan;
@@ -579,15 +568,6 @@ namespace CookAndRun.Delivery
             var outline=speech.GetComponent<Outline>();if(outline==null)outline=speech.gameObject.AddComponent<Outline>();
             outline.effectColor=new Color(.25f,.12f,.05f);outline.effectDistance=new Vector2(3,-3);
             speechText.color=new Color(.20f,.09f,.04f);
-        }
-        /// <summary>실제 튜토리얼의 재조리 필요 여부를 Controller가 명확한 안내로 전달한다.</summary>
-        public void ShowContinuationMessage(string text)
-        {
-            if(resultStatusIcons!=null)foreach(var icon in resultStatusIcons)icon.gameObject.SetActive(false);
-            resultDetails.gameObject.SetActive(false);
-            if(resultSummary!=null)resultSummary.SetActive(false);
-            body.text=text;body.gameObject.SetActive(true);resultScroll.gameObject.SetActive(true);
-            body.rectTransform.sizeDelta=new Vector2(body.rectTransform.sizeDelta.x,Mathf.Max(130,body.preferredHeight));
         }
         /// <summary>튜토리얼 결과 표시 담당: 실제 판정 두 구역과 다음 행동을 기존 상세 스크롤/고정 안내 칸에 표시한다.
         /// null 판정은 확인하지 않음이며 음식·보상·재시도 상태를 변경하지 않는다.</summary>

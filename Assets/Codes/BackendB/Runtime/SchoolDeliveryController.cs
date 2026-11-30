@@ -133,11 +133,6 @@ namespace CookAndRun.Delivery
             run.SchoolBriefingSeen=true;briefingPanel.SetActive(false);ReleaseBriefing();delivery.SchoolInputBlocked=false;
         }
         void ReleaseBriefing(){if(briefingHeld)GameplayLoadingBridge.End(briefingToken);briefingHeld=false;}
-        /// <summary>구버전 선택창 연결 호환: F와 같이 배달 가방을 연다.</summary>
-        public void OpenChoice()
-        {
-            BeginDelivery();
-        }
         /// <summary>프론트 F: 가까운 교실의 배달 가방을 연다. 선택 중에도 순찰과 영업 시간은 흐른다.</summary>
         public void BeginDelivery()
         {

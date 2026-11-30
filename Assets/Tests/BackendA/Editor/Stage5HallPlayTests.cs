@@ -221,16 +221,22 @@ public sealed class Stage5HallPlayTests
                 var speech = guest.transform.Find("Desk/Reaction").GetComponentInChildren<Text>();
                 Assert.That(speech.text, Does.Contain(room == 1 ? "기자 회견" : room == 2 ? "손을 내릴게요" : "사장님"));
                 var leaf=guest.transform.Find("Desk/Doorway/DoorLeaf");
-                Assert.Less(leaf.localScale.x,.1f,"열린 문을 통과해 손님이 보여야 한다.");
+                Assert.AreEqual(Vector3.one, leaf.localScale, "문을 가로로 찌그러뜨리지 않는다.");
+                var doorImage = leaf.GetComponent<RawImage>();
+                Assert.AreEqual("StudioDoorsV4", doorImage.texture.name, "얇은 옆면과 작은 경첩을 그린 열림 원화를 사용한다.");
+                Assert.That(doorImage.uvRect.x, Is.EqualTo(940f / 1254).Within(.001f), "최종 열림 컷을 표시한다.");
+                Assert.IsNull(leaf.GetComponent<BaseMeshEffect>(), "한 장의 문을 메시로 납작하게 투영하지 않는다.");
+                Assert.IsFalse(leaf.GetComponent<RawImage>().maskable, "바깥으로 열린 문을 출입구 마스크로 자르지 않는다.");
                 var resident=guest.transform.Find("Desk/Doorway/Resident").GetComponent<Image>();
                 if (room == 2)
                 {
                     var opening = (RectTransform)resident.transform.parent;
                     Assert.NotNull(opening.GetComponent<RectMask2D>());
                     Assert.IsNull(opening.Find("Feet"), "최홍만은 한 장의 전신으로 움직인다.");
-                    Assert.AreSame(StudioCast.Load().Guest(2, StudioGuestPose.Idle), resident.sprite);
-                    float mouth = resident.rectTransform.anchoredPosition.y + resident.rectTransform.rect.height * 230 / 384f;
-                    Assert.Greater(mouth, opening.rect.height, "등장할 때 얼굴은 문틀 위에 있다.");
+                    Assert.AreSame(StudioCast.Load().Guest(2, StudioGuestPose.Reach), resident.sprite);
+                    var body = resident.rectTransform;
+                    float lowerLip = body.anchoredPosition.y + body.rect.height * body.localScale.y * (1 - 195 / 400f);
+                    Assert.Greater(lowerLip, opening.rect.height, "등장할 때 입술 아래까지 문틀 위에 있어 눈·코·입이 가려진다.");
                 }
                 CheckGaugeClearance((RectTransform)guest.transform.Find("Desk/DeliveryBags"));
                 if (room == 1)
@@ -283,8 +289,6 @@ public sealed class Stage5HallPlayTests
                 Assert.IsTrue(StudioFirstPersonHandOff.ShowingHandoff);
                 if (room == 2)
                 {
-                    yield return Until(() => resident.sprite == cast.giantBrace);
-                    yield return Until(() => resident.sprite == cast.Guest(2, StudioGuestPose.Reach));
                     var body = resident.rectTransform;
                     Assert.IsNull(resident.GetComponent<BaseMeshEffect>(), "전신 원화 내부를 휘게 하는 변형이 없어야 한다.");
                     float previous = body.localScale.y;
@@ -295,6 +299,8 @@ public sealed class Stage5HallPlayTests
                     {
                         yield return null;
                         float zoom = body.localScale.y;
+                        Assert.AreSame(cast.Guest(2, StudioGuestPose.Reach), resident.sprite, "숙이는 동안 같은 전신을 사용한다.");
+                        Assert.AreEqual(1f, resident.color.a);
                         Assert.AreEqual(zoom, body.localScale.x, "전신의 가로·세로 배율이 같다.");
                         AssertNaturalProportions(resident);
                         Assert.That(previous - zoom, Is.InRange(0f, .08f), "한 프레임에 자세가 튀지 않는다.");
@@ -309,11 +315,14 @@ public sealed class Stage5HallPlayTests
                     float eyeY = body.anchoredPosition.y + body.rect.height * (1 - 148/400f);
                     var opening = (RectTransform)body.parent;
                     var clip = opening.GetComponent<RectMask2D>().padding;
-                    float leftFinger = body.anchoredPosition.x - body.rect.width * (.5f - 14 / 320f);
-                    float rightHair = body.anchoredPosition.x + body.rect.width * (292 / 320f - .5f);
-                    Assert.GreaterOrEqual(leftFinger, opening.rect.xMin + clip.x);
-                    Assert.LessOrEqual(rightHair, opening.rect.xMax - clip.z);
-                    Assert.That(handTop, Is.InRange(opening.rect.height, opening.rect.height + 16), "왼손이 윗문틀을 잡는다.");
+                    Assert.AreEqual(Vector4.zero, clip, "몸의 바깥 윤곽은 실제 문설주에서 가려져야 한다.");
+                    float screenX(float artX) => body.anchoredPosition.x + body.rect.width * (artX / 320f - .5f);
+                    Assert.That(screenX(82), Is.InRange(opening.rect.xMin, opening.rect.xMax), "위에 올린 손마디가 문 안에 보인다.");
+                    Assert.That(screenX(239), Is.InRange(opening.rect.xMin, opening.rect.xMax), "오른쪽으로 기울인 얼굴의 눈이 보인다.");
+                    Assert.That(screenX(174), Is.InRange(opening.rect.xMin, opening.rect.xMax), "빈 손바닥까지 봉투를 내밀 수 있다.");
+                    float knuckle = body.anchoredPosition.y + body.rect.height * (1 - 32/400f);
+                    Assert.Less(knuckle, opening.rect.height, "손마디는 문틀 안에 보인다.");
+                    Assert.GreaterOrEqual(handTop, opening.rect.height, "손끝은 윗문틀까지 올라간다.");
                     Assert.That(eyeY, Is.InRange(0f, opening.rect.height), "봉투를 받을 때 숙인 얼굴이 보인다.");
                 }
                 yield return Until(() => guest.transform.Find("Desk/Reaction").gameObject.activeInHierarchy);
