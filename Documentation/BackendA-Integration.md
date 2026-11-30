@@ -1424,3 +1424,4 @@ Stage2만 `stage2`의 학교 주문·포장 시계·C 즉시 은신·F부터 1�
 - 공용 `Stage1OrderBoard`는 모든 스테이지의 주문 표시를 `SchoolOrderBoard`에 위임한다. 튜토리얼의 `SetTutorialKitchenSize` 연결도 이 경로로 전달하며 첫 주문의 재료·사이드 설명 대상(`TutorialChangesRow`, `TutorialFoodsHeading`)을 유지한다.
 - 튜토리얼은 기존 중앙 안내와 포장 배치를 유지한다. 본편의 통합 주문서·포장 개선 및 이동 연출 차단은 함께 사용하되, 사장 대사 중 입력 제한과 첫 주문 확인 중 이동 제한도 유지한다.
 - 표시 담당은 주문·재고·시간을 직접 변경하지 않는다. 기존 진행 요청은 `GameFlowController`를 통하며 `Session`은 표시/판정용 조회로 사용한다.
+- 병합 검증: 별도 복사본의 Unity 6000.0.65f1 EditMode 집중 검사 77개 중 57개 통과, 20개 실패. 조리 안내 관련 실패 4개는 병합 전 tutorial에서도 재현했다. 나머지 실패 원인은 미확정이며 전체 통과를 의미하지 않는다. 결과는 `TutorialTestMergeValidation/`에 보관한다.
