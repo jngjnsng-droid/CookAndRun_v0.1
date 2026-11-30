@@ -14,6 +14,12 @@ namespace CookAndRun.Delivery
         SpriteRenderer parkMap;
         Stage3DeliveryArt parkPlayerArt;
         Stage4ParkResident parkResident;
+        Sprite parkReach, parkHold;
+        float parkBreath;
+        Image parkPoseBlend;
+        float parkPoseBlendAge;
+        int parkPoseState = -1;
+        bool parkReceiving, parkHolding, parkAngry;
 
         internal bool IsParkView => parkBackground != null;
 
@@ -48,6 +54,8 @@ namespace CookAndRun.Delivery
         internal void SelectParkResident(Stage4ParkResident resident)
         {
             parkResident = resident;
+            parkReach = resident.Pose(15);
+            parkHold = resident.Pose(16);
             var source = parkMap.sprite;
             var texture = source.texture;
             Vector2 local = parkMap.transform.InverseTransformPoint(resident.transform.position);
@@ -66,6 +74,12 @@ namespace CookAndRun.Delivery
         void OpenPark()
         {
             Phase = DeliveryPresentationPhase.Choosing;
+            parkBreath = 0;
+            parkPoseState = -1;
+            if (parkPoseBlend != null) parkPoseBlend.gameObject.SetActive(false);
+            npc.color = Color.white;
+            parkReceiving = parkHolding = false;
+            parkAngry = false;
             DoorIsClosed = true;
             EnvelopeOwnedByNpc = false;
             TransferContinuityError = 0;
@@ -106,18 +120,82 @@ namespace CookAndRun.Delivery
         void TickPark()
         {
             FitParkComposition();
-            var sprite = parkResident.IdleSprite;
+            parkBreath += Time.deltaTime;
+            var sprite = parkHolding ? parkResident.Pose(parkAngry ? 18 : 16) :
+                parkReceiving ? parkReach : parkResident.ConversationSprite(parkBreath);
+            int poseState = parkHolding ? (parkAngry ? 3 : 2) : parkReceiving ? 1 : 0;
+            if (parkPoseState >= 0 && parkPoseState != poseState) BeginParkPoseBlend();
+            parkPoseState = poseState;
             if (npc.sprite != sprite)
             {
                 npc.sprite = sprite;
                 npc.rectTransform.pivot = sprite.pivot / sprite.rect.size;
-                npc.rectTransform.sizeDelta = sprite.rect.size * ParkPortraitScale;
+                float height = parkResident.IdleSprite.rect.height / parkResident.IdleSprite.pixelsPerUnit * ParkPortraitScale * 100;
+                npc.rectTransform.sizeDelta = sprite.rect.size * (height / sprite.rect.height);
+            }
+            // 대화 중에는 화면 왼쪽의 플레이어를 보고, 수령 중에는 정면에서 두 손을 내민다.
+            float direction = parkReceiving || parkHolding ? 1 : -1;
+            float breath = Mathf.Sin(parkBreath * 2.1f);
+            npc.rectTransform.localScale = new Vector3(direction * (1 - breath * .002f), 1 + breath * .004f, 1);
+            // 포즈와 좌우 반전에 관계없이 두 발의 중심을 같은 자리에 고정한다.
+            npc.rectTransform.anchoredPosition = ParkFoot;
+            npc.rectTransform.localRotation = Quaternion.identity;
+            TickParkPoseBlend();
+            if (parkReceiving || parkHolding) {
+                // 두 손 사이의 봉투 중심(얼굴 아래)에 이동 봉투를 정렬한다.
+                npcGrip.anchorMin = npcGrip.anchorMax = npc.rectTransform.pivot;
+                float height = parkResident.IdleSprite.rect.height / parkResident.IdleSprite.pixelsPerUnit * ParkPortraitScale * 100;
+                var holdSize = parkHold.rect.size * (height / parkHold.rect.height);
+                npcGrip.anchoredPosition = Vector2.Scale(new Vector2(.5f, .31f) - parkHold.pivot / parkHold.rect.size, holdSize);
             }
             if (noticeBubble.gameObject.activeSelf)
             {
                 Rect outline = ParkBodyBounds(composition);
                 LayoutResidentSpeech(outline, new Vector2(outline.xMin - 12, outline.yMax - 92));
             }
+        }
+
+        void ClosePark()
+        {
+            parkReceiving = parkHolding = false;
+            parkPoseState = -1;
+            npc.color = Color.white;
+            if (parkPoseBlend != null) parkPoseBlend.gameObject.SetActive(false);
+            if (npc != null) npc.rectTransform.localRotation = Quaternion.identity;
+        }
+
+        void BeginParkPoseBlend()
+        {
+            if (parkPoseBlend == null) {
+                parkPoseBlend = new GameObject("ParkPoseTransition", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+                parkPoseBlend.transform.SetParent(composition, false);
+                parkPoseBlend.raycastTarget = false;
+            }
+            var source = npc.rectTransform;
+            var target = parkPoseBlend.rectTransform;
+            target.SetSiblingIndex(source.GetSiblingIndex());
+            target.anchorMin = source.anchorMin; target.anchorMax = source.anchorMax;
+            target.pivot = source.pivot; target.sizeDelta = source.sizeDelta;
+            target.anchoredPosition = source.anchoredPosition;
+            target.localScale = source.localScale; target.localRotation = source.localRotation;
+            parkPoseBlend.sprite = npc.sprite;
+            parkPoseBlend.color = Color.white;
+            parkPoseBlendAge = 0;
+            parkPoseBlend.gameObject.SetActive(true);
+        }
+
+        void TickParkPoseBlend()
+        {
+            if (parkPoseBlend == null || !parkPoseBlend.gameObject.activeSelf) return;
+            parkPoseBlendAge += Time.deltaTime;
+            float blend = Mathf.SmoothStep(0, 1, parkPoseBlendAge / .18f);
+            parkPoseBlend.color = new Color(1, 1, 1, 1 - blend);
+            npc.color = new Color(1, 1, 1, blend);
+            if (parkHolding && EnvelopeOwnedByNpc && Phase == DeliveryPresentationPhase.Receiving) {
+                envelope.color = new Color(1, 1, 1, 1 - blend);
+                if (blend >= 1) envelope.gameObject.SetActive(false);
+            }
+            if (blend >= 1) { parkPoseBlend.gameObject.SetActive(false); npc.color = Color.white; }
         }
 
         internal float Stage3BagReferenceRight(Rect viewport)
@@ -143,37 +221,52 @@ namespace CookAndRun.Delivery
             var bag = envelope.rectTransform;
             bag.SetParent(composition, false);
             bag.anchorMin = bag.anchorMax = Vector2.one * .5f;
+            // 튜토리얼처럼 두 손으로 받으므로 봉투 중심을 두 손 사이에 정렬한다.
             bag.pivot = parkPlayerArt.bagOpaque.center / parkPlayerArt.bag.rect.size;
-            bag.sizeDelta = parkPlayerArt.bag.rect.size * (112 / parkPlayerArt.bagOpaque.height);
+            bag.sizeDelta = parkPlayerArt.bag.rect.size * (108 / parkPlayerArt.bagOpaque.height);
             bag.localRotation = Quaternion.identity;
             bag.localScale = Vector3.one;
             envelope.sprite = parkPlayerArt.bag;
+            envelope.color = Color.white;
             envelope.gameObject.SetActive(true);
+            bag.SetAsLastSibling();
+            hands.transform.SetAsLastSibling();
 
             Vector2 start = new Vector2(ParkFoot.x - 110, -435);
+            parkReceiving = true;
+            TickPark();
             Vector2 target = InComposition(npcGrip.position);
-            for (int i = 0; i < 4; i++)
-            {
-                int frame = i;
-                yield return Animate(.13f, t =>
-                {
-                    bag.anchoredPosition = Vector2.Lerp(start, target, (frame + t) / 4);
+            yield return Animate(.7f, t => {
+                    int frame = Mathf.Min(3, (int)(t * 4));
+                    var lift = new Vector2(start.x - 35, target.y - 30);
+                    bag.anchoredPosition = Vector2.Lerp(Vector2.Lerp(start, lift, t), Vector2.Lerp(lift, target, t), t);
                     Stage1Hand(motion.handoff, frame, motion.handGripPixels[frame], motion.handoffScale, bag.anchoredPosition);
                 });
-            }
             Phase = DeliveryPresentationPhase.Receiving;
+            parkHolding = true;
+            TickPark();
+            // 편 손에서 잡은 손으로 바뀌어도 접점을 옮기지 않고 잠시 함께 지지한다.
+            Vector3 before = bag.position;
             bag.SetParent(npcGrip, true);
+            bag.position = before;
+            TransferContinuityError = Vector3.Distance(before, bag.position);
+            // 같은 위치의 두 손 수령 원화로 이어 받는다. 봉투와 손을 함께 그려 한 손에 붙은 느낌을 없앤다.
             EnvelopeOwnedByNpc = true;
-            yield return Animate(.16f, _ => { });
+            yield return Animate(.24f, _ => { });
+            envelope.gameObject.SetActive(false);
             Phase = DeliveryPresentationPhase.Retracting;
             for (int i = 4; i < 8; i++)
             {
                 int frame = i;
-                yield return Animate(.09f, t => Stage1Hand(motion.handoff, frame, motion.handGripPixels[frame],
-                    motion.handoffScale, target + Vector2.down * ((frame - 4 + t) * 100)));
+                yield return Animate(.11f, t => {
+                    bag.localRotation = Quaternion.Euler(0, 0, Mathf.Lerp(0, -6, (frame - 4 + t) / 4));
+                    Stage1Hand(motion.handoff, frame, motion.handGripPixels[frame], motion.handoffScale,
+                        target + new Vector2(-20, -100) * (frame - 4 + t));
+                });
             }
             hands.gameObject.SetActive(false);
             Phase = DeliveryPresentationPhase.Reacting;
+            parkAngry = !result.Success;
             notice.text = DeliveryReadableStyle.DisplayText(response);
             noticeBubble.gameObject.SetActive(true);
             notice.gameObject.SetActive(true);

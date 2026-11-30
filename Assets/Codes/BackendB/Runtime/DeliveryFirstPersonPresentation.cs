@@ -68,6 +68,7 @@ namespace CookAndRun.Delivery
         public void Close()
         {
             bool wasOpen=IsOpen;
+            if (IsParkView) ClosePark();
             if(groundShadow!=null)groundShadow.gameObject.SetActive(false);
             if(stage3Art!=null)RestoreStage3BellHand();
             CookAndRun.Audio.GameAudio.StopVoice(this);
