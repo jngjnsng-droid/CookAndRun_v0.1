@@ -13,6 +13,7 @@ public class SceneFadeIn : MonoBehaviour
     private GameFlowController flow;
     private int loadingRunId;
     private bool holdsLoading;
+    private bool coversMusic;
 
     private void Awake()
     {
@@ -54,6 +55,8 @@ public class SceneFadeIn : MonoBehaviour
         Color color = Color.black;
         color.a = 1f;
         fadeImage.color = color;
+        coversMusic = true;
+        CookAndRun.Presentation.SceneTransition.CoverMusic(1f);
 
         fadeImage.raycastTarget = true;
 
@@ -107,6 +110,11 @@ public class SceneFadeIn : MonoBehaviour
 
         if (flow != null)
             flow.EndLoading(loadingRunId);
+        if (coversMusic)
+        {
+            coversMusic = false;
+            CookAndRun.Presentation.SceneTransition.RevealCoveredMusic();
+        }
     }
 
     private void OnDisable()

@@ -58,7 +58,9 @@ public sealed class AudioUiReviewTests
                 Assert.AreEqual(1,sources.Length,scenes[i]+" must not double the BGM");
                 var source=sources.Single();Assert.IsNotNull(source.clip);
                 Assert.AreEqual("Assets/Sprites/Audio/BGM/"+clips[i]+".mp3",UnityEditor.AssetDatabase.GetAssetPath(source.clip));
-                Assert.IsTrue(source.enabled && source.gameObject.activeInHierarchy && source.loop && source.playOnAwake);
+                Assert.IsTrue(source.enabled && source.gameObject.activeInHierarchy && source.loop);
+                Assert.AreEqual(scenes[i] != "Kitchen", source.playOnAwake,
+                    "Kitchen BGM is started by the scene transition at the correct visibility boundary.");
                 Assert.AreEqual(.2f,source.volume,.001f);
             }
         } finally {

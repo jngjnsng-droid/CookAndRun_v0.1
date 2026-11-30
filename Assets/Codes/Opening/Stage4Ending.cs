@@ -68,8 +68,15 @@ namespace CookAndRun.Opening
             {
                 if(!ValidAssets()) { Debug.LogError("Stage4Ending: 필수 엔딩 에셋 누락. 기존 결과로 복구합니다.",this);yield break; }
                 Capture();Build();
-                Phase="Entry";yield return Fade(0,1,settings.fadeSeconds);
+                Phase="Entry";
+                yield return Wait(settings.fadeSeconds,t=>
+                {
+                    float cover=Mathf.SmoothStep(0,1,t);
+                    SetFade(cover);
+                    CookAndRun.Presentation.SceneTransition.CoverMusic(cover);
+                });
                 ShowPark();yield return Fade(1,0,settings.fadeSeconds);
+                CookAndRun.Presentation.SceneTransition.RevealCoveredMusic();
                 yield return Story();
                 if(Current)
                 {
@@ -259,7 +266,7 @@ namespace CookAndRun.Opening
             if(speechSprite!=null)Destroy(speechSprite);
             if(spriteMaterial!=null)Destroy(spriteMaterial);
         }
-        void OnDisable(){StopAllCoroutines();Finish(Current);Cleanup();}
+        void OnDisable(){StopAllCoroutines();Finish(Current);Cleanup();CookAndRun.Presentation.SceneTransition.RevealCoveredMusic();}
         void OnDestroy(){if(instance==this)instance=null;}
     }
 }

@@ -201,7 +201,9 @@ namespace CookAndRun.Opening
                 chef.sprite=settings.chefMotion[12+(int)(Vector3.Distance(chefFrom,chef.transform.position)/(kitchenBounds.size.y*settings.characterHeight*.13f))%6];
                 rival.sprite=settings.rivalMotion[6+(int)(Vector3.Distance(rivalFrom,rival.transform.position)/(kitchenBounds.size.y*settings.characterHeight*.13f))%6];
                 // 두 사람이 갈라져 걷는 모습을 중앙 구도로 유지하며 암전한다.
-                fade.color=new Color(0,0,0,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.25f,1,t)));
+                float cover = Mathf.SmoothStep(0,1,Mathf.InverseLerp(.25f,1,t));
+                fade.color=new Color(0,0,0,cover);
+                CookAndRun.Presentation.SceneTransition.CoverMusic(cover);
             });
             if(!Current || skip)yield break;
             chef.sprite=settings.chef[7];rival.sprite=settings.rival[7];
@@ -211,6 +213,7 @@ namespace CookAndRun.Opening
             SetCamera(chef.transform.position.x,size);
             yield return Wait(.2f);
             yield return Wait(.8f,t=>fade.color=new Color(0,0,0,1-t));
+            CookAndRun.Presentation.SceneTransition.RevealCoveredMusic();
             yield return ShowTitle();
         }
         IEnumerator ShowTitle()
@@ -257,12 +260,14 @@ namespace CookAndRun.Opening
             SetCamera(chef.transform.position.x,kitchenBounds.size.y*.5f);
             if(host!=null)Destroy(host.gameObject);
             ui.SetActive(false);
+            if(GameplayLoadingBridge.BusinessFlow.IsEditorCutscenePreview) CookAndRun.Presentation.SceneTransition.RevealCoveredMusic();
             completed=GameplayLoadingBridge.CompleteStage5Opening(token);ready=completed && GameplayLoadingBridge.BusinessFlow.IsEditorCutscenePreview;Phase=ready?"Ready":"Waiting";
         }
         void OnDisable()
         {
             StopAllCoroutines();ready=false;
             if(disposed)return;disposed=true;
+            CookAndRun.Presentation.SceneTransition.RevealCoveredMusic();
             GameplayLoadingBridge.HoldStage5PreviewClock(this,false);
             if(world!=null)world.SetActive(false);if(ui!=null)ui.SetActive(false);
             foreach(var pair in previousCanvases)if(pair.Key!=null)pair.Key.enabled=pair.Value;
