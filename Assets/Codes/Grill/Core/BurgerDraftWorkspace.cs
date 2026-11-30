@@ -7,6 +7,8 @@ namespace CookAndRun.Cooking
     public static class BurgerDraftWorkspace
     {
         public const int SlotCount = 3;
+        /// <summary>튜토리얼 조립 담당이 실습용 양파를 실제로 되돌린 뒤 true로 설정한다. 새 시도를 Reset하면 false다.</summary>
+        public static bool PracticedOnionUndo { get; set; }
         static readonly List<BurgerIngredient>[] slots = { new List<BurgerIngredient>(), new List<BurgerIngredient>(), new List<BurgerIngredient>() };
         struct SabotageProgress
         {
@@ -86,6 +88,7 @@ namespace CookAndRun.Cooking
         /// <summary>새 게임/스테이지/재도전에서 호출. 일반 화면 닫기나 배달 왕복에서는 호출하지 않는다.</summary>
         public static void Reset()
         {
+            PracticedOnionUndo = false;
             for (int i = 0; i < SlotCount; i++) Clear(i);
             Selected = 0;
             NextOddIngredient = BurgerIngredient.ToyCar;

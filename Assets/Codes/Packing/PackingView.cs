@@ -42,6 +42,21 @@ namespace CookAndRun.Cooking
         public RectTransform InventoryRect => panel==null?null:panel.transform as RectTransform;
         public RectTransform FoodDetailsRect => foodDetailsPanel;
         public RectTransform PackButtonRect => packButton==null?null:packButton.transform as RectTransform;
+        /// <summary>튜토리얼 표시 담당이 열린 포장창에서 읽는다. 현재 페이지에서 햄버거, 감자튀김, 음료 순으로 아직 선택하지 않은 음식 버튼과 해당 음식을 반환한다.
+        /// 빈 칸만 있거나 이미 모두 선택했으면 null이다. 선택 상태와 재고는 변경하지 않는다.</summary>
+        internal Button NextTutorialFood(out FoodItem food)
+        {
+            // Groups와 같은 세 구역(각 10칸)을 화면 위에서 아래로 확인한다.
+            for (int i = 0; i < foodSlots.Length; i++)
+            {
+                int source = slotIndices[i];
+                if (source < 0 || source >= owner.State.Count || owner.IsSelected(source)) continue;
+                food = owner.State.GetItem(source);
+                return foodSlots[i];
+            }
+            food = default;
+            return null;
+        }
         private int hoveredSlot = -1;
         private FoodItem detailItem;
         private BurgerRecipe detailBurger;
@@ -148,6 +163,11 @@ namespace CookAndRun.Cooking
             }
             foodDetailsPanel.gameObject.SetActive(false);
             var run = CookAndRun.Delivery.Stage1Run.Instance;
+            if (run != null && run.IsTutorial)
+            {
+                message.rectTransform.anchoredPosition = summary.rectTransform.anchoredPosition + Vector2.up * 78;
+                message.rectTransform.sizeDelta = summary.rectTransform.sizeDelta;
+            }
             // 결승은 주문서·가방·포장대를 동시에 보여 준다. 좁은 창에서도 양끝 슬롯까지 화면에 맞춘다.
             if (run != null && run.IsStudio) scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             if (run != null && (run.IsSchool || run.IsStudio)) BuildPackingOrders(root, bag, panelRect, run);
@@ -285,7 +305,21 @@ namespace CookAndRun.Cooking
             if(foodDetailsText!=null)foodDetailsText.text="";
             detailRows=0;
         }
-        private void LateUpdate() { if(packingOrders!=null && owner.IsOpen)packingOrders.Refresh();if (hoveredSlot >= 0) LayoutFoodDetails(); }
+        private void LateUpdate()
+        {
+            if (owner == null || !owner.IsOpen) return;
+            if (Stage1Run.Instance?.IsTutorial == true && DeliveryUiLayout.Visible(DeliveryUiLayout.GuideCard))
+            {
+                var root = (RectTransform)canvas.transform;
+                float left = DeliveryUiLayout.Bounds(DeliveryUiLayout.GuideCard, root).xMax + 16;
+                float available = Mathf.Max(1, root.rect.xMax - 16 - left);
+                float scale = Mathf.Min(1, available / InventoryRect.rect.width);
+                InventoryRect.localScale = Vector3.one * scale;
+                InventoryRect.anchoredPosition = new Vector2(left + InventoryRect.rect.width * scale * .5f, 0);
+            }
+            if (packingOrders != null) packingOrders.Refresh();
+            if (hoveredSlot >= 0) LayoutFoodDetails();
+        }
         private void LayoutFoodDetails()
         {
             var root = (RectTransform)canvas.transform;

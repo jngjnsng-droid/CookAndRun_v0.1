@@ -53,13 +53,17 @@ public sealed class TutorialDeliveryOrderWindowTests
         Assert.AreEqual(current.orderId,controller.data.order.orderId);
         string text=string.Join("\n",panel.GetComponentsInChildren<Text>().Select(label=>label.text));
         foreach(var food in current.expected.foods)StringAssert.Contains(food.label+" ×"+food.count,text);
-        foreach(var rule in new[]{DeliveryAction.Bell,DeliveryAction.Knock,DeliveryAction.Door,DeliveryAction.Hand})
-            if(((current.required|current.forbidden)&rule)!=0) {
-                var caption=panel.GetComponentsInChildren<Text>().SingleOrDefault(label=>label.name=="DeliveryRule_"+rule+"Caption");
-                Assert.IsNotNull(caption,"실제 주문의 배달 요청: "+rule);
-                Assert.IsNotEmpty(caption.text);
-                if((current.forbidden&rule)!=0)StringAssert.Contains("금지",caption.text);
-            }
+        // 주문서 구현마다 다른 오브젝트 이름 대신 플레이어에게 표시되는 행동과 금지 문구를 확인한다.
+        foreach (var (rule, required, forbidden) in new[] {
+            (DeliveryAction.Bell, "벨 누르기", "벨 금지"),
+            (DeliveryAction.Knock, "노크하기", "노크 금지"),
+            (DeliveryAction.Door, "문 앞", "문 앞 금지"),
+            (DeliveryAction.Hand, "직접 전달", "전달 금지") })
+        {
+            var captions = panel.GetComponentsInChildren<Text>().Select(label => label.text);
+            if ((current.required & rule) != 0) CollectionAssert.Contains(captions, required);
+            if ((current.forbidden & rule) != 0) CollectionAssert.Contains(captions, forbidden);
+        }
     }
     [UnityTest] public IEnumerator InteractionOpensCurrentOrderAndReentryKeepsExistingControls()
     {
@@ -70,6 +74,8 @@ public sealed class TutorialDeliveryOrderWindowTests
     {
         GameplayLoadingBridge.SceneLoader=Load;
         var flow=GameFlowController.EnsureExists();Assert.IsTrue(flow.StartTutorialGame());
+        yield return Until(() => GameObject.Find("TutorialHint") != null);
+        GameObject.Find("KitchenOpening").SendMessage("Skip");
         yield return TutorialTestActions.AcceptBriefing();
         yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && flow.CanAcceptActions);
         yield return null;

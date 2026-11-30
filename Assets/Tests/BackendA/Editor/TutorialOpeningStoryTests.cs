@@ -58,6 +58,12 @@ public sealed class TutorialOpeningStoryTests
         Application.runInBackground=true;
         var flow=GameFlowController.EnsureExists();Assert.IsTrue(flow.StartTutorialGame());
         yield return Until(()=>GameObject.Find("OpeningActor")!=null && GameObject.Find("Dialogue")!=null);
+        var dialogue = GameObject.Find("Dialogue").GetComponent<Text>();
+        var card = (RectTransform)dialogue.transform.parent;
+        Assert.AreEqual("OpeningDialogueCard", card.name);
+        Assert.AreEqual(0, card.anchorMax.y);
+        Assert.IsNotNull(card.Find("ChefPortrait").GetComponent<RawImage>().texture);
+        Assert.Greater(card.rect.width, card.rect.height * 3);
         var opening=GameObject.Find("KitchenOpening").GetComponent<MonoBehaviour>();
         var actor=GameObject.Find("OpeningActor").GetComponent<SpriteRenderer>();
         var frames=Field<Sprite[]>(Settings,"phoneFrames");
@@ -118,17 +124,28 @@ public sealed class TutorialOpeningStoryTests
         yield return Until(()=>GameObject.Find("TutorialPhoneScreen")!=null &&
             GameObject.Find("TutorialPhoneScreen").GetComponent<Image>().sprite==Field<Sprite>(Settings,key) &&
             GameObject.Find("TutorialPhoneCut").GetComponent<CanvasGroup>().alpha>=.99f);
-        Assert.IsTrue(GameObject.Find("TutorialPhoneScreen").GetComponent<Image>().preserveAspect);
+        var phone = GameObject.Find("TutorialPhoneScreen").GetComponent<Image>();
+        Assert.IsTrue(phone.preserveAspect);
+        var group = GameObject.Find("TutorialPhoneCut");
+        Assert.IsNull(group.GetComponent<Image>(), "휴대폰 바깥의 주방이 그대로 보여야 한다.");
+        Assert.IsFalse(group.GetComponent<CanvasGroup>().blocksRaycasts);
+        var speech = GameObject.Find("OpeningDialogueCard").GetComponent<RectTransform>();
+        var root = (RectTransform)speech.parent;
+        var bounds = DeliveryUiLayout.Bounds(phone.rectTransform, root);
+        Assert.Greater(bounds.xMin, root.rect.center.x);
+        Assert.Greater(bounds.yMin, DeliveryUiLayout.Bounds(speech, root).yMax);
+        Assert.AreEqual(Field<string>(Settings, key == "walletPhone" ? "balanceLine" : "newsLine"),
+            speech.Find("Dialogue").GetComponent<Text>().text);
     }
     static void Capture(string name,int width=1280,int height=720)
     {
         var type=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CookAndRun.Delivery.Editor.DeliveryGraphicsAudit")).First(t=>t!=null);
         type.GetMethod("CaptureScene").Invoke(null,new object[]{"Documentation/TutorialOpeningStoryValidation/"+name+".png",width,height});
     }
-    static IEnumerator Until(Func<bool> condition)
+    static IEnumerator Until(Func<bool> condition, [System.Runtime.CompilerServices.CallerLineNumber] int line = 0)
     {
-        float end=Time.realtimeSinceStartup+70;
-        while(!condition() && Time.realtimeSinceStartup<end)yield return null;
-        Assert.IsTrue(condition(),"튜토리얼 스토리 대기 시간 초과");
+        var timer = System.Diagnostics.Stopwatch.StartNew();
+        while(!condition() && timer.Elapsed.TotalSeconds < 70) yield return null;
+        Assert.IsTrue(condition(),"튜토리얼 스토리 대기 시간 초과, 줄=" + line);
     }
 }

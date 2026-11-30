@@ -294,12 +294,27 @@ namespace CookAndRun.Delivery
             if(run!=null && run.IsStudio && UseCounterPanels)
                 panelTop=Mathf.Max(panelTop,root.rect.yMax-InHudSpace(top,root).yMin+8);
             if(run!=null && (run.IsTutorial || run.IsSchool || run.IsStudio || run.StageNumber==1)) {
+            bool tutorialKitchenOrder = run.IsTutorial && (kitchen || assembly) && orderBoard != null;
             bool schoolAssembly=assembly && run!=null;
-            if(schoolAssembly && CookAndRun.Cooking.BurgerAssemblyHud.Active!=null)
+            if(schoolAssembly && !tutorialKitchenOrder && CookAndRun.Cooking.BurgerAssemblyHud.Active!=null)
                 panelTop=Mathf.Max(panelTop,root.rect.yMax-InHudSpace(CookAndRun.Cooking.BurgerAssemblyHud.Active.ToolbarBottom,root).yMin+8);
             orderRect.anchoredPosition=new Vector2(compact?16:-16,-panelTop);
             bool studioAssembly = assembly && run.IsStudio && orderBoard != null;
-            if (studioAssembly)
+            // 조립 주문서는 상단 안내 옆의 실제 너비로 다시 배치한다. 본문은 원래 배율로 읽고 아래로 스크롤한다.
+            Vector2 tutorialSize = Vector2.zero;
+            if (tutorialKitchenOrder)
+            {
+                float availableWidth = Mathf.Max(1, width * .32f - 24);
+                float availableHeight = Mathf.Max(1, (assembly ? height * .43f : height * .66f) - panelTop - 12);
+                tutorialSize = new Vector2(Mathf.Floor(Mathf.Min(540, availableWidth)), Mathf.Floor(Mathf.Min(284, availableHeight)));
+            }
+            orderBoard?.SetTutorialKitchenSize(tutorialSize);
+            if (tutorialKitchenOrder)
+            {
+                orderRect.sizeDelta = tutorialSize;
+                orderRect.localScale = Vector3.one;
+            }
+            else if (studioAssembly)
             {
                 // 넓이는 화면에 맞추고 높이만 실제 재료 통 바로 위에서 끝낸다.
                 float trayTop = CookAndRun.Cooking.BurgerAssemblyHud.Active?.IngredientTopIn(root) ?? height * .43f;
@@ -557,11 +572,15 @@ namespace CookAndRun.Delivery
         }
         /// <summary>튜토리얼 표시 담당이 주문창 대사를 그릴 때 읽는다. 0은 재료, 1은 사이드, 2는 닫기 안내다.</summary>
         public int OrderLessonPage { get; private set; }
+        /// <summary>튜토리얼 프론트가 생성 직후 등록하고 파괴할 때 해제하는 하단 대사창. 입력 담당은 활성 상태 동안 주문서 키와 이동을 보류한다.</summary>
+        public static GameObject ChefDialogue { get; set; }
+        /// <summary>주방 입력 담당이 매 프레임 읽는다. 대사가 보이면 true이며 창 등록 전과 닫은 후에는 false다.</summary>
+        public static bool ReadingChefDialogue => ChefDialogue != null && ChefDialogue.activeInHierarchy;
         bool orderSpaceReleased;
         bool GuidedKitchen => run != null && run.IsTutorial && SceneManager.GetActiveScene().name == "Kitchen";
         bool ReadingFirstOrder => GuidedKitchen && GameplayLoadingBridge.GuideStep == TutorialGuideStep.ReadOrder;
-        bool AllowsOrderInput => !GuidedKitchen || GameplayLoadingBridge.GuideStep == TutorialGuideStep.AssembleBurger ||
-            (ReadingFirstOrder && (!ordersPanel.activeSelf || OrderLessonPage == 2));
+        bool AllowsOrderInput => !GuidedKitchen || (!ReadingChefDialogue && (AssemblyOpen || GameplayLoadingBridge.GuideStep == TutorialGuideStep.AssembleBurger ||
+            (ReadingFirstOrder && (!ordersPanel.activeSelf || OrderLessonPage == 2))));
         void Update()
         {
             var canvas=GetComponent<Canvas>();
@@ -571,7 +590,7 @@ namespace CookAndRun.Delivery
                 bool ready=OpeningOrderReady && run!=null;
                 if(canvas!=null)canvas.enabled=ready;
                 orders.gameObject.SetActive(ready);
-                orders.interactable=ready && Flow.Instance!=null && Flow.Instance.CanAcceptActions && !Flow.Instance.IsSystemMenuOpen;
+                orders.interactable=ready && !ReadingChefDialogue && Flow.Instance!=null && Flow.Instance.CanAcceptActions && !Flow.Instance.IsSystemMenuOpen;
                 if(timerRoot!=null)timerRoot.gameObject.SetActive(false);
                 if(statusGroup!=null)statusGroup.gameObject.SetActive(false);
                 if(navigation!=null)navigation.SetActive(false);
@@ -586,7 +605,7 @@ namespace CookAndRun.Delivery
             var f=Flow.Instance;var s=f.Session;
             bool playing=s.State==SessionState.Playing;
             if(!playing)CloseOrders();
-            if (ReadingFirstOrder && ordersPanel.activeSelf && f.CanAcceptActions && OrderLessonPage < 2)
+            if (ReadingFirstOrder && !ReadingChefDialogue && ordersPanel.activeSelf && f.CanAcceptActions && OrderLessonPage < 2)
             {
                 bool pressed = UnityEngine.InputSystem.Keyboard.current?.spaceKey.isPressed == true;
                 if (orderSpaceReleased && pressed) OrderLessonPage++;

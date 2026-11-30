@@ -4,16 +4,17 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-using UnityEngine.InputSystem;
 using Unity.Cinemachine;
 using CookAndRun.Progression;
 using CookAndRun.Audio;
+using CookAndRun.Presentation;
 
 namespace CookAndRun.Opening
 {
     /// <summary>프론트 연출 전용. Kitchen 원본 씬을 변경하지 않고 첫 진입의 잔액/뉴스/결심 오프닝을 연결한다.</summary>
     public sealed class KitchenOpening : MonoBehaviour
     {
+        private const float StorySpeed = 1.25f;
         private static bool played;
         private readonly List<Sprite> ownedSprites = new List<Sprite>();
         private readonly Dictionary<Sprite, float> frameReferenceHeights = new Dictionary<Sprite, float>();
@@ -43,8 +44,11 @@ namespace CookAndRun.Opening
         private GameFlowController flow;
         private int loadingId;
         private Canvas canvas;
-        private Image blocker, bubble;
-        private Text dialogue, money, hint;
+        private Image blocker;
+        private TutorialPortraitDialogue dialogueCard;
+        private GuidedTutorialArt portraitArt;
+        private Text money;
+        private TutorialSkipRing skipRing;
         private SpriteRenderer notice;
         private Button receipt;
         private Font font;
@@ -94,8 +98,7 @@ namespace CookAndRun.Opening
             settings=settings!=null?settings:Resources.Load<TutorialOpeningSettings>("TutorialOpeningSettings");
             var sighTexture = settings!=null?settings.sighSheet:null;
             var resolveTexture = settings!=null?settings.resolveSheet:null;
-            var bubbleTexture = settings!=null?settings.speechBubble:null;
-            if (actor == null || view == null || sighTexture == null || resolveTexture == null || bubbleTexture == null)
+            if (actor == null || view == null || sighTexture == null || resolveTexture == null)
             {
                 Debug.LogError("KitchenOpening: Player/Main Camera/Opening 이미지가 없어 연출을 건너뜁니다.");
                 Destroy(gameObject); yield break;
@@ -147,7 +150,7 @@ namespace CookAndRun.Opening
             if(hasPhoneStory)
                 foreach(var frame in settings.phoneFrames)frameReferenceHeights[frame]=settings.phoneReferenceHeightPixels/100f;
             else Debug.LogWarning("KitchenOpening: 휴대폰 참조 누락. 기존 한숨/결심 연출로 이어갑니다.");
-            BuildUI(bubbleTexture);
+            BuildUI();
             var closePosition = new Vector3(playerRenderer.bounds.center.x, playerRenderer.bounds.center.y + 0.4f, cameraPosition.z);
             float closeSize = Mathf.Max(1.3f, actorHeight * 0.9f);
             view.transform.position = closePosition;
@@ -192,31 +195,32 @@ namespace CookAndRun.Opening
             actor.gameObject.SetActive(true);
             if(hasPhoneStory)
             {
-                Say(settings.checkLine);
+                Say(settings.checkLine, portraitArt.calm);
                 yield return PhonePose(0);yield return PhonePose(1);yield return PhonePose(2);
                 yield return WaitForPresentation(Mathf.Max(0,ReadSeconds(settings.checkLine,settings.checkSeconds)-PhoneSeconds(0)-PhoneSeconds(1)-PhoneSeconds(2)));
+                Say(settings.balanceLine, portraitArt.surprised);
                 yield return ShowPhone(settings.walletPhone,settings.walletReadSeconds);
                 yield return PhonePose(3);yield return PhonePose(6);yield return PhonePose(7);
             }
-            Say(settings.balanceLine);
+            Say(settings.balanceLine, portraitArt.surprised);
             SetFrame(sigh[0]); yield return WaitForPresentation(0.5f);
             SetFrame(sigh[1]); yield return WaitForPresentation(0.6f);
             SetFrame(sigh[2]); yield return WaitForPresentation(0.6f);
             SetFrame(sigh[3]); yield return WaitForPresentation(0.7f);
             yield return WaitForPresentation(Mathf.Max(0,ReadSeconds(settings.balanceLine,settings.balanceSeconds)-2.4f));
-            Say(settings.sighLine);
+            Say(settings.sighLine, portraitArt.studying);
             yield return WaitForPresentation(ReadSeconds(settings.sighLine,settings.sighSeconds));
             Say(null);
             if(hasPhoneStory)
             {
                 yield return PhonePose(0);yield return PhonePose(1);yield return PhonePose(2);yield return PhonePose(4);
-                Say(settings.newsLine);yield return WaitForPresentation(ReadSeconds(settings.newsLine,settings.newsSeconds));
-                yield return ShowPhone(settings.newsPhone,settings.newsReadSeconds);
-                SetFrame(settings.phoneFrames[5]);Say(settings.dreamLine);
+                Say(settings.newsLine, portraitArt.speaking);
+                yield return ShowPhone(settings.newsPhone, Mathf.Max(settings.newsReadSeconds, ReadSeconds(settings.newsLine, settings.newsSeconds)));
+                SetFrame(settings.phoneFrames[5]);Say(settings.dreamLine, portraitArt.realization);
                 yield return WaitForPresentation(ReadSeconds(settings.dreamLine,settings.dreamSeconds));
                 Say(null);yield return PhonePose(6);yield return PhonePose(7);
             }
-            SetFrame(resolve[0]);Say(settings.resolveLine);
+            SetFrame(resolve[0]);Say(settings.resolveLine, portraitArt.confident);
             yield return WaitForPresentation(ReadSeconds(settings.resolveLine,settings.resolveSeconds));
             Say(null); money.gameObject.SetActive(false);
             // 같은 공간의 배경 전체가 들어오도록 실제 카메라를 뒤로 이동한다.
@@ -227,12 +231,12 @@ namespace CookAndRun.Opening
             SetFrame(resolve[1]); notice.enabled=settings.orderExclamation!=null;
             PositionNotice();
             if (!skip) GameAudio.Play(SoundCue.OrderArrived);
-            Say(settings.orderLine);
-            yield return WaitForPresentation(1.5f);
+            Say(settings.orderLine, portraitArt.surprised);
+            yield return WaitForPresentation(ReadSeconds(settings.orderLine, 1.8f));
             notice.enabled=false;Say(null);
             // 가게 전경을 보여 준 뒤 마지막 결심은 표정과 동작이 읽히는 가까운 구도로 돌아온다.
             yield return MoveCamera(widePosition,wideSize,closePosition,closeSize,.7f);
-            Say(settings.startLine);
+            Say(settings.startLine, portraitArt.confident);
             SetFrame(resolve[2]); yield return WaitForPresentation(0.45f);
             SetFrame(resolve[3]); yield return WaitForPresentation(Mathf.Max(0,ReadSeconds(settings.startLine,settings.startSeconds)-.45f));
             Say(null);
@@ -243,7 +247,7 @@ namespace CookAndRun.Opening
                 GameplayLoadingBridge.ConfirmTutorialBriefing();
             }
             Restore();
-            hint.text = "";
+            skipRing.SetVisible(false);
             blocker.raycastTarget = false;
             // 첫 주문도 이후 조리 중 사용할 왼쪽 위 주문 요청사항 버튼으로 확인한다.
             var run=CookAndRun.Delivery.Stage1Run.Instance;
@@ -255,7 +259,7 @@ namespace CookAndRun.Opening
             // 첫 주문 데이터는 미정: 확인 동작만 연결하고 임의의 레시피/보상을 지급하지 않는다.
         }
 
-        private static float ReadSeconds(string line,float minimum)=>Mathf.Max(minimum,(line??"").Length/12f);
+        private static float ReadSeconds(string line,float minimum)=>Mathf.Max(minimum,0.6f + (line??"").Length/10f);
         private float PhoneSeconds(int frame)=>settings.phoneFrameSeconds!=null && frame<settings.phoneFrameSeconds.Length?Mathf.Max(0,settings.phoneFrameSeconds[frame]):.35f;
         private IEnumerator PhonePose(int frame)
         {
@@ -263,7 +267,7 @@ namespace CookAndRun.Opening
         }
         private IEnumerator ShowPhone(Sprite sprite,float readSeconds)
         {
-            Say(null);phoneScreen.sprite=sprite;phoneCut.gameObject.SetActive(true);
+            phoneScreen.sprite=sprite;phoneCut.gameObject.SetActive(true);
             yield return FadePhone(0,1);
             yield return WaitForPresentation(readSeconds);
             yield return FadePhone(1,0);
@@ -274,7 +278,7 @@ namespace CookAndRun.Opening
             float elapsed=0;phoneCut.alpha=from;
             while(!skip && elapsed<settings.phoneFadeSeconds)
             {
-                if(!GameplayLoadingBridge.IsSystemMenuOpen)elapsed+=Time.unscaledDeltaTime;
+                if(!GameplayLoadingBridge.IsSystemMenuOpen)elapsed+=Time.unscaledDeltaTime * StorySpeed;
                 phoneCut.alpha=Mathf.Lerp(from,to,Mathf.SmoothStep(0,1,elapsed/Mathf.Max(.001f,settings.phoneFadeSeconds)));
                 yield return null;
             }
@@ -286,7 +290,7 @@ namespace CookAndRun.Opening
             float elapsed = 0;
             while (!skip && elapsed < seconds)
             {
-                if (!GameplayLoadingBridge.IsSystemMenuOpen) elapsed += Time.unscaledDeltaTime;
+                if (!GameplayLoadingBridge.IsSystemMenuOpen) elapsed += Time.unscaledDeltaTime * StorySpeed;
                 yield return null;
             }
         }
@@ -297,7 +301,7 @@ namespace CookAndRun.Opening
             float elapsed = 0f;
             while (!skip && elapsed < seconds)
             {
-                if (!GameplayLoadingBridge.IsSystemMenuOpen) elapsed += Time.unscaledDeltaTime;
+                if (!GameplayLoadingBridge.IsSystemMenuOpen) elapsed += Time.unscaledDeltaTime * StorySpeed;
                 float t = Mathf.Clamp01(elapsed / seconds);
                 playerTransform.position = Vector3.Lerp(from, to, t);
                 view.transform.position = Vector3.Lerp(cameraFrom, cameraTo, t);
@@ -385,7 +389,7 @@ namespace CookAndRun.Opening
             while (!skip && elapsed < duration)
             {
                 if (GameplayLoadingBridge.IsSystemMenuOpen) { yield return null; continue; }
-                elapsed += Time.unscaledDeltaTime;
+                elapsed += Time.unscaledDeltaTime * StorySpeed;
                 float t = Mathf.SmoothStep(0, 1, Mathf.Clamp01(elapsed / duration));
                 view.transform.position = Vector3.Lerp(from, to, t);
                 view.orthographicSize = Mathf.Lerp(fromSize, toSize, t);
@@ -394,7 +398,7 @@ namespace CookAndRun.Opening
             view.transform.position = to;
             view.orthographicSize = toSize;
         }
-        private void BuildUI(Texture2D bubbleTexture)
+        private void BuildUI()
         {
             font = CookAndRun.Delivery.DeliveryReadableStyle.GameFont;
             var ui = new GameObject("OpeningCanvas", typeof(RectTransform));
@@ -406,45 +410,29 @@ namespace CookAndRun.Opening
             blocker = Rect("InputBlocker", ui.transform, Vector2.one * 0.5f, Vector2.zero, Vector2.zero).gameObject.AddComponent<Image>();
             blocker.rectTransform.anchorMin = Vector2.zero; blocker.rectTransform.anchorMax = Vector2.one;
             blocker.color = Color.clear;
-            var bubbleRect = Rect("Speech", ui.transform, new Vector2(0.5f, 1), new Vector2(0, -205), new Vector2(1180, 350));
-            bubble = bubbleRect.gameObject.AddComponent<Image>(); bubble.raycastTarget = false;
-            bubble.sprite = MakeSprite(bubbleTexture, new Rect(35, 110, bubbleTexture.width - 70, bubbleTexture.height - 250), Vector2.one * 0.5f);
-            dialogue = Label("Dialogue", bubbleRect, Vector2.one * 0.5f, new Vector2(0, 20), new Vector2(1040, 195), 36);
-            CutsceneSpeechLayout.Attach(bubble,dialogue,()=>actor,()=>view);
+            portraitArt = Resources.Load<GuidedTutorialArt>("GuidedTutorialArt");
+            dialogueCard = TutorialPortraitDialogue.Create(ui.transform, "OpeningDialogueCard");
             money = Label("MoneyPlaceholder", ui.transform, new Vector2(0.5f, 0), new Vector2(0, 200), new Vector2(820, 80), 32);
             money.text = "첫 주문으로 가게의 하루를 시작해 보자!"; money.color = new Color(1, 0.88f, 0.45f); money.gameObject.SetActive(false);
-            var hintPanel=Rect("FirstOrderHintPanel",ui.transform,new Vector2(1,.5f),new Vector2(-230,110),new Vector2(400,76));
-            hint = Label("TutorialHint", hintPanel, Vector2.one*.5f, Vector2.zero, new Vector2(360,54),24);
-            hint.text = "Skip - Space";
-            hint.color = new Color(.23f,.10f,.025f);
-            // 첫 주문 안내는 왼쪽 위 HUD 버튼을 가리키며 조리 화면을 가리지 않는다.
-            var artwork=Resources.Load<CookAndRun.Delivery.DeliveryArtAssets>("DeliveryUiArtwork");
-            if(artwork!=null && artwork.stageInfoPanel!=null) {
-                var background=hintPanel.gameObject.AddComponent<Image>();
-                background.sprite=artwork.stageInfoPanel;background.preserveAspect=true;background.raycastTarget=false;
-                hintPanel.sizeDelta=new Vector2(400,400*background.sprite.rect.height/background.sprite.rect.width);
-                hint.rectTransform.anchorMin=new Vector2(.08f,.34f);hint.rectTransform.anchorMax=new Vector2(.92f,.67f);
-                hint.rectTransform.anchoredPosition=hint.rectTransform.sizeDelta=Vector2.zero;
-            }
-            else CookAndRun.Delivery.DeliveryReadableStyle.FramePanel(hintPanel.gameObject);
-            hint.resizeTextForBestFit=true;hint.resizeTextMinSize=18;hint.resizeTextMaxSize=24;
+            skipRing = TutorialSkipRing.Create((RectTransform)ui.transform, font);
             var exclamation=new GameObject("FirstOrderExclamation");exclamation.transform.SetParent(transform,false);
             notice=exclamation.AddComponent<SpriteRenderer>();notice.sprite=settings.orderExclamation;
             notice.sortingLayerID=actor.sortingLayerID;notice.sortingOrder=actor.sortingOrder+1;notice.enabled=false;
-            // 원본 휴대폰 이미지를 전체 높이에 맞춰 보여 주며 화면 안 글자/인물은 다시 그리지 않는다.
+            // 대사창 윗변과 화면 오른쪽 사이에 원본 비율로 휴대폰만 띄운다.
             var phoneRoot=Rect("TutorialPhoneCut",ui.transform,Vector2.one*.5f,Vector2.zero,Vector2.zero);
-            phoneRoot.anchorMin=Vector2.zero;phoneRoot.anchorMax=Vector2.one;
-            phoneRoot.offsetMin=phoneRoot.offsetMax=Vector2.zero;
-            phoneRoot.gameObject.AddComponent<Image>().color=new Color(.035f,.025f,.02f,.96f);
-            phoneCut=phoneRoot.gameObject.AddComponent<CanvasGroup>();phoneCut.alpha=0;
-            var area=Rect("PhoneFitArea",phoneRoot,Vector2.one*.5f,Vector2.zero,Vector2.zero);
-            area.anchorMin=new Vector2(.04f,.04f);area.anchorMax=new Vector2(.96f,.96f);
-            area.offsetMin=area.offsetMax=Vector2.zero;
-            var phone=Rect("TutorialPhoneScreen",area,Vector2.one*.5f,Vector2.zero,Vector2.zero);
+            phoneRoot.anchorMin = new Vector2(.63f, 0);
+            phoneRoot.anchorMax = new Vector2(.98f, .97f);
+            var speech = (RectTransform)dialogueCard.transform;
+            phoneRoot.offsetMin = new Vector2(0, speech.anchoredPosition.y + speech.rect.height + 16);
+            phoneRoot.offsetMax = Vector2.zero;
+            phoneCut = phoneRoot.gameObject.AddComponent<CanvasGroup>();
+            phoneCut.alpha = 0;
+            phoneCut.blocksRaycasts = false;
+            var phone=Rect("TutorialPhoneScreen",phoneRoot,Vector2.one*.5f,Vector2.zero,Vector2.zero);
             phoneScreen=phone.gameObject.AddComponent<Image>();phoneScreen.preserveAspect=true;phoneScreen.raycastTarget=false;
             var fit=phone.gameObject.AddComponent<AspectRatioFitter>();fit.aspectMode=AspectRatioFitter.AspectMode.FitInParent;fit.aspectRatio=2f/3f;
             phoneRoot.gameObject.SetActive(false);
-            hintPanel.SetAsLastSibling();
+            skipRing.transform.parent.SetAsLastSibling();
             Say(null);
         }
         private static RectTransform Rect(string name, Transform parent, Vector2 anchor, Vector2 position, Vector2 size)
@@ -461,14 +449,23 @@ namespace CookAndRun.Opening
             text.horizontalOverflow=HorizontalWrapMode.Wrap;text.verticalOverflow=VerticalWrapMode.Truncate;
             text.resizeTextForBestFit=true;text.resizeTextMinSize=18;text.resizeTextMaxSize=fontSize;return text;
         }
-        private void Say(string text) { bubble.gameObject.SetActive(!string.IsNullOrEmpty(text)); dialogue.text = text ?? ""; }
+        private void Say(string text, Texture2D face = null)
+        {
+            if (string.IsNullOrEmpty(text))
+            {
+                dialogueCard.gameObject.SetActive(false);
+                return;
+            }
+            dialogueCard.Show(text, face);
+        }
         /// <summary>프론트 입력 담당: 오프닝 중 호출. 인자/반환 없음. 연출만 건너뛰며 튜토리얼 안내와 첫 주문 확인은 유지한다.</summary>
         public void Skip() { if (holding && !restored) skip = true; }
         private void Update()
         {
-            if (!GameplayLoadingBridge.IsSystemMenuOpen && Keyboard.current != null &&
-                Keyboard.current.spaceKey.wasPressedThisFrame) Skip();
-            if(hint!=null)hint.transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(hint.text));
+            if (skipRing == null) return;
+            bool visible = holding && !restored && !skip && !GameplayLoadingBridge.IsSystemMenuOpen;
+            skipRing.SetVisible(visible);
+            if (visible && skipRing.Poll()) Skip();
         }
         private void LateUpdate()=>PositionNotice();
         private void PositionNotice()
@@ -485,7 +482,7 @@ namespace CookAndRun.Opening
             if(receipt!=null)receipt.onClick.RemoveListener(CheckOrder);
             CookAndRun.Delivery.Stage1HUD.OpeningOrderPending = false;
             CookAndRun.Delivery.Stage1HUD.OpeningOrderReady = false;
-            hint.text = "";
+            skipRing.SetVisible(false);
             OrderChecked?.Invoke();
             var run=CookAndRun.Delivery.Stage1Run.Instance;
             if(run!=null && run.hud!=null) {

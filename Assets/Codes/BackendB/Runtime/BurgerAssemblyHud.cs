@@ -123,6 +123,14 @@ namespace CookAndRun.Cooking
                 float beside=InCanvas((RectTransform)sharedHud.ordersPanel.transform).xMax-area.xMin+ButtonGap;
                 if(area.width-beside-padding>=160){layoutLeft=beside;available=area.width-layoutLeft-padding;}
             }
+            bool tutorialToolbar = Stage1Run.Instance?.IsTutorial == true && DeliveryUiLayout.GuideCard != null &&
+                (DeliveryUiLayout.Visible(DeliveryUiLayout.GuideCard) || Stage1HUD.ReadingChefDialogue);
+            if (tutorialToolbar)
+            {
+                // 한 버거만 연습하는 조립대에서는 완성·뒤로 버튼을 상단 설명 오른쪽에 모은다.
+                layoutLeft = InCanvas(DeliveryUiLayout.GuideCard).xMax - area.xMin + ButtonGap;
+                available = Mathf.Max(1, area.width - layoutLeft - padding);
+            }
             float rowHeight = Mathf.Clamp(area.height * .065f, 36, 54);
             rowHeight=Mathf.Min(rowHeight,(available-ButtonGap)/(finishSize.x/finishSize.y+backSize.x/backSize.y));
             bool studioToolbar = Stage1Run.Instance != null && Stage1Run.Instance.IsStudio && area.width >= area.height;
@@ -135,7 +143,7 @@ namespace CookAndRun.Cooking
             var finish = new Vector2(rowHeight * finishSize.x / finishSize.y, rowHeight);
             var back = new Vector2(rowHeight * backSize.x / backSize.y, rowHeight);
             float actionsWidth = finish.x + ButtonGap + back.x;
-            bool compact = !studioToolbar && (area.width < area.height || available - actionsWidth - ButtonGap < 520);
+            bool compact = !studioToolbar && (tutorialToolbar || area.width < area.height || available - actionsWidth - ButtonGap < 520);
             float toolbarTop = headerBottom + ButtonGap;
             float draftWidth = compact ? available : Mathf.Min(available - actionsWidth - ButtonGap, rowHeight * 20);
             float toolbarLeft = compact ? layoutLeft : layoutLeft+(available-draftWidth-ButtonGap-actionsWidth)*.5f;
