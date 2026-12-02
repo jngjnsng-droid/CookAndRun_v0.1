@@ -113,20 +113,7 @@ namespace CookAndRun.Delivery
             float width=PanelSize.x-16,left=Mathf.Floor(width*(tight?.68f:.64f)),right=left+16;
             string destination=run.IsTutorial?run.TutorialSource.DestinationLabel:run.IsSchool?SchoolOrderWording.Destination(order.destinationId):order.destinationId+"호";
             Label(content,"Destination","배달지: "+destination+(run.Batch.Delivery.IsCompleted(order.orderId)?" · 완료":""),8,0,left-8,24,16);
-            Label(content,"ContentsHeading","구성 요소",8,tight?22:26,left-8,tight?20:22,tight?14:16);
-            var foods=Amounts(order.expected.foods);
-            int columns=Mathf.Min(4,Mathf.Max(1,foods.Length));float cell=(left-8)/columns;
-            float foodTop=tight?44:50,foodHeight=tight?28:64;
-            for(int i=0;i<foods.Length;i++)ItemCard("Food_"+i,foods[i],8+i%columns*cell,foodTop+i/columns*foodHeight,cell-4,foodHeight-2,tight);
-            float y=foodTop+Mathf.Ceil(foods.Length/(float)columns)*foodHeight+4;
-            for(int b=0;b<order.expected.burgers.Count;b++) {
-                Label(content,b==0?"CookingHeading":"BurgerTitle_"+b,"햄버거 "+(b+1)+" · 구성 재료",8,y,left-8,22,14);y+=tight?22:24;
-                // 조립대의 왼쪽 통부터: 패티, 양상추, 토마토, 치즈, 양파, 올리브, 소스, 빵.
-                var ingredients=Amounts(order.expected.burgers[b].ingredients).OrderBy(a=>IngredientPosition(a.id)).ToArray();
-                int ingredientColumns=tight?6:readingWidth>0?3:4;float ingredientCell=(left-8)/ingredientColumns;float row=tight?42:50;
-                for(int i=0;i<ingredients.Length;i++)ItemCard((b==0?"Item_":"Burger"+b+"_")+ingredients[i].id,ingredients[i],8+i%ingredientColumns*ingredientCell,y+i/ingredientColumns*row,ingredientCell-4,row-2);
-                y+=Mathf.Ceil(ingredients.Length/(float)ingredientColumns)*row+(tight?0:8);
-            }
+            float y = DrawPictureCards(content, art, order, left, tight, readingWidth > 0);
             Label(content,"DeliveryHeading","배달",right,0,width-right-4,24,16);
             int action=0;
             if((order.forbidden&DeliveryAction.Bell)!=0)ActionChip("NoBell",0,"벨 금지",true,right,ref action);
@@ -149,6 +136,26 @@ namespace CookAndRun.Delivery
             line.color=new Color(.61f,.36f,.12f,.35f);line.raycastTarget=false;
             FinishLayout(Mathf.Max(y,deliveryBottom+(tight?8:58)),true);
         }
+        // 일반 학교 주문과 공원 조리에서 음식·재료의 그림과 실제 수량을 같은 형식으로 그린다.
+        internal static float DrawPictureCards(Transform content, DeliveryArtAssets art, DeliveryOrder order,
+            float left, bool tight, bool reading)
+        {
+            Label(content,"ContentsHeading","구성 요소",8,tight?22:26,left-8,tight?20:22,tight?14:16);
+            var foods=Amounts(order.expected.foods);
+            int columns=Mathf.Min(4,Mathf.Max(1,foods.Length));float cell=(left-8)/columns;
+            float foodTop=tight?44:50,foodHeight=tight?28:64;
+            for(int i=0;i<foods.Length;i++)ItemCard(content, art, tight, "Food_"+i,foods[i],8+i%columns*cell,foodTop+i/columns*foodHeight,cell-4,foodHeight-2,tight);
+            float y=foodTop+Mathf.Ceil(foods.Length/(float)columns)*foodHeight+4;
+            for(int b=0;b<order.expected.burgers.Count;b++) {
+                Label(content,b==0?"CookingHeading":"BurgerTitle_"+b,"햄버거 "+(b+1)+" · 구성 재료",8,y,left-8,22,14);y+=tight?22:24;
+                // 조립대의 왼쪽 통부터: 패티, 양상추, 토마토, 치즈, 양파, 올리브, 소스, 빵.
+                var ingredients=Amounts(order.expected.burgers[b].ingredients).OrderBy(a=>IngredientPosition(a.id)).ToArray();
+                int ingredientColumns=tight?6:reading?3:4;float ingredientCell=(left-8)/ingredientColumns;float row=tight?42:50;
+                for(int i=0;i<ingredients.Length;i++)ItemCard(content, art, tight, (b==0?"Item_":"Burger"+b+"_")+ingredients[i].id,ingredients[i],8+i%ingredientColumns*ingredientCell,y+i/ingredientColumns*row,ingredientCell-4,row-2);
+                y+=Mathf.Ceil(ingredients.Length/(float)ingredientColumns)*row+(tight?0:8);
+            }
+            return y;
+        }
         static Amount[] Amounts(System.Collections.Generic.IEnumerable<Amount> source) => source.GroupBy(a=>a.id)
             .Select(g=>new Amount(g.Key,Name(g.First()),g.Sum(a=>a.count))).Where(a=>a.count>0).ToArray();
         static int IngredientPosition(string id)
@@ -157,9 +164,10 @@ namespace CookAndRun.Delivery
             int index=System.Array.IndexOf(positions,id);return index<0?positions.Length:index;
         }
         // 이름과 수량을 같은 줄에 붙여 위아래의 다른 재료 수량으로 오해하지 않게 한다.
-        void ItemCard(string objectName,Amount item,float x,float y,float width,float height,bool inline=false)
+        static void ItemCard(Transform content, DeliveryArtAssets art, bool tight, string objectName,
+            Amount item, float x, float y, float width, float height, bool inline = false)
         {
-            bool tight=assemblyMode && readingWidth<=0;float iconSize=tight?20:28;
+            float iconSize=tight?20:28;
             var card=Rect(content,objectName,x,y,width,height);
             var icon=Rect(card,"Icon",inline?0:(width-iconSize)/2,1,iconSize,iconSize).gameObject.AddComponent<Image>();
             icon.sprite=art?.Food(item.id);icon.preserveAspect=true;icon.raycastTarget=false;

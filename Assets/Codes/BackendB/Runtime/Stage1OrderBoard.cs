@@ -196,6 +196,14 @@ namespace CookAndRun.Delivery
             if(SchoolSideView){SchoolDestinationOrder(order);return;}
             if(run.IsSchool){SchoolSummary(order);return;}
             if(destinationMode){ResidentialOrder(order);return;}
+            if (IdentifyByAppearance && readingWidth <= 0 &&
+                (assemblyMode || SceneManager.GetActiveScene().name == "Kitchen"))
+            {
+                Label(content,"Destination","주문 " + (selected + 1),8,0,ContentWidth-16,24,16);
+                float bottom = SchoolOrderBoard.DrawPictureCards(content, art, order, ContentWidth-8, tight: true, reading: false);
+                SizeOrderContent(ContentWidth, bottom);
+                return;
+            }
             string destination=run.IsTutorial?run.TutorialSource.DestinationLabel:run.DestinationLabel(order.destinationId);
             string orderHeading = IdentifyByAppearance ? "주문 " + (selected + 1) : "배달지: " + destination;
             Label(content,"Destination",orderHeading+
@@ -208,7 +216,8 @@ namespace CookAndRun.Delivery
             }
             Label(content,"CookingHeading","조리",278,0,244,24,16);
             bool ordered=order.expected.burgers.Any(b=>b.layers?.Count>0);
-            string convention = order.strictBurgerRecipe ? "조립 순서 · 아래에서 위로" :
+            string convention = order.ignoreBurgerLayerOrder ? "조립 순서 무관" :
+                order.strictBurgerRecipe ? "조립 순서 · 아래에서 위로" :
                 ordered ? "특수 주문: 아래→위 순서대로" : "기본: 전 재료 1개 · 빵은 위아래";
             Label(content,"BasicConvention",convention,278,26,244,24,13);
             float cookingBottom=52;
@@ -216,6 +225,7 @@ namespace CookAndRun.Delivery
             float minimumSequenceHeight = expandedKitchen && !parkDelivery ? 64 : 96;
             for(int b=0;b<order.expected.burgers.Count;b++) {
                 if(order.expected.burgers.Count>1){Label(content,"BurgerChanges_"+b,"햄버거 "+(b+1),278,cookingBottom,244,24,14);cookingBottom+=26;}
+                if (order.ignoreBurgerLayerOrder) continue;
                 if(order.expected.burgers[b].layers?.Count>0) {
                     var sequence=Label(content,"LayerOrder_"+b,DeliveryJudge.LayerDescription(order.expected.burgers[b]),278,cookingBottom,244,100,15);
                     sequence.fontSize=expandedKitchen?17:15;
@@ -337,7 +347,7 @@ namespace CookAndRun.Delivery
             for(int b=0;b<order.expected.burgers.Count;b++) {
                 if(order.expected.burgers.Count>1){Label(content,"BurgerTitle_"+b,"햄버거 "+(b+1),8,y,width-16,24,15);y+=26;}
                 var burger = order.expected.burgers[b];
-                if (order.strictBurgerRecipe)
+                if (order.strictBurgerRecipe && !order.ignoreBurgerLayerOrder)
                 {
                     var sequence = Label(content, "LayerOrder_" + b, "아래→위: " + DeliveryJudge.LayerDescription(burger), 8, y, width - 16, 60, 16);
                     float height = Mathf.Max(parkDelivery ? 54 : 28, sequence.preferredHeight + 8);

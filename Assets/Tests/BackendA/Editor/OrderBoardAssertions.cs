@@ -6,11 +6,11 @@ using UnityEngine.UI;
 
 internal static class OrderBoardAssertions
 {
-    internal static void Picture(Transform panel,DeliveryOrder order)
+    internal static void Picture(Transform panel,DeliveryOrder order,bool cooking = false)
     {
         var details=panel.Find("OrderViewport/Details");Assert.IsNotNull(details);
         Assert.IsNull(details.Find("SchoolOriginalRequest"),"일반 주문은 중복 문장 없이 공통 그림 구성");
-        Assert.IsNotNull(details.Find("Destination"));Assert.IsNotNull(details.Find("ContentsHeading"));Assert.IsNotNull(details.Find("DeliveryHeading"));
+        Assert.IsNotNull(details.Find("Destination"));Assert.IsNotNull(details.Find("ContentsHeading"));Assert.AreEqual(!cooking, details.Find("DeliveryHeading") != null);
         var art=Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork");int expectedCount=0;
         var foods=order.expected.foods.GroupBy(a=>a.id).Where(g=>g.Sum(a=>a.count)>0).ToArray();
         for(int i=0;i<foods.Length;i++){Item(details.Find("Food_"+i),foods[i].Key,foods[i].Sum(a=>a.count),art);expectedCount++;}
@@ -32,6 +32,7 @@ internal static class OrderBoardAssertions
                 Assert.Greater(generator.verts.Count,4,text.name+" 문자가 줄 높이 때문에 통째로 잘리지 않아야 한다.");
             }
         }
+        if (cooking) return;
         Action(details,"NoBell",(order.forbidden&DeliveryAction.Bell)!=0,true);
         Action(details,"NoKnock",(order.forbidden&DeliveryAction.Knock)!=0,true);
         Action(details,"Ring",(order.required&DeliveryAction.Bell)!=0,false);
