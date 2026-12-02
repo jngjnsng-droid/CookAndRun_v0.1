@@ -40,13 +40,27 @@ public sealed class Stage3RuleBriefingTests
         var visibleCanvases=Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Where(c=>c.isActiveAndEnabled).ToArray();
         Assert.AreEqual(1,visibleCanvases.Length,"이름 전용 Canvas만 표시한다.");
         Assert.AreEqual("Stage3TitleCanvas",visibleCanvases[0].name);
+        var title = visibleCanvases[0].transform.Find("Stage3TitleBanner");
+        var rect = (RectTransform)title;
+        Assert.AreEqual(new Vector2(.5f, 1), rect.anchorMin);
+        Assert.AreEqual(new Vector2(0, -56), rect.anchoredPosition);
+        Assert.AreEqual(new Vector2(760, 190), rect.sizeDelta);
+        Assert.IsNotEmpty(title.GetComponentsInChildren<RawImage>());
+        var labels = title.GetComponentsInChildren<Text>();
+        CollectionAssert.AreEqual(new[] { "STAGE 3", "드리우는 그림자" }, labels.Select(label => label.text));
+        foreach (var label in labels)
+        {
+            Assert.AreSame(DeliveryReadableStyle.GameFont, label.font);
+            Assert.LessOrEqual(label.preferredWidth, label.rectTransform.rect.width);
+            Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height);
+        }
         var inventory=Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).First(c=>c.GetComponentsInChildren<RectTransform>(true).Any(t=>t.name=="CookInven"));
         Assert.IsFalse(inventory.enabled,"인벤토리도 이름 표시 중 숨긴다.");
         Assert.IsFalse(flow.CanAcceptActions);Assert.IsFalse(run.hud.ordersPanel.activeSelf);
         Capture("Title");
         yield return Until(()=>Guide()!=null && Guide().IsVisible);
         var kitchen=Guide();
-        Assert.That(Time.unscaledTime-titleStarted,Is.InRange(2.8f,3.6f),"이름은 약 3초 표시한다.");
+        Assert.That(Time.unscaledTime-titleStarted,Is.InRange(3.8f,4.6f),"이름을 3초 표시하고 1초 페이드한다.");
         Assert.IsTrue(inventory.enabled,"이름 표시 후 기존 인벤토리 Canvas 상태를 복구한다.");
         Assert.IsFalse(run.hud.Stage3IntroductionVisible,"이름 배너가 끝난 뒤 주방 안내를 표시한다.");
         Assert.AreEqual(titleSeconds,flow.Session.RemainingSeconds,"이름 표시부터 안내까지 시간을 보류한다.");

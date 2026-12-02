@@ -40,21 +40,23 @@ namespace CookAndRun.Delivery
         Stage1Run run;
         int introductionAttempt = -1;
         float introductionAge;
-        const float Stage3TitleSeconds=3;
+        const float TitleHoldSeconds=3;
+        const float Stage3TitleFadeSeconds=1;
+        const string Stage3Title="드리우는 그림자";
         Canvas titleOnlyCanvas;
         RectTransform titleOnlyBanner;
         RectTransform titleOnlyFrame;
         readonly System.Collections.Generic.Dictionary<Canvas,bool> titleHiddenCanvases=new System.Collections.Generic.Dictionary<Canvas,bool>();
         /// <summary>프론트/검증 읽기: 현재 3번 스테이지 이름 배너의 표시 상태. 시간이나 진행 상태는 변경하지 않는다.</summary>
         public bool Stage3IntroductionVisible => run != null && run.StageNumber == 3 &&
-            introductionAttempt == run.AttemptToken && introductionAge < Stage3TitleSeconds &&
+            introductionAttempt == run.AttemptToken && introductionAge < TitleHoldSeconds + Stage3TitleFadeSeconds &&
             Flow.IsKitchenScene(SceneManager.GetActiveScene().name) && !AssemblyOpen;
         Stage1OrderBoard orderBoard;
-        /// <summary>3번 시작 안내 담당이 자기 입력/시계 잠금을 유지한 채 호출한다. 이름 전용 배너를 3초(실시간) 표시하고 다른 Canvas를 숨긴다.
+        /// <summary>3번 시작 안내가 입력/시계 잠금을 유지한 채 호출한다. 제목을 3초 표시하고 1초 동안 페이드하며 다른 Canvas를 숨긴다.
         /// 반환 뒤 다음 규칙 안내로 진행한다. 취소/다른 회차에는 배너를 정리하며 A의 시간/재화를 직접 변경하지 않는다.</summary>
         public System.Collections.IEnumerator PresentStage3Introduction()
         {
-            yield return PresentStageIntroduction(3, "경쟁사의 견제");
+            yield return PresentStageIntroduction(3, Stage3Title);
         }
         /// <summary>5번 프론트 시작 담당이 잠금 유지 중 호출. 기존 3초 제목 배너를 재사용한다. 시간/주문 변경 없음.</summary>
         public System.Collections.IEnumerator PresentStage5Introduction()
@@ -69,8 +71,12 @@ namespace CookAndRun.Delivery
             introductionAge=0;
             CloseOrders();
             BuildTitleOnlyCanvas(stage, title);
+            var opacity = titleOnlyBanner.GetComponent<CanvasGroup>();
+            float duration = TitleHoldSeconds + (opacity != null ? Stage3TitleFadeSeconds : 0);
             try {
-                while(run!=null && !run.Ended && run.AttemptToken==attempt && introductionAge<Stage3TitleSeconds) {
+                while(run!=null && !run.Ended && run.AttemptToken==attempt && introductionAge<duration) {
+                    if (opacity != null)
+                        opacity.alpha = 1 - Mathf.Clamp01((introductionAge - TitleHoldSeconds) / Stage3TitleFadeSeconds);
                     HideOtherTitleCanvases();
                     LayoutTitleOnly();
                     RefreshVisibility();
@@ -79,7 +85,7 @@ namespace CookAndRun.Delivery
                     if (!GameplayLoadingBridge.IsSystemMenuOpen) introductionAge+=Time.unscaledDeltaTime;
                 }
             } finally {
-                if(introductionAttempt==attempt)introductionAge=Stage3TitleSeconds;
+                if(introductionAttempt==attempt)introductionAge=duration;
                 RestoreTitleCanvases();
                 RefreshVisibility();
                 RefreshResponsiveLayout();
@@ -94,6 +100,16 @@ namespace CookAndRun.Delivery
             scaler.referenceResolution=new Vector2(1280,720);scaler.matchWidthOrHeight=.5f;
             titleOnlyBanner=new GameObject("Stage3TitleBanner",typeof(RectTransform)).GetComponent<RectTransform>();
             titleOnlyBanner.SetParent(host.transform,false);
+            if (stage == 3)
+            {
+                var sprite = Resources.LoadAll<Sprite>("Stage3TitleFrame").FirstOrDefault();
+                if (sprite != null)
+                {
+                    scaler.referenceResolution = new Vector2(1920, 1080);
+                    BuildStage3Title(sprite, title);
+                    return;
+                }
+            }
             titleOnlyFrame=TitleDecoration("TitleFrame",Vector2.one*.5f,Vector2.zero,Vector2.zero,Color.white);
             var frame=titleOnlyFrame.GetComponent<Image>();frame.sprite=stagePanel.sprite;frame.preserveAspect=false;
             TitleText("StageNumber","STAGE " + stage,27,new Vector2(0,22),new Color(.69f,.13f,.07f));
@@ -108,10 +124,68 @@ namespace CookAndRun.Delivery
             }
             LayoutTitleOnly();
         }
-        void TitleText(string name,string value,int font,Vector2 position,Color color)
+        void BuildStage3Title(Sprite sprite, string title)
+        {
+            var rect = titleOnlyBanner;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, 1);
+            rect.anchoredPosition = new Vector2(0, -56);
+            rect.sizeDelta = new Vector2(760, 190);
+            var opacity = rect.gameObject.AddComponent<CanvasGroup>();
+            opacity.interactable = false;
+            opacity.blocksRaycasts = false;
+            DrawStage3TitleFrame(sprite);
+            TitleText("StageNumber", "STAGE 3", 54, new Vector2(0, 39), new Color32(180, 7, 3, 255), new Vector2(270, 74));
+            TitleText("StageName", title, 66, new Vector2(0, -25), new Color32(50, 23, 8, 255), new Vector2(520, 86));
+        }
+        void DrawStage3TitleFrame(Sprite sprite)
+        {
+            // 원본 팻말의 글자 부분만 같은 높이의 빈 바탕으로 대체한다.
+            // 조각이 겹치지 않아 페이드 중에도 원본 글자가 비치지 않는다.
+            const float artWidth = 2056;
+            const float artHeight = 505;
+            var parent = titleOnlyBanner;
+            var texture = sprite.texture;
+            var source = sprite.rect;
+            var size = parent.sizeDelta;
+            float scale = Mathf.Min(size.x / artWidth, size.y / artHeight);
+            var artOrigin = new Vector2(-artWidth * scale * .5f, size.y * .5f - artHeight * scale);
+            var anchor = Vector2.one * .5f;
+
+            void Draw(float x, float y, float width, float height, float sourceX, float sourceWidth)
+            {
+                var position = artOrigin + new Vector2(x + width * .5f, y + height * .5f) * scale;
+                var piece = new GameObject("BannerArt", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+                var rect = piece.rectTransform;
+                rect.SetParent(parent, false);
+                rect.anchorMin = rect.anchorMax = anchor;
+                rect.anchoredPosition = position;
+                rect.sizeDelta = new Vector2(width, height) * scale;
+                piece.texture = texture;
+                piece.uvRect = new Rect(
+                    (source.x + sourceX * source.width / artWidth) / texture.width,
+                    (source.y + y * source.height / artHeight) / texture.height,
+                    sourceWidth * source.width / artWidth / texture.width,
+                    height * source.height / artHeight / texture.height);
+                piece.raycastTarget = false;
+            }
+
+            void DrawTextBand(float y, float height, float left, float right, float blank)
+            {
+                Draw(0, y, left, height, 0, left);
+                Draw(left, y, right - left, height, blank, 16);
+                Draw(right, y, artWidth - right, height, right, artWidth - right);
+            }
+
+            Draw(0, 0, artWidth, 90, 0, artWidth);
+            DrawTextBand(90, 192, 560, 1512, 1530);
+            Draw(0, 282, artWidth, 1, 0, artWidth);
+            DrawTextBand(283, 137, 702, 1378, 670);
+            Draw(0, 420, artWidth, artHeight - 420, 0, artWidth);
+        }
+        void TitleText(string name,string value,int font,Vector2 position,Color color,Vector2? size=null)
         {
             var rect=new GameObject(name,typeof(RectTransform),typeof(Text)).GetComponent<RectTransform>();
-            rect.SetParent(titleOnlyBanner,false);rect.anchoredPosition=position;rect.sizeDelta=new Vector2(380,42);
+            rect.SetParent(titleOnlyBanner,false);rect.anchoredPosition=position;rect.sizeDelta=size ?? new Vector2(380,42);
             var label=rect.GetComponent<Text>();DeliveryReadableStyle.TextStyle(label,font,true);
             label.text=value;label.color=color;label.alignment=TextAnchor.MiddleCenter;label.raycastTarget=false;
         }
@@ -123,7 +197,7 @@ namespace CookAndRun.Delivery
         }
         void LayoutTitleOnly()
         {
-            if(titleOnlyBanner==null || titleOnlyCanvas==null)return;
+            if(titleOnlyBanner==null || titleOnlyCanvas==null || titleOnlyFrame==null)return;
             float width=Mathf.Min(560,((RectTransform)titleOnlyCanvas.transform).rect.width-32);
             titleOnlyBanner.anchorMin=titleOnlyBanner.anchorMax=titleOnlyBanner.pivot=new Vector2(.5f,1);
             titleOnlyBanner.anchoredPosition=new Vector2(0,-24);titleOnlyBanner.sizeDelta=new Vector2(width,width*124/560);
@@ -387,7 +461,7 @@ namespace CookAndRun.Delivery
             int seconds=tutorial?(int)session.ElapsedSeconds:(int)Math.Ceiling(session.RemainingSeconds);
             status.text=$"{seconds/60:00}:{seconds%60:00}";
             walletValue.text=$"{session.Wallet:N0}원";
-            stageSummary.text=run!=null && run.StageNumber==3 ? "<color=#B12418>STAGE 3</color>\n경쟁사의 견제" : tutorial?$"STAGE {session.ChapterNumber} · 튜토리얼":$"STAGE {session.ChapterNumber}{(Flow.Instance!=null && Flow.Instance.IsDeliveryPractice?" · 연습":"")}   수익 {session.ChapterRevenue:N0} / {session.CurrentRules.RevenueTarget:N0}원";
+            stageSummary.text=run!=null && run.StageNumber==3 ? $"<color=#B12418>STAGE 3</color>\n{Stage3Title}" : tutorial?$"STAGE {session.ChapterNumber} · 튜토리얼":$"STAGE {session.ChapterNumber}{(Flow.Instance!=null && Flow.Instance.IsDeliveryPractice?" · 연습":"")}   수익 {session.ChapterRevenue:N0} / {session.CurrentRules.RevenueTarget:N0}원";
             FitCounterValue(status);FitCounterValue(walletValue);
         }
         Rect InHudSpace(RectTransform target,RectTransform root)
@@ -475,7 +549,7 @@ namespace CookAndRun.Delivery
             RefreshCounters();
             bool kitchen=CookAndRun.Progression.GameFlowController.IsKitchenScene(SceneManager.GetActiveScene().name);
             if (!kitchen && run.StageNumber == 3 && introductionAttempt == run.AttemptToken)
-                introductionAge = Stage3TitleSeconds;
+                introductionAge = TitleHoldSeconds + Stage3TitleFadeSeconds;
             if (run.StageNumber == 3 && kitchen && f.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive)
             {
                 if (introductionAttempt != run.AttemptToken)

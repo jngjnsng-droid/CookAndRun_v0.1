@@ -75,7 +75,7 @@ public sealed class Stage3DeliveryTests
         var counterTimer=(Image)typeof(Stage1HUD).GetField("timerPanel",fields).GetValue(hud);
         Assert.IsTrue(banner.gameObject.activeInHierarchy);
         StringAssert.Contains("STAGE 3",title.text);
-        StringAssert.Contains("경쟁사의 견제",title.text);
+        StringAssert.Contains("드리우는 그림자",title.text);
         StringAssert.DoesNotContain("수익",title.text);
         Assert.IsFalse(money.gameObject.activeInHierarchy);
         Assert.IsFalse(counterTimer.gameObject.activeInHierarchy);
@@ -102,7 +102,7 @@ public sealed class Stage3DeliveryTests
         Assert.IsTrue(flow.TryFailStage3(run.AttemptToken));
         run.Retry();
         yield return Until(()=>banner.gameObject.activeInHierarchy);
-        StringAssert.Contains("경쟁사의 견제",title.text);
+        StringAssert.Contains("드리우는 그림자",title.text);
     }
     static void CaptureKitchen(string name)
     {
