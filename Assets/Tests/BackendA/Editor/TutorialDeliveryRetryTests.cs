@@ -94,8 +94,12 @@ public sealed class TutorialDeliveryRetryTests
         Assert.IsTrue(run.TryReceiveCookedBag(new Bag{id="packed-checkpoint",contents=actual},run.AttemptToken));
         Assert.IsTrue(flow.LoadGameplayScene(run.DeliveryScene));yield return Ready(run.DeliveryScene);yield return null;
         var c=Object.FindFirstObjectByType<TutorialDeliveryController>();
+        yield return TutorialTestActions.AcceptChefLine("어디로 가야 했더라?");
+        run.hud.OpenOrders();yield return null;yield return null;
+        run.hud.CloseOrders();
+        yield return TutorialTestActions.AcceptChefLine("튜토리얼 주택이구나?");
         Assert.IsTrue(c.CanShowGuide);Assert.IsTrue(((GameObject)Field(Guide(),"panel")).activeSelf);
-        StringAssert.Contains("표시된 집",((UnityEngine.UI.Text)Field(Guide(),"instruction")).text);
+        StringAssert.Contains("화살표를 따라 이동하세요",((UnityEngine.UI.Text)Field(Guide(),"instruction")).text);
         var arrow=((UnityEngine.UI.Image)Field(Guide(),"targetArrow")).rectTransform;
         var guideCanvas=(RectTransform)Guide().transform;
         Assert.IsTrue(guideCanvas.rect.Contains(arrow.anchoredPosition),"화면 밖 목적지 화살표도 화면 안에 표시");

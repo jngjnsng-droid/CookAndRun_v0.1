@@ -81,8 +81,12 @@ namespace CookAndRun.Cooking
             {
                 for (int i = 0; i < 4; i++) OwnIcon((FoodItem)((int)FoodItem.ColaCan + i), KitchenFoodSprites.Beverage(config, i));
                 OwnIcon(FoodItem.FrenchFries, KitchenFoodSprites.CookedFries(config));
-                OwnIcon(FoodItem.Burger, KitchenFoodSprites.Crop(config.burgerInventoryTexture, new Rect(1688,230,350,310), new Vector2(2170,725), "PackedBurger"));
             }
+            // 완성 버튼에서 자른 이미지는 불투명 배경이 포장 칸의 선택색을 가린다.
+            var burgerIcon = Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork")?.Food("burger");
+            if (burgerIcon != null) icons[FoodItem.Burger] = burgerIcon;
+            else if (config != null)
+                OwnIcon(FoodItem.Burger, KitchenFoodSprites.Crop(config.burgerInventoryTexture, new Rect(1688,230,350,310), new Vector2(2170,725), "PackedBurger"));
             var assembly=Resources.Load<GameObject>("BurgerAssemblyOverlay")?.GetComponentInChildren<BurgerAssemblyController>(true);
             if(assembly!=null)foreach(BurgerIngredient ingredient in Enum.GetValues(typeof(BurgerIngredient))) {
                 var sprite=assembly.IngredientArtwork(ingredient);

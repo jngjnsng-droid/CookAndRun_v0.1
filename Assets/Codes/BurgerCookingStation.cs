@@ -93,7 +93,8 @@ namespace CookAndRun.Cooking
 
         private bool CanInteract()
         {
-            if (GameplayLoadingBridge.IsTutorialMode && GameplayLoadingBridge.GuideStep != TutorialGuideStep.AssembleBurger) return false;
+            if (GameplayLoadingBridge.IsTutorialMode && (GameplayLoadingBridge.GuideStep != TutorialGuideStep.AssembleBurger ||
+                CookAndRun.Delivery.Stage1HUD.ReadingChefDialogue)) return false;
             if (player != null && !CookAndRun.Stage5.Stage5KitchenPresentation.CanUseKitchenAt(player.position)) return false;
             if (!isActiveAndEnabled || config == null || stock == null || player == null ||
                 !player.gameObject.activeInHierarchy || inputBlocked || BurgerAssemblyOverlay.BlocksKitchenInput || Time.timeScale <= 0 ||

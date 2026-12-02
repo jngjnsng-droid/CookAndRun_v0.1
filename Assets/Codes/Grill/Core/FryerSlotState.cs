@@ -28,6 +28,18 @@ namespace CookAndRun.Cooking
             : State == PattyState.Cooked ? 7 : 1 + Math.Min(5, (int)(ElapsedSeconds / CookSeconds * 6));
         /// <summary>조리 담당이 프레임마다 게임 시간 delta(초)를 전달한다. 일시정지 0에서는 진행하지 않는다.</summary>
         public void Tick(double delta) => cooking.Tick(delta, CookSeconds, BurnAfterSeconds);
+        /// <summary>조리 담당이 초 단위 delta를 전달한다. 첫 튜토리얼 바구니는 음료 회수 전까지, 재시도 스킵은 완성 시점까지만 진행한다.</summary>
+        public void TickUntilCooked(double delta)
+        {
+            if (State == PattyState.Cooking)
+                cooking.Tick(Math.Min(delta, Math.Max(0, CookSeconds - ElapsedSeconds)), CookSeconds, double.PositiveInfinity);
+        }
+        /// <summary>조리 담당이 튜토리얼에서 주문한 음료를 챙긴 직후 호출한다. 조리 중이거나 완성된 바구니를 태우며 음식은 지급하지 않는다.</summary>
+        public void Overcook()
+        {
+            if (State == PattyState.Cooking || State == PattyState.Cooked)
+                Tick(Math.Max(0, CookSeconds + BurnAfterSeconds - ElapsedSeconds) + .001);
+        }
         /// <summary>자동 기계 전용 칸의 시간 담당이 게임 시간 delta(초)와 한 개 입고 콜백을 전달한다.
         /// 일시정지/잘못된 delta는 무시하고, 회수 실패는 완성 상태를 보존한다. 한 호출에서 최대 한 개만 이송한다.</summary>
         public void TickAutomatic(double delta, Func<bool> tryStore)

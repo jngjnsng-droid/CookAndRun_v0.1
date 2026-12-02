@@ -24,14 +24,15 @@ namespace CookAndRun.Cooking
         private SpriteRenderer prompt;
         private bool inputBlocked;
         private int selectedSlotIndex = -1;
+        private static readonly PattyState[] TutorialSlotOrder = { PattyState.Cooked, PattyState.Burnt, PattyState.Cooking };
         private Slot TutorialSlot
         {
             get
             {
                 if(slots==null||slots.Length==0)return null;
-                foreach(var state in new[]{PattyState.Cooked,PattyState.Burnt,PattyState.Cooking})
+                foreach(var state in TutorialSlotOrder)
                     foreach(var slot in slots)if(slot?.state!=null&&slot.state.State==state)return slot;
-                return slots[0];
+                return slots[selectedSlotIndex < 0 ? 0 : selectedSlotIndex];
             }
         }
         /// <summary>튜토리얼 프론트의 중복 안내 숨김용 기존 F 표시. 표시만 숨기며 입력 판정은 바꾸지 않는다.</summary>
@@ -46,10 +47,10 @@ namespace CookAndRun.Cooking
 
         /// <summary>표시 담당이 읽는 선택된 튀김 칸(왼쪽 0, 오른쪽 1). 접근/입력 불가면 -1.</summary>
         public int SelectedSlotIndex => selectedSlotIndex;
-        /// <summary>조리 담당이 읽는 완성까지의 게임 시간(초). 패티 시간의 1.5배다.</summary>
-        public double CookSeconds => slots != null ? slots[0].state.CookSeconds : 0;
-        /// <summary>튜토리얼 표시 담당이 완성 후 타기까지의 실제 시간(초)을 읽는다. 상태 변경은 하지 않는다.</summary>
-        public double BurnAfterSeconds => slots != null ? slots[0].state.BurnAfterSeconds : 0;
+        /// <summary>튜토리얼 표시 담당이 읽는 안내 바구니의 완성까지 게임 시간(초). 설치 전에는 0이다.</summary>
+        public double CookSeconds => TutorialSlot?.state?.CookSeconds ?? 0;
+        /// <summary>튜토리얼 표시 담당이 읽는 안내 바구니의 완성 후 타기까지 게임 시간(초). 설치 전에는 0이다.</summary>
+        public double BurnAfterSeconds => TutorialSlot?.state?.BurnAfterSeconds ?? 0;
         /// <summary>표시/검증 담당이 0~1 칸의 현재 조리 상태를 읽는다. 범위 밖은 Empty.</summary>
         public PattyState GetSlotState(int index) => slots != null && index >= 0 && index < slots.Length ? slots[index].state.State : PattyState.Empty;
         /// <summary>공유 F 라우터가 접근 가능한 가장 가까운 튀김 칸까지의 거리 제곱을 읽는다. 불가하면 양의 무한대.</summary>
@@ -112,7 +113,12 @@ namespace CookAndRun.Cooking
         private void OnDisable() { GrillInteractionInput.Unregister(this); if (prompt != null) prompt.enabled = false; }
         private bool CanInteract()
         {
-            if (GameplayLoadingBridge.IsTutorialMode && GameplayLoadingBridge.GuideStep != TutorialGuideStep.FryFries) return false;
+            if (GameplayLoadingBridge.IsTutorialMode)
+            {
+                var step = GameplayLoadingBridge.GuideStep;
+                if (CookAndRun.Delivery.Stage1HUD.ReadingChefDialogue ||
+                    (step != TutorialGuideStep.RetryFries && (step != TutorialGuideStep.FryFries || TutorialCookingState != PattyState.Empty))) return false;
+            }
             if (player != null && !CookAndRun.Stage5.Stage5KitchenPresentation.CanUseKitchenAt(player.position)) return false;
             if (!isActiveAndEnabled || slots == null || player == null || !player.gameObject.activeInHierarchy ||
                 inventory == null || inputBlocked || BurgerAssemblyOverlay.BlocksKitchenInput || Time.timeScale <= 0 || Input.GetKeyDown(KeyCode.Escape)) return false;
@@ -125,8 +131,11 @@ namespace CookAndRun.Cooking
         {
             float best = config.interactionDistance * config.interactionDistance;
             int result = -1;
+            var occupied = GameplayLoadingBridge.IsTutorialMode ? TutorialSlot : null;
+            if (occupied?.state.State == PattyState.Empty) occupied = null;
             for (int i = 0; i < slots.Length; i++)
             {
+                if (occupied != null && slots[i] != occupied) continue;
                 float distance = ((Vector2)(player.position - slots[i].point.position)).sqrMagnitude;
                 if (distance <= best && (result < 0 || distance < best)) { best = distance; result = i; }
             }

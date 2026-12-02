@@ -461,24 +461,24 @@ namespace CookAndRun.Progression
             return true;
         }
         bool pendingPattySkip,pendingFriesSkip;
-        /// <summary>조리 설명의 Space 입력 담당 호출. fries=true는 감자튀김, false는 패티.
+        /// <summary>조리 설명의 S 입력 담당 호출. fries=true는 재시도 감자튀김, false는 패티.
         /// 조작 가능한 해당 0번 조리 단계에서 한 번만 true다. 중복/정지/로딩/다른 단계는 false.
         /// B는 ConsumeTutorialCookingSkip으로 요청을 한 번 소비해 진행 중 슬롯의 대기만 건너뛰며 회수/지급은 기존 상호작용을 사용한다.</summary>
         public bool ConfirmTutorialCookingLesson(bool fries)
         {
             if(!TutorialMode || !CanAcceptActions || SceneManager.GetActiveScene().name!="Kitchen" ||
-                TutorialGuide.Step!=(fries?TutorialGuideStep.FryFries:TutorialGuideStep.CookPatty) ||
+                TutorialGuide.Step!=(fries?TutorialGuideStep.RetryFries:TutorialGuideStep.CookPatty) ||
                 (fries?TutorialFriesLessonRead:TutorialPattyLessonRead))return false;
             if(fries){TutorialFriesLessonRead=true;pendingFriesSkip=true;}else{TutorialPattyLessonRead=true;pendingPattySkip=true;}
             Publish();return true;
         }
 
         /// <summary>조리 시간 소유자 B가 Cooking 슬롯의 Tick 직전에 호출. fries=true는 튀김, false는 패티.
-        /// 수락된 Space 요청을 한 번만 소비하면 true. 요청 없음/로딩/정지/다른 단계는 false다.
+        /// 수락된 S 요청을 한 번만 소비하면 true. 요청 없음/로딩/정지/다른 단계는 false다.
         /// true일 때 해당 슬롯만 완성 시점까지 진행한다. 음식 회수·지급은 기존 F 상호작용을 유지한다.</summary>
         public bool ConsumeTutorialCookingSkip(bool fries)
         {
-            if(!TutorialMode || !CanAcceptActions || TutorialGuide.Step!=(fries?TutorialGuideStep.FryFries:TutorialGuideStep.CookPatty))return false;
+            if(!TutorialMode || !CanAcceptActions || TutorialGuide.Step!=(fries?TutorialGuideStep.RetryFries:TutorialGuideStep.CookPatty))return false;
             bool pending=fries?pendingFriesSkip:pendingPattySkip;
             if(fries)pendingFriesSkip=false;else pendingPattySkip=false;
             return pending;
@@ -820,7 +820,12 @@ namespace CookAndRun.Progression
         {
             if(!TutorialMode || !CanAcceptActions || token!=Session.RunId || !tutorialDeliveryReported || tutorialSucceeded || Phase!=OrderPhase.AwaitingOrder)return false;
             tutorialDeliveryReported=false;
-            if(deliveryOnly)TutorialGuide.RestartDelivery();else TutorialGuide.RestartCooking();
+            if(deliveryOnly)TutorialGuide.RestartDelivery();
+            else
+            {
+                TutorialGuide.RestartCooking();
+                TutorialFriesLessonRead = pendingFriesSkip = false;
+            }
             Publish();return true;
         }
 

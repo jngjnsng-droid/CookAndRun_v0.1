@@ -763,8 +763,9 @@ NPC가 문을 닫을 때 `handleGrip`의 복제 손을 표시하지 않는다. `
 - 소개의 단일 시작 버튼에서 `GameFlowController.ConfirmTutorialRules()`가 `TutorialGuide.RulesExplained`를 기록한 뒤 `ConfirmTutorialBriefing()`을 요청한다. 새 회차 Reset은 두 확인을 초기화한다. 정상 흐름의 달리기 완료는 곧바로 CookPatty로 진행한다. 종전 StageRules 값은 확인하지 않은 회차의 호환 경로로 유지한다.
 - 첫 주문을 펼치면 화살표와 외곽선이 변경 재료 내역을 가리킨다. 설명창의 `space-다음으로`는 한 번 눌러 사이드·음료, 닫기 순으로 넘긴다. 주문/닫기 버튼 동작과 주문 데이터는 유지한다.
 - 이동/달리기 눌림 키는 원본 아틀라스 UV에서 밝은 키 면만 주황색으로 바꾼다. 별도 강조 이미지나 크기 변경 없이 원본 외곽선·글자·알파·가로세로 비율을 유지한다.
-- 패티/튀김을 실제 시작한 뒤 `TutorialCookingLesson`이 오른쪽에서 조리 중/완성/탐 이미지와 노란색·빨간색 게이지를 설명한다. 원본 음식/게이지 Sprite는 유지하며 가로세로 비율을 보존한다. 시간은 실제 GrillSystem/FryerSystem 설정을 읽는다. 현재 설정은 패티 8초, 튀김 12초, 완성 후 탐까지 각각 5초다.
-- 오프닝 애니메이션만 `space:skip`과 1.5초 홀드 게이지를 사용한다. 조리 연습에서는 Space를 한 번 누르면 `ConfirmTutorialCookingLesson(bool fries)`가 해당 튜토리얼 조리 단계의 요청을 한 번 수락한다. 로딩/정지/다른 단계/중복 요청은 false다. 자연 완성 또는 단계 이탈 시 설명을 닫는다.
+- `TutorialCookingLesson`은 패티 첫 과열/재조리와 감자튀김 재조리에서 조리 중/완성/탐 이미지와 게이지를 설명한다. 표기 시간(초)은 실제 `GrillSystem`/`FryerSystem` 설정을 읽는다.
+- 패티 보관 뒤 `FryFries`에서 실제 바구니 투입을 `friesStarted`로 관측하면 `TakeDrink`로 넘어간다. 주문한 음료가 보관함에 들어오기 전까지 첫 바구니는 완성 상태에서 대기한다. `drinks`에 주문 음료 수량이 들어오면 `ReturnToFryer`로 진행하고 조리 시간 소유자가 바구니를 태운다. 안내는 바구니에 접근해 탄 대사를 넘긴 뒤 `atFryer`와 `friesBurnt`를 `ObserveTutorialGuide`에 전달해 `RetryFries`로 진행한다. 탄 바구니 폐기, 새 감자 투입, 완성 회수는 기존 F 상호작용을 사용하며 `fries`에 실제 회수 수량이 들어오면 `AssembleBurger`로 진행한다.
+- 오프닝 애니메이션의 `space:skip`은 1.5초 홀드다. 조리 연습의 S 입력은 `ConfirmTutorialCookingLesson(bool fries)`로 요청한다. 패티 단계의 조리 카드와 튀김 재시도 조리 카드에서 한 번 수락하며, 첫 튀김·음료 단계·로딩·정지·중복은 false다. 자연 완성 또는 단계 이탈 시 설명을 닫는다.
 - B의 기존 조리 시간 소유자는 Cooking 슬롯 Tick 전에 `ConsumeTutorialCookingSkip(bool fries)`를 호출한다. true일 때 해당 슬롯을 완성 시점까지 한 번만 진행하고 false면 정상 deltaTime을 사용한다. 읽기 플래그는 스킵 요청 기록일 뿐 지속적인 자동 완성 조건이 아니다. F 회수/음식 지급/탄 음식 폐기 및 본편 시간 설정은 유지한다.
 - 셰프 대사는 화면 하단에 표시한다. 주방에서 `Stage1HUD.ReadingChefDialogue`가 참이면 이동·주문서·조립 입력을 보류한다. 조립대에서는 실제 주문 순서에 맞춰 추가 치즈를 올릴 때와 양파 차례를 건너뛸 때 한 번씩 대사를 표시한다. 다음으로 버튼이나 새 Space 입력으로 대사를 닫으면 상단 중앙에 조작 설명을 표시한다. 다음 입력을 기다리는 설명창의 오른쪽 아래에는 작은 `space-다음으로` 문구가 깜빡인다.
 

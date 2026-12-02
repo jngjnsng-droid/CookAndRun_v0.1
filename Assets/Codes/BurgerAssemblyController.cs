@@ -90,7 +90,7 @@ namespace CookAndRun.Cooking
                 if(TutorialRecipeReady)return "주문에 맞게 다 올렸어요.\n햄버거 완성하기 버튼을 눌러 주세요.";
                 if (NeedsOnionUndo) return "Backspace 키로 방금 올린 양파를 빼세요.";
                 var ingredient=NextTutorialLayer.Value;
-                return (recipeLayers.Count+1)+" / "+tutorialPlan.Layers.Count+"  "+TutorialBurgerPlan.IngredientObjectName(ingredient)+" 올리세요.\nF: 재료 올리기 · Backspace: 한 단계 취소\n← / → 또는 A / D 키로 재료를 선택하세요.";
+                return (recipeLayers.Count+1)+" / "+tutorialPlan.Layers.Count+"  "+TutorialBurgerPlan.IngredientObjectName(ingredient)+" 올리세요.\n재료 클릭 또는 F 키로 올리기 · Backspace로 취소\n← / → 또는 A / D 키로 재료를 선택하세요.";
             }
         }
         private GameRuleUI[] ruleWindows;
@@ -400,8 +400,9 @@ namespace CookAndRun.Cooking
                     return;
                 }
             }
-            bool placeFromMouse = Input.GetMouseButtonDown(0) && HandleMouseClick();
-            if (placeFromMouse && tutorialPlan == null) TryPlaceSelectedIngredient();
+            var mouse = Mouse.current;
+            if (mouse != null && mouse.leftButton.wasPressedThisFrame && HandleMouseClick(mouse.position.ReadValue()))
+                TryPlaceSelectedIngredient();
         }
 
         private void HandleAssemblyInteraction()
@@ -411,9 +412,8 @@ namespace CookAndRun.Cooking
         }
 
         // 통·트레이 클릭은 해당 재료를 선택하고 추가를 요청한다. F와 동시에 눌러도 한 번만 올린다.
-        private bool HandleMouseClick()
+        private bool HandleMouseClick(Vector2 screenPosition)
         {
-            Vector2 screenPosition = Input.mousePosition;
             if (IsPointerOverUI(screenPosition) || !TryGetPointerPixel(screenPosition, out Vector2 pixel)) return false;
             for (int i = 0; i < ContainerOutlines.Length && i < ingredients.Length; i++)
             {
@@ -480,7 +480,7 @@ namespace CookAndRun.Cooking
             if(tutorialPlan!=null && (NextTutorialIngredientIndex<0 || selectedIngredientIndex!=NextTutorialIngredientIndex))
             {
                 tutorialFeedback = NeedsOnionUndo ? "Backspace 키로 방금 올린 양파를 빼세요." :
-                    NextTutorialLayer is BurgerIngredient next ? TutorialBurgerPlan.IngredientObjectName(next) + " 선택한 뒤 F 키를 누르세요." :
+                    NextTutorialLayer is BurgerIngredient next ? TutorialBurgerPlan.IngredientObjectName(next) + " 클릭하거나 선택한 뒤 F 키를 누르세요." :
                     "재료는 다 올렸어요. 햄버거 완성하기 버튼을 눌러 주세요.";
                 feedbackUntil = Time.unscaledTime + 1.5f;
                 GameAudio.Play(SoundCue.Rejected);

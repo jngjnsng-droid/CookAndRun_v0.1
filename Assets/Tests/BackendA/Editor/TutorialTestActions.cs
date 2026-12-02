@@ -9,6 +9,24 @@ using Object=UnityEngine.Object;
 // 기존 회귀 테스트도 실제 사용자의 새 설명 확인 버튼을 거친다. 프로덕션에 자동 넘김을 넣지 않는다.
 internal static class TutorialTestActions
 {
+    internal static IEnumerator AcceptChefLine(string line)
+    {
+        float deadline = Time.realtimeSinceStartup + 25;
+        while (Time.realtimeSinceStartup < deadline)
+        {
+            var dialogue = GameObject.Find("KitchenDialogueCard");
+            if (dialogue != null && dialogue.transform.Find("Dialogue").GetComponent<Text>().text == line)
+            {
+                var button = dialogue.GetComponentInChildren<Button>();
+                Assert.IsNotNull(button, line);
+                button.onClick.Invoke();
+                yield return null;
+                yield break;
+            }
+            yield return null;
+        }
+        Assert.Fail("셰프 대사를 찾지 못했습니다. " + line);
+    }
     // 결과/음향/선택 화면 회귀 테스트용: 주문 세 건을 채우고 연출 완료 콜백만 대신한다.
     internal static void FinishStage1Ending()
     {

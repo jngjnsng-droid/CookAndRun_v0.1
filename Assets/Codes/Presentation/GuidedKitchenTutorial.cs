@@ -26,6 +26,10 @@ namespace CookAndRun.Presentation
         Text nextHint;
         readonly HashSet<string> readLines = new HashSet<string>();
         const string BurnDialogue = "앗... 불조절 좀 해야겠다. 패티가 타버렸네...";
+        const string FirstFriesDialogue = "패티는 됐고… 이제 감자튀김을 만들어보자!";
+        const string DrinkDialogue = "감자튀김을 기다리는 동안 음료수를 챙겨볼까?";
+        const string FriesBurnDialogue = "앗… 너무 오래 튀겨버렸네… 다음에는 그냥 앞에서 기다리거나 좀 더 빠르게 음료수를 가져와야겠다!";
+        const string AssemblyDialogue = "이제 햄버거를 만들어볼까?";
         string currentLine;
         bool dialogueSpaceReleased;
         bool focusOrderRow;
@@ -53,6 +57,10 @@ namespace CookAndRun.Presentation
         string observedBag;
         TutorialDeliveryController guidedDelivery;
         bool doorVisible;
+        enum DeliveryLesson { Opening, OpenRequests, ReadDestination, DestinationDialogue, Travel }
+        DeliveryLesson deliveryLesson;
+        Outline deliveryArrowOutline;
+        System.Action finishDeliveryDialogue;
         enum FocusArea { Control, ReceiptButton, Ingredients }
         enum MarkerSide { Above, Below, Left, Right }
         FocusArea focusArea;
@@ -74,6 +82,10 @@ namespace CookAndRun.Presentation
             patty=Crop(0,747,753,247);fries=Crop(776,747,729,247);drink=Crop(28,492,726,249);assembly=Crop(780,491,726,253);
             packing=Crop(29,235,726,249);store=Crop(780,235,739,249);deposit=Crop(29,15,823,215);
             targetArrow.sprite=art.directionArrow!=null?art.directionArrow:Crop(1210,57,135,123);
+            deliveryArrowOutline = targetArrow.gameObject.AddComponent<Outline>();
+            deliveryArrowOutline.effectColor = new Color(.17f,.08f,.04f,.9f);
+            deliveryArrowOutline.effectDistance = new Vector2(3,-3);
+            deliveryArrowOutline.enabled = false;
             var darkBacking=panel.transform.Find("CardBacking");if(darkBacking!=null)darkBacking.gameObject.SetActive(false);
             instructionPanel = CreatePanel("InstructionPanel");
             progress.transform.SetParent(instructionPanel, false);
@@ -108,6 +120,14 @@ namespace CookAndRun.Presentation
         void FinishDialogue()
         {
             if (currentLine == null || !dialoguePanel.isActiveAndEnabled || GameplayLoadingBridge.IsSystemMenuOpen) return;
+            if (deliveryGuide)
+            {
+                var finish = finishDeliveryDialogue;
+                if (finish == null) return;
+                HideDialogue();
+                finish();
+                return;
+            }
             if (currentLine == BurnDialogue && !GameplayLoadingBridge.ConfirmTutorialBurn()) return;
             readLines.Add(currentLine);
             currentLine = null;
@@ -138,6 +158,7 @@ namespace CookAndRun.Presentation
         void HideDialogue()
         {
             currentLine = null;
+            finishDeliveryDialogue = null;
             dialoguePanel.gameObject.SetActive(false);
         }
 
@@ -186,14 +207,17 @@ namespace CookAndRun.Presentation
             bool ownedPacking=pack!=null&&pack.IsOpen;
             string scene=SceneManager.GetActiveScene().name;
             var delivery=Object.FindFirstObjectByType<TutorialDeliveryController>();
+            bool wasDeliveryGuide = deliveryGuide;
             deliveryGuide=GameplayLoadingBridge.IsTutorialMode && run!=null && delivery!=null && scene==run.DeliveryScene;
+            if (wasDeliveryGuide && !deliveryGuide)
+            {
+                guidedDelivery = null;
+                dialoguePanel.SetCompact(false);
+            }
+            deliveryArrowOutline.enabled = deliveryGuide;
             if(deliveryGuide) {
-                HideDialogue();trackedPlayer=null;assemblyController=null;
-                bool visible=delivery.CanShowGuide && !GameplayLoadingBridge.IsSceneSwitching && !GameplayLoadingBridge.IsTransitionActive &&
-                    !GameplayLoadingBridge.IsSystemMenuOpen && delivery.InteractionStage!=6;
-                panel.SetActive(visible);
-                if(!visible){HideTarget();return;}
-                RefreshDelivery(delivery,run);return;
+                trackedPlayer=null;assemblyController=null;
+                UpdateDeliveryGuide(delivery,run);return;
             }
             // 주방 단계 관측이 남아 있어도 배달 맵에서는 냉장고/조리대 안내를 표시하지 않는다.
             bool show=GameplayLoadingBridge.IsTutorialMode&&run!=null&&!GameplayLoadingBridge.IsSceneSwitching&&!GameplayLoadingBridge.IsTransitionActive&&
@@ -207,7 +231,8 @@ namespace CookAndRun.Presentation
             bool pattyLesson= state==TutorialGuideStep.CookPatty && !GameplayLoadingBridge.TutorialPattyLessonRead && lessonGrill!=null &&
                 (lessonGrill.TutorialPattyState==PattyState.Burnt ||
                  GameplayLoadingBridge.TutorialBurnExplained && lessonGrill.TutorialPattyState==PattyState.Cooking);
-            bool friesLesson=state==TutorialGuideStep.FryFries && !GameplayLoadingBridge.TutorialFriesLessonRead && lessonFryer!=null && lessonFryer.TutorialCookingState==PattyState.Cooking;
+            var fryState = lessonFryer == null ? PattyState.Empty : lessonFryer.TutorialCookingState;
+            bool friesLesson=state==TutorialGuideStep.RetryFries && !GameplayLoadingBridge.TutorialFriesLessonRead && fryState==PattyState.Cooking;
             if((pattyLesson || friesLesson) && !ownedPacking && GameplayLoadingBridge.CanGuideTutorial) {
                 showingCookingLesson=true;UpdateBurnDialogue();panel.SetActive(false);HideTarget();
                 uiTarget = null;
@@ -216,7 +241,17 @@ namespace CookAndRun.Presentation
                 StartCoroutine(ShowCookingLesson(friesLesson,friesLesson?lessonFryer.CookSeconds:lessonGrill.CookSeconds,friesLesson?lessonFryer.BurnAfterSeconds:lessonGrill.BurnAfterSeconds));return;
             }
             var visibleStep=assemblyController!=null?TutorialGuideStep.AssembleBurger:state;
-            if(displayed!=visibleStep){displayed=visibleStep;changedAt=Time.unscaledTime;moveKeySeen=runKeySeen=false;moveKeyHeldFor=runKeyHeldFor=0;}
+            if (displayed != visibleStep)
+            {
+                displayed=visibleStep;changedAt=Time.unscaledTime;moveKeySeen=runKeySeen=false;moveKeyHeldFor=runKeyHeldFor=0;
+                if (visibleStep == TutorialGuideStep.CookPatty)
+                {
+                    readLines.Remove(FirstFriesDialogue);
+                    readLines.Remove(DrinkDialogue);
+                    readLines.Remove(FriesBurnDialogue);
+                    readLines.Remove(AssemblyDialogue);
+                }
+            }
             var opening=Object.FindFirstObjectByType<KitchenOpening>();
             bool ordersOpen=run.hud!=null&&run.hud.ordersPanel.activeSelf;
             sawOrder|=ordersOpen||(opening!=null&&opening.IsOrderChecked);
@@ -253,12 +288,16 @@ namespace CookAndRun.Presentation
             if(!GameplayLoadingBridge.CanGuideTutorial&&!ownedPacking)return;
             var inventory=Object.FindFirstObjectByType<KitchenPattyInventory>();
             bool atGrill = lessonGrill != null && lessonGrill.IsTutorialInRange;
+            bool holdCard = visibleStep != TutorialGuideStep.FryFries && visibleStep != TutorialGuideStep.TakeDrink &&
+                visibleStep != TutorialGuideStep.ReturnToFryer && visibleStep != TutorialGuideStep.RetryFries;
             GameplayLoadingBridge.ObserveTutorialGuide(new TutorialGuideObservation{
                 atGrill=atGrill,orderChecked=sawOrder&&!ordersOpen,walkedDistance=walked,ranDistance=ran,ownedPackingOverlay=ownedPacking,
-                holdCurrentCard=Time.unscaledTime-changedAt<1.2f ||
+                holdCurrentCard=(holdCard && Time.unscaledTime-changedAt<1.2f) ||
                     (visibleStep==TutorialGuideStep.Move && !atGrill && (!moveKeySeen||moveKeyHeldFor<1f)) ||
                     (visibleStep==TutorialGuideStep.Run && !atGrill && (!runKeySeen||runKeyHeldFor<1f)),
                 cookedPatties=inventory==null?0:inventory.CookedPattyCount,trayPatties=PattyTrayStock.Instance.Count,
+                friesStarted=fryState==PattyState.Cooking || fryState==PattyState.Cooked,
+                friesBurnt=fryState==PattyState.Burnt,atFryer=lessonFryer!=null && lessonFryer.IsTutorialInRange,
                 fries=inventory==null?0:inventory.CountOf(FoodItem.FrenchFries),drinks=inventory==null?0:inventory.CountOf(OrderedDrink(order)),
                 burgers=inventory==null?0:inventory.CountOf(FoodItem.Burger),packingFoods=pack?.State==null?0:pack.State.Count,
                 packedBags=pack==null?run.Batch?.Delivery.BagCount??0:pack.TotalBagCount,
@@ -283,6 +322,82 @@ namespace CookAndRun.Presentation
                 switch(food.id){case "cola":return FoodItem.ColaCan;case "cola-bottle":return FoodItem.ColaBottle;case "zero-cola":return FoodItem.ZeroColaCan;case "zero-cola-bottle":return FoodItem.ZeroColaBottle;}
             return FoodItem.ZeroColaCan;
         }
+        void UpdateDeliveryGuide(TutorialDeliveryController delivery, Stage1Run run)
+        {
+            if (guidedDelivery != delivery)
+            {
+                guidedDelivery = delivery;
+                deliveryLesson = DeliveryLesson.Opening;
+                doorVisible = false;
+                deliveryGuideKey = observedBag = null;
+                HideDialogue();
+            }
+            bool visible = !GameplayLoadingBridge.IsSceneSwitching && !GameplayLoadingBridge.IsTransitionActive &&
+                !GameplayLoadingBridge.IsSystemMenuOpen && GameplayLoadingBridge.CanGuideTutorial;
+            if (visible && delivery.IsShowingDoorstepCompletion)
+            {
+                panel.SetActive(false);
+                ShowDeliveryDialogue("맛있게 드세요!!", art.confident);
+                return;
+            }
+            if (!visible || !delivery.CanShowGuide || delivery.InteractionStage == 6)
+            {
+                panel.SetActive(false);
+                HideDialogue();
+                HideTarget();
+                return;
+            }
+
+            if (delivery.InteractionStage != 0)
+            {
+                deliveryLesson = DeliveryLesson.Travel;
+            }
+            else
+            {
+                bool ordersOpen = run.hud != null && run.hud.ordersPanel.activeInHierarchy;
+                if (deliveryLesson == DeliveryLesson.OpenRequests && ordersOpen) deliveryLesson = DeliveryLesson.ReadDestination;
+                if (deliveryLesson == DeliveryLesson.ReadDestination && !ordersOpen) deliveryLesson = DeliveryLesson.DestinationDialogue;
+                if (deliveryLesson == DeliveryLesson.Opening || deliveryLesson == DeliveryLesson.DestinationDialogue)
+                {
+                    panel.SetActive(false);
+                    focusOrderRow = false;
+                    if (deliveryLesson == DeliveryLesson.Opening)
+                        ShowDeliveryDialogue("어디로 가야 했더라?", art.studying, () => deliveryLesson = DeliveryLesson.OpenRequests);
+                    else
+                        ShowDeliveryDialogue("튜토리얼 주택이구나?", art.realization, () => deliveryLesson = DeliveryLesson.Travel);
+                    return;
+                }
+            }
+
+            delivery.GuidedTravelReady = deliveryLesson == DeliveryLesson.Travel;
+            if (delivery.GuidedDoorDialoguePending)
+            {
+                panel.SetActive(false);
+                focusOrderRow = false;
+                ShowDeliveryDialogue("벨 금지… 문 앞에 두기… 오케이!", art.confident, delivery.ConfirmGuidedDoorDialogue);
+                return;
+            }
+            panel.SetActive(true);
+            RefreshDelivery(delivery, run);
+            HideDialogue();
+        }
+
+        void ShowDeliveryDialogue(string line, Texture2D expression, System.Action finish = null)
+        {
+            if (currentLine != line)
+            {
+                currentLine = line;
+                finishDeliveryDialogue = finish;
+                dialogueSpaceReleased = false;
+                dialoguePanel.SetCompact(finish == null);
+                dialoguePanel.Show(line, expression, finish != null);
+            }
+            if (finish == null) return;
+            bool pressed = Keyboard.current?.spaceKey.isPressed == true;
+            if (dialogueSpaceReleased && pressed) FinishDialogue();
+            dialogueSpaceReleased = !pressed;
+        }
+
         void RefreshDelivery(TutorialDeliveryController delivery,Stage1Run run)
         {
             arrowFromAbove = false;
@@ -294,10 +409,18 @@ namespace CookAndRun.Presentation
             progress.text="배달 안내";
             focusOrderRow = false;
             string text,hint,keyName;
-            if(delivery.InteractionStage==6) {
-                keyName="success";text=delivery.TutorialResultMessage;
-                hint="스테이지 선택하기를 눌러 튜토리얼을 마무리하세요.";
-                uiTarget=delivery.firstPerson!=null?delivery.firstPerson.returnButton.transform as RectTransform:view.primary.transform as RectTransform;
+            if (delivery.InteractionStage == 0 && deliveryLesson == DeliveryLesson.OpenRequests)
+            {
+                keyName = "orders";
+                text = hint = "왼쪽 위 주문 요청사항을 클릭하거나\nE 키를 눌러 확인하세요.";
+                Target(run.hud?.orders, "");
+            }
+            else if (delivery.InteractionStage == 0 && deliveryLesson == DeliveryLesson.ReadDestination)
+            {
+                keyName = "read-destination";
+                progress.text = "배달지: " + delivery.data.DestinationLabel;
+                text = hint = "배달지를 확인하세요.\n확인했으면 주문창을 닫으세요.";
+                Target(run.hud?.ordersClose, "");
             } else if(delivery.InteractionStage==4) {
                 keyName="confirm";text="주문과 봉투 내용을 비교하고 전달을 확인하세요.";
                 hint="음식·재료·수량과 전달 방식을 확인한 뒤 전달 확정을 누르세요.";
@@ -307,7 +430,7 @@ namespace CookAndRun.Presentation
                 if(observedBag!=null && view.tooltip.activeInHierarchy)selectedBagSeenFor+=Time.deltaTime;
                 bool contents=observedBag!=null;
                 keyName=contents?(selectedBagSeenFor<2?"bag-contents":"bag-review"):"bag";
-                text=contents?(selectedBagSeenFor<2?"왼쪽 위 주문과 봉투의 변경 재료를 비교하세요.":"내용이 맞으면 화살표가 가리키는 확인 버튼을 클릭하세요."):"화살표가 가리키는 봉투를 클릭하세요.";
+                text=contents?(selectedBagSeenFor<2?"왼쪽 위 주문과 봉투의 변경 재료를 비교하세요.":"내용이 맞으면 전달 확인 버튼을 클릭하세요."):"전달할 봉투를 클릭하세요.";
                 hint=contents?text:"봉투에 마우스를 올려 변경 재료를 보고 선택하세요.";
                 uiTarget=contents?(selectedBagSeenFor<2?view.contents.scroll.viewport:view.primary.transform as RectTransform):null;
                 if(contents && selectedBagSeenFor<2)focusArea=FocusArea.Ingredients;
@@ -329,8 +452,7 @@ namespace CookAndRun.Presentation
             } else {
                 bool near=delivery.CanStartInteraction;
                 keyName=near?"door":"destination";
-                text=near?"F 키를 눌러 배달을 시작하세요.":"화살표를 따라 현관으로 이동하세요.";
-                hint=near?"문 가까이에서 F 키를 누르면 배달 메뉴가 열려요.":"화살표를 따라 현관으로 이동하세요.";
+                text=hint=near?"F 키를 눌러 배달을 시작하세요.":"화살표를 따라 이동하세요.";
                 worldTarget=delivery.doorstep.position;
             }
             guidedDelivery=delivery;
@@ -401,14 +523,33 @@ namespace CookAndRun.Presentation
                     title="구운 패티를 보관해요";image=store;var tray=Object.FindFirstObjectByType<PattyTrayStation>();
                     if(tray!=null){body=tray.IsTutorialInRange?"F 키를 눌러 패티를 트레이에 내려놓으세요.":"화살표를 따라 패티 트레이로 이동하세요.";Target(tray.TutorialTargetPosition,body);}break;
                 case TutorialGuideStep.FryFries:
+                case TutorialGuideStep.ReturnToFryer:
+                case TutorialGuideStep.RetryFries:
                     title="감자튀김을 만들어요";image=fries;var fryer=Object.FindFirstObjectByType<FryerSystem>();
+                    if (step == TutorialGuideStep.FryFries) { line = FirstFriesDialogue; face = art.confident; }
                     if(fryer!=null)
                     {
-                        body=!fryer.IsTutorialInRange?"화살표를 따라 튀김기로 이동하세요.":fryer.TutorialCookingState==PattyState.Cooking?"튀기는 중이에요. 다 익을 때까지 기다려요.":
-                            fryer.TutorialCookingState==PattyState.Cooked?"다 익었어요! F 키를 눌러 챙기세요.":fryer.TutorialCookingState==PattyState.Burnt?"F 키로 탄 감자를 치우고 다시 튀겨요.":"F 키를 눌러 감자튀김을 튀기세요.";
+                        if (step == TutorialGuideStep.ReturnToFryer)
+                        {
+                            title = "튀김기로 돌아가요";
+                            body = "화살표를 따라 감자튀김을 확인하러 가세요.";
+                            if (fryer.IsTutorialInRange && fryer.TutorialCookingState == PattyState.Burnt)
+                            {
+                                line = FriesBurnDialogue;
+                                face = art.surprised;
+                            }
+                        }
+                        else body = !fryer.IsTutorialInRange ? "화살표를 따라 튀김기로 이동하세요." : fryer.TutorialCookingState switch
+                        {
+                            PattyState.Cooking => "튀기는 중이에요. 다 익을 때까지 기다려요.",
+                            PattyState.Cooked => "다 익었어요! F 키를 눌러 챙기세요.",
+                            PattyState.Burnt => "F 키로 탄 감자를 치우고 다시 튀겨요.",
+                            _ => step == TutorialGuideStep.RetryFries ? "F 키를 눌러 새 감자튀김을 넣으세요." : "F 키를 눌러 감자튀김을 튀기세요."
+                        };
                         Target(fryer.TutorialTargetPosition,body);
                     }break;
                 case TutorialGuideStep.TakeDrink:
+                    line = DrinkDialogue; face = art.realization;
                     title="주문한 음료를 챙겨요";image=drink;var fridge=Object.FindFirstObjectByType<RefrigeratorStation>();
                     if(fridge!=null)
                     {
@@ -444,7 +585,7 @@ namespace CookAndRun.Presentation
                             {
                                 image = assemblyController.IngredientArtwork(next.Value);
                                 title = BurgerRecipe.GetIngredientName(next.Value) + " 올리기";
-                                body = "← / → 또는 A / D 키로 재료를 선택하세요.\nF 키로 선택한 재료를 올리세요.";
+                                body = "재료를 마우스로 클릭해 올리세요.\n← / → 또는 A / D 키로 고른 뒤\nF 키로 올릴 수도 있어요.";
                             }
                             else
                             {
@@ -457,6 +598,7 @@ namespace CookAndRun.Presentation
                     }
                     else
                     {
+                        line = AssemblyDialogue; face = art.confident;
                         image=assembly;var station=Object.FindFirstObjectByType<BurgerCookingStation>();
                         if(station!=null){body=station.IsTutorialInRange?"F 키를 눌러 조립을 시작하세요.":"화살표를 따라 햄버거 조립대로 이동하세요.";Target(station.TutorialTargetPosition,body);}
                     }break;
@@ -559,6 +701,8 @@ namespace CookAndRun.Presentation
         static Sprite DeliveryArtAssetsInstanceBurger(){var assets=Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork");return assets!=null?assets.Food("burger"):null;}
         void LateUpdate()
         {
+            if (deliveryGuide && guidedDelivery != null && guidedDelivery.LastResult != null && !guidedDelivery.IsShowingDoorstepCompletion)
+                HideDialogue();
             bool cookingMarker = showingCookingLesson && GameplayLoadingBridge.CanGuideTutorial && !BurgerAssemblyOverlay.BlocksKitchenInput;
             if(!panel.activeSelf && !cookingMarker && !(dialoguePanel.isActiveAndEnabled && focusOrderRow)){HideTarget();return;}
             var canvas=(RectTransform)transform;var ownCanvas=GetComponent<Canvas>();
@@ -582,12 +726,12 @@ namespace CookAndRun.Presentation
             else if(worldTarget.HasValue&&camera!=null)
                 hasTarget=RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas,camera.WorldToScreenPoint(worldTarget.Value),canvasCamera,out point);
             if(uiTarget==null)focus=new Rect(point,Vector2.zero);
-            DeliveryUiLayout.PositionDeliveryGuide();
+            DeliveryUiLayout.PositionDeliveryGuide(deliveryGuide);
             var arrow=targetArrow.rectTransform;
             arrow.anchorMin=arrow.anchorMax=arrow.pivot=Vector2.one*.5f;
             float bob=Mathf.Sin(Time.unscaledTime*4)*ArrowTravel*.5f;
             bool destination=deliveryGuide && worldTarget.HasValue && guidedDelivery!=null;
-            if(destination)arrow.sizeDelta=new Vector2(94,94);
+            if(destination)arrow.sizeDelta=new Vector2(112,112);
             Vector2 arrowSize=new Vector2(arrow.rect.height,arrow.rect.width);
             if(destination && camera!=null) {
                 var obstacles = DeliveryUiLayout.HudObstacles(canvas, null, true);
@@ -624,10 +768,12 @@ namespace CookAndRun.Presentation
             if(destination && !doorVisible)offscreen=true;
             if(offscreen) {
                 float direction=camera.WorldToViewportPoint(worldTarget.Value).x<.5f?-1:1;
-                arrow.sizeDelta=new Vector2(82,82*targetArrow.sprite.rect.height/targetArrow.sprite.rect.width);
-                arrow.anchoredPosition = new Vector2(direction * (canvas.rect.width * .5f - 60 + bob), 0);
+                float width = deliveryGuide ? 106 : 82;
+                arrow.sizeDelta=new Vector2(width,width*targetArrow.sprite.rect.height/targetArrow.sprite.rect.width);
+                arrow.anchoredPosition = new Vector2(direction * (canvas.rect.width * .5f - width*.5f - 18 + bob), 0);
                 arrow.localEulerAngles=new Vector3(0,0,direction<0?180:0);
-                targetArrow.color=new Color(1,1,1,.3f+.7f*(.5f+.5f*Mathf.Sin(Time.unscaledTime*5)));
+                float minAlpha = deliveryGuide ? .78f : .3f;
+                targetArrow.color=new Color(1,1,1,Mathf.Lerp(minAlpha,1,.5f+.5f*Mathf.Sin(Time.unscaledTime*5)));
                 targetLabelPanel.gameObject.SetActive(false);finishOutline.gameObject.SetActive(false);return;
             }
             if(!destination) {
@@ -669,7 +815,7 @@ namespace CookAndRun.Presentation
             var preferred=focusOrderRow?MarkerSide.Right:(ingredient || arrowFromAbove)?MarkerSide.Above:focusArea==FocusArea.ReceiptButton?MarkerSide.Below:
                 focusArea==FocusArea.Ingredients?(focus.center.x>0?MarkerSide.Left:MarkerSide.Right):
                 focus.center.y>root.rect.yMax-200?MarkerSide.Below:MarkerSide.Above;
-            float length=ingredient?78:deliveryGuide && guidedDelivery.NeedsReceiptCloseGuide?43:61;
+            float length=ingredient?78:deliveryGuide?88:61;
             var arrow=targetArrow.rectTransform;
             var sprite=targetArrow.sprite;
             arrow.sizeDelta=new Vector2(length,length*sprite.rect.height/sprite.rect.width);

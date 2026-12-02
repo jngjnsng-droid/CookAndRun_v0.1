@@ -8,8 +8,12 @@ namespace CookAndRun.Presentation
     // 오프닝과 주방에서 같은 발화 위치와 초상화 기준선을 사용한다.
     internal sealed class TutorialPortraitDialogue : MonoBehaviour
     {
+        const float PanelHeight = 170;
         RawImage portrait;
         Text dialogue;
+        Button nextButton;
+        bool fitDialogue;
+        float fittedWidth;
 
         internal static TutorialPortraitDialogue Create(Transform parent, string name, UnityAction onNext = null)
         {
@@ -19,7 +23,7 @@ namespace CookAndRun.Presentation
             panel.anchorMax = new Vector2(.88f, 0);
             panel.pivot = new Vector2(.5f, 0);
             panel.anchoredPosition = new Vector2(0, onNext == null ? 78 : 32);
-            panel.sizeDelta = new Vector2(0, 170);
+            panel.sizeDelta = new Vector2(0, PanelHeight);
             DeliveryReadableStyle.FramePanel(panel.gameObject);
             var view = panel.gameObject.AddComponent<TutorialPortraitDialogue>();
             view.portrait = Child<RawImage>("ChefPortrait", panel);
@@ -35,12 +39,13 @@ namespace CookAndRun.Presentation
             speaker.text = "버거 셰프";
             speaker.color = new Color(.52f, .21f, .06f);
             speaker.alignment = TextAnchor.MiddleLeft;
-            StretchText(speaker, 113, 148);
+            SetTextBounds(speaker, 113, 148, false);
 
             view.dialogue = Child<Text>("Dialogue", panel);
             DeliveryReadableStyle.TextStyle(view.dialogue, 32);
             view.dialogue.alignment = TextAnchor.UpperLeft;
-            StretchText(view.dialogue, onNext == null ? 12 : 46, 114);
+            SetTextBounds(view.dialogue, onNext == null ? 12 : 46, 114, true);
+            view.fitDialogue = onNext != null;
 
             if (onNext != null)
             {
@@ -49,6 +54,7 @@ namespace CookAndRun.Presentation
                 panel.GetComponent<Canvas>().sortingOrder = parent.GetComponentInParent<Canvas>().sortingOrder + 1;
                 panel.gameObject.AddComponent<GraphicRaycaster>();
                 var button = DeliveryReadableStyle.CreateButton(panel, "DialogueNext", "space-다음으로");
+                view.nextButton = button;
                 var rect = (RectTransform)button.transform;
                 rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(1, 0);
                 rect.sizeDelta = new Vector2(188, 42);
@@ -68,22 +74,48 @@ namespace CookAndRun.Presentation
             return child;
         }
 
-        static void StretchText(Text text, float bottom, float top)
+        static void SetTextBounds(Text text, float bottom, float top, bool stretchVertically)
         {
             var rect = text.rectTransform;
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.right;
-            rect.offsetMin = new Vector2(208, bottom);
-            rect.offsetMax = new Vector2(-30, top);
+            rect.anchorMin = stretchVertically ? Vector2.zero : Vector2.up;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = new Vector2(208, stretchVertically ? bottom : bottom - PanelHeight);
+            rect.offsetMax = new Vector2(-30, top - PanelHeight);
             text.raycastTarget = false;
         }
 
-        internal void Show(string line, Texture2D expression)
+        internal void Show(string line, Texture2D expression, bool showNext = true)
         {
             portrait.texture = expression;
             portrait.enabled = expression != null;
             dialogue.text = line;
+            if (nextButton != null) nextButton.gameObject.SetActive(showNext);
             gameObject.SetActive(true);
+            fittedWidth = -1;
+            ResizeDialogue();
+        }
+
+        internal void SetCompact(bool compact)
+        {
+            var panel = (RectTransform)transform;
+            panel.anchorMin = new Vector2(compact ? 0 : .12f,0);
+            panel.anchorMax = new Vector2(compact ? .49f : .88f,0);
+            panel.pivot = new Vector2(compact ? 0 : .5f,0);
+            panel.anchoredPosition = new Vector2(compact ? 32 : 0,32);
+            panel.sizeDelta = new Vector2(compact ? -48 : 0,panel.sizeDelta.y);
+        }
+
+        void LateUpdate() => ResizeDialogue();
+
+        void ResizeDialogue()
+        {
+            if (!fitDialogue) return;
+            var textRect = dialogue.rectTransform.rect;
+            if (Mathf.Approximately(textRect.width, fittedWidth)) return;
+            fittedWidth = textRect.width;
+            var panel = (RectTransform)transform;
+            float margins = panel.rect.height - textRect.height;
+            panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, Mathf.Max(PanelHeight, margins + Mathf.Ceil(dialogue.preferredHeight)));
         }
     }
 }

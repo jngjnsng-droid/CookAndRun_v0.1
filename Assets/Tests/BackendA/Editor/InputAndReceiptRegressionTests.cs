@@ -156,10 +156,11 @@ public sealed class InputAndReceiptRegressionTests
     {
         yield return StartTutorial();
         var flow=GameFlowController.Instance;
-        var observed=new TutorialGuideObservation {walkedDistance=1,ranDistance=1,cookedPatties=1,trayPatties=1,fries=1,drinks=1,burgers=1,packingFoods=3,packedBags=1,rulesRead=true};
+        var observed=new TutorialGuideObservation {walkedDistance=1,ranDistance=1,cookedPatties=1,trayPatties=1,friesStarted=true,rulesRead=true};
         for(int i=0;i<5;i++)flow.ObserveTutorialGuide(observed);
         Assert.AreEqual(TutorialGuideStep.TakeDrink,flow.TutorialGuide.Step);
         yield return Load("Tutorial_delivery");yield return null;yield return null;
+        yield return TutorialTestActions.AcceptChefLine("어디로 가야 했더라?");
         var c=Object.FindFirstObjectByType<TutorialDeliveryController>();var hud=Stage1Run.Instance.hud;
         var guide=Find("CookAndRun.Presentation.GuidedKitchenTutorial");
         var panel=(GameObject)guide.GetType().GetField("panel").GetValue(guide);
@@ -172,6 +173,7 @@ public sealed class InputAndReceiptRegressionTests
         Assert.IsTrue(hud.ordersPanel.activeInHierarchy);Assert.IsTrue(hud.ordersClose.gameObject.activeSelf);
         hud.ordersClose.onClick.Invoke();yield return null;
         Assert.IsFalse(hud.ordersPanel.activeSelf);
+        yield return TutorialTestActions.AcceptChefLine("튜토리얼 주택이구나?");
         Capture("DeliveryClosed",1280,720);
         c.view.receiptButton.onClick.Invoke();c.view.receiptEntry.onClick.Invoke();yield return null;yield return null;
         Assert.IsFalse(c.ReceiptOpen);Assert.IsTrue(panel.activeSelf);Assert.IsFalse(hud.ordersPanel.activeSelf);
@@ -180,7 +182,8 @@ public sealed class InputAndReceiptRegressionTests
         Assert.IsTrue(hud.ordersPanel.activeSelf);Assert.IsTrue(c.RequestsRead);
         Capture("AutomaticRequestsPortrait",523,807);Capture("AutomaticRequestsLandscape",1280,720);
         c.Close();yield return null;yield return null;Assert.IsFalse(hud.ordersPanel.activeSelf);
-        for(int i=0;i<4;i++)flow.ObserveTutorialGuide(observed);
+        var prepared = new TutorialGuideObservation { drinks=1, atFryer=true, friesBurnt=true, fries=1, burgers=1, packingFoods=3, packedBags=1 };
+        for(int i=0;i<6;i++)flow.ObserveTutorialGuide(prepared);
         Assert.AreEqual(TutorialGuideStep.Deliver,flow.TutorialGuide.Step);
         yield return null;Assert.IsTrue(panel.activeSelf,"배달 안내는 유지하고 주방 안내로 돌아가지 않음");
         Assert.IsTrue(hud.orders.gameObject.activeSelf);

@@ -34,11 +34,18 @@ namespace CookAndRun.Delivery
         public static void LayoutResidentialFirstPerson(TutorialDeliveryView view) { SyncResidentialHud(); }
         /// <summary>안내 표시 담당이 Awake에 등록하고 파괴 시 해제하는 기존 카드 참조. 다른 패널은 이 영역을 피한다.</summary>
         public static RectTransform GuideCard { get; set; }
-        /// <summary>튜토리얼 안내와 배달 View가 배치 전에 호출한다. 등록된 설명창을 상단 중앙에 고정한다.
-        /// 인자·반환값은 없으며 창이 없거나 숨겨져 있으면 아무 처리도 하지 않는다.</summary>
-        public static void PositionDeliveryGuide()
+        /// <summary>튜토리얼 안내와 배달 View가 배치 전에 호출한다. avoidHud=true는 상단에서 주문창과 미니맵이 비어 있는 영역을 사용한다.
+        /// 반환값은 없으며 창이 없거나 숨겨져 있으면 아무 처리도 하지 않는다.</summary>
+        public static void PositionDeliveryGuide(bool avoidHud = false)
         {
-            if (Visible(GuideCard)) AlignTutorialCard(GuideCard);
+            if (!Visible(GuideCard)) return;
+            AlignTutorialCard(GuideCard);
+            if (!avoidHud || GuideCard.parent is not RectTransform root) return;
+            var area = root.rect;
+            var size = GuideCard.rect.size;
+            var defaultCenter = new Vector2(0, area.yMax - size.y * .5f);
+            var center = Place(area,size,defaultCenter + Vector2.down * 24,HudObstacles(root,GuideCard));
+            GuideCard.anchoredPosition = center - defaultCenter;
         }
 
         /// <summary>튜토리얼 연출·조리 안내 담당이 생성 시 호출한다. card를 부모 Canvas의 상단 중앙에서

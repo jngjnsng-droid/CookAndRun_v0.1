@@ -6,6 +6,24 @@ namespace CookAndRun.Delivery
         public Sprite receipt, bag, tooltip, confirmation, result, button, highlightedButton, pressedButton, prompt, close, selection;
         /// <summary>오프닝 주문서·안내 창에서 재사용하는 StageInfo_UI 배경.</summary>
         public Sprite stageInfoPanel;
+        [SerializeField] Texture2D tutorialPanelSource;
+        [SerializeField] Shader deliveryPixelShader;
+        Sprite tutorialPanel;
+        Material tutorialPanelMaterial;
+        internal Sprite TutorialPanel => tutorialPanel != null || tutorialPanelSource == null ? tutorialPanel :
+            tutorialPanel = Sprite.Create(tutorialPanelSource, new Rect(165, 253, 924, 247), Vector2.one * .5f,
+                100, 0, SpriteMeshType.FullRect, new Vector4(36, 36, 36, 36));
+        internal Material TutorialPanelMaterial
+        {
+            get
+            {
+                if (tutorialPanelMaterial != null || deliveryPixelShader == null) return tutorialPanelMaterial;
+                tutorialPanelMaterial = new Material(deliveryPixelShader) { hideFlags = HideFlags.HideAndDontSave };
+                tutorialPanelMaterial.SetFloat("_PanelDesaturation", .85f);
+                tutorialPanelMaterial.SetFloat("_AlphaThreshold", .01f);
+                return tutorialPanelMaterial;
+            }
+        }
         public Sprite[] foods, actions;
         /// <summary>주문서/영수증 표시 담당: 기존 주방 스프라이트의 올리브·케첩·머스터드·마요네즈 순서다.
         /// Food(id)로 읽으며 원본을 해제하거나 음식 판정에 사용하지 않는다.</summary>
@@ -48,6 +66,10 @@ namespace CookAndRun.Delivery
 
         void OnDisable()
         {
+            if (tutorialPanel != null) { if (Application.isPlaying) Destroy(tutorialPanel); else DestroyImmediate(tutorialPanel); }
+            if (tutorialPanelMaterial != null) { if (Application.isPlaying) Destroy(tutorialPanelMaterial); else DestroyImmediate(tutorialPanelMaterial); }
+            tutorialPanel = null;
+            tutorialPanelMaterial = null;
             for(int i=0;i<condimentIcons.Length;i++)
             {
                 if(condimentIcons[i]==null)continue;

@@ -94,6 +94,11 @@ namespace CookAndRun.Delivery
             DeliveryReadableStyle.TextStyle(confirmationPlan,19,true);
             DeliveryReadableStyle.TextStyle(contentsTitle,16,true);
             controller = owner; close.onClick.AddListener(controller.Close);
+            if (GuidedTutorial)
+            {
+                DeliverySharedArtwork.MuteTutorialPanel(tooltip.GetComponent<Image>());
+                if (firstPerson != null) DeliverySharedArtwork.MuteTutorialPanel(firstPerson.noticeBubble);
+            }
             if(assetPack!=null && assetPack.prompt!=null && assetPack.prompt.normal!=null) {
                 var image=prompt.GetComponent<Image>();image.enabled=true;image.color=Color.white;image.sprite=assetPack.prompt.normal;image.overrideSprite=null;
                 image.type=Image.Type.Simple;image.preserveAspect=true;
@@ -138,6 +143,7 @@ namespace CookAndRun.Delivery
             if(SchoolDelivery){ApplySchoolResultLayout();return;}
             oldBodyFont=body.fontSize;oldTitleFont=title.fontSize;oldPrimaryFont=primaryLabel.fontSize;oldBodyFit=body.resizeTextForBestFit;oldBodyAlignment=body.alignment;
             oldBodyLineSpacing=body.lineSpacing;oldMessageFont=message.fontSize;oldMessageAlignment=message.alignment;
+            if (GuidedTutorial) { ApplyTutorialResultLayout(); return; }
             var frame=window.transform.Find("CasualFrame");if(frame!=null)frame.gameObject.SetActive(false);
             var background=window.GetComponent<Image>();background.enabled=true;background.sprite=assetPack!=null?assetPack.resultPanel:art.result;background.type=Image.Type.Simple;background.preserveAspect=true;background.color=Color.white;
             ResultRect((RectTransform)window.transform,Vector2.zero,new Vector2(460,460*background.sprite.rect.height/background.sprite.rect.width),new Vector2(.5f,.5f));
@@ -162,6 +168,29 @@ namespace CookAndRun.Delivery
             body.rectTransform.sizeDelta=new Vector2(((RectTransform)resultScroll.transform).rect.width-8,body.rectTransform.sizeDelta.y);
             UseResultButtonArtwork();
             ResultRect((RectTransform)resultDetails.transform,new Vector2(0,-168),new Vector2(200,42),Vector2.one*.5f);
+        }
+        void ApplyTutorialResultLayout()
+        {
+            DeliverySharedArtwork.TutorialResultPanel(window);
+            ResultRect((RectTransform)window.transform, Vector2.zero, new Vector2(438,374), Vector2.one*.5f);
+            ResultRect(title.rectTransform, new Vector2(0,151), new Vector2(390,42), Vector2.one*.5f);
+            title.gameObject.SetActive(true);
+            title.text = "배달 결과";
+            DeliveryReadableStyle.TextStyle(title, 28);
+            ResultRect((RectTransform)resultScroll.transform,new Vector2(0,32),new Vector2(390,188),Vector2.one*.5f);
+            ResultRect(body.rectTransform,Vector2.zero,new Vector2(382,188),new Vector2(0,1));
+            body.rectTransform.anchorMin=body.rectTransform.anchorMax=new Vector2(0,1);
+            body.alignment=TextAnchor.UpperLeft;
+            body.supportRichText=true;
+            body.lineSpacing=1.16f;
+            DeliveryReadableStyle.TextStyle(body,20);
+            ResultRect(message.rectTransform,new Vector2(0,-94),new Vector2(390,58),Vector2.one*.5f);
+            message.alignment=TextAnchor.MiddleLeft;
+            DeliveryReadableStyle.TextStyle(message,18);
+            message.gameObject.SetActive(true);
+            ResultRect((RectTransform)primary.transform,new Vector2(0,-147),new Vector2(390,44),Vector2.one*.5f);
+            ResultRect(primaryLabel.rectTransform,Vector2.zero,new Vector2(364,38),Vector2.one*.5f);
+            UseResultButtonArtwork();
         }
         void RestoreResultLayout()
         {
@@ -256,6 +285,7 @@ namespace CookAndRun.Delivery
             }
         }
         bool SchoolDelivery => controller is Stage1DeliveryController c && c.IsSchoolDelivery;
+        bool GuidedTutorial => controller is TutorialDeliveryController {UseGuidedDeliveryArt:true};
         static Image Keycap(Button button) => button.transform.Find("NumberKeycap").GetComponent<Image>();
         /// <summary>학교 표시 담당: F 진입/방식 재선택에 기존 행동 메뉴만 표시한다. 가방은 노크 O/X 확정 후 ShowBags로 연다.
         /// 이 화면은 봉투 조회·소비·시계 변경을 하지 않으며 ESC/닫기는 Controller.Close로 연결한다.</summary>
@@ -574,7 +604,7 @@ namespace CookAndRun.Delivery
             if(resultStatusIcons!=null)foreach(var icon in resultStatusIcons)icon.gameObject.SetActive(false);
             resultDetails.gameObject.SetActive(false);
             body.text=DeliveryResultDisplay.Sections(result);body.gameObject.SetActive(true);resultScroll.gameObject.SetActive(true);
-            body.rectTransform.sizeDelta=new Vector2(body.rectTransform.sizeDelta.x,Mathf.Max(304,body.preferredHeight+12));
+            body.rectTransform.sizeDelta=new Vector2(body.rectTransform.sizeDelta.x,Mathf.Max(GuidedTutorial?resultScroll.viewport.rect.height:304,body.preferredHeight+12));
             message.text=nextAction ?? "";resultScroll.verticalNormalizedPosition=1;
         }
         public void AllowResultAcknowledge() { primary.interactable = true; }
@@ -606,9 +636,24 @@ namespace CookAndRun.Delivery
         void UseResultButtonArtwork()
         {
             var frame=primary.transform.Find("PixelFrame");if(frame!=null)frame.gameObject.SetActive(false);
-            primary.image.enabled=true;primary.image.sprite=art.button;primary.image.overrideSprite=null;primary.image.type=Image.Type.Sliced;primary.image.color=Color.white;
-            primary.targetGraphic=primary.image;primary.transition=Selectable.Transition.SpriteSwap;
-            primary.spriteState=new SpriteState {highlightedSprite=art.highlightedButton,selectedSprite=art.highlightedButton,pressedSprite=art.pressedButton,disabledSprite=art.button};
+            primary.image.enabled=true;
+            primary.targetGraphic=primary.image;
+            if (GuidedTutorial)
+            {
+                DeliverySharedArtwork.TutorialResultPanel(primary.gameObject);
+                primary.transition=Selectable.Transition.ColorTint;
+                var colors=ColorBlock.defaultColorBlock;
+                colors.normalColor=new Color(.87f,.91f,.81f);
+                colors.highlightedColor=colors.selectedColor=new Color(.94f,.97f,.87f);
+                colors.pressedColor=new Color(.79f,.84f,.74f);
+                primary.colors=colors;
+            }
+            else
+            {
+                primary.image.sprite=art.button;primary.image.overrideSprite=null;primary.image.type=Image.Type.Sliced;primary.image.color=Color.white;
+                primary.transition=Selectable.Transition.SpriteSwap;
+                primary.spriteState=new SpriteState {highlightedSprite=art.highlightedButton,selectedSprite=art.highlightedButton,pressedSprite=art.pressedButton,disabledSprite=art.button};
+            }
             DeliveryReadableStyle.TextStyle(primaryLabel,20,true);primaryLabel.gameObject.SetActive(true);primaryLabel.alignment=TextAnchor.MiddleCenter;
             primaryLabel.rectTransform.anchorMin=Vector2.zero;primaryLabel.rectTransform.anchorMax=Vector2.one;
             primaryLabel.rectTransform.offsetMin=new Vector2(12,3);primaryLabel.rectTransform.offsetMax=new Vector2(-12,-3);
@@ -653,7 +698,14 @@ namespace CookAndRun.Delivery
                 var frame=button.transform.Find("PixelFrame");if(frame!=null)frame.gameObject.SetActive(false);
                 button.GetComponent<Image>().enabled=true;button.targetGraphic=button.GetComponent<Image>();
             }
-            window.GetComponent<Image>().sprite=panel;
+            var background=window.GetComponent<Image>();
+            background.sprite=panel;
+            if (GuidedTutorial)
+            {
+                background.type=Image.Type.Simple;
+                background.preserveAspect=true;
+                DeliverySharedArtwork.MuteTutorialPanel(background);
+            }
             title.color=new Color(.20f,.09f,.04f);
             primaryLabel.gameObject.SetActive(false); secondaryLabel.gameObject.SetActive(false);
             first.Apply(primary);
@@ -721,7 +773,7 @@ namespace CookAndRun.Delivery
             var area = ((RectTransform)transform).rect;
             LayoutFixedHud(area);
             if(controller is Stage1DeliveryController stage1)stage1.LayoutOrderContext();
-            if(controller is TutorialDeliveryController)DeliveryUiLayout.PositionDeliveryGuide();
+            if(GuidedTutorial)DeliveryUiLayout.PositionDeliveryGuide(true);
             LayoutReceiptArtwork();
             ((RectTransform)skip.transform).anchoredPosition = new Vector2(0, area.yMin + 42);
             var r = window.GetComponent<RectTransform>();
@@ -735,7 +787,9 @@ namespace CookAndRun.Delivery
                 if (heightBelowOrder >= r.rect.height * .55f) scale = Mathf.Min(scale, heightBelowOrder / r.rect.height);
             }
             r.localScale = Vector3.one * Mathf.Max(.1f,scale);
-            PlacePanel(r,new Vector2(area.xMin+16+r.rect.width*scale*.5f,area.yMin+16+r.rect.height*scale*.5f));
+            var lowerLeft = new Vector2(area.xMin+16+r.rect.width*r.localScale.x*.5f,area.yMin+16+r.rect.height*r.localScale.y*.5f);
+            if (GuidedTutorial && resultLayout) SetCenter(r,lowerLeft);
+            else PlacePanel(r,lowerLeft);
             if(SchoolDelivery && schoolMethods!=null && schoolMethods.gameObject.activeSelf)LayoutFixedDeliveryMenu(schoolMethods,area,schoolLayout:true);
             if (actionArea.activeSelf) {
                 var menu=(RectTransform)actionArea.transform;

@@ -216,7 +216,9 @@ namespace CookAndRun.Delivery
             // 튜토리얼도 내부 스테이지 번호는 1이다. 아파트 컨트롤러 조건을 적용하면
             // 튜토리얼 주문 카드가 매 프레임 닫혀 요청 확인 기록까지 누락된다.
             bool showRequests=!run.IsTutorial && run.StageNumber==1?delivery!=null && delivery.ShowCurrentOrderRequests:!residentSpeaking;
-            if(automaticDestinationView || previous)ordersPanel.SetActive((automaticDestinationView?exists && showRequests && !destinationOrdersCollapsed:ordersBeforeDestination) && Flow.Instance.Session.State==SessionState.Playing && !Flow.Instance.Session.IsPaused);
+            bool tutorialHandoffFinished = tutorial != null && tutorial.LastResult != null;
+            if(automaticDestinationView || previous || tutorialHandoffFinished)
+                ordersPanel.SetActive(!tutorialHandoffFinished && (automaticDestinationView?exists && showRequests && !destinationOrdersCollapsed:ordersBeforeDestination) && Flow.Instance.Session.State==SessionState.Playing && !Flow.Instance.Session.IsPaused);
             if(ordersPanel.activeSelf)orderBoard.Refresh();
         }
         /// <summary>화면 표시 담당: 해상도/Free Aspect 변경 시 상단·하단 여백과 모달 배율만 갱신한다.
@@ -555,8 +557,9 @@ namespace CookAndRun.Delivery
         bool orderSpaceReleased;
         bool GuidedKitchen => run != null && run.IsTutorial && SceneManager.GetActiveScene().name == "Kitchen";
         bool ReadingFirstOrder => GuidedKitchen && GameplayLoadingBridge.GuideStep == TutorialGuideStep.ReadOrder;
-        bool AllowsOrderInput => !GuidedKitchen || (!ReadingChefDialogue && (AssemblyOpen || GameplayLoadingBridge.GuideStep == TutorialGuideStep.AssembleBurger ||
-            (ReadingFirstOrder && (!ordersPanel.activeSelf || OrderLessonPage == 2))));
+        bool AllowsOrderInput => GuidedKitchen ? !ReadingChefDialogue && (AssemblyOpen || GameplayLoadingBridge.GuideStep == TutorialGuideStep.AssembleBurger ||
+            (ReadingFirstOrder && (!ordersPanel.activeSelf || OrderLessonPage == 2))) :
+            run == null || !run.IsTutorial || SceneManager.GetActiveScene().name != run.DeliveryScene || !ReadingChefDialogue;
         void Update()
         {
             var canvas=GetComponent<Canvas>();
