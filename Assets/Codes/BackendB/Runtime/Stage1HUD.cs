@@ -52,48 +52,30 @@ namespace CookAndRun.Delivery
         float residentialOrderFit=1;
         string fittedDestination;
         Vector2 fittedLayoutSize;
-        int introductionAttempt = -1;
-        float introductionAge;
-        const float Stage3TitleSeconds=3;
+        const float Stage5TitleSeconds=3;
         Canvas titleOnlyCanvas;
         RectTransform titleOnlyBanner;
         RectTransform titleOnlyFrame;
         readonly System.Collections.Generic.Dictionary<Canvas,bool> titleHiddenCanvases=new System.Collections.Generic.Dictionary<Canvas,bool>();
-        /// <summary>프론트/검증 읽기: 현재 3번 스테이지 이름 배너의 표시 상태. 시간이나 진행 상태는 변경하지 않는다.</summary>
-        public bool Stage3IntroductionVisible => run != null && run.StageNumber == 3 &&
-            introductionAttempt == run.AttemptToken && introductionAge < Stage3TitleSeconds &&
-            SceneManager.GetActiveScene().name == "Kitchen" && !AssemblyOpen;
         Stage1OrderBoard orderBoard;
-        /// <summary>3번 시작 안내 담당이 자기 입력/시계 잠금을 유지한 채 호출한다. 이름 전용 배너를 3초(실시간) 표시하고 다른 Canvas를 숨긴다.
-        /// 반환 뒤 다음 규칙 안내로 진행한다. 취소/다른 회차에는 배너를 정리하며 A의 시간/재화를 직접 변경하지 않는다.</summary>
-        public System.Collections.IEnumerator PresentStage3Introduction()
-        {
-            yield return PresentStageIntroduction(3, "경쟁사의 견제");
-        }
         /// <summary>5번 프론트 시작 담당이 잠금 유지 중 호출. 기존 3초 제목 배너를 재사용한다. 시간/주문 변경 없음.</summary>
         public System.Collections.IEnumerator PresentStage5Introduction()
         {
-            yield return PresentStageIntroduction(5, "경쟁사와 승부");
-        }
-        System.Collections.IEnumerator PresentStageIntroduction(int stage, string title)
-        {
-            if(run==null || run.StageNumber!=stage || !HasStagePanel)yield break;
+            if(run==null || run.StageNumber!=5 || !HasStagePanel)yield break;
             int attempt=run.AttemptToken;
-            introductionAttempt=attempt;
-            introductionAge=0;
+            float titleAge=0;
             CloseOrders();
-            BuildTitleOnlyCanvas(stage, title);
+            BuildTitleOnlyCanvas(5, "경쟁사와 승부");
             try {
-                while(run!=null && !run.Ended && run.AttemptToken==attempt && introductionAge<Stage3TitleSeconds) {
+                while(run!=null && !run.Ended && run.AttemptToken==attempt && titleAge<Stage5TitleSeconds) {
                     HideOtherTitleCanvases();
                     LayoutTitleOnly();
                     RefreshVisibility();
                     RefreshResponsiveLayout();
                     yield return null;
-                    if (!GameplayLoadingBridge.IsSystemMenuOpen) introductionAge+=Time.unscaledDeltaTime;
+                    if (!GameplayLoadingBridge.IsSystemMenuOpen) titleAge+=Time.unscaledDeltaTime;
                 }
             } finally {
-                if(introductionAttempt==attempt)introductionAge=Stage3TitleSeconds;
                 RestoreTitleCanvases();
                 RefreshVisibility();
                 RefreshResponsiveLayout();
@@ -234,20 +216,10 @@ namespace CookAndRun.Delivery
             bool assembly=AssemblyOpen;
             top.anchorMin=new Vector2(0,1);top.anchorMax=new Vector2(1,1);top.pivot=new Vector2(.5f,1);
             top.anchoredPosition=new Vector2(0,-12);top.sizeDelta=new Vector2(-32,84);
-            bool introduction = Stage3IntroductionVisible;
-            top.gameObject.SetActive(UseCounterPanels || introduction);
-            if (run != null && run.StageNumber == 3 && HasCounterPanels)
-            {
-                var background = top.GetComponent<Image>();
-                if (background != null) background.enabled = false;
-                timerPanel.gameObject.SetActive(false);
-                moneyPanel.gameObject.SetActive(false);
-                if (stagePanel != null) stagePanel.gameObject.SetActive(introduction);
-                if (introduction) LayoutStage3Introduction(width);
-            }
+            top.gameObject.SetActive(UseCounterPanels);
             if(timerRoot!=null) {
                 timerRoot.anchorMin=timerRoot.anchorMax=timerRoot.pivot=new Vector2(.5f,1);
-                timerRoot.anchoredPosition=new Vector2(0,introduction ? -190 : -12);
+                timerRoot.anchoredPosition=new Vector2(0,-12);
                 if (run != null && run.StageNumber == 4) timerRoot.localScale = Vector3.one;
             }
             if(UseCounterPanels)LayoutCounterPanels(top);
@@ -344,28 +316,6 @@ namespace CookAndRun.Delivery
             // 같은 현관에서는 최소 배율을 유지해 눈 깜빡임마다 카드가 흔들리지 않도록 한다.
             residentialOrderFit=Mathf.Min(residentialOrderFit,Mathf.Clamp(fit,.1f,1));
             card.localScale=Vector3.one*Mathf.Min(card.localScale.x,residentialOrderFit);
-        }
-        void LayoutStage3Introduction(float availableWidth)
-        {
-            if (stagePanel == null) return;
-            float width = Mathf.Min(760, availableWidth - 32);
-            var rect = stagePanel.rectTransform;
-            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, 1);
-            rect.anchoredPosition = Vector2.zero;
-            rect.sizeDelta = new Vector2(width, PanelHeight(stagePanel, width));
-            stagePanel.preserveAspect = true;
-            stagePanel.raycastTarget = false;
-            var value = stageSummary.rectTransform;
-            value.anchorMin = new Vector2(.08f, .32f);
-            value.anchorMax = new Vector2(.92f, .69f);
-            value.anchoredPosition = value.sizeDelta = Vector2.zero;
-            stageSummary.alignment = TextAnchor.MiddleCenter;
-            stageSummary.supportRichText = true;
-            stageSummary.resizeTextForBestFit = true;
-            stageSummary.resizeTextMinSize = 1;
-            stageSummary.resizeTextMaxSize = 32;
-            stageSummary.horizontalOverflow = HorizontalWrapMode.Wrap;
-            stageSummary.raycastTarget = false;
         }
         void LayoutCounterPanels(RectTransform top)
         {
@@ -561,17 +511,6 @@ namespace CookAndRun.Delivery
             if(displayFlow!=f)BindDisplayFlow();
             RefreshCounters();
             bool kitchen=GameplayLoadingBridge.IsKitchenScene(SceneManager.GetActiveScene().name);
-            if (!kitchen && run.StageNumber == 3 && introductionAttempt == run.AttemptToken)
-                introductionAge = Stage3TitleSeconds;
-            if (run.StageNumber == 3 && kitchen && f.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive)
-            {
-                if (introductionAttempt != run.AttemptToken)
-                {
-                    introductionAttempt = run.AttemptToken;
-                    introductionAge = 0;
-                }
-                introductionAge += Time.deltaTime;
-            }
             bool apartment=SceneManager.GetActiveScene().name==run.DeliveryScene || SceneManager.GetActiveScene().name.StartsWith("Stage1_Delivery");
             // 이동 중에는 전체 주문을 직접 조회하고, 현관 상호작용 중에는 그 집의 주문만 자동 표시한다.
             var tutorial=run.IsTutorial?UnityEngine.Object.FindFirstObjectByType<TutorialDeliveryController>():null;

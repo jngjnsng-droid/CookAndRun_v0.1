@@ -840,8 +840,7 @@ NPC가 문을 닫을 때 `handleGrip`의 복제 손을 표시하지 않는다. `
 - 문 앞 봉투 표시는 1번·3번에서 기존의 75% 크기를 사용한다. 벽 옆에서 문 쪽으로 옮기고 바닥 접점을 앞쪽으로 24 합성 단위 내려 보도 위에 배치한다. 3번의 불투명 표시 영역은 93×97.5 합성 단위다. 기존 `DeliveryContactShadow`를 바닥 접점에 표시하며 현관 열기·닫기 때 숨긴다.
 - 도둑 캐릭터와 동작은 사용자가 지정한 2026-11-13 09:45 영상 기준이다. TugAtlas의 고정 악문 표정·기존 추격·CourierUnmaskV1 모자 동작을 유지하고 대사 표시와 음성만 추가한다. 기존 탈취 말풍선을 재사용해 발화자 오른쪽에 문장 전체를 표시한다. 도둑의 가방 저항 대사는 F 안내와 함께 2.4초 표시하고, 승리 후 질문·정체 확인은 상단 안내 박스를 숨겨 말풍선으로 표시한다.
 - 모자 동작은 질문 최소 2초(질문 음성+0.8초), 저항 1.5초, 모자 이동 0.8초, 정체 확인 순서로 재생한다. 저항 동안 기존 CourierUnmaskV1의 손 뻗기/들기와 도둑의 버티기/반응 포즈를 번갈아 표시하고, 목·발 기준과 캐릭터 배율을 고정한다. 질문/저항/정체 확인에 기존 stage3-question/resistance/reveal 음성을 재생한다. 정체 확인 문장을 최소 3.8초, 음성 끝까지 최소 1초 여유를 두고 표시한 후 기존 Flow 영업 시계 잠금을 해제하고 BeginStage3Exit(runId, thiefX)로 복귀한다. 정지/메뉴에서 연출과 공통 음성도 멈추며 Cleanup/OnDisable에서 음성 소유권을 해제한다.
-- 최초 주방 진입과 재도전에는 기존 스테이지 패널에 `STAGE 3`와 `경쟁사의 견제`를 4초간 표시한다. 표시 시간은 플레이 가능한 동안만 누적하며 같은 회차의 주방 복귀에는 반복하지 않는다. 배너가 닫히면 타이머는 기존 상단 위치로 돌아간다. 4초는 이번 표시 연출에 적용한 값이다.
-- 이 표시는 HUD가 현재 `Session`과 회차 토큰을 읽어 갱신한다. 새 이벤트 연결이나 시간·재화 변경 요청은 추가하지 않는다. 검증은 `Assets/Tests/BackendA/Editor/Stage3DeliveryTests.cs`의 주방 HUD 자동화 테스트를 사용한다.
+- 스테이지 3 제목은 오프닝에서만 표시한다. 규칙 안내, 같은 회차의 주방 복귀, 오프닝을 생략하는 재도전에서는 공용 HUD가 제목을 다시 띄우지 않는다. `Stage3DeliveryTests.cs`에서 주방 타이머와 이 동작을 검사한다.
 - 프론트는 현재 현관의 destinationId로 공통 CompactOrder를 조회한다. 현관 주문 없음도 표시하며 영수증 선택으로 전달 대상이나 정산을 변경하지 않는다.
 - 1인칭 HUD 숨김과 공통 메뉴/가방 배치는 표시만 바꾼다. 호출 후 문 열림 완료까지 입력을 막는 기존 Controller 흐름과 Flow의 시간/정산 경로를 유지한다. 상세 등록은 `Stage3-Delivery-Integration.md`를 참고한다.
 - 현재 집의 미완료 주문이 없으면 카드 GameObject 전체를 숨긴다. 가방 수량과 무관하며 `GameFlowController`의 판정/정산 상태를 변경하지 않는다. 공통 HUD Update/LateUpdate가 같은 조회 경로를 사용한다.
@@ -911,7 +910,7 @@ B 정산 확정 후 기존 `PublishStage1Settlement()`를 호출하면 챕터 2�
 - 3번 선택 또는 `Stage3_Start` 직접 실행은 `StartStage3Opening()`으로 공통 준비 씬을 거쳐 주방에 들어간다. 선택 화면에서는 해금을 검사한다. `StartStage3Opening(stageNumber)`의 4~5 인자는 공통 주방 준비만 수행하며 별도 이야기를 추가하지 않는다.
 - 프론트는 `IsStage3OpeningPending`과 `GameplayLoadingBridge.Stage3OpeningToken`을 읽는다. `Stage3OpeningCompleting`은 B가 준비 때 구독하고 파괴 때 해제하며, 첫 주문 묶음만 생성한다. 새 화면은 현재 Batch를 읽고 이벤트를 다시 실행하지 않는다. 완료/스킵 때 `CompleteStage3Opening(runId)`를 한 번 요청한다. 이전 회차/로딩/중복 요청은 false다.
 - 제공된 stage3 회의실 2×2 시트는 전체 화면을 채우도록 비율을 유지하며 재생한다. 대표 대사 두 개는 각 3초, 암전 전환은 0.7초다. 주방에서는 주인공 4×3 시트의 고민/머리 긁적임/결의 행을 순서대로 사용하고 세 대사를 각 2.5초 표시한다. 마지막에 카메라와 기존 플레이어를 복구한 뒤 첫 주문을 시작한다. Space 스킵도 같은 정리 경로를 사용한다.
-- 연출 참조/시간/대사는 `Resources/Stage3OpeningSettings`에서 편집한다. 연결 메뉴는 `CookAndRun/Stage 3/Connect Opening Assets`다. 기존 씬·프리팹은 재저장하지 않는다.
+- 연출 참조/시간/대사는 `Resources/Stage3OpeningSettings`에서 편집한다. 오프닝 마지막의 `Stage3Banner`는 Stage 2 타이틀 팻말과 공용 Cafe24Ssurround 글꼴을 사용하며, 제목은 `stageTitle` 값인 `드리우는 그림자`를 표시한다. 2번과 같은 3초 유지와 1초 페이드 후 기존 주방·배달 규칙 안내를 이어서 표시한다. 연결 메뉴는 `CookAndRun/Stage 3/Connect Opening Assets`다. 기존 씬·프리팹은 재저장하지 않는다.
 - 검증 코드는 `Assets/Tests/BackendA/Editor/OneOrderClearTests.cs`, `Stage3OpeningTests.cs` 및 갱신한 `Stage1EndingTests.cs`, `Stage2EndingTests.cs`에 있다.
 
 초기 자동화 검증: Unity 6000.0.65f1 별도 프로젝트에서 주문 판정/스테이지3 오프닝/1·2 엔딩 관련 26개 테스트가 모두 통과했다. 기존 씬·프리팹 변경 없이 수행했으며 결과는 `Documentation/Stage3OpeningValidation/OpeningAndEndingTests.xml`에 보관한다. 주방 주인공 연출의 실제 렌더 캡처도 같은 폴더에 보관한다.
@@ -1033,7 +1032,7 @@ B 정산 확정 후 기존 `PublishStage1Settlement()`를 호출하면 챕터 2�
 - 1번 다섯 집의 고정 주민·음색·성공/실패/오배달 반응, 동일한 봉투 원화와 손 접점의 연속 인계, 바닥 봉투 전면 표시를 반영했다. 배달 없는 집도 같은 키/메뉴로 호출·전달한다. 등장 시 말없이 대기하며 결과창에는 반응 대사를 남기지 않는다.
 - 실제 집의 벨/노크 기록은 Stage1Batch.CallsAt(101~105)로 읽는다. 학교는 기존 Calls(index)와 결제/순찰 계약을 유지한다. 주소가 다른 집의 호출은 원래 주문의 호출 이력을 변경하지 않는다.
 - 요청사항은 주방에서 직접 열고, 1번 현관에서는 음식·재료·배달 조건만 표시한다. 봉투 선택/확인/인계 중에도 해당 집의 요청사항을 유지한다. 3번의 배달 조건 블러는 유지하며 1번에는 적용하지 않는다.
-- 3번: 기존 회의실/주방 오프닝 종료 후 이름 전용 화면 3초 → 주방 조립 순서 안내 → 배달 조건 기억 안내 → 게임 플레이 순서로 연결했다. 안내는 첫 주방에서 한 번만 표시한다. 오프닝이 끝나기 전에 안내 로딩 토큰을 잡지 않아 두 연출의 상호 대기를 방지한다.
+- 3번: 회의실/주방 오프닝 → 마지막 제목 → 주방 조립 순서 안내 → 배달 조건 기억 안내 → 게임 플레이 순서다. 두 규칙 안내는 회차의 첫 주방에서 한 번씩 표시한다. 오프닝 완료 뒤 안내 로딩 토큰을 잡는다.
 - 프론트는 GameplayLoadingBridge.Begin/End로 자신의 안내 잠금을 소유하고 해제한다. 시간/재화 변경과 첫 주문 준비는 기존 A/B 경로를 따른다. 정상 종료/취소에서는 다른 Canvas의 이전 표시 상태를 복구한다.
 - 기존 Stage1Opening의 말풍선 연결·캐릭터 프레임·도장/대사·카메라 연출은 유지하고 제목 표시 구간만 수정했다. Stage2/Stage3 오프닝, 모든 엔딩 코드 및 해당 설정 에셋은 바꾸지 않았다.
 
@@ -1046,8 +1045,7 @@ Stage2만 `stage2`의 학교 주문·포장 시계·C 즉시 은신·F부터 1�
 
 학교 포장은 `BeginSchoolPacking(owner)`가 발급한 회차 토큰으로 입력만 잠그며 시계/조리는 계속된다. `CanUseSchoolPacking`은 선택/메모/확정 전에 조회하고 `EndSchoolPacking(owner,token)`은 닫기/OnDisable에 해제한다. 이전 회차/종료/다른 소유자는 거부하며 실제 상태 변경은 GameFlowController를 통한다.
 
-- 이름 전용 화면은 기존 프레임 원화/글꼴에 좌우 다이아몬드와 가로선 장식을 배치한다. Stage3TitleCanvas만 활성 렌더하고 주문 버튼·타이머·이동 버튼·인벤토리 등 다른 Canvas의 enabled 상태를 보관해 숨긴다. 이름 표시 종료/취소/파괴 시 원래 Canvas 상태를 복원한다. 조리/음식 보유 데이터는 변경하지 않는다.
-- 이름 전용 화면 전체 검사 3/3 통과(UserSettings/Stage3CleanTitleTests.xml), 배너 배치 최종 검사 통과(UserSettings/Stage3CleanTitleFrameTests.xml). 활성 렌더 Canvas가 Stage3TitleCanvas 하나인지, 약 3초 표시와 인벤토리 복원·다음 안내 진행·수동 주문 확인을 검사했다. Title.png에서 주인공/배경/장식 배너만 보이는 결과를 확인했다.
+- 과거 3번 규칙 안내에 붙었던 이름 전용 `Stage3TitleCanvas`는 제거했다. 공용 프레임·다이아몬드·가로선 장식과 Canvas 복원 로직은 5번의 제목 표시에 사용한다.
 
 ## 2026-11-22: 5스테이지 전용 주방 연결
 

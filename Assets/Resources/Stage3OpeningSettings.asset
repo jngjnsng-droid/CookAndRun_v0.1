@@ -30,7 +30,8 @@ MonoBehaviour:
   - {fileID: -958342943, guid: 10978bab191534e01bee2e9d93c82f16, type: 3}
   - {fileID: -1499853797, guid: 10978bab191534e01bee2e9d93c82f16, type: 3}
   - {fileID: -1195266640, guid: 10978bab191534e01bee2e9d93c82f16, type: 3}
-  stageBanner: {fileID: 1075581834, guid: aed1ae9d3944a4e03a749b3f6d3542c7, type: 3}
+  stageBanner: {fileID: -7043859890972430173, guid: 6dcd0bfc2c3f6944b9d5fa478b791617, type: 3}
+  stageTitle: "\uB4DC\uB9AC\uC6B0\uB294 \uADF8\uB9BC\uC790"
   disturbedIngredients: {fileID: 0}
   frameHeights: []
   orderSound: {fileID: 0}

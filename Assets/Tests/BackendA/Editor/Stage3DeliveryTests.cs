@@ -48,7 +48,7 @@ public sealed class Stage3DeliveryTests
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         yield return new EnterPlayMode();yield return Journey();yield return new ExitPlayMode();
     }
-    [UnityTest] public IEnumerator KitchenUsesDeliveryTimerAndShowsStageNameOncePerAttempt()
+    [UnityTest] public IEnumerator KitchenUsesDeliveryTimerWithoutRepeatingOpeningTitle()
     {
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         yield return new EnterPlayMode();
@@ -63,28 +63,20 @@ public sealed class Stage3DeliveryTests
         flow=GameFlowController.EnsureExists();
         yield return TutorialTestActions.AcceptStageIntroduction();
         Assert.IsTrue(flow.TrySelectStage(3));
-        yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && Stage1Run.Instance!=null && Stage1Run.Instance.hud.Stage3IntroductionVisible);
+        yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && Stage1Run.Instance!=null && flow.CanAcceptActions);
         yield return null;
         var run=Stage1Run.Instance;
         var hud=run.hud;
         Assert.AreEqual(180,flow.Session.CurrentRules.DurationSeconds,"본편 3번 제한시간은 3분이다.");
         var fields=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
         var banner=(Image)typeof(Stage1HUD).GetField("stagePanel",fields).GetValue(hud);
-        var title=(Text)typeof(Stage1HUD).GetField("stageSummary",fields).GetValue(hud);
         var money=(Image)typeof(Stage1HUD).GetField("moneyPanel",fields).GetValue(hud);
         var counterTimer=(Image)typeof(Stage1HUD).GetField("timerPanel",fields).GetValue(hud);
-        Assert.IsTrue(banner.gameObject.activeInHierarchy);
-        StringAssert.Contains("STAGE 3",title.text);
-        StringAssert.Contains("경쟁사의 견제",title.text);
-        StringAssert.DoesNotContain("수익",title.text);
+        Assert.IsFalse(banner.gameObject.activeInHierarchy);
         Assert.IsFalse(money.gameObject.activeInHierarchy);
         Assert.IsFalse(counterTimer.gameObject.activeInHierarchy);
-        Assert.IsFalse(hud.GetComponent<Canvas>().enabled,"이름 표시 중 일반 HUD를 숨긴다.");
-        Assert.IsFalse(hud.ordersPanel.activeInHierarchy,"스테이지 이름 표시 중에는 주문창을 자동으로 열지 않는다.");
-        Assert.IsTrue(Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Any(c=>c.name=="Stage3TitleCanvas" && c.isActiveAndEnabled));
-        CaptureKitchen("Introduction");
-        yield return Until(()=>flow.CanAcceptActions);
-        Assert.IsFalse(banner.gameObject.activeInHierarchy,"이름과 두 안내가 끝나면 게임 플레이를 시작한다.");
+        Assert.IsTrue(hud.GetComponent<Canvas>().enabled);
+        Assert.IsNull(GameObject.Find("Stage3TitleCanvas"));
         Assert.IsFalse(hud.ordersPanel.activeInHierarchy);
         hud.orders.onClick.Invoke();yield return null;
         Assert.IsTrue(hud.ordersPanel.activeInHierarchy);hud.CloseOrders();
@@ -99,10 +91,14 @@ public sealed class Stage3DeliveryTests
         Assert.IsFalse(banner.gameObject.activeInHierarchy,"같은 회차 주방 복귀에는 시작 배너를 반복하지 않는다.");
         Assert.IsTrue(hud.TimerRect.gameObject.activeInHierarchy);
         Assert.IsFalse(money.gameObject.activeInHierarchy);
-        Assert.IsTrue(flow.TryFailStage3(run.AttemptToken));
+        int attempt=run.AttemptToken;
+        Assert.IsTrue(flow.TryFailStage3(attempt));
         run.Retry();
-        yield return Until(()=>banner.gameObject.activeInHierarchy);
-        StringAssert.Contains("경쟁사의 견제",title.text);
+        yield return Until(()=>run.AttemptToken!=attempt && SceneManager.GetActiveScene().name=="Kitchen" && flow.CanAcceptActions);
+        yield return null;
+        Assert.IsNull(GameObject.Find("Stage3Banner"),"오프닝을 재생하지 않는 재도전은 바로 규칙을 안내한다.");
+        Assert.IsNull(GameObject.Find("Stage3TitleCanvas"));
+        Assert.IsFalse(banner.gameObject.activeInHierarchy);
     }
     static void CaptureKitchen(string name)
     {
