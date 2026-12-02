@@ -20,7 +20,6 @@ namespace CookAndRun.Delivery
         SpriteRenderer playerBody;
         SpriteRenderer doorstepBag;
         Stage4ParkResident doorstepResident;
-        Sprite residentReach, residentHold;
         Vector3 courierHand, residentHand;
         float doorstepX;
         Material material;
@@ -38,7 +37,7 @@ namespace CookAndRun.Delivery
         const float ReachAt = .28f;
         const float HandoffAt = .78f;
         const float CourierReleaseUntil = 1.02f;
-        const float ResidentHoldUntil = 1.37f;
+        const float HandoffEnd = 1.37f;
         const float BoundFramesPerSecond = 8f;
         const float ReturnSpeed = 7.2f;
         float height, distanceTravelled, ground;
@@ -121,20 +120,14 @@ namespace CookAndRun.Delivery
 
         void SetDoorstep(int stop, Stage4ParkResident recipient)
         {
-            if (doorstepResident != null && doorstepResident != recipient) doorstepResident.ReserveHandoff(false);
+            if (doorstepResident != recipient) ReleaseDoorstepResident();
             run.RivalDeliveryStop = stop;
             doorstepResident = recipient;
+            recipient.SetHandoffFrozen(false);
             recipient.ReserveHandoff(true);
             ground = recipient.transform.position.y;
             var art = Array.Find(settings.residentHandoffs, entry => entry.residentId == recipient.RecipientId);
-            residentReach = recipient.Pose(15);
-            residentHold = recipient.Pose(16);
             var grip = art.hold != null ? art.grip : new Vector2(-.70f, .99f);
-            if (recipient.RecipientId == "stage4-sky-beanie-man" && residentHold == null)
-            {
-                residentReach = settings.handoffFrames[2];
-                residentHold = settings.handoffFrames[3];
-            }
             residentHand = recipient.transform.TransformPoint(new Vector3(0, recipient.IdleSprite.bounds.size.y * .31f, 0));
             doorstepX = BoundX(recipient.transform.TransformPoint(grip).x - height * .275f);
             courierHand = new Vector3(doorstepX + height * .275f, ground + height * .44f, 0);
@@ -280,7 +273,7 @@ namespace CookAndRun.Delivery
             run.RivalApproachElapsed = Mathf.Min(Flow.Stage4RivalDeliverySeconds, run.RivalApproachElapsed + delta);
             if (run.RivalApproachElapsed >= Flow.Stage4RivalDeliverySeconds)
             {
-                Flow.Instance.ReportStage4RivalTimeout(attempt);
+                if (Flow.Instance.ReportStage4RivalTimeout(attempt)) HideActorAndBag();
                 return;
             }
 
@@ -313,7 +306,7 @@ namespace CookAndRun.Delivery
 
         void StartReturnToDoorstep(Vector2 position)
         {
-            ShowDoorstepBag(false);
+            doorstepBag.enabled = false;
             SelectNearestDoorstep(position);
             run.RivalReturnX = position.x;
             run.RivalBoundPosition = null;
@@ -359,21 +352,19 @@ namespace CookAndRun.Delivery
 
         void ShowDoorstepBag(bool visible)
         {
-            visible &= !IsReturning;
             float elapsed = run.RivalApproachElapsed;
-            bool chasing = IsChasing;
-            bool holding = run.RivalBagHandedOff && !IsBound &&
-                (chasing ? elapsed < ResidentHoldUntil && Chase.PhaseSeconds < .45 : elapsed < ResidentHoldUntil);
-            bool offering = !chasing && !run.RivalBagHandedOff && elapsed >= ReachAt;
-            doorstepResident.ReserveHandoff(visible && (holding || offering));
-            doorstepResident.SetHandoffPose(visible && (holding || offering)
-                ? (holding ? residentHold : residentReach) : null);
+            bool atDoorstep = !IsChasing && !IsBound && !IsReturning;
+            bool awaitingApproach = atDoorstep && run.RivalDeliveryAttemptStarted && elapsed < Flow.Stage4RivalDeliverySeconds;
+            doorstepResident.SetHandoffFrozen(awaitingApproach, doorstepX < doorstepResident.transform.position.x);
+            doorstepResident.ReserveHandoff(IsReturning || (atDoorstep && !run.RivalDeliveryAttemptStarted));
 
-            // 수령 뒤에는 두 손과 봉투가 함께 그려진 원화를 표시한다. 별도 봉투를 중복으로 겹치지 않는다.
-            doorstepBag.enabled = visible && offering;
-            if (!visible || !(holding || offering)) return;
+            doorstepBag.enabled = visible && awaitingApproach && elapsed >= ReachAt && elapsed < HandoffEnd;
+            if (!doorstepBag.enabled) return;
 
-            // 손이 맞닿는 프레임에 같은 봉투의 부모만 바꾼다.
+            // 손님 자세를 바꾸지 않고 같은 연출용 봉투만 한 번 넘긴다.
+            bool holding = run.RivalBagHandedOff;
+            int residentOrder = doorstepResident.GetComponent<SpriteRenderer>().sortingOrder;
+            doorstepBag.sortingOrder = holding ? residentOrder + 1 : Mathf.Min(actor.sortingOrder, residentOrder) - 1;
             var holder = holding ? doorstepResident.transform : actor.transform;
             if (doorstepBag.transform.parent != holder)
                 doorstepBag.transform.SetParent(holder, true);
@@ -611,9 +602,16 @@ namespace CookAndRun.Delivery
         {
             if (actor != null) actor.enabled = false;
             if (doorstepBag != null) doorstepBag.enabled = false;
-            if (doorstepResident != null) { doorstepResident.SetHandoffPose(null); doorstepResident.ReserveHandoff(false); }
+            ReleaseDoorstepResident();
             if (prompt != null) prompt.gameObject.SetActive(false);
             if (chaseHint != null) chaseHint.gameObject.SetActive(false);
+        }
+
+        void ReleaseDoorstepResident()
+        {
+            if (doorstepResident == null) return;
+            doorstepResident.SetHandoffFrozen(false);
+            doorstepResident.ReserveHandoff(false);
         }
 
         void OnDisable()

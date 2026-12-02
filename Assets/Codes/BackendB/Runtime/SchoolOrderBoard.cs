@@ -146,6 +146,7 @@ namespace CookAndRun.Delivery
         void PictureOrder(DeliveryOrder order)
         {
             bool tight=assemblyMode && readingWidth<=0;
+            bool park = run.StageNumber == 4;
             float width=PanelSize.x-16,left=cooking ? width-8 : Mathf.Floor(width*(readingWidth>0?.57f:tight?.68f:.64f)),right=left+16;
             string destination=run.IsTutorial?run.TutorialSource.DestinationLabel:run.DestinationLabel(order.destinationId);
             Label(content,"Destination",(run.StageNumber == 4 ? "주문 " + (selected + 1) : "배달지: " + destination)+(run.Batch.Delivery.IsCompleted(order.orderId)?" · 완료":""),8,0,left-8,24,16);
@@ -158,10 +159,13 @@ namespace CookAndRun.Delivery
             for(int i=0;i<foods.Length;i++)ItemCard("Food_"+i,foods[i],8+i%columns*cell,foodTop+i/columns*foodHeight,cell-4,foodHeight-2,tight || packing);
             float y=foodTop+Mathf.Ceil(foods.Length/(float)columns)*foodHeight+4;
             for(int b=0;b<order.expected.burgers.Count;b++) {
-                if (run.StageNumber == 4 && destinationMode)
-                    Label(content,"TotalIngredients_"+b,$"전체 재료 총 {order.expected.burgers[b].ingredients.Sum(item=>item.count)}개",8,y,left-8,22,14);
+                if (park && !cooking)
+                {
+                    var burger = order.expected.burgers[b];
+                    Label(content,"TotalIngredients_"+b,$"햄버거 {b + 1} · 전체 재료 총 {burger.ingredients.Sum(item => item.count)}개",8,y,left-8,22,14);
+                }
                 else
-                    Label(content,b==0 && !destinationMode && run.StageNumber != 4?"CookingHeading":"BurgerTitle_"+b,"햄버거 "+(b+1)+" · 구성 재료",8,y,left-8,22,14);
+                    Label(content,b==0 && !destinationMode?"CookingHeading":"BurgerTitle_"+b,"햄버거 "+(b+1)+" · 구성 재료",8,y,left-8,22,14);
                 y+=tight?22:24;
                 if (!destinationMode || run.StageNumber != 3)
                     y = AddLayerOrder(order, b, 8, y, left-8);
@@ -173,6 +177,7 @@ namespace CookAndRun.Delivery
             }
             if (cooking) { FinishLayout(y, true); return; }
             float deliveryBottom = DeliveryConditions(order, right);
+            if (park) deliveryBottom = AddParkRequest(order, right, deliveryBottom+4, width-right-4, 15);
             if(!tight)Label(content,"ActionLegend","초록: 할 행동\n빨강: 금지 행동",right,deliveryBottom+8,width-right-4,44,13);
             var line=Rect(content,"SectionDivider",left+6,2,1,Mathf.Max(y,deliveryBottom+(tight?6:56))-4).gameObject.AddComponent<Image>();
             line.color=new Color(.61f,.36f,.12f,.35f);line.raycastTarget=false;
@@ -204,19 +209,22 @@ namespace CookAndRun.Delivery
                 y += Mathf.Ceil(ingredients.Length/5f)*34;
             }
             float bottom = Mathf.Max(32+foods.Length*32, y)+4;
-            if (run.StageNumber == 4 && !string.IsNullOrWhiteSpace(order.requestText))
-            {
-                var request = Label(content, "SpecialRequest", order.requestText, 10, bottom, 1084, 55, 18);
-                request.alignment = TextAnchor.UpperLeft;
-                bottom += request.preferredHeight + 8;
-            }
             var rule=Rect(content,"SectionDivider",ingredientsX-10,2,2,bottom-2).gameObject.AddComponent<Image>();
             rule.color=new Color(.61f,.36f,.12f,.35f);rule.raycastTarget=false;
             FinishLayout(bottom,true);
         }
+        float AddParkRequest(DeliveryOrder order, float x, float y, float width, int fontSize)
+        {
+            if (run.StageNumber != 4 || string.IsNullOrWhiteSpace(order.requestText)) return y;
+            var request = Label(content, "SpecialRequest", order.requestText, x, y, width, 24, fontSize);
+            request.alignment = TextAnchor.UpperLeft;
+            request.rectTransform.sizeDelta = new Vector2(width, Mathf.Max(24, request.preferredHeight));
+            return y + request.rectTransform.sizeDelta.y + 8;
+        }
+
         float AddLayerOrder(DeliveryOrder order, int burger, float x, float y, float width)
         {
-            if (order.expected.burgers[burger].layers?.Count is not > 0) return y;
+            if (order.ignoreBurgerLayerOrder || order.expected.burgers[burger].layers?.Count is not > 0) return y;
             var label = Label(content, "LayerOrder_" + burger,
                 "아래→위: " + DeliveryJudge.LayerDescription(order.expected.burgers[burger]), x, y, width, 100, StudioAssembly ? 18 : 15);
             label.alignment = TextAnchor.UpperLeft;

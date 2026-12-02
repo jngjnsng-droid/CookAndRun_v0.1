@@ -41,8 +41,11 @@ namespace CookAndRun.Delivery
         public string requestText;
         /// <summary>학교 주문 생성 담당: 서툰 한국어로 작성한 교환학생 주문 여부. 원문 표시/학생 외형에만 쓰며 음식 판정은 expected를 읽는다.</summary>
         public bool awkwardKorean;
-        /// <summary>햄버거의 모든 층을 밑에서 위까지 비교하고 방해 재료도 실제 재료로 계산한다.</summary>
+        /// <summary>배달 판정 담당: true면 주문하지 않은 방해 재료도 실제 재료 수량에 포함한다.</summary>
         public bool strictBurgerRecipe;
+        /// <summary>주문 표시·판정 담당: true면 재료별 수량을 비교하며 아래→위 층 순서는 비교하지 않는다.
+        /// Stage 4 주문에만 설정하며 주문서와 봉투 원본은 변경하지 않는다.</summary>
+        public bool ignoreBurgerLayerOrder;
         public Meal expected = new Meal();
         public DeliveryAction required;
         public DeliveryAction forbidden;
@@ -103,7 +106,7 @@ namespace CookAndRun.Delivery
         {
             if (committing || order == null || string.IsNullOrWhiteSpace(order.orderId) || string.IsNullOrWhiteSpace(order.customerId) ||
                 string.IsNullOrWhiteSpace(order.destinationId) || !ValidMeal(order.expected) || orders.ContainsKey(order.orderId) ||
-                (order.strictBurgerRecipe && order.expected.burgers.Any(b => b.layers == null || b.layers.Count == 0)) ||
+                (order.strictBurgerRecipe && !order.ignoreBurgerLayerOrder && order.expected.burgers.Any(b => b.layers == null || b.layers.Count == 0)) ||
                 !ValidMask(order.required | order.forbidden) || (order.required & order.forbidden) != 0 ||
                 (order.required & (DeliveryAction.Door | DeliveryAction.Hand)) == (DeliveryAction.Door | DeliveryAction.Hand) ||
                 (order.payment!=DeliveryPayment.Prepaid && order.payment!=DeliveryPayment.Cash) ||
@@ -211,7 +214,7 @@ namespace CookAndRun.Delivery
         internal static Meal Copy(Meal meal) => new Meal { foods = CopyAmounts(meal.foods), burgers = meal.burgers.Select(b => new Burger { ingredients = CopyAmounts(b.ingredients),layers=b.layers==null?new List<string>():new List<string>(b.layers) }).ToList() };
         internal static Bag Copy(Bag bag) => new Bag { id = bag.id, contents = Copy(bag.contents) };
         internal static DeliveryOrder Copy(DeliveryOrder o) => new DeliveryOrder { orderId = o.orderId, customerId = o.customerId, destinationId = o.destinationId,
-            displayPrice = o.displayPrice, requestText = o.requestText,awkwardKorean=o.awkwardKorean, strictBurgerRecipe=o.strictBurgerRecipe, required = o.required, forbidden = o.forbidden, expected = Copy(o.expected),payment=o.payment,cashReceived=o.cashReceived };
+            displayPrice = o.displayPrice, requestText = o.requestText,awkwardKorean=o.awkwardKorean, strictBurgerRecipe=o.strictBurgerRecipe, ignoreBurgerLayerOrder=o.ignoreBurgerLayerOrder, required = o.required, forbidden = o.forbidden, expected = Copy(o.expected),payment=o.payment,cashReceived=o.cashReceived };
     }
     public static class DeliveryJudge
     {
@@ -233,9 +236,9 @@ namespace CookAndRun.Delivery
         public static List<string> CompareFood(Meal expected, Meal actual) => CompareFood(expected, actual, false);
 
         /// <summary>주문에 설정된 층 비교 규칙에 따라 실제 음식의 차이를 반환한다.</summary>
-        public static List<string> CompareFood(DeliveryOrder order, Meal actual) => CompareFood(order.expected, actual, order.strictBurgerRecipe);
+        public static List<string> CompareFood(DeliveryOrder order, Meal actual) => CompareFood(order.expected, actual, order.strictBurgerRecipe, order.ignoreBurgerLayerOrder);
 
-        static List<string> CompareFood(Meal expected, Meal actual, bool strictBurgerRecipe)
+        static List<string> CompareFood(Meal expected, Meal actual, bool strictBurgerRecipe, bool ignoreBurgerLayerOrder = false)
         {
             var reasons = new List<string>();
             CompareAmounts(expected.foods, actual.foods, "음식 · ", reasons);
@@ -250,7 +253,7 @@ namespace CookAndRun.Delivery
                 {
                     var compared = strictBurgerRecipe ? received : WithoutUnrequestedSabotage(received, burger);
                     return Signature(compared) == signature &&
-                        (burger.layers == null || burger.layers.Count == 0 || compared.layers != null && burger.layers.SequenceEqual(compared.layers));
+                        (ignoreBurgerLayerOrder || burger.layers == null || burger.layers.Count == 0 || compared.layers != null && burger.layers.SequenceEqual(compared.layers));
                 });
                 if (i >= 0) unmatched.RemoveAt(i); else missing.Add(burger);
             }
@@ -259,7 +262,7 @@ namespace CookAndRun.Delivery
             for (int i = 0; i < Math.Min(missing.Count, unmatched.Count); i++) {
                 var compared = strictBurgerRecipe ? unmatched[i] : WithoutUnrequestedSabotage(unmatched[i], missing[i]);
                 CompareAmounts(missing[i].ingredients, compared.ingredients, $"불일치 햄버거 {i + 1} 재료 · ", reasons);
-                if(missing[i].layers!=null && missing[i].layers.Count>0 &&
+                if(!ignoreBurgerLayerOrder && missing[i].layers!=null && missing[i].layers.Count>0 &&
                     (compared.layers==null || !missing[i].layers.SequenceEqual(compared.layers)))
                     reasons.Add($"불일치 햄버거 {i+1} 쌓는 순서 · 아래부터 {LayerDescription(missing[i])} 순서여야 합니다.");
             }

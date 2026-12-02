@@ -10,7 +10,6 @@ namespace CookAndRun.Delivery
         [SerializeField] Sprite[] idleFrames;
 
         SpriteRenderer body;
-        Sprite handoffPose;
         readonly Dictionary<Sprite, Sprite> normalizedPoses = new Dictionary<Sprite, Sprite>();
         static readonly List<Stage4ParkResident> residents = new List<Stage4ParkResident>();
         readonly HashSet<Stage4ParkResident> passingContacts = new HashSet<Stage4ParkResident>();
@@ -30,6 +29,7 @@ namespace CookAndRun.Delivery
         bool walking, facesLeft, reserved;
 
         internal string RecipientId => recipientId;
+        internal bool HandoffFrozen { get; private set; }
         // 프론트 표시: 기준 포즈의 색·명암을 고정한다. 서로 다르게 그려진 프레임을 순환해 색감이 깜빡이지 않게 한다.
         internal Sprite IdleSprite => idleFrames != null && idleFrames.Length > 0
             ? idleFrames[0] : body.sprite;
@@ -48,7 +48,7 @@ namespace CookAndRun.Delivery
             restingScale = transform.localScale;
             wander = new System.Random(GetInstanceID());
             pauseRemaining = Range(.5f, 1.8f);
-            ApplyPose();
+            body.sprite = IdleSprite;
         }
 
         float Range(float min, float max) => Mathf.Lerp(min, max, (float)wander.NextDouble());
@@ -86,7 +86,7 @@ namespace CookAndRun.Delivery
                 }
                 if (passingContacts.Contains(other) || separation > overlap ||
                     Mathf.Abs(transform.position.y - other.transform.position.y) > .3f ||
-                    other.reserved || other.handoffPose != null || other.encounterRemaining > 0) continue;
+                    other.reserved || other.HandoffFrozen || other.encounterRemaining > 0) continue;
                 bool onLeft = transform.position.x < other.transform.position.x ||
                     Mathf.Approximately(transform.position.x, other.transform.position.x) && GetInstanceID() < other.GetInstanceID();
                 passingContacts.Add(other);
@@ -121,12 +121,22 @@ namespace CookAndRun.Delivery
             if (value) StopWalking();
         }
 
+        // 접근을 기다리는 동안 배달원을 바라보는 대기 자세를 한 번 잡고 유지한다.
+        internal void SetHandoffFrozen(bool frozen, bool faceLeft = false)
+        {
+            if (HandoffFrozen == frozen) return;
+            HandoffFrozen = frozen;
+            if (!frozen) return;
+            body.sprite = IdleSprite;
+            body.flipX = faceLeft;
+        }
+
         void StopWalking()
         {
             walking = false;
             currentSpeed = 0;
             pauseRemaining = Range(1.2f, 2.8f);
-            body.sprite = handoffPose != null ? NormalizePose(handoffPose) : IdleSprite;
+            body.sprite = IdleSprite;
         }
 
         void Update()
@@ -143,18 +153,15 @@ namespace CookAndRun.Delivery
                 body.sortingLayerID = playerBody.sortingLayerID;
                 body.sortingOrder = playerBody.sortingOrder - 1;
             }
+            if (HandoffFrozen) return;
             bool talking = delivery.firstPerson != null && delivery.firstPerson.IsOpen;
             breathAge += Time.deltaTime;
-            if (talking || reserved || handoffPose != null) {
+            if (talking || reserved) {
                 if (walking) StopWalking();
-                body.flipX = false;
-                if (talking && handoffPose == null) body.flipX = delivery.Player.position.x < transform.position.x;
-                transform.localScale = restingScale;
-                if (handoffPose == null) {
-                    body.sprite = ConversationSprite(breathAge);
-                    float breath = Mathf.Sin(breathAge * 2.1f);
-                    transform.localScale = Vector3.Scale(restingScale, new Vector3(1 - breath * .002f, 1 + breath * .004f, 1));
-                }
+                body.flipX = talking && delivery.Player.position.x < transform.position.x;
+                body.sprite = ConversationSprite(breathAge);
+                float breath = Mathf.Sin(breathAge * 2.1f);
+                transform.localScale = Vector3.Scale(restingScale, new Vector3(1 - breath * .002f, 1 + breath * .004f, 1));
                 return;
             }
             if (encounterRemaining <= 0) DetectEncounter();
@@ -200,23 +207,11 @@ namespace CookAndRun.Delivery
             }
         }
 
-        internal void SetHandoffPose(Sprite pose)
-        {
-            if (handoffPose == pose) return;
-            handoffPose = pose;
-            ApplyPose();
-        }
-
-        void ApplyPose()
-        {
-            body.sprite = handoffPose != null ? NormalizePose(handoffPose) : IdleSprite;
-        }
-
         Sprite NormalizePose(Sprite pose)
         {
             if (IdleSprite == null || IdleSprite.bounds.size.y <= 0) return pose;
             if (normalizedPoses.TryGetValue(pose, out var cached)) return cached;
-            // 전달 포즈로 바뀌어도 주인공에 맞춘 대기 포즈의 키·발 피벗을 유지한다. 진행/봉투 상태는 변경하지 않는다.
+            // 걷기 자세에서도 대기 포즈의 키와 발 기준점을 유지한다.
             var sprite = Sprite.Create(pose.texture, pose.rect, pose.pivot / pose.rect.size,
                 pose.rect.height / IdleSprite.bounds.size.y, 0, SpriteMeshType.FullRect);
             sprite.name = pose.name;
