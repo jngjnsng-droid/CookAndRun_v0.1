@@ -13,7 +13,12 @@ public sealed class StudioDoorwayVisibilityTests
     [TestCase(1)]
     [TestCase(2)]
     [TestCase(3)]
-    public void ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident(int room)
+    public void ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident(int room) => CheckDoorway(room, false);
+
+    [Test]
+    public void GiantBowsBehindTheDoorFrameThroughoutHandoff() => CheckDoorway(2, true);
+
+    static void CheckDoorway(int room, bool checkBow)
     {
         var root = new GameObject("Doorway verification", typeof(RectTransform), typeof(Canvas));
         var inactive = new GameObject("Inactive delivery dependencies");
@@ -47,7 +52,7 @@ public sealed class StudioDoorwayVisibilityTests
                 null, new object[] { desk, room, scene }, null);
             type.GetMethod("Swing", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(doorway, new object[] { 1f });
             // 제2대기실은 실제 수령 때 문틀을 짚고 숙이는 자세도 함께 확인한다.
-            if (room == 2)
+            if (room == 2 && !checkBow)
                 type.GetMethod("Handoff", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(doorway, new object[] { .68f });
             var leaf = root.transform.Find("Doorway/DoorLeaf").GetComponent<RawImage>();
             Canvas.ForceUpdateCanvases();
@@ -79,10 +84,10 @@ public sealed class StudioDoorwayVisibilityTests
             Assert.NotNull(root.transform.Find("Doorway/Resident").GetComponent<Image>().sprite);
 
             var output = Environment.GetEnvironmentVariable("COOKANDRUN_DOOR_CAPTURE_DIR");
-            if (!string.IsNullOrEmpty(output) && SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null)
+            var camera = cameraNode.GetComponent<Camera>();
+            if ((checkBow || !string.IsNullOrEmpty(output)) && SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null)
             {
                 foreach (var child in root.GetComponentsInChildren<Transform>(true)) child.gameObject.layer = 31;
-                var camera = cameraNode.GetComponent<Camera>();
                 camera.transform.position = new Vector3(0, 0, -1000);
                 camera.orthographic = true;
                 camera.orthographicSize = 360;
@@ -93,17 +98,54 @@ public sealed class StudioDoorwayVisibilityTests
                 camera.backgroundColor = Color.black;
                 target = new RenderTexture(1280, 720, 24);
                 camera.targetTexture = target;
-                Canvas.ForceUpdateCanvases();
-                camera.Render();
-                var previous = RenderTexture.active;
-                RenderTexture.active = target;
-                var capture = new Texture2D(1280, 720, TextureFormat.RGB24, false);
-                capture.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
-                capture.Apply();
-                RenderTexture.active = previous;
-                Directory.CreateDirectory(output);
-                File.WriteAllBytes(Path.Combine(output, $"Room{room}-Open.png"), capture.EncodeToPNG());
-                Object.DestroyImmediate(capture);
+                if (!checkBow) Capture(camera, output, $"Room{room}-Open");
+            }
+            if (checkBow)
+            {
+                var guest = opening.Find("Resident").GetComponent<Image>();
+                var reach = StudioCast.Load().Guest(2, StudioGuestPose.Reach);
+                var body = guest.rectTransform;
+                var initialScale = body.localScale;
+                var initialPosition = body.anchoredPosition;
+                var lowerLip = body.anchoredPosition.y + body.rect.height * body.localScale.y * (1 - 195 / 400f);
+                Assert.Greater(lowerLip, opening.rect.height, "열린 입 아래쪽까지 윗문틀 뒤에 있어야 한다.");
+                var handoff = type.GetMethod("Handoff", BindingFlags.Instance | BindingFlags.NonPublic);
+                foreach (float time in new[] { 0f, .06f, .12f, .2f, .3f, .4f, .68f, .82f, 1f })
+                {
+                    handoff.Invoke(doorway, new object[] { time });
+                    Assert.That(opening.GetComponent<RectMask2D>().padding, Is.EqualTo(Vector4.zero), $"문틀 고정 t={time}");
+                    CollectionAssert.AreEqual(new[] { guest }, opening.GetComponentsInChildren<Image>(), $"겹치지 않는 전신 한 장 t={time}");
+                    Assert.AreSame(reach, guest.sprite);
+                    Assert.AreEqual(1f, guest.color.a);
+                    Assert.IsTrue(guest.maskable);
+                    Assert.Less(body.GetSiblingIndex(), leaf.transform.GetSiblingIndex());
+                    Assert.AreEqual(body.localScale.x, body.localScale.y);
+                    Assert.That(body.anchoredPosition.y + body.rect.height * body.localScale.y * (9f/400), Is.EqualTo(0).Within(.01f));
+                    if (time == 0)
+                    {
+                        Assert.AreEqual(initialScale, body.localScale);
+                        Assert.AreEqual(initialPosition, body.anchoredPosition, "건네기 시작하는 프레임에서 인물 위치가 튀지 않는다.");
+                    }
+                    if (target == null) continue;
+                    if (time == .68f)
+                    {
+                        var visible = Capture(camera, output, "Room2-Bow68");
+                        guest.enabled = false;
+                        var empty = Capture(camera, null, null);
+                        guest.enabled = true;
+                        AssertPixelsInsideDoor(camera, opening, visible, empty);
+                        foreach (var point in new[] { new Vector2(82, 32), new Vector2(239, 149), new Vector2(202, 287) })
+                        {
+                            var rect = guest.rectTransform.rect;
+                            var local = rect.min + Vector2.Scale(rect.size, new Vector2(point.x / 320, 1 - point.y / 400));
+                            var screen = camera.WorldToScreenPoint(guest.rectTransform.TransformPoint(local));
+                            int pixel = Mathf.FloorToInt(screen.y) * target.width + Mathf.FloorToInt(screen.x);
+                            Assert.AreNotEqual(empty[pixel], visible[pixel], $"문짝 뒤로 가려지면 안 되는 손마디·눈·빈손 원화 좌표 {point}");
+                        }
+                    }
+                    else if (!string.IsNullOrEmpty(output))
+                        Capture(camera, output, "Room2-Bow" + Mathf.RoundToInt(time * 100).ToString("D2"));
+                }
             }
         }
         finally
@@ -121,5 +163,49 @@ public sealed class StudioDoorwayVisibilityTests
             Object.DestroyImmediate(placeholder);
             Object.DestroyImmediate(transparent);
         }
+    }
+
+    static Color32[] Capture(Camera camera, string output, string name)
+    {
+        Canvas.ForceUpdateCanvases();
+        camera.Render();
+        var target = camera.targetTexture;
+        var active = RenderTexture.active;
+        var texture = new Texture2D(target.width, target.height, TextureFormat.RGB24, false);
+        try
+        {
+            RenderTexture.active = target;
+            texture.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0);
+            texture.Apply();
+            if (!string.IsNullOrEmpty(output))
+            {
+                Directory.CreateDirectory(output);
+                File.WriteAllBytes(Path.Combine(output, name + ".png"), texture.EncodeToPNG());
+            }
+            return texture.GetPixels32();
+        }
+        finally
+        {
+            RenderTexture.active = active;
+            Object.DestroyImmediate(texture);
+        }
+    }
+
+    static void AssertPixelsInsideDoor(Camera camera, RectTransform opening, Color32[] visible, Color32[] empty)
+    {
+        var min = camera.WorldToScreenPoint(opening.TransformPoint(opening.rect.min));
+        var max = camera.WorldToScreenPoint(opening.TransformPoint(opening.rect.max));
+        int width = camera.targetTexture.width, inside = 0, outside = 0;
+        for (int pixel = 0; pixel < visible.Length; pixel++)
+        {
+            var a = visible[pixel];
+            var b = empty[pixel];
+            if (a.r == b.r && a.g == b.g && a.b == b.b) continue;
+            int x = pixel % width, y = pixel / width;
+            if (x < min.x - 1 || x > max.x + 1 || y < min.y - 1 || y > max.y + 1) outside++;
+            else inside++;
+        }
+        Assert.Greater(inside, 1000, "실제로 숙인 인물이 문 안에 렌더되어야 한다.");
+        Assert.Zero(outside, "인물이 숙일 때 문설주·바닥·복도 외벽을 덮으면 안 된다.");
     }
 }

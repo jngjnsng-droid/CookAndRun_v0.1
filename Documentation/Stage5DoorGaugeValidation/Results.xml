@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="23" result="Passed" total="23" passed="23" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-02 11:31:20Z" end-time="2026-12-02 11:31:58Z" duration="38.014377">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="501" result="Passed" start-time="2026-12-02 11:31:20Z" end-time="2026-12-02 11:31:58Z" duration="38.014377" total="23" passed="23" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1624" name="CookAndRun.Transition.Tests.dll" fullname="C:/Users/김재우/Documents/GitHub/CookAndRun_v0.1/.utmp/Stage5RecoveryValidation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="335" result="Passed" start-time="2026-12-02 11:31:21Z" end-time="2026-12-02 11:31:58Z" duration="37.912031" total="23" passed="23" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="47424" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1457" name="Stage5DeliveryRaceTests" fullname="Stage5DeliveryRaceTests" classname="Stage5DeliveryRaceTests" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-12-02 11:29:25Z" end-time="2026-12-02 11:29:25Z" duration="0.045563" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1474" name="ClockRejectsInvalidOrStaleTimesAndFreshRaceStartsAtRoomOne" fullname="Stage5DeliveryRaceTests.ClockRejectsInvalidOrStaleTimesAndFreshRaceStartsAtRoomOne" methodname="ClockRejectsInvalidOrStaleTimesAndFreshRaceStartsAtRoomOne" classname="Stage5DeliveryRaceTests" runstate="Runnable" seed="879954080" result="Passed" start-time="2026-12-02 11:29:25Z" end-time="2026-12-02 11:29:25Z" duration="0.014835" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: ClockRejectsInvalidOrStaleTimesAndFreshRaceStartsAtRoomOne Passed 
+]]></output>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1462" name="FallsUseTheirOwnActiveRecoveryDurationWithoutRestartingOnRepeatedInput" fullname="Stage5DeliveryRaceTests.FallsUseTheirOwnActiveRecoveryDurationWithoutRestartingOnRepeatedInput" classname="Stage5DeliveryRaceTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 11:29:25Z" end-time="2026-12-02 11:29:25Z" duration="0.005272" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1460" name="FallsUseTheirOwnActiveRecoveryDurationWithoutRestartingOnRepeatedInput(1)" fullname="Stage5DeliveryRaceTests.FallsUseTheirOwnActiveRecoveryDurationWithoutRestartingOnRepeatedInput(1)" methodname="FallsUseTheirOwnActiveRecoveryDurationWithoutRestartingOnRepeatedInput" classname="Stage5DeliveryRaceTests" runstate="Runnable" seed="1073892925" result="Passed" start-time="2026-12-02 11:29:25Z" end-time="2026-12-02 11:29:25Z" duration="0.001555" asserts="0">
+            <properties />
+            <output><![CDATA[STAGE5_FOUL_TEST: FallsUseTheirOwnActiveRecoveryDurationWithoutRestartingOnRepeatedInput(1) Passed 
+]]></output>
+          </test-case>
+          <test-case id="1461" name="FallsUseTheirOwnActiveRecoveryDurationWithoutRestartingOnRepeatedInput(3)" fullname="Stage5DeliveryRaceTests.FallsUseTheirOwnActiveRecoveryDurationWithoutRestartingOnRepeatedInput(3)" methodname="FallsUseTheirOwnActiveRecoveryDurationWithoutRestartingOnRepeatedInput" classname="Stage5DeliveryRaceTests" runstate="Runnable" seed="1398444105" result="Passed" start-time="2026-12-02 11:29:25Z" end-time="2026-12-02 11:29:25Z" duration="0.000213" asserts="0">
+            <properties />
+            <output><![CDATA[STAGE5_FOUL_TEST: FallsUseTheirOwnActiveRecoveryDurationWithoutRestartingOnRepeatedInput(3) Passed 
+]]></output>
+          </test-case>
+        </test-suite>
+        <test-suite type="ParameterizedMethod" id="1472" name="IncorrectDeliveryEndsTheAttemptWithoutCountingThatRoom" fullname="Stage5DeliveryRaceTests.IncorrectDeliveryEndsTheAttemptWithoutCountingThatRoom" classname="Stage5DeliveryRaceTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-02 11:29:25Z" end-time="2026-12-02 11:29:25Z" duration="0.002323" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1469" name="IncorrectDeliveryEndsTheAttemptWithoutCountingThatRoom(1)" fullname="Stage5DeliveryRaceTests.IncorrectDeliveryEndsTheAttemptWithoutCountingThatRoom(1)" methodname="IncorrectDeliveryEndsTheAttemptWithoutCountingThatRoom" classname="Stage5DeliveryRaceTests" runstate="Runnable" seed="368440643" result="Passed" start-time="2026-12-02 11:29:25Z" end-time="2026-12-02 11:29:25Z" duration="0.000259" asserts="0">
+            <properties />
+            <output><![CDATA[STAGE5_FOUL_TEST: IncorrectDeliveryEndsTheAttemptWithoutCountingThatRoom(1) Passed 
+]]></output>
+          </test-case>
+          <test-case id="1470" name="IncorrectDeliveryEndsTheAttemptWithoutCountingThatRoom(2)" fullname="Stage5DeliveryRaceTests.IncorrectDeliveryEndsTheAttemptWithoutCountingThatRoom(2)" methodname="IncorrectDeliveryEndsTheAttemptWithoutCountingThatRoom" classname="Stage5DeliveryRaceTests" runstate="Runnable" seed="901385395" result="Passed" start-time="2026-12-02 11:29:25Z" end-time="2026-12-02 11:29:25Z" duration="0.000062" asserts="0">
+            <properties />
+            <output><![CDATA[STAGE5_FOUL_TEST: IncorrectDeliveryEndsTheAttemptWithoutCountingThatRoom(2) Passed 
+]]></output>
+          </test-case>
+          <test-case id="1471" name="IncorrectDeliveryEndsTheAttemptWithoutCountingThatRoom(3)" fullname="Stage5DeliveryRaceTests.IncorrectDeliveryEndsTheAttemptWithoutCountingThatRoom(3)" methodname="IncorrectDeliveryEndsTheAttemptWithoutCountingThatRoom" classname="Stage5DeliveryRaceTests" runstate="Runnable" seed="846728791" result="Passed" start-time="2026-12-02 11:29:25Z" end-time="2026-12-02 11:29:25Z" duration="0.000059" asserts="0">
+            <properties />
+            <output><![CDATA[STAGE5_FOUL_TEST: IncorrectDeliveryEndsTheAttemptWithoutCountingThatRoom(3) Passed 
+]]></output>
+          </test-case>
+        </test-suite>
+        <test-case id="1465" name="LosingTheBagIsImmediatelyTerminalWithoutARecoveryWindow" fullname="Stage5DeliveryRaceTests.LosingTheBagIsImmediatelyTerminalWithoutARecoveryWindow" methodname="LosingTheBagIsImmediatelyTerminalWithoutARecoveryWindow" classname="Stage5DeliveryRaceTests" runstate="Runnable" seed="293822602" result="Passed" start-time="2026-12-02 11:29:25Z" end-time="2026-12-02 11:29:25Z" duration="0.000297" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: LosingTheBagIsImmediatelyTerminalWithoutARecoveryWindow Passed 
+]]></output>
+        </test-case>
+        <test-case id="1458" name="ParcelGaugeUsesStageThreeRulesIncludingHeldKeyAndPause" fullname="Stage5DeliveryRaceTests.ParcelGaugeUsesStageThreeRulesIncludingHeldKeyAndPause" methodname="ParcelGaugeUsesStageThreeRulesIncludingHeldKeyAndPause" classname="Stage5DeliveryRaceTests" runstate="Runnable" seed="139224692" result="Passed" start-time="2026-12-02 11:29:25Z" end-time="2026-12-02 11:29:25Z" duration="0.000986" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: ParcelGaugeUsesStageThreeRulesIncludingHeldKeyAndPause Passed 
+]]></output>
+        </test-case>
+        <test-case id="1473" name="RivalCanFinishDuringKitchenOrRecoveryWithoutInput" fullname="Stage5DeliveryRaceTests.RivalCanFinishDuringKitchenOrRecoveryWithoutInput" methodname="RivalCanFinishDuringKitchenOrRecoveryWithoutInput" classname="Stage5DeliveryRaceTests" runstate="Runnable" seed="1967396892" result="Passed" start-time="2026-12-02 11:29:25Z" end-time="2026-12-02 11:29:25Z" duration="0.000198" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: RivalCanFinishDuringKitchenOrRecoveryWithoutInput Passed 
+]]></output>
+        </test-case>
+        <test-case id="1463" name="SameTimestampCommandsDoNotRoundTheSeparateRivalClockBackwards" fullname="Stage5DeliveryRaceTests.SameTimestampCommandsDoNotRoundTheSeparateRivalClockBackwards" methodname="SameTimestampCommandsDoNotRoundTheSeparateRivalClockBackwards" classname="Stage5DeliveryRaceTests" runstate="Runnable" seed="966818416" result="Passed" start-time="2026-12-02 11:29:25Z" end-time="2026-12-02 11:29:25Z" duration="0.000318" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: SameTimestampCommandsDoNotRoundTheSeparateRivalClockBackwards Passed 
+]]></output>
+        </test-case>
+        <test-suite type="ParameterizedMethod" id="1468" name="ThirdDeliveryAtOrAfterRivalFinishLosesWithoutASeparateClockTick" fullname="Stage5DeliveryRaceTests.ThirdDeliveryAtOrAfterRivalFinishLosesWithoutASeparateClockTick" classname="Stage5DeliveryRaceTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-02 11:29:25Z" end-time="2026-12-02 11:29:25Z" duration="0.001982" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1466" name="ThirdDeliveryAtOrAfterRivalFinishLosesWithoutASeparateClockTick(100)" fullname="Stage5DeliveryRaceTests.ThirdDeliveryAtOrAfterRivalFinishLosesWithoutASeparateClockTick(100)" methodname="ThirdDeliveryAtOrAfterRivalFinishLosesWithoutASeparateClockTick" classname="Stage5DeliveryRaceTests" runstate="Runnable" seed="821414208" result="Passed" start-time="2026-12-02 11:29:25Z" end-time="2026-12-02 11:29:25Z" duration="0.000307" asserts="0">
+            <properties />
+            <output><![CDATA[STAGE5_FOUL_TEST: ThirdDeliveryAtOrAfterRivalFinishLosesWithoutASeparateClockTick(100) Passed 
+]]></output>
+          </test-case>
+          <test-case id="1467" name="ThirdDeliveryAtOrAfterRivalFinishLosesWithoutASeparateClockTick(105)" fullname="Stage5DeliveryRaceTests.ThirdDeliveryAtOrAfterRivalFinishLosesWithoutASeparateClockTick(105)" methodname="ThirdDeliveryAtOrAfterRivalFinishLosesWithoutASeparateClockTick" classname="Stage5DeliveryRaceTests" runstate="Runnable" seed="505809810" result="Passed" start-time="2026-12-02 11:29:25Z" end-time="2026-12-02 11:29:25Z" duration="0.000070" asserts="0">
+            <properties />
+            <output><![CDATA[STAGE5_FOUL_TEST: ThirdDeliveryAtOrAfterRivalFinishLosesWithoutASeparateClockTick(105) Passed 
+]]></output>
+          </test-case>
+        </test-suite>
+        <test-case id="1459" name="ThreeDistinctCorrectDeliveriesWinImmediatelyAndCannotBeCountedAgain" fullname="Stage5DeliveryRaceTests.ThreeDistinctCorrectDeliveriesWinImmediatelyAndCannotBeCountedAgain" methodname="ThreeDistinctCorrectDeliveriesWinImmediatelyAndCannotBeCountedAgain" classname="Stage5DeliveryRaceTests" runstate="Runnable" seed="1011047834" result="Passed" start-time="2026-12-02 11:29:25Z" end-time="2026-12-02 11:29:25Z" duration="0.000353" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: ThreeDistinctCorrectDeliveriesWinImmediatelyAndCannotBeCountedAgain Passed 
+]]></output>
+        </test-case>
+        <test-case id="1464" name="TripFailureKeepsCrawlingUntilFirstDeliveryAndDoesNotChangeOtherRooms" fullname="Stage5DeliveryRaceTests.TripFailureKeepsCrawlingUntilFirstDeliveryAndDoesNotChangeOtherRooms" methodname="TripFailureKeepsCrawlingUntilFirstDeliveryAndDoesNotChangeOtherRooms" classname="Stage5DeliveryRaceTests" runstate="Runnable" seed="1010504490" result="Passed" start-time="2026-12-02 11:29:25Z" end-time="2026-12-02 11:29:25Z" duration="0.000360" asserts="0">
+          <properties />
+          <output><![CDATA[STAGE5_FOUL_TEST: TripFailureKeepsCrawlingUntilFirstDeliveryAndDoesNotChangeOtherRooms Passed 
+]]></output>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1490" name="Stage5HallPlayTests" fullname="Stage5HallPlayTests" classname="Stage5HallPlayTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-02 11:31:21Z" end-time="2026-12-02 11:31:58Z" duration="37.784096" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1493" name="EarlyTripInputFallsAndWrongPaymentShowsTheGuestsResponse" fullname="Stage5HallPlayTests.EarlyTripInputFallsAndWrongPaymentShowsTheGuestsResponse" methodname="EarlyTripInputFallsAndWrongPaymentShowsTheGuestsResponse" classname="Stage5HallPlayTests" runstate="Runnable" seed="2004260117" result="Passed" start-time="2026-12-02 11:29:25Z" end-time="2026-12-02 11:29:43Z" duration="18.160841" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[STAGE5_FOUL_TEST: EarlyTripInputFallsAndWrongPaymentShowsTheGuestsResponse Passed 
+]]></output>
+        </test-case>
+        <test-case id="1492" name="MissingTheBagDefenseDeadlineEndsTheRunAtTheSecondDoor" fullname="Stage5HallPlayTests.MissingTheBagDefenseDeadlineEndsTheRunAtTheSecondDoor" methodname="MissingTheBagDefenseDeadlineEndsTheRunAtTheSecondDoor" classname="Stage5HallPlayTests" runstate="Runnable" seed="1342409454" result="Passed" start-time="2026-12-02 11:29:43Z" end-time="2026-12-02 11:30:10Z" duration="26.816666" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[STAGE5_FOUL_TEST: MissingTheBagDefenseDeadlineEndsTheRunAtTheSecondDoor Passed 
+]]></output>
+        </test-case>
+        <test-case id="1495" name="PracticeFailureRetriesInDeliveryWithFreshBags" fullname="Stage5HallPlayTests.PracticeFailureRetriesInDeliveryWithFreshBags" methodname="PracticeFailureRetriesInDeliveryWithFreshBags" classname="Stage5HallPlayTests" runstate="Runnable" seed="1425262269" result="Passed" start-time="2026-12-02 11:30:10Z" end-time="2026-12-02 11:30:40Z" duration="29.987970" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[STAGE5_FOUL_TEST: PracticeFailureRetriesInDeliveryWithFreshBags Passed 
+]]></output>
+        </test-case>
+        <test-case id="1494" name="PracticeSceneSuppliesThreeBagsCompletesAllDoorsAndRestoresProgress" fullname="Stage5HallPlayTests.PracticeSceneSuppliesThreeBagsCompletesAllDoorsAndRestoresProgress" methodname="PracticeSceneSuppliesThreeBagsCompletesAllDoorsAndRestoresProgress" classname="Stage5HallPlayTests" runstate="Runnable" seed="1256587686" result="Passed" start-time="2026-12-02 11:30:40Z" end-time="2026-12-02 11:31:17Z" duration="37.879390" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[STAGE5_FOUL_TEST: PracticeSceneSuppliesThreeBagsCompletesAllDoorsAndRestoresProgress Passed 
+]]></output>
+        </test-case>
+        <test-case id="1491" name="ThreeDoorTriggersRecoveryKeyboardAndGuestButtonsReachImmediateVictory" fullname="Stage5HallPlayTests.ThreeDoorTriggersRecoveryKeyboardAndGuestButtonsReachImmediateVictory" methodname="ThreeDoorTriggersRecoveryKeyboardAndGuestButtonsReachImmediateVictory" classname="Stage5HallPlayTests" runstate="Runnable" seed="1526823926" result="Passed" start-time="2026-12-02 11:31:17Z" end-time="2026-12-02 11:31:58Z" duration="40.847055" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[STAGE5_FOUL_TEST: ThreeDoorTriggersRecoveryKeyboardAndGuestButtonsReachImmediateVictory Passed 
+STAGE5_FOUL_TEST: Stage5HallPlayTests Passed 
+]]></output>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1570" name="StudioDoorwayVisibilityTests" fullname="StudioDoorwayVisibilityTests" classname="StudioDoorwayVisibilityTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-02 11:31:58Z" end-time="2026-12-02 11:31:58Z" duration="0.105372" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="ParameterizedMethod" id="1574" name="ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident" fullname="StudioDoorwayVisibilityTests.ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident" classname="StudioDoorwayVisibilityTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-02 11:31:58Z" end-time="2026-12-02 11:31:58Z" duration="0.046925" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1571" name="ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident(1)" fullname="StudioDoorwayVisibilityTests.ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident(1)" methodname="ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident" classname="StudioDoorwayVisibilityTests" runstate="Runnable" seed="2087934935" result="Passed" start-time="2026-12-02 11:31:58Z" end-time="2026-12-02 11:31:58Z" duration="0.022659" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+            <output><![CDATA[STAGE5_FOUL_TEST: ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident(1) Passed 
+]]></output>
+          </test-case>
+          <test-case id="1572" name="ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident(2)" fullname="StudioDoorwayVisibilityTests.ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident(2)" methodname="ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident" classname="StudioDoorwayVisibilityTests" runstate="Runnable" seed="2111346419" result="Passed" start-time="2026-12-02 11:31:58Z" end-time="2026-12-02 11:31:58Z" duration="0.010850" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+            <output><![CDATA[STAGE5_FOUL_TEST: ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident(2) Passed 
+]]></output>
+          </test-case>
+          <test-case id="1573" name="ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident(3)" fullname="StudioDoorwayVisibilityTests.ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident(3)" methodname="ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident" classname="StudioDoorwayVisibilityTests" runstate="Runnable" seed="692455544" result="Passed" start-time="2026-12-02 11:31:58Z" end-time="2026-12-02 11:31:58Z" duration="0.010839" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+            <output><![CDATA[STAGE5_FOUL_TEST: ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident(3) Passed 
+STAGE5_FOUL_TEST: ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident Passed 
+]]></output>
+          </test-case>
+        </test-suite>
+        <test-case id="1575" name="GiantBowsBehindTheDoorFrameThroughoutHandoff" fullname="StudioDoorwayVisibilityTests.GiantBowsBehindTheDoorFrameThroughoutHandoff" methodname="GiantBowsBehindTheDoorFrameThroughoutHandoff" classname="StudioDoorwayVisibilityTests" runstate="Runnable" seed="348250204" result="Passed" start-time="2026-12-02 11:31:58Z" end-time="2026-12-02 11:31:58Z" duration="0.056348" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[STAGE5_FOUL_TEST: GiantBowsBehindTheDoorFrameThroughoutHandoff Passed 
+STAGE5_FOUL_TEST: StudioDoorwayVisibilityTests Passed 
+STAGE5_FOUL_TEST: CookAndRun.Transition.Tests.dll Passed 
+STAGE5_FOUL_TEST: CookAndRun_0.1 Passed 
+Saving results to: Documentation/Stage5HandoffValidation/Results.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

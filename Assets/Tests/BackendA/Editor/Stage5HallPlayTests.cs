@@ -171,6 +171,20 @@ public sealed class Stage5HallPlayTests
                         CaptureWorld("Whistling");
                     }
                 }
+                if (room == 2)
+                {
+                    yield return Until(() => secretary.enabled && secretary.sprite.name.StartsWith("IdolParcelV1_"));
+                    var map = Camera.main.GetComponent<Stage1CameraFollow>().map.bounds;
+                    float plantX = map.min.x + map.size.x * 2005f / 4344;
+                    Assert.That(secretary.transform.position.x, Is.EqualTo(plantX).Within(.01f));
+                    Assert.Less(secretary.transform.position.x, scene.doors[1].position.x - 5);
+                    var danceFrame = secretary.sprite;
+                    yield return Until(() => secretary.sprite != danceFrame);
+                    scene.playerBody.position = new Vector2(plantX - 2.5f, scene.playerBody.position.y);
+                    scene.player.position = new Vector3(plantX - 2.5f, scene.player.position.y, scene.player.position.z);
+                    yield return Until(() => Camera.main.WorldToViewportPoint(secretary.bounds.center).x < .85f);
+                    CaptureWorld("IdolDance");
+                }
                 // 실제 바닥과 양끝 경계를 통과해 방해 구역까지 이동한다.
                 float approachDeadline = Time.realtimeSinceStartup + 20;
                 while (race.Phase == Stage5RacePhase.AwaitingEncounter && Time.realtimeSinceStartup < approachDeadline)
@@ -194,13 +208,13 @@ public sealed class Stage5HallPlayTests
                 var presentation = scene.player.GetComponent<DeliveryCharacterPresentation>();
                 var courier = presentation != null && presentation.display != null ?
                     presentation.display : scene.player.GetComponent<SpriteRenderer>();
-                float sizeRatio = (secretary.bounds.size.y * (room == 1 ? 1 : 248f / 384)) / (courier.bounds.size.y * .83f);
-                Assert.That(sizeRatio, Is.InRange(.99f, 1.05f), "투명 여백을 제외한 비서의 실제 서 있는 키");
-                float shoe = secretary.bounds.min.y + (room == 1 ? 0 : secretary.bounds.size.y * 4 / 384);
+                float sizeRatio = (secretary.bounds.size.y * (room != 3 ? 1 : 248f / 384)) / (courier.bounds.size.y * .83f);
+                Assert.That(sizeRatio, Is.InRange(room == 2 ? .96f : .99f, 1.05f), "투명 여백을 제외한 비서의 실제 서 있는 키");
+                float shoe = secretary.bounds.min.y + (room != 3 ? 0 : secretary.bounds.size.y * 4 / 384);
                 float floor = courier.bounds.min.y + courier.bounds.size.y * .12f;
                 Assert.That(shoe, Is.EqualTo(floor).Within(.04f), "비서와 배달원 신발이 같은 복도 바닥에 놓여야 한다.");
                 var inputCue = cue.Find(room == 3 ? "Space 키캡" : "F 키캡");
-                yield return Until(() => inputCue.gameObject.activeInHierarchy);
+                yield return Until(() => room == 2 ? race.ParcelTug.Encountered && cue.gameObject.activeInHierarchy : inputCue.gameObject.activeInHierarchy);
                 var marker = (RectTransform)cue.Find("조작 게이지/현재 위치");
                 var label = cue.Find("동작").GetComponent<Text>();
                 float Pointer() => marker.anchoredPosition.x / 410f + .5f;
@@ -245,7 +259,7 @@ public sealed class Stage5HallPlayTests
                     Assert.IsTrue(hall.ShowingFaceplant);
                     Assert.AreEqual("CourierGroundV7_5", groundArt.sprite.name, "회복 진입 때 낙법 앞부분으로 되감지 않는다.");
                     Assert.IsNull(hall.transform.Find("앞니 1"));
-                    Assert.IsFalse(hall.transform.Find("떨어진 배달 가방").GetComponent<SpriteRenderer>().enabled);
+                    Assert.IsFalse(hall.transform.Find("배달 음식 봉투").GetComponent<SpriteRenderer>().enabled);
                     float splatHeight = groundArt.bounds.size.y;
                     CaptureWorld("Splat");
                     AssertNormalCourierColor(groundArt, courier);
@@ -317,17 +331,37 @@ public sealed class Stage5HallPlayTests
                 }
                 else if (room == 2)
                 {
+                    var pullCourier = hall.transform.Find("얼굴부터 착지").GetComponent<SpriteRenderer>();
+                    Assert.That(secretary.sprite.name, Does.StartWith("IdolParcelV1_"));
+                    Assert.That(pullCourier.sprite.name, Does.StartWith("IdolParcelV1_"));
+                    Assert.IsTrue(pullCourier.enabled);
+                    Assert.AreEqual(Color.white, pullCourier.color);
+                    var parcel = hall.transform.Find("배달 음식 봉투").GetComponent<SpriteRenderer>();
+                    Assert.AreSame(scene.view.art.Food("bag"), parcel.sprite, "배달 가방 전체 대신 기존 음식 종이 봉투 한 개를 쟁탈한다.");
+                    Assert.Greater(parcel.bounds.min.y, floor - .02f, "봉투는 손 높이에 들며 바닥에 파묻히지 않는다.");
+                    Assert.That(cue.Find("동작").GetComponent<Text>().text, Does.Contain("봉투"));
+                    var gaugeTrack = (RectTransform)cue.Find("조작 게이지");
+                    var gaugeFill = (RectTransform)gaugeTrack.Find("목표 구간");
+                    Assert.AreEqual(new Vector2(480, 24), gaugeTrack.sizeDelta);
+                    Assert.IsFalse(marker.gameObject.activeSelf, "3번과 같은 충전 막대에는 남은 시간 포인터가 없다.");
+                    Assert.AreEqual(new Vector2(.5f, 1), ((RectTransform)cue).anchorMax);
+                    Assert.That(gaugeFill.sizeDelta.x / 480, Is.EqualTo(race.ParcelTug.Gauge / 100).Within(.001));
+                    CaptureWorld("ParcelTug");
                     if (loseBag)
                     {
                         yield return Until(() => race.Phase == Stage5RacePhase.BagLost);
                         Assert.IsTrue(run.Ended);
                         Assert.IsFalse(flow.Session.LastResult.Passed);
+                        Assert.AreEqual("배달 봉투를 빼앗겼어요!", flow.Session.LastResult.FailureReason);
                         Assert.AreEqual(1, race.CompletedRooms);
                         yield break;
                     }
-                    for (int i = 0; i < 7; i++) yield return Tap(hall, keyboard, Key.F);
+                    for (int i = 0; i < 7; i++) yield return TapParcel(keyboard);
                     Assert.AreEqual(Stage5RacePhase.Encounter,race.Phase);
-                    yield return Tap(hall, keyboard, Key.F);
+                    Assert.That(race.ParcelTug.Gauge, Is.GreaterThan(50).And.LessThan(100));
+                    for (int i = 0; i < 30 && race.ParcelTug.Active; i++) yield return TapParcel(keyboard);
+                    Assert.IsTrue(race.ParcelTug.Won);
+                    yield return Until(() => race.Phase == Stage5RacePhase.AwaitingDelivery);
                 }
                 else
                 {
@@ -379,9 +413,10 @@ public sealed class Stage5HallPlayTests
                     var opening = (RectTransform)resident.transform.parent;
                     Assert.NotNull(opening.GetComponent<RectMask2D>());
                     Assert.IsNull(opening.Find("Feet"), "최홍만은 한 장의 전신으로 움직인다.");
-                    Assert.AreSame(StudioCast.Load().Guest(2, StudioGuestPose.Idle), resident.sprite);
-                    float mouth = resident.rectTransform.anchoredPosition.y + resident.rectTransform.rect.height * 230 / 384f;
-                    Assert.Greater(mouth, opening.rect.height, "등장할 때 얼굴은 문틀 위에 있다.");
+                    Assert.AreSame(StudioCast.Load().Guest(2, StudioGuestPose.Reach), resident.sprite);
+                    var body = resident.rectTransform;
+                    float lowerLip = body.anchoredPosition.y + body.rect.height * body.localScale.y * (1 - 195 / 400f);
+                    Assert.Greater(lowerLip, opening.rect.height, "등장할 때 입술 아래까지 문틀 위에 있어 눈·코·입이 가려진다.");
                 }
                 CheckGaugeClearance((RectTransform)guest.transform.Find("Desk/DeliveryBags"));
                 if (room == 1)
@@ -435,8 +470,6 @@ public sealed class Stage5HallPlayTests
                 Assert.IsTrue(StudioFirstPersonHandOff.ShowingHandoff);
                 if (room == 2)
                 {
-                    yield return Until(() => resident.sprite == cast.giantBrace);
-                    yield return Until(() => resident.sprite == cast.Guest(2, StudioGuestPose.Reach));
                     var body = resident.rectTransform;
                     Assert.IsNull(resident.GetComponent<BaseMeshEffect>(), "전신 원화 내부를 휘게 하는 변형이 없어야 한다.");
                     float previous = body.localScale.y;
@@ -447,6 +480,8 @@ public sealed class Stage5HallPlayTests
                     {
                         yield return null;
                         float zoom = body.localScale.y;
+                        Assert.AreSame(cast.Guest(2, StudioGuestPose.Reach), resident.sprite, "숙이는 동안 같은 전신을 사용한다.");
+                        Assert.AreEqual(1f, resident.color.a);
                         Assert.AreEqual(zoom, body.localScale.x, "전신의 가로·세로 배율이 같다.");
                         AssertNaturalProportions(resident);
                         Assert.That(previous - zoom, Is.InRange(0f, .08f), "한 프레임에 자세가 튀지 않는다.");
@@ -461,11 +496,14 @@ public sealed class Stage5HallPlayTests
                     float eyeY = body.anchoredPosition.y + body.rect.height * (1 - 148/400f);
                     var opening = (RectTransform)body.parent;
                     var clip = opening.GetComponent<RectMask2D>().padding;
-                    float leftFinger = body.anchoredPosition.x - body.rect.width * (.5f - 14 / 320f);
-                    float rightHair = body.anchoredPosition.x + body.rect.width * (292 / 320f - .5f);
-                    Assert.GreaterOrEqual(leftFinger, opening.rect.xMin + clip.x);
-                    Assert.LessOrEqual(rightHair, opening.rect.xMax - clip.z);
-                    Assert.That(handTop, Is.InRange(opening.rect.height, opening.rect.height + 16), "왼손이 윗문틀을 잡는다.");
+                    Assert.AreEqual(Vector4.zero, clip, "몸의 바깥 윤곽은 실제 문설주에서 가려져야 한다.");
+                    float screenX(float artX) => body.anchoredPosition.x + body.rect.width * (artX / 320f - .5f);
+                    Assert.That(screenX(82), Is.InRange(opening.rect.xMin, opening.rect.xMax), "위에 올린 손마디가 문 안에 보인다.");
+                    Assert.That(screenX(239), Is.InRange(opening.rect.xMin, opening.rect.xMax), "오른쪽으로 기울인 얼굴의 눈이 보인다.");
+                    Assert.That(screenX(174), Is.InRange(opening.rect.xMin, opening.rect.xMax), "빈 손바닥까지 봉투를 내밀 수 있다.");
+                    float knuckle = body.anchoredPosition.y + body.rect.height * (1 - 32/400f);
+                    Assert.Less(knuckle, opening.rect.height, "손마디는 문틀 안에 보인다.");
+                    Assert.GreaterOrEqual(handTop, opening.rect.height, "손끝은 윗문틀까지 올라간다.");
                     Assert.That(eyeY, Is.InRange(0f, opening.rect.height), "봉투를 받을 때 숙인 얼굴이 보인다.");
                 }
                 yield return Until(() => guest.transform.Find("Desk/Reaction").gameObject.activeInHierarchy);
@@ -551,6 +589,17 @@ public sealed class Stage5HallPlayTests
         var canvas = rect.GetComponentInParent<Canvas>().rootCanvas;
         var camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
         return RectTransformUtility.WorldToScreenPoint(camera, corners[corner]).x;
+    }
+
+    static IEnumerator TapParcel(Keyboard keyboard)
+    {
+        // 3번과 같은 유지/해제 모델은 실제 서로 다른 플레이 프레임에서 키를 읽는다.
+        InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.F));
+        InputSystem.Update();
+        yield return null;
+        InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+        InputSystem.Update();
+        yield return null;
     }
 
     static IEnumerator Tap(StudioDeliveryHall hall, Keyboard keyboard, Key key)

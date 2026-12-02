@@ -40,11 +40,27 @@ namespace CookAndRun.Progression
         /// 매 프레임 Session.StudioRace에서 읽으며, 새 화면도 이 값을 먼저 읽는다. 이벤트 구독은 필요 없다.
         /// 첫 방 정상 배달이 수락되면 false로 복구한다. 화면에서 변경하거나 재화·시간을 추가 차감하지 않는다.</summary>
         public bool IsCrawling { get; private set; }
+        /// <summary>B 봉투 쟁탈 표시 담당이 매 프레임 읽는다. 3번과 같은 50 시작/초당 -20/새 F +5/0·100 종료 모델이다.
+        /// 상태 변경은 GameFlowController.TickStudioParcelTug로만 요청한다. 새 화면은 Gauge/Active/Won을 즉시 조회한다.</summary>
+        public NeighborhoodTugState ParcelTug { get; } = new NeighborhoodTugState();
+
+        /// <summary>A 관리자 전용 진행 함수. seconds는 이번 프레임 초, held는 F 유지, paused는 입력 차단 여부다.
+        /// 반환값 없음. 2번 방해 외에는 무시하며 정지 중에는 유지 키를 차단한다. 프론트/B는 이 모델을 직접 변경하지 말고 TickStudioParcelTug를 요청한다.</summary>
+        public void AdvanceParcelTug(double seconds, bool held, bool paused)
+        {
+            if (RoomNumber != 2 || Phase != Stage5RacePhase.Encounter) return;
+            if (!ParcelTug.Encountered)
+            {
+                if (paused) return;
+                ParcelTug.Begin(held);
+            }
+            ParcelTug.Tick(seconds, held, paused);
+        }
 
         /// <summary>B 지도 담당: 현재 대기실 번호(1~3). 세 방을 모두 마치면 마지막 방 번호 3을 유지한다.</summary>
         public int RoomNumber => Math.Min(RoomCount, CompletedRooms + 1);
 
-        /// <summary>B 결과 담당: 세 방 배달 성공, 가방 탈취, 오배달, 사장 선착 중 한 결과가 확정되면 true.</summary>
+        /// <summary>B 결과 담당: 세 방 배달 성공, 음식 봉투 탈취, 오배달, 사장 선착 중 한 결과가 확정되면 true.</summary>
         public bool IsFinished => Phase == Stage5RacePhase.Won || Phase == Stage5RacePhase.BagLost ||
                                   Phase == Stage5RacePhase.RivalFinished || Phase == Stage5RacePhase.WrongDelivery;
 
@@ -90,8 +106,8 @@ namespace CookAndRun.Progression
             return true;
         }
 
-        /// <summary>A가 방해 판정 직후 호출한다. roomNumber는 1 다리 걸기·2 가방 쟁탈·3 뒤차기, succeeded는 회피/방어 성공, 시간은 절대 영업 초다.
-        /// 현재 방해의 첫 결과만 true다. 가방을 잃으면 즉시 패배, 첫 방은 1.8초·세 번째 방은 3초 회복 뒤 전달 가능하다.</summary>
+        /// <summary>A가 방해 판정 직후 호출한다. roomNumber는 1 다리 걸기·2 음식 봉투 쟁탈·3 뒤차기, succeeded는 회피/방어 성공, 시간은 절대 영업 초다.
+        /// 현재 방해의 첫 결과만 true다. 봉투를 잃으면 즉시 패배하며 기존 BagLost 값은 연결 호환용으로 유지한다. 첫 방은 1.8초·세 번째 방은 3초 회복 뒤 전달 가능하다.</summary>
         public bool TryResolveEncounter(int roomNumber, bool succeeded, double elapsedBusinessSeconds)
         {
             if (!CanAct(roomNumber, Stage5RacePhase.Encounter, elapsedBusinessSeconds)) return false;

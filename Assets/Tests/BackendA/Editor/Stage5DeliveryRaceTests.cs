@@ -4,6 +4,34 @@ using NUnit.Framework;
 
 public sealed class Stage5DeliveryRaceTests
 {
+    [Test]
+    public void ParcelGaugeUsesStageThreeRulesIncludingHeldKeyAndPause()
+    {
+        var race = new Stage5DeliveryRace(1000);
+        DeliverCorrectly(race, 1, 0);
+        Assert.IsTrue(race.TryBeginEncounter(2, 0));
+        void Tick(double seconds, bool held, bool paused = false) => race.AdvanceParcelTug(seconds, held, paused);
+        Tick(0, false);
+        Assert.AreEqual(50, race.ParcelTug.Gauge);
+        Tick(.5, false);
+        Assert.AreEqual(40, race.ParcelTug.Gauge);
+        Tick(0, true);
+        Assert.AreEqual(45, race.ParcelTug.Gauge);
+        Tick(.25, true);
+        Assert.AreEqual(40, race.ParcelTug.Gauge, "유지 키는 가산하지 않고 초당 20 감소한다.");
+        Tick(10, false, true);
+        Tick(0, true);
+        Assert.AreEqual(40, race.ParcelTug.Gauge, "정지 중 입력은 재개 직후 보너스가 되지 않는다.");
+        for (int i = 0; i < 12; i++) { Tick(0, false); Tick(0, true); }
+        Assert.AreEqual(100, race.ParcelTug.Gauge);
+        Assert.IsTrue(race.ParcelTug.Won);
+        Assert.IsFalse(race.ParcelTug.Active);
+        Assert.AreEqual(Stage5RacePhase.Encounter, race.Phase, "회수 연출 뒤 기존 요청으로 결과를 확정한다.");
+        Assert.IsTrue(race.TryResolveEncounter(2, true, 0));
+        Tick(100, false);
+        Assert.AreEqual(100, race.ParcelTug.Gauge, "완료된 방은 추가 진행하지 않는다.");
+    }
+
     private static void ReachDoor(Stage5DeliveryRace race, int room, double time)
     {
         Assert.That(race.TryBeginEncounter(room, time), Is.True);

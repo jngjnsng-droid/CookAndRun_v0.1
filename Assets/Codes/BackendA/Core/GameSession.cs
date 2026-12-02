@@ -231,12 +231,12 @@ namespace CookAndRun.Progression
         public bool TryBeginStudioEncounter(int runId, int roomNumber) =>
             CanAcceptActions && runId == RunId && StudioRace != null && StudioRace.TryBeginEncounter(roomNumber, ElapsedSeconds);
 
-        /// <summary>A 내부. 현재 방의 방해 성공 여부를 한 번 반영한다. 가방 탈취 실패이면 즉시 챕터를 마감한다.</summary>
+        /// <summary>A 내부. 현재 방의 방해 성공 여부를 한 번 반영한다. 음식 봉투 방어 실패이면 즉시 챕터를 마감한다.</summary>
         public bool TryResolveStudioEncounter(int runId, int roomNumber, bool succeeded)
         {
             if (!CanAcceptActions || runId != RunId || StudioRace == null ||
                 !StudioRace.TryResolveEncounter(roomNumber, succeeded, ElapsedSeconds)) return false;
-            if (StudioRace.Phase == Stage5RacePhase.BagLost) FinishChapter("배달 가방을 빼앗겼어요!");
+            if (StudioRace.Phase == Stage5RacePhase.BagLost) FinishChapter("배달 봉투를 빼앗겼어요!");
             return true;
         }
 

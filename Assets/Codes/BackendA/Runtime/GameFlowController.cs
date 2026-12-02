@@ -1100,6 +1100,23 @@ namespace CookAndRun.Progression
             return true;
         }
 
+        int studioParcelTickFrame = -1;
+        /// <summary>B 봉투 쟁탈 담당이 잡기 연출 뒤 프레임당 한 번 현재 RunId, delta(초), F 유지 여부를 전달한다.
+        /// 정지 중에도 호출해 재개 시 유지 키를 차단한다. true는 현재 2번 조우에 반영, 다른 회차/중복 프레임/잘못된 delta는 false다.
+        /// UI는 Session.StudioRace.ParcelTug의 Gauge/Active/Won을 매 프레임 읽는다. 구독은 불필요하며 돈·시간·봉투를 중복 변경하지 않는다.
+        /// 종료 자세가 끝나면 기존 ResolveStudioEncounter로 결과를 한 번 확정한다.</summary>
+        public bool TickStudioParcelTug(int runId, double seconds, bool held)
+        {
+            var race = Session.StudioRace;
+            if (!HasRun || Session.RunId != runId || Session.State != SessionState.Playing || race == null ||
+                race.RoomNumber != 2 || race.Phase != Stage5RacePhase.Encounter || studioParcelTickFrame == Time.frameCount ||
+                double.IsNaN(seconds) || double.IsInfinity(seconds) || seconds < 0) return false;
+            studioParcelTickFrame = Time.frameCount;
+            race.AdvanceParcelTug(seconds, held, Session.IsPaused || Session.LoadingDepth > 0 || IsSwitchingScene ||
+                IsSystemMenuOpen || IsClockSuspended || GameplayLoadingBridge.IsTransitionActive);
+            return true;
+        }
+
         /// <summary>결승 방해 담당. 조우 때 받은 회차·방 번호와 방어 성공 여부로 한 번 호출한다. 거절 시 false.
         /// 실패 시 방 2는 즉시 종료, 방 1은 1.8초(엎드림 1초 + 일어나기 0.8초)·방 3은 3초 회복이다. 연출은 시계·게이지를 별도로 진행하거나 정지하지 않는다.</summary>
         public bool ResolveStudioEncounter(int runId, int roomNumber, bool succeeded)

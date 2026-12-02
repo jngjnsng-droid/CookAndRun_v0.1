@@ -9,12 +9,16 @@ namespace CookAndRun.Delivery
     /// <summary>결승 복도의 실제 문 기준으로 이동, 비서의 등장과 입력을 연결한다. 시간·승패·배달 정산은 A가 소유한다.</summary>
     public sealed class StudioDeliveryHall : MonoBehaviour
     {
-        const float TugDuration = 2.5f, KickDuration = 1.65f;
+        const float KickDuration = 1.65f;
         const float RevealSeconds = .58f, TripFirstSweep = .94f, TripAcceleration = .12f;
         const float TripFallSeconds = .44f;
         const float SecretarySizeMultiplier = 1.1f;
         const int TripLaps = 3;
-        const int TugPresses = 8;
+        const float ParcelGrabSeconds = .55f;
+        Sprite[] idolFrames;
+        float idolPixelScale, tugCourierPixelScale;
+        float[] idolFloors;
+        Vector3 parcelRestScale;
         int lastPressFrame = -1;
         Stage1DeliveryController scene;
         Stage1Run run;
@@ -67,8 +71,10 @@ namespace CookAndRun.Delivery
         public bool ShowingFaceplant => faceplant != null && faceplant.enabled;
 
         float AmbushX => race.RoomNumber == 1 ? Door.position.x - 6.25f : doors[1].position.x + 6.5f;
+        // 원화의 제2대기실 왼쪽 쇼윈도 화분 x=789. 복도 확장 두 구간(496+720px)을 포함한다.
+        float IdolX => follow.map.bounds.min.x + follow.map.bounds.size.x * (789f + 496 + 720) / 4344;
         float TriggerX => race.RoomNumber == 1 ? AmbushX - 2.7f :
-            race.RoomNumber == 3 ? AmbushX + 2.45f : Door.position.x - 1.55f;
+            race.RoomNumber == 3 ? AmbushX + 2.45f : IdolX - worldHeight * .8f;
 
         float TripContactRootX
         {
@@ -134,7 +140,8 @@ namespace CookAndRun.Delivery
             secretary = Actor("경쟁사 비서", idle, idle != null ? idle.rect.height * secretaryPixel : worldHeight);
             // 복도에서 겹쳐 지나가거나 방해받는 동안에도 주인공이 NPC 앞에 표시된다.
             secretary.sortingOrder = playerArt.sortingOrder - 1;
-            bag = Actor("떨어진 배달 가방", scene.view.art.Food("bag"), worldHeight * .44f);
+            bag = Actor("배달 음식 봉투", scene.view.art.Food("bag"), worldHeight * .44f);
+            parcelRestScale = bag.transform.localScale;
             faceplant = Actor("얼굴부터 착지", cast.courierFaceplant, worldHeight * .55f);
             // 평상시 Stage5CostumeMotion과 같은 비조명 표시를 사용하고 장면/원본의 공유 틴트와 분리한다.
             courierGroundMaterial = new Material(Shader.Find("Sprites/Default")) { color = Color.white };
@@ -146,6 +153,7 @@ namespace CookAndRun.Delivery
             LoadFleeFrames();
             LoadWhistleNotes();
             LoadCrawlSweat();
+            LoadIdolFrames();
             previousCrawlX = scene.player.position.x;
             // 한 회차 안에서 씬을 다시 열어도 유효한 현재 문으로 시작한다.
             focusedRoom = race.RoomNumber;
@@ -167,6 +175,134 @@ namespace CookAndRun.Delivery
 
         Sprite SecretaryIdle(int room) => room == 1 ? cast?.secretaryTripIdle :
             room == 2 ? cast?.secretaryIdol : cast?.secretaryKickIdle;
+
+        void LoadIdolFrames()
+        {
+            var sheet = Resources.Load<Texture2D>("Stage5/IdolParcelV1");
+            if (sheet == null) { Debug.LogError("Stage5: 아이돌 춤/봉투 쟁탈 시트 누락", this); return; }
+            idolFrames = new Sprite[18];
+            idolFloors = new float[3];
+            var pixels = sheet.GetPixels32();
+            int width = sheet.width / 6;
+            var bounds = new Rect[18];
+            for (int row = 0; row < 3; row++)
+            {
+                int top = sheet.height - row * sheet.height / 3;
+                int bottom = sheet.height - (row + 1) * sheet.height / 3;
+                float floor = top;
+                for (int col = 0; col < 6; col++)
+                {
+                    int i = row * 6 + col;
+                    bounds[i] = GroundBodyBounds(pixels, sheet.width, col * width, bottom, width, top - bottom);
+                    floor = Mathf.Min(floor, bounds[i].yMin);
+                }
+                idolFloors[row] = sheet.height - top + (top - floor);
+                for (int col = 0; col < 6; col++)
+                {
+                    int i = row * 6 + col;
+                    var rect = bounds[i];
+                    idolFrames[i] = Sprite.Create(sheet, rect,
+                        new Vector2((col * width + width * .5f - rect.x) / rect.width, (floor - rect.y) / rect.height),
+                        100, 0, SpriteMeshType.FullRect);
+                    idolFrames[i].name = "IdolParcelV1_" + i;
+                }
+            }
+            idolPixelScale = SecretaryHeight / bounds[7].height;
+            tugCourierPixelScale = worldHeight / bounds[13].height;
+            idolFloors[1] -= sheet.height / 3;
+            idolFloors[2] -= 2 * sheet.height / 3;
+        }
+
+        void DanceIdol()
+        {
+            if (idolFrames == null) return;
+            int frame = (int)(flow.Session.ElapsedSeconds * 7) % 6;
+            secretary.sprite = idolFrames[frame];
+            secretary.transform.localScale = Vector3.one * (idolPixelScale * 100);
+            secretary.transform.localRotation = Quaternion.identity;
+            secretary.flipX = false; secretary.enabled = true;
+            secretary.transform.position = new Vector3(IdolX, floorY, secretary.transform.position.z);
+        }
+
+        float ParcelGrip(SpriteRenderer actor, int frame, float pixelX, float pixelY, float x, bool courier)
+        {
+            float scale = courier ? tugCourierPixelScale : idolPixelScale;
+            actor.sprite = idolFrames[frame]; actor.enabled = true; actor.flipX = false;
+            actor.transform.localRotation = Quaternion.identity;
+            actor.transform.localScale = Vector3.one * (scale * 100);
+            actor.transform.position = new Vector3(x - (pixelX - 128) * scale, floorY, actor.transform.position.z);
+            return floorY + (idolFloors[frame / 6] - pixelY) * scale;
+        }
+
+        void DrawParcelTug(float age, bool release = false)
+        {
+            if (idolFrames == null) return;
+            int frame = release ? 5 : age < ParcelGrabSeconds ? 0 : 1 + (int)((age - ParcelGrabSeconds) * 7) % 4;
+            float strength = (float)race.ParcelTug.Gauge / 100;
+            float bagX = encounterOrigin + worldHeight * (.44f + (.5f - strength) * .16f);
+            float[] rivalHandX = { 78, 87, 98, 83, 93, 80 };
+            float[] rivalHandY = { 215, 216, 216, 210, 217, 214 };
+            float[] courierHandX = { 194, 185, 183, 188, 187, 194 };
+            float[] courierHandY = { 211, 211, 211, 211, 211, 211 };
+            bag.enabled = true;
+            bag.transform.localRotation = Quaternion.identity;
+            bag.transform.localScale = Vector3.one * (worldHeight * .34f / bag.sprite.bounds.size.y);
+            float halfGripWidth = bag.bounds.size.x * .32f;
+            float courierGrip = ParcelGrip(faceplant, 12 + frame, courierHandX[frame], courierHandY[frame], bagX - halfGripWidth, true);
+            faceplant.sharedMaterial = courierGroundMaterial; faceplant.color = Color.white;
+            CourierStride = -1; CourierLift = CourierSquash = 0;
+            float rivalGrip = ParcelGrip(secretary, 6 + frame, rivalHandX[frame], rivalHandY[frame], bagX + halfGripWidth, false);
+            // 종이 봉투 접힌 윗변의 두 모서리를 손 접점에 맞춘다. 사각 셀의 위 중앙은 실제 접는 선이 아니다.
+            float width = bag.sprite.bounds.size.x * bag.transform.localScale.x;
+            float height = bag.sprite.bounds.size.y * bag.transform.localScale.y;
+            float angle = (Mathf.Atan2(rivalGrip - courierGrip, halfGripWidth * 2) - Mathf.Atan2(height * .10f, width * .64f)) * Mathf.Rad2Deg;
+            bag.transform.localRotation = Quaternion.Euler(0, 0, angle);
+            var grip = new Vector3(bagX, (courierGrip + rivalGrip) * .5f, bag.transform.position.z);
+            bag.transform.position = grip - bag.transform.localRotation * (Vector3.up * height * .40f);
+            if (!release && age < ParcelGrabSeconds)
+            {
+                float reach = Mathf.SmoothStep(0, 1, age / ParcelGrabSeconds);
+                var courierPosition = faceplant.transform.position;
+                courierPosition.x = Mathf.Lerp(scene.player.position.x, courierPosition.x, reach);
+                faceplant.transform.position = courierPosition;
+                var idolPosition = secretary.transform.position;
+                idolPosition.x = Mathf.Lerp(IdolX, idolPosition.x, reach);
+                secretary.transform.position = idolPosition;
+                bag.enabled = age >= .18f;
+            }
+        }
+
+        void UpdateParcelEncounter(float age, bool held)
+        {
+            if (decided)
+            {
+                DrawParcelTug(age, true);
+                panel.Hide();
+                float outcome = (float)(flow.Session.ElapsedSeconds - decisionTime);
+                if (!evaded)
+                {
+                    UpdateSecretaryExit();
+                    Place(bag, secretary.bounds.center.x - worldHeight * .15f, floorY + worldHeight * .34f);
+                }
+                else
+                {
+                    secretary.transform.position += Vector3.right * worldHeight * Mathf.SmoothStep(0, .35f, outcome / .4f);
+                    Place(bag, faceplant.bounds.center.x + worldHeight * .25f, floorY + worldHeight * .28f);
+                }
+                if (outcome >= (evaded ? .4f : .8f)) FinishEncounter(evaded);
+                return;
+            }
+            DrawParcelTug(age);
+            if (age < ParcelGrabSeconds) { panel.Hide(); return; }
+            flow.TickStudioParcelTug(token, Time.deltaTime, held);
+            panel.ParcelTug((float)race.ParcelTug.Gauge);
+            if (race.ParcelTug.Encountered && !race.ParcelTug.Active)
+            {
+                decided = true; evaded = race.ParcelTug.Won;
+                decisionTime = flow.Session.ElapsedSeconds;
+                if (!evaded) StartSecretaryExit();
+            }
+        }
 
         void LoadTripFrames()
         {
@@ -437,6 +573,8 @@ namespace CookAndRun.Delivery
             if (!flow.Session.CanAcceptActions || flow.IsSystemMenuOpen || flow.IsSwitchingScene ||
                 flow.IsClockSuspended || GameplayLoadingBridge.IsTransitionActive)
             {
+                if (race.RoomNumber == 2 && race.Phase == Stage5RacePhase.Encounter && race.ParcelTug.Encountered)
+                    flow.TickStudioParcelTug(token, 0, Keyboard.current?.fKey.isPressed == true);
                 panel.Hide(); return;
             }
             UpdateSecretaryExit();
@@ -454,7 +592,8 @@ namespace CookAndRun.Delivery
             ResetPose(); bag.enabled = false;
             if (race.IsCrawling) UpdateCrawl();
             if (!fleeing) secretary.transform.localScale = secretaryRestScale;
-            if (!fleeing && race.Phase == Stage5RacePhase.AwaitingEncounter && race.RoomNumber != 2)
+            if (!fleeing && race.Phase == Stage5RacePhase.AwaitingEncounter && race.RoomNumber == 2) DanceIdol();
+            else if (!fleeing && race.Phase == Stage5RacePhase.AwaitingEncounter)
             {
                 secretary.sprite = race.RoomNumber == 1 ? cast.secretaryTripBack : cast.secretaryKickBack;
                 if (race.RoomNumber == 1) TripSecretary(8 + (int)(flow.Session.ElapsedSeconds * 2) % 2);
@@ -510,15 +649,7 @@ namespace CookAndRun.Delivery
             secretary.enabled = true;
             if (room == 2)
             {
-                secretary.sprite = SecretaryIdle(room);
-                secretary.flipX = false;
-                float t = Mathf.Clamp01(age / TugDuration);
-                Place(secretary, encounterOrigin + Mathf.Lerp(2.3f,.48f,Mathf.Clamp01(t*4)), floorY-secretaryFootInset);
-                bag.enabled = true;
-                Place(bag, encounterOrigin+.28f+Mathf.Sin(age*20)*.08f, floorY+worldHeight*.32f);
-                if (pressed && t < 1) presses++;
-                panel.Encounter(room,t,presses,TugPresses,0,1,false);
-                if (t >= 1 || presses >= TugPresses) FinishEncounter(presses >= TugPresses);
+                UpdateParcelEncounter(age, key?.fKey.isPressed == true);
                 return;
             }
 
@@ -646,6 +777,8 @@ namespace CookAndRun.Delivery
         void FinishEncounter(bool success)
         {
             if (!flow.ResolveStudioEncounter(token, race.RoomNumber, success)) return;
+            bag.transform.localScale = parcelRestScale;
+            bag.transform.localRotation = Quaternion.identity;
             resolvedFrame = Time.frameCount;
             CourierStride = -1; CourierLift = 0;
             GameAudio.Play(success ? SoundCue.TutorialStep : SoundCue.Rejected);
@@ -785,7 +918,7 @@ namespace CookAndRun.Delivery
             if (hallCamera == null || !hallCamera.orthographic) return;
             float spacing = RoomSpacing();
             float halfWidth = Mathf.Min(4.9f, spacing * .81f);
-            bool cinematic = focusedRoom != 2 && (race.Phase == Stage5RacePhase.Encounter || race.Phase == Stage5RacePhase.Recovering);
+            bool cinematic = race.Phase == Stage5RacePhase.Encounter || race.Phase == Stage5RacePhase.Recovering;
             float blend = snap ? 1 : 1-Mathf.Exp(-7*Time.deltaTime);
             zoom = Mathf.Lerp(zoom,cinematic ? 1 : 0,blend);
             halfWidth = Mathf.Lerp(halfWidth, 2.45f,zoom);
@@ -819,6 +952,7 @@ namespace CookAndRun.Delivery
 
         void OnDestroy()
         {
+            if (idolFrames != null) foreach (var frame in idolFrames) if (frame != null) Destroy(frame);
             if (tripFrames != null) foreach (var frame in tripFrames) if (frame != null) Destroy(frame);
             if (courierGroundFrames != null) foreach (var frame in courierGroundFrames) if (frame != null) Destroy(frame);
             if (fleeFrames != null) foreach (var frame in fleeFrames) if (frame != null) Destroy(frame);

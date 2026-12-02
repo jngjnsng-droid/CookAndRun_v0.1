@@ -1253,3 +1253,18 @@ Stage2만 `stage2`의 학교 주문·포장 시계·C 즉시 은신·F부터 1�
 - 첫 방 다리걸기, 둘째 방 아이돌 분장 직원의 가방 방어, 셋째 방 회피와 NPC 봉투 선택·결제는 본편 그대로다. 올바른 전달 후 다음 문으로 진행한다. 자동 정답 선택이나 상호작용 건너뛰기는 하지 않는다. 기존 30% 기기 속도·의상·카메라·땀·일시정지·NPC 헤더 숨김을 연습 씬에도 적용한다.
 - 연습 정산은 독립 세션 안에서만 반영하고 영구 재화/구매/클리어를 저장하지 않는다. 세 방 성공 시 본편 엔딩 대신 연습 결과를 표시한다. 스테이지 선택/메뉴 복귀 시 연습 전 Session을 복원한다. 실패 재도전은 선택 씬에서 기존 Run을 정리한 뒤 연습 씬으로 돌아와 새 주문·봉투를 준비한다. 주방 이동 버튼도 연습에서는 선택 화면 복귀로 처리한다.
 - 새 이벤트는 없다. 기존 Changed/ChapterEnded는 화면 OnEnable에서 구독하고 OnDisable에서 해제한다. 새 화면은 IsDeliveryPractice, Session.LastResult, Stage1Run.Batch를 즉시 조회한다. 자동화 검증은 Assets/Tests/BackendA/Editor/Stage5HallPlayTests를 사용한다.
+
+### 제2대기실 아이돌 응원 춤 · 음식 봉투 방어
+- 직원은 제2대기실 왼쪽 쇼윈도 화분 앞에 대기한다. 원본 x=789에 확장 구간 496+720px를 더한 2005/4344 지점을 맵 바운드로 환산하며, 실제 바닥에 고정한 6프레임 응원 춤을 춘다. 키는 제1대기실 직원의 SecretaryHeight 기준이다.
+- 주인공이 화분 앞을 지나면 기존 RecordStudioEncounter 요청을 한 번 보내고 카메라가 두 인물로 줌인한다. 0.55초 잡기 자세 후 기존 F 8회/2.5초 방어를 진행한다. 3번 줄다리기처럼 양쪽 손 접점을 한 음식 종이 봉투의 윗변에 맞추고 서로 버티는 전용 포즈를 사용한다. 0.4초 회수/0.8초 탈취 도주 연출 뒤 기존 ResolveStudioEncounter로 확정한다. 연출 시간은 이번 구현의 조절 값이며 A 시계는 추가 정지하지 않는다.
+- 보온 배달 가방 전체를 빼앗는 연출이 아니다. 표시 문구는 '봉투를 지켜요!', 5번 실패 사유는 '배달 봉투를 빼앗겼어요!'다. 기존 BagLost enum은 연결 호환용으로 유지하며 3번 가방 탈취 기능은 변경하지 않는다. 성공 시 봉투/주문을 소비하지 않고 제2대기실 배달로 이어간다. 실패 시 기존 전체 패배 판정을 사용한다.
+- 새 public API/이벤트는 없다. 프론트는 기존 Session.StudioRace/LastResult를 읽고 GameFlowController의 방해 요청만 사용한다. 기존 Changed/ChapterEnded 구독은 OnEnable, 해제는 OnDisable이며 새 화면은 현재 상태를 즉시 조회한다. 본편/Stage5_Delivery_Practice에 동일하게 적용한다.
+- 새 에셋과 전체 생성 프롬프트: Documentation/Stage5-IdolParcel-Art.md. 자동 검증: Assets/Tests/BackendA/Editor/Stage5HallPlayTests.
+
+### Test 브랜치 수령 수정 이식 · 3번 공용 쟁탈 게이지
+- 출처: Test/origin/Test의 81cb509c906529cb2f2140c2ba4e2c89c7d881a3(결승 2대기실에서 최홍만이 문 안에서 봉투를 받도록 수정). 해당 커밋의 StudioGuestDoorway와 StudioDoorwayVisibilityTests를 이식하고, Stage5HallPlayTests의 문틀/수령 관련 검증만 현재 버전에 반영했다. 다른 Test 브랜치 변경과 현재 stage5의 춤·봉투·연습 기능은 섞지 않는다.
+- 최홍만은 등장부터 수령까지 같은 전신 한 장을 사용하고 문짝 뒤·RectMask2D 내부에 유지한다. 확대 마스크 여백과 문 앞으로 형제 순서를 옮기는 처리를 제거했다. Test 수정의 일정한 바닥 기준 축소와 손/눈/봉투 접점을 그대로 사용한다.
+- 기존 8회/2.5초 입력 목표는 더 이상 사용하지 않는다. Stage5DeliveryRace.ParcelTug는 3번과 같은 NeighborhoodTugState를 소유한다. 50 시작, 초당 20 감소, 해제 후 새 F 입력 +5, 100 성공/0 실패다. 같은 키 유지·정지 중 입력은 가산하지 않는다. 본편의 사장 시계는 기존처럼 계속 진행하며 별도 정지하지 않는다.
+- B는 잡기 연출 뒤 GameFlowController.TickStudioParcelTug(runId, deltaSeconds, held)를 프레임당 한 번 요청한다. 정지 중에도 delta=0과 현재 유지 상태를 전달한다. 이전 토큰/다른 방/중복 프레임/잘못된 delta는 false로 무변경이다. 화면은 Session.StudioRace.ParcelTug.Gauge(0~100), Active, Won을 읽고 자체 점수를 변경하지 않는다. 회수/탈취 연출 뒤 기존 ResolveStudioEncounter를 한 번 호출한다.
+- 새 이벤트는 없다. 게이지는 매 프레임 직접 조회하고 기존 Changed/ChapterEnded는 OnEnable 구독/OnDisable 해제한다. 새 화면은 현재 모델 상태를 즉시 읽으며 재화·시간·봉투를 중복 소비하지 않는다. UI는 3번과 같은 상단 550x110 패널/480x24 충전 막대와 안내로 표시하고 횟수·남은 시간 포인터를 제거한다. 문 안내로 돌아오면 기존 하단 배치를 복원한다.
+- 검증: Stage5HallPlayTests, StudioDoorwayVisibilityTests, Stage5DeliveryRaceTests. 모델 테스트는 감쇠·새 입력·유지 키·정지/재개·100 종료·완료 이후 무변경을 확인한다.
