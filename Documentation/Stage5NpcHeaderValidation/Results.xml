@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="3" result="Passed" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-02 09:47:15Z" end-time="2026-12-02 09:47:55Z" duration="40.0943191">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="497" result="Passed" start-time="2026-12-02 09:47:15Z" end-time="2026-12-02 09:47:55Z" duration="40.094319" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1620" name="CookAndRun.Transition.Tests.dll" fullname="C:/Users/김재우/Documents/GitHub/CookAndRun_v0.1/.utmp/Stage5RecoveryValidation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="331" result="Passed" start-time="2026-12-02 09:47:15Z" end-time="2026-12-02 09:47:55Z" duration="39.992362" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="14812" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1489" name="Stage5HallPlayTests" fullname="Stage5HallPlayTests" classname="Stage5HallPlayTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-02 09:47:15Z" end-time="2026-12-02 09:47:55Z" duration="39.986902" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1492" name="EarlyTripInputFallsAndWrongPaymentShowsTheGuestsResponse" fullname="Stage5HallPlayTests.EarlyTripInputFallsAndWrongPaymentShowsTheGuestsResponse" methodname="EarlyTripInputFallsAndWrongPaymentShowsTheGuestsResponse" classname="Stage5HallPlayTests" runstate="Runnable" seed="1207529489" result="Passed" start-time="2026-12-02 09:46:25Z" end-time="2026-12-02 09:46:43Z" duration="17.876977" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[STAGE5_FOUL_TEST: EarlyTripInputFallsAndWrongPaymentShowsTheGuestsResponse Passed 
+]]></output>
+        </test-case>
+        <test-case id="1491" name="MissingTheBagDefenseDeadlineEndsTheRunAtTheSecondDoor" fullname="Stage5HallPlayTests.MissingTheBagDefenseDeadlineEndsTheRunAtTheSecondDoor" methodname="MissingTheBagDefenseDeadlineEndsTheRunAtTheSecondDoor" classname="Stage5HallPlayTests" runstate="Runnable" seed="1125780432" result="Passed" start-time="2026-12-02 09:46:43Z" end-time="2026-12-02 09:47:12Z" duration="29.131688" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[STAGE5_FOUL_TEST: MissingTheBagDefenseDeadlineEndsTheRunAtTheSecondDoor Passed 
+]]></output>
+        </test-case>
+        <test-case id="1490" name="ThreeDoorTriggersRecoveryKeyboardAndGuestButtonsReachImmediateVictory" fullname="Stage5HallPlayTests.ThreeDoorTriggersRecoveryKeyboardAndGuestButtonsReachImmediateVictory" methodname="ThreeDoorTriggersRecoveryKeyboardAndGuestButtonsReachImmediateVictory" classname="Stage5HallPlayTests" runstate="Runnable" seed="987098605" result="Passed" start-time="2026-12-02 09:47:12Z" end-time="2026-12-02 09:47:55Z" duration="43.455413" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[STAGE5_FOUL_TEST: ThreeDoorTriggersRecoveryKeyboardAndGuestButtonsReachImmediateVictory Passed 
+STAGE5_FOUL_TEST: Stage5HallPlayTests Passed 
+STAGE5_FOUL_TEST: CookAndRun.Transition.Tests.dll Passed 
+STAGE5_FOUL_TEST: CookAndRun_0.1 Passed 
+Saving results to: Documentation/Stage5HandoffValidation/Results.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

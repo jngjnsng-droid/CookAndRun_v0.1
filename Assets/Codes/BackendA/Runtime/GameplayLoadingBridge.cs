@@ -19,12 +19,15 @@ namespace CookAndRun.Progression
         /// 구독 없이 씬 진입 때 읽으며 알 수 없는 이름은 false다. 진행 상태는 변경하지 않는다.</summary>
         public static bool IsDeliveryScene(string name) => name == "Tutorial_delivery" ||
             name == "Stage1_Delivery" || name == "Stage2_Delivery" || name == "Stage3_Delivery" ||
-            name == "Stage4_Delivery" || name == "Stage5_Delivery" ||
+            name == "Stage4_Delivery" || IsStage5DeliveryScene(name) ||
             name == "Stage1_Delivery_Practice" || name == "Stage3_Delivery_Practice";
         /// <summary>이동 담당이 주방/배달 진입 때 읽는 공통 속도(월드 단위/초). x=걷기, y=달리기.
         /// 최종전은 기존 주방의 5/7, 나머지는 기존 주방의 4/5.6을 반환한다. 구독·상태 변경 없음.</summary>
         public static Vector2 GameplayMovementSpeeds(string sceneName) =>
-            sceneName == "Stage5_Kitchen" || sceneName == "Stage5_Delivery" ? new Vector2(5f, 7f) : new Vector2(4f, 5.6f);
+            sceneName == "Stage5_Kitchen" || IsStage5DeliveryScene(sceneName) ? new Vector2(5f, 7f) : new Vector2(4f, 5.6f);
+        /// <summary>배달 표시·이동 담당이 씬 진입 때 읽는다. 결승 본편 또는 전용 연습 씬이면 true다.
+        /// 구독·상태 변경이 없으며 알 수 없는 이름은 false다.</summary>
+        public static bool IsStage5DeliveryScene(string name) => name == "Stage5_Delivery" || name == "Stage5_Delivery_Practice";
         /// <summary>결승 배치 담당의 씬 이름 판별. 전용 주방에서만 true다.</summary>
         public static bool IsStage5KitchenScene(string name) => name == "Stage5_Kitchen";
         /// <summary>공통 실패 화면 담당 읽기: 확정된 강제 실패 사유. 일반 실패/진행 중이면 빈 문자열이다.

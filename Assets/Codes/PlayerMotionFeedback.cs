@@ -21,6 +21,7 @@ public sealed class PlayerMotionFeedback : MonoBehaviour
         float moved=Mathf.Abs(now.x-previous.x);previous=now;
         var flow=CookAndRun.Progression.GameFlowController.Instance;
         if(movement==null || !movement.enabled || body==null || Time.timeScale<=0 ||
+            (CookAndRun.Progression.GameplayLoadingBridge.IsStage5DeliveryScene(gameObject.scene.name) && GameplayLoadingBridge.BusinessFlow?.Session.StudioRace?.IsCrawling == true) ||
             CookAndRun.Cooking.BurgerAssemblyOverlay.BlocksKitchenInput || GameplayLoadingBridge.IsSystemMenuOpen ||
             (flow!=null && (flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions))) ||
             Mathf.Abs(body.linearVelocity.y)>.2f || moved>1.5f) { distance=0;running=false;return; }

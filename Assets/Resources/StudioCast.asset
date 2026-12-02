@@ -23,6 +23,7 @@ MonoBehaviour:
   secretaryRun1: {fileID: 21300000, guid: 089fade4cbd04c0fad7f55c7467beef9, type: 3}
   secretaryRun2: {fileID: 21300000, guid: 9b084974e79048809911b89b328a60af, type: 3}
   courierFaceplant: {fileID: 21300000, guid: a5036548100b448ba65b4f79be659fff, type: 3}
+  tutorialRunSweatSource: {fileID: 2800000, guid: 5dd0fe143b0864975ad226598e9a5dac, type: 3}
   giantBrace: {fileID: 21300000, guid: b878c4d613274772a8d35265d3ffa68b, type: 3}
   guests:
   - idle: {fileID: 21300000, guid: a98bc39b676f48d29e1387d5356bd1b5, type: 3}

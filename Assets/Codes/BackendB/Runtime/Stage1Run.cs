@@ -61,8 +61,8 @@ namespace CookAndRun.Delivery
         [Header("스테이지별 기존 배달 씬")]
         public string tutorialDeliveryScene = "Tutorial_delivery", stage1DeliveryScene = "Stage1_Delivery";
         /// <summary>출발/재도전 버튼 담당 읽기: 0번 튜토리얼, 1번 아파트, stageData의 본편 배달 씬 이름.
-        /// 3번 전용 practiceMode는 _Practice 씬으로 연결한다. 설정은 새 회차 시작 전에만 지정한다.</summary>
-        public string DeliveryScene => IsStudio ? "Stage5_Delivery" : IsTutorial ? tutorialDeliveryScene : IsSchool ? "Stage2_Delivery" : stageData!=null?stageData.deliveryScene+(practiceMode?"_Practice":""):stage1DeliveryScene;
+        /// 3/5번 practiceMode는 _Practice 씬으로 연결한다. 설정은 새 회차 시작 전에만 지정한다.</summary>
+        public string DeliveryScene => IsStudio ? "Stage5_Delivery"+(practiceMode?"_Practice":"") : IsTutorial ? tutorialDeliveryScene : IsSchool ? "Stage2_Delivery" : stageData!=null?stageData.deliveryScene+(practiceMode?"_Practice":""):stage1DeliveryScene;
         /// <summary>표시/조리/B 담당 읽기: 실제 진행 모델의 0번 여부. 상태 변경은 A 또는 아래 진행 요청을 사용한다.</summary>
         public bool IsTutorial => Flow.Instance != null && Flow.Instance.TutorialMode;
         /// <summary>튜토리얼 B가 읽고 호출 수락 때 갱신하는 실제 벨/노크 기록. 같은 단계 왕복에서 보존한다.</summary>
@@ -117,6 +117,11 @@ namespace CookAndRun.Delivery
             if(started)return;
             var f=Flow.EnsureExists();
             if(f.IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive)return;
+            if (SceneManager.GetActiveScene().name == "Stage5_Delivery_Practice")
+            {
+                if (!f.Stage5Mode && !f.StartStudioDeliveryPractice()) return;
+                practiceMode = true;
+            }
             // 오프닝 씬에 저장된 Run은 5번 회차가 준비되기 전에 1번 회차를 만들면 안 된다.
             if(SceneManager.GetActiveScene().name=="Stage5_Start" && !f.Stage5Mode)return;
             if(stageData!=null)revenueTarget=stageData.revenueTarget;
@@ -161,7 +166,7 @@ namespace CookAndRun.Delivery
         void SupplyPracticeBags()
         {
             foreach(var id in Batch.OrderIds) Batch.Delivery.AddBag(new Bag {
-                id=$"연습-{AttemptToken}-{++practiceSerial}",contents=Batch.Delivery.ReadOrder(id).expected});
+                id=IsStudio?id:$"연습-{AttemptToken}-{++practiceSerial}",contents=Batch.Delivery.ReadOrder(id).expected});
         }
         /// <summary>요리팀 포장 완료 연결: 실제 구성과 고유 봉투 ID, 포장 시작 당시 AttemptToken을 전달.
         /// true일 때만 요리팀에서 보관함 제거를 확정한다. 재도전 이전/종료/중복/잘못된 봉투는 false로 무소비.
@@ -211,7 +216,7 @@ namespace CookAndRun.Delivery
         public bool Travel(string scene)
         {
             if(Ended || !Flow.Instance.CanAcceptActions)return false;
-            if(stageData!=null && practiceMode && scene!=DeliveryScene)return Flow.Instance.ReturnToStageSelection();
+            if((stageData!=null || IsStudio) && practiceMode && scene!=DeliveryScene)return Flow.Instance.ReturnToStageSelection();
             if(GameplayLoadingBridge.IsKitchenScene(SceneManager.GetActiveScene().name) && !GameplayLoadingBridge.IsKitchenScene(scene) && scene!="Making_Burger" && scene!=DeliveryScene)return false;
             if(scene==DeliveryScene && GameplayLoadingBridge.IsKitchenScene(SceneManager.GetActiveScene().name) && !practiceMode) {
                 if(PrepareDeparture==null || !PrepareDeparture() || Batch.Delivery.BagCount==0)return false;

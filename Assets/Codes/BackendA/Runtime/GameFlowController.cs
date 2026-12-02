@@ -171,21 +171,28 @@ namespace CookAndRun.Progression
 
         /// <summary>선택 화면과 결승 시작/전용 주방 직접 실행에서 호출한다. 새 회차와 주문을 준비하며 중복 요청은 false다.</summary>
         public bool StartStudioFinal()
+            => BeginStudioFinal(false);
+        /// <summary>전용 Stage5_Delivery_Practice 씬의 Run이 첫 초기화 때 호출한다. 인자·단위 없음.
+        /// true면 독립 5번 연습 회차 준비 완료. 진행 중/로딩/다른 씬은 false로 유지한다.
+        /// 주문·봉투는 B가 준비하며 연습은 저장·해금하지 않고 선택 복귀 시 원래 Session을 복원한다.</summary>
+        public bool StartStudioDeliveryPractice() => BeginStudioFinal(true);
+        bool BeginStudioFinal(bool practice)
         {
             string scene = SceneManager.GetActiveScene().name;
             if (HasRun || IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive ||
-                (scene != "Stage5_Start" && scene != "Stage_Select" && scene != "Stage5_Kitchen") ||
+                (practice ? scene != "Stage5_Delivery_Practice" : scene != "Stage5_Start" && scene != "Stage_Select" && scene != "Stage5_Kitchen") ||
                 (scene == "Stage_Select" && StageIntroductionPending) ||
                 !CanLoad("Stage5_Kitchen") || !CanLoad("Stage5_Delivery")) return false;
             var next = FreshSession(Settings.BuildRules());
             if (!next.PrepareSelectedChapter(5) || !next.ConfigureRivalTiming(Settings.stage5RivalCookingSeconds,
                 Settings.stage5RivalDeliverySeconds) || !next.StartChapter()) return false;
+            if (practice) { beforePractice = Session; IsDeliveryPractice = true; }
             Session = next;
-            if (Settings.stage5KitchenFoulsEnabled)
+            if (!practice && Settings.stage5KitchenFoulsEnabled)
                 Session.ConfigureKitchenFouls(Settings.stage5FoulFirstDelay, Settings.stage5FoulHelpDuration,
                     Settings.stage5FoulInterval, Settings.stage5FoulHelpMultiplier);
-            IsStage5OpeningPending = true;
-            IsStage3OpeningPending = scene != "Stage5_Kitchen";
+            IsStage5OpeningPending = !practice;
+            IsStage3OpeningPending = !practice && scene != "Stage5_Kitchen";
             Stage1Mode = true;
             HasRun = true;
             publishedStage1Orders = 0;
@@ -518,7 +525,7 @@ namespace CookAndRun.Progression
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if(IsDeliveryPractice && scene.name!="Stage3_Delivery_Practice")RestoreDeliveryPractice();
+            if(IsDeliveryPractice && scene.name!="Stage3_Delivery_Practice" && scene.name!="Stage5_Delivery_Practice")RestoreDeliveryPractice();
             if (scene.name == "Store" && !HasRun && Session.State == SessionState.Ready)
                 StartCoroutine(PrepareDirectStore());
             // Kitchen을 에디터에서 직접 실행해도 동일한 CH 1 초기화 경로를 사용한다.
@@ -1068,7 +1075,7 @@ namespace CookAndRun.Progression
 
         private void PublishStudioResult()
         {
-            if (Session.LastResult.Passed) { IsGenericEndingPending = true; Publish(); return; }
+            if (Session.LastResult.Passed && !IsDeliveryPractice) { IsGenericEndingPending = true; Publish(); return; }
             ActiveOrderId = null;
             Phase = OrderPhase.AwaitingOrder;
             clockHolders.Clear();
@@ -1094,7 +1101,7 @@ namespace CookAndRun.Progression
         }
 
         /// <summary>결승 방해 담당. 조우 때 받은 회차·방 번호와 방어 성공 여부로 한 번 호출한다. 거절 시 false.
-        /// 실패 시 방 2는 즉시 종료, 방 1·3은 3초 회복이다. 연출은 시계·게이지를 별도로 진행하거나 정지하지 않는다.</summary>
+        /// 실패 시 방 2는 즉시 종료, 방 1은 1.8초(엎드림 1초 + 일어나기 0.8초)·방 3은 3초 회복이다. 연출은 시계·게이지를 별도로 진행하거나 정지하지 않는다.</summary>
         public bool ResolveStudioEncounter(int runId, int roomNumber, bool succeeded)
         {
             if (!CanUseStudioRace(runId) || !Session.TryResolveStudioEncounter(runId, roomNumber, succeeded)) return false;
@@ -1375,6 +1382,12 @@ namespace CookAndRun.Progression
         public bool RetryCurrentStage()
         {
             if (!HasRun || IsSwitchingScene || Session.LoadingDepth > 0 || GameplayLoadingBridge.IsTransitionActive) return false;
+            if (IsDeliveryPractice && Session.ChapterNumber == 5)
+            {
+                if (!ReturnToStageSelection()) return false;
+                StartCoroutine(RetryStudioPracticeAfterSelection());
+                return true;
+            }
             if (TutorialMode)
             {
                 if (!ReturnToStageSelection()) return false;
@@ -1397,6 +1410,12 @@ namespace CookAndRun.Progression
                 yield return null;
             if (SceneManager.GetActiveScene().name != "Stage_Select") yield break;
             TrySelectStage(stageNumber);
+        }
+        IEnumerator RetryStudioPracticeAfterSelection()
+        {
+            while (IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive) yield return null;
+            if (SceneManager.GetActiveScene().name == "Stage_Select" && CanLoad("Stage5_Delivery_Practice"))
+                yield return LoadSceneRoutine("Stage5_Delivery_Practice", false);
         }
         private static bool CanLoad(string sceneName)
         {

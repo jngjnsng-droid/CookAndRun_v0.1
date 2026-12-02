@@ -38,25 +38,63 @@ public sealed class Stage5DeliveryRaceTests
 
     [TestCase(1)]
     [TestCase(3)]
-    public void BothFallsConsumeThreeActiveSecondsWithoutRestartingOnRepeatedInput(int room)
+    public void FallsUseTheirOwnActiveRecoveryDurationWithoutRestartingOnRepeatedInput(int room)
     {
         var race = new Stage5DeliveryRace(180);
         for (int n = 1; n < room; n++) DeliverCorrectly(race, n, n);
         Assert.That(race.TryBeginEncounter(room, 20), Is.True);
         Assert.That(race.TryResolveEncounter(room, false, 21), Is.True);
         Assert.That(race.Phase, Is.EqualTo(Stage5RacePhase.Recovering));
-        Assert.That(race.RecoverySecondsRemaining, Is.EqualTo(3.0));
-        Assert.That(race.TryResolveEncounter(room, false, 22), Is.False);
-        Assert.That(race.RecoverySecondsRemaining, Is.EqualTo(2.0));
+        double duration = room == 1 ? 1.8 : 3;
+        Assert.That(race.RecoverySecondsRemaining, Is.EqualTo(duration).Within(.000001));
+        Assert.That(race.TryResolveEncounter(room, false, 21.5), Is.False);
+        Assert.That(race.RecoverySecondsRemaining, Is.EqualTo(duration - .5).Within(.000001));
         // No elapsed business time during pause/loading, irrespective of render frames.
-        race.AdvanceTo(22);
-        race.AdvanceTo(22);
-        Assert.That(race.RecoverySecondsRemaining, Is.EqualTo(2.0));
-        Assert.That(race.TryBeginEncounter(room, 23), Is.False);
-        Assert.That(race.TryDeliver(room, true, 23.999), Is.False);
-        Assert.That(race.TryDeliver(room, true, 24), Is.True);
+        race.AdvanceTo(21.5);
+        race.AdvanceTo(21.5);
+        Assert.That(race.RecoverySecondsRemaining, Is.EqualTo(duration - .5).Within(.000001));
+        Assert.That(race.TryBeginEncounter(room, 21.5), Is.False);
+        Assert.That(race.TryDeliver(room, true, 21 + duration - .001), Is.False);
+        Assert.That(race.TryDeliver(room, true, 21 + duration), Is.True);
         Assert.That(race.RecoverySecondsRemaining, Is.Zero);
         Assert.That(race.CompletedRooms, Is.EqualTo(room));
+    }
+
+    [Test]
+    public void SameTimestampCommandsDoNotRoundTheSeparateRivalClockBackwards()
+    {
+        var race = new Stage5DeliveryRace(180);
+        // 로딩/제재 때문에 두 시계가 달라진 실제 세션 조건을 재현한다.
+        var sync = typeof(Stage5DeliveryRace).GetMethod("AdvanceTo",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic,
+            null, new[] { typeof(double), typeof(double) }, null);
+        Assert.IsTrue((bool)sync.Invoke(race, new object[] { 20.2, 10.1 }));
+        Assert.IsTrue(race.TryBeginEncounter(1, 20.2));
+        Assert.IsTrue(race.TryResolveEncounter(1, true, 20.2));
+        Assert.IsTrue(race.TryDeliver(1, true, 20.2));
+        Assert.AreEqual(1, race.CompletedRooms);
+    }
+
+    [Test]
+    public void TripFailureKeepsCrawlingUntilFirstDeliveryAndDoesNotChangeOtherRooms()
+    {
+        var race = new Stage5DeliveryRace(180);
+        Assert.IsFalse(race.IsCrawling);
+        race.TryBeginEncounter(1, 10);
+        race.TryResolveEncounter(1, false, 11);
+        Assert.IsTrue(race.IsCrawling);
+        race.AdvanceTo(14);
+        Assert.AreEqual(Stage5RacePhase.AwaitingDelivery, race.Phase);
+        Assert.IsTrue(race.IsCrawling, "시간 경과만으로 일어나지 않는다.");
+        Assert.IsFalse(race.TryDeliver(2, true, 15));
+        Assert.IsTrue(race.IsCrawling, "다른 문 요청은 기는 상태를 해제하지 않는다.");
+        Assert.IsTrue(race.TryDeliver(1, true, 16));
+        Assert.IsFalse(race.IsCrawling);
+        DeliverCorrectly(race, 2, 20);
+        race.TryBeginEncounter(3, 21);
+        race.TryResolveEncounter(3, false, 22);
+        Assert.IsFalse(race.IsCrawling, "이번 변경은 첫 다리걸기에만 적용한다.");
+        Assert.IsFalse(new Stage5DeliveryRace(180).IsCrawling);
     }
 
     [Test]

@@ -37,7 +37,7 @@ public class PlayerMovement : MonoBehaviour
     {
         get
         {
-            if (gameObject.scene.name != "Stage5_Delivery") return 1f;
+            if (!CookAndRun.Progression.GameplayLoadingBridge.IsStage5DeliveryScene(gameObject.scene.name)) return 1f;
             var view = Camera.main;
             if (view == null || !view.orthographic) return 1f;
             float kitchenSize = 5.1f * Mathf.Max(1f, (16f / 9f) / Mathf.Max(.001f, view.aspect));
@@ -61,7 +61,7 @@ public class PlayerMovement : MonoBehaviour
         animator = GetComponent<Animator>();
 
         string scene = gameObject.scene.name;
-        if (scene == "Stage5_Kitchen" || scene == "Stage5_Delivery")
+        if (scene == "Stage5_Kitchen" || CookAndRun.Progression.GameplayLoadingBridge.IsStage5DeliveryScene(scene))
         {
             var speeds = CookAndRun.Progression.GameplayLoadingBridge.GameplayMovementSpeeds(scene);
             walkSpeed = speeds.x;
@@ -77,7 +77,7 @@ public class PlayerMovement : MonoBehaviour
         if (IsMovementBlocked || CookAndRun.Cooking.BurgerAssemblyOverlay.BlocksKitchenInput ||
             (CookAndRun.Progression.GameFlowController.Instance != null &&
             CookAndRun.Progression.GameFlowController.Instance.IsLoading) ||
-            ((gameObject.scene.name == "Stage5_Kitchen" || gameObject.scene.name == "Stage5_Delivery") &&
+            ((gameObject.scene.name == "Stage5_Kitchen" || CookAndRun.Progression.GameplayLoadingBridge.IsStage5DeliveryScene(gameObject.scene.name)) &&
              CookAndRun.Progression.GameplayLoadingBridge.IsSystemMenuOpen))
         {
             moveX = 0f;
@@ -127,7 +127,7 @@ public class PlayerMovement : MonoBehaviour
         if (IsMovementBlocked || CookAndRun.Cooking.BurgerAssemblyOverlay.BlocksKitchenInput ||
             (CookAndRun.Progression.GameFlowController.Instance != null &&
             CookAndRun.Progression.GameFlowController.Instance.IsLoading) ||
-            ((gameObject.scene.name == "Stage5_Kitchen" || gameObject.scene.name == "Stage5_Delivery") &&
+            ((gameObject.scene.name == "Stage5_Kitchen" || CookAndRun.Progression.GameplayLoadingBridge.IsStage5DeliveryScene(gameObject.scene.name)) &&
              CookAndRun.Progression.GameplayLoadingBridge.IsSystemMenuOpen))
         {
             rb.linearVelocity = new Vector2(0, rb.linearVelocity.y);
@@ -135,7 +135,9 @@ public class PlayerMovement : MonoBehaviour
         }
 
         rb.linearVelocity = new Vector2(
-            moveX * currentSpeed * MovementSpeedScale,
+            moveX * (CookAndRun.Progression.GameplayLoadingBridge.IsStage5DeliveryScene(gameObject.scene.name) &&
+                CookAndRun.Progression.GameplayLoadingBridge.BusinessFlow?.Session.StudioRace?.IsCrawling == true
+                ? walkSpeed * .30f : currentSpeed) * MovementSpeedScale,
             rb.linearVelocity.y
         );
     }

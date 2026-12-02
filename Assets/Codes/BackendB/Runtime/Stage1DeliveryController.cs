@@ -79,7 +79,7 @@ namespace CookAndRun.Delivery
         Stage1DeliveryArt.Customer Resident => firstPerson!=null && firstPerson.stage1Art!=null && ResidentIndex>=0 && ResidentIndex<firstPerson.stage1Art.customers.Length?firstPerson.stage1Art.customers[ResidentIndex]:null;
         /// <summary>현관 HUD 읽기: 실제 집의 주문은 봉투 선택·확인·인계 중에도 유지한다. 주문 없는 집/현관 종료는 false.
         /// 주문/정산/시간은 변경하지 않으며 HUD가 활성화된 동안 매 프레임 읽는다.</summary>
-        public bool ShowCurrentOrderRequests => OrderCustomerIndex>=0 &&
+        public bool ShowCurrentOrderRequests => run != null && run.Batch != null && OrderCustomerIndex>=0 &&
             (!run.Batch.Delivery.IsCompleted(run.Batch.OrderIds[OrderCustomerIndex]) ||
              stage==5 && firstPerson!=null && firstPerson.IsOpen && lastResult?.OrderId==run.Batch.OrderIds[OrderCustomerIndex]);
         /// <summary>지도/현관 표시 담당 읽기: 현재 문 주소. 주택가는 12-2 등 실제 주소를 반환한다.</summary>
@@ -142,8 +142,15 @@ namespace CookAndRun.Delivery
                 presentationRoutine=StartCoroutine(Present(lastResult));
             else if(stage!=5){stage=0;view.Hide();}
         }
-        void Start()
+        System.Collections.IEnumerator Start()
         {
+            // 연습 씬 직접 실행/재시도에서는 공통 로딩 종료 후 독립 회차와 자동 봉투가 준비될 때까지 기다린다.
+            if (gameObject.scene.name == "Stage5_Delivery_Practice")
+                while (Stage1Run.Instance == null || Stage1Run.Instance.Batch == null)
+                {
+                    Stage1Run.Instance?.EnsureStarted();
+                    yield return null;
+                }
             run=Stage1Run.Instance;run.EnsureStarted();
             if(run.IsStudio)
             {
@@ -157,7 +164,7 @@ namespace CookAndRun.Delivery
                 foreach (var bag in doorBags) bag.enabled=false;
                 studioHall=gameObject.AddComponent<StudioDeliveryHall>();
                 studioHall.Initialize(this,run);
-                return;
+                yield break;
             }
             if(firstPerson!=null)firstPerson.UseTutorialDoorstepPlacement=run.IsSchool;
             presentation=Instantiate(run.recipeSource);presentation.usePracticeBags=false;

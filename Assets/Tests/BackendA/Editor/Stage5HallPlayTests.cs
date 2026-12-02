@@ -46,28 +46,85 @@ public sealed class Stage5HallPlayTests
         yield return new ExitPlayMode();
     }
 
-    static IEnumerator PlayHall(bool loseBag, bool mistimeAndMispay = false)
+    [UnityTest]
+    public IEnumerator PracticeSceneSuppliesThreeBagsCompletesAllDoorsAndRestoresProgress()
     {
-        yield return SceneManager.LoadSceneAsync("Stage5_Kitchen");
-        yield return Until(() => GameplayLoadingBridge.IsStage5KitchenScene(SceneManager.GetActiveScene().name) &&
-            Stage1Run.Instance?.IsStudio == true && Stage1Run.Instance.Batch?.OrderIds.Length == 3 &&
-            GameFlowController.Instance.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive);
+        if (!Application.isPlaying) EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
+        yield return new EnterPlayMode();
+        foreach (var frame in StudioTestSteps.Frames(PlayHall(false, false, true))) yield return frame;
+        yield return new ExitPlayMode();
+    }
+
+    [UnityTest]
+    public IEnumerator PracticeFailureRetriesInDeliveryWithFreshBags()
+    {
+        if (!Application.isPlaying) EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
+        yield return new EnterPlayMode();
+        foreach (var frame in StudioTestSteps.Frames(RetryPractice())) yield return frame;
+        yield return new ExitPlayMode();
+    }
+
+    static IEnumerator RetryPractice()
+    {
+        yield return PlayHall(true, false, true);
+        var flow = GameFlowController.Instance;
+        var previousRun = Stage1Run.Instance;
+        var previousBatch = previousRun.Batch;
+        Assert.IsTrue(flow.RetryCurrentStage());
+        yield return Until(() => SceneManager.GetActiveScene().name == "Stage5_Delivery_Practice" &&
+            Stage1Run.Instance != null && Stage1Run.Instance != previousRun &&
+            Stage1Run.Instance.Batch?.Delivery.BagCount == 3 && !flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
+        Assert.AreNotSame(previousBatch, Stage1Run.Instance.Batch);
+        Assert.AreEqual(0, flow.Session.StudioRace.CompletedRooms);
+        Assert.IsTrue(flow.IsDeliveryPractice);
+        // Until은 나타난 안내를 자동 확인하므로 버튼 재등장이 아니라 복도 준비 완료를 기다린다.
+        yield return Until(() => Object.FindFirstObjectByType<StudioDeliveryHall>() != null &&
+            flow.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive);
+        Assert.IsTrue(flow.ReturnToStageSelection());
+        yield return Until(() => SceneManager.GetActiveScene().name == "Stage_Select" && !flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
+        Assert.IsFalse(flow.IsDeliveryPractice);
+    }
+
+    static IEnumerator PlayHall(bool loseBag, bool mistimeAndMispay = false, bool practice = false)
+    {
+        GameSession originalSession = null;
+        bool originallyCleared = false;
+        if (practice)
+        {
+            var originalFlow = GameplayLoadingBridge.BusinessFlow;
+            originalSession = originalFlow.Session;
+            originallyCleared = originalFlow.IsStageCleared(5);
+            yield return SceneManager.LoadSceneAsync("Stage5_Delivery_Practice");
+            yield return Until(() => Stage1Run.Instance?.Batch?.Delivery.BagCount == 3 && originalFlow.IsDeliveryPractice);
+            Assert.AreEqual("Stage5_Delivery_Practice", Stage1Run.Instance.DeliveryScene);
+            Assert.IsFalse(originalFlow.IsStage5OpeningPending);
+            Assert.IsFalse(originalFlow.IsStage3OpeningPending);
+            Assert.IsFalse(originalFlow.StartStudioDeliveryPractice(), "중복 시작은 봉투나 회차를 초기화하지 않는다.");
+        }
+        else
+        {
+            yield return SceneManager.LoadSceneAsync("Stage5_Kitchen");
+            yield return Until(() => GameplayLoadingBridge.IsStage5KitchenScene(SceneManager.GetActiveScene().name) &&
+                Stage1Run.Instance?.IsStudio == true && Stage1Run.Instance.Batch?.OrderIds.Length == 3 &&
+                GameFlowController.Instance.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive);
+            var cookingRun = Stage1Run.Instance;
+            // ID 정렬과 포장 순서가 다른 상태로도 주방에서 확인한 봉투 번호를 그대로 사용한다.
+            foreach (var id in cookingRun.Batch.OrderIds.Reverse())
+            {
+                var order = cookingRun.Batch.Delivery.ReadOrder(id);
+                Assert.IsTrue(cookingRun.TryReceiveCookedBag(new Bag { id = id, contents = order.expected }, cookingRun.AttemptToken));
+            }
+            yield return SceneManager.LoadSceneAsync(cookingRun.DeliveryScene);
+        }
         var run = Stage1Run.Instance;
         var flow = GameFlowController.Instance;
-        // ID 정렬과 포장 순서가 다른 상태로도 주방에서 확인한 봉투 번호를 그대로 사용한다.
-        foreach (var id in run.Batch.OrderIds.Reverse())
-        {
-            var order = run.Batch.Delivery.ReadOrder(id);
-            Assert.IsTrue(run.TryReceiveCookedBag(new Bag { id = id, contents = order.expected }, run.AttemptToken));
-        }
-        yield return SceneManager.LoadSceneAsync(run.DeliveryScene);
         yield return Until(() => GameObject.Find("StudioRulesUnderstood") != null);
         ClickStudioBriefing();
         yield return Until(() => flow.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive);
         var hall = Object.FindFirstObjectByType<StudioDeliveryHall>();
         Assert.NotNull(hall);
         var scene = hall.GetComponent<Stage1DeliveryController>();
-        Assert.AreEqual("Stage5_Delivery", scene.gameObject.scene.name);
+        Assert.AreEqual(practice ? "Stage5_Delivery_Practice" : "Stage5_Delivery", scene.gameObject.scene.name);
         Assert.AreEqual(3, scene.doors.Length);
         Assert.AreEqual("StudioHall", Camera.main.GetComponent<Stage1CameraFollow>().map.sprite.texture.name);
         Assert.Greater(scene.doors[0].position.x - scene.player.position.x, 11f);
@@ -99,8 +156,20 @@ public sealed class Stage5HallPlayTests
                 {
                     var back = room == 1 ? cast.secretaryTripBack : cast.secretaryKickBack;
                     Assert.NotNull(back);
-                    yield return Until(() => secretary.enabled && secretary.sprite == back);
+                    yield return Until(() => secretary.enabled && (room == 1 ? secretary.sprite.name.StartsWith("TripAndCrawl") : secretary.sprite == back));
                     Assert.Greater(secretary.transform.position.x, scene.player.position.x);
+                    if (room == 1)
+                    {
+                        Assert.AreEqual(3, hall.GetComponentsInChildren<SpriteRenderer>().Count(s => s.name.StartsWith("휘파람 음표")));
+                        foreach (var note in hall.GetComponentsInChildren<SpriteRenderer>().Where(s => s.name.StartsWith("휘파람 음표")))
+                        {
+                            Assert.IsTrue(note.enabled);
+                            Assert.AreEqual(0, note.color.r);
+                            Assert.AreEqual(0, note.color.g);
+                            Assert.AreEqual(0, note.color.b);
+                        }
+                        CaptureWorld("Whistling");
+                    }
                 }
                 // 실제 바닥과 양끝 경계를 통과해 방해 구역까지 이동한다.
                 float approachDeadline = Time.realtimeSinceStartup + 20;
@@ -125,9 +194,9 @@ public sealed class Stage5HallPlayTests
                 var presentation = scene.player.GetComponent<DeliveryCharacterPresentation>();
                 var courier = presentation != null && presentation.display != null ?
                     presentation.display : scene.player.GetComponent<SpriteRenderer>();
-                float sizeRatio = (secretary.bounds.size.y * 248 / 384) / (courier.bounds.size.y * .83f);
-                Assert.That(sizeRatio, Is.InRange(.90f, .95f), "투명 여백을 제외한 비서의 실제 서 있는 키");
-                float shoe = secretary.bounds.min.y + secretary.bounds.size.y * 4 / 384;
+                float sizeRatio = (secretary.bounds.size.y * (room == 1 ? 1 : 248f / 384)) / (courier.bounds.size.y * .83f);
+                Assert.That(sizeRatio, Is.InRange(.99f, 1.05f), "투명 여백을 제외한 비서의 실제 서 있는 키");
+                float shoe = secretary.bounds.min.y + (room == 1 ? 0 : secretary.bounds.size.y * 4 / 384);
                 float floor = courier.bounds.min.y + courier.bounds.size.y * .12f;
                 Assert.That(shoe, Is.EqualTo(floor).Within(.04f), "비서와 배달원 신발이 같은 복도 바닥에 놓여야 한다.");
                 var inputCue = cue.Find(room == 3 ? "Space 키캡" : "F 키캡");
@@ -148,27 +217,103 @@ public sealed class Stage5HallPlayTests
                 }
                 else if (room == 1)
                 {
-                    yield return VerifyActivePose(secretary, cast.secretaryTrip);
+                    yield return Until(() => secretary.sprite.name == "TripAndCrawl11");
                     if (mistimeAndMispay)
                     {
                         Assert.Less(Pointer(), .48f);
                         yield return Tap(hall, keyboard, Key.F);
+                        Assert.IsFalse(hall.ShowingFaceplant, "일찍 실패해도 직원의 발에 닿기 전에는 넘어지지 않는다.");
                     }
                     else yield return Until(() => label.text.Contains("3 / 3"));
+                    yield return Until(() => hall.ShowingFaceplant);
+                    var groundArt = hall.transform.Find("얼굴부터 착지").GetComponent<SpriteRenderer>();
+                    AssertNormalCourierColor(groundArt, courier);
+                    Assert.AreEqual("CourierGroundV7_0", groundArt.sprite.name, "발 접촉 순간 낙법을 처음부터 시작한다.");
+                    Assert.That(groundArt.bounds.max.x - secretary.bounds.min.x,
+                        Is.InRange(-secretary.bounds.size.x * .1f, secretary.bounds.size.x * .2f),
+                        "직원의 뻗은 신발 앞에서 주인공의 앞발이 겹친 뒤에만 넘어져야 한다.");
+                    CaptureWorld("TripContact");
+                    yield return Until(() => groundArt.sprite.name == "CourierGroundV7_3" || groundArt.sprite.name == "CourierGroundV7_4" || groundArt.sprite.name == "CourierGroundV7_5");
+                    CaptureWorld("Falling");
                     yield return Until(() => race.Phase == Stage5RacePhase.Recovering);
-                    Assert.AreSame(idle, secretary.sprite, "넘어진 뒤에도 같은 복장으로 도망간다.");
+                    Assert.That(secretary.sprite.name, Does.StartWith("StaffFleeV1_1_"), "넘어진 뒤 같은 의상의 실제 달리기 프레임으로 도망간다.");
                     double recoveryStarted = flow.Session.ElapsedSeconds;
                     double rivalAtFall = flow.Session.RivalProgress01;
                     hall.OpenDoor();
                     Assert.IsNull(Object.FindFirstObjectByType<StudioFirstPersonHandOff>());
-                    yield return Until(() => hall.CourierSquash > .5f && hall.transform.Find("앞니 2") != null);
+                    yield return Until(() => hall.ShowingFaceplant);
                     Assert.IsTrue(hall.ShowingFaceplant);
-                    Assert.AreSame(cast.courierFaceplant, hall.transform.Find("얼굴부터 착지").GetComponent<SpriteRenderer>().sprite);
-                    Assert.IsTrue(hall.transform.Find("앞니 1").GetComponent<SpriteRenderer>().enabled);
-                    Assert.IsTrue(hall.transform.Find("앞니 2").GetComponent<SpriteRenderer>().enabled);
+                    Assert.AreEqual("CourierGroundV7_5", groundArt.sprite.name, "회복 진입 때 낙법 앞부분으로 되감지 않는다.");
+                    Assert.IsNull(hall.transform.Find("앞니 1"));
+                    Assert.IsFalse(hall.transform.Find("떨어진 배달 가방").GetComponent<SpriteRenderer>().enabled);
+                    float splatHeight = groundArt.bounds.size.y;
+                    CaptureWorld("Splat");
+                    AssertNormalCourierColor(groundArt, courier);
+                    var exitFrames = new System.Collections.Generic.HashSet<string>();
+                    float previousExitX = secretary.transform.position.x;
+                    float exitDeadline = Time.realtimeSinceStartup + 3;
+                    bool capturedRise = false, checkedExit = false;
+                    while ((secretary.enabled || race.Phase == Stage5RacePhase.Recovering) && Time.realtimeSinceStartup < exitDeadline)
+                    {
+                        if (flow.Session.ElapsedSeconds - recoveryStarted < .95)
+                            Assert.AreEqual("CourierGroundV7_5", groundArt.sprite.name, "착지 후 약 1초 동안 엎드린 자세를 유지한다.");
+                        if (secretary.enabled)
+                        {
+                            Assert.IsFalse(secretary.flipX, "오른쪽 도주 원화를 뒤집지 않는다.");
+                            Assert.GreaterOrEqual(secretary.transform.position.x, previousExitX);
+                            previousExitX = secretary.transform.position.x;
+                            if (exitFrames.Add(secretary.sprite.name) && exitFrames.Count == 2) CaptureWorld("FleeRight");
+                        }
+                        else if (!checkedExit)
+                        {
+                            Assert.Greater(secretary.bounds.min.x, Camera.main.transform.position.x + Camera.main.orthographicSize * Camera.main.aspect,
+                                "몸 전체가 카메라 밖에 나간 뒤에만 숨겨야 한다.");
+                            checkedExit = true;
+                        }
+                        if (!capturedRise && (groundArt.sprite.name.EndsWith("_8") || groundArt.sprite.name.EndsWith("_9")))
+                        { CaptureWorld("PushUp"); capturedRise = true; }
+                        yield return null;
+                    }
+                    Assert.IsFalse(secretary.enabled, "화면 오른쪽으로 완전히 빠져나가야 한다.");
+                    Assert.GreaterOrEqual(exitFrames.Count, 2, "정지 원화를 미끄러뜨리지 않고 달리기 동작을 재생한다.");
+                    Assert.IsTrue(capturedRise, "단축된 회복에도 몸을 일으키는 중간 동작을 거쳐야 한다.");
                     yield return Until(() => race.Phase == Stage5RacePhase.AwaitingDelivery);
-                    Assert.That(flow.Session.ElapsedSeconds - recoveryStarted, Is.GreaterThan(2.8));
+                    Assert.That(flow.Session.ElapsedSeconds - recoveryStarted, Is.InRange(1.75, 2.3), "엎드림 1초 이후 몸을 일으키고 이동으로 전환한다.");
                     Assert.That(flow.Session.RivalProgress01, Is.GreaterThan(rivalAtFall));
+                    yield return null;
+                    Assert.IsTrue(race.IsCrawling);
+                    Assert.IsTrue(hall.ShowingFaceplant, "회복 시간이 끝나도 전용 네 발 자세를 유지한다.");
+                    Assert.IsTrue(scene.playerMovement.enabled, "문까지 이동 입력을 받는다.");
+                    var prone = hall.transform.Find("얼굴부터 착지").GetComponent<SpriteRenderer>();
+                    Assert.That(prone.sprite.name, Does.StartWith("CourierGroundV7_1"));
+                    Assert.Greater(prone.bounds.size.y, splatHeight * 1.08f, "납작한 포복 대신 손·무릎으로 몸을 들어야 한다.");
+                    Assert.Less(prone.bounds.size.y, courier.bounds.size.y * .95f,
+                        "기는 프레임에 다음 행의 모자 조각이 섞이면 안 된다.");
+                    CaptureWorld("Crawling");
+                    AssertNormalCourierColor(prone, courier);
+                    var movement = scene.playerMovement;
+                    var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                    movement.GetType().GetField("moveX", flags).SetValue(movement, 1f);
+                    float walk = (float)movement.GetType().GetField("walkSpeed").GetValue(movement);
+                    float runSpeed = (float)movement.GetType().GetField("runSpeed").GetValue(movement);
+                    movement.GetType().GetField("currentSpeed", flags).SetValue(movement, runSpeed);
+                    movement.GetType().GetMethod("FixedUpdate", flags).Invoke(movement, null);
+                    float scale = (float)movement.GetType().GetProperty("MovementSpeedScale").GetValue(movement);
+                    Assert.That(scene.playerBody.linearVelocity.x, Is.EqualTo(walk * .30f * scale).Within(.0001f),
+                        "달리기 입력이어도 기어가는 속도를 유지한다.");
+                    movement.GetType().GetField("moveX", flags).SetValue(movement, 0f);
+                    scene.playerBody.linearVelocity = Vector2.zero;
+                    for (int step = 0; step < 3; step++)
+                    { scene.playerBody.position += Vector2.right * prone.bounds.size.y * .08f; yield return null; }
+                    scene.playerBody.linearVelocity = Vector2.right * .1f;
+                    typeof(StudioDeliveryHall).GetMethod("UpdateCrawl", flags).Invoke(hall, null);
+                    var sweat = hall.transform.Find("튜토리얼 달리기 땀").GetComponent<SpriteRenderer>();
+                    Assert.IsTrue(sweat.enabled);
+                    Assert.AreSame(StudioCast.Load().tutorialRunSweatSource, sweat.sprite.texture, "생성한 물방울 대신 튜토리얼 원본을 직접 사용한다.");
+                    Assert.AreEqual("Player_Sprite_run0", sweat.sprite.texture.name);
+                    Assert.IsNull(hall.transform.Find("기어가기 땀 0"), "종전의 분사형 물방울은 만들지 않는다.");
+                    CaptureWorld("SweatingCrawl");
+                    scene.playerBody.linearVelocity = Vector2.zero;
                 }
                 else if (room == 2)
                 {
@@ -194,7 +339,7 @@ public sealed class Stage5HallPlayTests
                     yield return Until(() => hall.CourierLift > .07f);
                     yield return Until(() => race.Phase == Stage5RacePhase.AwaitingDelivery);
                 }
-                Assert.AreSame(idle, secretary.sprite, $"제{room}대기실 퇴장 복장");
+                Assert.That(secretary.sprite.name, Does.StartWith("StaffFleeV1_" + room + "_"), $"제{room}대기실 의상별 오른쪽 달리기 도주");
                 Assert.AreEqual(Stage5RacePhase.AwaitingDelivery, race.Phase,
                     $"제{room}대기실 방해 통과, 현재 안내 {GameObject.Find("StudioDoorCue/동작")?.GetComponent<Text>().text}");
                 // QTE는 문보다 앞에서 시작한다. 통과 후 문까지 걸어가서 F를 누른다.
@@ -215,6 +360,7 @@ public sealed class Stage5HallPlayTests
                 int bagIndex = Array.IndexOf(run.Batch.Delivery.PackedBagIds, order.orderId) + 1;
                 Assert.Greater(bagIndex, 0);
                 yield return Until(() => !run.hud.travel.gameObject.activeInHierarchy);
+                Assert.IsFalse(run.hud.HeaderRect.gameObject.activeInHierarchy, "NPC 응대 중에는 스테이지 정보와 금액 헤더를 숨긴다.");
                 Assert.IsFalse(run.hud.ToggleOrders());
                 yield return Until(() => guest.transform.Find("Desk/DeliveryBags").gameObject.activeInHierarchy);
                 Assert.IsTrue(guest.transform.Find("Desk/Receipt").gameObject.activeInHierarchy);
@@ -249,6 +395,7 @@ public sealed class Stage5HallPlayTests
                     Click(guest, "Back");
                     Click(guest, "Close");
                     yield return Until(() => run.hud.travel.gameObject.activeInHierarchy);
+                    Assert.IsTrue(run.hud.HeaderRect.gameObject.activeInHierarchy, "응대를 닫고 복도로 돌아오면 헤더를 복구한다.");
                     Assert.AreEqual(originalBags, run.Batch.Delivery.BagCount);
                     Assert.IsFalse(run.Batch.Delivery.IsCompleted(order.orderId));
                     yield return Tap(hall, keyboard, Key.F);
@@ -344,6 +491,15 @@ public sealed class Stage5HallPlayTests
             }
             Assert.AreEqual(Stage5RacePhase.Won, race.Phase);
             Assert.IsTrue(flow.Session.LastResult.Passed);
+            if (practice)
+            {
+                Assert.IsFalse(flow.IsStage5EndingPending, "연습 성공은 본편 엔딩을 시작하지 않는다.");
+                Assert.AreEqual(originallyCleared, flow.IsStageCleared(5));
+                Assert.IsTrue(flow.ReturnToStageSelection());
+                yield return Until(() => SceneManager.GetActiveScene().name == "Stage_Select" && !flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
+                Assert.AreSame(originalSession, flow.Session, "연습 전 재화·구매·진행 상태를 복원한다.");
+                Assert.IsFalse(flow.IsDeliveryPractice);
+            }
         }
         finally
         {
@@ -420,7 +576,42 @@ public sealed class Stage5HallPlayTests
 
     static void ClickStudioBriefing() => GameObject.Find("StudioRulesUnderstood")?.GetComponent<Button>().onClick.Invoke();
 
-    static IEnumerator Until(Func<bool> ready)
+    static void AssertNormalCourierColor(SpriteRenderer ground, SpriteRenderer normal)
+    {
+        Assert.AreEqual(Color.white, ground.color, "낙법/일어나기/기어가기에서 붉은 Renderer 틴트를 적용하지 않는다.");
+        Assert.AreEqual(Color.white, ground.sharedMaterial.color, "모자와 조리복에 공유 Material 색상이 섞이지 않는다.");
+        Assert.AreEqual("Sprites/Default", ground.sharedMaterial.shader.name, "평상시 코스튬과 동일한 비조명 색상 표시를 사용한다.");
+        Assert.AreNotSame(normal.sharedMaterial, ground.sharedMaterial, "원본 공유 재질 변경을 낙법 표시로 전파하지 않는다.");
+    }
+
+    static void CaptureWorld(string label)
+    {
+        // 기존 복도 카메라의 월드 연출만 기록한다. 테스트용 화면/씬은 만들지 않는다.
+        var camera = Camera.main;
+        var previous = camera.targetTexture;
+        var active = RenderTexture.active;
+        var target = RenderTexture.GetTemporary(1280, 720, 24);
+        var image = new Texture2D(1280, 720, TextureFormat.RGB24, false);
+        try
+        {
+            camera.targetTexture = target;
+            camera.Render();
+            RenderTexture.active = target;
+            image.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
+            image.Apply();
+            System.IO.Directory.CreateDirectory("Documentation/Stage5HallCaptures");
+            System.IO.File.WriteAllBytes("Documentation/Stage5HallCaptures/" + label + ".png", image.EncodeToPNG());
+        }
+        finally
+        {
+            camera.targetTexture = previous;
+            RenderTexture.active = active;
+            RenderTexture.ReleaseTemporary(target);
+            Object.Destroy(image);
+        }
+    }
+
+    static IEnumerator Until(Func<bool> ready, [System.Runtime.CompilerServices.CallerLineNumber] int callerLine = 0)
     {
         float deadline = Time.realtimeSinceStartup + 35;
         while (!ready() && Time.realtimeSinceStartup < deadline)
@@ -429,6 +620,8 @@ public sealed class Stage5HallPlayTests
             ClickStudioBriefing();
             yield return null;
         }
-        Assert.IsTrue(ready(), "결승 배달 화면 상태 전환 대기 시간 초과");
+        Assert.IsTrue(ready(), "결승 배달 화면 상태 전환 대기 시간 초과, 호출 행 " + callerLine +
+            ", 상태 " + GameFlowController.Instance?.Session.StudioRace?.Phase +
+            ", 방 " + GameFlowController.Instance?.Session.StudioRace?.RoomNumber);
     }
 }

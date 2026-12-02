@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="2" result="Passed" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-02 10:10:07Z" end-time="2026-12-02 10:10:44Z" duration="36.9265879">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="499" result="Passed" start-time="2026-12-02 10:10:07Z" end-time="2026-12-02 10:10:44Z" duration="36.926588" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1622" name="CookAndRun.Transition.Tests.dll" fullname="C:/Users/김재우/Documents/GitHub/CookAndRun_v0.1/.utmp/Stage5RecoveryValidation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="333" result="Passed" start-time="2026-12-02 10:10:08Z" end-time="2026-12-02 10:10:44Z" duration="36.827727" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="40160" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1489" name="Stage5HallPlayTests" fullname="Stage5HallPlayTests" classname="Stage5HallPlayTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-02 10:10:08Z" end-time="2026-12-02 10:10:44Z" duration="36.821199" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1494" name="PracticeFailureRetriesInDeliveryWithFreshBags" fullname="Stage5HallPlayTests.PracticeFailureRetriesInDeliveryWithFreshBags" methodname="PracticeFailureRetriesInDeliveryWithFreshBags" classname="Stage5HallPlayTests" runstate="Runnable" seed="887537558" result="Passed" start-time="2026-12-02 10:09:32Z" end-time="2026-12-02 10:10:04Z" duration="32.227255" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[STAGE5_FOUL_TEST: PracticeFailureRetriesInDeliveryWithFreshBags Passed 
+]]></output>
+        </test-case>
+        <test-case id="1493" name="PracticeSceneSuppliesThreeBagsCompletesAllDoorsAndRestoresProgress" fullname="Stage5HallPlayTests.PracticeSceneSuppliesThreeBagsCompletesAllDoorsAndRestoresProgress" methodname="PracticeSceneSuppliesThreeBagsCompletesAllDoorsAndRestoresProgress" classname="Stage5HallPlayTests" runstate="Runnable" seed="577881044" result="Passed" start-time="2026-12-02 10:10:04Z" end-time="2026-12-02 10:10:44Z" duration="39.860965" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[STAGE5_FOUL_TEST: PracticeSceneSuppliesThreeBagsCompletesAllDoorsAndRestoresProgress Passed 
+STAGE5_FOUL_TEST: Stage5HallPlayTests Passed 
+STAGE5_FOUL_TEST: CookAndRun.Transition.Tests.dll Passed 
+STAGE5_FOUL_TEST: CookAndRun_0.1 Passed 
+Saving results to: Documentation/Stage5HandoffValidation/Results.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

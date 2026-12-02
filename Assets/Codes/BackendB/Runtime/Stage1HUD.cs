@@ -219,7 +219,9 @@ namespace CookAndRun.Delivery
             top.anchorMin=new Vector2(0,1);top.anchorMax=new Vector2(1,1);top.pivot=new Vector2(.5f,1);
             top.anchoredPosition=new Vector2(0,-12);top.sizeDelta=new Vector2(-32,84);
             bool introduction = Stage3IntroductionVisible;
-            top.gameObject.SetActive(UseCounterPanels || introduction);
+            // 결승 NPC 응대·방해 중에는 공용 헤더가 대사를 덮지 않도록 숨긴다. 복도 복귀 시 다시 표시한다.
+            bool studioInteraction = run != null && run.IsStudio && delivery != null && delivery.IsModalOpen;
+            top.gameObject.SetActive((UseCounterPanels || introduction) && !studioInteraction);
             if (run != null && run.StageNumber == 3 && HasCounterPanels)
             {
                 var background = top.GetComponent<Image>();
@@ -577,7 +579,7 @@ namespace CookAndRun.Delivery
             SyncDestinationOrders();
             int seconds=run.IsTutorial?(int)s.ElapsedSeconds:(int)Math.Ceiling(s.RemainingSeconds);
             if (!run.IsStudio) SetTimer(seconds);
-            travelLabel.text=run.stageData!=null && run.practiceMode?"연습 종료 · 스테이지 선택":apartment?"가게로 돌아가기":"배달 시작";
+            travelLabel.text=(run.stageData!=null || run.IsStudio) && run.practiceMode?"연습 종료 · 스테이지 선택":apartment?"가게로 돌아가기":"배달 시작";
             bool assembly=AssemblyOpen;
             travel.gameObject.SetActive(!assembly);
             clear.gameObject.SetActive(false);
@@ -603,9 +605,9 @@ namespace CookAndRun.Delivery
                 revenueValue.rectTransform.anchoredPosition=new Vector2(130,r.Passed?-5:15);
                 completedValue.rectTransform.anchoredPosition=new Vector2(130,r.Passed?-76:-55);
                 resultText.rectTransform.anchoredPosition=new Vector2(0,r.Passed?-143:-137);
-                resultText.text=run.stageData!=null && run.practiceMode?"연습 결과 · 일반 저장/해금에 반영되지 않습니다.\n"+(r.Passed?"연습 배달 완료":"연습에 다시 도전하세요."):
+                resultText.text=run.practiceMode?"연습 결과 · 일반 저장/해금에 반영되지 않습니다.\n"+(r.Passed?"연습 배달 완료":"연습에 다시 도전하세요."):
                     $"보유 {r.WalletAtFinish:N0}원\n"+(r.Passed?"3건 모두 성공! 확인하면 엔딩을 시작합니다.":$"성공 {r.AccurateOrders} / 3건 · 다시 도전하세요.");
-                if (run.IsStudio && r.Passed) resultText.text = $"세 대기실 모두 정확히 배달했어요!\n보유 {r.WalletAtFinish:N0}원";
+                if (run.IsStudio && r.Passed && !run.practiceMode) resultText.text = $"세 대기실 모두 정확히 배달했어요!\n보유 {r.WalletAtFinish:N0}원";
                 menu.GetComponentInChildren<Text>(true).text=f.IsStageClearPending?"확인":"스테이지 선택";
                 retry.gameObject.SetActive(!r.Passed);
                 menu.GetComponent<RectTransform>().anchoredPosition=new Vector2(r.Passed?0:125,-220);

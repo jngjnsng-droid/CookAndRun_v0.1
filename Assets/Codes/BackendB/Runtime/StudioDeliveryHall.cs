@@ -11,6 +11,8 @@ namespace CookAndRun.Delivery
     {
         const float TugDuration = 2.5f, KickDuration = 1.65f;
         const float RevealSeconds = .58f, TripFirstSweep = .94f, TripAcceleration = .12f;
+        const float TripFallSeconds = .44f;
+        const float SecretarySizeMultiplier = 1.1f;
         const int TripLaps = 3;
         const int TugPresses = 8;
         int lastPressFrame = -1;
@@ -26,15 +28,31 @@ namespace CookAndRun.Delivery
         Camera hallCamera;
         Stage1CameraFollow follow;
         SpriteRenderer secretary, bag, playerArt, faceplant;
+        Material courierGroundMaterial;
         Vector3 fallScale;
+        Sprite[] tripFrames;
+        Sprite[] courierGroundFrames;
+        Sprite[] fleeFrames;
+        float[] fleeHeights;
+        bool fleeing;
+        int fleeRoom;
+        double fleeStarted;
+        float fleeOriginX;
+        Vector3 secretaryRestScale;
+        float crawlDistance, previousCrawlX;
+        bool crawlFacingLeft;
+        SpriteRenderer[] whistleNotes;
+        Sprite[] whistleSprites;
+        SpriteRenderer tutorialSweat;
+        Sprite[] sweatSprites;
+        float tripContactX, tripApproachSeconds;
         Quaternion playerRest;
         bool movementEnabled, movementLocked, tipped;
         int token, presses, eventFrame, resolvedFrame, focusedRoom;
         float worldHeight, floorY, secretaryFootInset;
-        double eventStart, exitUntil, decisionTime;
+        double eventStart, decisionTime;
         float encounterOrigin, decisionX, attackX, attackHeight, zoom;
         bool decided, evaded;
-        float exitOrigin;
         Sprite toothSprite;
         Texture2D toothTexture;
         SpriteRenderer[] teeth;
@@ -45,16 +63,33 @@ namespace CookAndRun.Delivery
         /// <summary>의상 표시 전용 착지 압축률(0~1). 낙법의 충격이 지난 뒤 0으로 복원된다.</summary>
         public float CourierSquash { get; private set; }
 
-        /// <summary>결승 의상 담당이 매 프레임 읽는다. 전용 충돌 포즈가 보이는 동안 일반 의상 렌더링을 쉰다.</summary>
+        /// <summary>결승 의상 담당이 매 프레임 읽는다. 전용 넘어짐/기어가기 포즈가 보이는 동안 일반 의상 렌더링을 쉰다.</summary>
         public bool ShowingFaceplant => faceplant != null && faceplant.enabled;
 
         float AmbushX => race.RoomNumber == 1 ? Door.position.x - 6.25f : doors[1].position.x + 6.5f;
         float TriggerX => race.RoomNumber == 1 ? AmbushX - 2.7f :
             race.RoomNumber == 3 ? AmbushX + 2.45f : Door.position.x - 1.55f;
 
+        float TripContactRootX
+        {
+            get
+            {
+                if (tripFrames == null || courierGroundFrames == null) return AmbushX - .9f;
+                float staffScale = SecretaryHeight / tripFrames[8].bounds.size.y;
+                float staffWidth = tripFrames[11].bounds.size.x * staffScale;
+                float staffToe = AmbushX - staffWidth * .5f + staffWidth * .055f;
+                float courierScale = worldHeight / courierGroundFrames[0].bounds.size.y;
+                // 이 포즈는 손끝이 신발보다 앞에 있다. 외곽 끝 대신 실제 앞 신발의 발등/발끝 안쪽을 기준으로 맞춘다.
+                float courierToe = courierGroundFrames[0].bounds.max.x * courierScale - worldHeight * .085f;
+                return staffToe - courierToe;
+            }
+        }
+        float TripApproachStartX => Mathf.Min(AmbushX - 1.8f, TripContactRootX - worldHeight * .55f);
+
         bool AtDoor => Mathf.Abs(scene.player.position.x - Door.position.x) <= scene.doorInteractionRadius;
         Transform Door => doors[race.RoomNumber - 1];
         bool GuestOpen => guest != null && guest.IsOpen;
+        float SecretaryHeight => worldHeight * .93f * SecretarySizeMultiplier;
 
         /// <summary>공용 HUD에서 주문/이동 버튼 표시를 결정할 때 읽는다. 비서 방해, 회복 및 VIP 응대 도중 true다.</summary>
         public bool IsBusy => GuestOpen || race != null &&
@@ -94,14 +129,24 @@ namespace CookAndRun.Delivery
             // 384px 셀에서 서 있는 비서의 신체는 248px이고 신발 아래에 4px 투명 여백이 있다.
             // 공중 자세도 같은 픽셀 배율을 써서 웅크린 만큼만 작아 보이게 한다.
             var idle = SecretaryIdle(race.RoomNumber);
-            float secretaryPixel = worldHeight * .93f / 248;
+            float secretaryPixel = SecretaryHeight / 248;
             secretaryFootInset = 4 * secretaryPixel;
             secretary = Actor("경쟁사 비서", idle, idle != null ? idle.rect.height * secretaryPixel : worldHeight);
             // 복도에서 겹쳐 지나가거나 방해받는 동안에도 주인공이 NPC 앞에 표시된다.
             secretary.sortingOrder = playerArt.sortingOrder - 1;
             bag = Actor("떨어진 배달 가방", scene.view.art.Food("bag"), worldHeight * .44f);
             faceplant = Actor("얼굴부터 착지", cast.courierFaceplant, worldHeight * .55f);
+            // 평상시 Stage5CostumeMotion과 같은 비조명 표시를 사용하고 장면/원본의 공유 틴트와 분리한다.
+            courierGroundMaterial = new Material(Shader.Find("Sprites/Default")) { color = Color.white };
+            faceplant.sharedMaterial = courierGroundMaterial;
             fallScale = faceplant.transform.localScale;
+            secretaryRestScale = secretary.transform.localScale;
+            LoadTripFrames();
+            LoadCourierGroundFrames();
+            LoadFleeFrames();
+            LoadWhistleNotes();
+            LoadCrawlSweat();
+            previousCrawlX = scene.player.position.x;
             // 한 회차 안에서 씬을 다시 열어도 유효한 현재 문으로 시작한다.
             focusedRoom = race.RoomNumber;
             SetCamera(true);
@@ -123,9 +168,267 @@ namespace CookAndRun.Delivery
         Sprite SecretaryIdle(int room) => room == 1 ? cast?.secretaryTripIdle :
             room == 2 ? cast?.secretaryIdol : cast?.secretaryKickIdle;
 
+        void LoadTripFrames()
+        {
+            var sheet = Resources.Load<Texture2D>("Stage5/TripAndCrawlV1");
+            if (sheet == null) { Debug.LogError("Stage5: 다리걸기/기어가기 전용 시트가 없습니다.", this); return; }
+            tripFrames = new Sprite[12];
+            var pixels = sheet.GetPixels32();
+            int width = sheet.width / 4;
+            // 생성 원화의 실제 행 사이 여백에 맞춘 경계. 등분하면 기어가기 셀에 다음 행 모자 끝이 섞인다.
+            int[] rowTops = { 0, sheet.height * 34 / 100, sheet.height * 62 / 100, sheet.height };
+            for (int i = 0; i < tripFrames.Length; i++)
+            {
+                int row = i / 4;
+                int height = rowTops[row + 1] - rowTops[row];
+                int ox = i % 4 * width, oy = sheet.height - rowTops[row + 1];
+                int left = width, right = -1, bottom = height, top = -1;
+                for (int y = 0; y < height; y++) for (int x = 0; x < width; x++)
+                    if (pixels[(oy + y) * sheet.width + ox + x].a >= 64)
+                    { left = Mathf.Min(left, x); right = Mathf.Max(right, x); bottom = Mathf.Min(bottom, y); top = Mathf.Max(top, y); }
+                if (right < left) { Debug.LogError("Stage5: 빈 다리걸기 프레임 " + i, this); continue; }
+                tripFrames[i] = Sprite.Create(sheet, new Rect(ox + left, oy + bottom, right - left + 1, top - bottom + 1),
+                    new Vector2(.5f, 0), 100, 0, SpriteMeshType.FullRect);
+                tripFrames[i].name = "TripAndCrawl" + i;
+            }
+        }
+
+        void TripSecretary(int frame)
+        {
+            if (tripFrames == null || tripFrames[frame] == null) return;
+            secretary.sprite = tripFrames[frame];
+            secretary.flipX = false;
+            secretary.transform.localScale = Vector3.one * (SecretaryHeight / tripFrames[8].bounds.size.y);
+        }
+
+        void LoadCourierGroundFrames()
+        {
+            var sheet = Resources.Load<Texture2D>("Stage5/CourierGroundV7");
+            if (sheet == null) { Debug.LogError("Stage5: 네 발 기어가기 전용 시트가 없습니다.", this); return; }
+            courierGroundFrames = new Sprite[18];
+            var pixels = sheet.GetPixels32();
+            int width = sheet.width / 6, height = sheet.height / 3;
+            for (int i = 0; i < courierGroundFrames.Length; i++)
+            {
+                int ox = i % 6 * width, oy = (2 - i / 6) * height;
+                var bounds = GroundBodyBounds(pixels, sheet.width, ox, oy, width, height);
+                if (bounds.width <= 0) { Debug.LogError("Stage5: 빈 네 발 이동 프레임 " + i, this); continue; }
+                // 손을 뻗을 때마다 외곽 중앙으로 재정렬하지 않고 같은 셀 중심을 기준으로 이어 붙인다.
+                var pivot = new Vector2((ox + width * .5f - bounds.x) / bounds.width, 0);
+                courierGroundFrames[i] = Sprite.Create(sheet, bounds,
+                    pivot, 100, 0, SpriteMeshType.FullRect);
+                courierGroundFrames[i].name = "CourierGroundV7_" + i;
+            }
+        }
+
+        static Rect GroundBodyBounds(Color32[] pixels, int sheetWidth, int ox, int oy, int width, int height)
+        {
+            // 셀 경계를 살짝 넘은 이웃 포즈의 신발 끝을 제외하고 연결된 본체의 범위만 사용한다.
+            var visited = new bool[width * height];
+            var queue = new int[visited.Length];
+            int largest = 0;
+            Rect result = Rect.zero;
+            for (int seed = 0; seed < visited.Length; seed++)
+            {
+                if (visited[seed] || pixels[(oy + seed / width) * sheetWidth + ox + seed % width].a < 64) continue;
+                int head = 0, tail = 1, left = width, right = -1, bottom = height, top = -1;
+                queue[0] = seed; visited[seed] = true;
+                while (head < tail)
+                {
+                    int point = queue[head++], x = point % width, y = point / width;
+                    left = Mathf.Min(left, x); right = Mathf.Max(right, x);
+                    bottom = Mathf.Min(bottom, y); top = Mathf.Max(top, y);
+                    for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++)
+                    {
+                        int nx = x + dx, ny = y + dy;
+                        if (nx < 0 || nx >= width || ny < 0 || ny >= height) continue;
+                        int next = ny * width + nx;
+                        if (visited[next] || pixels[(oy + ny) * sheetWidth + ox + nx].a < 64) continue;
+                        visited[next] = true; queue[tail++] = next;
+                    }
+                }
+                if (tail <= largest) continue;
+                largest = tail;
+                result = new Rect(ox + left, oy + bottom, right - left + 1, top - bottom + 1);
+            }
+            return result;
+        }
+
+        void LoadFleeFrames()
+        {
+            var sheet = Resources.Load<Texture2D>("Stage5/StaffFleeV1");
+            if (sheet == null) { Debug.LogError("Stage5: 직원 도주 달리기 시트가 없습니다.", this); return; }
+            var pixels = sheet.GetPixels32();
+            int width = sheet.width / 6, height = sheet.height / 3;
+            fleeFrames = new Sprite[18]; fleeHeights = new float[3];
+            for (int row = 0; row < 3; row++)
+            {
+                var bounds = new Rect[6];
+                float floor = float.MaxValue;
+                for (int i = 0; i < 6; i++)
+                {
+                    bounds[i] = GroundBodyBounds(pixels, sheet.width, i * width, (2 - row) * height, width, height);
+                    if (bounds[i].width <= 0) { Debug.LogError("Stage5: 빈 직원 도주 프레임", this); return; }
+                    floor = Mathf.Min(floor, bounds[i].yMin);
+                    fleeHeights[row] = Mathf.Max(fleeHeights[row], bounds[i].height / 100);
+                }
+                for (int i = 0; i < 6; i++)
+                {
+                    var rect = bounds[i];
+                    var pivot = new Vector2((i * width + width * .5f - rect.x) / rect.width, (floor - rect.y) / rect.height);
+                    fleeFrames[row * 6 + i] = Sprite.Create(sheet, rect, pivot, 100, 0, SpriteMeshType.FullRect);
+                    fleeFrames[row * 6 + i].name = "StaffFleeV1_" + (row + 1) + "_" + i;
+                }
+            }
+        }
+
+        void StartSecretaryExit()
+        {
+            fleeRoom = race.RoomNumber;
+            fleeOriginX = secretary.bounds.center.x;
+            fleeStarted = flow.Session.ElapsedSeconds;
+            fleeing = true;
+            UpdateSecretaryExit();
+        }
+
+        void UpdateSecretaryExit()
+        {
+            if (!fleeing) return;
+            float distance = Mathf.Max(0, (float)(flow.Session.ElapsedSeconds - fleeStarted)) * worldHeight * 6.5f;
+            int row = fleeRoom - 1;
+            if (fleeFrames != null && fleeFrames[row * 6] != null)
+            {
+                int frame = Mathf.FloorToInt(distance / (worldHeight * 2.6f) * 6) % 6;
+                secretary.sprite = fleeFrames[row * 6 + frame];
+                secretary.transform.localScale = Vector3.one * (SecretaryHeight / fleeHeights[row]);
+            }
+            secretary.enabled = true;
+            secretary.flipX = false;
+            secretary.transform.position = new Vector3(fleeOriginX + distance, floorY, secretary.transform.position.z);
+            if (hallCamera == null) return;
+            float rightEdge = hallCamera.transform.position.x + hallCamera.orthographicSize * hallCamera.aspect;
+            // 타이머로 지우지 않는다. 몸 전체가 현재 카메라의 오른쪽 밖으로 나간 뒤에만 표시를 마친다.
+            if (secretary.bounds.min.x > rightEdge + worldHeight * .25f)
+            { secretary.enabled = false; fleeing = false; }
+        }
+
+        void GroundCourier(int frame)
+        {
+            if (courierGroundFrames == null || courierGroundFrames[frame] == null) return;
+            TipPlayer(0);
+            CourierStride = -1; CourierLift = CourierSquash = 0;
+            faceplant.sprite = courierGroundFrames[frame];
+            faceplant.color = Color.white;
+            faceplant.sharedMaterial = courierGroundMaterial;
+            faceplant.enabled = true;
+            faceplant.flipX = crawlFacingLeft;
+            faceplant.transform.localScale = Vector3.one * (worldHeight / courierGroundFrames[0].bounds.size.y);
+            faceplant.transform.position = new Vector3(scene.player.position.x, floorY, faceplant.transform.position.z);
+        }
+
+        void TripFallPose(float age)
+        {
+            // 낙법은 빠르게 가속하고, 철푸덕 닿은 뒤 잠시 쉬었다가 회복 끝에 손·무릎으로 몸을 받친다.
+            // Encounter → Recovering에서도 동일한 연속 시각을 사용해 앞 포즈로 되돌아가지 않는다.
+            float riseAt = TripFallSeconds + (float)Stage5DeliveryRace.TripProneHoldSeconds;
+            int frame = age < TripFallSeconds ? Mathf.Min(5, Mathf.FloorToInt(age / TripFallSeconds * 6)) :
+                age < riseAt ? 5 : 6 + Mathf.Min(5, Mathf.FloorToInt((age - riseAt) / .12f));
+            GroundCourier(frame);
+        }
+
+        void UpdateCrawl()
+        {
+            float delta = scene.player.position.x - previousCrawlX;
+            if (Mathf.Abs(delta) > .001f) crawlFacingLeft = delta < 0;
+            crawlDistance += Mathf.Abs(delta);
+            previousCrawlX = scene.player.position.x;
+            GroundCourier(12 + Mathf.FloorToInt(crawlDistance / Mathf.Max(.01f, worldHeight * .11f)) % 6);
+            if (Mathf.Abs(delta) > .001f || Mathf.Abs(scene.playerBody.linearVelocity.x) > .01f)
+                ShowCrawlSweat();
+        }
+
+        void LoadCrawlSweat()
+        {
+            var sheet = cast.tutorialRunSweatSource;
+            if (sheet == null) { Debug.LogError("Stage5: 튜토리얼 달리기 땀 원본 연결이 없습니다.", this); return; }
+            // Player0.run 6컷의 파란 땀 원본만 잘라 쓴다. 원본 픽셀/Importer/Animator는 수정하지 않는다.
+            // 좌표는 1536x1024 원본의 좌상단 기준이며, 프레임별 한두 방울 배치까지 그대로 유지한다.
+            var areas = new[] { new Rect(132,71,31,35), new Rect(639,71,55,64), new Rect(1151,81,36,33),
+                new Rect(133,558,63,57), new Rect(683,575,28,31), new Rect(1138,561,59,65) };
+            sweatSprites = new Sprite[6];
+            float sx = sheet.width / 1536f, sy = sheet.height / 1024f;
+            for (int i = 0; i < 6; i++)
+            {
+                var area = areas[i];
+                var rect = new Rect(area.x * sx, (1024 - area.y - area.height) * sy, area.width * sx, area.height * sy);
+                var anchor = new Vector2((i % 3 * 512 + 164) * sx, (1024 - (i / 3 * 512 + 96)) * sy);
+                var pivot = new Vector2((anchor.x - rect.x) / rect.width, (anchor.y - rect.y) / rect.height);
+                sweatSprites[i] = Sprite.Create(sheet, rect, pivot, 100, 0, SpriteMeshType.FullRect);
+                sweatSprites[i].name = "TutorialRunSweat_" + i;
+            }
+            tutorialSweat = Actor("튜토리얼 달리기 땀", sweatSprites[0], worldHeight * .085f);
+            tutorialSweat.transform.localScale = Vector3.one * (worldHeight * 100 / (384 * sy));
+            tutorialSweat.sortingOrder = faceplant.sortingOrder + 1;
+        }
+
+        void HideCrawlSweat()
+        {
+            if (tutorialSweat != null) tutorialSweat.enabled = false;
+        }
+
+        void ShowCrawlSweat()
+        {
+            if (tutorialSweat == null) return;
+            float direction = crawlFacingLeft ? -1 : 1;
+            var bounds = faceplant.bounds;
+            tutorialSweat.sprite = sweatSprites[Mathf.FloorToInt((float)flow.Session.ElapsedSeconds * 12) % 6];
+            tutorialSweat.flipX = crawlFacingLeft;
+            tutorialSweat.enabled = true;
+            tutorialSweat.transform.position = new Vector3(bounds.center.x - direction * worldHeight * .16f,
+                bounds.max.y - worldHeight * .045f, faceplant.transform.position.z);
+        }
+
+        void LoadWhistleNotes()
+        {
+            var sheet = Resources.Load<Texture2D>("Stage5/WhistleNotesV1");
+            if (sheet == null) { Debug.LogError("Stage5: 휘파람 음표 시트가 없습니다.", this); return; }
+            whistleNotes = new SpriteRenderer[3];
+            whistleSprites = new Sprite[3];
+            int width = sheet.width / 3;
+            for (int i = 0; i < 3; i++)
+            {
+                whistleSprites[i] = Sprite.Create(sheet, new Rect(i * width, 0, width, sheet.height), Vector2.one * .5f, 100);
+                whistleNotes[i] = Actor("휘파람 음표 " + i, whistleSprites[i], worldHeight * .23f);
+            }
+        }
+
+        void HideWhistle()
+        {
+            if (whistleNotes != null) foreach (var note in whistleNotes) note.enabled = false;
+        }
+
+        void ShowWhistle()
+        {
+            if (whistleNotes == null) return;
+            var bounds = secretary.bounds;
+            for (int i = 0; i < whistleNotes.Length; i++)
+            {
+                // 입에서 왼쪽 위로 세 음표가 엇갈려 떠오른다. 영업 시계를 쓰므로 메뉴에서 정지한다.
+                float t = Mathf.Repeat((float)flow.Session.ElapsedSeconds * .65f + i / 3f, 1);
+                var note = whistleNotes[i];
+                note.enabled = true;
+                note.color = new Color(0, 0, 0, Mathf.Sin(t * Mathf.PI));
+                note.transform.position = new Vector3(bounds.min.x + bounds.size.x * .23f - worldHeight * (.05f + t * .45f),
+                    bounds.min.y + bounds.size.y * .61f + worldHeight * (.03f + t * .38f), secretary.transform.position.z);
+                note.transform.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * Mathf.PI * 2 + i) * 10);
+            }
+        }
+
         void Update()
         {
             if (race == null) return;
+            HideWhistle();
+            HideCrawlSweat();
             if (run.Ended || race.IsFinished || flow.Session.RunId != token)
             {
                 panel.Hide(); secretary.enabled = bag.enabled = false; ResetPose(); LockMovement(true);
@@ -136,9 +439,12 @@ namespace CookAndRun.Delivery
             {
                 panel.Hide(); return;
             }
+            UpdateSecretaryExit();
             if (GuestOpen)
             {
-                panel.Hide(); LockMovement(true); secretary.enabled = bag.enabled = false; return;
+                panel.Hide(); LockMovement(true); bag.enabled = false;
+                if (!fleeing) secretary.enabled = false;
+                return;
             }
             focusedRoom = race.RoomNumber;
             LockMovement(IsBusy);
@@ -146,19 +452,18 @@ namespace CookAndRun.Delivery
             if (race.Phase == Stage5RacePhase.Recovering) { UpdateFall(); return; }
             KeepPlayerInCurrentSection();
             ResetPose(); bag.enabled = false;
-            if (race.Phase == Stage5RacePhase.AwaitingEncounter && race.RoomNumber != 2)
+            if (race.IsCrawling) UpdateCrawl();
+            if (!fleeing) secretary.transform.localScale = secretaryRestScale;
+            if (!fleeing && race.Phase == Stage5RacePhase.AwaitingEncounter && race.RoomNumber != 2)
             {
                 secretary.sprite = race.RoomNumber == 1 ? cast.secretaryTripBack : cast.secretaryKickBack;
+                if (race.RoomNumber == 1) TripSecretary(8 + (int)(flow.Session.ElapsedSeconds * 2) % 2);
                 secretary.flipX = false;
                 secretary.enabled = true;
-                Place(secretary, AmbushX, floorY - secretaryFootInset);
+                Place(secretary, AmbushX, floorY - (race.RoomNumber == 1 && tripFrames != null ? 0 : secretaryFootInset));
+                if (race.RoomNumber == 1) ShowWhistle();
             }
-            else if (secretary.enabled && flow.Session.ElapsedSeconds < exitUntil)
-            {
-                float travel = 1 - Mathf.Clamp01((float)(exitUntil - flow.Session.ElapsedSeconds) / .45f);
-                Place(secretary, exitOrigin + 2 * travel, floorY - secretaryFootInset);
-            }
-            else secretary.enabled = false;
+            else if (!fleeing) secretary.enabled = false;
             float dx = Door.position.x - scene.player.position.x;
             if (race.Phase == Stage5RacePhase.AwaitingEncounter && scene.player.position.x >= TriggerX)
             {
@@ -224,8 +529,10 @@ namespace CookAndRun.Delivery
             {
                 float reveal = age / RevealSeconds;
                 secretary.sprite = reveal < .34f ? (trip ? cast.secretaryTripBack : cast.secretaryKickBack) : SecretaryIdle(room);
+                if (trip) TripSecretary(reveal < .72f ? 9 : 10);
                 Place(secretary,AmbushX,floorY-secretaryFootInset);
-                if (trip) MoveCourier(Mathf.Lerp(encounterOrigin, AmbushX-1.8f,reveal), age*8);
+                if (trip && reveal < .72f) ShowWhistle();
+                if (trip) MoveCourier(Mathf.Lerp(encounterOrigin, TripApproachStartX,reveal), age*8);
                 panel.Hide();
                 return;
             }
@@ -247,8 +554,9 @@ namespace CookAndRun.Delivery
                 marker = Mathf.PingPong(Mathf.Min(time/sweep,2),1);
                 float duration = TripLaps*(2*TripFirstSweep-(TripLaps-1)*TripAcceleration);
                 approach = Mathf.Clamp01(inputAge/duration);
-                MoveCourier(Mathf.Lerp(AmbushX-1.8f,AmbushX-.70f,approach), 4+inputAge*3);
+                MoveCourier(Mathf.Lerp(TripApproachStartX,TripContactRootX-worldHeight*.08f,approach), 4+inputAge*3);
                 secretary.sprite = cast.secretaryTrip;
+                TripSecretary(11);
                 Place(secretary,AmbushX,floorY-secretaryFootInset);
             }
             else
@@ -276,6 +584,8 @@ namespace CookAndRun.Delivery
             evaded = pressed && !expired && ready;
             decisionTime = flow.Session.ElapsedSeconds;
             decisionX = scene.playerBody.position.x;
+            tripContactX = TripContactRootX;
+            tripApproachSeconds = Mathf.Max(.12f, Mathf.Abs(tripContactX - decisionX) / (worldHeight * 2.2f));
             attackX = secretary.bounds.center.x;
             attackHeight = secretary.bounds.min.y - (floorY - secretaryFootInset);
             PlayOutcome(room);
@@ -293,6 +603,23 @@ namespace CookAndRun.Delivery
         {
             float age = (float)(flow.Session.ElapsedSeconds-decisionTime);
             bool trip = room == 1;
+            if (trip && !evaded)
+            {
+                // 실패 입력 직후에는 계속 발까지 접근한다. 두 신발이 닿은 순간부터만 낙법 시계를 시작한다.
+                panel.Hide();
+                if (age < tripApproachSeconds)
+                {
+                    faceplant.enabled = false;
+                    MoveCourier(Mathf.Lerp(decisionX, tripContactX, age / tripApproachSeconds), 4 + age * 8);
+                    return;
+                }
+                float fallAge = age - tripApproachSeconds;
+                float fall = Mathf.Clamp01(fallAge / TripFallSeconds);
+                MoveCourier(Mathf.Lerp(tripContactX, tripContactX + worldHeight * .52f, Mathf.SmoothStep(0, 1, fall)), 0);
+                TripFallPose(fallAge);
+                if (fall >= 1) FinishEncounter(false);
+                return;
+            }
             float p = Mathf.Clamp01(age / (evaded ? .85f : .46f));
             float step = Mathf.SmoothStep(0,1,p);
             float landing = trip ? AmbushX+(evaded ? 1.05f : -.25f) : encounterOrigin+(evaded ? 1.12f : .32f);
@@ -322,16 +649,24 @@ namespace CookAndRun.Delivery
             resolvedFrame = Time.frameCount;
             CourierStride = -1; CourierLift = 0;
             GameAudio.Play(success ? SoundCue.TutorialStep : SoundCue.Rejected);
-            secretary.sprite = SecretaryIdle(race.RoomNumber);
-            secretary.flipX = true;
-            exitOrigin = secretary.transform.position.x;
-            exitUntil = flow.Session.ElapsedSeconds + .45;
+            StartSecretaryExit();
             if (race.Phase == Stage5RacePhase.Recovering) UpdateFall();
         }
 
         void UpdateFall()
         {
-            float p = 1 - Mathf.Clamp01((float)(race.RecoverySecondsRemaining / Stage5DeliveryRace.RecoverySeconds));
+            float recovery = (float)(race.IsCrawling ? Stage5DeliveryRace.TripRecoverySeconds : Stage5DeliveryRace.RecoverySeconds);
+            float p = 1 - Mathf.Clamp01((float)(race.RecoverySecondsRemaining / recovery));
+            if (race.IsCrawling)
+            {
+                // 철푸덕 엎드린 뒤 손을 짚고 무릎을 당겨 네 발 자세를 준비한다. 가방·앞니는 날리지 않는다.
+                TripFallPose(TripFallSeconds + (float)(Stage5DeliveryRace.TripRecoverySeconds - race.RecoverySecondsRemaining));
+                bag.enabled = false;
+                previousCrawlX = scene.player.position.x;
+                panel.Hide();
+                return;
+            }
+            faceplant.sprite = cast.courierFaceplant;
             // 천천히 앞으로 쏠리고, 얼굴이 바닥에 닿는 박자에만 눌렸다가 튕긴다.
             float tilt = Mathf.SmoothStep(0,1,Mathf.InverseLerp(0,.28f,p)) *
                 (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.65f,.96f,p)));
@@ -349,14 +684,12 @@ namespace CookAndRun.Delivery
                 Place(faceplant, scene.player.position.x + worldHeight * .45f, floorY + CourierLift);
             }
             DrawTeeth(p);
-            secretary.enabled = p < .27f;
-            if (secretary.enabled) Place(secretary, exitOrigin + p * 7, floorY - secretaryFootInset);
             bag.enabled = true;
             float slide = Mathf.Sin(Mathf.Clamp01(p * 3) * Mathf.PI * .5f);
             float retrieve = Mathf.SmoothStep(0, 1, Mathf.Clamp01((p - .58f) / .42f));
             Place(bag, scene.player.position.x - worldHeight * .70f * slide * (1 - retrieve),
                 floorY + worldHeight * (.12f * Mathf.Sin(Mathf.Clamp01(p * 3) * Mathf.PI) + .32f * retrieve));
-            panel.Recovery(p, race.RecoverySecondsRemaining);
+            panel.Hide();
         }
 
         void DrawTeeth(float fall)
@@ -468,6 +801,7 @@ namespace CookAndRun.Delivery
             if (zoom > .001f)
             {
                 float focus = (scene.player.position.x + secretary.transform.position.x)*.5f;
+                if (fleeing || !secretary.enabled) focus = scene.player.position.x + worldHeight * .5f;
                 if (race.Phase == Stage5RacePhase.Recovering) focus=scene.player.position.x+worldHeight*.5f;
                 else if (cinematic && focusedRoom == 3 && !decided)
                 {
@@ -485,6 +819,12 @@ namespace CookAndRun.Delivery
 
         void OnDestroy()
         {
+            if (tripFrames != null) foreach (var frame in tripFrames) if (frame != null) Destroy(frame);
+            if (courierGroundFrames != null) foreach (var frame in courierGroundFrames) if (frame != null) Destroy(frame);
+            if (fleeFrames != null) foreach (var frame in fleeFrames) if (frame != null) Destroy(frame);
+            if (sweatSprites != null) foreach (var frame in sweatSprites) if (frame != null) Destroy(frame);
+            if (courierGroundMaterial != null) Destroy(courierGroundMaterial);
+            if (whistleSprites != null) foreach (var frame in whistleSprites) if (frame != null) Destroy(frame);
             if (playerArt != null) TipPlayer(0);
             if (movementLocked && scene != null && scene.playerMovement != null) LockMovement(false);
             if (toothSprite != null) Destroy(toothSprite);
