@@ -78,7 +78,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 167.706112
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -130,12 +130,12 @@ TextureImporter:
       name: Stage4_Resident_癤풣loralVestGrandma_Reach
       rect:
         serializedVersion: 2
-        x: 0
-        y: 1120
-        width: 280
-        height: 280
+        x: 80
+        y: 1587
+        width: 246
+        height: 323
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.48069106, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -152,12 +152,12 @@ TextureImporter:
       name: Stage4_Resident_癤풣loralVestGrandma_Hold
       rect:
         serializedVersion: 2
-        x: 280
-        y: 1120
-        width: 280
-        height: 280
+        x: 479
+        y: 1587
+        width: 231
+        height: 323
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.50108225, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -174,12 +174,12 @@ TextureImporter:
       name: Stage4_Resident_PinkBeanieWoman_Reach
       rect:
         serializedVersion: 2
-        x: 0
-        y: 840
-        width: 280
-        height: 280
+        x: 83
+        y: 1208
+        width: 234
+        height: 310
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.49252137, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -196,12 +196,12 @@ TextureImporter:
       name: Stage4_Resident_PinkBeanieWoman_Hold
       rect:
         serializedVersion: 2
-        x: 280
-        y: 840
-        width: 280
-        height: 280
+        x: 483
+        y: 1208
+        width: 216
+        height: 310
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.51736111, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -218,12 +218,12 @@ TextureImporter:
       name: Stage4_Resident_GuitarSinger_Reach
       rect:
         serializedVersion: 2
-        x: 0
-        y: 560
-        width: 280
-        height: 280
+        x: 79
+        y: 842
+        width: 238
+        height: 303
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.50105042, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -240,12 +240,12 @@ TextureImporter:
       name: Stage4_Resident_GuitarSinger_Hold
       rect:
         serializedVersion: 2
-        x: 280
-        y: 560
-        width: 280
-        height: 280
+        x: 477
+        y: 842
+        width: 224
+        height: 303
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.52566964, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -262,12 +262,12 @@ TextureImporter:
       name: Stage4_Resident_YellowVestGrandpa_Reach
       rect:
         serializedVersion: 2
-        x: 0
-        y: 280
-        width: 280
-        height: 280
+        x: 80
+        y: 471
+        width: 239
+        height: 308
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.49476987, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -284,12 +284,12 @@ TextureImporter:
       name: Stage4_Resident_YellowVestGrandpa_Hold
       rect:
         serializedVersion: 2
-        x: 280
-        y: 280
-        width: 280
-        height: 280
+        x: 480
+        y: 471
+        width: 223
+        height: 308
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.51457399, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -306,12 +306,12 @@ TextureImporter:
       name: Stage4_Resident_SkyBeanieMan_Reach
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 280
-        height: 280
+        x: 83
+        y: 90
+        width: 233
+        height: 312
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.49463519, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []
@@ -328,12 +328,12 @@ TextureImporter:
       name: Stage4_Resident_SkyBeanieMan_Hold
       rect:
         serializedVersion: 2
-        x: 280
-        y: 0
-        width: 280
-        height: 280
+        x: 479
+        y: 90
+        width: 220
+        height: 312
       alignment: 9
-      pivot: {x: 0.5, y: 0}
+      pivot: {x: 0.52613636, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData:
       outline: []

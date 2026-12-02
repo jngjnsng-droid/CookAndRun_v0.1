@@ -62,6 +62,7 @@ namespace CookAndRun.Delivery
         /// <summary>Controller가 취소/중단/복귀 시 호출. 표시만 닫는다. 이동 복원은 Controller 담당이며 확정 주문을 되돌리지 않는다.</summary>
         public void Close()
         {
+            if (IsParkView) ClosePark();
             if(groundShadow!=null)groundShadow.gameObject.SetActive(false);
             if(stage3Art!=null)RestoreStage3BellHand();
             CookAndRun.Audio.GameAudio.StopVoice(this);
