@@ -1118,7 +1118,7 @@ namespace CookAndRun.Progression
         }
 
         /// <summary>결승 방해 담당. 조우 때 받은 회차·방 번호와 방어 성공 여부로 한 번 호출한다. 거절 시 false.
-        /// 실패 시 방 2는 즉시 종료, 방 1은 1.8초(엎드림 1초 + 일어나기 0.8초)·방 3은 3초 회복이다. 연출은 시계·게이지를 별도로 진행하거나 정지하지 않는다.</summary>
+        /// 실패 시 방 2는 즉시 종료, 방 1·3은 1.8초(엎드림 1초 + 일어나기 0.8초) 회복 뒤 현재 문까지 기어간다. 연출은 시계·게이지를 별도로 진행하거나 정지하지 않는다.</summary>
         public bool ResolveStudioEncounter(int runId, int roomNumber, bool succeeded)
         {
             if (!CanUseStudioRace(runId) || !Session.TryResolveStudioEncounter(runId, roomNumber, succeeded)) return false;

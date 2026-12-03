@@ -14,8 +14,8 @@ namespace CookAndRun.Progression
         /// <summary>B 맵 담당: 방문 순서대로 대기실 번호는 1~3이다.</summary>
         public const int RoomCount = 3;
 
-        /// <summary>B 연출 담당: 세 번째 방 뒤차기의 회복 영업 초. 첫 다리걸기는 TripRecoverySeconds를 사용한다. 화면에서 시간을 별도로 더하지 않는다.</summary>
-        public const double RecoverySeconds = 3;
+        /// <summary>B 연출 담당: 세 번째 방 날아차기도 첫 다리걸기와 같은 1.8초 회복을 사용한다. 화면에서 시간을 별도로 더하지 않는다.</summary>
+        public const double RecoverySeconds = TripRecoverySeconds;
 
         /// <summary>프론트/B 연출 담당: 첫 다리걸기 착지 후 엎드린 포즈를 유지하는 영업 초(1초).
         /// 회복 연출 시작 때 읽으며 이 시간이 지난 뒤 몸을 일으킨다. 화면에서 시계를 별도 변경하지 않는다.</summary>
@@ -36,9 +36,9 @@ namespace CookAndRun.Progression
         /// <summary>B HUD 담당: 필요한 음식·요청을 정확히 맞춰 인정된 서로 다른 방의 수(0~3).</summary>
         public int CompletedRooms { get; private set; }
 
-        /// <summary>프론트/B 이동 담당: 첫 다리걸기 실패 후 true. 회복 중 엎드린 뒤 손·무릎으로 몸을 일으켜 현재 문까지 네 발로 이동한다.
+        /// <summary>프론트/B 이동 담당: 첫 다리걸기 또는 세 번째 날아차기 실패 후 true. 회복 중 엎드린 뒤 손·무릎으로 몸을 일으켜 현재 문까지 네 발로 이동한다.
         /// 매 프레임 Session.StudioRace에서 읽으며, 새 화면도 이 값을 먼저 읽는다. 이벤트 구독은 필요 없다.
-        /// 첫 방 정상 배달이 수락되면 false로 복구한다. 화면에서 변경하거나 재화·시간을 추가 차감하지 않는다.</summary>
+        /// 현재 방 정상 배달이 수락되면 false로 복구한다. 화면에서 변경하거나 재화·시간을 추가 차감하지 않는다.</summary>
         public bool IsCrawling { get; private set; }
         /// <summary>B 봉투 쟁탈 표시 담당이 매 프레임 읽는다. 3번과 같은 50 시작/초당 -20/새 F +5/0·100 종료 모델이다.
         /// 상태 변경은 GameFlowController.TickStudioParcelTug로만 요청한다. 새 화면은 Gauge/Active/Won을 즉시 조회한다.</summary>
@@ -107,7 +107,7 @@ namespace CookAndRun.Progression
         }
 
         /// <summary>A가 방해 판정 직후 호출한다. roomNumber는 1 다리 걸기·2 음식 봉투 쟁탈·3 뒤차기, succeeded는 회피/방어 성공, 시간은 절대 영업 초다.
-        /// 현재 방해의 첫 결과만 true다. 봉투를 잃으면 즉시 패배하며 기존 BagLost 값은 연결 호환용으로 유지한다. 첫 방은 1.8초·세 번째 방은 3초 회복 뒤 전달 가능하다.</summary>
+        /// 현재 방해의 첫 결과만 true다. 봉투를 잃으면 즉시 패배하며 기존 BagLost 값은 연결 호환용으로 유지한다. 첫 방·세 번째 방은 1.8초 회복 뒤 기어서 전달 가능하다.</summary>
         public bool TryResolveEncounter(int roomNumber, bool succeeded, double elapsedBusinessSeconds)
         {
             if (!CanAct(roomNumber, Stage5RacePhase.Encounter, elapsedBusinessSeconds)) return false;
@@ -115,7 +115,7 @@ namespace CookAndRun.Progression
             else if (roomNumber == 2) Phase = Stage5RacePhase.BagLost;
             else
             {
-                if (roomNumber == 1) IsCrawling = true;
+                IsCrawling = true;
                 Phase = Stage5RacePhase.Recovering;
                 recoveryEndsAt = elapsedSeconds + (roomNumber == 1 ? TripRecoverySeconds : RecoverySeconds);
             }

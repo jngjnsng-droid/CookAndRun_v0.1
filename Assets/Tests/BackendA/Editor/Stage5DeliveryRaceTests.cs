@@ -73,7 +73,7 @@ public sealed class Stage5DeliveryRaceTests
         Assert.That(race.TryBeginEncounter(room, 20), Is.True);
         Assert.That(race.TryResolveEncounter(room, false, 21), Is.True);
         Assert.That(race.Phase, Is.EqualTo(Stage5RacePhase.Recovering));
-        double duration = room == 1 ? 1.8 : 3;
+        double duration = 1.8;
         Assert.That(race.RecoverySecondsRemaining, Is.EqualTo(duration).Within(.000001));
         Assert.That(race.TryResolveEncounter(room, false, 21.5), Is.False);
         Assert.That(race.RecoverySecondsRemaining, Is.EqualTo(duration - .5).Within(.000001));
@@ -104,7 +104,7 @@ public sealed class Stage5DeliveryRaceTests
     }
 
     [Test]
-    public void TripFailureKeepsCrawlingUntilFirstDeliveryAndDoesNotChangeOtherRooms()
+    public void BothFallsKeepCrawlingUntilTheCurrentDoorDelivery()
     {
         var race = new Stage5DeliveryRace(180);
         Assert.IsFalse(race.IsCrawling);
@@ -121,7 +121,11 @@ public sealed class Stage5DeliveryRaceTests
         DeliverCorrectly(race, 2, 20);
         race.TryBeginEncounter(3, 21);
         race.TryResolveEncounter(3, false, 22);
-        Assert.IsFalse(race.IsCrawling, "이번 변경은 첫 다리걸기에만 적용한다.");
+        Assert.IsTrue(race.IsCrawling, "세 번째 날아차기도 같은 네 발 기기를 사용한다.");
+        race.AdvanceTo(24);
+        Assert.IsTrue(race.IsCrawling);
+        Assert.IsTrue(race.TryDeliver(3, true, 24));
+        Assert.IsFalse(race.IsCrawling);
         Assert.IsFalse(new Stage5DeliveryRace(180).IsCrawling);
     }
 

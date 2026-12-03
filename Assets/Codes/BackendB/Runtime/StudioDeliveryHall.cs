@@ -9,7 +9,16 @@ namespace CookAndRun.Delivery
     /// <summary>결승 복도의 실제 문 기준으로 이동, 비서의 등장과 입력을 연결한다. 시간·승패·배달 정산은 A가 소유한다.</summary>
     public sealed class StudioDeliveryHall : MonoBehaviour
     {
-        const float KickDuration = 1.65f;
+        const float KickDuration = 1.3f;
+        const float CounterSlowSeconds = 1.2f, CounterLandingSeconds = .45f;
+        bool kickChasing;
+        double kickChaseStarted;
+        float kickChaseAge;
+        Sprite[] kickFrames;
+        float kickStaffPixels, kickCourierPixels;
+        double kickImpactTime = -1, counterFlightStarted;
+        bool kickCounterHit, spinning;
+        Vector3 counterFlightOrigin;
         const float RevealSeconds = .58f, TripFirstSweep = .94f, TripAcceleration = .12f;
         const float TripFallSeconds = .44f;
         const float SecretarySizeMultiplier = 1.1f;
@@ -73,8 +82,9 @@ namespace CookAndRun.Delivery
         float AmbushX => race.RoomNumber == 1 ? Door.position.x - 6.25f : doors[1].position.x + 6.5f;
         // 원화의 제2대기실 왼쪽 쇼윈도 화분 x=789. 복도 확장 두 구간(496+720px)을 포함한다.
         float IdolX => follow.map.bounds.min.x + follow.map.bounds.size.x * (789f + 496 + 720) / 4344;
+        float KickTriggerX => follow.map.bounds.min.x + follow.map.bounds.size.x * (1418f + 496 + 720 + 804 - 55) / 4344;
         float TriggerX => race.RoomNumber == 1 ? AmbushX - 2.7f :
-            race.RoomNumber == 3 ? AmbushX + 2.45f : IdolX - worldHeight * .8f;
+            race.RoomNumber == 3 ? KickTriggerX : IdolX - worldHeight * .8f;
 
         float TripContactRootX
         {
@@ -97,9 +107,13 @@ namespace CookAndRun.Delivery
         bool GuestOpen => guest != null && guest.IsOpen;
         float SecretaryHeight => worldHeight * .93f * SecretarySizeMultiplier;
 
-        /// <summary>공용 HUD에서 주문/이동 버튼 표시를 결정할 때 읽는다. 비서 방해, 회복 및 VIP 응대 도중 true다.</summary>
-        public bool IsBusy => GuestOpen || race != null &&
+        /// <summary>공용 HUD에서 주문/이동 버튼 표시를 결정할 때 읽는다. 직원 접근·방해·회복·VIP 응대 도중 true다.
+        /// 접근 중 좌우 이동은 별도로 유지하므로 이 값으로 PlayerMovement를 잠그지 않는다.</summary>
+        public bool IsBusy => GuestOpen || IsKickApproaching || race != null &&
             (race.Phase == Stage5RacePhase.Encounter || race.Phase == Stage5RacePhase.Recovering);
+        /// <summary>표시·검증 담당이 매 프레임 읽는 제3대기실 접근 여부. 이 동안은 기존 이동·달리기·시계를 유지한다.
+        /// 직원과 거리가 가까워져 실제 조우가 시작되면 false다. 구독 불필요, 상태 변경 요청이 아니다.</summary>
+        public bool IsKickApproaching => kickChasing && race != null && race.RoomNumber == 3 && race.Phase == Stage5RacePhase.AwaitingEncounter;
 
         /// <summary>배달 씬 시작 시 B가 현재 컨트롤러와 회차로 한 번 호출한다. 기존 문·카메라·플레이어를 재사용한다.</summary>
         public void Initialize(Stage1DeliveryController delivery, Stage1Run owner)
@@ -125,13 +139,13 @@ namespace CookAndRun.Delivery
                 if (minimap.panel != null) minimap.panel.gameObject.SetActive(false);
             }
             canvas = (RectTransform)scene.view.GetComponentInParent<Canvas>().rootCanvas.transform;
-            panel = new StudioEncounterPanel(canvas, scene.view.assetPack?.prompt?.normal);
+            cast = StudioCast.Load();
+            panel = new StudioEncounterPanel(canvas, scene.view.assetPack?.prompt?.normal, cast.counterSpeechBubble);
             var display = scene.player.GetComponent<DeliveryCharacterPresentation>();
             playerArt = display != null && display.display != null ? display.display : scene.player.GetComponent<SpriteRenderer>();
             playerRest = playerArt.transform.localRotation;
             worldHeight = Mathf.Max(.7f, playerArt.bounds.size.y * .83f);
             floorY = playerArt.bounds.min.y + playerArt.bounds.size.y * .12f;
-            cast = StudioCast.Load();
             // 384px 셀에서 서 있는 비서의 신체는 248px이고 신발 아래에 4px 투명 여백이 있다.
             // 공중 자세도 같은 픽셀 배율을 써서 웅크린 만큼만 작아 보이게 한다.
             var idle = SecretaryIdle(race.RoomNumber);
@@ -154,6 +168,7 @@ namespace CookAndRun.Delivery
             LoadWhistleNotes();
             LoadCrawlSweat();
             LoadIdolFrames();
+            LoadKickFrames();
             previousCrawlX = scene.player.position.x;
             // 한 회차 안에서 씬을 다시 열어도 유효한 현재 문으로 시작한다.
             focusedRoom = race.RoomNumber;
@@ -304,6 +319,182 @@ namespace CookAndRun.Delivery
             }
         }
 
+        void LoadKickFrames()
+        {
+            var sheet = Resources.Load<Texture2D>("Stage5/KickCounterV1");
+            if (sheet == null) { Debug.LogError("Stage5: 날아차기/반격 시트 누락", this); return; }
+            kickFrames = new Sprite[18];
+            var pixels = sheet.GetPixels32();
+            int width = sheet.width / 6;
+            var bounds = new Rect[18];
+            for (int row = 0; row < 3; row++)
+            {
+                int top = sheet.height - row * sheet.height / 3;
+                int bottom = sheet.height - (row + 1) * sheet.height / 3;
+                float floor = top;
+                for (int col = 0; col < 6; col++)
+                {
+                    int i = row * 6 + col;
+                    bounds[i] = GroundBodyBounds(pixels, sheet.width, col * width, bottom, width, top - bottom);
+                    floor = Mathf.Min(floor, bounds[i].yMin);
+                }
+                for (int col = 0; col < 6; col++)
+                {
+                    int i = row * 6 + col;
+                    var rect = bounds[i];
+                    var pivot = row == 2 ? Vector2.one * .5f :
+                        new Vector2((col * width + width * .5f - rect.x) / rect.width, (floor - rect.y) / rect.height);
+                    kickFrames[i] = Sprite.Create(sheet, rect, pivot, 100, 0, SpriteMeshType.FullRect);
+                    kickFrames[i].name = "KickCounterV1_" + i;
+                }
+            }
+            kickStaffPixels = SecretaryHeight / bounds[0].height;
+            kickCourierPixels = worldHeight / bounds[6].height;
+        }
+
+        void DrawKickAttack(float flight)
+        {
+            if (kickFrames == null) return;
+            int frame = flight < .14f ? 1 : flight < .38f ? 2 : flight < .78f ? 3 : 4;
+            secretary.sprite = kickFrames[frame];
+            secretary.transform.localScale = Vector3.one * (kickStaffPixels * 100);
+            secretary.transform.localRotation = Quaternion.identity;
+            secretary.flipX = false; secretary.enabled = true;
+            secretary.transform.position = new Vector3(
+                Mathf.Lerp(encounterOrigin - worldHeight * 1.85f, encounterOrigin - worldHeight * .28f, flight),
+                floorY + Mathf.Sin(flight * Mathf.PI) * worldHeight * .18f, secretary.transform.position.z);
+        }
+
+        void CounterCourier(int frame, float lift)
+        {
+            faceplant.sprite = kickFrames[6 + frame];
+            faceplant.sharedMaterial = courierGroundMaterial; faceplant.color = Color.white;
+            faceplant.enabled = true; faceplant.flipX = false;
+            faceplant.transform.localRotation = Quaternion.identity;
+            faceplant.transform.localScale = Vector3.one * (kickCourierPixels * 100);
+            faceplant.transform.position = new Vector3(encounterOrigin - worldHeight * .16f, floorY + lift, faceplant.transform.position.z);
+            CourierStride = -1; CourierLift = lift; CourierSquash = 0;
+        }
+
+        void StartCounterFlight()
+        {
+            kickCounterHit = true;
+            spinning = fleeing = true;
+            fleeRoom = 3;
+            counterFlightStarted = flow.Session.ElapsedSeconds;
+            counterFlightOrigin = secretary.bounds.center;
+            GameAudio.Play(SoundCue.TrayPlace);
+            // 발차기 접촉 프레임에 기존 배달 카메라로 즉시 돌아온다.
+            zoom = 0;
+            SetCamera(true);
+            UpdateCounterFlight();
+        }
+
+        void UpdateCounterFlight()
+        {
+            if (!spinning) return;
+            float age = Mathf.Max(0, (float)(flow.Session.ElapsedSeconds - counterFlightStarted));
+            secretary.sprite = kickFrames[12 + Mathf.Min(5, (int)(age * 10))];
+            secretary.transform.localScale = Vector3.one * (kickStaffPixels * 100);
+            secretary.transform.position = counterFlightOrigin + new Vector3(-worldHeight * 6f * age,
+                worldHeight * (.7f * age - 1.4f * age * age), 0);
+            secretary.transform.localRotation = Quaternion.Euler(0, 0, age * 1080);
+            secretary.flipX = false; secretary.enabled = true;
+            float left = hallCamera.transform.position.x - hallCamera.orthographicSize * hallCamera.aspect;
+            if (secretary.bounds.max.x < left - worldHeight * .25f)
+            {
+                secretary.enabled = false; spinning = fleeing = false;
+            }
+        }
+
+        void StartKickChase()
+        {
+            kickChasing = true;
+            kickChaseStarted = flow.Session.ElapsedSeconds;
+            kickChaseAge = 0;
+            secretary.transform.position = new Vector3(scene.playerBody.position.x - worldHeight * 7.5f, floorY, secretary.transform.position.z);
+            if (run.hud != null && run.hud.ordersPanel.activeSelf) run.hud.CloseOrders();
+            UpdateKickChase();
+        }
+
+        void UpdateKickChase()
+        {
+            float age = Mathf.Max(0, (float)(flow.Session.ElapsedSeconds - kickChaseStarted));
+            float delta = Mathf.Max(0, age - kickChaseAge);
+            kickChaseAge = age;
+            int frame = (int)(age * 11) % 6;
+            secretary.sprite = fleeFrames[12 + frame];
+            secretary.transform.localScale = Vector3.one * (SecretaryHeight / fleeHeights[2]);
+            secretary.transform.localRotation = Quaternion.identity;
+            secretary.flipX = false; secretary.enabled = true;
+            float closeDistance = worldHeight * 1.85f;
+            // 플레이어가 걷거나 뛰어도 실제 속도보다 빠르게 따라잡는다. 고정 시간이나 과거 위치로 순간 이동하지 않는다.
+            float speed = Mathf.Max(worldHeight * 9, Mathf.Abs(scene.playerBody.linearVelocity.x) * 1.5f + worldHeight * 2.5f);
+            var position = secretary.transform.position;
+            position.x = Mathf.Min(position.x + speed * delta, scene.playerBody.position.x - closeDistance);
+            secretary.transform.position = position;
+            panel.Hide();
+            if (scene.playerBody.position.x - position.x > closeDistance + .001f || !flow.RecordStudioEncounter(token, 3)) return;
+            kickChasing = false;
+            eventStart = flow.Session.ElapsedSeconds;
+            eventFrame = Time.frameCount;
+            decided = false; kickCounterHit = false; kickImpactTime = -1;
+            encounterOrigin = scene.playerBody.position.x;
+            LockMovement(true);
+            GameAudio.Play(SoundCue.TimeWarning);
+            UpdateEncounter();
+        }
+
+        void UpdateKickEncounter(float age, bool pressed)
+        {
+            if (kickFrames == null) return;
+            if (decided)
+            {
+                float sinceDecision = (float)(flow.Session.ElapsedSeconds - decisionTime);
+                panel.Hide();
+                if (evaded)
+                {
+                    // 명중 전 반격 구간만 로컬 슬로우로 늘린다. 영업/사장 시계나 전역 timeScale은 변경하지 않는다.
+                    float p = sinceDecision < CounterSlowSeconds
+                        ? Mathf.Clamp01(sinceDecision / CounterSlowSeconds) * .43f
+                        : .43f + .57f * Mathf.Clamp01((sinceDecision - CounterSlowSeconds) / CounterLandingSeconds);
+                    int frame = p < .12f ? 0 : p < .27f ? 1 : p < .43f ? 2 : p < .65f ? 3 : p < .83f ? 4 : 5;
+                    CounterCourier(frame, worldHeight * .22f * Mathf.Sin(p * Mathf.PI));
+                    if (!kickCounterHit)
+                    {
+                        DrawKickAttack(Mathf.Min(.88f, .70f + p * .33f));
+                        if (p >= .43f) StartCounterFlight();
+                    }
+                    panel.CounterSpeech(hallCamera.WorldToViewportPoint(new Vector3(faceplant.bounds.center.x, faceplant.bounds.max.y + worldHeight * .08f, 0)));
+                    if (p >= 1) FinishEncounter(true);
+                    return;
+                }
+                float flight = Mathf.Clamp01(age / KickDuration);
+                DrawKickAttack(flight);
+                if (kickImpactTime < 0)
+                {
+                    // 타이밍을 놓쳐도 실제로 날아온 신발이 주인공에 닿기 전에는 넘어지지 않는다.
+                    if (flight < .72f || secretary.bounds.max.x < scene.player.position.x - worldHeight * .12f) return;
+                    kickImpactTime = flow.Session.ElapsedSeconds;
+                    GameAudio.Play(SoundCue.TrayPlace);
+                }
+                float fallAge = (float)(flow.Session.ElapsedSeconds - kickImpactTime);
+                MoveCourier(encounterOrigin + worldHeight * .52f * Mathf.SmoothStep(0, 1, fallAge / TripFallSeconds), 0);
+                TripFallPose(fallAge);
+                if (fallAge >= TripFallSeconds) FinishEncounter(false);
+                return;
+            }
+            float marker = Mathf.Clamp01(age / KickDuration);
+            DrawKickAttack(marker);
+            bool ready = marker >= .62f && marker <= .83f;
+            panel.Encounter(3, marker, 0, 0, .62f, .83f, ready);
+            panel.ShowActionKey(hallCamera.WorldToViewportPoint(new Vector3(encounterOrigin, floorY + worldHeight * 1.2f, 0)), false, ready);
+            if (!pressed && marker < 1) return;
+            decided = true; evaded = pressed && ready && marker < 1;
+            decisionTime = flow.Session.ElapsedSeconds;
+            UpdateKickEncounter(age, false);
+        }
+
         void LoadTripFrames()
         {
             var sheet = Resources.Load<Texture2D>("Stage5/TripAndCrawlV1");
@@ -420,6 +611,8 @@ namespace CookAndRun.Delivery
 
         void StartSecretaryExit()
         {
+            spinning = false;
+            secretary.transform.localRotation = Quaternion.identity;
             fleeRoom = race.RoomNumber;
             fleeOriginX = secretary.bounds.center.x;
             fleeStarted = flow.Session.ElapsedSeconds;
@@ -430,6 +623,7 @@ namespace CookAndRun.Delivery
         void UpdateSecretaryExit()
         {
             if (!fleeing) return;
+            if (spinning) { UpdateCounterFlight(); return; }
             float distance = Mathf.Max(0, (float)(flow.Session.ElapsedSeconds - fleeStarted)) * worldHeight * 6.5f;
             int row = fleeRoom - 1;
             if (fleeFrames != null && fleeFrames[row * 6] != null)
@@ -439,12 +633,14 @@ namespace CookAndRun.Delivery
                 secretary.transform.localScale = Vector3.one * (SecretaryHeight / fleeHeights[row]);
             }
             secretary.enabled = true;
-            secretary.flipX = false;
-            secretary.transform.position = new Vector3(fleeOriginX + distance, floorY, secretary.transform.position.z);
+            int direction = fleeRoom == 2 ? -1 : 1;
+            secretary.flipX = direction < 0;
+            secretary.transform.position = new Vector3(fleeOriginX + direction * distance, floorY, secretary.transform.position.z);
             if (hallCamera == null) return;
             float rightEdge = hallCamera.transform.position.x + hallCamera.orthographicSize * hallCamera.aspect;
             // 타이머로 지우지 않는다. 몸 전체가 현재 카메라의 오른쪽 밖으로 나간 뒤에만 표시를 마친다.
-            if (secretary.bounds.min.x > rightEdge + worldHeight * .25f)
+            float leftEdge = hallCamera.transform.position.x - hallCamera.orthographicSize * hallCamera.aspect;
+            if (direction > 0 ? secretary.bounds.min.x > rightEdge + worldHeight * .25f : secretary.bounds.max.x < leftEdge - worldHeight * .25f)
             { secretary.enabled = false; fleeing = false; }
         }
 
@@ -585,6 +781,13 @@ namespace CookAndRun.Delivery
                 return;
             }
             focusedRoom = race.RoomNumber;
+            if (IsKickApproaching)
+            {
+                LockMovement(false);
+                KeepPlayerInCurrentSection();
+                UpdateKickChase();
+                return;
+            }
             LockMovement(IsBusy);
             if (race.Phase == Stage5RacePhase.Encounter) { UpdateEncounter(); return; }
             if (race.Phase == Stage5RacePhase.Recovering) { UpdateFall(); return; }
@@ -593,7 +796,7 @@ namespace CookAndRun.Delivery
             if (race.IsCrawling) UpdateCrawl();
             if (!fleeing) secretary.transform.localScale = secretaryRestScale;
             if (!fleeing && race.Phase == Stage5RacePhase.AwaitingEncounter && race.RoomNumber == 2) DanceIdol();
-            else if (!fleeing && race.Phase == Stage5RacePhase.AwaitingEncounter)
+            else if (!fleeing && race.Phase == Stage5RacePhase.AwaitingEncounter && race.RoomNumber == 1)
             {
                 secretary.sprite = race.RoomNumber == 1 ? cast.secretaryTripBack : cast.secretaryKickBack;
                 if (race.RoomNumber == 1) TripSecretary(8 + (int)(flow.Session.ElapsedSeconds * 2) % 2);
@@ -606,12 +809,14 @@ namespace CookAndRun.Delivery
             float dx = Door.position.x - scene.player.position.x;
             if (race.Phase == Stage5RacePhase.AwaitingEncounter && scene.player.position.x >= TriggerX)
             {
+                if (race.RoomNumber == 3) { StartKickChase(); return; }
                 if (flow.RecordStudioEncounter(token, race.RoomNumber))
                 {
                     if (run.hud != null && run.hud.ordersPanel.activeSelf) run.hud.CloseOrders();
                     eventStart = flow.Session.ElapsedSeconds;
                     eventFrame = Time.frameCount; presses = 0;
                     decided = false;
+                    kickImpactTime = -1; kickCounterHit = false;
                     encounterOrigin = scene.player.position.x;
                     LockMovement(true); GameAudio.Play(SoundCue.TimeWarning);
                     UpdateEncounter();
@@ -644,14 +849,15 @@ namespace CookAndRun.Delivery
             float age = Mathf.Max(0, (float)(flow.Session.ElapsedSeconds - eventStart));
             var key = Keyboard.current;
             bool fresh = Time.frameCount != eventFrame && Time.frameCount != lastPressFrame && key != null;
-            bool pressed = fresh && (room == 3 ? key.spaceKey.wasPressedThisFrame : key.fKey.wasPressedThisFrame);
+            bool pressed = fresh && key.fKey.wasPressedThisFrame;
             if (pressed) lastPressFrame = Time.frameCount;
-            secretary.enabled = true;
+            if (room != 3 || !kickCounterHit) secretary.enabled = true;
             if (room == 2)
             {
                 UpdateParcelEncounter(age, key?.fKey.isPressed == true);
                 return;
             }
+            if (room == 3) { UpdateKickEncounter(age, pressed); return; }
 
             if (decided) { PlayOutcome(room); return; }
             bool trip = room == 1;
@@ -782,7 +988,7 @@ namespace CookAndRun.Delivery
             resolvedFrame = Time.frameCount;
             CourierStride = -1; CourierLift = 0;
             GameAudio.Play(success ? SoundCue.TutorialStep : SoundCue.Rejected);
-            StartSecretaryExit();
+            if (!(race.RoomNumber == 3 && success && kickCounterHit)) StartSecretaryExit();
             if (race.Phase == Stage5RacePhase.Recovering) UpdateFall();
         }
 
@@ -919,6 +1125,7 @@ namespace CookAndRun.Delivery
             float spacing = RoomSpacing();
             float halfWidth = Mathf.Min(4.9f, spacing * .81f);
             bool cinematic = race.Phase == Stage5RacePhase.Encounter || race.Phase == Stage5RacePhase.Recovering;
+            if (focusedRoom == 3 && kickCounterHit) cinematic = false;
             float blend = snap ? 1 : 1-Mathf.Exp(-7*Time.deltaTime);
             zoom = Mathf.Lerp(zoom,cinematic ? 1 : 0,blend);
             halfWidth = Mathf.Lerp(halfWidth, 2.45f,zoom);
@@ -952,6 +1159,7 @@ namespace CookAndRun.Delivery
 
         void OnDestroy()
         {
+            if (kickFrames != null) foreach (var frame in kickFrames) if (frame != null) Destroy(frame);
             if (idolFrames != null) foreach (var frame in idolFrames) if (frame != null) Destroy(frame);
             if (tripFrames != null) foreach (var frame in tripFrames) if (frame != null) Destroy(frame);
             if (courierGroundFrames != null) foreach (var frame in courierGroundFrames) if (frame != null) Destroy(frame);

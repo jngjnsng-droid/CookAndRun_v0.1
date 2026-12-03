@@ -1268,3 +1268,31 @@ Stage2만 `stage2`의 학교 주문·포장 시계·C 즉시 은신·F부터 1�
 - B는 잡기 연출 뒤 GameFlowController.TickStudioParcelTug(runId, deltaSeconds, held)를 프레임당 한 번 요청한다. 정지 중에도 delta=0과 현재 유지 상태를 전달한다. 이전 토큰/다른 방/중복 프레임/잘못된 delta는 false로 무변경이다. 화면은 Session.StudioRace.ParcelTug.Gauge(0~100), Active, Won을 읽고 자체 점수를 변경하지 않는다. 회수/탈취 연출 뒤 기존 ResolveStudioEncounter를 한 번 호출한다.
 - 새 이벤트는 없다. 게이지는 매 프레임 직접 조회하고 기존 Changed/ChapterEnded는 OnEnable 구독/OnDisable 해제한다. 새 화면은 현재 모델 상태를 즉시 읽으며 재화·시간·봉투를 중복 소비하지 않는다. UI는 3번과 같은 상단 550x110 패널/480x24 충전 막대와 안내로 표시하고 횟수·남은 시간 포인터를 제거한다. 문 안내로 돌아오면 기존 하단 배치를 복원한다.
 - 검증: Stage5HallPlayTests, StudioDoorwayVisibilityTests, Stage5DeliveryRaceTests. 모델 테스트는 감쇠·새 입력·유지 키·정지/재개·100 종료·완료 이후 무변경을 확인한다.
+
+### 제2대기실 왼쪽 도주 · 제3대기실 날아차기/반격
+- 제2대기실 직원은 기존 달리기 스프라이트를 왼쪽으로 반전해 적당히 빠르게 도망간다. 오른쪽이 아니라 몸 전체가 카메라 왼쪽 밖으로 나간 뒤 숨긴다. 기존 봉투 쟁탈 모델과 수령 NPC 문틀 수정은 유지한다.
+- 제3대기실 창문 왼쪽 프레임(원화 x=1418)에 확장 구간 496+720+804px를 더하고 55px 왼쪽 지점을 통과하면 RecordStudioEncounter를 한 번 요청한다. 직원은 뒤쪽 왼편에서 0.68초 동안 빠르게 달려온다. 달려오는 동안은 기본 카메라/게이지 숨김이며 뛰어오를 때부터 줌인과 Space 회피 게이지를 표시한다. 게이지의 초록 구간은 0.62~0.83, 한 번 진행하는 구현 조절 값이다.
+- 실패하면 직원의 오른쪽 신발이 주인공 위치에 도달한 뒤 기존 6프레임 철푸덕 낙법을 재생한다. 착지 뒤 ResolveStudioEncounter(false)를 요청하고 A의 1.8초 회복(엎드림 1초+일어나기 0.8초)을 사용한다. 첫 방과 동일한 네 발 기기·30% 걷기 속도·표정·튜토리얼 땀을 사용해 제3대기실로 이동한다. 가방/봉투 떨어뜨리기나 앞니 비산은 사용하지 않는다.
+- 초록 구간에서 Space를 누르면 배달원이 '적당히 해!'라고 말하며 왼쪽으로 반격한다. 반격 발차기가 명중한 프레임에 기본 배달 카메라로 즉시 복원한다. 직원은 몸 중심으로 빙글빙글 돌며 왼쪽으로 날아가고, 전신이 화면 밖으로 빠져나간 뒤에만 숨긴다. 반격 착지 후 기존 ResolveStudioEncounter(true)를 요청해 정상 배달로 이어진다.
+- A의 RecoverySeconds도 TripRecoverySeconds와 같은 1.8초로 통일하고 IsCrawling을 1·3번 피격에 적용했다. 해당 방의 정상 배달이 수락될 때만 해제한다. 공개 API/이벤트 추가는 없다. B는 기존 GameFlowController 요청만 사용하고 Session.StudioRace를 조회한다. Changed/ChapterEnded는 기존대로 OnEnable 구독/OnDisable 해제, 새 화면은 현재 상태를 즉시 조회한다. 재화·시계·결과를 화면에서 중복 변경하지 않는다.
+- 본편과 Stage5_Delivery_Practice에 동일 적용. 에셋·내장 image_gen 전체 프롬프트는 Documentation/Stage5-KickCounter-Art.md. 검증은 Stage5HallPlayTests(반격/피격 후 기기), Stage5DeliveryRaceTests, StudioRaceSessionTests를 사용한다.
+
+### 제3대기실 F 회피 · 이동 유지 추격
+- 제3대기실 회피/반격 입력과 키캡·머리 위 안내를 Space에서 F로 통일했다. Space는 이제 회피 결과에 영향을 주지 않는다. 초록 구간과 반격/피격 이후 동작은 유지한다.
+- 창문 왼쪽 구간을 통과하면 먼저 B의 추격 표시만 시작한다. 이 동안 A는 AwaitingEncounter를 유지하므로 기존 PlayerMovement, 달리기 자세·발소리·영업 시계가 그대로 동작한다. 고정 0.68초 후 주인공을 멈추는 기존 처리는 제거했다.
+- 직원은 실제 현재 위치에서 플레이어의 실제 속도보다 빠르게 달린다(최소 캐릭터 키 x11/초, 또는 플레이어 수평 속도 x1.8+키 x3/초). 뒤에서 실제 거리가 캐릭터 키 x1.85로 가까워졌을 때만 GameFlowController.RecordStudioEncounter를 요청한다. 성공하면 그 순간의 플레이어 위치를 연출 기준으로 저장하고 이동을 잠근 뒤 줌인·F 게이지·날아차기를 시작한다. 구현 조절 값이며 별도 확정 기획 수치로 간주하지 않는다.
+- StudioDeliveryHall.IsKickApproaching은 표시/검증 담당이 매 프레임 읽는 bool이다. 접근 중 true, 실제 조우부터 false다. 구독이나 상태 변경은 없고 화면은 이 값으로 시간을 추가 진행하지 않는다. IsBusy는 접근 중 주문/씬 이동 버튼을 막기 위해 true지만 좌우 이동을 잠그는 용도로 사용하지 않는다.
+- 추격은 기존 Session.ElapsedSeconds 차이를 읽으므로 메뉴·로딩·일시정지에는 전진하지 않는다. 새 A API/이벤트는 없고 기존 Changed/ChapterEnded 연결은 유지한다. 본편/배달 연습의 성공·피격 경로에서 추격 중 실제 이동·근접 거리·넓은 카메라 유지·F 성공/실패·Space 무시를 검증한다.
+
+### 제3대기실 진행 완화 · 반격 말풍선
+- 사용자 요청에 따라 제3대기실 추격 속도를 최소 키 x11에서 x9/초로, 플레이어 속도 기준을 x1.8+키 x3에서 x1.5+키 x2.5/초로 낮췄다. 여전히 이동 중인 주인공보다 빠르게 따라잡으며 실제 근접 거리 판정을 유지한다. 걷기/달리기 자체 속도와 F 입력 방식은 변경하지 않는다.
+- 날아차기/회피 게이지는 0.95초에서 1.3초, 반격은 0.74초에서 1.1초로 늘렸다. 반격 명중 시 카메라 복귀를 유지하고 왼쪽 회전 퇴장 속도도 키 x7.5에서 x6/초, 회전은 초당 1440도에서 1080도로 완화했다. 모두 조절 가능한 구현 값이다.
+- 반격 대사는 기존 사각 안내 패널 대신 주인공 머리 위의 꼬리 있는 말풍선으로 표시한다. 정확한 문구는 '이제 적당히 해!'다. 명중 뒤에도 반격 1.1초 전체 동안 유지하며 다음 배달 안내/다른 모달에서는 숨긴다. 메뉴 중에는 기존 영업 시계 정지에 따른다.
+- 프론트 에셋 연결: StudioCast.counterSpeechBubble(Texture2D)에 기존 Assets/Sprites/Tutorial/Opening/SpeechBubble.png(3번에서도 사용)를 연결했다. 초기화 때 읽고 누락 시 오류를 기록한다. 원본을 변경하지 않고 이번 패널이 만든 Sprite만 Dispose 때 해제한다. public A API/이벤트 변경은 없으며 화면은 재화·시간·결과를 직접 변경하지 않는다. 기존 Changed/ChapterEnded는 OnEnable 구독/OnDisable 해제, 새 화면은 현재 Session을 읽는다.
+- 본편/연습 성공과 피격 후 기기 경로 및 말풍선 문구·원본·폭·명중 후 유지 시간을 Stage5HallPlayTests로 검증한다.
+
+### 줌인 슬로우 반격 · 3번 공용 전달 손 애니메이션
+- F 회피 성공 뒤 반격의 명중 전 구간을 로컬 1.2초 슬로우로 재생한다. 주인공의 준비·도약·차기 포즈와 '이제 적당히 해!' 말풍선을 줌인 상태에서 유지한다. 실제 차기 포즈가 명중하는 프레임에 기존 StartCounterFlight로 카메라를 원래대로 복원하고 직원을 날린다. 명중 뒤 착지는 0.45초 정상 진행이다. 전역 Time.timeScale, 영업·사장 시계는 변경하지 않는다.
+- 3번 브랜치와 현재 작업본을 확인한 결과 손 시트는 공용 TutorialCutsceneMotion(830483ce13a974d4fa7ea6a4fb331f91)이 동일했다. 5번만 handoff[3] 한 장을 고정 사용하던 것이 차이였다. StudioGuestDoorway는 3번과 같이 handoff[0~3] 내밀기, [4~7] 놓기/회수를 재생하고 각 프레임의 handGripPixels와 sprite.pivot으로 정렬한다. 픽셀 배율도 공용 handoffScale을 사용한다. 실제 stage3Art 연결이 있으면 그 손 패키지를 우선하고 기존 공용 stage1Art 연결은 호환용으로 유지한다.
+- 일반 NPC 전달 시간을 0.9초에서 1.5초로 조정해 8프레임이 읽히게 하고, 제2대기실의 2.15초 숙임·문틀 마스크는 보존한다. 재화·봉투 소비·정산은 기존 확정 경로를 그대로 쓰며 표시 코드에서 중복 처리하지 않는다.
+- 새 public A API/이벤트는 없다. 기존 Changed/ChapterEnded는 OnEnable 구독/OnDisable 해제, 새 화면은 현재 Session을 읽는다. Stage5HallPlayTests는 0.9초 시점 줌인 유지·1.2초 이후 명중 줌아웃·반격 말풍선과 손 원본/프레임 변화/픽셀 배율을 확인한다. StudioDoorwayVisibilityTests로 기존 NPC 문틀 수령을 함께 확인한다.

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-02 12:18:14Z" end-time="2026-12-02 12:18:53Z" duration="39.3410515">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="502" result="Passed" start-time="2026-12-02 12:18:14Z" end-time="2026-12-02 12:18:53Z" duration="39.341052" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1625" name="CookAndRun.Transition.Tests.dll" fullname="C:/Users/김재우/Documents/GitHub/CookAndRun_v0.1/.utmp/Stage5RecoveryValidation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="336" result="Passed" start-time="2026-12-02 12:18:14Z" end-time="2026-12-02 12:18:53Z" duration="39.242848" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="52176" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestFixture" id="1490" name="Stage5HallPlayTests" fullname="Stage5HallPlayTests" classname="Stage5HallPlayTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-02 12:18:14Z" end-time="2026-12-02 12:18:53Z" duration="39.237058" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1496" name="MissingThirdKickFallsThenCrawlsToTheThirdDoor" fullname="Stage5HallPlayTests.MissingThirdKickFallsThenCrawlsToTheThirdDoor" methodname="MissingThirdKickFallsThenCrawlsToTheThirdDoor" classname="Stage5HallPlayTests" runstate="Runnable" seed="1476359634" result="Passed" start-time="2026-12-02 12:18:11Z" end-time="2026-12-02 12:18:53Z" duration="42.346651" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[STAGE5_FOUL_TEST: MissingThirdKickFallsThenCrawlsToTheThirdDoor Passed 
+STAGE5_FOUL_TEST: Stage5HallPlayTests Passed 
+STAGE5_FOUL_TEST: CookAndRun.Transition.Tests.dll Passed 
+STAGE5_FOUL_TEST: CookAndRun_0.1 Passed 
+Saving results to: Documentation/Stage5HandoffValidation/Results.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

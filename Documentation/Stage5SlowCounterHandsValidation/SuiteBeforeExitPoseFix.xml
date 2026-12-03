@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="7" result="Failed(Child)" total="7" passed="6" failed="1" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-03 08:41:14Z" end-time="2026-12-03 08:41:56Z" duration="42.1990707">
+  <test-suite type="TestSuite" id="1000" name="CookAndRun_0.1" fullname="CookAndRun_0.1" runstate="Runnable" testcasecount="502" result="Failed" site="Child" start-time="2026-12-03 08:41:14Z" end-time="2026-12-03 08:41:56Z" duration="42.199071" total="7" passed="6" failed="1" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1625" name="CookAndRun.Transition.Tests.dll" fullname="C:/Users/김재우/Documents/GitHub/CookAndRun_v0.1/.utmp/Stage5RecoveryValidation/Library/ScriptAssemblies/CookAndRun.Transition.Tests.dll" runstate="Runnable" testcasecount="336" result="Failed" site="Child" start-time="2026-12-03 08:41:14Z" end-time="2026-12-03 08:41:56Z" duration="42.092920" total="7" passed="6" failed="1" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="29864" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestFixture" id="1490" name="Stage5HallPlayTests" fullname="Stage5HallPlayTests" classname="Stage5HallPlayTests" runstate="Runnable" testcasecount="6" result="Failed" site="Child" start-time="2026-12-03 08:41:14Z" end-time="2026-12-03 08:41:56Z" duration="41.958224" total="3" passed="2" failed="1" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-case id="1496" name="MissingThirdKickFallsThenCrawlsToTheThirdDoor" fullname="Stage5HallPlayTests.MissingThirdKickFallsThenCrawlsToTheThirdDoor" methodname="MissingThirdKickFallsThenCrawlsToTheThirdDoor" classname="Stage5HallPlayTests" runstate="Runnable" seed="1751253272" result="Passed" start-time="2026-12-03 08:39:49Z" end-time="2026-12-03 08:40:36Z" duration="47.710790" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <output><![CDATA[STAGE5_FOUL_TEST: MissingThirdKickFallsThenCrawlsToTheThirdDoor Passed 
+]]></output>
+        </test-case>
+        <test-case id="1494" name="PracticeSceneSuppliesThreeBagsCompletesAllDoorsAndRestoresProgress" fullname="Stage5HallPlayTests.PracticeSceneSuppliesThreeBagsCompletesAllDoorsAndRestoresProgress" methodname="PracticeSceneSuppliesThreeBagsCompletesAllDoorsAndRestoresProgress" classname="Stage5HallPlayTests" runstate="Runnable" seed="1479212945" result="Failed" start-time="2026-12-03 08:40:36Z" end-time="2026-12-03 08:41:11Z" duration="34.600768" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+          </properties>
+          <failure>
+            <message><![CDATA[  Expected: less than 19.2019997f
+  But was:  19.2326317f
+]]></message>
+            <stack-trace><![CDATA[at Stage5HallPlayTests+<PlayHall>d__10.MoveNext () [0x03766] in C:\Users\김재우\Documents\GitHub\CookAndRun_v0.1\.utmp\Stage5RecoveryValidation\Assets\Tests\BackendA\Editor\Stage5HallPlayTests.cs:470
+at StudioTestSteps+<Frames>d__0.MoveNext () [0x0005c] in C:\Users\김재우\Documents\GitHub\CookAndRun_v0.1\.utmp\Stage5RecoveryValidation\Assets\Tests\BackendA\Editor\StudioTestSteps.cs:17
+at Stage5HallPlayTests+<PracticeSceneSuppliesThreeBagsCompletesAllDoorsAndRestoresProgress>d__6.MoveNext () [0x000a3] in C:\Users\김재우\Documents\GitHub\CookAndRun_v0.1\.utmp\Stage5RecoveryValidation\Assets\Tests\BackendA\Editor\Stage5HallPlayTests.cs:54
+at UnityEngine.TestTools.TestEnumerator+<Execute>d__7.MoveNext () [0x0003a] in .\Library\PackageCache\com.unity.test-framework@24afccc4ed24\UnityEngine.TestRunner\NUnitExtensions\Attributes\TestEnumerator.cs:44
+]]></stack-trace>
+          </failure>
+          <output><![CDATA[STAGE5_FOUL_TEST: PracticeSceneSuppliesThreeBagsCompletesAllDoorsAndRestoresProgress Failed   Expected: less than 19.2019997f
+  But was:  19.2326317f
+
+]]></output>
+        </test-case>
+        <test-case id="1491" name="ThreeDoorTriggersRecoveryKeyboardAndGuestButtonsReachImmediateVictory" fullname="Stage5HallPlayTests.ThreeDoorTriggersRecoveryKeyboardAndGuestButtonsReachImmediateVictory" methodname="ThreeDoorTriggersRecoveryKeyboardAndGuestButtonsReachImmediateVictory" classname="Stage5HallPlayTests" runstate="Runnable" seed="1760412361" result="Passed" start-time="2026-12-03 08:41:11Z" end-time="2026-12-03 08:41:56Z" duration="45.393704" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[STAGE5_FOUL_TEST: ThreeDoorTriggersRecoveryKeyboardAndGuestButtonsReachImmediateVictory Passed 
+STAGE5_FOUL_TEST: Stage5HallPlayTests Failed One or more child tests had errors
+]]></output>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1571" name="StudioDoorwayVisibilityTests" fullname="StudioDoorwayVisibilityTests" classname="StudioDoorwayVisibilityTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-03 08:41:56Z" end-time="2026-12-03 08:41:56Z" duration="0.116673" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="ParameterizedMethod" id="1575" name="ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident" fullname="StudioDoorwayVisibilityTests.ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident" classname="StudioDoorwayVisibilityTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-03 08:41:56Z" end-time="2026-12-03 08:41:56Z" duration="0.053741" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-case id="1572" name="ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident(1)" fullname="StudioDoorwayVisibilityTests.ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident(1)" methodname="ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident" classname="StudioDoorwayVisibilityTests" runstate="Runnable" seed="1507946922" result="Passed" start-time="2026-12-03 08:41:56Z" end-time="2026-12-03 08:41:56Z" duration="0.026984" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+            <output><![CDATA[STAGE5_FOUL_TEST: ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident(1) Passed 
+]]></output>
+          </test-case>
+          <test-case id="1573" name="ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident(2)" fullname="StudioDoorwayVisibilityTests.ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident(2)" methodname="ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident" classname="StudioDoorwayVisibilityTests" runstate="Runnable" seed="1257919286" result="Passed" start-time="2026-12-03 08:41:56Z" end-time="2026-12-03 08:41:56Z" duration="0.011642" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+            <output><![CDATA[STAGE5_FOUL_TEST: ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident(2) Passed 
+]]></output>
+          </test-case>
+          <test-case id="1574" name="ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident(3)" fullname="StudioDoorwayVisibilityTests.ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident(3)" methodname="ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident" classname="StudioDoorwayVisibilityTests" runstate="Runnable" seed="1172930168" result="Passed" start-time="2026-12-03 08:41:56Z" end-time="2026-12-03 08:41:56Z" duration="0.011695" asserts="0">
+            <properties>
+              <property name="retryIteration" value="0" />
+              <property name="repeatIteration" value="0" />
+            </properties>
+            <output><![CDATA[STAGE5_FOUL_TEST: ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident(3) Passed 
+STAGE5_FOUL_TEST: ActualDoorwayKeepsTheOpenedLeafAwayFromTheResident Passed 
+]]></output>
+          </test-case>
+        </test-suite>
+        <test-case id="1576" name="GiantBowsBehindTheDoorFrameThroughoutHandoff" fullname="StudioDoorwayVisibilityTests.GiantBowsBehindTheDoorFrameThroughoutHandoff" methodname="GiantBowsBehindTheDoorFrameThroughoutHandoff" classname="StudioDoorwayVisibilityTests" runstate="Runnable" seed="435647314" result="Passed" start-time="2026-12-03 08:41:56Z" end-time="2026-12-03 08:41:56Z" duration="0.060142" asserts="0">
+          <properties>
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[STAGE5_FOUL_TEST: GiantBowsBehindTheDoorFrameThroughoutHandoff Passed 
+STAGE5_FOUL_TEST: StudioDoorwayVisibilityTests Passed 
+STAGE5_FOUL_TEST: CookAndRun.Transition.Tests.dll Failed One or more child tests had errors
+STAGE5_FOUL_TEST: CookAndRun_0.1 Failed One or more child tests had errors
+Saving results to: Documentation/Stage5HandoffValidation/Results.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

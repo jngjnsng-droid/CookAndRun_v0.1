@@ -18,6 +18,9 @@ namespace CookAndRun.Delivery
         public Sprite secretaryTripIdle, secretaryTrip, secretaryIdol, secretaryKickIdle, secretaryKick;
         public Sprite secretaryTripBack, secretaryKickBack, secretaryRun1, secretaryRun2;
         public Sprite courierFaceplant;
+        /// <summary>프론트 에셋 담당: 기존 튜토리얼/3번의 꼬리 있는 말풍선 Texture2D를 연결한다.
+        /// 배달 초기화 때 읽어 반격 대사에 재사용한다. 단위 없음. 누락 시 오류를 기록하며 판정·시간은 변경하지 않는다.</summary>
+        public Texture2D counterSpeechBubble;
         /// <summary>프론트 에셋 담당: 튜토리얼 Player0.run이 쓰는 Player_Sprite_run0 원본 Texture2D를 에디터에서 연결한다.
         /// 배달 화면 초기화 때 읽어 땀 부분만 재사용한다. 단위는 원본 픽셀, 누락 시 오류를 기록하고 땀 표시를 생략한다. 판정/시계는 변경하지 않는다.</summary>
         public Texture2D tutorialRunSweatSource;
