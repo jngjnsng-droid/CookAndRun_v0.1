@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using CookAndRun.Presentation;
 using CookAndRun.Progression;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -13,6 +14,7 @@ namespace CookAndRun.Opening
     /// <summary>5번 오프닝. 일반 플레이는 기존 최종전 주방으로 연결하고 에디터 프리뷰는 독립 이동을 유지한다.</summary>
     public sealed class Stage5Opening : MonoBehaviour
     {
+        CutsceneSkipRing skipRing;
         Stage5OpeningSettings settings;
         Camera view;
         GameObject world,ui;
@@ -74,21 +76,22 @@ namespace CookAndRun.Opening
             // 오프닝 중에는 실제 경기 시계를 멈추고, 독립 프리뷰에서는 종료 후에도 보류한다.
             GameplayLoadingBridge.HoldStage5PreviewClock(this,true);
             yield return Play();
+            skipRing.SetVisible(false);
+            skipRing = null;
             if(Current) {
                 if(settings.kitchen!=null)Finish();
                 else Phase="MissingKitchen";
             }
         }
         static bool Valid(Sprite[] frames,int count)=>frames!=null && frames.Length==count && !Array.Exists(frames,s=>s==null);
-        /// <summary>프론트/테스트: 재생 중 Space 또는 스킵 요청. 인자/반환 없음. 두 인물 배치 후 A 완료 요청을 한 번만 보낸다.</summary>
+        /// <summary>프론트/테스트: 재생 중 즉시 스킵 요청. 인자/반환 없음. 두 인물 배치 후 A 완료 요청을 한 번만 보낸다.</summary>
         public void Skip(){if(!ready)skip=true;}
         void Update()
         {
             var keyboard=Keyboard.current;
-            if(keyboard==null)return;
-            if(keyboard.escapeKey.wasPressedThisFrame){GameplayLoadingBridge.ReturnToStageSelection();return;}
-            if(!ready) {if(keyboard.spaceKey.wasPressedThisFrame && !GameplayLoadingBridge.IsSystemMenuOpen)Skip();return;}
-            if(!GameplayLoadingBridge.CanPreviewStage5)return;
+            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame){GameplayLoadingBridge.ReturnToStageSelection();return;}
+            if (skipRing != null && skipRing.Poll(Current && !skip)) Skip();
+            if (!ready || keyboard == null || !GameplayLoadingBridge.CanPreviewStage5) return;
             float direction=(keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed?1:0)-(keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed?1:0);
             if(direction==0){chef.sprite=settings.chef[facingLeft?7:0];chef.flipX=false;return;}
             facingLeft=direction<0;
@@ -131,6 +134,7 @@ namespace CookAndRun.Opening
             CutsceneOverlay.CreateImage("InputBlocker",ui.transform).color=Color.clear;
             dialogue = new StageCutsceneDialogue(ui.transform, "Stage5Speech", "Stage5Dialogue");
             fade=CutsceneOverlay.CreateImage("Stage5Fade",ui.transform);fade.color=Color.black;fade.raycastTarget=false;
+            skipRing = CutsceneSkipRing.Create((RectTransform)ui.transform);
         }
         SpriteRenderer Visual(string name,Sprite sprite,Vector3 position,int order,float scale)
         {

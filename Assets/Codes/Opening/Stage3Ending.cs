@@ -1,10 +1,10 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using CookAndRun.Presentation;
 using CookAndRun.Progression;
 using Unity.Cinemachine;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -14,6 +14,7 @@ namespace CookAndRun.Opening
     /// 씬에 수동 부착하지 않는다. 보상/클리어 기록을 직접 변경하지 않는다.</summary>
     public sealed partial class Stage3Ending : MonoBehaviour
     {
+        CutsceneSkipRing skipRing;
         [SerializeField] Stage3EndingSettings settings;
         static Stage3Ending instance;
         int token;
@@ -51,8 +52,7 @@ namespace CookAndRun.Opening
                 settings = settings != null ? settings : Resources.Load<Stage3EndingSettings>("Stage3EndingSettings");
                 StartCoroutine(Play());
             }
-            if(running && settings != null && settings.allowSpaceSkip && Keyboard.current != null &&
-                Keyboard.current.spaceKey.wasPressedThisFrame && !GameplayLoadingBridge.IsSystemMenuOpen) Skip();
+            if (skipRing != null && skipRing.Poll(running && Current && !skip && settings.allowSpaceSkip)) Skip();
         }
         /// <summary>프론트 스킵 입력 담당: 재생 중 호출. 인자/반환 없음, 중복은 무해하다.
         /// 주방 로딩은 마친 뒤 A 완료를 한 번 요청한다. 재화/시간을 직접 변경하지 않는다.</summary>
@@ -102,7 +102,14 @@ namespace CookAndRun.Opening
                 if(!skip && Current)yield return PlayThiefEnding();
                 SetFade(1);
             }
-            finally { if(running && isActiveAndEnabled && Current)StartCoroutine(CookAndRun.Presentation.SceneTransition.RevealResult(Finish));else Finish(); }
+            finally
+            {
+                if (skipRing != null) skipRing.SetVisible(false);
+                skipRing = null;
+                if (running && isActiveAndEnabled && Current)
+                    StartCoroutine(SceneTransition.RevealResult(Finish));
+                else Finish();
+            }
         }
         float FrameSeconds(int i)=>settings.frameSeconds!=null && i<settings.frameSeconds.Length?Mathf.Max(0,settings.frameSeconds[i]):.3f;
         static readonly StagePortrait[] ChefPortraits =
@@ -167,6 +174,7 @@ namespace CookAndRun.Opening
             var canvas=canvasRoot.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=32760;
             dialogue = new StageCutsceneDialogue(canvasRoot.transform, "Stage3EndingSpeech", "Stage3EndingDialogue");
             fade=Image("Stage3EndingFade",canvasRoot.transform);SetFade(0);
+            skipRing = CutsceneSkipRing.Create((RectTransform)canvasRoot.transform);
 
         }
         static Image Image(string name,Transform parent)

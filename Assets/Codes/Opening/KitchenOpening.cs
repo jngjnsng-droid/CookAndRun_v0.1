@@ -48,7 +48,7 @@ namespace CookAndRun.Opening
         private TutorialPortraitDialogue dialogueCard;
         private GuidedTutorialArt portraitArt;
         private Text money;
-        private TutorialSkipRing skipRing;
+        private CutsceneSkipRing skipRing;
         private SpriteRenderer notice;
         private Button receipt;
         private Font font;
@@ -419,7 +419,7 @@ namespace CookAndRun.Opening
             dialogueCard = TutorialPortraitDialogue.Create(ui.transform, "OpeningDialogueCard");
             money = Label("MoneyPlaceholder", ui.transform, new Vector2(0.5f, 0), new Vector2(0, 200), new Vector2(820, 80), 32);
             money.text = "첫 주문으로 가게의 하루를 시작해 보자!"; money.color = new Color(1, 0.88f, 0.45f); money.gameObject.SetActive(false);
-            skipRing = TutorialSkipRing.Create((RectTransform)ui.transform, font);
+            skipRing = CutsceneSkipRing.Create((RectTransform)ui.transform);
             var exclamation=new GameObject("FirstOrderExclamation");exclamation.transform.SetParent(transform,false);
             notice=exclamation.AddComponent<SpriteRenderer>();notice.sprite=settings.orderExclamation;
             notice.sortingLayerID=actor.sortingLayerID;notice.sortingOrder=actor.sortingOrder+1;notice.enabled=false;
@@ -510,9 +510,7 @@ namespace CookAndRun.Opening
         private void Update()
         {
             if (skipRing == null) return;
-            bool visible = holding && !restored && !skip && !GameplayLoadingBridge.IsSystemMenuOpen;
-            skipRing.SetVisible(visible);
-            if (visible && skipRing.Poll()) Skip();
+            if (skipRing.Poll(holding && !restored && !skip)) Skip();
         }
         private void LateUpdate()=>PositionNotice();
         private void PositionNotice()

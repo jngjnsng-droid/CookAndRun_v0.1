@@ -1,10 +1,10 @@
 using System.Collections;
 using System.Collections.Generic;
 using CookAndRun.Delivery;
+using CookAndRun.Presentation;
 using CookAndRun.Progression;
 using Unity.Cinemachine;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -13,6 +13,7 @@ namespace CookAndRun.Opening
     /// <summary>2번 프론트: 기존 주방/공통 로더/말풍선/배너 형식을 사용한다. 주문 생성은 A 완료 이벤트의 B가 담당한다.</summary>
     public sealed class Stage2Opening : MonoBehaviour
     {
+        CutsceneSkipRing skipRing;
         [SerializeField] Stage2OpeningSettings settings;
         Camera view; CinemachineBrain brain; PlayerMovement movement;
         SpriteRenderer player,actor; Animator animator; Rigidbody2D body;
@@ -35,7 +36,8 @@ namespace CookAndRun.Opening
         }
         void Update()
         {
-            if(settings!=null && settings.allowSpaceSkip && Keyboard.current!=null && Keyboard.current.spaceKey.wasPressedThisFrame && !GameplayLoadingBridge.IsSystemMenuOpen)Skip();
+            if (skipRing != null && skipRing.Poll(Current && !skip && settings.allowSpaceSkip &&
+                !GameplayLoadingBridge.IsSceneLoading && !GameplayLoadingBridge.IsTransitionActive)) Skip();
         }
         /// <summary>프론트 스킵 입력 담당: 재생 중 호출, 인자/반환 없음. 카메라/입력 복원 후 A에 현재 토큰을 한 번 완료 요청한다.</summary>
         public void Skip() { skip=true; }
@@ -170,6 +172,7 @@ namespace CookAndRun.Opening
             fade=Rect("OpeningFade",root,Vector2.one*.5f,Vector2.zero,Vector2.zero).gameObject.AddComponent<Image>();
             fade.rectTransform.anchorMin=Vector2.zero;fade.rectTransform.anchorMax=Vector2.one;
             fade.rectTransform.offsetMin=fade.rectTransform.offsetMax=Vector2.zero;fade.color=Color.black;
+            skipRing = CutsceneSkipRing.Create(root);
             Say(null);
         }
         static RectTransform Rect(string name, Transform parent, Vector2 anchor, Vector2 position, Vector2 size)

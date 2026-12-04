@@ -1,18 +1,19 @@
 using System.Collections;
 using System.Collections.Generic;
 using CookAndRun.Delivery;
+using CookAndRun.Presentation;
 using CookAndRun.Progression;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
-using UnityEngine.InputSystem;
 
 namespace CookAndRun.Opening
 {
     /// <summary>프론트 전용: 선택 화면 1번으로 예약된 주방 진입만 재생한다. 기존 배경/플레이어는 보존한다.</summary>
     public sealed class Stage1Opening : MonoBehaviour
     {
+        CutsceneSkipRing skipRing;
         [Tooltip("Resources/Stage1OpeningSettings. 재생 수치와 실제 분할 Sprite 참조를 이 에셋에서 조절한다.")]
         [SerializeField] Stage1OpeningSettings settings;
         Stage1Run run;
@@ -56,8 +57,8 @@ namespace CookAndRun.Opening
 
         void Update()
         {
-            if (captured && !released && !GameplayLoadingBridge.IsSystemMenuOpen &&
-                Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) Skip();
+            if (skipRing != null && skipRing.Poll(captured && !released && !skip &&
+                !GameplayLoadingBridge.IsSceneLoading && !GameplayLoadingBridge.IsTransitionActive)) Skip();
         }
         /// <summary>프론트 입력 담당: 연출 중 호출. 인자/반환 없음. 기존 복원 및 완료 경로로 진행하며 중복 보상을 지급하지 않는다.</summary>
         public void Skip() { if (captured && !released) skip = true; }
@@ -322,6 +323,7 @@ namespace CookAndRun.Opening
             banner.rectTransform.pivot = new Vector2(.5f, 1);
             banner.sprite = settings.stageBanner; banner.preserveAspect = true; banner.raycastTarget = false;
             bannerGroup = banner.gameObject.AddComponent<CanvasGroup>(); banner.gameObject.SetActive(false);
+            skipRing = CutsceneSkipRing.Create(root);
             Say(null);
         }
         static RectTransform Rect(string name, Transform parent, Vector2 anchor, Vector2 position, Vector2 size)

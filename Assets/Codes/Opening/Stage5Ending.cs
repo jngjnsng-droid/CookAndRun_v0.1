@@ -1,9 +1,9 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using CookAndRun.Presentation;
 using CookAndRun.Progression;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -17,6 +17,7 @@ namespace CookAndRun.Opening
         static Stage5Ending instance;
         Stage5EndingSettings settings;
         int token=-1,sceneHandle;
+        CutsceneSkipRing skipRing;
         bool running,skip,finishing;
         GameObject world,ui,title;
         Camera view;
@@ -60,9 +61,9 @@ namespace CookAndRun.Opening
                 skip=false;running=true;OrderNotificationCount=0;ClearTitle();
                 settings=Resources.Load<Stage5EndingSettings>("Stage5EndingSettings");StartCoroutine(Play());
             }
-            if(running && !finishing && !GameplayLoadingBridge.IsSystemMenuOpen && Keyboard.current!=null && Keyboard.current.spaceKey.wasPressedThisFrame)Skip();
+            if (skipRing != null && skipRing.Poll(running && Current && !skip && !finishing)) Skip();
         }
-        /// <summary>프론트 입력 담당: 재생 중 Space/스킵 버튼에서 호출. 인자/반환 없음, 재생 전·종료 후는 무시한다.
+        /// <summary>프론트/테스트 담당: 재생 중 즉시 스킵을 요청할 때 호출. 인자/반환 없음, 재생 전·종료 후는 무시한다.
         /// 예약 동작을 중단하고 기존 결과 경로에 한 번만 완료를 요청한다. 시간/재화를 화면에서 변경하지 않는다.</summary>
         public void Skip(){if(running && !finishing)skip=true;}
         bool ValidAssets()=>settings!=null && settings.opening!=null && settings.opening.kitchen!=null &&
@@ -129,6 +130,7 @@ namespace CookAndRun.Opening
             sendHighlight.gameObject.SetActive(false);
             caption=Label("Stage5EndingCaption",ui.transform,36);caption.gameObject.SetActive(false);
             fade=CutsceneOverlay.CreateImage("Stage5EndingFade",ui.transform);SetFade(0);
+            skipRing = CutsceneSkipRing.Create((RectTransform)ui.transform);
             // Overlay와 카메라 기반 캡처 모두 같은 연출 레이어를 렌더한다.
             foreach(var child in ui.GetComponentsInChildren<Transform>(true))child.gameObject.layer=PresentationLayer;
         }

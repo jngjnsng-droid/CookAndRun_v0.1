@@ -1,11 +1,13 @@
+using CookAndRun.Delivery;
+using CookAndRun.Progression;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace CookAndRun.Presentation
 {
-    // 오프닝 애니메이션을 건너뛸 때 누른 실제 시간을 표시한다.
-    internal sealed class TutorialSkipRing : MonoBehaviour
+    // 스테이지 연출을 건너뛸 때 누른 실제 시간을 표시한다.
+    internal sealed class CutsceneSkipRing : MonoBehaviour
     {
         const double HoldSeconds = 1.5;
         double startedAt = -1;
@@ -14,7 +16,7 @@ namespace CookAndRun.Presentation
         Texture2D texture;
         Sprite sprite;
 
-        internal static TutorialSkipRing Create(RectTransform parent, Font font)
+        internal static CutsceneSkipRing Create(RectTransform parent)
         {
             var group = new GameObject("HoldToSkip", typeof(RectTransform)).GetComponent<RectTransform>();
             group.SetParent(parent, false);
@@ -22,7 +24,7 @@ namespace CookAndRun.Presentation
             group.anchoredPosition = new Vector2(-28, 24);
             var label = new GameObject("TutorialHint", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
             label.transform.SetParent(group, false);
-            label.font = font;
+            label.font = DeliveryReadableStyle.GameFont;
             label.fontSize = 30;
             label.text = "space:skip";
             label.color = Color.white;
@@ -41,7 +43,7 @@ namespace CookAndRun.Presentation
             track.rectTransform.sizeDelta = Vector2.one * 32;
             track.color = new Color(1, 1, 1, .48f);
             track.raycastTarget = false;
-            var ring = track.gameObject.AddComponent<TutorialSkipRing>();
+            var ring = track.gameObject.AddComponent<CutsceneSkipRing>();
             // 투명한 가운데를 유지한 링 Sprite를 바탕과 진행 이미지가 공유한다.
             const int size = 64;
             var pixels = new Color32[size * size];
@@ -68,11 +70,16 @@ namespace CookAndRun.Presentation
             ring.fill.fillClockwise = true;
             ring.fill.fillAmount = 0;
             ring.fill.raycastTarget = false;
+            ring.SetVisible(false);
             return ring;
         }
 
-        internal bool Poll()
+        internal bool Poll(bool available)
         {
+            bool visible = available && !GameplayLoadingBridge.IsSystemMenuOpen;
+            SetVisible(visible);
+            if (!visible) return false;
+
             var space = Keyboard.current?.spaceKey;
             if (space == null || !space.isPressed)
             {
