@@ -1,0 +1,806 @@
+fileFormatVersion: 2
+guid: 35a7db508f75b4f7ea8272851d050104
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5944746746650363311
+    second: 02_suspicious_0
+  - first:
+      213: 6410021397902050460
+    second: 02_suspicious_1
+  - first:
+      213: 8807126498481415204
+    second: 02_suspicious_2
+  - first:
+      213: 2949071173268592929
+    second: 02_suspicious_3
+  - first:
+      213: 5043786771352439260
+    second: 02_suspicious_4
+  - first:
+      213: -7870670090875489897
+    second: 02_suspicious_5
+  - first:
+      213: 4135292716917428694
+    second: 02_suspicious_6
+  - first:
+      213: -3457851311135343417
+    second: 02_suspicious_7
+  - first:
+      213: -631711344711917327
+    second: 02_suspicious_8
+  - first:
+      213: -1140570134758880284
+    second: 02_suspicious_9
+  - first:
+      213: -7089175425464872499
+    second: 02_suspicious_10
+  - first:
+      213: -6305844922794405830
+    second: 02_suspicious_11
+  - first:
+      213: -4213141586028377956
+    second: 02_suspicious_12
+  - first:
+      213: 3391353871607615786
+    second: 02_suspicious_13
+  - first:
+      213: 855893454636032004
+    second: 02_suspicious_14
+  - first:
+      213: -7730737589896708943
+    second: 02_suspicious_15
+  - first:
+      213: 8003457130720425065
+    second: 02_suspicious_16
+  - first:
+      213: 8392810997782343682
+    second: 02_suspicious_17
+  - first:
+      213: -3097845373084637916
+    second: 02_suspicious_18
+  - first:
+      213: 5951462291240993812
+    second: 02_suspicious_19
+  - first:
+      213: -4468272979736914771
+    second: 02_suspicious_20
+  - first:
+      213: 3472230659745661908
+    second: 02_suspicious_21
+  - first:
+      213: -550856024030836287
+    second: 02_suspicious_22
+  - first:
+      213: -5093580762656129733
+    second: 02_suspicious_23
+  - first:
+      213: 1033633304867247381
+    second: 02_suspicious_24
+  - first:
+      213: -8464250672223716735
+    second: 02_suspicious_25
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: 02_suspicious_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 512
+        height: 499
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa501c16babff7250800000000000000
+      internalID: 5944746746650363311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_suspicious_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 431
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c94ca98ef78f4f850800000000000000
+      internalID: 6410021397902050460
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_suspicious_2
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 432
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4242ae163e2393a70800000000000000
+      internalID: 8807126498481415204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_suspicious_3
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 408
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 129d4047b943de820800000000000000
+      internalID: 2949071173268592929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_suspicious_4
+      rect:
+        serializedVersion: 2
+        x: 464
+        y: 433
+        width: 16
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd9c64d68512ff540800000000000000
+      internalID: 5043786771352439260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_suspicious_5
+      rect:
+        serializedVersion: 2
+        x: 471
+        y: 403
+        width: 11
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7913311c043c5c290800000000000000
+      internalID: -7870670090875489897
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_suspicious_6
+      rect:
+        serializedVersion: 2
+        x: 476
+        y: 366
+        width: 36
+        height: 108
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d19f1af0d2836930800000000000000
+      internalID: 4135292716917428694
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_suspicious_7
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 421
+        width: 7
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ccb8a19d8e3300d0800000000000000
+      internalID: -3457851311135343417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_suspicious_8
+      rect:
+        serializedVersion: 2
+        x: 499
+        y: 339
+        width: 13
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f0acd101e5bb37f0800000000000000
+      internalID: -631711344711917327
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_suspicious_9
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 306
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4eb07446181eb20f0800000000000000
+      internalID: -1140570134758880284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_suspicious_10
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 320
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc1dcb6b2803e9d90800000000000000
+      internalID: -7089175425464872499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_suspicious_11
+      rect:
+        serializedVersion: 2
+        x: 476
+        y: 312
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a309328d3732d78a0800000000000000
+      internalID: -6305844922794405830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_suspicious_12
+      rect:
+        serializedVersion: 2
+        x: 474
+        y: 283
+        width: 15
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c984a58bc0ae785c0800000000000000
+      internalID: -4213141586028377956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_suspicious_13
+      rect:
+        serializedVersion: 2
+        x: 483
+        y: 282
+        width: 16
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2151d8c062801f20800000000000000
+      internalID: 3391353871607615786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_suspicious_14
+      rect:
+        serializedVersion: 2
+        x: 493
+        y: 275
+        width: 19
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 400a921ff8eb0eb00800000000000000
+      internalID: 855893454636032004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_suspicious_15
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 231
+        width: 5
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1bc72760f17e6b490800000000000000
+      internalID: -7730737589896708943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_suspicious_16
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 225
+        width: 22
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96478a33bddf11f60800000000000000
+      internalID: 8003457130720425065
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_suspicious_17
+      rect:
+        serializedVersion: 2
+        x: 474
+        y: 155
+        width: 38
+        height: 72
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 200fecda221497470800000000000000
+      internalID: 8392810997782343682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_suspicious_18
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 226
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 425e338db0e3205d0800000000000000
+      internalID: -3097845373084637916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_suspicious_19
+      rect:
+        serializedVersion: 2
+        x: 489
+        y: 228
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4144d83fb67d79250800000000000000
+      internalID: 5951462291240993812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_suspicious_20
+      rect:
+        serializedVersion: 2
+        x: 496
+        y: 213
+        width: 16
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da41e4b16618df1c0800000000000000
+      internalID: -4468272979736914771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_suspicious_21
+      rect:
+        serializedVersion: 2
+        x: 465
+        y: 160
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d34c5c6367df2030800000000000000
+      internalID: 3472230659745661908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_suspicious_22
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 145
+        width: 18
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c9024d5d57fa58f0800000000000000
+      internalID: -550856024030836287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_suspicious_23
+      rect:
+        serializedVersion: 2
+        x: 492
+        y: 124
+        width: 11
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3d3e178847ff49b0800000000000000
+      internalID: -5093580762656129733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_suspicious_24
+      rect:
+        serializedVersion: 2
+        x: 493
+        y: 104
+        width: 19
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51510aca304385e00800000000000000
+      internalID: 1033633304867247381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_suspicious_25
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 32
+        width: 18
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18a7e30fbd0f88a80800000000000000
+      internalID: -8464250672223716735
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      02_suspicious_0: 5944746746650363311
+      02_suspicious_1: 6410021397902050460
+      02_suspicious_10: -7089175425464872499
+      02_suspicious_11: -6305844922794405830
+      02_suspicious_12: -4213141586028377956
+      02_suspicious_13: 3391353871607615786
+      02_suspicious_14: 855893454636032004
+      02_suspicious_15: -7730737589896708943
+      02_suspicious_16: 8003457130720425065
+      02_suspicious_17: 8392810997782343682
+      02_suspicious_18: -3097845373084637916
+      02_suspicious_19: 5951462291240993812
+      02_suspicious_2: 8807126498481415204
+      02_suspicious_20: -4468272979736914771
+      02_suspicious_21: 3472230659745661908
+      02_suspicious_22: -550856024030836287
+      02_suspicious_23: -5093580762656129733
+      02_suspicious_24: 1033633304867247381
+      02_suspicious_25: -8464250672223716735
+      02_suspicious_3: 2949071173268592929
+      02_suspicious_4: 5043786771352439260
+      02_suspicious_5: -7870670090875489897
+      02_suspicious_6: 4135292716917428694
+      02_suspicious_7: -3457851311135343417
+      02_suspicious_8: -631711344711917327
+      02_suspicious_9: -1140570134758880284
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

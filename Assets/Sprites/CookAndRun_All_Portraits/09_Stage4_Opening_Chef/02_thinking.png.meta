@@ -1,0 +1,702 @@
+fileFormatVersion: 2
+guid: 98ec3872c0b8844b8a694857e6a9a96c
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3654074377914797583
+    second: 02_thinking_0
+  - first:
+      213: 6763358775300847566
+    second: 02_thinking_1
+  - first:
+      213: 852755916740561189
+    second: 02_thinking_2
+  - first:
+      213: -4389535247330026763
+    second: 02_thinking_3
+  - first:
+      213: 4447501829160734446
+    second: 02_thinking_4
+  - first:
+      213: 5207695083546565235
+    second: 02_thinking_5
+  - first:
+      213: 7037695593824755903
+    second: 02_thinking_6
+  - first:
+      213: -2491347442255168296
+    second: 02_thinking_7
+  - first:
+      213: 7333349147210631952
+    second: 02_thinking_8
+  - first:
+      213: 3755356829278812507
+    second: 02_thinking_9
+  - first:
+      213: 5160943520042516014
+    second: 02_thinking_10
+  - first:
+      213: -6386222754846033363
+    second: 02_thinking_11
+  - first:
+      213: 6416829452336932276
+    second: 02_thinking_12
+  - first:
+      213: -7872941254895279528
+    second: 02_thinking_13
+  - first:
+      213: -8285354575238735433
+    second: 02_thinking_14
+  - first:
+      213: 7406483986155093569
+    second: 02_thinking_15
+  - first:
+      213: -4863701207233129668
+    second: 02_thinking_16
+  - first:
+      213: 1685109278025893877
+    second: 02_thinking_17
+  - first:
+      213: 9180255277620708442
+    second: 02_thinking_18
+  - first:
+      213: 556533508767153070
+    second: 02_thinking_19
+  - first:
+      213: 5548226928077546939
+    second: 02_thinking_20
+  - first:
+      213: -2800533044497871707
+    second: 02_thinking_21
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: 02_thinking_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 15
+        width: 475
+        height: 483
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0ec77e5941e5b230800000000000000
+      internalID: 3654074377914797583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_thinking_1
+      rect:
+        serializedVersion: 2
+        x: 436
+        y: 479
+        width: 39
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec7f35ae8f64cdd50800000000000000
+      internalID: 6763358775300847566
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_thinking_2
+      rect:
+        serializedVersion: 2
+        x: 499
+        y: 425
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5290f69fcf895db00800000000000000
+      internalID: 852755916740561189
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_thinking_3
+      rect:
+        serializedVersion: 2
+        x: 505
+        y: 424
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5fa56d503fc3513c0800000000000000
+      internalID: -4389535247330026763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_thinking_4
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 363
+        width: 17
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eee86098953b8bd30800000000000000
+      internalID: 4447501829160734446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_thinking_5
+      rect:
+        serializedVersion: 2
+        x: 485
+        y: 369
+        width: 24
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37a57514613754840800000000000000
+      internalID: 5207695083546565235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_thinking_6
+      rect:
+        serializedVersion: 2
+        x: 472
+        y: 285
+        width: 30
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb0a143fadaeaa160800000000000000
+      internalID: 7037695593824755903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_thinking_7
+      rect:
+        serializedVersion: 2
+        x: 506
+        y: 308
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8dc7d4473b4fc6dd0800000000000000
+      internalID: -2491347442255168296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_thinking_8
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 251
+        width: 17
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01b4765123a45c560800000000000000
+      internalID: 7333349147210631952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_thinking_9
+      rect:
+        serializedVersion: 2
+        x: 465
+        y: 238
+        width: 14
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b593006b325bd1430800000000000000
+      internalID: 3755356829278812507
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_thinking_10
+      rect:
+        serializedVersion: 2
+        x: 475
+        y: 251
+        width: 18
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2efcf1a9ca5f9740800000000000000
+      internalID: 5160943520042516014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_thinking_11
+      rect:
+        serializedVersion: 2
+        x: 483
+        y: 231
+        width: 19
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2ab2e87d349f57a0800000000000000
+      internalID: -6386222754846033363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_thinking_12
+      rect:
+        serializedVersion: 2
+        x: 471
+        y: 238
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b5aeca93682d0950800000000000000
+      internalID: 6416829452336932276
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_thinking_13
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 220
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 852e27c24a1bdb290800000000000000
+      internalID: -7872941254895279528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_thinking_14
+      rect:
+        serializedVersion: 2
+        x: 443
+        y: 211
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b9dcb859e1840d80800000000000000
+      internalID: -8285354575238735433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_thinking_15
+      rect:
+        serializedVersion: 2
+        x: 11
+        y: 192
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14eb465b1fd19c660800000000000000
+      internalID: 7406483986155093569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_thinking_16
+      rect:
+        serializedVersion: 2
+        x: 428
+        y: 177
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c331b316589a08cb0800000000000000
+      internalID: -4863701207233129668
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_thinking_17
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 134
+        width: 17
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f7c274d5f5b26710800000000000000
+      internalID: 1685109278025893877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_thinking_18
+      rect:
+        serializedVersion: 2
+        x: 443
+        y: 99
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a54ccf13981d66f70800000000000000
+      internalID: 9180255277620708442
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_thinking_19
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 45
+        width: 9
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eabfaaf074439b700800000000000000
+      internalID: 556533508767153070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_thinking_20
+      rect:
+        serializedVersion: 2
+        x: 437
+        y: 39
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb5a15dcef24ffc40800000000000000
+      internalID: 5548226928077546939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_thinking_21
+      rect:
+        serializedVersion: 2
+        x: 503
+        y: 16
+        width: 9
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ac06fca8028229d0800000000000000
+      internalID: -2800533044497871707
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      02_thinking_0: 3654074377914797583
+      02_thinking_1: 6763358775300847566
+      02_thinking_10: 5160943520042516014
+      02_thinking_11: -6386222754846033363
+      02_thinking_12: 6416829452336932276
+      02_thinking_13: -7872941254895279528
+      02_thinking_14: -8285354575238735433
+      02_thinking_15: 7406483986155093569
+      02_thinking_16: -4863701207233129668
+      02_thinking_17: 1685109278025893877
+      02_thinking_18: 9180255277620708442
+      02_thinking_19: 556533508767153070
+      02_thinking_2: 852755916740561189
+      02_thinking_20: 5548226928077546939
+      02_thinking_21: -2800533044497871707
+      02_thinking_3: -4389535247330026763
+      02_thinking_4: 4447501829160734446
+      02_thinking_5: 5207695083546565235
+      02_thinking_6: 7037695593824755903
+      02_thinking_7: -2491347442255168296
+      02_thinking_8: 7333349147210631952
+      02_thinking_9: 3755356829278812507
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

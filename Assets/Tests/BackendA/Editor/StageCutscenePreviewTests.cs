@@ -76,3 +76,19 @@ public sealed class StageCutscenePreviewTests
         Assert.IsTrue(condition(),"미리보기 초기화/종료 대기 초과: "+SceneManager.GetActiveScene().name+", stage="+Flow.Instance?.Session.ChapterNumber+", ending="+Flow.Instance?.IsEndingPending+", loading="+Flow.Instance?.Session.LoadingDepth);
     }
 }
+
+internal static class StagePortraitAssertions
+{
+    internal static void Shows(string labelName, string speakerName, string textureName)
+    {
+        var label = GameObject.Find(labelName);
+        Assert.IsNotNull(label);
+        var panel = label.transform.parent;
+        Assert.AreEqual(0f, ((RectTransform)panel).anchorMin.y);
+        Assert.AreEqual(speakerName, panel.Find("Speaker").GetComponent<UnityEngine.UI.Text>().text);
+        var portrait = panel.Find("ChefPortrait").GetComponent<UnityEngine.UI.RawImage>();
+        Assert.IsTrue(portrait.isActiveAndEnabled);
+        Assert.IsNotNull(portrait.texture);
+        Assert.AreEqual(textureName.Normalize(), portrait.texture.name.Normalize());
+    }
+}

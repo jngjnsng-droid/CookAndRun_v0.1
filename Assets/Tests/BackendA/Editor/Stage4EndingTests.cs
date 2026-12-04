@@ -74,19 +74,27 @@ public sealed class Stage4EndingTests
         while(flow.IsEndingPending && elapsed<160) {
             elapsed+=Time.unscaledDeltaTime;
             Assert.IsFalse(flow.CanAcceptActions);Assert.AreEqual(wallet,flow.Session.Wallet);Assert.AreEqual(clock,flow.Session.RemainingSeconds);
-            if(Phase=="Park" && !park){Capture("Park");park=true;}
+            if(Phase=="Park" && !park && GameObject.Find("Stage4EndingDialogue")!=null)
+            {
+                StagePortraitAssertions.Shows("Stage4EndingDialogue","비서","01_shout");
+                Capture("Park");park=true;
+            }
             if(Phase=="Office" || Phase=="Challenge" || Phase=="FinalHold") {
                 var boss=GameObject.Find("Stage4EndingBoss").GetComponent<SpriteRenderer>();
                 CollectionAssert.Contains(Field<Sprite[]>(Settings,"boss"),boss.sprite);
                 Assert.IsFalse(boss.flipX);
                 var chef=GameObject.Find("Stage4EndingChef").GetComponent<SpriteRenderer>();
                 Assert.IsFalse(chef.flipX);Assert.Less(chef.transform.position.x,boss.transform.position.x);
-                if(Phase=="Office" && !office){Capture("Office");office=true;}
+                if(Phase=="Office" && !office && GameObject.Find("Stage4EndingDialogue")!=null)
+                {
+                    StagePortraitAssertions.Shows("Stage4EndingDialogue","라이벌 대표","01_reprimand");
+                    Capture("Office");office=true;
+                }
                 challenge|=Phase=="Challenge";final|=Phase=="FinalHold";
             }
             yield return null;
         }
-        Assert.IsFalse(flow.IsEndingPending);Assert.IsTrue(office && challenge && final);
+        Assert.IsFalse(flow.IsEndingPending);Assert.IsTrue(park && office && challenge && final);
         Assert.IsTrue(flow.Session.LastResult.Passed);Assert.IsTrue(flow.IsStageClearPending);Assert.IsNull(GameObject.Find("Stage4EndingWorld"));
         yield return Until(()=>!GameplayLoadingBridge.IsTransitionActive);
     }

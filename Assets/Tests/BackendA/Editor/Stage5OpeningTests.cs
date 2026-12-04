@@ -108,6 +108,8 @@ public sealed class Stage5OpeningTests
         double seconds=flow.Session.RemainingSeconds;long wallet=flow.Session.Wallet;
         float start=Time.realtimeSinceStartup;
         string[] expected={"요즘 핫한 두 가게의 대결!","여기서 승리한 가게는 더 많은 인기를 차지하게 될 텐데요~?","과연 어느 가게가 승리하게 될지...","지금부터 시작합니다!","이 많은 사람들 앞에서 망신을 당해도 괜찮겠나?","약속이나 잊지 마세요.","제가 이기면, 우리 가게는 더 이상 건드리지 않는 겁니다.","흥. 이길 수 있다면 말이지.","그럼, 실력으로 보여드리죠!"};
+        string[] portraits={"01_introduction","02_suspense","02_suspense","03_announcement",
+            "01_sneer","01_firm","03_resolved","01_sneer","02_confident"};
         int index=0;string last="";bool walked=false,arrived=false;float darkestWalk=0;
         var chef=GameObject.Find("Stage5Chef").GetComponent<SpriteRenderer>();var rival=GameObject.Find("Stage5Rival").GetComponent<SpriteRenderer>();
         Vector3 chefScale=chef.transform.localScale,rivalScale=rival.transform.localScale;
@@ -118,7 +120,15 @@ public sealed class Stage5OpeningTests
             Assert.AreEqual(chefScale,chef.transform.localScale);Assert.AreEqual(rivalScale,rival.transform.localScale);
             Assert.AreEqual(chef.transform.position.y,rival.transform.position.y,.001);Assert.IsFalse(chef.flipX);Assert.IsFalse(rival.flipX);
             var text=GameObject.Find("Stage5Dialogue")?.GetComponent<Text>();
-            if(text!=null && last!=text.text) {Assert.Less(index,expected.Length);Assert.AreEqual(expected[index++],text.text);last=text.text;Capture("Line"+index);}
+            if(text!=null && last!=text.text)
+            {
+                Assert.Less(index,expected.Length);Assert.AreEqual(expected[index],text.text);
+                string speaker=index<4?"사회자":index==4 || index==7?"라이벌 대표":"버거 셰프";
+                StagePortraitAssertions.Shows("Stage5Dialogue",speaker,portraits[index]);
+                last=text.text;
+                index++;
+                Capture("Line"+index);
+            }
             if(Phase(opening)=="Pan" || Phase(opening)=="Confrontation" || Phase(opening)=="Walk") {
                 var bounds=GameObject.Find("Stage5Backdrop").GetComponent<SpriteRenderer>().bounds;
                 var c=Camera.main;Assert.GreaterOrEqual(c.transform.position.x-c.orthographicSize*c.aspect,bounds.min.x-.001);
@@ -198,6 +208,8 @@ public sealed class Stage5OpeningTests
         foreach(var who in new[]{"사회자", "대표"}) {
             string expected=who=="사회자"?"요즘 핫한 두 가게의 대결!":"이 많은 사람들 앞에서 망신을 당해도 괜찮겠나?";
             yield return Until(()=>GameObject.Find("Stage5Dialogue")?.GetComponent<Text>().text==expected);
+            StagePortraitAssertions.Shows("Stage5Dialogue",who=="사회자"?who:"라이벌 대표",
+                who=="사회자"?"01_introduction":"01_sneer");
             yield return null;yield return null;yield return null;
             yield return new WaitForEndOfFrame();
             var shot=ScreenCapture.CaptureScreenshotAsTexture();
@@ -205,8 +217,13 @@ public sealed class Stage5OpeningTests
             try {
                 System.IO.Directory.CreateDirectory("Documentation/Stage5OpeningValidation");
                 System.IO.File.WriteAllBytes("Documentation/Stage5OpeningValidation/GameView-"+who+".png",shot.EncodeToPNG());
-                int white=shot.GetPixels32().Count(p=>p.r>235 && p.g>235 && p.b>235);
-                Assert.Greater(white,shot.width*shot.height*.025f,"Game View에 흰 말풍선이 렌더링되어야 한다: "+who);
+                var panel=(RectTransform)GameObject.Find("Stage5Speech").transform;
+                var sample=RectTransformUtility.WorldToScreenPoint(null,panel.TransformPoint(
+                    new Vector3(panel.rect.xMax-25,panel.rect.center.y,0)));
+                var pixel=shot.GetPixel(Mathf.RoundToInt(sample.x),Mathf.RoundToInt(sample.y));
+                Assert.Greater(pixel.r,.8f);
+                Assert.Greater(pixel.g,.7f);
+                Assert.Greater(pixel.b,.52f,"Game View에 크림색 대사창이 렌더링되어야 한다.");
             } finally {Object.Destroy(shot);}
         }
         Assert.IsTrue(Flow.Instance.ReturnToStageSelection());

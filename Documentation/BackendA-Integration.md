@@ -1432,3 +1432,8 @@ Stage2만 `stage2`의 학교 주문·포장 시계·C 즉시 은신·F부터 1�
 
 - 튜토리얼 오프닝 `KitchenOpening.Skip()`은 현재 구도에서 0.25초 페이드 아웃 → 카메라/배우 복원 → 0.4초 페이드 인 후 첫 주문 확인으로 이어진다. 기존 입력 차단 이미지를 재사용하며 전환 완료까지 로딩 잠금을 유지한다. 중복 스킵은 무시하고 시스템 메뉴 중에는 전환을 멈춘다.
 - 스킵 전환 검증: `SkippingPhonePreservesBriefingAndFirstOrder`, `DisablingDuringPhoneRestoresPlayerCameraAndLoading`, `PhoneBalanceSighNewsDreamAndFirstOrderKeepGameplayState` 3개 통과. 페이드 중 카메라 유지·입력 차단·메뉴 일시정지와 완료 후 첫 주문/재화 보존을 확인했다. 결과는 `TutorialSkipValidation/`에 보관한다.
+## 1~5스테이지 컷신 대사창
+
+오프닝과 엔딩의 대사는 튜토리얼과 같은 하단 대사창에 상반신 초상화, 화자 이름, 본문을 표시한다. 각 컷신이 문장을 표시할 때 화자와 표정을 지정하며, `Assets/Resources/StageDialoguePortraits.asset`에 연결된 PNG를 읽는다. 1·3·4번 오프닝 일부는 기존 튜토리얼 표정을 사용한다. 초상화 참조가 빠지면 이름과 대사는 계속 표시된다.
+
+대사 자동 진행, Space 스킵, 본편 인계와 정산은 기존 컷신 흐름을 따른다. 3번 회의실과 주방, 5번 오프닝의 발화 중 반복 동작은 초상화 전환으로 바꿨다. 월세 고지서, 리뷰, 재료, 기사와 증거 컷처럼 장면을 설명하는 소품과 이동·전환 연출은 이어서 표시한다. 재화·영업 시간·판정은 기존 `GameFlowController`가 관리한다.

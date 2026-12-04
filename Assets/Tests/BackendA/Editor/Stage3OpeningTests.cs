@@ -64,7 +64,7 @@ public sealed class Stage3OpeningTests
         Assert.AreEqual(123,session.Wallet);Assert.AreEqual(0,session.CompletedOrders);
         Assert.IsFalse(session.StartSelectedChapter(3));
     }
-    [UnityTest] public IEnumerator SelectionPlaysAllPosesAndStartsOneOrderBatch()
+    [UnityTest] public IEnumerator SelectionPlaysPortraitDialogueAndKeepsPreparedOrders()
     {
         yield return new EnterPlayMode();
         yield return SelectAndCheck();
@@ -98,8 +98,9 @@ public sealed class Stage3OpeningTests
         var actor=GameObject.Find("Stage3Chef").GetComponent<SpriteRenderer>();
         var player=GameObject.Find("Player").GetComponent<SpriteRenderer>();
         double remaining=flow.Session.RemainingSeconds;long wallet=flow.Session.Wallet;
-        Assert.AreEqual(3,flow.Session.ChapterNumber);Assert.AreEqual(0,run.Batch.BatchNumber);
-        Assert.AreEqual(0,run.Batch.OrderIds.Length);Assert.IsFalse(flow.CanAcceptActions);
+        Assert.AreEqual(3,flow.Session.ChapterNumber);Assert.AreEqual(1,run.Batch.BatchNumber);
+        var orders=run.Batch.OrderIds.ToArray();
+        Assert.AreEqual(3,orders.Length);Assert.IsFalse(flow.CanAcceptActions);
         Assert.IsTrue(GameplayLoadingBridge.IsLoading);Assert.AreEqual(0,Time.timeScale);
         Assert.IsFalse(GameplayLoadingBridge.CanAdvanceBackgroundCooking(false));
         Assert.IsFalse(player.enabled);Assert.IsFalse(player.GetComponent<Rigidbody2D>().simulated);
@@ -121,7 +122,7 @@ public sealed class Stage3OpeningTests
             {
                 seen.Add(meeting.sprite);
                 Assert.AreEqual(remaining,flow.Session.RemainingSeconds,.01);
-                Assert.AreEqual(0,run.Batch.BatchNumber);
+                Assert.AreEqual(1,run.Batch.BatchNumber);
                 yield return null;
             }
             Assert.IsNotNull(GameObject.Find("Dialogue"));
@@ -130,9 +131,10 @@ public sealed class Stage3OpeningTests
             foreach(var line in new[]{"요즘 이 가게가 뜨고 있는 것 같네?","장난 좀 한 번 쳐봐야겠어 흐흐흐..."})
             {
                 yield return Until(()=>GameObject.Find("Dialogue")!=null && GameObject.Find("Dialogue").GetComponent<Text>().text==line);
+                StagePortraitAssertions.Shows("Dialogue","라이벌 대표",line.Contains("요즘")?"01_curious":"02_scheming");
                 Assert.IsNotNull(GameObject.Find("Stage3Meeting"));
                 Capture(line.Contains("요즘")?"MeetingFirst":"MeetingSecond");
-                Assert.AreEqual(remaining,flow.Session.RemainingSeconds,.01);Assert.AreEqual(0,run.Batch.BatchNumber);
+                Assert.AreEqual(remaining,flow.Session.RemainingSeconds,.01);CollectionAssert.AreEqual(orders,run.Batch.OrderIds);
             }
             int row=0;
             foreach(var line in new[]{"오늘은 뭔가 불길한 예감이 드는걸...","에이, 뭔일 있겠어?","오늘 하루도 열심히 해보자!"})
@@ -140,7 +142,8 @@ public sealed class Stage3OpeningTests
                 yield return Until(()=>GameObject.Find("Dialogue")!=null && GameObject.Find("Dialogue").GetComponent<Text>().text==line);
                 Assert.IsNull(GameObject.Find("Stage3Meeting"));
                 Assert.AreSame(frames[row*4],actor.sprite);
-                Assert.AreEqual(remaining,flow.Session.RemainingSeconds,.01);Assert.AreEqual(0,run.Batch.BatchNumber);
+                StagePortraitAssertions.Shows("Dialogue","버거 셰프",row==0?"01_foreboding":row==1?"02_reassuring":"자신감 넘치는 버거 셰프-4");
+                Assert.AreEqual(remaining,flow.Session.RemainingSeconds,.01);CollectionAssert.AreEqual(orders,run.Batch.OrderIds);
                 Capture("Chef"+row);row++;
             }
 
@@ -161,7 +164,7 @@ public sealed class Stage3OpeningTests
         Assert.AreEqual("Kitchen",SceneManager.GetActiveScene().name);Assert.IsTrue(flow.CanAcceptActions);
         Assert.AreEqual(1,Time.timeScale);Assert.IsTrue(player.enabled);Assert.IsTrue(player.GetComponent<Rigidbody2D>().simulated);
         Assert.IsTrue(Camera.main.GetComponents<Behaviour>().Single(b=>b.GetType().Name=="CinemachineBrain").enabled);
-        Assert.AreEqual(1,run.Batch.BatchNumber);Assert.AreEqual(3,run.Batch.OrderIds.Length);
+        Assert.AreEqual(1,run.Batch.BatchNumber);CollectionAssert.AreEqual(orders,run.Batch.OrderIds);
         Assert.AreEqual(wallet,flow.Session.Wallet);Assert.IsFalse(flow.CompleteStage3Opening(token));
         Assert.AreEqual(1,run.Batch.BatchNumber);Assert.IsNull(Object.FindFirstObjectByType(OpeningType));
         if(!skip)Capture("OrdersReady");
@@ -175,6 +178,6 @@ public sealed class Stage3OpeningTests
     {
         float end=Time.realtimeSinceStartup+60;
         while(!condition() && Time.realtimeSinceStartup<end) {TutorialTestActions.ClickBriefingIfVisible();yield return null;}
-        Assert.IsTrue(condition(),"2번 오프닝 대기 시간 초과");
+        Assert.IsTrue(condition(),"3번 오프닝 대기 시간 초과");
     }
 }

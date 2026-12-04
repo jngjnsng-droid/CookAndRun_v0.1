@@ -10,12 +10,13 @@ namespace CookAndRun.Presentation
     {
         const float PanelHeight = 170;
         RawImage portrait;
-        Text dialogue;
+        Text speaker, dialogue;
         Button nextButton;
         bool fitDialogue;
         float fittedWidth;
 
-        internal static TutorialPortraitDialogue Create(Transform parent, string name, UnityAction onNext = null)
+        internal static TutorialPortraitDialogue Create(Transform parent, string name, UnityAction onNext = null,
+            string dialogueName = "Dialogue", bool fitAutomaticDialogue = false)
         {
             var panel = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
             panel.SetParent(parent, false);
@@ -34,18 +35,18 @@ namespace CookAndRun.Presentation
             bust.sizeDelta = Vector2.one * 264;
             view.portrait.raycastTarget = false;
 
-            var speaker = Child<Text>("Speaker", panel);
+            var speaker = view.speaker = Child<Text>("Speaker", panel);
             DeliveryReadableStyle.TextStyle(speaker, 24);
             speaker.text = "버거 셰프";
             speaker.color = new Color(.52f, .21f, .06f);
             speaker.alignment = TextAnchor.MiddleLeft;
             SetTextBounds(speaker, 113, 148, false);
 
-            view.dialogue = Child<Text>("Dialogue", panel);
+            view.dialogue = Child<Text>(dialogueName, panel);
             DeliveryReadableStyle.TextStyle(view.dialogue, 32);
             view.dialogue.alignment = TextAnchor.UpperLeft;
             SetTextBounds(view.dialogue, onNext == null ? 12 : 46, 114, true);
-            view.fitDialogue = onNext != null;
+            view.fitDialogue = onNext != null || fitAutomaticDialogue;
 
             if (onNext != null)
             {
@@ -84,10 +85,11 @@ namespace CookAndRun.Presentation
             text.raycastTarget = false;
         }
 
-        internal void Show(string line, Texture2D expression, bool showNext = true)
+        internal void Show(string line, Texture2D expression, bool showNext = true, string speakerName = "버거 셰프")
         {
             portrait.texture = expression;
             portrait.enabled = expression != null;
+            speaker.text = speakerName;
             dialogue.text = line;
             if (nextButton != null) nextButton.gameObject.SetActive(showNext);
             gameObject.SetActive(true);
