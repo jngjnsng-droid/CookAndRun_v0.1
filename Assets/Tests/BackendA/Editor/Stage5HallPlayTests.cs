@@ -184,7 +184,10 @@ public sealed class Stage5HallPlayTests
                 {
                     yield return Until(() => secretary.enabled && secretary.sprite.name.StartsWith("IdolParcelV1_"));
                     var map = Camera.main.GetComponent<Stage1CameraFollow>().map.bounds;
-                    float plantX = map.min.x + map.size.x * 2005f / 4344;
+                    float ambushX = map.min.x + map.size.x * 2005f / 4344;
+                    var normalArt = scene.player.Find("Stage5 Costume").GetComponent<SpriteRenderer>();
+                    float height = normalArt.bounds.size.y * .83f;
+                    float plantX = ambushX - height * 3.25f;
                     Assert.That(secretary.transform.position.x, Is.EqualTo(plantX).Within(.01f));
                     Assert.Less(secretary.transform.position.x, scene.doors[1].position.x - 5);
                     var danceFrame = secretary.sprite;
@@ -193,13 +196,30 @@ public sealed class Stage5HallPlayTests
                     scene.player.position = new Vector3(plantX - 2.5f, scene.player.position.y, scene.player.position.z);
                     yield return Until(() => Camera.main.WorldToViewportPoint(secretary.bounds.center).x < .85f);
                     CaptureWorld("IdolDance");
+                    scene.playerBody.position = new Vector2(plantX + height * .6f, scene.playerBody.position.y);
+                    scene.player.position = new Vector3(plantX + height * .6f, scene.player.position.y, scene.player.position.z);
+                    yield return null;
+                    Assert.AreEqual(Stage5RacePhase.AwaitingEncounter, race.Phase, "춤추는 직원을 지나쳐도 방해를 시작하지 않는다.");
+                    Assert.IsFalse(hall.IsParcelApproaching);
+                    Assert.That(secretary.transform.position.x, Is.EqualTo(plantX).Within(.01f));
                 }
                 // 실제 바닥과 양끝 경계를 통과해 방해 구역까지 이동한다.
                 float approachDeadline = Time.realtimeSinceStartup + 20;
                 int chaseFrames = 0;
+                float mapAmbushX() { var map = Camera.main.GetComponent<Stage1CameraFollow>().map.bounds; return map.min.x + map.size.x * 2005f / 4344; }
                 float chasePlayerX = 0, chaseGap = 0;
                 while (race.Phase == Stage5RacePhase.AwaitingEncounter && Time.realtimeSinceStartup < approachDeadline)
                 {
+                    if (room == 2 && hall.IsParcelApproaching)
+                    {
+                        chaseFrames++;
+                        Assert.IsTrue(scene.playerMovement.enabled, "봉투 급습 중에도 실제 이동을 유지한다.");
+                        Assert.GreaterOrEqual(scene.player.position.x, mapAmbushX());
+                        Assert.Less(secretary.transform.position.x, scene.player.position.x);
+                        Assert.That(secretary.sprite.name, Does.StartWith("StaffFleeV1_2_"));
+                        Assert.IsFalse(race.ParcelTug.Encountered, "손이 닿기 전에는 쟁탈 입력을 처리하지 않는다.");
+                        if (chaseFrames == 2) CaptureWorld("ParcelAmbushRun");
+                    }
                     if (room == 3 && hall.IsKickApproaching)
                     {
                         if (chaseFrames == 0) { chasePlayerX = scene.player.position.x; chaseGap = scene.player.position.x - secretary.transform.position.x; }
@@ -215,6 +235,12 @@ public sealed class Stage5HallPlayTests
                     yield return new WaitForFixedUpdate();
                 }
                 Assert.AreEqual(Stage5RacePhase.Encounter, race.Phase, $"제{room}대기실 접근");
+                if (room == 2)
+                {
+                    Assert.Greater(chaseFrames, 2, "왼쪽에서 달려오는 실제 프레임이 있어야 한다.");
+                    Assert.IsFalse(hall.IsParcelApproaching);
+                    Assert.Less(secretary.transform.position.x, scene.player.position.x);
+                }
                 if (room == 3)
                 {
                     Assert.Greater(chaseFrames, 2, "달려오는 동안 실제 이동 프레임을 보장한다.");
@@ -277,12 +303,12 @@ public sealed class Stage5HallPlayTests
                     yield return Until(() => hall.ShowingFaceplant);
                     var groundArt = hall.transform.Find("얼굴부터 착지").GetComponent<SpriteRenderer>();
                     AssertNormalCourierColor(groundArt, courier);
-                    Assert.AreEqual("CourierGroundV7_0", groundArt.sprite.name, "발 접촉 순간 낙법을 처음부터 시작한다.");
+                    Assert.AreEqual("CourierGroundV8_0", groundArt.sprite.name, "발 접촉 순간 낙법을 처음부터 시작한다.");
                     Assert.That(groundArt.bounds.max.x - secretary.bounds.min.x,
                         Is.InRange(-secretary.bounds.size.x * .1f, secretary.bounds.size.x * .2f),
                         "직원의 뻗은 신발 앞에서 주인공의 앞발이 겹친 뒤에만 넘어져야 한다.");
                     CaptureWorld("TripContact");
-                    yield return Until(() => groundArt.sprite.name == "CourierGroundV7_3" || groundArt.sprite.name == "CourierGroundV7_4" || groundArt.sprite.name == "CourierGroundV7_5");
+                    yield return Until(() => groundArt.sprite.name == "CourierGroundV8_3" || groundArt.sprite.name == "CourierGroundV8_4" || groundArt.sprite.name == "CourierGroundV8_5");
                     CaptureWorld("Falling");
                     yield return Until(() => race.Phase == Stage5RacePhase.Recovering);
                     Assert.That(secretary.sprite.name, Does.StartWith("StaffFleeV1_1_"), "넘어진 뒤 같은 의상의 실제 달리기 프레임으로 도망간다.");
@@ -292,7 +318,7 @@ public sealed class Stage5HallPlayTests
                     Assert.IsNull(Object.FindFirstObjectByType<StudioFirstPersonHandOff>());
                     yield return Until(() => hall.ShowingFaceplant);
                     Assert.IsTrue(hall.ShowingFaceplant);
-                    Assert.AreEqual("CourierGroundV7_5", groundArt.sprite.name, "회복 진입 때 낙법 앞부분으로 되감지 않는다.");
+                    Assert.AreEqual("CourierGroundV8_5", groundArt.sprite.name, "회복 진입 때 낙법 앞부분으로 되감지 않는다.");
                     Assert.IsNull(hall.transform.Find("앞니 1"));
                     Assert.IsFalse(hall.transform.Find("배달 음식 봉투").GetComponent<SpriteRenderer>().enabled);
                     float splatHeight = groundArt.bounds.size.y;
@@ -305,7 +331,7 @@ public sealed class Stage5HallPlayTests
                     while ((secretary.enabled || race.Phase == Stage5RacePhase.Recovering) && Time.realtimeSinceStartup < exitDeadline)
                     {
                         if (flow.Session.ElapsedSeconds - recoveryStarted < .95)
-                            Assert.AreEqual("CourierGroundV7_5", groundArt.sprite.name, "착지 후 약 1초 동안 엎드린 자세를 유지한다.");
+                            Assert.AreEqual("CourierGroundV8_5", groundArt.sprite.name, "착지 후 약 1초 동안 엎드린 자세를 유지한다.");
                         if (secretary.enabled)
                         {
                             Assert.IsFalse(secretary.flipX, "오른쪽 도주 원화를 뒤집지 않는다.");
@@ -334,7 +360,7 @@ public sealed class Stage5HallPlayTests
                     Assert.IsTrue(hall.ShowingFaceplant, "회복 시간이 끝나도 전용 네 발 자세를 유지한다.");
                     Assert.IsTrue(scene.playerMovement.enabled, "문까지 이동 입력을 받는다.");
                     var prone = hall.transform.Find("얼굴부터 착지").GetComponent<SpriteRenderer>();
-                    Assert.That(prone.sprite.name, Does.StartWith("CourierGroundV7_1"));
+                    Assert.That(prone.sprite.name, Does.StartWith("CourierGroundV8_1"));
                     Assert.Greater(prone.bounds.size.y, splatHeight * 1.08f, "납작한 포복 대신 손·무릎으로 몸을 들어야 한다.");
                     Assert.Less(prone.bounds.size.y, courier.bounds.size.y * .95f,
                         "기는 프레임에 다음 행의 모자 조각이 섞이면 안 된다.");
@@ -370,6 +396,9 @@ public sealed class Stage5HallPlayTests
                     Assert.That(secretary.sprite.name, Does.StartWith("IdolParcelV1_"));
                     Assert.That(pullCourier.sprite.name, Does.StartWith("IdolParcelV1_"));
                     Assert.IsTrue(pullCourier.enabled);
+                    Assert.IsTrue(secretary.flipX);
+                    Assert.IsTrue(pullCourier.flipX);
+                    Assert.Less(secretary.bounds.center.x, pullCourier.bounds.center.x, "쟁탈 중 직원은 왼쪽, 주인공은 오른쪽이다.");
                     Assert.AreEqual(Color.white, pullCourier.color);
                     var parcel = hall.transform.Find("배달 음식 봉투").GetComponent<SpriteRenderer>();
                     Assert.AreSame(scene.view.art.Food("bag"), parcel.sprite, "배달 가방 전체 대신 기존 음식 종이 봉투 한 개를 쟁탈한다.");
@@ -409,22 +438,22 @@ public sealed class Stage5HallPlayTests
                         Assert.IsFalse(hall.ShowingFaceplant, "일찍 실패해도 신발이 닿기 전에는 넘어지지 않는다.");
                         yield return Until(() => hall.ShowingFaceplant);
                         var ground = hall.transform.Find("얼굴부터 착지").GetComponent<SpriteRenderer>();
-                        Assert.That(ground.sprite.name, Does.StartWith("CourierGroundV7_"));
+                        Assert.That(ground.sprite.name, Does.StartWith("CourierGroundV8_"));
                         CaptureWorld("ThirdKickImpact");
                         yield return Until(() => race.Phase == Stage5RacePhase.Recovering);
                         Assert.IsTrue(race.IsCrawling);
-                        Assert.AreEqual("CourierGroundV7_5", ground.sprite.name);
+                        Assert.AreEqual("CourierGroundV8_5", ground.sprite.name);
                         CaptureWorld("ThirdKickSplat");
                         double holdStart = flow.Session.ElapsedSeconds;
                         while (flow.Session.ElapsedSeconds - holdStart < .94)
                         {
-                            Assert.AreEqual("CourierGroundV7_5", ground.sprite.name, "1초 엎드림을 유지한다.");
+                            Assert.AreEqual("CourierGroundV8_5", ground.sprite.name, "1초 엎드림을 유지한다.");
                             yield return null;
                         }
                         yield return Until(() => race.Phase == Stage5RacePhase.AwaitingDelivery);
                         Assert.IsTrue(race.IsCrawling);
-                        yield return Until(() => scene.playerMovement.enabled && ground.sprite.name.StartsWith("CourierGroundV7_1"));
-                        Assert.That(ground.sprite.name, Does.StartWith("CourierGroundV7_1"));
+                        yield return Until(() => scene.playerMovement.enabled && ground.sprite.name.StartsWith("CourierGroundV8_1"));
+                        Assert.That(ground.sprite.name, Does.StartWith("CourierGroundV8_1"));
                         CaptureWorld("ThirdKickCrawl");
                     }
                     else
