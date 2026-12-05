@@ -303,7 +303,8 @@ public sealed class TutorialLessonRevisionTests
             Assert.AreEqual(position, cardRect.anchoredPosition);
         }
         Assert.Greater(maxAlpha - minAlpha, .5f);
-        AssertTopCenter(cardRect, (RectTransform)guide.transform);
+        // 튜토리얼도 넓은 Stage형 주문창을 쓰므로, 주문서가 열린 동안 설명 카드는 오른쪽 위로 비켜 선다.
+        AssertTopRightBesideOrders(cardRect, (RectTransform)guide.transform);
         Assert.IsFalse(DeliveryUiLayout.Bounds(cardRect, root).Overlaps(DeliveryUiLayout.Bounds(
             (RectTransform)hud.ordersPanel.transform, root)), "상단 설명이 주문서의 재료나 닫기 버튼을 가리지 않아야 한다.");
         Capture("OrderIngredients");
@@ -316,7 +317,9 @@ public sealed class TutorialLessonRevisionTests
         yield return PressSpace();
         Assert.AreEqual(2, hud.OrderLessonPage);
         Assert.IsFalse(dialogueCard.gameObject.activeInHierarchy);
-        AssertTopCenter(lower, root);
+        AssertTopRightBesideOrders(cardRect, root);
+        Assert.AreEqual(DeliveryUiLayout.Bounds(cardRect, root).yMax, DeliveryUiLayout.Bounds(lower, root).yMax, 1f, "닫기 안내도 카드 맨 위에 표시한다.");
+        Assert.IsFalse(DeliveryUiLayout.Bounds(cardRect, root).Overlaps(DeliveryUiLayout.Bounds((RectTransform)hud.ordersPanel.transform, root)), "닫기 안내가 주문서를 가리지 않는다.");
         Assert.IsTrue(hud.ToggleOrders());
         yield return Until(()=>flow.TutorialGuide.Step==TutorialGuideStep.Move);
         yield return null;
@@ -370,7 +373,7 @@ public sealed class TutorialLessonRevisionTests
         Assert.AreEqual(TutorialGuideStep.FryFries,flow.TutorialGuide.Step);
         yield return FryAndTakeDrink(player, 0, checkLayout: true);
         Assert.IsTrue((bool)Runtime("CookAndRun.Cooking.BurgerAssemblyOverlay").GetMethod("TryOpen").Invoke(null,null));yield return null;yield return null;
-        var assembly=Find("CookAndRun.Cooking.BurgerAssemblyController");CheckGuidePlacement();Capture("AssemblyAboveButtons");Capture("AssemblyAboveButtonsSmall",960,540);
+        var assembly=Find("CookAndRun.Cooking.BurgerAssemblyController");CheckGuidePlacement(assembling: true);Capture("AssemblyAboveButtons");Capture("AssemblyAboveButtonsSmall",960,540);
         PlaceRemainingIngredients(assembly);
         ((Button)Property(assembly,"TutorialFinishButton")).onClick.Invoke();yield return null;
         Assert.IsTrue((bool)Property(assembly,"TutorialExitReady"));
@@ -516,17 +519,30 @@ public sealed class TutorialLessonRevisionTests
             EventSystem.current.currentInputModule.Process();yield return null;
         }
     }
+    static void AssertTopRightBesideOrders(RectTransform panel, RectTransform root)
+    {
+        var bounds = DeliveryUiLayout.Bounds(panel, root);
+        Assert.AreEqual(root.rect.xMax - 16, bounds.xMax, 1f);
+        Assert.AreEqual(root.rect.yMax - 24, bounds.yMax, 1f);
+    }
     static void AssertTopCenter(RectTransform panel, RectTransform root)
     {
         var bounds = DeliveryUiLayout.Bounds(panel, root);
         Assert.AreEqual(root.rect.center.x, bounds.center.x, 1f);
         Assert.AreEqual(root.rect.yMax - 24, bounds.yMax, 1f);
     }
-    static void CheckGuidePlacement()
+    static void CheckGuidePlacement(bool assembling = false)
     {
         var guide=Find("CookAndRun.Presentation.GuidedKitchenTutorial");var root=(RectTransform)guide.transform;
         var panel=((GameObject)Field(guide,"panel")).transform as RectTransform;
-        Assert.IsTrue(DeliveryUiLayout.Visible(panel));AssertTopCenter(panel, root);
+        Assert.IsTrue(DeliveryUiLayout.Visible(panel));
+        if(assembling) {
+            // 조립 중에는 위쪽 Stage형 주문창과 재료 통을 피해 조리대 왼쪽 아래 빈 공간에 둔다.
+            var card=DeliveryUiLayout.Bounds(panel, root);
+            Assert.AreEqual(root.rect.xMin + 16, card.xMin, 1f);
+            Assert.AreEqual(root.rect.yMin + 16, card.yMin, 1f);
+        }
+        else AssertTopCenter(panel, root);
         var packing=Find("CookAndRun.Cooking.PackingView");
         if(packing!=null)foreach(var text in packing.GetComponentsInChildren<Text>()) {
             if((text.name!="PackingMessage" && text.name!="PackingCounts") || string.IsNullOrEmpty(text.text) || !DeliveryUiLayout.Visible(text.rectTransform))continue;

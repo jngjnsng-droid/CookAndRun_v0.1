@@ -18,6 +18,8 @@ namespace CookAndRun.Cooking
         private Button packButton;
         private Button unpackButton;
         private string selectedBagId;
+        /// <summary>검증/표시 담당 읽기: 포장 대기 음식 선택 칸의 강조색. 선택 해제 칸은 투명이다.</summary>
+        public static readonly Color SelectedSlotColor = new Color(1f, 0.6f, 0.16f, 0.92f);
         private RectTransform bagDetailsPanel;
         private ScrollRect bagDetailsScroll;
         private readonly Button[] foodSlots = new Button[30];
@@ -39,9 +41,7 @@ namespace CookAndRun.Cooking
         private CookAndRun.Delivery.Stage1OrderBoard packingOrders;
         private readonly List<Text> bagNoteLabels=new List<Text>();
         private readonly List<Button> noteButtons=new List<Button>();
-        private bool detailLayoutDirty=true;
-        private Rect lastDetailRoot,lastDetailSlot,lastDetailInventory,lastDetailGuide,lastDetailOrder;
-        private int lastDetailRows=-1;
+        private KitchenInventoryView coveredKitchenInventory;
         /// <summary>안내/배치 담당 읽기: 기존 포장 인벤토리와 실제 음식 상세 영역. 초기화 전 null이며 음식 상태는 변경하지 않는다.</summary>
         public RectTransform InventoryRect => panel==null?null:panel.transform as RectTransform;
         public RectTransform FoodDetailsRect => foodDetailsPanel;
@@ -105,6 +105,7 @@ namespace CookAndRun.Cooking
             dim.gameObject.AddComponent<Image>().color = new Color(0,0,0,0.5f); shade = dim.gameObject;
             // Deliver의 배달 가방과 같은 3칸+2칸 배치. 좌측에 미리 표시하고 완성 봉투를 채운다.
             var bag = Rect("DeliveryBag", root, Vector2.one * 0.5f, new Vector2(-510, 40), new Vector2(700, 467));
+            bag.localScale = Vector3.one * .82f;
             Picture(bag, Load("delivery_bag"));
             float[] xs = { -127, 0, 127, -99, 99 }; float[] ys = { 6, 6, 6, -111, -111 };
             for (int i = 0; i < owner.State.BagCapacity; i++)
@@ -117,7 +118,7 @@ namespace CookAndRun.Cooking
             }
             OpenSprite = Load("OpenPrompt", new Rect(65,120,2040,520), new Vector2(2173,724));
             summary = Label("PackingCounts", root, new Vector2(-510, 310), new Vector2(650,60), 26);
-            var panelRect = Rect("PackingInventory", root, Vector2.one * 0.5f, new Vector2(370,0), new Vector2(600,900)); panel = panelRect.gameObject;
+            var panelRect = Rect("PackingInventory", root, Vector2.one * 0.5f, new Vector2(600,0), new Vector2(600,900)); panel = panelRect.gameObject;
             Picture(panelRect, Load("PackingPanel"));
             // 제공된 1024×1536 이미지의 5열×2행 슬롯 세 구역 위에 클릭 영역을 얹는다.
             float[] centersX = { 220, 367, 512, 660, 807 };
@@ -148,7 +149,8 @@ namespace CookAndRun.Cooking
             MakeTextButton("PreviousPage", panelRect, new Vector2(-200,-470), "◀", () => { page = Mathf.Max(0,page-1); Refresh(); });
             MakeTextButton("NextPage", panelRect, new Vector2(200,-470), "▶", () => { page = Mathf.Min(PageCount()-1,page+1); Refresh(); });
             message = Label("PackingMessage", root, new Vector2(-510,-220), new Vector2(510,42), 22);
-            foodDetailsPanel = Rect("PackingFoodDetails", root, Vector2.one * 0.5f, Vector2.zero, new Vector2(350, 400));
+            foodDetailsPanel = Rect("PackingFoodDetails", root, Vector2.one * 0.5f, new Vector2(140, 380), new Vector2(292, 400));
+            foodDetailsPanel.pivot = new Vector2(.5f, 1);
             var detailBackground = foodDetailsPanel.gameObject.AddComponent<Image>();
             detailBackground.color = new Color(1f, 0.96f, 0.83f); detailBackground.raycastTarget = false;
             var passthrough = foodDetailsPanel.gameObject.AddComponent<CanvasGroup>();
@@ -162,9 +164,9 @@ namespace CookAndRun.Cooking
             foodDetailsText.GetComponent<Outline>().enabled = false;
             for(int i=0;i<detailIcons.Length;i++) {
                 detailIcons[i]=Picture(Rect("IngredientIcon"+i,foodDetailsPanel,Vector2.one*.5f,Vector2.zero,new Vector2(48,32)),null);
-                detailNames[i]=Label("IngredientName"+i,foodDetailsPanel,Vector2.zero,new Vector2(204,36),23);
+                detailNames[i]=Label("IngredientName"+i,foodDetailsPanel,Vector2.zero,new Vector2(160,36),21);
                 detailNames[i].alignment=TextAnchor.MiddleLeft;detailNames[i].color=DeliveryReadableStyle.Ink;
-                detailCounts[i]=Label("IngredientCount"+i,foodDetailsPanel,Vector2.zero,new Vector2(58,36),23);
+                detailCounts[i]=Label("IngredientCount"+i,foodDetailsPanel,Vector2.zero,new Vector2(48,36),21);
                 detailCounts[i].alignment=TextAnchor.MiddleRight;detailCounts[i].color=DeliveryReadableStyle.Ink;
                 detailNames[i].GetComponent<Outline>().enabled=detailCounts[i].GetComponent<Outline>().enabled=false;
             }
@@ -176,20 +178,20 @@ namespace CookAndRun.Cooking
                 message.rectTransform.sizeDelta = summary.rectTransform.sizeDelta;
             }
             // 주문서·가방·포장대를 동시에 보여 준다. 좁은 창에서도 양끝 슬롯까지 화면에 맞춘다.
-            if (run != null && !run.IsTutorial) scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
-            if (run != null && !run.IsTutorial) BuildPackingOrders(root, bag, panelRect, run);
-            BuildBagDetails(root, run == null || run.IsTutorial ? -510 : -90);
+            if (run != null) scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+            if (run != null) BuildPackingOrders(root, bag, run);
+            BuildBagDetails(root, run == null ? -510 : -237);
             Subscribe(); Refresh(); SetOpen(false);
         }
         private void BuildBagDetails(RectTransform root, float center)
         {
-            bagDetailsPanel = Rect("PackedBagDetails", root, Vector2.one * .5f, new Vector2(center, -340), new Vector2(510, 222));
+            bagDetailsPanel = Rect("PackedBagDetails", root, Vector2.one * .5f, new Vector2(center, -340), new Vector2(440, 222));
             DeliveryReadableStyle.FramePanel(bagDetailsPanel.gameObject);
             bagDetailsScroll = bagDetailsPanel.gameObject.AddComponent<ScrollRect>();
             bagDetailsScroll.horizontal = false;
             bagDetailsScroll.movementType = ScrollRect.MovementType.Clamped;
             bagDetailsScroll.scrollSensitivity = 26;
-            var viewport = Rect("ContentsViewport", bagDetailsPanel, Vector2.one * .5f, new Vector2(0, 26), new Vector2(462, 144));
+            var viewport = Rect("ContentsViewport", bagDetailsPanel, Vector2.one * .5f, new Vector2(0, 26), new Vector2(398, 144));
             viewport.gameObject.AddComponent<RectMask2D>();
             viewport.gameObject.AddComponent<Image>().color = Color.clear;
             bagDetails = Label("BagContents", viewport, Vector2.zero, viewport.sizeDelta, 22);
@@ -249,7 +251,8 @@ namespace CookAndRun.Cooking
                 int source = index < groups[group].Count ? groups[group][index] : -1;
                 if(slot==hoveredSlot && slotIndices[slot]!=source)HideFoodDetails(slot);
                 slotIndices[slot] = source; foodSlots[slot].interactable = source >= 0;
-                selections[slot].color = source >= 0 && owner.IsSelected(source) ? new Color(1,0.65f,0.1f,0.65f) : Color.clear;
+                // 튜토리얼·1~5스테이지 공통: 선택한 햄버거·감자튀김·음료 칸을 진한 주황으로 채워 원화 배경 위에서도 분명히 보이게 한다.
+                selections[slot].color = source >= 0 && owner.IsSelected(source) ? SelectedSlotColor : Color.clear;
                 Sprite icon = null; if (source >= 0) icons.TryGetValue(owner.State.GetItem(source), out icon);
                 foodIcons[slot].sprite = icon; foodIcons[slot].enabled = icon != null;
             }
@@ -279,26 +282,39 @@ namespace CookAndRun.Cooking
                 }
             }
         }
-        void BuildPackingOrders(RectTransform root,RectTransform bag,RectTransform inventory,CookAndRun.Delivery.Stage1Run run)
+        void BuildPackingOrders(RectTransform root,RectTransform bag,CookAndRun.Delivery.Stage1Run run)
         {
-            bag.anchoredPosition=new Vector2(-90,20);bag.localScale=Vector3.one*.76f;
-            inventory.anchoredPosition=new Vector2(570,0);
-            summary.rectTransform.anchoredPosition=new Vector2(-90,260);summary.rectTransform.sizeDelta=new Vector2(520,60);summary.fontSize=22;
-            message.rectTransform.anchoredPosition = new Vector2(-90,-204);
-            var memo=Rect(run.IsSchool ? "SchoolPackingOrder" : run.IsStudio ? "StudioPackingOrder" : "PackingOrder",root,Vector2.one*.5f,new Vector2(-665,130),new Vector2(460,500));
+            bag.anchoredPosition=new Vector2(-237,20);bag.localScale=Vector3.one*.62f;
+            summary.rectTransform.anchoredPosition=new Vector2(-237,260);summary.rectTransform.sizeDelta=new Vector2(430,60);summary.fontSize=22;
+            message.rectTransform.anchoredPosition=new Vector2(-237,-196);message.rectTransform.sizeDelta=new Vector2(430,54);
+            var memo=Rect(run.IsSchool ? "SchoolPackingOrder" : run.IsStudio ? "StudioPackingOrder" : "PackingOrder",root,Vector2.one*.5f,new Vector2(-700,130),new Vector2(480,500));
             memo.gameObject.AddComponent<Image>();
             var legacy=Label("Legacy",memo,Vector2.zero,Vector2.one,12);
             var close=Rect("Close",memo,Vector2.one*.5f,Vector2.zero,Vector2.one);close.gameObject.AddComponent<Image>();
             var closeButton=close.gameObject.AddComponent<Button>();
             packingOrders=memo.gameObject.AddComponent<CookAndRun.Delivery.Stage1OrderBoard>();
-            packingOrders.Initialize(run,legacy,closeButton);packingOrders.SetReadingWidth(460);close.gameObject.SetActive(false);
-            Label("NoteHint",root,new Vector2(-665,-155),new Vector2(460,50),23).text="다음 봉투에 붙일 배달지 메모";
+            packingOrders.Initialize(run,legacy,closeButton);
+            packingOrders.SetReadingWidth(480);
+            var openOrder = Rect("OpenPackingOrder", root, Vector2.one*.5f, new Vector2(-817,350), new Vector2(228,46));
+            var openImage = Picture(openOrder, Stage1OrderBoard.CollapsedButtonArtwork);
+            openImage.raycastTarget = true;
+            var openButton = openOrder.gameObject.AddComponent<Button>();
+            openButton.targetGraphic = openImage;
+            closeButton.onClick.AddListener(() => { memo.gameObject.SetActive(false); openOrder.gameObject.SetActive(true); });
+            openButton.onClick.AddListener(() =>
+            {
+                openOrder.gameObject.SetActive(false);
+                memo.gameObject.SetActive(true);
+                packingOrders.Refresh();
+            });
+            openOrder.gameObject.SetActive(false);
+            Label("NoteHint",root,new Vector2(-695,-155),new Vector2(460,50),23).text="다음 봉투에 붙일 배달지 메모";
             for(int i=0;i<6;i++) {
                 if (i > 0 && string.IsNullOrEmpty(run.BagNoteDestination(i - 1))) break;
                 int room=i==0?0:100+i;
                 var button=DeliveryReadableStyle.CreateButton(root,"BagNote"+i,NoteCaption(run,i));
                 var r=(RectTransform)button.transform;r.anchorMin=r.anchorMax=Vector2.one*.5f;r.pivot=Vector2.one*.5f;
-                r.anchoredPosition=new Vector2(-819+i%3*154,-215-i/3*54);r.sizeDelta=new Vector2(142,44);
+                r.anchoredPosition=new Vector2(-849+i%3*154,-215-i/3*54);r.sizeDelta=new Vector2(142,44);
                 CookAndRun.Delivery.DeliverySharedArtwork.Button(button);
                 var caption = button.GetComponentInChildren<Text>();
                 caption.resizeTextForBestFit = true;
@@ -325,7 +341,7 @@ namespace CookAndRun.Cooking
             if(hoveredSlot==visibleSlot && foodDetailsPanel.gameObject.activeSelf)return;
             int source = slotIndices[visibleSlot];
             if (source < 0 || source >= owner.State.Count) return;
-            hoveredSlot = visibleSlot;detailLayoutDirty=true;
+            hoveredSlot = visibleSlot;
             FoodItem item = owner.State.GetItem(source);
             foodDetailsText.text="<b>"+Name(item)+"</b>";
             detailRows=0;
@@ -375,38 +391,17 @@ namespace CookAndRun.Cooking
         }
         private void LayoutFoodDetails()
         {
-            var root = (RectTransform)canvas.transform;
-            if(hoveredSlot<0 || !owner.IsOpen || !canvas.enabled){HideFoodDetails(hoveredSlot);return;}
-            var slot=DeliveryUiLayout.Bounds(foodSlots[hoveredSlot].transform as RectTransform,root);
-            var inventory=DeliveryUiLayout.Bounds(InventoryRect,root);
-            var guide=DeliveryUiLayout.Visible(DeliveryUiLayout.GuideCard)?DeliveryUiLayout.Bounds(DeliveryUiLayout.GuideCard,root):default;
-            var order=Stage1Run.Instance?.hud?.ordersPanel?.transform as RectTransform;
-            var orderBounds=DeliveryUiLayout.Visible(order)?DeliveryUiLayout.Bounds(order,root):default;
-            if(!detailLayoutDirty && lastDetailRows==detailRows && lastDetailRoot==root.rect && lastDetailSlot==slot &&
-                lastDetailInventory==inventory && lastDetailGuide==guide && lastDetailOrder==orderBounds)return;
-            detailLayoutDirty=false;lastDetailRows=detailRows;lastDetailRoot=root.rect;lastDetailSlot=slot;
-            lastDetailInventory=inventory;lastDetailGuide=guide;lastDetailOrder=orderBounds;
             float height=80+detailRows*38;
-            foodDetailsPanel.sizeDelta=new Vector2(374,height);
+            foodDetailsPanel.sizeDelta=new Vector2(292,height);
             var header=foodDetailsText.rectTransform;header.anchorMin=header.anchorMax=header.pivot=new Vector2(.5f,1);
-            header.anchoredPosition=new Vector2(0,-14);header.sizeDelta=new Vector2(342,62);foodDetailsText.fontSize=24;
+            header.anchoredPosition=new Vector2(0,-14);header.sizeDelta=new Vector2(260,62);foodDetailsText.fontSize=22;
             for(int i=0;i<detailRows;i++) {
                 foreach(var rect in new[]{detailIcons[i].rectTransform,detailNames[i].rectTransform,detailCounts[i].rectTransform})rect.anchorMin=rect.anchorMax=new Vector2(.5f,1);
                 float y=-86-i*38;
-                detailIcons[i].rectTransform.anchoredPosition=new Vector2(-145,y);
-                detailNames[i].rectTransform.anchoredPosition=new Vector2(-13,y);
-                detailCounts[i].rectTransform.anchoredPosition=new Vector2(146,y);
+                detailIcons[i].rectTransform.anchoredPosition=new Vector2(-110,y);
+                detailNames[i].rectTransform.anchoredPosition=new Vector2(-6,y);
+                detailCounts[i].rectTransform.anchoredPosition=new Vector2(107,y);
             }
-            var obstacles=DeliveryUiLayout.HudObstacles(root,foodDetailsPanel,true);
-            DeliveryUiLayout.Reserve(obstacles,InventoryRect,root,12);
-            DeliveryUiLayout.Reserve(obstacles,PackButtonRect,root,16);
-            if(packingOrders!=null)DeliveryUiLayout.Reserve(obstacles,(RectTransform)packingOrders.transform,root,12);
-            DeliveryUiLayout.Reserve(obstacles,bagDetailsPanel,root,12);
-            // 원본 포장대 바깥의 양옆을 우선하되 세로 중심은 실제 선택 슬롯을 따라간다.
-            float half=foodDetailsPanel.rect.width*.5f;
-            float x=inventory.xMax+half+14;
-            if(x+half>root.rect.xMax-16)x=inventory.xMin-half-14;
-            foodDetailsPanel.anchoredPosition=DeliveryUiLayout.Place(root.rect,foodDetailsPanel.rect.size,new Vector2(x,slot.center.y),obstacles);
         }
         /// <summary>포장 컨트롤러: 실제 저장 전에 현재 선택된 음식의 표시 자료만 복사한다. 상태는 변경하지 않는다.</summary>
         public CookAndRun.Feedback.PackingSnapshot CapturePacking()
@@ -461,14 +456,12 @@ namespace CookAndRun.Cooking
             bagDetailsPanel.gameObject.SetActive(true);
             bagDetailsScroll.StopMovement();
             bagDetails.rectTransform.anchoredPosition = Vector2.zero;
-            detailLayoutDirty = true;
         }
         private void ClearBagDetails()
         {
             selectedBagId = null;
             bagDetailsPanel.gameObject.SetActive(false);
             bagDetails.text = "";
-            detailLayoutDirty = true;
         }
         private static string Name(FoodItem item)
         {
@@ -476,10 +469,10 @@ namespace CookAndRun.Cooking
             {
                 case FoodItem.Burger: return "햄버거";
                 case FoodItem.FrenchFries: return "감자튀김";
-                case FoodItem.ColaCan: return "콜라 캔";
-                case FoodItem.ColaBottle: return "콜라 페트";
-                case FoodItem.ZeroColaCan: return "제로콜라 캔";
-                case FoodItem.ZeroColaBottle: return "제로콜라 페트";
+                case FoodItem.ColaCan: return "일반 콜라 캔";
+                case FoodItem.ColaBottle: return "일반 콜라 페트";
+                case FoodItem.ZeroColaCan: return "제로 콜라 캔";
+                case FoodItem.ZeroColaBottle: return "제로 콜라 페트";
                 default: return item.ToString();
             }
         }
@@ -490,8 +483,17 @@ namespace CookAndRun.Cooking
             if (canvas != null) canvas.enabled = open;
             if (panel != null) panel.SetActive(open);
             if (shade != null) shade.SetActive(open);
-            if (open) Refresh();
-            else if (bagDetailsPanel != null) ClearBagDetails();
+            if (open)
+            {
+                coveredKitchenInventory = FindFirstObjectByType<KitchenInventoryView>();
+                coveredKitchenInventory?.SetCoveredByPacking(true);
+                Refresh();
+            }
+            else
+            {
+                RestoreKitchenInventory();
+                if (bagDetailsPanel != null) ClearBagDetails();
+            }
         }
         /// <summary>컨트롤러가 포장 창 표시 상태를 전달한다. 닫힌 동안 가방과 포장 인벤토리 전체를 숨기며 데이터는 유지한다.</summary>
         public void SetHudVisible(bool visible) { if(!visible)HideFoodDetails(hoveredSlot);if (canvas != null) canvas.enabled = visible; }
@@ -499,7 +501,12 @@ namespace CookAndRun.Cooking
         public void ShowMessage(string text) { if (message != null) message.text = text ?? ""; }
         private void Subscribe() { if (owner != null && !subscribed) { owner.Changed += Refresh; subscribed = true; } }
         private void OnEnable() { Subscribe(); if (canvas != null) Refresh(); }
-        private void OnDisable() { HideFoodDetails(hoveredSlot);if (owner != null && subscribed) owner.Changed -= Refresh; subscribed = false; }
+        private void OnDisable() { HideFoodDetails(hoveredSlot);RestoreKitchenInventory();if (owner != null && subscribed) owner.Changed -= Refresh; subscribed = false; }
+        private void RestoreKitchenInventory()
+        {
+            if(coveredKitchenInventory!=null)coveredKitchenInventory.SetCoveredByPacking(false);
+            coveredKitchenInventory=null;
+        }
         private void OnDestroy() { foreach (var sprite in owned) if (sprite != null) Destroy(sprite); }
         private static RectTransform Rect(string name, Transform parent, Vector2 anchor, Vector2 position, Vector2 size)
         {

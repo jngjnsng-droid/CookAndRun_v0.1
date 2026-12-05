@@ -973,7 +973,7 @@ public sealed class Stage4RivalEventsTests
                 yield return PressParkInteract(delivery);
                 yield return null;
                 Assert.IsTrue(delivery.ActivateInteractionSlot(stage == 4 ? 1 : 3));
-                delivery.SelectBag("ui-comparison");
+                yield return DeliveryInteractionLayoutTests.HoverAndClickBag(view, "ui-comparison");
                 delivery.OpenConfirmation();
                 yield return null;
                 var window = (RectTransform)view.window.transform;
@@ -987,7 +987,18 @@ public sealed class Stage4RivalEventsTests
                 Assert.AreSame(art.confirmPanel, view.window.GetComponent<Image>().sprite);
                 Match("Confirmation width and height", window.rect.size);
                 Match("Confirmation button position", ((RectTransform)view.primary.transform).anchoredPosition);
-                Assert.Less(window.anchoredPosition.x, 0);
+                var canvas=(RectTransform)view.transform;
+                var windowBounds=DeliveryUiLayout.Bounds(window,canvas);
+                var orderCard=(RectTransform)hud.ordersPanel.transform;
+                if(DeliveryUiLayout.Visible(orderCard))
+                    Assert.IsFalse(windowBounds.Overlaps(DeliveryUiLayout.Bounds(orderCard,canvas)));
+                if(delivery.firstPerson.npc.gameObject.activeInHierarchy)
+                {
+                    var portrait=stage==4?(Rect)Call(delivery.firstPerson,"ParkBodyBounds",canvas):delivery.firstPerson.Stage3FaceBounds(canvas);
+                    Assert.IsFalse(windowBounds.Overlaps(portrait));
+                }
+                Assert.That(((RectTransform)view.primary.transform).anchoredPosition.x,Is.GreaterThan(0));
+                Assert.That(((RectTransform)view.secondary.transform).anchoredPosition.x,Is.LessThan(0));
                 Stage3TugPlayTests.Capture("DeliveryUiStage" + stage + "_Confirmation");
                 view.primary.onClick.Invoke();
 

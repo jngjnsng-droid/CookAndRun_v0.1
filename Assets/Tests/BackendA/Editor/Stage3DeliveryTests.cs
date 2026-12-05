@@ -135,9 +135,20 @@ public sealed class Stage3DeliveryTests
         var root=(RectTransform)controller.view.transform;
         Assert.IsFalse(DeliveryUiLayout.Bounds((RectTransform)run.hud.ordersPanel.transform,root).Overlaps(controller.firstPerson.Stage3FaceBounds(root)));
         Stage3TugPlayTests.Capture("ReadableDeliveryRequests");
+        var packedRecipe=new Burger {
+            ingredients={new Amount("bun","빵",2),new Amount("cheese","치즈",2),new Amount("patty","패티")},
+            layers={"bottom-bun","cheese","patty","cheese","top-bun"}
+        };
+        controller.view.ShowTooltip(new Bag {id="layer-preview",contents=new Meal {
+            foods={new Amount("burger","햄버거")},burgers={packedRecipe}
+        }});
+        Assert.IsTrue(controller.view.contents.rows.Any(row=>row.root.activeSelf &&
+            row.label.text.Contains("아래→위: 밑번 → 치즈 → 패티 → 치즈 → 윗번")));
+        controller.view.HideTooltip();
         Assert.IsTrue(controller.ActivateInteractionSlot(3));
         string bag=run.Batch.Delivery.BagIds.First(id=>DeliveryJudge.Compare(order,run.Batch.Delivery.ReadBag(id).contents,order.required).Count==0);
-        controller.SelectBag(bag);controller.OpenConfirmation();controller.Confirm();
+        yield return DeliveryInteractionLayoutTests.HoverAndClickBag(controller.view, bag);
+        controller.OpenConfirmation();controller.Confirm();
         var presentation=controller.firstPerson;
         yield return Until(()=>presentation.BagGrounded);
         var rect=presentation.envelope.rectTransform;
@@ -158,6 +169,12 @@ public sealed class Stage3DeliveryTests
         Assert.IsTrue(controller.view.resultDetails.gameObject.activeSelf);
         StringAssert.DoesNotContain("순서여야",controller.view.body.text);
         yield return null;yield return null;
+        var settlement=controller.view.window.transform.Find("Settlement").GetComponent<Text>();
+        StringAssert.Contains("기본 보상",settlement.text);
+        StringAssert.Contains("감액",settlement.text);
+        StringAssert.Contains("정산 금액",settlement.text);
+        Assert.IsFalse(DeliveryUiLayout.Bounds(settlement.rectTransform,root)
+            .Overlaps(DeliveryUiLayout.Bounds(controller.view.resultScroll.viewport,root)));
         Stage3TugPlayTests.Capture("CleanDeliveryResult");
         var detailsButton=controller.view.resultDetails;
         var pointer=new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current);
@@ -170,6 +187,7 @@ public sealed class Stage3DeliveryTests
         detailsButton.OnPointerUp(pointer);
         controller.view.resultDetails.onClick.Invoke();
         Assert.AreEqual("요약 보기",detailsButton.GetComponentInChildren<Text>().text);
+        Assert.IsTrue(settlement.gameObject.activeInHierarchy,"상세 내용으로 바꿔도 정산 금액은 계속 표시한다.");
         foreach(var reason in controller.LastResult.DeliveryReasons)StringAssert.Contains(reason,controller.view.body.text);
         Stage3TugPlayTests.Capture("ResultDetailsVisible");
         controller.view.resultDetails.onClick.Invoke();

@@ -146,7 +146,7 @@ namespace CookAndRun.Delivery
                 DeliveryConditionBlur.Apply(conditions);
             } else if(index==1) {
                 DrawActions(card,art);
-                Label(card,"Methods","문 앞에 두기 · 직접 전달",new Vector2(0,-47),new Vector2(320,40),21);
+                Label(card,"Methods","문 앞에 놓기 · 직접 전달",new Vector2(0,-47),new Vector2(320,40),21);
             } else {
                 Picture(card,"DeliveryBag",art.Food("bag"),new Vector2(-28,28),new Vector2(130,144));
                 Picture(card,"Check",art.Food("success"),new Vector2(85,27),new Vector2(64,64));

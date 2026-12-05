@@ -25,7 +25,7 @@ namespace CookAndRun.Delivery
         void Awake()
         {
             var animator = GetComponent<Animator>();
-            if (animator == null) return;
+            if (animator == null || gameObject.scene.name == "Tutorial_delivery") return;
             foreach (var parameter in animator.parameters)
                 if (parameter.nameHash == RunCycle) { gait = animator; break; }
         }

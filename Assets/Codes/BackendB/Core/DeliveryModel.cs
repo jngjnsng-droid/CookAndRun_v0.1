@@ -163,7 +163,7 @@ namespace CookAndRun.Delivery
             else if (expectedRevision != revision) rejection = "주문 또는 봉투 상태가 바뀌었습니다. 다시 선택하세요.";
             else if (orderId == null || !orders.ContainsKey(orderId) || IsCompleted(orderId)) rejection = "유효한 미완료 주문이 아닙니다.";
             else if (bagId == null || !bags.ContainsKey(bagId)) rejection = "선택한 봉투가 없습니다.";
-            else if (!ValidPlan(plan)) rejection = "문 앞에 두기 또는 직접 전달 중 하나를 선택하세요.";
+            else if (!ValidPlan(plan)) rejection = "문 앞에 놓기 또는 직접 전달 중 하나를 선택하세요.";
             if (rejection.Length != 0) return false;
             var order = orders[orderId];
             bool cashHand=order.payment==DeliveryPayment.Cash && (plan&DeliveryAction.Hand)!=0;
@@ -298,7 +298,7 @@ namespace CookAndRun.Delivery
         public static string ActionName(DeliveryAction a)
         {
             switch (a) { case DeliveryAction.Bell: return "벨 누르기"; case DeliveryAction.Knock: return "노크하기";
-                case DeliveryAction.Door: return "문 앞에 두기"; case DeliveryAction.Hand: return "직접 전달하기"; default: return "선택 없음"; }
+                case DeliveryAction.Door: return "문 앞에 놓기"; case DeliveryAction.Hand: return "직접 전달"; default: return "선택 없음"; }
         }
         /// <summary>B 영수증/봉투 표시: 저장된 아래→위 순서를 한국어로 반환한다. 순서 없는 기존 주문은 빈 문자열이며 판정/재고를 변경하지 않는다.</summary>
         public static string LayerDescription(Burger burger) => burger?.layers==null?"":string.Join(" → ",burger.layers.Select(id=>id=="bottom-bun"?"밑번":id=="top-bun"?"윗번":burger.ingredients.FirstOrDefault(a=>a.id==id)?.label??id));

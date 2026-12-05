@@ -237,7 +237,7 @@ public sealed class Stage0JourneyTests
         board=hud.ordersPanel.GetComponent<Stage1OrderBoard>();
         Assert.AreEqual(3,run.Batch.OrderIds.Length);
         Assert.IsNotNull(board.transform.Find("OrderViewport/Details/Item_bun/Icon").GetComponent<UnityEngine.UI.Image>().sprite);
-        Assert.AreEqual("× 2",board.transform.Find("OrderViewport/Details/Item_bun/Quantity").GetComponent<UnityEngine.UI.Text>().text);
+        StringAssert.EndsWith(" ×2",board.transform.Find("OrderViewport/Details/Item_bun/NameQuantity").GetComponent<UnityEngine.UI.Text>().text);
         if(run.Batch.OrderIds.Length>1) {
             int revision=run.Batch.Delivery.Revision;
             board.transform.Find("Orders/Order1").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();yield return null;

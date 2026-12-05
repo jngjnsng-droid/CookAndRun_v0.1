@@ -152,6 +152,7 @@ public sealed class TutorialDeliveryOrderWindowTests
             controller.view.primary.onClick.Invoke();
             yield return null;
             Assert.AreEqual(4,controller.InteractionStage);
+            var confirmButtonSprite=controller.view.primary.image.sprite;
             // 1인칭 주문창이 펼쳐 있는 상태에서 확정해 자동 접기를 확인한다.
             Assert.IsTrue(panel.activeSelf);
             controller.view.primary.onClick.Invoke();
@@ -171,7 +172,9 @@ public sealed class TutorialDeliveryOrderWindowTests
             var resultBounds=DeliveryUiLayout.Bounds((RectTransform)controller.view.window.transform,root);
             Assert.That(resultBounds.xMin-root.rect.xMin,Is.EqualTo(16).Within(1));
             Assert.That(resultBounds.yMin-root.rect.yMin,Is.EqualTo(16).Within(1));
-            Assert.AreSame(controller.view.window.GetComponent<Image>().sprite,controller.view.primary.image.sprite);
+            // 결과 창은 가방·전달 확인 창과 같은 회색 두꺼운 테두리이고, 확인 버튼도 전달 확인 창과 같은 금색 버튼이다.
+            Assert.AreSame(confirmButtonSprite,controller.view.primary.image.sprite);
+            Assert.AreSame(controller.view.primary.image.defaultMaterial,controller.view.primary.image.material,"금색 버튼은 회색 머티리얼을 쓰지 않는다.");
             StringAssert.Contains("배달 조건 — 성공",controller.view.body.text);
             Capture("Result");
             Capture("ResultPortrait",523,807);

@@ -125,7 +125,9 @@ namespace CookAndRun.Delivery
                 foreach(var rect in new[]{view.receiptButton.transform as RectTransform,view.minimapHud,view.receiptPanel.transform as RectTransform,
                     view.window.transform as RectTransform,view.actionArea.transform as RectTransform,view.prompt.transform as RectTransform,
                     view.tooltip.transform as RectTransform,view.speech})
-                    if(rect!=exclude)Reserve(result,rect,root);
+                    // 봉투 상세가 가방을 피한다. 반대로 가방이 상세를 피하면 hover한 슬롯이 마우스 밑에서 이동한다.
+                    if(rect!=exclude && !(exclude==view.window.transform && rect==view.tooltip.transform && view.bagArea.activeInHierarchy))
+                        Reserve(result,rect,root);
             }
             if(includeGuide && GuideCard!=exclude)Reserve(result,GuideCard,root);
             return result;

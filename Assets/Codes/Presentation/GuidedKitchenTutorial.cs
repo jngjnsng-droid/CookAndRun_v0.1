@@ -444,9 +444,11 @@ namespace CookAndRun.Presentation
                     var action=TutorialDeliveryGuidePlan.NextAction(delivery.data.order,delivery.PerformedActions(delivery.data.order.orderId),available);
                     keyName="action-"+action;
                     int key = action == DeliveryAction.Bell ? 2 : action == DeliveryAction.Door ? (available ? 2 : 3) : 1;
-                    text = DeliveryJudge.ActionName(action) + " 버튼을 클릭하거나 " + key + "번 키를 누르세요.";
-                    hint="왼쪽 위 주문 요청을 확인하세요.\n" + text;
                     int index=action==DeliveryAction.Bell?0:action==DeliveryAction.Knock?1:action==DeliveryAction.Door?2:3;
+                    // 버튼 원화에 새겨진 이름(저장된 버튼 라벨)으로 안내해 화면의 버튼과 문구가 어긋나지 않게 한다.
+                    var buttonLabel = view.actionLabels != null && index < view.actionLabels.Length && view.actionLabels[index] != null ? view.actionLabels[index].text : null;
+                    text = (string.IsNullOrWhiteSpace(buttonLabel) ? DeliveryJudge.ActionName(action) : buttonLabel) + " 버튼을 클릭하거나 " + key + "번 키를 누르세요.";
+                    hint="왼쪽 위 주문 요청을 확인하세요.\n" + text;
                     uiTarget=view.actionButtons[index].transform as RectTransform;
                 }
             } else {
@@ -586,6 +588,7 @@ namespace CookAndRun.Presentation
                                 image = assemblyController.IngredientArtwork(next.Value);
                                 title = BurgerRecipe.GetIngredientName(next.Value) + " 올리기";
                                 body = "재료를 마우스로 클릭해 올리세요.\n← / → 또는 A / D 키로 고른 뒤\nF 키로 올릴 수도 있어요.";
+                                Target(assemblyController.TutorialTargetPosition, title);
                             }
                             else
                             {
@@ -662,16 +665,22 @@ namespace CookAndRun.Presentation
         {
             var rect = (RectTransform)panel.transform;
             float canvasWidth = ((RectTransform)transform).rect.width;
-            float width = assemblyController != null ? Mathf.Min(640, canvasWidth * .38f) : Mathf.Min(560, canvasWidth - 48);
+            bool assembling = assemblyController != null;
+            // 조립 중에는 Stage형 주문창이 상단을 쓰므로 카드를 조리대 왼쪽 아래에 맞는 크기로 줄인다.
+            float width = assembling ? Mathf.Min(430, canvasWidth * .3f) : Mathf.Min(560, canvasWidth - 48);
+            progress.fontSize = assembling ? 26 : 32;
+            // 한 줄 제목은 줄인 글자 크기에서 반올림 오차로 잘리지 않도록 세로 넘침을 허용한다.
+            progress.verticalOverflow = VerticalWrapMode.Overflow;
+            instruction.fontSize = assembling ? 21 : 28;
             float inner = Mathf.Max(1, width - 48);
             float y = 18;
             PlaceText(progress, inner, ref y);
             if (image != null)
             {
-                bool ingredient = assemblyController != null;
-                float h = ingredient ? 142 : Mathf.Min(155, inner * image.rect.height / image.rect.width);
+                bool ingredient = assembling;
+                float h = ingredient ? 104 : Mathf.Min(155, inner * image.rect.height / image.rect.width);
                 card.rectTransform.anchoredPosition = new Vector2(0, -y);
-                card.rectTransform.sizeDelta = new Vector2(ingredient ? 226 : inner, h);
+                card.rectTransform.sizeDelta = new Vector2(ingredient ? 166 : inner, h);
                 y += h + 8;
             }
             instruction.gameObject.SetActive(true);
@@ -686,6 +695,31 @@ namespace CookAndRun.Presentation
             }
             instructionPanel.sizeDelta = new Vector2(width, y + 10);
             rect.sizeDelta = instructionPanel.sizeDelta;
+            if (!deliveryGuide) PositionKitchenCard(rect, assembling);
+        }
+
+        // 주방 안내 카드 위치. 조립은 재료 통 아래 조리대 왼쪽, 주방에서 Stage형 주문창이 열리면 오른쪽 위, 그 밖에는 기존 상단 가운데다.
+        void PositionKitchenCard(RectTransform rect, bool assembling)
+        {
+            var root = (RectTransform)transform;
+            if (assembling)
+            {
+                rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.zero;
+                rect.anchoredPosition = new Vector2(16, 16);
+                float trayTop = BurgerAssemblyHud.Active != null ? BurgerAssemblyHud.Active.IngredientTopIn(root) : root.rect.height * .43f;
+                float room = root.rect.height - trayTop - 16 - 16;
+                rect.localScale = Vector3.one * Mathf.Clamp(room / Mathf.Max(1, rect.rect.height), .5f, 1f);
+                return;
+            }
+            rect.localScale = Vector3.one;
+            var run = Stage1Run.Instance;
+            bool ordersOpen = run != null && run.IsTutorial && run.hud != null && DeliveryUiLayout.Visible(run.hud.ordersPanel.transform as RectTransform);
+            if (ordersOpen)
+            {
+                rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
+                rect.anchoredPosition = new Vector2(-16, -24);
+            }
+            else DeliveryUiLayout.AlignTutorialCard(rect);
         }
 
         static void PlaceText(Text label, float width, ref float top)
@@ -726,7 +760,8 @@ namespace CookAndRun.Presentation
             else if(worldTarget.HasValue&&camera!=null)
                 hasTarget=RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas,camera.WorldToScreenPoint(worldTarget.Value),canvasCamera,out point);
             if(uiTarget==null)focus=new Rect(point,Vector2.zero);
-            DeliveryUiLayout.PositionDeliveryGuide(deliveryGuide);
+            if(deliveryGuide)DeliveryUiLayout.PositionDeliveryGuide(true);
+            else if(panel.activeSelf)PositionKitchenCard((RectTransform)panel.transform,assemblyController!=null);
             var arrow=targetArrow.rectTransform;
             arrow.anchorMin=arrow.anchorMax=arrow.pivot=Vector2.one*.5f;
             float bob=Mathf.Sin(Time.unscaledTime*4)*ArrowTravel*.5f;
@@ -759,7 +794,8 @@ namespace CookAndRun.Presentation
             }
             var cardRect=(RectTransform)panel.transform;
             if(!hasTarget){HideTarget();return;}
-            targetArrow.gameObject.SetActive(true);targetLabelPanel.gameObject.SetActive(!deliveryGuide && uiTarget==null && !string.IsNullOrEmpty(targetText));targetLabel.text=targetText;
+            targetArrow.gameObject.SetActive(true);// 조립 재료는 안내 카드 제목에 같은 이름이 있으므로 화살표만 남겨 Stage형 주문창과 겹치지 않게 한다.
+            targetLabelPanel.gameObject.SetActive(!deliveryGuide && uiTarget==null && assemblyController==null && !string.IsNullOrEmpty(targetText));targetLabel.text=targetText;
             targetArrow.color=Color.white;
             targetLabelPanel.sizeDelta=new Vector2(Mathf.Clamp(targetLabel.preferredWidth+64,180,420),Mathf.Max(64,targetLabel.preferredHeight+32));
             targetLabel.rectTransform.anchorMin=Vector2.zero;targetLabel.rectTransform.anchorMax=Vector2.one;

@@ -392,7 +392,7 @@ public sealed class AudioUiReviewTests
         }
         controller.ChooseDelivery((wanted.required&DeliveryAction.Hand)!=0?DeliveryAction.Hand:DeliveryAction.Door);
         controller.SelectBag(bag.id);controller.OpenConfirmation();
-        StringAssert.Contains("주문 105호 / 현재 105호",controller.view.confirmationDestination.text);
+        StringAssert.Contains("주문 배달지  105호\n현재 위치  105호",controller.view.confirmationDestination.text);
         controller.Confirm();Assert.IsNotNull(controller.LastResult);Assert.IsTrue(controller.LastResult.Success);
         Assert.AreEqual(0,Flow.Instance.Session.SettledOrders.Last().AppliedPenaltyPercent);Assert.AreEqual(8000,Flow.Instance.Session.SettledOrders.Last().NetReward);
     }

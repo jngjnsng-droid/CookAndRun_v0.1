@@ -41,18 +41,34 @@ namespace CookAndRun.Delivery
         bool UseCounterPanels => HasCounterPanels && run != null && !run.IsTutorial && !run.IsSchool && !run.IsStudio &&
             Flow.Instance != null && Flow.Instance.Session.ChapterNumber > 1 && run.StageNumber != 3 && !UsesStage4CookingLayout && !UsesParkDeliveryLayout;
         bool AssemblyOpen => CookAndRun.Cooking.BurgerAssemblyHud.Active != null || SceneManager.GetActiveScene().name=="Making_Burger";
-        bool packingOverlayVisible;
-        /// <summary>포장 담당이 창을 열거나 닫을 때 알려 준다. 포장 중에만 뒤쪽 배달 시작 버튼을 숨긴다.</summary>
+        bool packingOverlayVisible, ordersBeforePacking;
+        Image clearConditionPlate;
+        /// <summary>포장 담당이 창을 열거나 닫을 때 알려 준다. 포장 중에는 포장 화면의 주문창만 표시한다.</summary>
         public void SetPackingOverlayVisible(bool visible)
         {
+            if (packingOverlayVisible == visible) return;
             packingOverlayVisible = visible;
-            if (visible && travel != null) travel.gameObject.SetActive(false);
+            if (visible)
+            {
+                ordersBeforePacking = ordersPanel != null && ordersPanel.activeSelf;
+                if (ordersPanel != null) ordersPanel.SetActive(false);
+                if (orders != null) orders.gameObject.SetActive(false);
+                if (travel != null) travel.gameObject.SetActive(false);
+            }
+            else if (ordersBeforePacking && ordersPanel != null && Flow.Instance?.Session.State == SessionState.Playing)
+            {
+                ordersPanel.SetActive(true);
+                orderBoard?.Refresh();
+            }
         }
         Stage1Run run;
         float residentialOrderFit=1;
         string fittedDestination;
         Vector2 fittedLayoutSize;
         const float Stage5TitleSeconds=3;
+        /// <summary>튜토리얼 조립에서 재료 통 위에 남기는 다음 재료 화살표 띠 높이(HUD UI 단위).
+        /// 화살표 간격 10 + 길이 78 + 왕복 20(1920 기준 안내 캔버스)을 HUD 1280 기준으로 바꾼 약 72에 여유 12를 더한다.</summary>
+        const float TutorialArrowBand=84;
         Canvas titleOnlyCanvas;
         RectTransform titleOnlyBanner;
         RectTransform titleOnlyFrame;
@@ -176,7 +192,7 @@ namespace CookAndRun.Delivery
         }
         void SyncDestinationOrders()
         {
-            if(run==null || run.Batch==null || orderBoard==null || Flow.Instance==null)return;
+            if(packingOverlayVisible || run==null || run.Batch==null || orderBoard==null || Flow.Instance==null)return;
             bool apartment=SceneManager.GetActiveScene().name==run.DeliveryScene || SceneManager.GetActiveScene().name.StartsWith("Stage1_Delivery");
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
             var tutorial=run.IsTutorial?UnityEngine.Object.FindFirstObjectByType<TutorialDeliveryController>():null;
@@ -218,7 +234,7 @@ namespace CookAndRun.Delivery
             bool assembly=AssemblyOpen;
             top.anchorMin=new Vector2(0,1);top.anchorMax=new Vector2(1,1);top.pivot=new Vector2(.5f,1);
             top.anchoredPosition=new Vector2(0,-12);top.sizeDelta=new Vector2(-32,84);
-            top.gameObject.SetActive(UseCounterPanels);
+            top.gameObject.SetActive(UseCounterPanels && Flow.Instance?.Session.State != SessionState.Result);
             if(timerRoot!=null) {
                 timerRoot.anchorMin=timerRoot.anchorMax=timerRoot.pivot=new Vector2(.5f,1);
                 timerRoot.anchoredPosition=new Vector2(0,-12);
@@ -264,7 +280,7 @@ namespace CookAndRun.Delivery
                 }
             }
             var orderRect=(RectTransform)ordersPanel.transform;
-            // 튜토리얼/아파트의 주방과 조립에서 같은 상단 배치. 학교/Stage3의 모드는 유지한다.
+            // 주방과 조립에서 같은 순서로 주문 음식, 조리 규칙, 재료를 표시한다.
             orderBoard?.SetCooking(assembly || kitchen);
             orderBoard?.SetAssemblyMode(assembly || kitchen);
             orderRect.anchorMin=orderRect.anchorMax=orderRect.pivot=new Vector2(compact?0:1,1);
@@ -272,44 +288,41 @@ namespace CookAndRun.Delivery
             if(DeliveryUiLayout.ResidentialFirstPerson!=null || (parkDelivery && automaticDestinationView))panelTop=16;
             if(compact && DeliveryUiLayout.Visible(timerRoot))
                 panelTop=Mathf.Max(panelTop,root.rect.yMax-InHudSpace(timerRoot,root).yMin+8);
-            bool tutorialKitchenOrder = run != null && run.IsTutorial && (kitchen || assembly) && orderBoard != null;
-            // 조립 주문서는 상단 안내 옆의 실제 너비로 다시 배치한다. 본문은 원래 배율로 읽고 아래로 스크롤한다.
-            Vector2 tutorialSize = Vector2.zero;
-            if (tutorialKitchenOrder)
+            // 튜토리얼도 1~5스테이지와 같은 Stage형 주방 주문창(음식 왼쪽 · 조리 재료 오른쪽)을 쓴다.
+            orderBoard?.SetTutorialKitchenSize(Vector2.zero);
+            if (orderBoard != null)
             {
-                float availableWidth = Mathf.Max(1, width * .32f - 24);
-                float availableHeight = Mathf.Max(1, (assembly ? height * .43f : height * .66f) - panelTop - 12);
-                tutorialSize = new Vector2(Mathf.Floor(Mathf.Min(540, availableWidth)), Mathf.Floor(Mathf.Min(284, availableHeight)));
-            }
-            orderBoard?.SetTutorialKitchenSize(tutorialSize);
-            if (tutorialKitchenOrder)
-            {
-                orderRect.anchoredPosition = new Vector2(16, -panelTop);
-                orderRect.sizeDelta = tutorialSize;
-                orderRect.localScale = Vector3.one;
-            }
-            else if (orderBoard != null)
-            {
-                if (assembly && CookAndRun.Cooking.BurgerAssemblyHud.Active != null)
-                    panelTop = Mathf.Max(panelTop, root.rect.yMax - InHudSpace(CookAndRun.Cooking.BurgerAssemblyHud.Active.ToolbarBottom, root).yMin + 8);
+                bool tutorialAssembly = assembly && run != null && run.IsTutorial;
+                var assemblyHud = CookAndRun.Cooking.BurgerAssemblyHud.Active;
+                // 본편 조립은 버튼 줄 아래에 둔다. 튜토리얼은 주문 버튼 바로 아래에서 시작하고 오른쪽 위 버튼과 나란히 둔다.
+                if (assembly && assemblyHud != null && !tutorialAssembly)
+                    panelTop = Mathf.Max(panelTop, root.rect.yMax - InHudSpace(assemblyHud.ToolbarBottom, root).yMin + 8);
                 orderRect.anchoredPosition = new Vector2(16, -panelTop);
                 if (assembly)
                 {
-                    float trayTop = CookAndRun.Cooking.BurgerAssemblyHud.Active?.IngredientTopIn(root) ?? height * .43f;
-                    float freeHeight = Mathf.Max(1, trayTop - panelTop - 8);
-                    float usableWidth = run.IsTutorial ? width * .62f : width - 16 - Mathf.Max(16, width * .065f);
-                    float scale = Mathf.Max(.02f, Mathf.Min(1f, usableWidth / SchoolOrderBoard.StudioWidth, freeHeight / 164f));
-                    orderBoard.SetStudioAssemblyHeight(Mathf.Clamp(Mathf.FloorToInt(freeHeight / scale), 164, 242));
+                    float trayTop = assemblyHud?.IngredientTopIn(root) ?? height * .43f;
+                    // 튜토리얼은 재료 통 위에 다음 재료 화살표가 들어갈 띠를 남긴다.
+                    float freeHeight = Mathf.Max(1, trayTop - panelTop - 8 - (tutorialAssembly ? TutorialArrowBand : 0));
+                    float usableWidth = width - 16 - Mathf.Max(16, width * .065f);
+                    if (tutorialAssembly && assemblyHud != null && DeliveryUiLayout.Visible(assemblyHud.FinishButton))
+                        usableWidth = Mathf.Max(1, InHudSpace(assemblyHud.FinishButton, root).xMin - root.rect.xMin - 16 - 12);
+                    usableWidth = LeftOfRivalGauge(root, usableWidth);
+                    float panelWidth = tutorialAssembly ? SchoolOrderBoard.TutorialStudioWidth : SchoolOrderBoard.StudioWidth;
+                    float minimumHeight = tutorialAssembly ? 196f : 164f;
+                    float scale = Mathf.Max(.02f, Mathf.Min(1f, usableWidth / panelWidth, freeHeight / minimumHeight));
+                    orderBoard.SetCookingLayoutHeight(Mathf.Clamp(Mathf.FloorToInt(freeHeight / scale), (int)minimumHeight, 242));
                     orderRect.sizeDelta = orderBoard.PanelSize;
                     orderRect.localScale = Vector3.one * scale;
                 }
                 else
                 {
-                    orderBoard.SetStudioAssemblyHeight(0);
+                    orderBoard.SetCookingLayoutHeight(kitchen ? (run != null && run.IsTutorial ? 242 : 222) : 0);
                     var panelSize = orderBoard.PanelSize;
                     orderRect.sizeDelta = panelSize;
+                    // 결승은 우측 사장 게이지 왼쪽까지만 펼친다. 4:3처럼 좁은 화면에서도 넓은 주방 주문창이 게이지를 가리지 않는다.
+                    float usableWidth = LeftOfRivalGauge(root, width - 32);
                     orderRect.localScale = Vector3.one * Mathf.Max(.1f, Mathf.Min(1f,
-                        (width - 32) / panelSize.x, (height - panelTop - 12) / panelSize.y));
+                        usableWidth / panelSize.x, (height - panelTop - 12) / panelSize.y));
                 }
             }
             if(!compact)FitPanel(ordersPanel,760,610,width,height);
@@ -423,6 +436,14 @@ namespace CookAndRun.Delivery
             stageSummary.text=tutorial?$"STAGE {session.ChapterNumber} · 튜토리얼":$"STAGE {session.ChapterNumber}{(Flow.Instance!=null && Flow.Instance.IsDeliveryPractice?" · 연습":"")}   성공 {session.AccurateOrders} / 3건 · 처리 {session.CompletedOrders}";
             FitCounterValue(status);FitCounterValue(walletValue);
         }
+        // 왼쪽 16 여백에서 시작하는 주문창이 결승 우측 게이지와 12 간격을 두도록 쓸 수 있는 폭을 줄인다. 게이지가 없으면 그대로다.
+        float LeftOfRivalGauge(RectTransform root,float usableWidth)
+        {
+            var gauge=CookAndRun.Stage5.Stage5RivalGauge.VisiblePanel;
+            if(gauge!=null && DeliveryUiLayout.Visible(gauge))
+                usableWidth=Mathf.Min(usableWidth,InHudSpace(gauge,root).xMin-root.rect.xMin-16-12);
+            return Mathf.Max(1,usableWidth);
+        }
         Rect InHudSpace(RectTransform target,RectTransform root)
         {
             target.GetWorldCorners(reservedCorners);
@@ -472,6 +493,7 @@ namespace CookAndRun.Delivery
         /// <summary>오프닝/주문 버튼에서 호출. 현재 묶음의 도착 안내를 확인 처리하고 기존 주문창을 연다.
         /// 주문·정산 상태는 바꾸지 않으며 조회 중 영업 시간은 흐른다.</summary>
         public void OpenOrders() {
+            if(packingOverlayVisible)return;
             if (!ordersPanel.activeSelf) OrderLessonPage = 0;
             destinationOrdersCollapsed=false;
             if(!ordersPanel.activeSelf)GameAudio.Play(SoundCue.OrderPaper);
@@ -487,7 +509,7 @@ namespace CookAndRun.Delivery
             var f=Flow.Instance;var canvas=GetComponent<Canvas>();
             var selected=UnityEngine.EventSystems.EventSystem.current?.currentSelectedGameObject;
             if (!AllowsOrderInput) return false;
-            if(run?.Batch==null || f==null || !f.CanAcceptActions || f.IsSystemMenuOpen ||
+            if(packingOverlayVisible || run?.Batch==null || f==null || !f.CanAcceptActions || f.IsSystemMenuOpen ||
                 (run.IsStudio && delivery!=null && delivery.IsModalOpen) ||
                 GameplayLoadingBridge.IsTransitionActive || canvas==null || !canvas.enabled ||
                 (selected!=null && selected.GetComponentInParent<UnityEngine.UI.InputField>()!=null))return false;
@@ -529,6 +551,7 @@ namespace CookAndRun.Delivery
             }
             RefreshVisibility();
             if(timerRoot!=null)timerRoot.gameObject.SetActive(!UseCounterPanels && !automaticDestinationView &&
+                Flow.Instance?.Session.State != SessionState.Result &&
                 !(delivery != null && delivery.ParkDeliveryUiFocused) && (run==null || (!run.IsTutorial && !run.IsStudio)));
             if(run==null || run.Batch==null)return;
             var f=Flow.Instance;var s=f.Session;
@@ -570,14 +593,15 @@ namespace CookAndRun.Delivery
                 (run.IsStudio || f.IsStageClearPending || s.LastResult?.Passed==false));
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
             bool tutorialModal=tutorial!=null && (tutorial.ReceiptOpen || tutorial.view.window.activeSelf || tutorial.LastResult!=null || (tutorial.firstPerson!=null && tutorial.firstPerson.IsOpen));
-            orders.gameObject.SetActive(playing && !automaticDestinationView && !s.IsPaused && (run.IsTutorial && !apartment || !ordersPanel.activeSelf) && !tutorialModal &&
+            orders.gameObject.SetActive(playing && !packingOverlayVisible && !automaticDestinationView && !s.IsPaused && (run.IsTutorial && !apartment || !ordersPanel.activeSelf) && !tutorialModal &&
                 (delivery==null || !delivery.IsModalOpen));
             if(navigation!=null)navigation.SetActive(playing && !s.IsPaused && (apartment || run.IsTutorial || !ordersPanel.activeSelf) && !tutorialModal && (delivery==null || !delivery.IsModalOpen));
             if(kitchen)UpdateOrderArrival(playing && f.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive &&
                 canvas!=null && canvas.enabled && orders.gameObject.activeSelf);
             else orderArrivalVisible=false;
             if(s.LastResult!=null) {
-                var r=s.LastResult;resultImage.sprite=r.Passed?passed:failed;
+                var r=s.LastResult;
+                SetResultArtwork(r.Passed);
                 targetValue.text="3건 모두 성공";revenueValue.text=$"{r.NetRevenue:N0}원";completedValue.text=$"{r.CompletedOrders}건 (성공 {r.AccurateOrders})";
                 targetValue.rectTransform.anchoredPosition=new Vector2(130,r.Passed?63:84);
                 revenueValue.rectTransform.anchoredPosition=new Vector2(130,r.Passed?-5:15);
@@ -605,6 +629,24 @@ namespace CookAndRun.Delivery
                 }))+"\n\n보유 봉투 "+run.Batch.Delivery.BagCount+"개";
             }
             f.SetBusinessClockSuspended(this,false);
+        }
+        void SetResultArtwork(bool success)
+        {
+            Sprite sprite=success?passed:failed;
+            if(clearConditionPlate!=null && resultImage.sprite==sprite)return;
+            resultImage.sprite=sprite;
+            if(sprite==null)return;
+            if(clearConditionPlate==null)
+            {
+                var plate=DeliveryAssetLayout.Container(resultPanel.transform,"ClearConditionPlate");
+                clearConditionPlate=plate.gameObject.AddComponent<Image>();
+                clearConditionPlate.raycastTarget=false;
+                DeliverySharedArtwork.Label(plate,"ClearCondition","클리어 조건",Vector2.zero,new Vector2(116,36),25);
+            }
+            // 결과 원화에 남아 있던 금액 기준 문구 위에 현재 조건의 제목을 표시한다.
+            clearConditionPlate.color=success?new Color32(233,217,189,255):new Color32(208,213,183,255);
+            DeliveryAssetLayout.Place(clearConditionPlate.rectTransform,resultImage,
+                success?new Rect(165,449,285,75):new Rect(217,424,234,70));
         }
         void OnDisable()
         {
