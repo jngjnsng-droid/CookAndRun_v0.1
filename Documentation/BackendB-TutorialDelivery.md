@@ -1,5 +1,9 @@
 # 튜토리얼 현관 배달 연결
 
+실제 튜토리얼 배달은 도착지 대사 → 주문 요청사항 열기 → 배달지 확인 → 주문창 닫기 → 이동 안내 순서로 표시한다. `GuidedKitchenTutorial`은 이동 안내부터 `TutorialDeliveryController.GuidedTravelReady`를 true로 갱신해 현관 F 입력을 연다. 첫 F 입력 뒤 `GuidedDoorDialoguePending`을 읽어 주문 조건 대사를 띄우고, 다음 입력을 `ConfirmGuidedDoorDialogue`로 전달해 기존 배달 메뉴를 연다. 판정과 재시도는 기존 경로를 사용한다. 독립 연습 씬에서는 기존 F 입력으로 바로 배달 메뉴를 연다.
+
+현관에 정상 배달한 봉투의 완료 안내가 표시될 때 `IsShowingDoorstepCompletion`을 읽어 셰프의 인사를 띄운다. 인사는 완료 연출과 함께 자동으로 닫힌다. 실제 결과가 저장되면 `Stage1HUD`가 주문창을 접고, 연출 종료 후 기존 `TutorialDeliveryView`가 좌측 하단에 음식·배달 조건 판정과 계속하기 버튼을 표시한다. 셰프 대사와 상단 안내는 주방과 같은 프레임·색·글꼴을 사용한다. 배달 결과의 바탕은 `Assets/Sprites/stage1/UI/Results/delivery_result_panel_v1.png`의 빈 칸 원화를 사용한다. 봉투와 확인 창은 기존 원화를 유지하며 튜토리얼 배달에서 금색을 줄인다.
+
 최신 저장 구도는 `DeliveryCloseupSetup.Build`의 V3다. [현재 상태 및 직접 입력 검토 제한](Delivery-Work-Status.md), [최신 검증 자료](DeliveryValidation/Closeup/README.md)를 우선한다. 아래 V2는 이전 기록이다.
 
 ## 2026-11-04 전신 수령·퇴장·닫힘 표시

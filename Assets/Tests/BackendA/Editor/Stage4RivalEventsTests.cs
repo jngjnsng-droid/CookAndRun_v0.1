@@ -1097,7 +1097,7 @@ public sealed class Stage4RivalEventsTests
                 yield return PressParkInteract(delivery);
                 yield return null;
                 Assert.IsTrue(delivery.ActivateInteractionSlot(stage == 4 ? 1 : 3));
-                delivery.SelectBag("ui-comparison");
+                yield return DeliveryInteractionLayoutTests.HoverAndClickBag(view, "ui-comparison");
                 delivery.OpenConfirmation();
                 yield return null;
                 var window = (RectTransform)view.window.transform;
@@ -1111,7 +1111,18 @@ public sealed class Stage4RivalEventsTests
                 Assert.AreSame(art.confirmPanel, view.window.GetComponent<Image>().sprite);
                 Match("Confirmation width and height", window.rect.size);
                 Match("Confirmation button position", ((RectTransform)view.primary.transform).anchoredPosition);
-                Assert.Less(window.anchoredPosition.x, 0);
+                var canvas=(RectTransform)view.transform;
+                var windowBounds=DeliveryUiLayout.Bounds(window,canvas);
+                var orderCard=(RectTransform)hud.ordersPanel.transform;
+                if(DeliveryUiLayout.Visible(orderCard))
+                    Assert.IsFalse(windowBounds.Overlaps(DeliveryUiLayout.Bounds(orderCard,canvas)));
+                if(delivery.firstPerson.npc.gameObject.activeInHierarchy)
+                {
+                    var portrait=stage==4?(Rect)Call(delivery.firstPerson,"ParkBodyBounds",canvas):delivery.firstPerson.Stage3FaceBounds(canvas);
+                    Assert.IsFalse(windowBounds.Overlaps(portrait));
+                }
+                Assert.That(((RectTransform)view.primary.transform).anchoredPosition.x,Is.GreaterThan(0));
+                Assert.That(((RectTransform)view.secondary.transform).anchoredPosition.x,Is.LessThan(0));
                 Stage3TugPlayTests.Capture("DeliveryUiStage" + stage + "_Confirmation");
                 view.primary.onClick.Invoke();
 
@@ -1373,21 +1384,36 @@ public sealed class Stage4RivalEventsTests
         var viewport = (RectTransform)panel.Find("OrderViewport");
         var details = viewport.Find("Details");
         var burger = order.expected.burgers.Single();
+        var foodSection = panel.Find("FoodSection").GetComponent<Button>();
+        var deliverySection = panel.Find("DeliverySection").GetComponent<Button>();
+        Assert.AreEqual(!automatic, foodSection.gameObject.activeInHierarchy);
+        Assert.AreEqual(!automatic, deliverySection.gameObject.activeInHierarchy);
+        if (!automatic)
+        {
+            foodSection.onClick.Invoke();
+            yield return null;
+        }
         OrderBoardAssertions.Picture(panel, order);
         Assert.IsNull(details.Find("LayerOrder_0"));
         var request = details.Find("SpecialRequest").GetComponent<Text>();
         Assert.AreEqual(order.requestText, request.text);
         Assert.LessOrEqual(request.preferredHeight, request.rectTransform.rect.height + .25f);
-        Assert.AreEqual("인상착의", details.Find("RecipientHeading").GetComponent<Text>().text);
-        var recipient = details.Find("RecipientAppearance").GetComponent<Text>();
-        Assert.AreEqual(ParkClues[order.customerId], recipient.text);
-        Assert.LessOrEqual(recipient.preferredHeight, recipient.rectTransform.rect.height + .25f);
         Assert.IsFalse(panel.GetComponentsInChildren<Text>().Any(text => text.text.Contains("번지")));
         var total = details.Find("TotalIngredients_0").GetComponent<Text>();
         StringAssert.Contains($"전체 재료 총 {burger.ingredients.Sum(item => item.count)}개", total.text);
         var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(viewport, total.transform);
         Assert.GreaterOrEqual(bounds.min.y + .25f, viewport.rect.yMin);
         Assert.LessOrEqual(bounds.max.y - .25f, viewport.rect.yMax);
+
+        if (!automatic)
+        {
+            deliverySection.onClick.Invoke();
+            yield return null;
+        }
+        Assert.AreEqual("인상착의", details.Find("RecipientHeading").GetComponent<Text>().text);
+        var recipient = details.Find("RecipientAppearance").GetComponent<Text>();
+        Assert.AreEqual(ParkClues[order.customerId], recipient.text);
+        Assert.LessOrEqual(recipient.preferredHeight, recipient.rectTransform.rect.height + .25f);
 
         var root = (RectTransform)hud.transform;
         var panelBounds = DeliveryUiLayout.Bounds(panel, root);
@@ -1400,15 +1426,22 @@ public sealed class Stage4RivalEventsTests
         Assert.Greater(panelBounds.yMin, root.rect.yMin);
         Assert.Less(panelBounds.xMax, root.rect.xMax);
 
-        if (!capture) yield break;
-        string kind = RecipeGroup(order) == 0 ? "PattyFree" : RecipeGroup(order) == 2 ? "BurgerAndCola" : "Basic";
-        string name = "Stage4OrderBoard_" + (automatic ? "Door_" : "Tabs_") + kind;
-        Stage3TugPlayTests.Capture(name + "_16x9");
-        Camera.main.aspect = 4f / 3;
-        yield return null;
-        Stage3TugPlayTests.Capture(name + "_4x3", 1024, 768);
-        Camera.main.aspect = 16f / 9;
-        yield return null;
+        if (capture)
+        {
+            string kind = RecipeGroup(order) == 0 ? "PattyFree" : RecipeGroup(order) == 2 ? "BurgerAndCola" : "Basic";
+            string name = "Stage4OrderBoard_" + (automatic ? "Door_" : "Tabs_") + kind;
+            Stage3TugPlayTests.Capture(name + "_16x9");
+            Camera.main.aspect = 4f / 3;
+            yield return null;
+            Stage3TugPlayTests.Capture(name + "_4x3", 1024, 768);
+            Camera.main.aspect = 16f / 9;
+            yield return null;
+        }
+        if (!automatic)
+        {
+            foodSection.onClick.Invoke();
+            yield return null;
+        }
     }
 
     static IEnumerator FollowUntilCatchable(Component rival, Stage1DeliveryController delivery, bool awayFromDoors = false)

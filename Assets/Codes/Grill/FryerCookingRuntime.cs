@@ -76,10 +76,13 @@ namespace CookAndRun.Cooking
                 if (!GameplayLoadingBridge.IsKitchenScene(scene) && scene != "Making_Burger") return;
             }
             float delta = packing ? Time.unscaledDeltaTime : Time.deltaTime;
+            TutorialGuideStep? step = GameplayLoadingBridge.IsTutorialMode ? GameplayLoadingBridge.GuideStep : null;
             foreach (var slot in slots) {
                 var before = slot.State;
-                if(slot.State==PattyState.Cooking && GameplayLoadingBridge.ConsumeTutorialCookingSkip(true))
-                    slot.Tick(System.Math.Max(0,slot.CookSeconds-slot.ElapsedSeconds));
+                if (step == TutorialGuideStep.ReturnToFryer) slot.Overcook();
+                else if (step == TutorialGuideStep.FryFries || step == TutorialGuideStep.TakeDrink) slot.TickUntilCooked(delta);
+                else if (before == PattyState.Cooking && GameplayLoadingBridge.ConsumeTutorialCookingSkip(true))
+                    slot.TickUntilCooked(slot.CookSeconds - slot.ElapsedSeconds);
                 else slot.Tick(delta);
                 string scene = SceneManager.GetActiveScene().name;
                 if (before == PattyState.Cooking && slot.State == PattyState.Cooked && (GameplayLoadingBridge.IsKitchenScene(scene) || scene == "Making_Burger"))

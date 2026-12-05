@@ -57,7 +57,8 @@ public sealed class DeliveryPauseMovementTests
                 movement.GetType().GetField("runSpeed").SetValue(movement, 99f);
                 movement.GetType().GetField("allowRunning").SetValue(movement, false);
                 player.SetActive(true);
-                var expected = GameplayLoadingBridge.GameplayMovementSpeeds(name == "Stage5_Delivery" ? "Stage5_Kitchen" : "Kitchen");
+                bool tutorial = name == "Tutorial_delivery";
+                var expected = tutorial ? new Vector2(4f, 5.6f) : new Vector2(5f, 7f);
                 Assert.AreEqual(expected.x, Read(movement, "walkSpeed"), name);
                 Assert.AreEqual(expected.y, Read(movement, "runSpeed"), name);
                 Assert.IsTrue((bool)Read(movement, "allowRunning"), name);

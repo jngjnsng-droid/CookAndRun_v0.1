@@ -228,7 +228,12 @@ namespace CookAndRun.Cooking
                 if (before == PattyState.Empty) slot.activeCookSeconds = 0;
                 else if (slot.activeCookSeconds <= 0) slot.activeCookSeconds = NextCookSeconds;
                 float duration = slot.activeCookSeconds > 0 ? slot.activeCookSeconds : NextCookSeconds;
-                if(Time.timeScale>0 && slot.model.State==PattyState.Cooking && GameplayLoadingBridge.ConsumeTutorialCookingSkip(false))
+                if (GameplayLoadingBridge.IsTutorialMode && !GameplayLoadingBridge.TutorialBurnExplained && GameplayLoadingBridge.GuideStep == TutorialGuideStep.CookPatty)
+                {
+                    // 첫 시도에는 완성/회수 구간 없이 정확히 1초에 탄다.
+                    if (GameplayLoadingBridge.CanGuideTutorial) slot.model.Tick(Time.deltaTime, 1, 0);
+                }
+                else if(Time.timeScale>0 && slot.model.State==PattyState.Cooking && GameplayLoadingBridge.ConsumeTutorialCookingSkip(false))
                     slot.model.Tick(System.Math.Max(0,duration-slot.model.ElapsedSeconds),duration,burnAfterSeconds);
                 else slot.model.Tick(Time.deltaTime,duration,burnAfterSeconds);
                 if (before == PattyState.Cooking && slot.model.State == PattyState.Cooked)
@@ -262,6 +267,9 @@ namespace CookAndRun.Cooking
 
         private bool CanInteract()
         {
+            if (GameplayLoadingBridge.IsTutorialMode &&
+                (GameplayLoadingBridge.GuideStep != TutorialGuideStep.CookPatty ||
+                (TutorialPattyState == PattyState.Burnt && !GameplayLoadingBridge.TutorialBurnExplained))) return false;
             if (player != null && !CookAndRun.Stage5.Stage5KitchenPresentation.CanUseKitchenAt(player.position)) return false;
             if (!isActiveAndEnabled || player == null || inputBlocked || BurgerAssemblyOverlay.BlocksKitchenInput || Time.timeScale <= 0f ||
                 flow == null || flow.IsLoading ||
@@ -279,6 +287,7 @@ namespace CookAndRun.Cooking
             int result = -1;
             for (int i = 0; i < slots.Length; i++)
             {
+                if (GameplayLoadingBridge.IsTutorialMode && i != 0) continue;
                 if (slots[i].interactionPoint == null) continue;
                 float distance = ((Vector2)(player.position - slots[i].interactionPoint.position)).sqrMagnitude;
                 // 동거리면 왼쪽(작은 인덱스) 유지. Z 거리는 비교하지 않는다.

@@ -19,10 +19,9 @@ namespace CookAndRun.Opening
         int token;
         bool running, skip, captured;
         GameObject canvasRoot, actorRoot;
-        Image fade, speech;
-        Text dialogue;
+        Image fade;
+        StageCutsceneDialogue dialogue;
         bool ownsSettings;
-        Sprite speechSprite;
         Camera view;
         CinemachineBrain brain;
         PlayerMovement movement;
@@ -94,7 +93,7 @@ namespace CookAndRun.Opening
                         yield return Pose(frame);
                     if(skip || !Current)break;
                     string line=(cue.line??"").Replace("{competitor}",settings.competitorName);
-                    Say(line);
+                    Say(line, ChefPortraits[Mathf.Min(beat,ChefPortraits.Length-1)]);
                     // 기존 엔딩처럼 전체 문장을 즉시 표시. 긴 문장은 글자 수 기반 최소 읽기 시간을 보장한다.
                     yield return Animate(Mathf.Max(cue.readSeconds,line.Length/Mathf.Max(1,settings.charactersPerSecond)),null);
                     Say(null);
@@ -106,6 +105,12 @@ namespace CookAndRun.Opening
             finally { if(running && isActiveAndEnabled && Current)StartCoroutine(CookAndRun.Presentation.SceneTransition.RevealResult(Finish));else Finish(); }
         }
         float FrameSeconds(int i)=>settings.frameSeconds!=null && i<settings.frameSeconds.Length?Mathf.Max(0,settings.frameSeconds[i]):.3f;
+        static readonly StagePortrait[] ChefPortraits =
+        {
+            StagePortrait.TiredRelief, StagePortrait.Recalling, StagePortrait.Recalling,
+            StagePortrait.Suspicious, StagePortrait.Suspicious, StagePortrait.Worried
+        };
+
         IEnumerator Pose(int i){if(!skip && Current)actor.sprite=settings.characterFrames[i];yield return Animate(FrameSeconds(i),null);}
         IEnumerator Animate(float seconds,Action<float> update)
         {
@@ -114,7 +119,8 @@ namespace CookAndRun.Opening
             {elapsed+=Time.unscaledDeltaTime;update?.Invoke(Mathf.Clamp01(elapsed/Mathf.Max(.001f,seconds)));yield return null;}
             update?.Invoke(1);
         }
-        void Say(string line){speech.gameObject.SetActive(!string.IsNullOrEmpty(line));dialogue.text=line??"";}
+        void Say(string line, StagePortrait portrait = StagePortrait.None, string speaker = "버거 셰프")
+            => dialogue.Show(line, portrait, speaker);
         bool Capture()
         {
             movement=FindFirstObjectByType<PlayerMovement>(); view=Camera.main;
@@ -157,10 +163,9 @@ namespace CookAndRun.Opening
             canvasRoot=new GameObject("Stage3EndingCanvas",typeof(RectTransform),typeof(Canvas),typeof(GraphicRaycaster));
             canvasRoot.transform.SetParent(transform,false);
             var scaler=canvasRoot.AddComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution=new Vector2(1280,720);scaler.matchWidthOrHeight=.5f;
+            scaler.referenceResolution=new Vector2(1920,1080);scaler.matchWidthOrHeight=.5f;
             var canvas=canvasRoot.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=32760;
-            EndingDialogueView.Build(canvasRoot.transform,"Stage3Ending",out speech,out dialogue,out speechSprite);
-            CutsceneSpeechLayout.Attach(speech,dialogue,()=>thief!=null && thief.enabled?thief:actor,()=>view);
+            dialogue = new StageCutsceneDialogue(canvasRoot.transform, "Stage3EndingSpeech", "Stage3EndingDialogue");
             fade=Image("Stage3EndingFade",canvasRoot.transform);SetFade(0);
 
         }
@@ -192,7 +197,6 @@ namespace CookAndRun.Opening
             hiddenCanvases.Clear();
             if(actorRoot!=null){actorRoot.SetActive(false);Destroy(actorRoot);}
             if(canvasRoot!=null){canvasRoot.SetActive(false);Destroy(canvasRoot);}
-            if(speechSprite!=null)Destroy(speechSprite);
             if(Current)GameplayLoadingBridge.CompleteStage3Ending(token);
             if(ownsSettings){Destroy(settings);settings=null;ownsSettings=false;}
             running=false;

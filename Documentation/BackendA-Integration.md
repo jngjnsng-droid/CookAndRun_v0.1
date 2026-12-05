@@ -758,15 +758,16 @@ NPC가 문을 닫을 때 `handleGrip`의 복제 손을 표시하지 않는다. `
 
 - 검증: `Assets/Tests/BackendA/Editor/TutorialRefreshTests.cs`의 소개 확인 전 시계 잠금, 이동·달리기 뒤 규칙 확인, 무제한/무목표 세션, 실제 11단계 조립, 목적지 요청 자동 펼침, 봉투별 변경 재료/음식 3개 표시가 통과했다. 960×540/1280×720 화면 및 기존 이동·키보드 조립·주문·배달 재시도를 포함한 관련 검사 22개 최종 통과. 세부 결과와 화면은 `Documentation/TutorialRefreshValidation`에 있다.
 
-## 튜토리얼 설명 순서·조리 학습·상단 배치 보완
+## 튜토리얼 설명 순서·조리 학습·안내 배치
 - 최신 흐름은 **스토리 종료 → Cook & Run! 좌우 안내(왼쪽 연습 소개, 오른쪽 규칙·타이머 도식) → Let's Cook and Run! → 주문 확인 → 이동/달리기 → 조리**다. 이전 절의 “달리기 뒤 규칙 설명” 배치는 대체한다. 튜토리얼 자체에는 시간·금액 제한을 추가하지 않는다.
 - 소개의 단일 시작 버튼에서 `GameFlowController.ConfirmTutorialRules()`가 `TutorialGuide.RulesExplained`를 기록한 뒤 `ConfirmTutorialBriefing()`을 요청한다. 새 회차 Reset은 두 확인을 초기화한다. 정상 흐름의 달리기 완료는 곧바로 CookPatty로 진행한다. 종전 StageRules 값은 확인하지 않은 회차의 호환 경로로 유지한다.
-- 첫 주문을 펼친 동안에는 기존 안내 카드/닫기 문구/화살표 옆 설명을 숨기고, 빨간 X의 실제 위치를 화살표만 가리킨다. 주문/닫기 버튼 동작과 주문 데이터는 유지한다.
+- 첫 주문을 펼치면 화살표와 외곽선이 변경 재료 내역을 가리킨다. 설명창의 `space-다음으로`는 한 번 눌러 사이드·음료, 닫기 순으로 넘긴다. 주문/닫기 버튼 동작과 주문 데이터는 유지한다.
 - 이동/달리기 눌림 키는 원본 아틀라스 UV에서 밝은 키 면만 주황색으로 바꾼다. 별도 강조 이미지나 크기 변경 없이 원본 외곽선·글자·알파·가로세로 비율을 유지한다.
-- 패티/튀김을 실제 시작한 뒤 `TutorialCookingLesson`이 상단에서 조리 중/완성/탐 이미지와 노란색·빨간색 게이지를 설명한다. 원본 음식/게이지 Sprite는 유지하며 가로세로 비율을 보존한다. 시간은 실제 GrillSystem/FryerSystem 설정을 읽는다. 현재 설정은 패티 8초, 튀김 12초, 완성 후 탐까지 각각 5초다.
-- 각 조리기구 위의 설명은 이동/시간/클릭을 잠그지 않는다. 문구는 `Space · 스킵하기`다. Space를 새로 누르면 `ConfirmTutorialCookingLesson(bool fries)`가 해당 튜토리얼 조리 단계의 요청을 한 번 수락한다. 로딩/정지/다른 단계/중복 요청은 false다. 자연 완성 또는 단계 이탈 시 설명을 닫는다.
+- `TutorialCookingLesson`은 패티 첫 과열/재조리와 감자튀김 재조리에서 조리 중/완성/탐 이미지와 게이지를 설명한다. 표기 시간(초)은 실제 `GrillSystem`/`FryerSystem` 설정을 읽는다.
+- 패티 보관 뒤 `FryFries`에서 실제 바구니 투입을 `friesStarted`로 관측하면 `TakeDrink`로 넘어간다. 주문한 음료가 보관함에 들어오기 전까지 첫 바구니는 완성 상태에서 대기한다. `drinks`에 주문 음료 수량이 들어오면 `ReturnToFryer`로 진행하고 조리 시간 소유자가 바구니를 태운다. 안내는 바구니에 접근해 탄 대사를 넘긴 뒤 `atFryer`와 `friesBurnt`를 `ObserveTutorialGuide`에 전달해 `RetryFries`로 진행한다. 탄 바구니 폐기, 새 감자 투입, 완성 회수는 기존 F 상호작용을 사용하며 `fries`에 실제 회수 수량이 들어오면 `AssembleBurger`로 진행한다.
+- 오프닝 애니메이션의 `space:skip`은 1.5초 홀드다. 조리 연습의 S 입력은 `ConfirmTutorialCookingLesson(bool fries)`로 요청한다. 패티 단계의 조리 카드와 튀김 재시도 조리 카드에서 한 번 수락하며, 첫 튀김·음료 단계·로딩·정지·중복은 false다. 자연 완성 또는 단계 이탈 시 설명을 닫는다.
 - B의 기존 조리 시간 소유자는 Cooking 슬롯 Tick 전에 `ConsumeTutorialCookingSkip(bool fries)`를 호출한다. true일 때 해당 슬롯을 완성 시점까지 한 번만 진행하고 false면 정상 deltaTime을 사용한다. 읽기 플래그는 스킵 요청 기록일 뿐 지속적인 자동 완성 조건이 아니다. F 회수/음식 지급/탄 음식 폐기 및 본편 시간 설정은 유지한다.
-- 안내 카드는 화면 상단을 우선 사용하며 실제 주문·포장 영역과 활성 버튼 영역을 피한다. 조립 안내의 종전 왼쪽 아래 배치를 대체한다. 조리 상태 설명도 상단에서 표시하고 실제 그릴/튀김기를 가리지 않는다.
+- 셰프 대사는 화면 하단에 표시한다. 주방에서 `Stage1HUD.ReadingChefDialogue`가 참이면 이동·주문서·조립 입력을 보류한다. 조립대에서는 실제 주문 순서에 맞춰 추가 치즈를 올릴 때와 양파 차례를 건너뛸 때 한 번씩 대사를 표시한다. 다음으로 버튼이나 새 Space 입력으로 대사를 닫으면 상단 중앙에 조작 설명을 표시한다. 다음 입력을 기다리는 설명창의 오른쪽 아래에는 작은 `space-다음으로` 문구가 깜빡인다.
 
 - `KitchenOpening`은 BeforeSceneLoad에서 `GameplayLoadingBridge.RunReset`에 재생 허용 핸들러를 한 번 연결한다(같은 핸들러 제거 후 재등록). 새 0번 회차 재선택 때도 스토리/규칙/연습 예고를 다시 표시하며 일반 씬 왕복은 재생을 초기화하지 않는다.
 - 조리 설명은 이미 포장 창이 소유한 잠금과 중첩하지 않고 일반 조작 허용 상태에서만 시작한다. 포장 창이 열려 있다면 닫은 뒤 설명을 표시한다. 버튼 설명의 중복 작은 말풍선은 줄이고, 월드 대상 설명은 상단에서 실제 활성 버튼을 피해 표시한다.
@@ -789,7 +790,8 @@ NPC가 문을 닫을 때 `handleGrip`의 복제 손을 표시하지 않는다. `
 - 기존 조리 설명의 Begin/End 잠금을 제거했다. 패티/튀김을 올린 뒤에도 일반 이동/조리 진행을 유지하고, 안내 그래픽은 클릭을 가로채지 않는다. 실제 일시정지·로딩은 기존 규칙대로 조리를 멈춘다.
 - `TutorialPattyLessonRead`/`TutorialFriesLessonRead`는 수락된 Space 입력의 읽기 기록이다. B가 이 값을 지속적인 자동 완성 조건으로 사용하면 안 된다. 새 회차는 기록과 미소비 요청을 모두 초기화한다. Consume 요청은 재화나 음식을 지급하지 않는다.
 - PackingPanel 원본에 포함된 포장 버튼을 그대로 사용하며, 별도 PackButton 이미지를 덧씌우지 않는다. 같은 위치의 투명 Image가 클릭만 받는다.
-- 소개는 원본 규칙판의 실제 목재 프레임 영역을 Sprite로 표시하고, 프레임 중심에 시작 버튼을 배치한다. 원본 PNG/meta는 보존한다.
+- 튜토리얼 주방 오프닝 종료 시 KitchenOpening이 ConfirmTutorialRules()와 ConfirmTutorialBriefing()을 순서대로 호출한다. 첫 주문은 E/왼쪽 위 버튼으로 열고 재료와 사이드 대사는 Space, 닫기는 E/X로 진행한다.
+- 첫 철판의 첫 패티는 조작 가능한 게임 시간 1초에 바로 탄다. 탄 상태의 대사에서 Space를 누르면 프론트가 GameFlowController.ConfirmTutorialBurn()을 호출한다. B는 TutorialBurnExplained를 읽어 F 폐기를 허용하고, 다음 F부터 일반 조리 시간을 사용한다. 이미지 설명창에서 새 패티가 조리 중일 때만 Space 스킵을 요청한다. 폐기·회수는 철판이 처리하며 프론트에서 음식을 추가하거나 시간을 변경하지 않는다.
 - 검증은 `Documentation/TutorialFreeCookingValidation`의 고유 6개 통과 결과와 최신 캡처를 따른다. 조리 중 입력 허용/이동 물리/시간 증가, Space 단발 소비, 자연 완성과 재조리 대기, 실제 일시정지, 버튼 중복 제거를 확인했다. 이전 잠금 기반 조리 설명 검증 기록은 대체된다.
 
 
@@ -943,7 +945,7 @@ B 정산 확정 후 기존 `PublishStage1Settlement()`를 호출하면 챕터 2�
 
 ## 컷신 말풍선 공통 배치
 
-- 튜토리얼 KitchenOpening, 1·2·3번 오프닝(공유 오프닝을 사용하는 후속 단계 포함), 1·2·3번 엔딩의 기존 말풍선에 `CutsceneSpeechLayout`을 연결한다. 새로운 이미지/씬/프리팹은 추가하지 않는다.
+- 1·2·3번 오프닝(공유 오프닝을 사용하는 후속 단계 포함), 1·2·3번 엔딩의 기존 말풍선에 `CutsceneSpeechLayout`을 연결한다. 새로운 이미지/씬/프리팹은 추가하지 않는다.
 - 1280×720 기준 폭 540, 원본 말풍선 비율 유지, 공통 글자 크기 24(긴 문장 최소 18), 동일 내부 여백을 사용한다. 화면 폭이 좁으면 바깥 여백을 남기고 줄인다.
 - 기존 actor의 발 기준 X와 머리 위 Y를 화면 좌표로 변환해 꼬리가 주인공을 향하도록 배치한다. unscaled 재생/카메라 이동 중에도 매 프레임 및 렌더 직전 갱신한다. 화면 밖으로 나가지 않게 제한한다.
 - 3번 오프닝의 경쟁사 회의 중에는 숨겨진 주방 주인공을 추적하지 않고 화면 상단의 공통 크기를 사용한다. 주방 복귀 후 자동으로 주인공 추적을 사용한다.
@@ -1415,3 +1417,35 @@ Stage2만 `stage2`의 학교 주문·포장 시계·C 즉시 은신·F부터 1�
 - 실행 중 PNG 파일 잠금과 기존 자료 덮어쓰기를 피하기 위해 신고 테스트의 새 캡처는 `Logs/Stage5FoulValidation`에 기록한다. 자동화 결과는 기존 `Documentation/Stage5FoulValidation/Results.xml`을 사용한다.
 - 결승 여정 테스트 캡처도 `Logs/Stage5Validation`에 기록한다. 전체 오프닝이 재생되는 재도전 대기는 stage5 원본과 동일하게 최대 90초를 허용한다. 신고 키 입력 검사는 테스트용 InputSettings 복제본에서 게임 뷰 입력을 허용한 뒤 원래 설정을 복구한다. 실제 게임의 입력 설정은 변경하지 않는다.
 - Test 통합 검증에서는 신고·심판·음성 이동 정지, 모든 배달 씬 이동/ESC, 결승 설정·직접 진입·주방 왕복·재도전과 구매 기계 유지 등 20개의 개별 검사를 재실행 포함 모두 확인했다. 최종 주방 결과는 `Stage5FoulValidation/Results.xml`, 정상 설정의 구매 기계/재도전 재검증 결과는 `Stage5FoulValidation/MachineResults.xml`에 기록한다. 중간 실행의 키 입력·PNG 잠금·조립창 가독성 실패는 재검증 후 통과했으며 관련 실행 로그는 `Logs/Stage5TestBranch*`에 남긴다.
+
+## tutorial / Test 병합 연결 보완
+
+- 공용 `Stage1OrderBoard`는 모든 스테이지의 주문 표시를 `SchoolOrderBoard`에 위임한다. 튜토리얼의 `SetTutorialKitchenSize` 연결도 이 경로로 전달하며 첫 주문의 재료·사이드 설명 대상(`TutorialChangesRow`, `TutorialFoodsHeading`)을 유지한다.
+- 튜토리얼은 기존 중앙 안내와 포장 배치를 유지한다. 본편의 통합 주문서·포장 개선 및 이동 연출 차단은 함께 사용하되, 사장 대사 중 입력 제한과 첫 주문 확인 중 이동 제한도 유지한다.
+- 표시 담당은 주문·재고·시간을 직접 변경하지 않는다. 기존 진행 요청은 `GameFlowController`를 통하며 `Session`은 표시/판정용 조회로 사용한다.
+- 병합 검증: 별도 복사본의 Unity 6000.0.65f1 EditMode 집중 검사 77개 중 57개 통과, 20개 실패. 조리 안내 관련 실패 4개는 병합 전 tutorial에서도 재현했다. 나머지 실패 원인은 미확정이며 전체 통과를 의미하지 않는다. 결과는 `TutorialTestMergeValidation/`에 보관한다.
+
+- 첫 패티 과열 안내 복구: 첫 패티가 타면 하단에 “앗... 불조절 좀 해야겠다. 패티가 타버렸네...”와 기존 패티 굽는 과정 설명(조리·완성·탐 이미지/게이지)을 함께 표시한다. 과정 설명 아래 문구는 “F 키를 눌러서 패티를 치우세요.”이며 별도 F 키 이미지 카드는 만들지 않는다. 대사를 Space/다음 버튼으로 넘길 때만 기존 `GameFlowController.ConfirmTutorialBurn`을 호출한다. 확인 전에는 폐기할 수 없으며, 확인 후 F로 치우고 새 패티를 올릴 때도 같은 과정 설명을 유지하며 조리 시간 안내로 전환한다. 시스템 메뉴 중에는 확인하지 않는다.
+- 검증: `TutorialLessonRevisionTests.PattyCooksNaturallyWithoutSpaceAndLessonCloses` 통과. 첫 과열 시 대사·기존 조리 과정 이미지 동시 표시, 확인 전 폐기 차단, 시스템 메뉴 중 확인 차단, 대사 확인 후 폐기·새 패티 자연 조리·회수를 검사했다. 결과와 화면은 `TutorialBurnValidation/`에 보관한다.
+
+- 튜토리얼 오프닝 `KitchenOpening.Skip()`은 현재 구도에서 0.25초 페이드 아웃 → 카메라/배우 복원 → 0.4초 페이드 인 후 첫 주문 확인으로 이어진다. 기존 입력 차단 이미지를 재사용하며 전환 완료까지 로딩 잠금을 유지한다. 중복 스킵은 무시하고 시스템 메뉴 중에는 전환을 멈춘다.
+- 스킵 전환 검증: `SkippingPhonePreservesBriefingAndFirstOrder`, `DisablingDuringPhoneRestoresPlayerCameraAndLoading`, `PhoneBalanceSighNewsDreamAndFirstOrderKeepGameplayState` 3개 통과. 페이드 중 카메라 유지·입력 차단·메뉴 일시정지와 완료 후 첫 주문/재화 보존을 확인했다. 결과는 `TutorialSkipValidation/`에 보관한다.
+## 1~5스테이지 컷신 대사창
+
+오프닝과 엔딩의 대사는 튜토리얼과 같은 하단 대사창에 상반신 초상화, 화자 이름, 본문을 표시한다. 각 컷신이 문장을 표시할 때 화자와 표정을 지정하며, `Assets/Resources/StageDialoguePortraits.asset`에 연결된 PNG를 읽는다. 1·3·4번 오프닝 일부는 기존 튜토리얼 표정을 사용한다. 초상화 참조가 빠지면 이름과 대사는 계속 표시된다.
+
+대사 자동 진행, Space 스킵, 본편 인계와 정산은 기존 컷신 흐름을 따른다. 3번 회의실과 주방, 5번 오프닝의 발화 중 반복 동작은 초상화 전환으로 바꿨다. 월세 고지서, 리뷰, 재료, 기사와 증거 컷처럼 장면을 설명하는 소품과 이동·전환 연출은 이어서 표시한다. 재화·영업 시간·판정은 기존 `GameFlowController`가 관리한다.
+
+## 14주차 디테일 2차: 공통 주문창·배달 창·달리기 (2026-12-05)
+
+이 절은 위 「tutorial / Test 병합 연결 보완」의 "튜토리얼은 기존 중앙 안내 배치 유지"와 `SetTutorialKitchenSize` 사용을 대체한다.
+
+- **튜토리얼 주방·조립 주문창**: `Stage1HUD`는 `SetTutorialKitchenSize(Vector2.zero)`로 전용 크기를 해제하고 1~5스테이지와 같은 `SetCookingLayoutHeight` 경로(Stage형: 음식 왼쪽 · 조리 재료 오른쪽)를 쓴다. 튜토리얼 폭은 `SchoolOrderBoard.TutorialStudioWidth`이며 재료는 3열이다. 첫 주문 변경 내역은 제목 줄 오른쪽 `TutorialChanges`에 고정하고 `TutorialChangesRow`로 노출한다. `TutorialFoodsHeading`은 음식 제목을 가리킨다.
+- **튜토리얼 조립 배치**: 주문창은 주문 버튼 바로 아래에서 시작해 `BurgerAssemblyHud.FinishButton` 왼쪽까지 펼친다. 재료 통 윗변(`BurgerAssemblyHud.IngredientTopIn`, HUD UI 단위) 위에는 다음 재료 화살표용 띠를 남긴다. 안내 카드는 조립 중 조리대 왼쪽 아래에 두고 남는 높이에 맞춰 줄인다. 재료 이름표는 카드 제목과 같아 화살표만 표시한다. 주방에서 주문창이 보이면 카드는 오른쪽 위, 그 밖에는 기존 상단 가운데다. 카드가 상단에 있을 때만 완성·뒤로 버튼을 카드 오른쪽에 모은다.
+- **배달 이동 중 주문창**: 직접 펼친 탭 주문창(음식·재료 / 배달 조건)은 75% 글자·간격을 쓴다. 재료는 3열이며, 높이는 표시 내용에 맞춘다(최대 높이를 넘으면 기존 스크롤). 포장 화면의 주문창과 현관 자동 주문창은 기존 배치를 유지한다.
+- **배달 창 회색 통일**: 가방·봉투 내용·전달 확인·결과 창은 튜토리얼과 1~5스테이지 모두 `DeliverySharedArtwork.MuteTutorialPanel` 회색 원화를 쓴다. 튜토리얼 결과도 스테이지와 같은 두꺼운 `resultPanel` 원화와 금색 확인 버튼을 쓴다. 인물이 보이는 현관에서 가방을 열면 가방을 주문창 아래 높이에 맞춘다. 봉투 내용 창은 같은 배율로 가방 오른쪽(공간이 없으면 왼쪽)에 붙이고, 위쪽 주문창과 겹치면 줄인다. 전달 확인 창 위치 규칙(화면 중앙 하단, 인물·주문창과 겹칠 때만 옆으로 이동)은 그대로다.
+- **포장 선택 표시**: 선택한 음식 칸은 모든 스테이지에서 `PackingView.SelectedSlotColor`(진한 주황)로 채운다. 선택·포장 판정은 `PackingController`가 그대로 담당한다.
+- **달리기 재생 속도**: `PlayerMovement.RunCyclesPerSecond(입력)`은 `입력 × runSpeed × MovementSpeedScale ÷ (RunStrideBodyHeights × 표시 키)`다. 씬 이름별 고정 주기를 없애 튜토리얼·주방·1~5스테이지 배달이 같은 보폭(키의 2.2배)으로 보인다. 표시 키는 시작 시 배달 표시 Renderer(없으면 원본 Sprite × 월드 배율)로 한 번 읽는다. 이동 속도·판정·시간은 변경하지 않는다.
+- **튜토리얼 배달 행동 안내 문구**: "○○ 버튼을 클릭하거나 N번 키를 누르세요"의 버튼 이름은 `TutorialDeliveryView.actionLabels`에 저장된 버튼 라벨(원화에 새겨진 이름, 예: `문 앞에 두기`)을 그대로 쓴다. 라벨이 비어 있을 때만 `DeliveryJudge.ActionName`을 쓴다. 버튼 원화를 바꾸면 해당 라벨 텍스트도 같은 이름으로 맞춘다.
+- **학교 현금 결제 확정 버튼**: `거스름돈 주고 전달`은 공용 확정 버튼 크기(154×48) 안에 두 줄로 들어가도록 16pt로 표시한다.
+- 위 화면 코드는 주문·재고·재화·시간을 직접 변경하지 않는다. 진행 요청은 기존처럼 `GameFlowController`를 통한다.

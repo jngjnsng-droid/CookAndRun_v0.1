@@ -33,8 +33,9 @@ namespace CookAndRun.Opening
             PrepareThiefScene();
             ShowAlley();
             yield return Animate(settings.thiefTransitionSeconds,t=>SetFade(1-Mathf.SmoothStep(0,1,t)));
-            foreach(var cue in settings.thiefBeats)
+            for(int beat=0;beat<settings.thiefBeats.Length;beat++)
             {
+                var cue=settings.thiefBeats[beat];
                 if(skip || !Current)yield break;
                 for(int frame=Mathf.Clamp(cue.firstFrame,1,12)-1;frame<Mathf.Clamp(cue.lastFrame,1,12);frame++)
                 {
@@ -42,7 +43,8 @@ namespace CookAndRun.Opening
                     yield return Animate(settings.thiefPoseSeconds,null);
                 }
                 if(skip || !Current)yield break;
-                string line=cue.line??"";Say(line);
+                string line=cue.line??"";
+                Say(line, beat==0?StagePortrait.ThiefAnxious:beat==1?StagePortrait.ThiefWary:StagePortrait.ThiefSly, "도둑");
                 // 기존 엔딩은 타이핑 없이 전체 문장을 즉시 표시한다. 같은 자동 진행/읽기 보장 규칙을 적용한다.
                 yield return Animate(Mathf.Max(cue.readSeconds,line.Length/Mathf.Max(1,settings.charactersPerSecond)),null);
                 Say(null);yield return Animate(cue.afterSeconds,null);

@@ -19,12 +19,12 @@ namespace CookAndRun.Opening
         int token;
         bool running, skip, captured;
         GameObject canvasRoot, actorRoot;
-        Image fade, phone, backdrop, speech;
-        Text dialogue; RectTransform viewport;
+        Image fade, phone, backdrop;
+        StageCutsceneDialogue dialogue;
+        RectTransform viewport;
         readonly Image[] cards=new Image[3];
         float reviewScroll; int visibleCards;
         bool ownsSettings;
-        Sprite speechSprite;
         Camera view;
         CinemachineBrain brain;
         PlayerMovement movement;
@@ -89,10 +89,10 @@ namespace CookAndRun.Opening
                     view.orthographicSize=Mathf.Lerp(cameraSize,size,ease);
                 });
                 yield return Animate(FrameSeconds(2),null);
-                yield return Pose(3);Say(settings.checkLine);yield return Animate(settings.checkDialogueSeconds,null);Say(null);
+                yield return Pose(3);Say(settings.checkLine, StagePortrait.ReadingReviews);yield return Animate(settings.checkDialogueSeconds,null);Say(null);
                 actor.sprite=settings.characterFrames[4];PlaySound(settings.surpriseSound,settings.surpriseVolume);
                 yield return Animate(FrameSeconds(4),null);
-                yield return Pose(5);Say(settings.surpriseLine);yield return Animate(settings.surpriseDialogueSeconds,null);Say(null);
+                yield return Pose(5);Say(settings.surpriseLine, StagePortrait.ReviewSurprise);yield return Animate(settings.surpriseDialogueSeconds,null);Say(null);
                 if(!skip && Current && settings.phoneScreen!=null)
                 {
                     yield return Animate(settings.phoneFadeSeconds,t=>SetFade(t));
@@ -119,8 +119,8 @@ namespace CookAndRun.Opening
                     yield return Animate(settings.phoneFadeSeconds,t=>SetFade(1-t));
                 }
                 yield return Pose(6);yield return Pose(7);yield return Pose(8);yield return Pose(9);
-                Say(settings.resolveLine);yield return Animate(settings.resolveDialogueSeconds,null);
-                Say(settings.cheerLine);
+                Say(settings.resolveLine, StagePortrait.ReviewProud);yield return Animate(settings.resolveDialogueSeconds,null);
+                Say(settings.cheerLine, StagePortrait.Cheer);
                 Vector3 foot=actor.transform.position;
                 for(int beat=0;beat<2 && !skip && Current;beat++)
                 {
@@ -142,7 +142,8 @@ namespace CookAndRun.Opening
             {elapsed+=Time.unscaledDeltaTime;update?.Invoke(Mathf.Clamp01(elapsed/Mathf.Max(.001f,seconds)));yield return null;}
             update?.Invoke(1);
         }
-        void Say(string line){speech.gameObject.SetActive(!string.IsNullOrEmpty(line));dialogue.text=line??"";}
+        void Say(string line, StagePortrait portrait = StagePortrait.None, string speaker = "버거 셰프")
+            => dialogue.Show(line, portrait, speaker);
         void PlaySound(AudioClip clip,float volume){if(!skip && Current && clip!=null)sound.PlayOneShot(clip,volume);}
         void LayoutCards(int entering=-1,float rise=0)
         {
@@ -190,7 +191,7 @@ namespace CookAndRun.Opening
             canvasRoot=new GameObject("Stage2EndingCanvas",typeof(RectTransform),typeof(Canvas),typeof(GraphicRaycaster));
             canvasRoot.transform.SetParent(transform,false);
             var scaler=canvasRoot.AddComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution=new Vector2(1280,720);scaler.matchWidthOrHeight=.5f;
+            scaler.referenceResolution=new Vector2(1920,1080);scaler.matchWidthOrHeight=.5f;
             var canvas=canvasRoot.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=32760;
             backdrop=Image("ReviewBackdrop",canvasRoot.transform);backdrop.color=settings.phoneBackdrop;backdrop.gameObject.SetActive(false);
             var area=new GameObject("PhoneFitArea",typeof(RectTransform)).GetComponent<RectTransform>();area.SetParent(canvasRoot.transform,false);
@@ -214,8 +215,7 @@ namespace CookAndRun.Opening
                 cards[i].gameObject.SetActive(false);
             }
             area.gameObject.SetActive(false);
-            EndingDialogueView.Build(canvasRoot.transform,"Stage2Ending",out speech,out dialogue,out speechSprite);
-            CutsceneSpeechLayout.Attach(speech,dialogue,()=>actor,()=>view);
+            dialogue = new StageCutsceneDialogue(canvasRoot.transform, "Stage2EndingSpeech", "Stage2EndingDialogue");
             fade=Image("Stage2EndingFade",canvasRoot.transform);SetFade(0);
             sound=canvasRoot.AddComponent<AudioSource>(); CookAndRun.Audio.SettingsAudioRouting.Register(sound);sound.playOnAwake=false;sound.spatialBlend=0;sound.mute=Application.isBatchMode;
         }
@@ -244,7 +244,6 @@ namespace CookAndRun.Opening
             hiddenCanvases.Clear();
             if(actorRoot!=null)Destroy(actorRoot);
             if(canvasRoot!=null)Destroy(canvasRoot);
-            if(speechSprite!=null)Destroy(speechSprite);
             if(Current)GameplayLoadingBridge.CompleteStage2Ending(token);
             if(ownsSettings){Destroy(settings);settings=null;ownsSettings=false;}
             running=false;

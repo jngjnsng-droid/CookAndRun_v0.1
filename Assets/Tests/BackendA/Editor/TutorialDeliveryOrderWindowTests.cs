@@ -40,6 +40,16 @@ public sealed class TutorialDeliveryOrderWindowTests
         InputSystem.QueueStateEvent(keyboard,new KeyboardState());
         yield return null;yield return null;
     }
+    static bool GuideContains(string text)
+    {
+        var guide = DeliveryUiLayout.GuideCard;
+        return DeliveryUiLayout.Visible(guide) && guide.GetComponentsInChildren<Text>().Any(t => t.text.Contains(text));
+    }
+    static void Capture(string name, int width=1280, int height=720)
+    {
+        var audit=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CookAndRun.Delivery.Editor.DeliveryGraphicsAudit")).First(t=>t!=null);
+        audit.GetMethod("CaptureScene").Invoke(null,new object[]{"UserSettings/TutorialDeliveryGuideValidation/"+name+".png",width,height});
+    }
     static void AssertOrder(Stage1Run run,TutorialDeliveryController controller,GameObject panel)
     {
         Assert.IsTrue(controller.firstPerson.IsOpen,"상호작용으로 1인칭 진입");
@@ -53,13 +63,17 @@ public sealed class TutorialDeliveryOrderWindowTests
         Assert.AreEqual(current.orderId,controller.data.order.orderId);
         string text=string.Join("\n",panel.GetComponentsInChildren<Text>().Select(label=>label.text));
         foreach(var food in current.expected.foods)StringAssert.Contains(food.label+" ×"+food.count,text);
-        foreach(var rule in new[]{DeliveryAction.Bell,DeliveryAction.Knock,DeliveryAction.Door,DeliveryAction.Hand})
-            if(((current.required|current.forbidden)&rule)!=0) {
-                var caption=panel.GetComponentsInChildren<Text>().SingleOrDefault(label=>label.name=="DeliveryRule_"+rule+"Caption");
-                Assert.IsNotNull(caption,"실제 주문의 배달 요청: "+rule);
-                Assert.IsNotEmpty(caption.text);
-                if((current.forbidden&rule)!=0)StringAssert.Contains("금지",caption.text);
-            }
+        // 주문서 구현마다 다른 오브젝트 이름 대신 플레이어에게 표시되는 행동과 금지 문구를 확인한다.
+        foreach (var (rule, required, forbidden) in new[] {
+            (DeliveryAction.Bell, "벨 누르기", "벨 금지"),
+            (DeliveryAction.Knock, "노크하기", "노크 금지"),
+            (DeliveryAction.Door, "문 앞", "문 앞 금지"),
+            (DeliveryAction.Hand, "직접 전달", "전달 금지") })
+        {
+            var captions = panel.GetComponentsInChildren<Text>().Select(label => label.text);
+            if ((current.required & rule) != 0) CollectionAssert.Contains(captions, required);
+            if ((current.forbidden & rule) != 0) CollectionAssert.Contains(captions, forbidden);
+        }
     }
     [UnityTest] public IEnumerator InteractionOpensCurrentOrderAndReentryKeepsExistingControls()
     {
@@ -70,24 +84,55 @@ public sealed class TutorialDeliveryOrderWindowTests
     {
         GameplayLoadingBridge.SceneLoader=Load;
         var flow=GameFlowController.EnsureExists();Assert.IsTrue(flow.StartTutorialGame());
+        yield return Until(() => GameObject.Find("TutorialHint") != null);
+        GameObject.Find("KitchenOpening").SendMessage("Skip");
         yield return TutorialTestActions.AcceptBriefing();
         yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && flow.CanAcceptActions);
         yield return null;
+        var guideCard = DeliveryUiLayout.GuideCard;
+        var guideFrame = guideCard.Find("InstructionPanel/CasualFrame").GetComponent<Graphic>();
+        var dialogueFrame = guideCard.parent.Find("KitchenDialogueCard/CasualFrame").GetComponent<Graphic>();
+        Color cookingGuideColor = guideFrame.color, cookingDialogueColor = dialogueFrame.color;
         var run=Stage1Run.Instance;Assert.IsTrue(run.IsTutorial);
         run.hud.CloseOrders();
+        var order=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[0]);
+        Assert.IsTrue(run.TryReceiveCookedBag(new Bag { id="guide-test-bag", contents=order.expected },run.AttemptToken));
         Assert.IsTrue(flow.LoadGameplayScene(run.DeliveryScene));
         yield return Until(()=>SceneManager.GetActiveScene().name==run.DeliveryScene && flow.CanAcceptActions);
         yield return null;yield return null;
         var controller=Object.FindFirstObjectByType<TutorialDeliveryController>();
         var panel=run.hud.ordersPanel;Assert.IsFalse(panel.activeSelf);
-        controller.playerBody.simulated=false;controller.player.position=controller.doorstep.position;
+        controller.playerBody.simulated=false;
         var previous=InputSystem.settings;var settings=Object.Instantiate(previous);
         settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;
         settings.editorInputBehaviorInPlayMode=InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
         InputSystem.settings=settings;var keyboard=InputSystem.AddDevice<Keyboard>();keyboard.MakeCurrent();
         try {
-            yield return null;Assert.IsTrue(controller.CanStartInteraction);
-            yield return Press(keyboard,Key.F);AssertOrder(run,controller,panel);
+            yield return TutorialTestActions.AcceptChefLine("어디로 가야 했더라?");
+            yield return Until(()=>GuideContains("주문 요청사항을 클릭하거나"));
+            Assert.IsTrue(guideFrame.gameObject.activeSelf);
+            Assert.IsTrue(dialogueFrame.gameObject.activeSelf);
+            Assert.AreEqual(cookingGuideColor,guideFrame.color);
+            Assert.AreEqual(cookingDialogueColor,dialogueFrame.color);
+            yield return Press(keyboard,Key.E);
+            Assert.IsTrue(panel.activeSelf);
+            Assert.IsTrue(GuideContains("배달지: 튜토리얼 주택"));
+            Assert.IsTrue(GuideContains("주문창을 닫으세요"));
+            var guideCanvas = (RectTransform)guideCard.parent;
+            Assert.IsFalse(DeliveryUiLayout.Bounds(guideCard,guideCanvas).Overlaps(DeliveryUiLayout.Bounds((RectTransform)panel.transform,guideCanvas)));
+            Capture("Destination");
+            yield return Press(keyboard,Key.E);
+            Assert.IsFalse(panel.activeSelf);
+            yield return TutorialTestActions.AcceptChefLine("튜토리얼 주택이구나?");
+            yield return Until(()=>GuideContains("화살표를 따라 이동하세요"));
+            controller.player.position=controller.doorstep.position;
+            yield return Until(()=>GuideContains("F 키를 눌러"));
+            Assert.IsTrue(controller.CanStartInteraction);
+            yield return Press(keyboard,Key.F);
+            Assert.IsTrue(controller.GuidedDoorDialoguePending);
+            Assert.IsFalse(controller.firstPerson.IsOpen,"첫 F 입력은 도착 대사를 먼저 띄운다.");
+            yield return TutorialTestActions.AcceptChefLine("벨 금지… 문 앞에 두기… 오케이!");
+            yield return Until(()=>panel.activeInHierarchy);AssertOrder(run,controller,panel);
             yield return Press(keyboard,Key.E);Assert.IsFalse(panel.activeSelf);Assert.IsTrue(controller.firstPerson.IsOpen);
             yield return Press(keyboard,Key.E);AssertOrder(run,controller,panel);
             // 주문서를 접은 뒤 취소해도 다음 F 진입은 다시 현재 주문을 펼친다.
@@ -99,6 +144,40 @@ public sealed class TutorialDeliveryOrderWindowTests
             Assert.IsTrue(controller.ActivateInteractionSlot(3),"주문서를 보면서 기존 문 앞 배달 선택 유지");
             Assert.IsTrue(controller.view.bagArea.activeInHierarchy);Assert.AreEqual(bags,controller.RemainingBags);
             Assert.IsNull(controller.LastResult);
+            controller.SelectBag("guide-test-bag");
+            yield return Until(()=>GuideContains("전달 확인 버튼을 클릭하세요"));
+            var arrow=Object.FindObjectsByType<Image>(FindObjectsSortMode.None).First(i=>i.GetComponent<Outline>()!=null && i.transform.parent==DeliveryUiLayout.GuideCard.parent && i.name.Contains("Arrow"));
+            Assert.That(arrow.rectTransform.rect.width,Is.GreaterThan(75));
+            Capture("ConfirmButton");
+            controller.view.primary.onClick.Invoke();
+            yield return null;
+            Assert.AreEqual(4,controller.InteractionStage);
+            var confirmButtonSprite=controller.view.primary.image.sprite;
+            // 1인칭 주문창이 펼쳐 있는 상태에서 확정해 자동 접기를 확인한다.
+            Assert.IsTrue(panel.activeSelf);
+            controller.view.primary.onClick.Invoke();
+            Assert.IsTrue(controller.LastResult.Success);
+            yield return Until(()=>controller.IsShowingDoorstepCompletion && GameObject.Find("KitchenDialogueCard")!=null);
+            var farewell=GameObject.Find("KitchenDialogueCard");
+            Assert.AreEqual("맛있게 드세요!!",farewell.transform.Find("Dialogue").GetComponent<Text>().text);
+            Assert.IsNull(farewell.GetComponentInChildren<Button>());
+            Assert.IsFalse(panel.activeSelf);
+            Capture("DoorstepFarewell");
+            yield return Until(()=>controller.InteractionStage==6 && controller.view.window.activeSelf);
+            yield return null;
+            Assert.IsFalse(panel.activeSelf);
+            Assert.IsNull(GameObject.Find("KitchenDialogueCard"));
+            Assert.IsTrue(run.TutorialResultAcknowledged);
+            var root=(RectTransform)controller.view.transform;
+            var resultBounds=DeliveryUiLayout.Bounds((RectTransform)controller.view.window.transform,root);
+            Assert.That(resultBounds.xMin-root.rect.xMin,Is.EqualTo(16).Within(1));
+            Assert.That(resultBounds.yMin-root.rect.yMin,Is.EqualTo(16).Within(1));
+            // 결과 창은 가방·전달 확인 창과 같은 회색 두꺼운 테두리이고, 확인 버튼도 전달 확인 창과 같은 금색 버튼이다.
+            Assert.AreSame(confirmButtonSprite,controller.view.primary.image.sprite);
+            Assert.AreSame(controller.view.primary.image.defaultMaterial,controller.view.primary.image.material,"금색 버튼은 회색 머티리얼을 쓰지 않는다.");
+            StringAssert.Contains("배달 조건 — 성공",controller.view.body.text);
+            Capture("Result");
+            Capture("ResultPortrait",523,807);
         } finally {InputSystem.RemoveDevice(keyboard);InputSystem.settings=previous;Object.Destroy(settings);}
     }
 }

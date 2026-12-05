@@ -16,6 +16,8 @@ namespace CookAndRun.Cooking
         public static BurgerAssemblyHud Active { get; private set; }
         /// <summary>공용 주문창 배치 담당이 읽는 도구막대 하단 기준. 조립 완료/뒤로 버튼 아래에 주문창을 놓는다.</summary>
         public RectTransform ToolbarBottom => backButtonRect;
+        /// <summary>HUD 배치 담당 읽기: 조립 완성 버튼 영역. 튜토리얼 주문창이 이 버튼 왼쪽까지만 펼쳐지도록 매 배치마다 읽는다.</summary>
+        public RectTransform FinishButton => finishButtonRect;
 
         Transform ingredientBoard;
         Vector3 ingredientEdge;
@@ -26,7 +28,9 @@ namespace CookAndRun.Cooking
             ingredientEdge = board.InverseTransformPoint(worldPosition);
         }
 
-        internal float IngredientTopIn(RectTransform hud)
+        /// <summary>HUD·튜토리얼 안내 배치 담당 읽기: 재료 통 윗변이 hud 상단에서 떨어진 거리(hud UI 단위).
+        /// 조립 화면이 없거나 카메라를 찾지 못하면 hud 높이의 43%를 반환한다. 조립 상태는 변경하지 않는다.</summary>
+        public float IngredientTopIn(RectTransform hud)
         {
             var camera = Camera.main;
             if (ingredientBoard != null && camera != null)
@@ -115,6 +119,16 @@ namespace CookAndRun.Cooking
                 headerBottom = Mathf.Max(headerBottom, area.yMax - InCanvas((RectTransform)sharedHud.orders.transform).yMin);
 
             float available = area.width - padding * 2;
+            float layoutLeft=padding;
+            // 안내 카드가 상단에 있을 때만 버튼을 카드 오른쪽에 모은다. 조립 중 카드는 조리대 왼쪽 아래로 옮겨 본편과 같은 버튼 위치를 쓴다.
+            bool tutorialToolbar = Stage1Run.Instance?.IsTutorial == true && DeliveryUiLayout.GuideCard != null &&
+                (DeliveryUiLayout.Visible(DeliveryUiLayout.GuideCard) || Stage1HUD.ReadingChefDialogue) && InCanvas(DeliveryUiLayout.GuideCard).center.y > area.center.y;
+            if (tutorialToolbar)
+            {
+                // 한 버거만 연습하는 조립대에서는 완성·뒤로 버튼을 상단 설명 오른쪽에 모은다.
+                layoutLeft = InCanvas(DeliveryUiLayout.GuideCard).xMax - area.xMin + ButtonGap;
+                available = Mathf.Max(1, area.width - layoutLeft - padding);
+            }
             float undoRatio = draftControls != null ? 4.25f : 0;
             float gaps = draftControls != null ? 2 * ButtonGap : ButtonGap;
             float ratios = undoRatio + finishSize.x / finishSize.y + backSize.x / backSize.y;

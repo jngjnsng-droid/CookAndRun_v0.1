@@ -19,3 +19,9 @@ MonoBehaviour:
   movementAtlas: {fileID: 2800000, guid: ee3f865d9d2c5451f885a20122ba185a, type: 3}
   rulesBoard: {fileID: -4973082425606524803, guid: 0cacc33b7ed43435d8276a0ca449c03f, type: 3}
   beginButtonAtlas: {fileID: 2800000, guid: d932760e98ba14519a4648e168722e32, type: 3}
+  studying: {fileID: 2800000, guid: 381f6d072fbd84b3a9581fc9f403930b, type: 3}
+  surprised: {fileID: 2800000, guid: 4795da22326c34440af588aada5ed5ce, type: 3}
+  calm: {fileID: 2800000, guid: 024016e8b7eee4eac9ed35c549457c73, type: 3}
+  speaking: {fileID: 2800000, guid: 24adad35cb1c94a52bbb063a4317dfa9, type: 3}
+  realization: {fileID: 2800000, guid: 5b31da78fc5c34347a08fac37f2ead23, type: 3}
+  confident: {fileID: 2800000, guid: c05f7873fcc09477eb008a61c99f187c, type: 3}

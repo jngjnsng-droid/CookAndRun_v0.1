@@ -133,7 +133,6 @@ namespace CookAndRun.Delivery
                 var settlement=Flow.Instance?.Session.SettledOrders.FirstOrDefault(s=>s.Outcome.OrderId==lastResult?.OrderId);
                 if(settlement==null)return "정산 내역을 확인 중입니다.";
                 string loss=settlement.Outcome.ChangeLoss>0?$"\n거스름돈 손실 -{settlement.Outcome.ChangeLoss:N0}원":"";
-                if(!IsSchoolDelivery)return $"받은 금액 {settlement.NetReward:N0}원\n기본 보상 {settlement.Outcome.BaseReward:N0}원\n감액 {settlement.AppliedPenaltyPercent}% (-{settlement.DiscountAmount:N0}원){loss}";
                 return $"기본 보상 {settlement.Outcome.BaseReward:N0}원\n감액 {settlement.AppliedPenaltyPercent}% (-{settlement.DiscountAmount:N0}원){loss}\n<b>정산 금액 {settlement.NetReward:N0}원</b>";
             }
         }
@@ -445,13 +444,12 @@ namespace CookAndRun.Delivery
                 view.confirmationDestination.text = "인상착의 · " + run.stageData.ResidentAppearance(Order.customerId);
                 return;
             }
-            view.confirmationDestination.text=$"주문 {run.DestinationLabel(Order.destinationId)} / 현재 {run.DestinationLabel(TargetAddress)}";
-            if(Order.destinationId!=TargetAddress)view.confirmationDestination.text+="\n주소 불일치 · 100% 감액";
+            view.ShowConfirmationAddress(run.DestinationLabel(Order.destinationId),run.DestinationLabel(TargetAddress),Order.destinationId!=TargetAddress);
         }
         void ShowConfirmationDestination()
         {
-            view.confirmationDestination.text=$"주문 {Destination(Order.destinationId)} / 현재 {Destination(targetRoom.ToString())}";
-            if(Order.destinationId!=targetRoom.ToString())view.confirmationDestination.text+="\n배달지 불일치 · 100% 감액";
+            string current=targetRoom.ToString();
+            view.ShowConfirmationAddress(Destination(Order.destinationId),Destination(current),Order.destinationId!=current);
         }
         IEnumerator OpenSchoolStudent()
         {

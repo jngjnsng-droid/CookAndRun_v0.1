@@ -17,6 +17,7 @@ namespace CookAndRun.Delivery
         readonly int room;
         readonly StudioCast cast;
         readonly RectTransform opening, leaf;
+        internal RectTransform Opening => opening;
         readonly StudioDoorFrames doorFrames;
         readonly Image guest, legs, hands, envelope;
         readonly DeliveryFirstPersonMotionPack motion;

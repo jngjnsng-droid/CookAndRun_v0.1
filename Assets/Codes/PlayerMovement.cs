@@ -54,7 +54,11 @@ public class PlayerMovement : MonoBehaviour
     private float moveX;
     private float runCycle;
     private bool usesRunCycle;
+    private float bodyHeight;
     private static readonly int RunCycleParameter = Animator.StringToHash("RunCycle");
+    /// <summary>달리기 6컷 한 바퀴 동안 이동하는 거리(캐릭터 키 배수). 본편 주방과 2번 학교 배달의 실측 보폭(약 2.2배)에 맞춘다.
+    /// 씬마다 카메라 배율과 캐릭터 배율이 달라도 같은 보폭으로 보이도록 실제 월드 이동 속도와 표시 키로 재생 속도를 계산한다.</summary>
+    public const float RunStrideBodyHeights = 2.2f;
 
     private void Awake()
     {
@@ -80,7 +84,10 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
-        if (IsMovementBlocked || CookAndRun.Cooking.BurgerAssemblyOverlay.BlocksKitchenInput ||
+        if (IsMovementBlocked || (CookAndRun.Progression.GameplayLoadingBridge.IsTutorialMode && gameObject.scene.name == "Kitchen" &&
+             CookAndRun.Progression.GameplayLoadingBridge.GuideStep == CookAndRun.Progression.TutorialGuideStep.ReadOrder) ||
+            CookAndRun.Delivery.Stage1HUD.ReadingChefDialogue ||
+            CookAndRun.Cooking.BurgerAssemblyOverlay.BlocksKitchenInput ||
             CookAndRun.Progression.GameplayLoadingBridge.IsLoading ||
             CookAndRun.Progression.GameplayLoadingBridge.IsSystemMenuOpen)
         {
@@ -116,8 +123,7 @@ public class PlayerMovement : MonoBehaviour
             animator.SetBool("isWalking", isMoving);
             if (usesRunCycle)
             {
-                // 결승처럼 달리기 6컷을 이동 5유닛에 한 번 재생한다.
-                runCycle = isRunning ? Mathf.Repeat(runCycle + Mathf.Abs(moveX) * runSpeed * Time.deltaTime / 5f, 1f) : 0f;
+                runCycle = isRunning ? Mathf.Repeat(runCycle + RunCyclesPerSecond(Mathf.Abs(moveX)) * Time.deltaTime, 1f) : 0f;
                 animator.SetFloat(RunCycleParameter, runCycle);
             }
 
@@ -128,11 +134,38 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
+    /// <summary>검증 담당 읽기: 입력 세기(0~1)로 달릴 때의 초당 달리기 컷 반복 수. 실제 월드 이동 속도를 캐릭터 키 × 보폭 배수로 나눈다.
+    /// 표시 키를 읽을 수 없으면 0을 반환하며 이동 속도·판정은 변경하지 않는다.</summary>
+    public float RunCyclesPerSecond(float input)
+    {
+        float height = DisplayedBodyHeight();
+        if (height <= 0f) return 0f;
+        return input * runSpeed * MovementSpeedScale / (RunStrideBodyHeights * height);
+    }
+
+    // 배달 씬은 자식 표시 Renderer의 균일 배율이 실제 화면 키다. 첫 정지 자세로 한 번 읽어 달리기 컷 크기 변화에 흔들리지 않게 한다.
+    private float DisplayedBodyHeight()
+    {
+        if (bodyHeight > 0f) return bodyHeight;
+        var presentation = GetComponent<CookAndRun.Delivery.DeliveryCharacterPresentation>();
+        float height = 0f;
+        if (presentation != null && presentation.display != null && presentation.display.enabled && presentation.display.sprite != null)
+            height = presentation.display.bounds.size.y;
+        // 표시 Renderer가 꺼진 연출(결승 의상 등)도 원본 Sprite 크기와 월드 배율로 같은 보폭을 계산한다.
+        if (height <= 0.01f && spriteRenderer != null && spriteRenderer.sprite != null)
+            height = spriteRenderer.sprite.bounds.size.y * Mathf.Abs(transform.lossyScale.y);
+        if (height > 0.01f) bodyHeight = height;
+        return bodyHeight;
+    }
+
+    private void Start() { DisplayedBodyHeight(); }
+
     private void FixedUpdate()
     {
         if (rb == null) return;
 
-        if (IsMovementBlocked || CookAndRun.Cooking.BurgerAssemblyOverlay.BlocksKitchenInput ||
+        if (IsMovementBlocked || CookAndRun.Delivery.Stage1HUD.ReadingChefDialogue ||
+            CookAndRun.Cooking.BurgerAssemblyOverlay.BlocksKitchenInput ||
             CookAndRun.Progression.GameplayLoadingBridge.IsLoading ||
             CookAndRun.Progression.GameplayLoadingBridge.IsSystemMenuOpen)
         {

@@ -20,10 +20,10 @@ namespace CookAndRun.Opening
         bool running,skip,finishing;
         GameObject world,ui,title;
         Camera view;
-        SpriteRenderer backdrop,chef,rival,host,speaker;
-        Image speech,fade,card,cardShade,sendHighlight;
-        Text dialogue,caption;
-        Sprite speechSprite;
+        SpriteRenderer backdrop,chef,rival,host;
+        Image fade,card,cardShade,sendHighlight;
+        Text caption;
+        StageCutsceneDialogue dialogue;
         Material spriteMaterial;
         AudioSource sound;
         Bounds backgroundBounds;
@@ -120,16 +120,15 @@ namespace CookAndRun.Opening
             rival=Visual("Stage5EndingRival",settings.rival[0],2);host=Visual("Stage5EndingHost",settings.opening.host[0],3);
             sound=world.AddComponent<AudioSource>(); CookAndRun.Audio.SettingsAudioRouting.Register(sound);sound.playOnAwake=false;sound.spatialBlend=0;sound.mute=Application.isBatchMode;
             ui=CanvasRoot("Stage5EndingCanvas");
-            EndingDialogueView.CreateImage("InputBlocker",ui.transform).color=Color.clear;
-            EndingDialogueView.Build(ui.transform,"Stage5Ending",out speech,out dialogue,out speechSprite);
-            CutsceneSpeechLayout.Attach(speech,dialogue,()=>speaker,()=>view);
-            cardShade=EndingDialogueView.CreateImage("Stage5EndingCardShade",ui.transform);cardShade.color=Color.black;cardShade.gameObject.SetActive(false);
-            card=EndingDialogueView.CreateImage("Stage5EndingCard",cardShade.transform);card.preserveAspect=true;card.raycastTarget=false;
+            CutsceneOverlay.CreateImage("InputBlocker",ui.transform).color=Color.clear;
+            dialogue = new StageCutsceneDialogue(ui.transform, "Stage5EndingSpeech", "Stage5EndingDialogue");
+            cardShade=CutsceneOverlay.CreateImage("Stage5EndingCardShade",ui.transform);cardShade.color=Color.black;cardShade.gameObject.SetActive(false);
+            card=CutsceneOverlay.CreateImage("Stage5EndingCard",cardShade.transform);card.preserveAspect=true;card.raycastTarget=false;
             card.rectTransform.anchorMin=new Vector2(.02f,.02f);card.rectTransform.anchorMax=new Vector2(.98f,.98f);
-            sendHighlight=EndingDialogueView.CreateImage("SendButtonHighlight",card.transform);sendHighlight.raycastTarget=false;
+            sendHighlight=CutsceneOverlay.CreateImage("SendButtonHighlight",card.transform);sendHighlight.raycastTarget=false;
             sendHighlight.gameObject.SetActive(false);
             caption=Label("Stage5EndingCaption",ui.transform,36);caption.gameObject.SetActive(false);
-            fade=EndingDialogueView.CreateImage("Stage5EndingFade",ui.transform);SetFade(0);
+            fade=CutsceneOverlay.CreateImage("Stage5EndingFade",ui.transform);SetFade(0);
             // Overlay와 카메라 기반 캡처 모두 같은 연출 레이어를 렌더한다.
             foreach(var child in ui.GetComponentsInChildren<Transform>(true))child.gameObject.layer=PresentationLayer;
         }
@@ -189,11 +188,9 @@ namespace CookAndRun.Opening
         }
         void ShowCard(Sprite sprite)
         {
-            Say(null,null);card.sprite=sprite;card.rectTransform.localScale=Vector3.one;cardShade.gameObject.SetActive(true);
+            dialogue.Show(null);card.sprite=sprite;card.rectTransform.localScale=Vector3.one;cardShade.gameObject.SetActive(true);
         }
         void HideCard(){cardShade.gameObject.SetActive(false);caption.gameObject.SetActive(false);sendHighlight.gameObject.SetActive(false);}
-        void Say(SpriteRenderer actor,string line)
-        {speaker=actor;dialogue.text=line??"";speech.gameObject.SetActive(!string.IsNullOrEmpty(line));}
         IEnumerator Wait(float seconds,Action<float> sample=null)
         {
             if(!Active)yield break;
@@ -208,12 +205,13 @@ namespace CookAndRun.Opening
         IEnumerator Fade(float from,float to,float seconds)=>Wait(seconds,t=>SetFade(Mathf.Lerp(from,to,Mathf.SmoothStep(0,1,t))));
         void SetFade(float alpha){if(fade!=null)fade.color=new Color(0,0,0,alpha);}
         void Music(float fraction){foreach(var pair in music)if(pair.Key!=null)pair.Key.volume=pair.Value*fraction;}
-        IEnumerator Line(SpriteRenderer actor,Sprite[] frames,int line)
+        IEnumerator Line(SpriteRenderer actor,Sprite[] frames,int line,StagePortrait portrait)
         {
             if(!Active)yield break;
-            var cue=settings.lines[line];actor.sprite=frames[Mathf.Clamp(cue.frame,1,frames.Length)-1];Say(actor,cue.text);
+            var cue=settings.lines[line];actor.sprite=frames[Mathf.Clamp(cue.frame,1,frames.Length)-1];
+            dialogue.Show(cue.text,portrait,actor==host?"사회자":actor==rival?"라이벌 대표":"버거 셰프");
             yield return Wait(Mathf.Max(cue.seconds,(cue.text??"").Length/Mathf.Max(1,settings.charactersPerSecond)));
-            Say(null,null);
+            dialogue.Show(null);
         }
         void Finish(bool complete)
         {
@@ -240,13 +238,12 @@ namespace CookAndRun.Opening
             if(sound!=null)sound.Stop();
             if(world!=null){world.SetActive(false);Destroy(world);}
             if(ui!=null){ui.SetActive(false);Destroy(ui);}
-            if(speechSprite!=null)Destroy(speechSprite);
             if(spriteMaterial!=null)Destroy(spriteMaterial);
         }
         void BuildTitle()
         {
-            title=CanvasRoot("Stage5EndingReturnCanvas");var black=EndingDialogueView.CreateImage("Black",title.transform);black.color=Color.black;
-            var buttonImage=EndingDialogueView.CreateImage("ReturnToTitle",title.transform);
+            title=CanvasRoot("Stage5EndingReturnCanvas");var black=CutsceneOverlay.CreateImage("Black",title.transform);black.color=Color.black;
+            var buttonImage=CutsceneOverlay.CreateImage("ReturnToTitle",title.transform);
             buttonImage.rectTransform.anchorMin=buttonImage.rectTransform.anchorMax=Vector2.one*.5f;
             buttonImage.rectTransform.sizeDelta=new Vector2(320,90);buttonImage.color=new Color(.2f,.12f,.06f);
             var button=buttonImage.gameObject.AddComponent<Button>();button.targetGraphic=buttonImage;Label("Title",button.transform,32).text="타이틀로";

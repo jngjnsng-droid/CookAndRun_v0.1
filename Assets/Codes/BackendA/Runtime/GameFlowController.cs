@@ -413,7 +413,7 @@ namespace CookAndRun.Progression
         public TutorialGuideState TutorialGuide { get; } = new TutorialGuideState();
         /// <summary>튜토리얼 프론트가 재연결 시 읽는 게임 소개 확인 여부. 새 회차에서만 초기화한다.</summary>
         public bool TutorialBriefingConfirmed { get; private set; }
-        /// <summary>스토리 뒤 설명 시작 버튼 담당 호출. 인자 없음. 현재 0번 주방 설명 확인을 한 번 수락하면 true.
+        /// <summary>튜토리얼 오프닝 종료 담당 호출. 인자 없음. 현재 0번 주방 설명 확인을 한 번 수락하면 true.
         /// 잘못된 화면/중복/전환 중은 false. 기존 로딩 잠금이 남아 있으면 시계는 계속 멈추며 UI가 직접 시간을 더하지 않는다.</summary>
         public bool ConfirmTutorialBriefing()
         {
@@ -433,7 +433,7 @@ namespace CookAndRun.Progression
             skipClockThroughFrame = Time.frameCount;
             Publish(); return true;
         }
-        /// <summary>스토리 직후 규칙 설명 확인 버튼 담당 호출. 0번 Kitchen의 소개 중 또는 종전 규칙 단계에서 한 번 수락한다.
+        /// <summary>오프닝 종료 또는 규칙 설명 확인 담당 호출. 0번 Kitchen의 소개 중 또는 종전 규칙 단계에서 한 번 수락한다.
         /// 소유 로딩 잠금 중에도 수락하며 중복/정지/전환/다른 화면은 false다. 시간·재화는 변경하지 않는다.</summary>
         public bool ConfirmTutorialRules()
         {
@@ -447,25 +447,38 @@ namespace CookAndRun.Progression
         public bool TutorialPattyLessonRead { get; private set; }
         /// <summary>조리/B와 안내가 재연결 때 읽는 감자튀김 설명 확인 여부. 새 튜토리얼에서 초기화하며 직접 변경하지 않는다.</summary>
         public bool TutorialFriesLessonRead { get; private set; }
+        /// <summary>조리/B가 첫 과열 대사를 넘겼는지 읽는다. 새 튜토리얼 회차에서 초기화한다.</summary>
+        public bool TutorialBurnExplained { get; private set; }
+        /// <summary>안내 담당이 탄 첫 패티 대사에서 Space를 누르면 호출한다. 인자 없음.
+        /// 조작 가능한 튜토리얼 주방 패티 단계에서 한 번 true, 중복·다른 단계는 false. 음식은 변경하지 않는다.</summary>
+        public bool ConfirmTutorialBurn()
+        {
+            if (!TutorialMode || !CanAcceptActions || TutorialBurnExplained ||
+                SceneManager.GetActiveScene().name != "Kitchen" || TutorialGuide.Step != TutorialGuideStep.CookPatty)
+                return false;
+            TutorialBurnExplained = true;
+            Publish();
+            return true;
+        }
         bool pendingPattySkip,pendingFriesSkip;
-        /// <summary>조리 설명의 Space 입력 담당 호출. fries=true는 감자튀김, false는 패티.
+        /// <summary>조리 설명의 S 입력 담당 호출. fries=true는 재시도 감자튀김, false는 패티.
         /// 조작 가능한 해당 0번 조리 단계에서 한 번만 true다. 중복/정지/로딩/다른 단계는 false.
         /// B는 ConsumeTutorialCookingSkip으로 요청을 한 번 소비해 진행 중 슬롯의 대기만 건너뛰며 회수/지급은 기존 상호작용을 사용한다.</summary>
         public bool ConfirmTutorialCookingLesson(bool fries)
         {
             if(!TutorialMode || !CanAcceptActions || SceneManager.GetActiveScene().name!="Kitchen" ||
-                TutorialGuide.Step!=(fries?TutorialGuideStep.FryFries:TutorialGuideStep.CookPatty) ||
+                TutorialGuide.Step!=(fries?TutorialGuideStep.RetryFries:TutorialGuideStep.CookPatty) ||
                 (fries?TutorialFriesLessonRead:TutorialPattyLessonRead))return false;
             if(fries){TutorialFriesLessonRead=true;pendingFriesSkip=true;}else{TutorialPattyLessonRead=true;pendingPattySkip=true;}
             Publish();return true;
         }
 
         /// <summary>조리 시간 소유자 B가 Cooking 슬롯의 Tick 직전에 호출. fries=true는 튀김, false는 패티.
-        /// 수락된 Space 요청을 한 번만 소비하면 true. 요청 없음/로딩/정지/다른 단계는 false다.
+        /// 수락된 S 요청을 한 번만 소비하면 true. 요청 없음/로딩/정지/다른 단계는 false다.
         /// true일 때 해당 슬롯만 완성 시점까지 진행한다. 음식 회수·지급은 기존 F 상호작용을 유지한다.</summary>
         public bool ConsumeTutorialCookingSkip(bool fries)
         {
-            if(!TutorialMode || !CanAcceptActions || TutorialGuide.Step!=(fries?TutorialGuideStep.FryFries:TutorialGuideStep.CookPatty))return false;
+            if(!TutorialMode || !CanAcceptActions || TutorialGuide.Step!=(fries?TutorialGuideStep.RetryFries:TutorialGuideStep.CookPatty))return false;
             bool pending=fries?pendingFriesSkip:pendingPattySkip;
             if(fries)pendingFriesSkip=false;else pendingPattySkip=false;
             return pending;
@@ -702,7 +715,7 @@ namespace CookAndRun.Progression
             IsStage1OpeningPending = false;
             IsStage2OpeningPending = false; IsStage3OpeningPending = false;
             Session = FreshSession(new[] { new ChapterRules(0, 0, 0) });
-            TutorialGuide.Reset(); TutorialBriefingConfirmed=false; TutorialPattyLessonRead=TutorialFriesLessonRead=false; pendingPattySkip=pendingFriesSkip=false;
+            TutorialGuide.Reset(); TutorialBurnExplained=false; TutorialBriefingConfirmed=false; TutorialPattyLessonRead=TutorialFriesLessonRead=false; pendingPattySkip=pendingFriesSkip=false;
             IsStageClearPending = false; IsStage1EndingPending = false; IsStage2EndingPending = false; IsStage3EndingPending = false; IsGenericEndingPending = false; Stage1Mode = false; tutorialSucceeded = false; tutorialDeliveryReported = false; clockHolders.Clear();
             HasRun = true; Phase = OrderPhase.AwaitingOrder; ActiveOrderId = null;
             RunReset?.Invoke(); Session.StartChapter(); skipClockThroughFrame = Time.frameCount;
@@ -807,7 +820,12 @@ namespace CookAndRun.Progression
         {
             if(!TutorialMode || !CanAcceptActions || token!=Session.RunId || !tutorialDeliveryReported || tutorialSucceeded || Phase!=OrderPhase.AwaitingOrder)return false;
             tutorialDeliveryReported=false;
-            if(deliveryOnly)TutorialGuide.RestartDelivery();else TutorialGuide.RestartCooking();
+            if(deliveryOnly)TutorialGuide.RestartDelivery();
+            else
+            {
+                TutorialGuide.RestartCooking();
+                TutorialFriesLessonRead = pendingFriesSkip = false;
+            }
             Publish();return true;
         }
 

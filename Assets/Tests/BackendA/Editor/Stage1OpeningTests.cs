@@ -135,6 +135,8 @@ public sealed class Stage1OpeningTests
         Assert.IsTrue(GameObject.Find("RentStampTool").activeInHierarchy);
         Assert.AreEqual(remaining,flow.Session.RemainingSeconds,.01f);
         yield return Until(()=>!invoice.transform.parent.gameObject.activeSelf);
+        yield return Until(()=>GameObject.Find("Dialogue")!=null);
+        StagePortraitAssertions.Shows("Dialogue","버거 셰프","01_rent_worry");
         Vector3 closePosition=Camera.main.transform.position;float closeSize=Camera.main.orthographicSize;
         yield return new WaitForSecondsRealtime(2);
         Assert.That(Vector3.Distance(closePosition,Camera.main.transform.position),Is.LessThan(.001f),"걱정 대사 중에는 튜토리얼처럼 인물 구도를 고정한다.");
@@ -180,9 +182,9 @@ public sealed class Stage1OpeningTests
         run.hud.OpenOrders();yield return null;
         Assert.GreaterOrEqual(((RectTransform)run.hud.ordersPanel.transform).rect.width, SchoolOrderBoard.PanelWidth);
         Assert.AreEqual(3,run.hud.ordersPanel.transform.Find("Orders").childCount);
-        Assert.AreEqual("배달지: "+run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[0]).destinationId+"호",run.hud.ordersPanel.transform.Find("OrderViewport/Details/Destination").GetComponent<Text>().text);
+        Assert.AreEqual(run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[0]).destinationId+"호 · 주문 음식",run.hud.ordersPanel.transform.Find("OrderViewport/Details/Destination").GetComponent<Text>().text);
         run.hud.ordersPanel.transform.Find("Orders/Order1").GetComponent<Button>().onClick.Invoke();yield return null;
-        Assert.AreEqual("배달지: "+run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[1]).destinationId+"호",run.hud.ordersPanel.transform.Find("OrderViewport/Details/Destination").GetComponent<Text>().text);
+        Assert.AreEqual(run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[1]).destinationId+"호 · 주문 음식",run.hud.ordersPanel.transform.Find("OrderViewport/Details/Destination").GetComponent<Text>().text);
         run.hud.CloseOrders();
         yield return new WaitForSecondsRealtime(.15f);
         Assert.Less(flow.Session.RemainingSeconds, remaining);

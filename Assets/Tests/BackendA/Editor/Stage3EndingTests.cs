@@ -139,6 +139,7 @@ public sealed class Stage3EndingTests
                 foreach(int frame in new[]{3,7,11})
                 {
                     yield return Until(()=>thief.sprite==plan[frame] && GameObject.Find("Stage3EndingDialogue")!=null);
+                    StagePortraitAssertions.Shows("Stage3EndingDialogue","도둑",frame==3?"01_anxious":frame==7?"02_wary":"03_sly");
                     Assert.AreEqual(thief.transform.localScale.x,thief.transform.localScale.y);
                     Assert.IsFalse(flow.IsStageCleared(3));Assert.AreEqual(1,ended);Capture("ThiefAlley"+frame);
                 }

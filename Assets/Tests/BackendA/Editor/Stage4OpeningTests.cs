@@ -115,6 +115,14 @@ public sealed class Stage4OpeningTests
         Assert.AreEqual(actor.transform.localScale.x,actor.transform.localScale.y);
         var opening=Object.FindFirstObjectByType(OpeningType);
         Vector3 playerPosition=player.transform.position;
+        Vector3? positionAtHandoff=null;
+        void ReadHandoffPosition()
+        {
+            positionAtHandoff=player.transform.position;
+            flow.Stage3OpeningCompleting-=ReadHandoffPosition;
+        }
+        // 완료 이벤트에서 읽으면 잠금 해제 후 물리 엔진이 이동한 양을 포함하지 않는다.
+        flow.Stage3OpeningCompleting+=ReadHandoffPosition;
         bool knownPlayer=player.sprite.texture.name=="Player_Sprite_0";
         Vector3 playerFoot=player.transform.TransformPoint(new Vector3(
             player.sprite.bounds.min.x+player.sprite.bounds.size.x*(knownPlayer?150f/295f:.5f),
@@ -160,6 +168,8 @@ public sealed class Stage4OpeningTests
                 var text=GameObject.Find("Dialogue")?.GetComponent<Text>();
                 if(text!=null && text.text!=last) {
                     Assert.Less(lineIndex,lines.Length);Assert.AreEqual(lines[lineIndex++],text.text);
+                    if(lineIndex==1) StagePortraitAssertions.Shows("Dialogue","버거 셰프","01_shocked");
+                    if(lineIndex==3) StagePortraitAssertions.Shows("Dialogue","버거 셰프","03_angry");
                     last=text.text;Capture("Dialogue"+lineIndex);
                 }
                 var banner=GameObject.Find("Stage4Banner");
@@ -190,7 +200,8 @@ public sealed class Stage4OpeningTests
         yield return Until(()=>!flow.IsStage3OpeningPending);
         yield return null;
         Assert.AreEqual("Kitchen",SceneManager.GetActiveScene().name);Assert.IsTrue(flow.CanAcceptActions);
-        Assert.Less(Vector3.Distance(playerPosition,player.transform.position),.001f,"연출 종료 시 본체 위치를 바꾸지 않는다.");
+        Assert.IsTrue(positionAtHandoff.HasValue);
+        Assert.Less(Vector3.Distance(playerPosition,positionAtHandoff.Value),.001f,"인계 시 본체 위치가 시작점과 같다.");
         Assert.IsNull(GameObject.Find("Stage4DiscoveryExclamation"));
         Assert.IsNull(GameObject.Find("Stage3Meeting"));
         Assert.AreEqual(1,Time.timeScale);Assert.IsTrue(player.enabled);Assert.IsTrue(player.GetComponent<Rigidbody2D>().simulated);
