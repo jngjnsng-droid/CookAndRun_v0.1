@@ -25,7 +25,7 @@ namespace CookAndRun.Delivery
         void Awake()
         {
             var animator = GetComponent<Animator>();
-            if (animator == null || gameObject.scene.name == "Tutorial_delivery") return;
+            if (animator == null) return;
             foreach (var parameter in animator.parameters)
                 if (parameter.nameHash == RunCycle) { gait = animator; break; }
         }
@@ -43,7 +43,9 @@ namespace CookAndRun.Delivery
             if (Application.isPlaying && source.enabled && gait != null && gait.GetFloat(SpeedY) > .8f)
             {
                 // 두 번의 발 디딤 사이에서만 몸이 살짝 올라가도록 접지 보정을 더한다.
-                float airborne = Mathf.Sin(gait.GetFloat(RunCycle) * Mathf.PI * 2f);
+                // RunCycle은 PlayerMovement.RunFrameTime이 역순으로 넣은 컷 시간이다. 공중 컷(0번 1/12, 3번 7/12)에서 가장 높고
+                // 착지 컷이 끝나고 중간 컷으로 넘어갈 때(1/3, 5/6) 바닥에 닿도록 1/3만큼 위상을 옮긴다.
+                float airborne = Mathf.Sin((gait.GetFloat(RunCycle) - 1f / 3f) * Mathf.PI * 2f);
                 feet += .06f * airborne * airborne * uniformWorldScale;
             }
             var parent=display.transform.parent.lossyScale;

@@ -374,7 +374,7 @@ namespace CookAndRun.Presentation
             {
                 panel.SetActive(false);
                 focusOrderRow = false;
-                ShowDeliveryDialogue("벨 금지… 문 앞에 두기… 오케이!", art.confident, delivery.ConfirmGuidedDoorDialogue);
+                ShowDeliveryDialogue("벨 금지… 문 앞에 놓기… 오케이!", art.confident, delivery.ConfirmGuidedDoorDialogue);
                 return;
             }
             panel.SetActive(true);

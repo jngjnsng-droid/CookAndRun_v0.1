@@ -131,7 +131,7 @@ public sealed class TutorialDeliveryOrderWindowTests
             yield return Press(keyboard,Key.F);
             Assert.IsTrue(controller.GuidedDoorDialoguePending);
             Assert.IsFalse(controller.firstPerson.IsOpen,"첫 F 입력은 도착 대사를 먼저 띄운다.");
-            yield return TutorialTestActions.AcceptChefLine("벨 금지… 문 앞에 두기… 오케이!");
+            yield return TutorialTestActions.AcceptChefLine("벨 금지… 문 앞에 놓기… 오케이!");
             yield return Until(()=>panel.activeInHierarchy);AssertOrder(run,controller,panel);
             yield return Press(keyboard,Key.E);Assert.IsFalse(panel.activeSelf);Assert.IsTrue(controller.firstPerson.IsOpen);
             yield return Press(keyboard,Key.E);AssertOrder(run,controller,panel);
