@@ -5,6 +5,24 @@ namespace CookAndRun.Delivery
     // 표시 전용: 공용 원화의 SpriteSwap·9-slice를 재사용한다. 입력/판정/시간을 변경하지 않는다.
     public static class DeliverySharedArtwork
     {
+        internal static void TutorialResultPanel(GameObject target)
+        {
+            var sprite = Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork")?.TutorialPanel;
+            if (sprite == null) return;
+            HideFrame(target.transform,"CasualFrame");
+            var image = target.GetComponent<Image>();
+            image.sprite = sprite;
+            image.overrideSprite = null;
+            image.color = Color.white;
+            image.type = Image.Type.Sliced;
+            image.preserveAspect = false;
+            image.pixelsPerUnitMultiplier = 2;
+            image.material = null;
+        }
+        internal static void MuteTutorialPanel(Image panel)
+        {
+            panel.material = Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork")?.TutorialPanelMaterial;
+        }
         internal static void Panel(GameObject target)
         {
             HideFrame(target.transform,"CasualFrame");

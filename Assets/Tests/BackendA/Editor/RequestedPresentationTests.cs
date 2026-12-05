@@ -34,8 +34,15 @@ public sealed class RequestedPresentationTests
         Assert.IsTrue(guide.Observe(new TutorialGuideObservation {trayPatties=1}));
         Assert.IsTrue(guide.Observe(new TutorialGuideObservation()));
         Assert.IsFalse(guide.Observe(new TutorialGuideObservation()));
-        Assert.IsTrue(guide.Observe(new TutorialGuideObservation {fries=1}));
+        Assert.IsFalse(guide.Observe(new TutorialGuideObservation {fries=1,drinks=1}));
+        Assert.IsTrue(guide.Observe(new TutorialGuideObservation {friesStarted=true}));
         Assert.IsTrue(guide.Observe(new TutorialGuideObservation {drinks=1}));
+        Assert.AreEqual(TutorialGuideStep.ReturnToFryer,guide.Step);
+        Assert.IsFalse(guide.Observe(new TutorialGuideObservation {atFryer=true}));
+        Assert.IsFalse(guide.Observe(new TutorialGuideObservation {friesBurnt=true}));
+        Assert.IsTrue(guide.Observe(new TutorialGuideObservation {atFryer=true,friesBurnt=true}));
+        Assert.AreEqual(TutorialGuideStep.RetryFries,guide.Step);
+        Assert.IsTrue(guide.Observe(new TutorialGuideObservation {fries=1}));
         Assert.IsTrue(guide.Observe(new TutorialGuideObservation {burgers=1}));
         Assert.IsFalse(guide.Observe(new TutorialGuideObservation {packingFoods=2}));
         Assert.IsTrue(guide.Observe(new TutorialGuideObservation {packingFoods=3}));

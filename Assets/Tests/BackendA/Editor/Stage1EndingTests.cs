@@ -82,7 +82,8 @@ public sealed class Stage1EndingTests
             var frames=Field<Sprite[]>(art,"characterFrames");
             yield return Until(()=>GameObject.Find("EndingSpeech")!=null);
             var speech=GameObject.Find("EndingSpeech");
-            var line=speech.GetComponentInChildren<Text>();
+            var line=GameObject.Find("EndingDialogue").GetComponent<Text>();
+            StagePortraitAssertions.Shows("EndingDialogue","버거 셰프","01_relief");
             Assert.AreEqual("아싸, 다행히 이번 달은 버틸 수 있겠다!! 점점 어떻게 해야 할지 감이 잡히는걸!?",line.text);
             Assert.AreSame(frames[3],actor.sprite);
             float dialogueStart=Time.realtimeSinceStartup;
@@ -97,6 +98,7 @@ public sealed class Stage1EndingTests
             Assert.GreaterOrEqual(Time.realtimeSinceStartup-dialogueStart,2.9f);
             Assert.AreEqual(3f,Field<float>(art,"dialogueSeconds"));
             yield return Until(()=>speech.activeSelf);
+            StagePortraitAssertions.Shows("EndingDialogue","버거 셰프","02_sleepy");
             Assert.AreEqual("오늘 너무 무리했나... 잠이 오네...",line.text);
             Assert.AreSame(frames[6],actor.sprite);
             float sleepyStart=Time.realtimeSinceStartup;

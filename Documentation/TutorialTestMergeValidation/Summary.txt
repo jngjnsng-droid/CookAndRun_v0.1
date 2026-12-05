@@ -1,0 +1,10 @@
+tutorial eb39eba + origin/Test b5eb589
+Unity 6000.0.65f1 EditMode, separate validation copy.
+Merged focused suite: 77 tests, 57 passed, 20 failed. Full suite was interrupted; no full-suite pass is claimed.
+Pre-merge tutorial comparison: 5 tests, 1 passed, 4 failed. The same four failures occur after the merge:
+- TutorialGuidanceTests.ActualOrderDrivesNoOnionRecipeAndQuantityChanges
+- TutorialGuidanceTests.StationsPointToRealTargetsAndAssemblyHighlightsActualOrder
+- TutorialLessonRevisionTests.PattyCooksNaturallyWithoutSpaceAndLessonCloses
+- TutorialLessonRevisionTests.StoryRulesControlsAndInstantCookingLessonsKeepButtonsAndStationsVisible
+Other failures have not been classified as pre-existing or merge-related.
+All 40 files changed exclusively on tutorial are preserved byte-for-byte. Seven shared code conflicts were resolved.

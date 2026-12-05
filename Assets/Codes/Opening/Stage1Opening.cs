@@ -28,13 +28,12 @@ namespace CookAndRun.Opening
         int attempt;
         bool captured, completed, released, skip;
         GameObject presentation;
-        Image bubble, banner;
-        Text dialogue;
+        Image banner;
+        StageCutsceneDialogue dialogue;
         CanvasGroup bannerGroup;
         CanvasGroup invoiceGroup;
         Image invoice, stampTool, stampImpact;
         AudioSource audioSource;
-        Sprite bubbleSprite;
         readonly Dictionary<Canvas, bool> inventoryCanvases = new Dictionary<Canvas, bool>();
         readonly Dictionary<Canvas, bool> titleCanvases = new Dictionary<Canvas, bool>();
         bool showingTitle;
@@ -73,7 +72,7 @@ namespace CookAndRun.Opening
             player = movement != null ? movement.GetComponent<SpriteRenderer>() : null;
             if (settings == null || player == null || player.sprite == null ||
                 view == null || settings.characterFrames == null || settings.characterFrames.Length != 12 ||
-                System.Array.Exists(settings.characterFrames, frame => frame == null) || settings.tutorialBubble == null || settings.stageBanner == null ||
+                System.Array.Exists(settings.characterFrames, frame => frame == null) || settings.stageBanner == null ||
                 settings.invoice == null || settings.overdueInvoice == null || settings.stampTool == null)
             {
                 Debug.LogError("Stage1Opening: 필수 연출 참조가 없어 기존 주문 시작으로 연결합니다.", this);
@@ -141,7 +140,7 @@ namespace CookAndRun.Opening
             float wideSize = Mathf.Max(shop.extents.y, shop.extents.x / Mathf.Max(.1f, view.aspect)) * settings.overviewPadding;
             yield return StampInvoice();
             yield return Animate(settings.openingHoldSeconds, null);
-            Say(settings.worryLine);
+            Say(settings.worryLine, StagePortrait.RentWorry);
             for (int i = 0; i < 8; i++)
             {
                 actor.sprite = settings.characterFrames[i];
@@ -161,7 +160,7 @@ namespace CookAndRun.Opening
                     effect.color = new Color(1, 1, 1, 1 - Mathf.InverseLerp(.7f, 1, breathT));
                 });
             }
-            Say(settings.resolveLine); effect.enabled = false; effect.flipX = false; effect.color = Color.white;
+            Say(settings.resolveLine, StagePortrait.TutorialConfident); effect.enabled = false; effect.flipX = false; effect.color = Color.white;
             float resolveElapsed = 0, resolveDuration = 0;
             for (int i = 8; i < 12; i++) resolveDuration += FrameSeconds(i);
             for (int i = 8; i < 12; i++)
@@ -318,18 +317,7 @@ namespace CookAndRun.Opening
             stampImpact = Rect("RentStampImpact", invoice.transform, Vector2.one * .5f, new Vector2(0, 200), new Vector2(170, 105)).gameObject.AddComponent<Image>();
             stampImpact.sprite = settings.stampImpact; stampImpact.preserveAspect = true; stampImpact.raycastTarget = false; stampImpact.gameObject.SetActive(false);
             invoiceRoot.gameObject.SetActive(false);
-            // KitchenOpening.BuildUI와 같은 말풍선 영역/크기/기존 GameFont를 사용한다.
-            var speech = Rect("Speech", root, new Vector2(.5f, 1), new Vector2(0, -205), new Vector2(1180, 350));
-            bubble = speech.gameObject.AddComponent<Image>(); bubble.raycastTarget = false;
-            var texture = settings.tutorialBubble;
-            bubbleSprite = Sprite.Create(texture, new Rect(35, 110, texture.width - 70, texture.height - 250), Vector2.one * .5f, 100);
-            bubble.sprite = bubbleSprite;
-            dialogue = Rect("Dialogue", speech, Vector2.one * .5f, new Vector2(0, 20), new Vector2(1040, 195)).gameObject.AddComponent<Text>();
-            dialogue.font = settings.dialogueFont != null ? settings.dialogueFont : DeliveryReadableStyle.GameFont;
-            dialogue.fontSize = 36; dialogue.alignment = TextAnchor.MiddleCenter; dialogue.color = new Color(.22f, .1f, .04f);
-            dialogue.raycastTarget = false; dialogue.resizeTextForBestFit = true; dialogue.resizeTextMinSize = 18; dialogue.resizeTextMaxSize = 36;
-            dialogue.horizontalOverflow = HorizontalWrapMode.Wrap; dialogue.verticalOverflow = VerticalWrapMode.Truncate;
-            CutsceneSpeechLayout.Attach(bubble,dialogue,()=>actor,()=>view);
+            dialogue = new StageCutsceneDialogue(root, "Speech", "Dialogue");
             banner = Rect("Stage1Banner", root, new Vector2(.5f, 1), settings.bannerPosition, settings.bannerSize).gameObject.AddComponent<Image>();
             banner.rectTransform.pivot = new Vector2(.5f, 1);
             banner.sprite = settings.stageBanner; banner.preserveAspect = true; banner.raycastTarget = false;
@@ -341,7 +329,8 @@ namespace CookAndRun.Opening
             var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>(); rect.SetParent(parent, false);
             rect.anchorMin = rect.anchorMax = anchor; rect.anchoredPosition = position; rect.sizeDelta = size; return rect;
         }
-        void Say(string line) { if (bubble != null) bubble.gameObject.SetActive(!string.IsNullOrEmpty(line)); if (dialogue != null) dialogue.text = DeliveryReadableStyle.DisplayText(line); }
+        void Say(string line, StagePortrait portrait = StagePortrait.None, string speaker = "버거 셰프")
+            => dialogue.Show(DeliveryReadableStyle.DisplayText(line), portrait, speaker);
         void RestoreActor()
         {
             if (actor != null) actor.enabled = false;
@@ -374,6 +363,5 @@ namespace CookAndRun.Opening
             StopAllCoroutines(); Restore();
             if (!completed) Release();
         }
-        void OnDestroy() { if (bubbleSprite != null) Destroy(bubbleSprite); }
     }
 }

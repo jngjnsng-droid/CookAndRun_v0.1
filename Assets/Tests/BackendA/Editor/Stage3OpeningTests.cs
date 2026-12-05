@@ -64,7 +64,7 @@ public sealed class Stage3OpeningTests
         Assert.AreEqual(123,session.Wallet);Assert.AreEqual(0,session.CompletedOrders);
         Assert.IsFalse(session.StartSelectedChapter(3));
     }
-    [UnityTest] public IEnumerator SelectionPlaysAllPosesAndStartsOneOrderBatch()
+    [UnityTest] public IEnumerator SelectionPlaysPortraitDialogueAndKeepsPreparedOrders()
     {
         yield return new EnterPlayMode();
         yield return SelectAndCheck();
@@ -132,9 +132,11 @@ public sealed class Stage3OpeningTests
             foreach(var line in new[]{"요즘 이 가게가 뜨고 있는 것 같네?","장난 좀 한 번 쳐봐야겠어 흐흐흐..."})
             {
                 yield return Until(()=>GameObject.Find("Dialogue")!=null && GameObject.Find("Dialogue").GetComponent<Text>().text==line);
+                StagePortraitAssertions.Shows("Dialogue","라이벌 대표",line.Contains("요즘")?"01_curious":"02_scheming");
                 Assert.IsNotNull(GameObject.Find("Stage3Meeting"));
                 Capture(line.Contains("요즘")?"MeetingFirst":"MeetingSecond");
                 Assert.AreEqual(remaining,flow.Session.RemainingSeconds,.01);Assert.AreEqual(1,run.Batch.BatchNumber);
+                CollectionAssert.AreEqual(orderIds,run.Batch.OrderIds);
             }
             int row=0;
             foreach(var line in new[]{"오늘은 뭔가 불길한 예감이 드는걸...","에이, 뭔일 있겠어?","오늘 하루도 열심히 해보자!"})
@@ -142,7 +144,9 @@ public sealed class Stage3OpeningTests
                 yield return Until(()=>GameObject.Find("Dialogue")!=null && GameObject.Find("Dialogue").GetComponent<Text>().text==line);
                 Assert.IsNull(GameObject.Find("Stage3Meeting"));
                 Assert.AreSame(frames[row*4],actor.sprite);
+                StagePortraitAssertions.Shows("Dialogue","버거 셰프",row==0?"01_foreboding":row==1?"02_reassuring":"자신감 넘치는 버거 셰프-4");
                 Assert.AreEqual(remaining,flow.Session.RemainingSeconds,.01);Assert.AreEqual(1,run.Batch.BatchNumber);
+                CollectionAssert.AreEqual(orderIds,run.Batch.OrderIds);
                 Capture("Chef"+row);row++;
             }
 
@@ -208,6 +212,6 @@ public sealed class Stage3OpeningTests
     {
         float end=Time.realtimeSinceStartup+60;
         while(!condition() && Time.realtimeSinceStartup<end) {TutorialTestActions.ClickBriefingIfVisible();yield return null;}
-        Assert.IsTrue(condition(),"2번 오프닝 대기 시간 초과");
+        Assert.IsTrue(condition(),"3번 오프닝 대기 시간 초과");
     }
 }

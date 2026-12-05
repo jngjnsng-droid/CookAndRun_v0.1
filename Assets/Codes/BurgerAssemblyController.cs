@@ -31,13 +31,35 @@ namespace CookAndRun.Cooking
         private float feedbackUntil;
         /// <summary>튜토리얼 표시 담당 읽기: 실제 주문 기반 안내 사용 여부. 본편에서는 false로 자유 조립을 유지한다.</summary>
         public bool HasTutorialPlan => tutorialPlan != null;
+        internal bool NeedsOnionUndo => tutorialPlan != null && tutorialPlan.OnionPracticeLayer >= 0 &&
+            recipeLayers.Count == tutorialPlan.OnionPracticeLayer + 1 && recipeLayers[recipeLayers.Count - 1] == BurgerIngredient.Onion;
+        internal BurgerIngredient? NextTutorialLayer
+        {
+            get
+            {
+                if (tutorialPlan == null || NeedsOnionUndo || recipeLayers.Count >= tutorialPlan.Layers.Count) return null;
+                if (!BurgerDraftWorkspace.PracticedOnionUndo && recipeLayers.Count == tutorialPlan.OnionPracticeLayer)
+                    return BurgerIngredient.Onion;
+                return tutorialPlan.Layers[recipeLayers.Count];
+            }
+        }
+        internal string IngredientReminder
+        {
+            get
+            {
+                if (NeedsOnionUndo) return "앗! 실수로 양파를 넣어버렸네…";
+                if (NextTutorialLayer == BurgerIngredient.Cheese && recipeLayers.Count > 0 &&
+                    recipeLayers[recipeLayers.Count - 1] == BurgerIngredient.Cheese) return "치즈를 하나 더 올리고...";
+                return null;
+            }
+        }
         /// <summary>안내 담당이 매 프레임 읽는 요청사항 확인 대기 여부. 튜토리얼에서만 닫힌 주문창을 먼저 안내한다.
         /// 표시 조회이며 조립/시간/재화를 변경하지 않는다. 새 화면도 현재 값을 읽고 별도 이벤트 구독은 필요 없다.</summary>
         public bool TutorialNeedsOrderReview => tutorialPlan != null && !TutorialExitReady &&
             (Stage1Run.Instance?.hud==null || !Stage1Run.Instance.hud.ordersPanel.activeSelf);
         /// <summary>표시 담당이 읽는 다음 재료 번호(0~9). 모두 올렸거나 일반 조립이면 -1이다.</summary>
-        public int NextTutorialIngredientIndex => tutorialPlan != null && recipeLayers.Count < tutorialPlan.Layers.Count ?
-            (tutorialPlan.Layers[recipeLayers.Count] == BurgerIngredient.BottomBun ? 9 : (int)tutorialPlan.Layers[recipeLayers.Count]) : -1;
+        public int NextTutorialIngredientIndex => NextTutorialLayer is BurgerIngredient item ?
+            (item == BurgerIngredient.BottomBun ? 9 : (int)item) : -1;
         /// <summary>표시 담당 읽기: 현재 주문의 재료와 수량이 완성됐는지 여부. 별도 음식/패티 소비를 하지 않는다.</summary>
         public bool TutorialRecipeReady => tutorialPlan != null && tutorialPlan.IsComplete(recipeLayers);
         /// <summary>프론트 화살표가 읽는 실제 다음 재료 통의 월드 좌표. 일반 조립/완료 시 배경 중심을 반환한다.</summary>
@@ -54,7 +76,7 @@ namespace CookAndRun.Cooking
         public Button TutorialFinishButton => finishButton;
         /// <summary>튜토리얼 안내 담당 읽기: 버거가 실제 인벤토리에 저장된 뒤 true다. 다음 재료 대신 나가기 안내를 표시하며 추가 차감하지 않는다.</summary>
         public bool TutorialExitReady => tutorialPlan != null && IsCompleted;
-        /// <summary>완성 후 안내 화살표가 가리킬 기존 뒤로 가기 버튼. 클릭/ESC로 조립 화면을 닫으며 저장된 버거는 유지한다.</summary>
+        /// <summary>완성 후 안내 화살표가 가리킬 기존 뒤로 가기 버튼. 클릭/Esc 키로 조립 화면을 닫으며 저장된 버거는 유지한다.</summary>
         public Button TutorialBackButton => backButton;
         /// <summary>튜토리얼 안내 담당이 매 프레임 읽는 현재 한 동작 설명. 잘못된 재료는 짧은 정정 안내를 우선한다.</summary>
         public string TutorialInstruction
@@ -62,12 +84,13 @@ namespace CookAndRun.Cooking
             get
             {
                 if(tutorialPlan==null)return "";
-                if(TutorialExitReady)return "햄버거를 보관했어요.\n뒤로 가기 또는 ESC로 조립 화면을 나가세요.";
-                if(TutorialNeedsOrderReview)return "먼저 주문 요청사항을 클릭하거나 E키로 펼쳐 주세요.\n기본 햄버거에는 모든 재료가 하나씩 들어가요.";
+                if(TutorialExitReady)return "햄버거를 보관했어요.\n뒤로 가기 또는 Esc 키로 조립 화면을 나가세요.";
+                if(TutorialNeedsOrderReview)return "먼저 주문 요청사항을 클릭하거나 E 키로 펼쳐 주세요.\n기본 햄버거에는 모든 재료가 하나씩 들어가요.";
                 if(Time.unscaledTime<feedbackUntil)return tutorialFeedback;
                 if(TutorialRecipeReady)return "주문에 맞게 다 올렸어요.\n햄버거 완성하기 버튼을 눌러 주세요.";
-                var ingredient=tutorialPlan.Layers[recipeLayers.Count];
-                return (recipeLayers.Count+1)+" / "+tutorialPlan.Layers.Count+"  "+TutorialBurgerPlan.IngredientObjectName(ingredient)+" 올리세요.\nF: 재료 올리기 · Backspace: 한 단계 취소\n노란 테두리의 통을 클릭해도 돼요.";
+                if (NeedsOnionUndo) return "Backspace 키로 방금 올린 양파를 빼세요.";
+                var ingredient=NextTutorialLayer.Value;
+                return (recipeLayers.Count+1)+" / "+tutorialPlan.Layers.Count+"  "+TutorialBurgerPlan.IngredientObjectName(ingredient)+" 올리세요.\n재료 클릭 또는 F 키로 올리기 · Backspace로 취소\n← / → 또는 A / D 키로 재료를 선택하세요.";
             }
         }
         private GameRuleUI[] ruleWindows;
@@ -244,7 +267,7 @@ namespace CookAndRun.Cooking
             {
                 var order=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[0]);
                 if(order?.expected?.burgers!=null&&order.expected.burgers.Count>0)tutorialPlan=TutorialBurgerPlan.FromOrder(order.expected.burgers[0]);
-                if(NextTutorialIngredientIndex>=0)selectedIngredientIndex=NextTutorialIngredientIndex;
+
             }
             BuildHighlight();
             RefreshHighlight();
@@ -302,17 +325,18 @@ namespace CookAndRun.Cooking
                 if (item == BurgerIngredient.Patty) completion.TryAddPatty(int.MaxValue);
                 AppendLayer(item, sprite);
             }
-            selectedIngredientIndex=NextTutorialIngredientIndex>=0?NextTutorialIngredientIndex:9;RefreshHighlight();RefreshFinishButton();
+            selectedIngredientIndex = saved.Count == 0 || saved[saved.Count - 1] == BurgerIngredient.BottomBun ? 9 : Mathf.Clamp((int)saved[saved.Count - 1], 0, 9);RefreshHighlight();RefreshFinishButton();
         }
         /// <summary>취소 버튼/Backspace에서 호출. 마지막 이미지·구성·예약 패티를 함께 제거하며 실제 재고는 변경하지 않는다. 입력 차단/빈 슬롯은 false다.</summary>
         public bool TryUndoLastIngredient()
         {
             if(!CanUndoIngredient)return false;
             var selection = selectedIngredientIndex;
+            if (NeedsOnionUndo) BurgerDraftWorkspace.PracticedOnionUndo = true;
             recipeLayers.RemoveAt(recipeLayers.Count - 1);
             BurgerDraftWorkspace.Save(SelectedDraft, recipeLayers);
             LoadDraft();
-            if (NextTutorialIngredientIndex < 0) selectedIngredientIndex = selection;
+            selectedIngredientIndex = selection;
             RefreshHighlight();
             GameAudio.Play(SoundCue.Cancel);
             return true;
@@ -350,7 +374,7 @@ namespace CookAndRun.Cooking
 
         private bool CanUseInput(bool allowTutorialExit = false)
         {
-            if (!isActiveAndEnabled || (completion.IsLocked && !(allowTutorialExit && TutorialExitReady)) ||
+            if (!isActiveAndEnabled || Stage1HUD.ReadingChefDialogue || (completion.IsLocked && !(allowTutorialExit && TutorialExitReady)) ||
                 Time.timeScale <= 0 || (Keyboard.current?.escapeKey.wasPressedThisFrame ?? false)) return false;
             var flow = GameFlowController.Instance;
             if (flow != null && flow.IsLoading) return false;
@@ -376,21 +400,20 @@ namespace CookAndRun.Cooking
                     return;
                 }
             }
-            bool placeFromMouse = Input.GetMouseButtonDown(0) && HandleMouseClick();
-            if (placeFromMouse) TryPlaceSelectedIngredient();
+            var mouse = Mouse.current;
+            if (mouse != null && mouse.leftButton.wasPressedThisFrame && HandleMouseClick(mouse.position.ReadValue()))
+                TryPlaceSelectedIngredient();
         }
 
         private void HandleAssemblyInteraction()
         {
             // F는 항상 재료 추가다. 윗번이 중간에 들어갈 수 있으므로 저장은 완성 버튼에서만 요청한다.
-            if (NextTutorialIngredientIndex >= 0) selectedIngredientIndex = NextTutorialIngredientIndex;
             TryPlaceSelectedIngredient();
         }
 
         // 통·트레이 클릭은 해당 재료를 선택하고 추가를 요청한다. F와 동시에 눌러도 한 번만 올린다.
-        private bool HandleMouseClick()
+        private bool HandleMouseClick(Vector2 screenPosition)
         {
-            Vector2 screenPosition = Input.mousePosition;
             if (IsPointerOverUI(screenPosition) || !TryGetPointerPixel(screenPosition, out Vector2 pixel)) return false;
             for (int i = 0; i < ContainerOutlines.Length && i < ingredients.Length; i++)
             {
@@ -456,10 +479,12 @@ namespace CookAndRun.Cooking
             if (!CanUseInput() || background == null || background.sprite == null || layerRoot == null) return false;
             if(tutorialPlan!=null && (NextTutorialIngredientIndex<0 || selectedIngredientIndex!=NextTutorialIngredientIndex))
             {
-                int next=NextTutorialIngredientIndex;
-                tutorialFeedback=next<0?"재료는 다 올렸어요. 햄버거 완성하기 버튼을 눌러 주세요.":"지금은 "+TutorialBurgerPlan.IngredientObjectName(tutorialPlan.Layers[recipeLayers.Count])+" 올릴 차례예요.\nF를 누르거나 노란 테두리의 통을 골라 주세요.";
-                feedbackUntil=Time.unscaledTime+2.5f;
-                if(next>=0)selectedIngredientIndex=next;RefreshHighlight();GameAudio.Play(SoundCue.Rejected);return false;
+                tutorialFeedback = NeedsOnionUndo ? "Backspace 키로 방금 올린 양파를 빼세요." :
+                    NextTutorialLayer is BurgerIngredient next ? TutorialBurgerPlan.IngredientObjectName(next) + " 클릭하거나 선택한 뒤 F 키를 누르세요." :
+                    "재료는 다 올렸어요. 햄버거 완성하기 버튼을 눌러 주세요.";
+                feedbackUntil = Time.unscaledTime + 1.5f;
+                GameAudio.Play(SoundCue.Rejected);
+                return false;
             }
             bool addingBottomBun = layers.Count == 0 && selectedIngredientIndex == ingredients.Length - 1;
             Sprite sprite = addingBottomBun ? bottomBun : ingredients[selectedIngredientIndex];
@@ -492,7 +517,6 @@ namespace CookAndRun.Cooking
             CookAndRun.Feedback.GameFeedback.OutlineWorld(world, renderer);
             RefreshFinishButton();
             feedbackUntil = 0;
-            if (NextTutorialIngredientIndex >= 0) selectedIngredientIndex = NextTutorialIngredientIndex;
             RefreshHighlight();
             return true;
         }
@@ -683,7 +707,7 @@ namespace CookAndRun.Cooking
         private void RefreshHighlight()
         {
             if (highlightPaths == null) return;
-            int index=TutorialNeedsOrderReview?-1:tutorialPlan==null?selectedIngredientIndex:NextTutorialIngredientIndex;
+            int index = TutorialNeedsOrderReview || TutorialRecipeReady || NeedsOnionUndo ? -1 : selectedIngredientIndex;
             if(highlightRoot!=null)highlightRoot.gameObject.SetActive(index>=0);
             if(index<0)return;
             Vector3[] path = highlightPaths[index];

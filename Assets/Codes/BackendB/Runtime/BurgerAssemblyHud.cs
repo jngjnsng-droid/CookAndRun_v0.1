@@ -115,6 +115,15 @@ namespace CookAndRun.Cooking
                 headerBottom = Mathf.Max(headerBottom, area.yMax - InCanvas((RectTransform)sharedHud.orders.transform).yMin);
 
             float available = area.width - padding * 2;
+            float layoutLeft=padding;
+            bool tutorialToolbar = Stage1Run.Instance?.IsTutorial == true && DeliveryUiLayout.GuideCard != null &&
+                (DeliveryUiLayout.Visible(DeliveryUiLayout.GuideCard) || Stage1HUD.ReadingChefDialogue);
+            if (tutorialToolbar)
+            {
+                // 한 버거만 연습하는 조립대에서는 완성·뒤로 버튼을 상단 설명 오른쪽에 모은다.
+                layoutLeft = InCanvas(DeliveryUiLayout.GuideCard).xMax - area.xMin + ButtonGap;
+                available = Mathf.Max(1, area.width - layoutLeft - padding);
+            }
             float undoRatio = draftControls != null ? 4.25f : 0;
             float gaps = draftControls != null ? 2 * ButtonGap : ButtonGap;
             float ratios = undoRatio + finishSize.x / finishSize.y + backSize.x / backSize.y;

@@ -22,10 +22,10 @@ namespace CookAndRun.Opening
             float height=settings.frameHeights!=null && index<settings.frameHeights.Length?settings.frameHeights[index]:400f;
             actor.transform.localScale=Vector3.one*(actorHeight*100f/Mathf.Max(1,height)*settings.characterScale);
         }
-        IEnumerator Stage4Pose(int first,int count,string line=null)
+        IEnumerator Stage4Pose(int first,int count,string line=null,StagePortrait portrait=StagePortrait.None)
         {
             if(!Current || skip)yield break;
-            Say(line);
+            Say(line,portrait);
             for(int i=0;i<count && Current && !skip;i++)
             {
                 SetStage4Frame(first+i);
@@ -57,20 +57,20 @@ namespace CookAndRun.Opening
             yield return Stage4Pose(0,2);
             yield return Animate(.68f,null);
             yield return Stage4DiscoveryReaction();
-            yield return Stage4Pose(1,1,"어? 햄버거 재료들이 왜 이러지...?");
+            yield return Stage4Pose(1,1,"어? 햄버거 재료들이 왜 이러지...?",StagePortrait.IngredientsShock);
             yield return ShowStage4Ingredients();
             // 기본 자세에서 바로 턱을 괴는 동작으로 연결한다. 팔을 벌렸다 내리는 중간 자세는 생략한다.
-            yield return Stage4Pose(5,3,"이게 어떻게 된 일이지...");
+            yield return Stage4Pose(5,3,"이게 어떻게 된 일이지...",StagePortrait.IngredientsThinking);
             // 시트 전환 직후 팔 교차가 튀는 첫 고민 프레임(8)은 제외한다.
-            yield return Stage4Pose(9,3,"그 사람 짓이 분명해!");
-            yield return Stage4Pose(12,2,"어디 한번 해보자는 거지?");
-            yield return Stage4Pose(14,2,"마주치기만 해봐라...");
+            yield return Stage4Pose(9,3,"그 사람 짓이 분명해!",StagePortrait.IngredientsAngry);
+            yield return Stage4Pose(12,2,"어디 한번 해보자는 거지?",StagePortrait.IngredientsAngry);
+            yield return Stage4Pose(14,2,"마주치기만 해봐라...",StagePortrait.IngredientsAngry);
             Say(null);yield return Animate(.5f,null);
             if(Current && !skip && settings.orderSound!=null)audioSource.PlayOneShot(settings.orderSound);
             // 시트 18번에 알림 효과가 포함되어 있으므로 별도 느낌표/실제 주문 HUD를 만들지 않는다.
-            yield return Stage4Pose(16,4,"앗, 주문!");
-            yield return Stage4Pose(20,2,"이런 장난에 우리 가게가 망할 줄 알고??");
-            yield return Stage4Pose(22,2,"좋아, 제대로 보여주겠어!");
+            yield return Stage4Pose(16,4,"앗, 주문!",StagePortrait.TutorialSurprised);
+            yield return Stage4Pose(20,2,"이런 장난에 우리 가게가 망할 줄 알고??",StagePortrait.TutorialConfident);
+            yield return Stage4Pose(22,2,"좋아, 제대로 보여주겠어!",StagePortrait.TutorialConfident);
             Say(null);yield return Animate(.7f,null);
         }
         IEnumerator ShowStage4Ingredients()

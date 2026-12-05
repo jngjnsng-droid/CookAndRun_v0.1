@@ -16,10 +16,9 @@ namespace CookAndRun.Opening
         Stage5OpeningSettings settings;
         Camera view;
         GameObject world,ui;
-        SpriteRenderer backdrop,host,chef,rival,speaker;
-        Image speech,fade;
-        Text dialogue;
-        Sprite bubbleSprite;
+        SpriteRenderer backdrop,host,chef,rival;
+        Image fade;
+        StageCutsceneDialogue dialogue;
         int token;
         bool skip,completed,ready,disposed,facingLeft=true;
         float stepDistance;
@@ -129,10 +128,9 @@ namespace CookAndRun.Opening
             var canvasUI=ui.AddComponent<Canvas>();canvasUI.renderMode=RenderMode.ScreenSpaceOverlay;canvasUI.sortingOrder=1000;
             var scaler=ui.AddComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;scaler.referenceResolution=new Vector2(1920,1080);scaler.matchWidthOrHeight=.5f;
             ui.AddComponent<GraphicRaycaster>();
-            EndingDialogueView.CreateImage("InputBlocker",ui.transform).color=Color.clear;
-            EndingDialogueView.Build(ui.transform,"Stage5",out speech,out dialogue,out bubbleSprite);
-            CutsceneSpeechLayout.Attach(speech,dialogue,()=>speaker,()=>view);
-            fade=EndingDialogueView.CreateImage("Stage5Fade",ui.transform);fade.color=Color.black;fade.raycastTarget=false;
+            CutsceneOverlay.CreateImage("InputBlocker",ui.transform).color=Color.clear;
+            dialogue = new StageCutsceneDialogue(ui.transform, "Stage5Speech", "Stage5Dialogue");
+            fade=CutsceneOverlay.CreateImage("Stage5Fade",ui.transform);fade.color=Color.black;fade.raycastTarget=false;
         }
         SpriteRenderer Visual(string name,Sprite sprite,Vector3 position,int order,float scale)
         {
@@ -140,10 +138,6 @@ namespace CookAndRun.Opening
             go.transform.localScale=Vector3.one*scale;var sr=go.AddComponent<SpriteRenderer>();sr.sprite=sprite;sr.sortingOrder=order;sr.flipX=false;return sr;
         }
         Vector3 Point(float fraction)=>new Vector3(Mathf.Lerp(kitchenBounds.min.x,kitchenBounds.max.x,fraction),Mathf.Lerp(kitchenBounds.min.y,kitchenBounds.max.y,settings.floorY),0);
-        void Say(SpriteRenderer actor,string who,string line)
-        {
-            speaker=actor;speech.gameObject.SetActive(line!=null);dialogue.text=line??"";
-        }
         IEnumerator Wait(float seconds,Action<float> update=null)
         {
             float elapsed=0;
@@ -152,21 +146,22 @@ namespace CookAndRun.Opening
             }
             if(Current && !skip)update?.Invoke(1);
         }
-        IEnumerator Line(SpriteRenderer actor,Sprite[] sheet,string who,string text,float duration,params int[] poses)
+        IEnumerator Line(SpriteRenderer actor,Sprite[] sheet,string who,string text,float duration,int pose,StagePortrait portrait)
         {
             if(!Current || skip)yield break;
-            Say(actor,who,text);
-            yield return Wait(duration,t=>actor.sprite=sheet[poses[Mathf.Min(poses.Length-1,Mathf.FloorToInt(t*duration/.2f))]]);
+            actor.sprite=sheet[pose];
+            dialogue.Show(text,portrait,who);
+            yield return Wait(duration);
         }
         IEnumerator Play()
         {
-            Phase="Host";Say(null,null,null);
+            Phase="Host";dialogue.Show(null);
             yield return Wait(.5f);yield return Wait(.7f,t=>fade.color=new Color(0,0,0,1-t));
-            yield return Line(host,settings.host,"사회자","요즘 핫한 두 가게의 대결!",3,0,1,0,1,0);
-            yield return Line(host,settings.host,"사회자","여기서 승리한 가게는 더 많은 인기를 차지하게 될 텐데요~?",4.5f,2,3,2,3);
-            yield return Line(host,settings.host,"사회자","과연 어느 가게가 승리하게 될지...",3,4,5,4,5);
-            yield return Line(host,settings.host,"사회자","지금부터 시작합니다!",2.5f,6,7);
-            Say(null,null,null);yield return Wait(.5f,t=>fade.color=new Color(0,0,0,t));
+            yield return Line(host,settings.host,"사회자","요즘 핫한 두 가게의 대결!",3,0,StagePortrait.HostIntroduction);
+            yield return Line(host,settings.host,"사회자","여기서 승리한 가게는 더 많은 인기를 차지하게 될 텐데요~?",4.5f,2,StagePortrait.HostSuspense);
+            yield return Line(host,settings.host,"사회자","과연 어느 가게가 승리하게 될지...",3,4,StagePortrait.HostSuspense);
+            yield return Line(host,settings.host,"사회자","지금부터 시작합니다!",2.5f,6,StagePortrait.HostAnnouncement);
+            dialogue.Show(null);yield return Wait(.5f,t=>fade.color=new Color(0,0,0,t));
             if(!Current || skip)yield break;
             if(settings.kitchen==null) {
                 Phase="MissingKitchen";
@@ -184,14 +179,14 @@ namespace CookAndRun.Opening
             if(!Current || skip)yield break;
             Phase="Confrontation";
             chef.sprite=settings.chef[1];
-            yield return Line(rival,settings.rival,"대표","이 많은 사람들 앞에서 망신을 당해도 괜찮겠나?",4,1,2,3);
+            yield return Line(rival,settings.rival,"라이벌 대표","이 많은 사람들 앞에서 망신을 당해도 괜찮겠나?",4,1,StagePortrait.ContestBossSneer);
             rival.sprite=settings.rival[3];
-            yield return Line(chef,settings.chef,"주인공","약속이나 잊지 마세요.",3,2);
-            yield return Line(chef,settings.chef,"주인공","제가 이기면, 우리 가게는 더 이상 건드리지 않는 겁니다.",4.5f,3,4);
+            yield return Line(chef,settings.chef,"버거 셰프","약속이나 잊지 마세요.",3,2,StagePortrait.ContestFirm);
+            yield return Line(chef,settings.chef,"버거 셰프","제가 이기면, 우리 가게는 더 이상 건드리지 않는 겁니다.",4.5f,3,StagePortrait.ContestResolved);
             chef.sprite=settings.chef[3];
-            yield return Line(rival,settings.rival,"대표","흥. 이길 수 있다면 말이지.",3,4,3);
-            yield return Line(chef,settings.chef,"주인공","그럼, 실력으로 보여드리죠!",3,4,5);
-            Say(null,null,null);yield return Wait(.5f);
+            yield return Line(rival,settings.rival,"라이벌 대표","흥. 이길 수 있다면 말이지.",3,4,StagePortrait.ContestBossSneer);
+            yield return Line(chef,settings.chef,"버거 셰프","그럼, 실력으로 보여드리죠!",3,4,StagePortrait.ContestConfident);
+            dialogue.Show(null);yield return Wait(.5f);
             Phase="Walk";
             yield return Wait(.6f,t=> {chef.sprite=settings.chef[6+Mathf.Min(1,(int)(t*3))];rival.sprite=settings.rival[5+Mathf.Min(2,(int)(t*3))];});
             Vector3 chefFrom=chef.transform.position,rivalFrom=rival.transform.position;
@@ -222,7 +217,7 @@ namespace CookAndRun.Opening
             Phase="Banner";
             var previous=Resources.Load<Stage2OpeningSettings>("Stage2OpeningSettings");
             var art=Resources.Load<CookAndRun.Delivery.DeliveryArtAssets>("DeliveryUiArtwork");
-            var panel=EndingDialogueView.CreateImage("Stage5Banner",ui.transform);
+            var panel=CutsceneOverlay.CreateImage("Stage5Banner",ui.transform);
             panel.sprite=art!=null?art.stageInfoPanel:null;panel.preserveAspect=true;panel.raycastTarget=false;
             var rect=panel.rectTransform;rect.anchorMin=rect.anchorMax=rect.pivot=new Vector2(.5f,1);
             rect.anchoredPosition=previous!=null?previous.bannerPosition:new Vector2(0,-56);
@@ -254,7 +249,7 @@ namespace CookAndRun.Opening
         void Finish()
         {
             if(completed || !Current)return;
-            ShowKitchen();Say(null,null,null);
+            ShowKitchen();dialogue.Show(null);
             chef.transform.position=Point(settings.chefStartX);rival.transform.position=Point(settings.rivalStartX);
             chef.sprite=settings.chef[7];rival.sprite=settings.rival[7];chef.flipX=rival.flipX=false;
             SetCamera(chef.transform.position.x,kitchenBounds.size.y*.5f);
@@ -275,6 +270,6 @@ namespace CookAndRun.Opening
             foreach(var pair in previousDrivers)if(pair.Key!=null)pair.Key.enabled=pair.Value;
             if(view!=null){view.transform.position=originalCameraPosition;view.orthographicSize=originalCameraSize;view.rect=originalCameraRect;view.backgroundColor=originalBackground;view.clearFlags=originalClear;}
         }
-        void OnDestroy(){if(ui!=null)Destroy(ui);if(bubbleSprite!=null)Destroy(bubbleSprite);}
+        void OnDestroy(){if(ui!=null)Destroy(ui);}
     }
 }

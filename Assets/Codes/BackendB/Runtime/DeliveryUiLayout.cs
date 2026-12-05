@@ -34,20 +34,27 @@ namespace CookAndRun.Delivery
         public static void LayoutResidentialFirstPerson(TutorialDeliveryView view) { SyncResidentialHud(); }
         /// <summary>안내 표시 담당이 Awake에 등록하고 파괴 시 해제하는 기존 카드 참조. 다른 패널은 이 영역을 피한다.</summary>
         public static RectTransform GuideCard { get; set; }
-        /// <summary>배달 View/안내 담당이 LateUpdate 배치 전에 호출. 기존 카드를 우측 상단에 고정하고
-        /// 실제 미니맵/타이머 아래 여유를 확보한다. 다른 창이 이 영역을 피하며 안내 대상 위치는 카드에 영향을 주지 않는다.</summary>
-        public static void PositionDeliveryGuide()
+        /// <summary>튜토리얼 안내와 배달 View가 배치 전에 호출한다. avoidHud=true는 상단에서 주문창과 미니맵이 비어 있는 영역을 사용한다.
+        /// 반환값은 없으며 창이 없거나 숨겨져 있으면 아무 처리도 하지 않는다.</summary>
+        public static void PositionDeliveryGuide(bool avoidHud = false)
         {
-            if(!Visible(GuideCard))return;
-            var root=GuideCard.GetComponentInParent<Canvas>().transform as RectTransform;
-            var area=root.rect;var size=GuideCard.rect.size;
-            float x=area.xMax-20-size.x*.5f,top=area.yMax-20;
-            var fixedHud=new List<Rect>();
-            foreach(var map in Object.FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))Reserve(fixedHud,map.panel,root,16);
-            foreach(var hud in Object.FindObjectsByType<Stage1HUD>(FindObjectsSortMode.None))Reserve(fixedHud,hud.TimerRect,root,16);
-            foreach(var r in fixedHud)if(r.xMax>x-size.x*.5f && r.xMin<x+size.x*.5f)top=Mathf.Min(top,r.yMin);
-            GuideCard.anchorMin=GuideCard.anchorMax=GuideCard.pivot=Vector2.one*.5f;
-            GuideCard.anchoredPosition=new Vector2(x,top-size.y*.5f);
+            if (!Visible(GuideCard)) return;
+            AlignTutorialCard(GuideCard);
+            if (!avoidHud || GuideCard.parent is not RectTransform root) return;
+            var area = root.rect;
+            var size = GuideCard.rect.size;
+            var defaultCenter = new Vector2(0, area.yMax - size.y * .5f);
+            var center = Place(area,size,defaultCenter + Vector2.down * 24,HudObstacles(root,GuideCard));
+            GuideCard.anchoredPosition = center - defaultCenter;
+        }
+
+        /// <summary>튜토리얼 연출·조리 안내 담당이 생성 시 호출한다. card를 부모 Canvas의 상단 중앙에서
+        /// 24 UI 단위 아래에 둔다. 반환값은 없으며 null이면 건너뛴다.</summary>
+        public static void AlignTutorialCard(RectTransform card)
+        {
+            if (card == null) return;
+            card.anchorMin = card.anchorMax = card.pivot = new Vector2(.5f, 1);
+            card.anchoredPosition = new Vector2(0, -24);
         }
         /// <summary>표시 담당: 활성 UI인지 검사한다. 숨긴 Canvas/CanvasGroup도 제외하며 데이터 갱신에는 사용하지 않는다.</summary>
         public static bool Visible(RectTransform rect)

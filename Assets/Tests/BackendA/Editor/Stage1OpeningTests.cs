@@ -135,6 +135,8 @@ public sealed class Stage1OpeningTests
         Assert.IsTrue(GameObject.Find("RentStampTool").activeInHierarchy);
         Assert.AreEqual(remaining,flow.Session.RemainingSeconds,.01f);
         yield return Until(()=>!invoice.transform.parent.gameObject.activeSelf);
+        yield return Until(()=>GameObject.Find("Dialogue")!=null);
+        StagePortraitAssertions.Shows("Dialogue","버거 셰프","01_rent_worry");
         Vector3 closePosition=Camera.main.transform.position;float closeSize=Camera.main.orthographicSize;
         yield return new WaitForSecondsRealtime(2);
         Assert.That(Vector3.Distance(closePosition,Camera.main.transform.position),Is.LessThan(.001f),"걱정 대사 중에는 튜토리얼처럼 인물 구도를 고정한다.");

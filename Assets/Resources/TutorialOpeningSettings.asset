@@ -49,8 +49,8 @@ MonoBehaviour:
   dreamSeconds: 4
   resolveSeconds: 2.8
   startSeconds: 3.5
-  walletReadSeconds: 3
-  newsReadSeconds: 4.5
+  walletReadSeconds: 1.2
+  newsReadSeconds: 2.2
   phoneFadeSeconds: 0.3
   phoneReferenceHeightPixels: 388
   phoneFrameSeconds:

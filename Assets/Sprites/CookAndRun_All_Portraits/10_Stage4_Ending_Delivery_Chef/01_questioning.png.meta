@@ -1,0 +1,884 @@
+fileFormatVersion: 2
+guid: 8e77c19af2ee54138b8bee3dcb073f43
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -997921677646615107
+    second: 01_questioning_0
+  - first:
+      213: -5798755961672405224
+    second: 01_questioning_1
+  - first:
+      213: -6363937202758367233
+    second: 01_questioning_2
+  - first:
+      213: -7748566568161682007
+    second: 01_questioning_3
+  - first:
+      213: 4952310421347565343
+    second: 01_questioning_4
+  - first:
+      213: -1930840518442691171
+    second: 01_questioning_5
+  - first:
+      213: -7851748298244490202
+    second: 01_questioning_6
+  - first:
+      213: 3631993275338327711
+    second: 01_questioning_7
+  - first:
+      213: 8715691805897940055
+    second: 01_questioning_8
+  - first:
+      213: -6663988074690967433
+    second: 01_questioning_9
+  - first:
+      213: -5656485847275481182
+    second: 01_questioning_10
+  - first:
+      213: -6350086018277960867
+    second: 01_questioning_11
+  - first:
+      213: -9094291103850526069
+    second: 01_questioning_12
+  - first:
+      213: 6838503957434453527
+    second: 01_questioning_13
+  - first:
+      213: -1592446593828195279
+    second: 01_questioning_14
+  - first:
+      213: -5530586593667569452
+    second: 01_questioning_15
+  - first:
+      213: 7875146763078086737
+    second: 01_questioning_16
+  - first:
+      213: 5900055550193117427
+    second: 01_questioning_17
+  - first:
+      213: 6590567796262595071
+    second: 01_questioning_18
+  - first:
+      213: -1450626985315031064
+    second: 01_questioning_19
+  - first:
+      213: 536082348113695733
+    second: 01_questioning_20
+  - first:
+      213: -517132312663158387
+    second: 01_questioning_21
+  - first:
+      213: -3076292587414687279
+    second: 01_questioning_22
+  - first:
+      213: 2332825219055472646
+    second: 01_questioning_23
+  - first:
+      213: -7295632915470543782
+    second: 01_questioning_24
+  - first:
+      213: 8041914573489659427
+    second: 01_questioning_25
+  - first:
+      213: 436232594329678632
+    second: 01_questioning_26
+  - first:
+      213: 4896657433288119240
+    second: 01_questioning_27
+  - first:
+      213: 8537646191207744989
+    second: 01_questioning_28
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: 01_questioning_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 20
+        width: 512
+        height: 484
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dbd263a758ba622f0800000000000000
+      internalID: -997921677646615107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_questioning_1
+      rect:
+        serializedVersion: 2
+        x: 21
+        y: 437
+        width: 40
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81f665d0d2ea68fa0800000000000000
+      internalID: -5798755961672405224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_questioning_2
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 460
+        width: 13
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff7c1b8e4d0cea7a0800000000000000
+      internalID: -6363937202758367233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_questioning_3
+      rect:
+        serializedVersion: 2
+        x: 453
+        y: 450
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ad514a82cf877490800000000000000
+      internalID: -7748566568161682007
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_questioning_4
+      rect:
+        serializedVersion: 2
+        x: 483
+        y: 445
+        width: 20
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1ff2e9f6142ab440800000000000000
+      internalID: 4952310421347565343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_questioning_5
+      rect:
+        serializedVersion: 2
+        x: 476
+        y: 445
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d95da4c47c64435e0800000000000000
+      internalID: -1930840518442691171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_questioning_6
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 425
+        width: 7
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62cfb59e58cf80390800000000000000
+      internalID: -7851748298244490202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_questioning_7
+      rect:
+        serializedVersion: 2
+        x: 493
+        y: 431
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f96062b04ae676230800000000000000
+      internalID: 3631993275338327711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_questioning_8
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 399
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75c545e058b54f870800000000000000
+      internalID: 8715691805897940055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_questioning_9
+      rect:
+        serializedVersion: 2
+        x: 449
+        y: 408
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7780b944722c483a0800000000000000
+      internalID: -6663988074690967433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_questioning_10
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 279
+        width: 45
+        height: 127
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a7de1c57102081b0800000000000000
+      internalID: -5656485847275481182
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_questioning_11
+      rect:
+        serializedVersion: 2
+        x: 39
+        y: 386
+        width: 20
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d531e5b1966ffd7a0800000000000000
+      internalID: -6350086018277960867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_questioning_12
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 397
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8a8ef6bc669ac180800000000000000
+      internalID: -9094291103850526069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_questioning_13
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 365
+        width: 20
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 71ecbf90e1f37ee50800000000000000
+      internalID: 6838503957434453527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_questioning_14
+      rect:
+        serializedVersion: 2
+        x: 489
+        y: 296
+        width: 23
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 134f613924e76e9e0800000000000000
+      internalID: -1592446593828195279
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_questioning_15
+      rect:
+        serializedVersion: 2
+        x: 499
+        y: 265
+        width: 13
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d828ec9bc86f33b0800000000000000
+      internalID: -5530586593667569452
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_questioning_16
+      rect:
+        serializedVersion: 2
+        x: 481
+        y: 241
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1503657b1442a4d60800000000000000
+      internalID: 7875146763078086737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_questioning_17
+      rect:
+        serializedVersion: 2
+        x: 499
+        y: 224
+        width: 13
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f82558534531e150800000000000000
+      internalID: 5900055550193117427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_questioning_18
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 228
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff96c5c0e76667b50800000000000000
+      internalID: 6590567796262595071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_questioning_19
+      rect:
+        serializedVersion: 2
+        x: 489
+        y: 230
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e7a3be41765edbe0800000000000000
+      internalID: -1450626985315031064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_questioning_20
+      rect:
+        serializedVersion: 2
+        x: 471
+        y: 215
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f39ca92e0c807700800000000000000
+      internalID: 536082348113695733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_questioning_21
+      rect:
+        serializedVersion: 2
+        x: 483
+        y: 186
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8116d9c6e6c2d8f0800000000000000
+      internalID: -517132312663158387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_questioning_22
+      rect:
+        serializedVersion: 2
+        x: 447
+        y: 171
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d1fafdc030de45d0800000000000000
+      internalID: -3076292587414687279
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_questioning_23
+      rect:
+        serializedVersion: 2
+        x: 471
+        y: 158
+        width: 8
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 600dfd84d2cdf5020800000000000000
+      internalID: 2332825219055472646
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_questioning_24
+      rect:
+        serializedVersion: 2
+        x: 465
+        y: 160
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a541bbd6484b0ca90800000000000000
+      internalID: -7295632915470543782
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_questioning_25
+      rect:
+        serializedVersion: 2
+        x: 447
+        y: 145
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32e53ea52be9a9f60800000000000000
+      internalID: 8041914573489659427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_questioning_26
+      rect:
+        serializedVersion: 2
+        x: 462
+        y: 92
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 823b778bb3fcd0600800000000000000
+      internalID: 436232594329678632
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_questioning_27
+      rect:
+        serializedVersion: 2
+        x: 488
+        y: 19
+        width: 18
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c31ae1fdfb64f340800000000000000
+      internalID: 4896657433288119240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_questioning_28
+      rect:
+        serializedVersion: 2
+        x: 506
+        y: 33
+        width: 6
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd587ecf9ffcb7670800000000000000
+      internalID: 8537646191207744989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      01_questioning_0: -997921677646615107
+      01_questioning_1: -5798755961672405224
+      01_questioning_10: -5656485847275481182
+      01_questioning_11: -6350086018277960867
+      01_questioning_12: -9094291103850526069
+      01_questioning_13: 6838503957434453527
+      01_questioning_14: -1592446593828195279
+      01_questioning_15: -5530586593667569452
+      01_questioning_16: 7875146763078086737
+      01_questioning_17: 5900055550193117427
+      01_questioning_18: 6590567796262595071
+      01_questioning_19: -1450626985315031064
+      01_questioning_2: -6363937202758367233
+      01_questioning_20: 536082348113695733
+      01_questioning_21: -517132312663158387
+      01_questioning_22: -3076292587414687279
+      01_questioning_23: 2332825219055472646
+      01_questioning_24: -7295632915470543782
+      01_questioning_25: 8041914573489659427
+      01_questioning_26: 436232594329678632
+      01_questioning_27: 4896657433288119240
+      01_questioning_28: 8537646191207744989
+      01_questioning_3: -7748566568161682007
+      01_questioning_4: 4952310421347565343
+      01_questioning_5: -1930840518442691171
+      01_questioning_6: -7851748298244490202
+      01_questioning_7: 3631993275338327711
+      01_questioning_8: 8715691805897940055
+      01_questioning_9: -6663988074690967433
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -17,6 +17,7 @@ namespace CookAndRun.Delivery
 
         /// <summary>배치 담당이 현재 주문과 화면 상태에 맞는 패널 너비와 높이(UI 단위)를 읽는다.</summary>
         public Vector2 PanelSize => board.PanelSize;
+        internal void SetTutorialKitchenSize(Vector2 size) => board.SetTutorialKitchenSize(size);
         internal void SetStudioAssemblyHeight(int height) => board.SetStudioAssemblyHeight(height);
         internal void SetCooking(bool cooking) => board.SetCooking(cooking);
         /// <summary>포장 담당이 연결 후 사용할 주문서 너비(UI 단위)를 지정한다.</summary>

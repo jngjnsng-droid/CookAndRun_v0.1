@@ -198,7 +198,9 @@ namespace CookAndRun.Delivery
             // 튜토리얼도 내부 스테이지 번호는 1이다. 아파트 컨트롤러 조건을 적용하면
             // 튜토리얼 주문 카드가 매 프레임 닫혀 요청 확인 기록까지 누락된다.
             bool showRequests=!run.IsTutorial && run.StageNumber==1?delivery!=null && delivery.ShowCurrentOrderRequests:!residentSpeaking;
-            if(automaticDestinationView || previous)ordersPanel.SetActive((automaticDestinationView?exists && showRequests && !destinationOrdersCollapsed:ordersBeforeDestination) && Flow.Instance.Session.State==SessionState.Playing && !Flow.Instance.Session.IsPaused);
+            bool tutorialHandoffFinished = tutorial != null && tutorial.LastResult != null;
+            if(automaticDestinationView || previous || tutorialHandoffFinished)
+                ordersPanel.SetActive(!tutorialHandoffFinished && (automaticDestinationView?exists && showRequests && !destinationOrdersCollapsed:ordersBeforeDestination) && Flow.Instance.Session.State==SessionState.Playing && !Flow.Instance.Session.IsPaused);
             if(ordersPanel.activeSelf)orderBoard.Refresh();
         }
         /// <summary>화면 표시 담당: 해상도/Free Aspect 변경 시 상단·하단 여백과 모달 배율만 갱신한다.
@@ -270,7 +272,23 @@ namespace CookAndRun.Delivery
             if(DeliveryUiLayout.ResidentialFirstPerson!=null || (parkDelivery && automaticDestinationView))panelTop=16;
             if(compact && DeliveryUiLayout.Visible(timerRoot))
                 panelTop=Mathf.Max(panelTop,root.rect.yMax-InHudSpace(timerRoot,root).yMin+8);
-            if (orderBoard != null)
+            bool tutorialKitchenOrder = run != null && run.IsTutorial && (kitchen || assembly) && orderBoard != null;
+            // 조립 주문서는 상단 안내 옆의 실제 너비로 다시 배치한다. 본문은 원래 배율로 읽고 아래로 스크롤한다.
+            Vector2 tutorialSize = Vector2.zero;
+            if (tutorialKitchenOrder)
+            {
+                float availableWidth = Mathf.Max(1, width * .32f - 24);
+                float availableHeight = Mathf.Max(1, (assembly ? height * .43f : height * .66f) - panelTop - 12);
+                tutorialSize = new Vector2(Mathf.Floor(Mathf.Min(540, availableWidth)), Mathf.Floor(Mathf.Min(284, availableHeight)));
+            }
+            orderBoard?.SetTutorialKitchenSize(tutorialSize);
+            if (tutorialKitchenOrder)
+            {
+                orderRect.anchoredPosition = new Vector2(16, -panelTop);
+                orderRect.sizeDelta = tutorialSize;
+                orderRect.localScale = Vector3.one;
+            }
+            else if (orderBoard != null)
             {
                 if (assembly && CookAndRun.Cooking.BurgerAssemblyHud.Active != null)
                     panelTop = Mathf.Max(panelTop, root.rect.yMax - InHudSpace(CookAndRun.Cooking.BurgerAssemblyHud.Active.ToolbarBottom, root).yMin + 8);
@@ -454,6 +472,7 @@ namespace CookAndRun.Delivery
         /// <summary>오프닝/주문 버튼에서 호출. 현재 묶음의 도착 안내를 확인 처리하고 기존 주문창을 연다.
         /// 주문·정산 상태는 바꾸지 않으며 조회 중 영업 시간은 흐른다.</summary>
         public void OpenOrders() {
+            if (!ordersPanel.activeSelf) OrderLessonPage = 0;
             destinationOrdersCollapsed=false;
             if(!ordersPanel.activeSelf)GameAudio.Play(SoundCue.OrderPaper);
             ordersPanel.SetActive(true);
@@ -467,6 +486,7 @@ namespace CookAndRun.Delivery
         {
             var f=Flow.Instance;var canvas=GetComponent<Canvas>();
             var selected=UnityEngine.EventSystems.EventSystem.current?.currentSelectedGameObject;
+            if (!AllowsOrderInput) return false;
             if(run?.Batch==null || f==null || !f.CanAcceptActions || f.IsSystemMenuOpen ||
                 (run.IsStudio && delivery!=null && delivery.IsModalOpen) ||
                 GameplayLoadingBridge.IsTransitionActive || canvas==null || !canvas.enabled ||
@@ -478,6 +498,18 @@ namespace CookAndRun.Delivery
             if(ordersPanel.activeSelf)CloseOrders();else OpenOrders();
             return true;
         }
+        /// <summary>튜토리얼 표시 담당이 주문창 대사를 그릴 때 읽는다. 0은 재료, 1은 사이드, 2는 닫기 안내다.</summary>
+        public int OrderLessonPage { get; private set; }
+        /// <summary>튜토리얼 프론트가 생성 직후 등록하고 파괴할 때 해제하는 하단 대사창. 입력 담당은 활성 상태 동안 주문서 키와 이동을 보류한다.</summary>
+        public static GameObject ChefDialogue { get; set; }
+        /// <summary>주방 입력 담당이 매 프레임 읽는다. 대사가 보이면 true이며 창 등록 전과 닫은 후에는 false다.</summary>
+        public static bool ReadingChefDialogue => ChefDialogue != null && ChefDialogue.activeInHierarchy;
+        bool orderSpaceReleased;
+        bool GuidedKitchen => run != null && run.IsTutorial && SceneManager.GetActiveScene().name == "Kitchen";
+        bool ReadingFirstOrder => GuidedKitchen && GameplayLoadingBridge.GuideStep == TutorialGuideStep.ReadOrder;
+        bool AllowsOrderInput => GuidedKitchen ? !ReadingChefDialogue && (AssemblyOpen || GameplayLoadingBridge.GuideStep == TutorialGuideStep.AssembleBurger ||
+            (ReadingFirstOrder && (!ordersPanel.activeSelf || OrderLessonPage == 2))) :
+            run == null || !run.IsTutorial || SceneManager.GetActiveScene().name != run.DeliveryScene || !ReadingChefDialogue;
         void Update()
         {
             var canvas=GetComponent<Canvas>();
@@ -487,7 +519,7 @@ namespace CookAndRun.Delivery
                 bool ready=OpeningOrderReady && run!=null;
                 if(canvas!=null)canvas.enabled=ready;
                 orders.gameObject.SetActive(ready);
-                orders.interactable=ready && Flow.Instance!=null && Flow.Instance.CanAcceptActions && !Flow.Instance.IsSystemMenuOpen;
+                orders.interactable=ready && !ReadingChefDialogue && Flow.Instance!=null && Flow.Instance.CanAcceptActions && !Flow.Instance.IsSystemMenuOpen;
                 if(timerRoot!=null)timerRoot.gameObject.SetActive(false);
                 if(statusGroup!=null)statusGroup.gameObject.SetActive(false);
                 if(navigation!=null)navigation.SetActive(false);
@@ -502,8 +534,16 @@ namespace CookAndRun.Delivery
             var f=Flow.Instance;var s=f.Session;
             bool playing=s.State==SessionState.Playing;
             if(!playing)CloseOrders();
+            if (ReadingFirstOrder && !ReadingChefDialogue && ordersPanel.activeSelf && f.CanAcceptActions && OrderLessonPage < 2)
+            {
+                bool pressed = UnityEngine.InputSystem.Keyboard.current?.spaceKey.isPressed == true;
+                if (orderSpaceReleased && pressed) OrderLessonPage++;
+                orderSpaceReleased = !pressed;
+            }
+            else orderSpaceReleased = false;
+            ordersClose.interactable = AllowsOrderInput;
             if(UnityEngine.InputSystem.Keyboard.current?.eKey.wasPressedThisFrame==true)ToggleOrders();
-            if(playing && ordersPanel.activeSelf && (!automaticDestinationView || run.StageNumber!=1) && !s.IsPaused && UnityEngine.InputSystem.Keyboard.current!=null &&
+            if(AllowsOrderInput && playing && ordersPanel.activeSelf && (!automaticDestinationView || run.StageNumber!=1) && !s.IsPaused && UnityEngine.InputSystem.Keyboard.current!=null &&
                 UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame && !f.PauseShortcutConsumedThisFrame) {
                 f.ConsumePauseShortcut();CloseOrders();
             }
@@ -522,9 +562,9 @@ namespace CookAndRun.Delivery
             travel.gameObject.SetActive(!assembly && !packingOverlayVisible);
             clear.gameObject.SetActive(false);
             bool encounterBusy=delivery!=null && (delivery.GetComponent<Stage3TugView>()?.IsShowing??false);
-            travel.interactable=playing && f.CanAcceptActions && !encounterBusy && (apartment || kitchen);
+            travel.interactable=(!GuidedKitchen || GameplayLoadingBridge.GuideStep == TutorialGuideStep.Deliver) && playing && f.CanAcceptActions && !encounterBusy && (apartment || kitchen);
             clear.interactable=false;
-            orders.interactable=playing && f.CanAcceptActions && !encounterBusy;
+            orders.interactable=AllowsOrderInput && playing && f.CanAcceptActions && !encounterBusy;
             pausePanel.SetActive(playing && s.IsPaused && !f.IsSystemMenuOpen);
             resultPanel.SetActive(!StudioFirstPersonHandOff.ShowingHandoff && s.State==SessionState.Result && !f.IsEndingPending && !f.Stage2DeliveryPresentationHeld &&
                 (run.IsStudio || f.IsStageClearPending || s.LastResult?.Passed==false));

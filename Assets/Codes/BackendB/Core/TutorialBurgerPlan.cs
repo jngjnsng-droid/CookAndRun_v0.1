@@ -7,8 +7,17 @@ namespace CookAndRun.Delivery
     {
         readonly List<BurgerIngredient> layers;
         readonly IReadOnlyList<BurgerIngredient> readOnlyLayers;
-        static readonly BurgerIngredient[] Order={BurgerIngredient.Patty,BurgerIngredient.Cheese,BurgerIngredient.Lettuce,BurgerIngredient.Tomato,BurgerIngredient.Onion,BurgerIngredient.Olives,BurgerIngredient.Ketchup,BurgerIngredient.Mustard,BurgerIngredient.Mayonnaise};
-        TutorialBurgerPlan(List<BurgerIngredient> values){layers=values;readOnlyLayers=layers.AsReadOnly();}
+        static readonly BurgerIngredient[] Order={BurgerIngredient.Patty,BurgerIngredient.Lettuce,BurgerIngredient.Tomato,BurgerIngredient.Cheese,BurgerIngredient.Onion,BurgerIngredient.Olives,BurgerIngredient.Ketchup,BurgerIngredient.Mustard,BurgerIngredient.Mayonnaise};
+        TutorialBurgerPlan(List<BurgerIngredient> values)
+        {
+            layers = values;
+            readOnlyLayers = layers.AsReadOnly();
+            OnionPracticeLayer = layers.Contains(BurgerIngredient.Onion) ? -1 :
+                layers.FindIndex(item => item == BurgerIngredient.TopBun ||
+                    (item >= BurgerIngredient.Olives && item <= BurgerIngredient.Mayonnaise));
+        }
+        /// <summary>조립 담당이 양파 빼기 연습을 시작할 때 읽는 완성 레시피의 층 번호(0부터). 양파가 필요한 주문은 -1이다.</summary>
+        public int OnionPracticeLayer { get; }
         /// <summary>프론트 표시용 아래→위 재료 순서. 실제 주문 수량을 반영하며 목록을 직접 수정하지 않는다.</summary>
         public IReadOnlyList<BurgerIngredient> Layers=>readOnlyLayers;
         /// <summary>표시 담당용 한국어 목적어 이름. 재료 이름에 맞는 을/를을 붙여 반환한다.</summary>

@@ -117,6 +117,7 @@ public sealed class Stage5EndingTests
                 if(phase=="FinalSmile") {
                     if(smileAt<0)smileAt=playbackSeconds;
                     Assert.AreEqual("좋아, 오늘도 시작해볼까?",GameObject.Find("Stage5EndingDialogue").GetComponent<Text>().text);
+                    StagePortraitAssertions.Shows("Stage5EndingDialogue","버거 셰프","03_peaceful");
                     Assert.AreSame(Field<Sprite[]>(Settings,"homeChef")[7],GameObject.Find("Stage5EndingChef").GetComponent<SpriteRenderer>().sprite);
                 }
                 if(phase=="FinalFade" && fadeAt<0)fadeAt=playbackSeconds;

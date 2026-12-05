@@ -9,5 +9,6 @@ namespace CookAndRun.Presentation
         public Sprite rulesBoard;
         public Texture2D beginButtonAtlas;
         public Texture2D cookingAtlas, movementAtlas;
+        public Texture2D calm, speaking, studying, realization, confident, surprised;
     }
 }
