@@ -32,7 +32,13 @@ public sealed class Stage4TraySabotageTests
     static IEnumerator Until(Func<bool> condition, float seconds = 35)
     {
         float end = Time.realtimeSinceStartup + seconds;
-        while (!condition() && Time.realtimeSinceStartup < end) yield return null;
+        while (!condition() && Time.realtimeSinceStartup < end) {
+            if(GameplayLoadingBridge.CurrentChapterNumber==4) {
+                var opening=Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).FirstOrDefault(c=>c.GetType().Name=="Stage3Opening");
+                opening?.GetType().GetMethod("Skip").Invoke(opening,null);
+            }
+            yield return null;
+        }
         Assert.IsTrue(condition());
     }
     static IEnumerator Direct(string scene)
@@ -72,6 +78,7 @@ public sealed class Stage4TraySabotageTests
     }
     [UnityTest] public IEnumerator Stage4SelectionSpillsOnceAndPreservesWorkAcrossScenesAndPause()
     {
+        if(!Application.isPlaying) UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene,UnityEditor.SceneManagement.NewSceneMode.Single);
         yield return new EnterPlayMode();
         float step = Time.captureDeltaTime;
         try { Time.captureDeltaTime = 1f / 60; yield return Stage4Journey(); }
@@ -82,7 +89,7 @@ public sealed class Stage4TraySabotageTests
     {
         Application.runInBackground = true; GameplayLoadingBridge.SceneLoader = Direct;
         yield return Direct("Stage_Select"); yield return Ready("Stage_Select");
-        var flow = GameFlowController.Instance; Assert.IsTrue(flow.IsStageUnlocked(4)); Assert.IsFalse(flow.IsStageUnlocked(5));
+        var flow = GameFlowController.Instance; Assert.IsTrue(flow.IsStageUnlocked(4)); Assert.IsTrue(flow.IsStageUnlocked(5));
         var button = GameObject.Find("Stage4Button").GetComponent<Button>(); Assert.IsTrue(button.interactable); button.onClick.Invoke();
         yield return Ready("Kitchen"); yield return Until(() => flow.CanAcceptActions);
         Assert.AreEqual(4, flow.Session.ChapterNumber); Assert.IsNull(GameObject.Find("KitchenOpening"));
@@ -198,6 +205,7 @@ public sealed class Stage4TraySabotageTests
     }
     [UnityTest] public IEnumerator ProneAppearsWithDoorThenCrawlsAndRisesAtOneGroundAnchor()
     {
+        if(!Application.isPlaying) UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene,UnityEditor.SceneManagement.NewSceneMode.Single);
         yield return new EnterPlayMode(); yield return ProneEntranceJourney(); yield return new ExitPlayMode();
     }
     static IEnumerator ProneEntranceJourney()
@@ -243,6 +251,7 @@ public sealed class Stage4TraySabotageTests
     }
     [UnityTest] public IEnumerator EntranceKeepsWholeSpriteAheadOfBackgroundForEveryPose()
     {
+        if(!Application.isPlaying) UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene,UnityEditor.SceneManagement.NewSceneMode.Single);
         yield return new EnterPlayMode(); yield return EntranceOrderJourney(); yield return new ExitPlayMode();
     }
     static IEnumerator EntranceOrderJourney()
@@ -286,6 +295,7 @@ public sealed class Stage4TraySabotageTests
     }
     [UnityTest] public IEnumerator UltrawideEscapeLeavesEntireCameraWithoutDisablingPlayerBoundary()
     {
+        if(!Application.isPlaying) UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene,UnityEditor.SceneManagement.NewSceneMode.Single);
         yield return new EnterPlayMode();
         float previous = Time.captureDeltaTime;
         try
@@ -346,6 +356,7 @@ public sealed class Stage4TraySabotageTests
     }
     [UnityTest] public IEnumerator PickupAndReleaseKeepHandContactAndLoseStockOnlyOnce()
     {
+        if(!Application.isPlaying) UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene,UnityEditor.SceneManagement.NewSceneMode.Single);
         yield return new EnterPlayMode(); yield return PickupContinuityJourney(); yield return new ExitPlayMode();
     }
     static IEnumerator PickupContinuityJourney()
@@ -411,6 +422,7 @@ public sealed class Stage4TraySabotageTests
     }
     [UnityTest] public IEnumerator DoorOpensAndClosesOnceAfterWholeBodyExitEvenAcrossPauseAndSceneResume()
     {
+        if(!Application.isPlaying) UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene,UnityEditor.SceneManagement.NewSceneMode.Single);
         yield return new EnterPlayMode(); yield return DoorCycleJourney(); yield return new ExitPlayMode();
     }
     static IEnumerator DoorCycleJourney()
@@ -481,6 +493,7 @@ public sealed class Stage4TraySabotageTests
     }
     [UnityTest] public IEnumerator RecordCompleteDrawerThrowAndLeftExitSequence()
     {
+        if(!Application.isPlaying) UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene,UnityEditor.SceneManagement.NewSceneMode.Single);
         yield return new EnterPlayMode(); yield return RecordSequence(); yield return new ExitPlayMode();
     }
     static IEnumerator RecordSequence()
@@ -649,6 +662,7 @@ public sealed class Stage4TraySabotageTests
     }
     [UnityTest] public IEnumerator LeavingStageDuringApproachClearsDoorActorAndPendingStockLoss()
     {
+        if(!Application.isPlaying) UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene,UnityEditor.SceneManagement.NewSceneMode.Single);
         yield return new EnterPlayMode(); yield return LeaveDuringApproach(); yield return new ExitPlayMode();
     }
     static IEnumerator LeaveDuringApproach()
@@ -673,6 +687,7 @@ public sealed class Stage4TraySabotageTests
     }
     [UnityTest] public IEnumerator Stage1TrayCannotBeSpilledEvenWithStage4Available()
     {
+        if(!Application.isPlaying) UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene,UnityEditor.SceneManagement.NewSceneMode.Single);
         yield return new EnterPlayMode(); yield return OtherStageJourney(); yield return new ExitPlayMode();
     }
     static IEnumerator OtherStageJourney()

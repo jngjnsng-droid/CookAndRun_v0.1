@@ -65,7 +65,13 @@ public sealed class Stage4StartFlowTests
     static IEnumerator Until(Func<bool> condition, float seconds = 40)
     {
         float end = Time.realtimeSinceStartup + seconds;
-        while (!condition() && Time.realtimeSinceStartup < end) yield return null;
+        while (!condition() && Time.realtimeSinceStartup < end) {
+            if(GameplayLoadingBridge.CurrentChapterNumber==4) {
+                var opening=Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).FirstOrDefault(c=>c.GetType().Name=="Stage3Opening");
+                opening?.GetType().GetMethod("Skip").Invoke(opening,null);
+            }
+            yield return null;
+        }
         Assert.IsTrue(condition(), "Stage 4 진입/플레이 준비 시간 초과");
     }
     static IEnumerator Direct(string scene)
@@ -86,7 +92,7 @@ public sealed class Stage4StartFlowTests
         var flow = GameFlowController.Instance;
         foreach (string name in new[] { "Stage_Select", "Stage4_Start", "Kitchen" })
             Assert.IsTrue(Application.CanStreamedLevelBeLoaded(name), "빌드 등록: " + name);
-        Assert.IsFalse(flow.HasRun); Assert.IsTrue(flow.IsStageUnlocked(4)); Assert.IsFalse(flow.IsStageUnlocked(5));
+        Assert.IsFalse(flow.HasRun); Assert.IsTrue(flow.IsStageUnlocked(4)); Assert.IsTrue(flow.IsStageUnlocked(5));
         Assert.IsFalse(flow.ContinueStage4StartToKitchen());
         long wallet = flow.Session.Wallet;
         var button = GameObject.Find("Stage4Button").GetComponent<Button>(); Assert.IsTrue(button.IsInteractable());
@@ -123,7 +129,7 @@ public sealed class Stage4StartFlowTests
             Assert.IsFalse(startSceneExposed);
             Assert.IsNotNull(loadingOverlay); Assert.AreEqual(0f, loadingOverlay.alpha);
             CollectionAssert.AreEqual(new[] { "Stage_Select", "Stage4_Start", "Kitchen" }, trace);
-            Assert.AreEqual(4, startChapter); Assert.AreEqual(SessionState.Ready, startState); Assert.AreEqual(0, startElapsed);
+            Assert.AreEqual(4, startChapter); Assert.AreEqual(SessionState.Playing, startState); Assert.AreEqual(0, startElapsed);
             Assert.AreEqual(selectedRun, startRun); Assert.AreEqual(selectedRun, kitchenRun); Assert.AreEqual(selectedRun, flow.Session.RunId);
             Assert.AreEqual(4, flow.Session.ChapterNumber); Assert.AreEqual(4, GameplayLoadingBridge.CurrentChapterNumber);
             Assert.AreEqual(wallet, flow.Session.Wallet); Assert.IsTrue(flow.Stage1Mode); Assert.IsFalse(flow.TutorialMode);
@@ -177,7 +183,7 @@ public sealed class Stage4StartFlowTests
             Assert.IsFalse((bool)Read(rival, "IsChasing"));
             var actor = (SpriteRenderer)Read(rival, "actor");
             Assert.IsTrue(actor.enabled);
-            Assert.AreEqual("Park Stop 12", delivery.doors[(int)Read(rival, "deliveryStop")].name);
+            Assert.AreEqual("Park Stop 12", delivery.doors[(int)Read(Stage1Run.Instance, "RivalDeliveryStop")].name);
             delivery.Player.position = new Vector3(actor.transform.position.x - .25f, delivery.Player.position.y);
             Physics2D.SyncTransforms();
             yield return Until(() => (bool)Read(rival, "IsChasing"), 5);
@@ -230,7 +236,7 @@ public sealed class Stage4StartFlowTests
                 Camera.main.aspect = 16f / 9;
                 int firstAttempt = run.AttemptToken;
                 yield return Until(() => GameplayLoadingBridge.IsStageFailure && GameObject.Find("FailureCanvas") != null);
-                StringAssert.Contains("8초 안에", flow.Session.LastResult.FailureReason);
+                StringAssert.Contains($"{GameFlowController.Stage4RivalDeliverySeconds:0}초 안에", flow.Session.LastResult.FailureReason);
                 var retry = GameObject.Find("FailureCanvas").GetComponentsInChildren<Button>()
                     .Single(button => button.name == "Retry");
                 retry.onClick.Invoke();
@@ -262,7 +268,12 @@ public sealed class Stage4StartFlowTests
                     Assert.IsTrue(delivered.Success);
                     flow.PublishStage1Settlement();
                 }
-                Assert.IsTrue(flow.IsStageClearPending);
+                Assert.IsTrue(flow.Session.Stage4AwaitingCourierCapture);
+                Assert.IsFalse(flow.IsStageClearPending);
+                delivery.Player.position = new Vector3(actor.transform.position.x - .25f, delivery.Player.position.y);
+                Physics2D.SyncTransforms();
+                yield return Stage4RivalEventsTests.PressParkInteract(delivery, rival);
+                yield return Until(() => flow.IsStageClearPending);
                 Assert.Greater(flow.Session.Wallet, wallet);
                 Assert.AreEqual(saved, PlayerPrefs.GetString(PlayerProgressStore.DefaultKey));
                 yield return Until(() => run.hud.resultPanel.activeInHierarchy);

@@ -151,6 +151,12 @@ namespace CookAndRun.Delivery
         }
         void Start()
         {
+            if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name=="Stage4_Delivery")
+                {
+                    if(view.minimapHud!=null)view.minimapHud.gameObject.SetActive(false);
+                    foreach(var minimap in FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None)) minimap.gameObject.SetActive(false);
+                }
+
             run=Stage1Run.Instance;run.EnsureStarted();
             if(firstPerson!=null)firstPerson.UseTutorialDoorstepPlacement=run.IsSchool;
             presentation=Instantiate(run.recipeSource);presentation.usePracticeBags=false;

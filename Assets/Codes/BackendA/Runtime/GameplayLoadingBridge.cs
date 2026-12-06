@@ -60,6 +60,9 @@ namespace CookAndRun.Progression
         /// <summary>공통 엔딩 시작 때 저장할 RunId. 대기 없으면 -1, 단위 없음.</summary>
         public static int GenericEndingToken => IsGenericEndingPending ? GameFlowController.Instance.Session.RunId : -1;
         /// <summary>공통 암전 완료 담당: 저장한 회차 ID로 결과 확정 요청. 중복/이전 회차는 false, 추가 보상 없음.</summary>
+        public static bool IsStage4EndingPending => GameFlowController.Instance!=null && GameFlowController.Instance.IsStage4EndingPending;
+        public static int Stage4EndingToken => IsStage4EndingPending ? GameFlowController.Instance.Session.RunId : -1;
+        public static bool CompleteStage4Ending(int token) => GameFlowController.Instance!=null && GameFlowController.Instance.CompleteStage4Ending(token);
         public static bool CompleteGenericEnding(int token) => GameFlowController.Instance!=null && GameFlowController.Instance.CompleteGenericEnding(token);
 
         /// <summary>실패 화면 담당이 매 프레임/새 화면 진입 때 읽는 본편 실패 여부. 인자·단위 없음.

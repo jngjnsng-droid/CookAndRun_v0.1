@@ -11,7 +11,7 @@ using UnityEngine.UI;
 namespace CookAndRun.Opening
 {
     /// <summary>3번 프론트: 기존 주방/공통 로더/말풍선/배너 형식을 사용한다. 주문 생성은 A 완료 이벤트의 B가 담당한다.</summary>
-    public sealed class Stage3Opening : MonoBehaviour
+    public sealed partial class Stage3Opening : MonoBehaviour
     {
         [SerializeField] Stage3OpeningSettings settings;
         Camera view; CinemachineBrain brain; PlayerMovement movement;
@@ -19,7 +19,7 @@ namespace CookAndRun.Opening
         bool brainEnabled,movementEnabled,playerEnabled,animatorEnabled,bodySimulated;
         bool captured,released,skip; int attempt;
         Vector3 cameraPosition; float cameraSize,actorHeight;
-        GameObject presentation; Image bubble,meeting,fade; Text dialogue;
+        GameObject presentation; Image bubble,meeting,fade; Text dialogue; StageCutsceneDialogue parkDialogue;
          AudioSource audioSource; Sprite bubbleSprite;
         readonly Dictionary<Canvas,bool> inventoryCanvases=new Dictionary<Canvas,bool>();
         bool Current => GameplayLoadingBridge.IsStage3OpeningPending &&
@@ -51,16 +51,16 @@ namespace CookAndRun.Opening
             }
             if(!GameplayLoadingBridge.IsStage3OpeningPending){Destroy(gameObject);yield break;}
             attempt=GameplayLoadingBridge.Stage3OpeningToken;
-            settings=settings!=null?settings:Resources.Load<Stage3OpeningSettings>("Stage3OpeningSettings");
+            settings=settings!=null?settings:Resources.Load<Stage3OpeningSettings>(GameplayLoadingBridge.CurrentChapterNumber==4?"Stage4OpeningSettings":"Stage3OpeningSettings");
             movement=FindFirstObjectByType<PlayerMovement>();view=Camera.main;
             player=movement!=null?movement.GetComponent<SpriteRenderer>():null;
             try
             {
-                bool cinematic=GameplayLoadingBridge.CurrentChapterNumber==3;
+                bool cinematic=GameplayLoadingBridge.CurrentChapterNumber==3 || IsStage4;
                 bool valid=cinematic && settings!=null && settings.bossLines!=null && settings.bossLines.Length>=2 &&
                     settings.chefLines!=null && settings.chefLines.Length>=3 && player!=null && player.sprite!=null && view!=null &&
-                    settings.characterFrames!=null && settings.characterFrames.Length==12 &&
-                    !System.Array.Exists(settings.characterFrames,s=>s==null) && settings.tutorialBubble!=null && settings.meetingFrames!=null && settings.meetingFrames.Length==4 && !System.Array.Exists(settings.meetingFrames,s=>s==null);
+                    settings.characterFrames!=null && settings.characterFrames.Length==(IsStage4?24:12) &&
+                    !System.Array.Exists(settings.characterFrames,s=>s==null) && (IsStage4 || (settings.meetingFrames!=null && settings.meetingFrames.Length==4 && !System.Array.Exists(settings.meetingFrames,s=>s==null)));
                 if(valid)
                 {
                     yield return null;Capture();
@@ -73,7 +73,12 @@ namespace CookAndRun.Opening
                 while(Current && (GameplayLoadingBridge.IsSceneLoading || GameplayLoadingBridge.IsTransitionActive))yield return null;
                 if(!Current)yield break;
                 var run=Stage1Run.Instance;if(run!=null)run.EnsureStarted();
-                if(valid)yield return Play();
+                if(valid)
+                {
+                    yield return IsStage4?PlayStage4():Play();
+                    if(IsStage4)yield return ShowStageBanner();
+                    if(IsStage4)yield return PullBackStage4Camera();
+                }
                 else if(cinematic)Debug.LogError("Stage3Opening: 필수 참조 누락. 기존 주문 시작으로 연결합니다.",this);
             }
             finally { Restore();Release(); }
@@ -103,6 +108,7 @@ namespace CookAndRun.Opening
             float scale = actorHeight * 100f / Mathf.Max(1, settings.referenceHeightPixels) * settings.characterScale;
             actor.transform.localScale = Vector3.one * scale;
             actor.sprite = settings.characterFrames[0]; actor.enabled = true; actor.flipX=player.flipX;
+            if(IsStage4)PositionStage4Actor();
 
             foreach (var inventory in FindObjectsByType<CookAndRun.Cooking.KitchenInventoryView>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (inventory.gameObject.scene == gameObject.scene)
@@ -177,12 +183,14 @@ namespace CookAndRun.Opening
             blocker.rectTransform.anchorMin = Vector2.zero; blocker.rectTransform.anchorMax = Vector2.one;
             blocker.color = Color.clear;
             meeting=Rect("Stage3Meeting",root,Vector2.one*.5f,Vector2.zero,Vector2.zero).gameObject.AddComponent<Image>();
-            meeting.sprite=settings.meetingFrames[0];meeting.raycastTarget=false;
+            meeting.sprite=IsStage4?null:settings.meetingFrames[0];meeting.raycastTarget=false;
             meeting.rectTransform.anchorMin=Vector2.zero;meeting.rectTransform.anchorMax=Vector2.one;
             meeting.rectTransform.offsetMin=meeting.rectTransform.offsetMax=Vector2.zero;
             var fit=meeting.gameObject.AddComponent<AspectRatioFitter>();
             fit.aspectMode=AspectRatioFitter.AspectMode.EnvelopeParent;
-            fit.aspectRatio=meeting.sprite.rect.width/meeting.sprite.rect.height;
+            fit.aspectRatio=meeting.sprite!=null?meeting.sprite.rect.width/meeting.sprite.rect.height:1;
+            if(IsStage4){meeting.gameObject.SetActive(false);parkDialogue=new StageCutsceneDialogue(root,"Speech","Dialogue");}
+            else {
             // KitchenOpening.BuildUI와 같은 말풍선 영역/크기/기존 GameFont를 사용한다.
             var speech = Rect("Speech", root, new Vector2(.5f, 1), new Vector2(0, -205), new Vector2(1180, 350));
             bubble = speech.gameObject.AddComponent<Image>(); bubble.raycastTarget = false;
@@ -195,6 +203,7 @@ namespace CookAndRun.Opening
             dialogue.raycastTarget = false; dialogue.resizeTextForBestFit = true; dialogue.resizeTextMinSize = 18; dialogue.resizeTextMaxSize = 36;
             dialogue.horizontalOverflow = HorizontalWrapMode.Wrap; dialogue.verticalOverflow = VerticalWrapMode.Truncate;
             CutsceneSpeechLayout.Attach(bubble,dialogue,()=>actor,()=>view,()=>meeting!=null && meeting.gameObject.activeSelf);
+            }
             fade=Rect("OpeningFade",root,Vector2.one*.5f,Vector2.zero,Vector2.zero).gameObject.AddComponent<Image>();
             fade.rectTransform.anchorMin=Vector2.zero;fade.rectTransform.anchorMax=Vector2.one;
             fade.rectTransform.offsetMin=fade.rectTransform.offsetMax=Vector2.zero;fade.color=Color.black;
@@ -205,7 +214,7 @@ namespace CookAndRun.Opening
             var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>(); rect.SetParent(parent, false);
             rect.anchorMin = rect.anchorMax = anchor; rect.anchoredPosition = position; rect.sizeDelta = size; return rect;
         }
-        void Say(string line) { if (bubble != null) bubble.gameObject.SetActive(!string.IsNullOrEmpty(line)); if (dialogue != null) dialogue.text = line ?? ""; }
+        void Say(string line, StagePortrait portrait=StagePortrait.None) { if(parkDialogue!=null){parkDialogue.Show(line,portrait);return;} if (bubble != null) bubble.gameObject.SetActive(!string.IsNullOrEmpty(line)); if (dialogue != null) dialogue.text = line ?? ""; }
         void RestoreActor()
         {
             if (actor != null) actor.enabled = false;

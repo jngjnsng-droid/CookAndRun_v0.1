@@ -1105,3 +1105,7 @@ Stage2만 `stage2`의 학교 주문·포장 시계·C 즉시 은신·F부터 1�
 - Stage 4 클리어 확인은 Stage4_Delivery에서 현재 회차의 성공 결과를 승인하고 스테이지 선택 화면으로 이동한다.
 
 - Practice 씬의 Stage4PracticeEntry가 Start에서 GameFlowController.TryStartStage4DeliveryPractice()를 호출해 공원으로 전환한다. 씬을 에디터에서 열고 바로 Play하는 경우에도 같은 경로로 시작한다. 배달 Run은 기존 Stage 4 주문 세 건과 주문에 맞는 연습 봉투를 미리 준비한다. 12번지 접근 제한과 추격은 본편과 같다. 재도전은 공원으로 복귀하고, 연습을 마치거나 종료하면 Stage_Select에서 이전 재화·해금 상태를 복원한다.
+
+### Stage 4 시작과 엔딩
+
+Stage4_Start에서 주방 오프닝을 거친 뒤 주문 세 건을 한 번 생성한다. 공원에서 세 주문을 정확히 배달하고 사칭 배달원을 포획하면 공원·사무실 엔딩을 재생한다. 완료 또는 스킵 시 현재 회차의 토큰으로 결과를 한 번 확정하고, 결산 확인 후 Stage_Select로 돌아간다.

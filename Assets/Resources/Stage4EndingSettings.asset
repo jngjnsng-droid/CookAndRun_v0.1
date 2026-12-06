@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d516eec791549eda96efe82f2a918fd, type: 3}
+  m_Name: Stage4EndingSettings
+  m_EditorClassIdentifier:
+  chef:
+  - {fileID: -1045427930, guid: f68416e4a51b14bbcbaa1c7310b844ee, type: 3}
+  - {fileID: -724672367, guid: f68416e4a51b14bbcbaa1c7310b844ee, type: 3}
+  - {fileID: 992631040, guid: f68416e4a51b14bbcbaa1c7310b844ee, type: 3}
+  - {fileID: 998534472, guid: f68416e4a51b14bbcbaa1c7310b844ee, type: 3}
+  - {fileID: 716592800, guid: f68416e4a51b14bbcbaa1c7310b844ee, type: 3}
+  - {fileID: 1217501643, guid: f68416e4a51b14bbcbaa1c7310b844ee, type: 3}
+  - {fileID: -1402804656, guid: f68416e4a51b14bbcbaa1c7310b844ee, type: 3}
+  - {fileID: -50249769, guid: f68416e4a51b14bbcbaa1c7310b844ee, type: 3}
+  secretary:
+  - {fileID: 595077188, guid: a2de7d57c58b14840a12a40141bdb08f, type: 3}
+  - {fileID: -180741598, guid: a2de7d57c58b14840a12a40141bdb08f, type: 3}
+  - {fileID: 546234531, guid: a2de7d57c58b14840a12a40141bdb08f, type: 3}
+  - {fileID: 1974679067, guid: a2de7d57c58b14840a12a40141bdb08f, type: 3}
+  - {fileID: 1944673263, guid: a2de7d57c58b14840a12a40141bdb08f, type: 3}
+  - {fileID: -595849349, guid: a2de7d57c58b14840a12a40141bdb08f, type: 3}
+  - {fileID: 977066198, guid: a2de7d57c58b14840a12a40141bdb08f, type: 3}
+  - {fileID: -1984834486, guid: a2de7d57c58b14840a12a40141bdb08f, type: 3}
+  boss:
+  - {fileID: 1614568791, guid: 50216d35c501c432abb39c5c767d083b, type: 3}
+  - {fileID: -1132370630, guid: 50216d35c501c432abb39c5c767d083b, type: 3}
+  - {fileID: 873389085, guid: 50216d35c501c432abb39c5c767d083b, type: 3}
+  - {fileID: 506189426, guid: 50216d35c501c432abb39c5c767d083b, type: 3}
+  - {fileID: 180968327, guid: 50216d35c501c432abb39c5c767d083b, type: 3}
+  - {fileID: -1504781865, guid: 50216d35c501c432abb39c5c767d083b, type: 3}
+  park: {fileID: 21300000, guid: 73cac46d670a464448d0959cfd9651b7, type: 3}
+  office: {fileID: -1715702070, guid: 5f5081bc28f2c4ec9bdcc57114d2b101, type: 3}
+  parkChefFeet: {x: 0.44, y: 0.22}
+  parkSecretaryFeet: {x: 0.56, y: 0.22}
+  parkFocus: {x: 0.5, y: 0.46}
+  parkChefHeight: 2.2
+  parkSecretaryHeight: 2.7
+  parkViewSize: 3.3
+  officeChefFeet: {x: 0.39, y: 0.14}
+  officeSecretaryFeet: {x: 0.23, y: 0.18}
+  officeBossFeet: {x: 0.71, y: 0.14}
+  officeChefHeight: 2.4
+  officeSecretaryHeight: 2.9
+  officeBossHeight: 3.5
+  fadeSeconds: 0.7

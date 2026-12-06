@@ -145,6 +145,7 @@ namespace CookAndRun.Delivery
             var f=Flow.EnsureExists();
             if(f.IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive)return;
             if(stageData!=null)revenueTarget=stageData.revenueTarget;
+            if(SceneManager.GetActiveScene().name=="Stage4_Start" && !f.IsStage3OpeningPending && !practiceMode)return;
             if(SceneManager.GetActiveScene().name=="Stage3_Start" && !f.IsStage3OpeningPending && !practiceMode)return;
             if(SceneManager.GetActiveScene().name=="Stage2_Start" && !f.IsStage2OpeningPending)return;
             bool preparedStage4 = StageNumber == 4 && f.Stage1Mode && f.Session.ChapterNumber == 4;
@@ -163,20 +164,27 @@ namespace CookAndRun.Delivery
             TutorialDeliveryGeneration++;TutorialRequestsRead=false;tutorialCheckpoint=null;retryingTutorial=false;
             if(IsTutorial)Batch.InitializeTutorial(TutorialSource.order);
             else if(stageData!=null) {
-                bool initialized = StageNumber == 4
-                    ? Batch.InitializeStage4(stageData.orders, stageData.addresses, stageData.residentIds)
-                    : Batch.InitializeNeighborhood(stageData.NeighborhoodProfiles(), stageData.addresses);
-                if (!initialized) throw new InvalidOperationException($"스테이지 {StageNumber} 주문 데이터 오류");
-                if(practiceMode)SupplyPracticeBags();
-                NotifyChanged();
+                if(StageNumber!=4 || !Flow.Instance.IsStage3OpeningPending) PrepareStageDataOrders();
             }
             else if(!Flow.EnsureExists().IsStage1OpeningPending && !Flow.Instance.IsStage2OpeningPending && !Flow.Instance.IsStage3OpeningPending)NextBatch();
         }
         // A가 현재 회차의 연출 완료 요청을 수락한 뒤에만 첫 주문을 준비한다.
         // 프론트는 Run의 주문 데이터를 직접 변경하지 않고 A에 완료를 요청한다.
+        void PrepareStageDataOrders()
+        {
+            bool initialized = StageNumber == 4
+                ? Batch.InitializeStage4(stageData.orders, stageData.addresses, stageData.residentIds)
+                : Batch.InitializeNeighborhood(stageData.NeighborhoodProfiles(), stageData.addresses);
+            if (!initialized) throw new InvalidOperationException($"스테이지 {StageNumber} 주문 데이터 오류");
+            if(practiceMode)SupplyPracticeBags();
+            NotifyChanged();
+        }
         void PrepareOpeningOrders()
         {
-            if(started && !Ended && !IsTutorial && Batch!=null && Batch.BatchNumber==0)NextBatch();
+            if(started && !Ended && !IsTutorial && Batch!=null && Batch.BatchNumber==0) {
+                if(StageNumber==4 && stageData!=null)PrepareStageDataOrders();
+                else NextBatch();
+            }
         }
         /// <summary>모든 주문 결과 확인 후 호출한다. 남은 음식 봉투·금액·시간을 유지하고 새 주문 ID를 발급한다.</summary>
         public bool NextBatch()

@@ -40,7 +40,8 @@ namespace CookAndRun.Delivery
             frameObject.gameObject.SetActive(true);
             button.targetGraphic=frameObject.GetComponent<DeliveryPixelButton>();button.transition=Selectable.Transition.ColorTint;
             var colors=button.colors;
-            colors.normalColor=new Color(1,.95f,.79f);colors.highlightedColor=new Color(1,.99f,.89f);
+            colors.normalColor=DeliveryPixelButton.ParkTheme?Color.white:new Color(1,.95f,.79f);
+            colors.highlightedColor=DeliveryPixelButton.ParkTheme?new Color(1,.94f,.80f):new Color(1,.99f,.89f);
             colors.pressedColor=new Color(.91f,.73f,.39f);colors.selectedColor=colors.highlightedColor;
             colors.disabledColor=new Color(.65f,.61f,.51f);colors.colorMultiplier=1;button.colors=colors;
             var label=button.GetComponentInChildren<Text>(true);
@@ -56,7 +57,7 @@ namespace CookAndRun.Delivery
             if(frame==null) {
                 var go=new GameObject("CasualFrame",typeof(RectTransform),typeof(DeliveryPixelButton));go.transform.SetParent(panel.transform,false);
                 var rect=(RectTransform)go.transform;rect.anchorMin=Vector2.zero;rect.anchorMax=Vector2.one;rect.offsetMin=rect.offsetMax=Vector2.zero;
-                var graphic=go.GetComponent<DeliveryPixelButton>();graphic.color=new Color(1,.96f,.84f);graphic.raycastTarget=false;
+                var graphic=go.GetComponent<DeliveryPixelButton>();graphic.color=DeliveryPixelButton.ParkTheme?Color.white:new Color(1,.96f,.84f);graphic.raycastTarget=false;
                 go.transform.SetAsFirstSibling();
             }
         }

@@ -30,7 +30,9 @@ namespace CookAndRun.Delivery
         {
             if(expandedKitchen==expanded)return;expandedKitchen=expanded;dirty=true;
         }
+        ParkOrderBoard parkBoard;
         SchoolOrderBoard schoolBoard;
+        internal void SetParkCooking(bool cooking,int height) {if(parkBoard!=null){parkBoard.SetCooking(cooking);parkBoard.SetCookingLayoutHeight(height);}}
         Stage1Run run;
         DeliveryArtAssets art;
         RectTransform tabs,content;
@@ -47,19 +49,20 @@ namespace CookAndRun.Delivery
         string destinationId;
         bool SchoolSideView => run!=null && run.IsSchool && destinationMode;
         /// <summary>HUD 표시 전용: 학교 손님 응대 중에는 얼굴을 가리지 않는 왼쪽 세로 주문창을 사용한다.</summary>
-        public Vector2 PanelSize => schoolBoard!=null?schoolBoard.PanelSize: readingWidth>0?new Vector2(readingWidth,500):SchoolSideView?new Vector2(330,530):new Vector2(PanelWidth,run!=null && run.IsSchool && assemblyMode?208:HeightFor(run));
+        public Vector2 PanelSize => parkBoard!=null?parkBoard.PanelSize:schoolBoard!=null?schoolBoard.PanelSize: readingWidth>0?new Vector2(readingWidth,500):SchoolSideView?new Vector2(330,530):new Vector2(PanelWidth,run!=null && run.IsSchool && assemblyMode?208:HeightFor(run));
         /// <summary>포장 표시 담당이 Initialize 뒤 지정하는 메모 폭(UI 단위). 0은 일반 HUD 배치다. 주문/시간은 변경하지 않는다.</summary>
         public void SetReadingWidth(float width) {
-            if(schoolBoard!=null){schoolBoard.SetReadingWidth(width);return;}readingWidth=Mathf.Max(0,width);dirty=true;Refresh();}
+            if(parkBoard!=null){parkBoard.SetReadingWidth(width);return;}if(schoolBoard!=null){schoolBoard.SetReadingWidth(width);return;}readingWidth=Mathf.Max(0,width);dirty=true;Refresh();}
         /// <summary>기본 레시피 버튼 담당. 전체 주문의 정답 대신 공통 기본 구성만 보여준다. 다시 누르면 원문으로 돌아간다.</summary>
         public void ToggleRecipeHelp() {
             if(schoolBoard!=null){schoolBoard.ToggleRecipeHelp();return;}recipeHelp=!recipeHelp;dirty=true;Refresh();}
         /// <summary>HUD 배치 담당: 조립 중 핵심 구성/요청을 먼저 보이고 원문은 아래 스크롤로 옮긴다. 주문 데이터는 유지한다.</summary>
         public void SetAssemblyMode(bool value) {
-            if(schoolBoard!=null){schoolBoard.SetAssemblyMode(value);return;}if(assemblyMode==value)return;assemblyMode=value;dirty=true;scroll.viewport.sizeDelta=PanelSize-new Vector2(16,52);Refresh();}
+            if(parkBoard!=null){parkBoard.SetAssemblyMode(value);return;}if(schoolBoard!=null){schoolBoard.SetAssemblyMode(value);return;}if(assemblyMode==value)return;assemblyMode=value;dirty=true;scroll.viewport.sizeDelta=PanelSize-new Vector2(16,52);Refresh();}
         /// <summary>HUD Start에서 한 번 연결. 기존 패널/닫기 버튼의 이벤트를 보존한다.</summary>
         public void Initialize(Stage1Run source,Text legacy,Button close)
         {
+            if(source?.StageNumber==4){run=source;parkBoard=gameObject.AddComponent<ParkOrderBoard>();parkBoard.Initialize(source,legacy,close);return;}
             if(source!=null && (source.IsTutorial || source.IsSchool || source.StageNumber==1)){run=source;schoolBoard=gameObject.AddComponent<SchoolOrderBoard>();schoolBoard.Initialize(source,legacy,close);return;}
             run=source;art=Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork");
             compact=run!=null;
@@ -101,6 +104,7 @@ namespace CookAndRun.Delivery
         /// id는 DeliveryOrder.destinationId다. 일치 주문이 없으면 false로 닫도록 안내하며 전달 대상/정산은 변경하지 않는다.</summary>
         public bool SetDestinationMode(bool automatic,string id)
         {
+            if(parkBoard!=null)return parkBoard.SetDestinationMode(automatic,id);
             if(schoolBoard!=null)return schoolBoard.SetDestinationMode(automatic,id);
             if(destinationMode!=automatic || destinationId!=id)dirty=true;
             destinationMode=automatic;destinationId=id;
@@ -114,6 +118,7 @@ namespace CookAndRun.Delivery
         /// <summary>활성 주문서의 표시만 갱신한다. 봉투/주문 변경 또는 탭 변경 때만 UI를 다시 구성한다.</summary>
         public void Refresh()
         {
+            if(parkBoard!=null){parkBoard.Refresh();return;}
             if(schoolBoard!=null){schoolBoard.Refresh();return;}
             if(run==null || run.Batch==null)return;
             var session=run.Batch.Delivery;var key=string.Join("|",run.Batch.OrderIds);

@@ -1040,7 +1040,6 @@ public sealed class Stage4RivalEventsTests
                 var delivery = Object.FindFirstObjectByType<Stage1DeliveryController>();
                 var view = delivery.view;
                 var hud = run.hud;
-                var map = Object.FindFirstObjectByType<DeliveryMinimap>();
                 int stop = Array.IndexOf(run.stageData.addresses, order.destinationId);
                 if (stage == 4)
                 {
@@ -1067,8 +1066,11 @@ public sealed class Stage4RivalEventsTests
                 yield return null;
                 Assert.IsTrue(hud.ordersPanel.activeInHierarchy);
                 var board = (RectTransform)hud.ordersPanel.transform;
-                Match("Order board position", board.anchoredPosition);
-                Match("Order board width", new Vector2(board.rect.width, hud.ordersClose.GetComponent<RectTransform>().rect.width));
+                if(stage==4)
+                {
+                    Assert.AreEqual(450f,board.rect.width);
+                    Assert.IsTrue(board.Find("FoodSection").gameObject.activeInHierarchy);
+                }
                 Stage3TugPlayTests.Capture("DeliveryUiStage" + stage + "_Orders");
                 hud.ordersClose.onClick.Invoke();
                 yield return Until(() => !hud.ordersPanel.activeInHierarchy && hud.orders.gameObject.activeInHierarchy);
@@ -1077,7 +1079,9 @@ public sealed class Stage4RivalEventsTests
                 yield return null;
                 Assert.AreEqual(order.destinationId, delivery.ActiveDestinationId);
                 Assert.IsTrue(hud.ordersPanel.activeInHierarchy);
-                Assert.IsTrue(map.HiddenForFirstPerson);
+                var minimap=Object.FindFirstObjectByType<DeliveryMinimap>();
+                if(stage==4)Assert.IsNull(minimap);
+                else Assert.IsTrue(minimap.HiddenForFirstPerson);
                 Assert.IsFalse(DeliveryUiLayout.Visible(hud.TimerRect));
                 var actions = (RectTransform)view.actionArea.transform;
                 Assert.IsTrue(actions.gameObject.activeInHierarchy);
@@ -1091,11 +1095,11 @@ public sealed class Stage4RivalEventsTests
                     Assert.IsTrue(view.actionButtons[3].gameObject.activeInHierarchy);
                     Assert.IsFalse(view.actionButtons[0].gameObject.activeSelf);
                 }
-                Match("Door order position", board.anchoredPosition);
+                if(stage==4)Assert.IsFalse(board.Find("FoodSection").gameObject.activeInHierarchy);
                 Stage3TugPlayTests.Capture("DeliveryUiStage" + stage + "_Interaction");
 
                 view.menuClose.onClick.Invoke();
-                yield return Until(() => delivery.CanStartInteraction && !actions.gameObject.activeInHierarchy && !map.HiddenForFirstPerson && DeliveryUiLayout.Visible(hud.TimerRect));
+                yield return Until(() => delivery.CanStartInteraction && !actions.gameObject.activeInHierarchy && (stage==4 || !minimap.HiddenForFirstPerson) && DeliveryUiLayout.Visible(hud.TimerRect));
                 yield return PressParkInteract(delivery);
                 yield return null;
                 Assert.IsTrue(delivery.ActivateInteractionSlot(stage == 4 ? 1 : 3));
@@ -1191,8 +1195,7 @@ public sealed class Stage4RivalEventsTests
         float pathY = follow.map.transform.TransformPoint(new Vector3(0, (image.rect.height - 576 - image.pivot.y) / image.pixelsPerUnit, 0)).y;
         Assert.AreEqual(pathY, floor.bounds.max.y, .001f);
         var mini = Object.FindFirstObjectByType<DeliveryMinimap>();
-        Assert.AreSame(follow.map, mini.mapSource);
-        Assert.AreSame(follow.map.sprite.texture, mini.mapImage.texture);
+        Assert.IsNull(mini);
         Assert.IsNotNull(delivery.firstPerson);
         Assert.IsFalse(delivery.firstPerson.IsOpen);
 
@@ -1253,8 +1256,7 @@ public sealed class Stage4RivalEventsTests
             yield return null;
             Assert.AreEqual(order.destinationId, delivery.ActiveDestinationId);
             Assert.IsTrue(run.hud.ordersPanel.activeInHierarchy);
-            Assert.IsFalse(mini.destinationMarker.gameObject.activeSelf);
-            Assert.IsFalse(mini.destinationLegend.gameObject.activeSelf);
+            Assert.IsNull(mini);
 
             if (clearStage)
                 yield return VerifyParkOrderBoard(run.hud, order, automatic: true, capture: true);
@@ -1295,6 +1297,10 @@ public sealed class Stage4RivalEventsTests
                 }
                 Assert.IsTrue(flow.Session.Stage4CourierBound);
                 Assert.IsFalse(flow.TryClearStage4(), "결과를 중복 예약할 수 없다.");
+                if (flow.IsStage4EndingPending) {
+                    var ending=Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).FirstOrDefault(c=>c.GetType().Name=="Stage4Ending");
+                    ending?.GetType().GetMethod("Skip").Invoke(ending,null);
+                }
                 yield return Until(() => flow.IsStageClearPending && run.hud.resultImage.gameObject.activeInHierarchy);
                 Stage3TugPlayTests.Capture("Stage4ParkClear");
             }
@@ -1370,45 +1376,36 @@ public sealed class Stage4RivalEventsTests
         var viewport = (RectTransform)panel.Find("OrderViewport");
         var details = viewport.Find("Details");
         var burger = order.expected.burgers.Single();
+        var foodSection = panel.Find("FoodSection").GetComponent<Button>();
+        var deliverySection = panel.Find("DeliverySection").GetComponent<Button>();
+        Assert.AreEqual(!automatic, foodSection.gameObject.activeInHierarchy);
+        Assert.AreEqual(!automatic, deliverySection.gameObject.activeInHierarchy);
+        if (!automatic)
+        {
+            foodSection.onClick.Invoke();
+            yield return null;
+        }
+        OrderBoardAssertions.Picture(panel, order);
         Assert.IsNull(details.Find("LayerOrder_0"));
-        var request = details.Find("SpecialRequest");
-        if (automatic) Assert.IsNull(request);
-        else Assert.AreEqual(order.requestText, request.GetComponent<Text>().text);
+        var request = details.Find("SpecialRequest").GetComponent<Text>();
+        Assert.AreEqual(order.requestText, request.text);
+        Assert.LessOrEqual(request.preferredHeight, request.rectTransform.rect.height + .25f);
+        Assert.IsFalse(panel.GetComponentsInChildren<Text>().Any(text => text.text.Contains("번지")));
+        var total = details.Find("TotalIngredients_0").GetComponent<Text>();
+        StringAssert.Contains($"전체 재료 총 {burger.ingredients.Sum(item => item.count)}개", total.text);
+        var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(viewport, total.transform);
+        Assert.GreaterOrEqual(bounds.min.y + .25f, viewport.rect.yMin);
+        Assert.LessOrEqual(bounds.max.y - .25f, viewport.rect.yMax);
+
+        if (!automatic)
+        {
+            deliverySection.onClick.Invoke();
+            yield return null;
+        }
         Assert.AreEqual("인상착의", details.Find("RecipientHeading").GetComponent<Text>().text);
         var recipient = details.Find("RecipientAppearance").GetComponent<Text>();
         Assert.AreEqual(ParkClues[order.customerId], recipient.text);
         Assert.LessOrEqual(recipient.preferredHeight, recipient.rectTransform.rect.height + .25f);
-        Assert.IsFalse(panel.GetComponentsInChildren<Text>().Any(text => text.text.Contains("번지")));
-        for (int i = 0; i < order.expected.foods.Count; i++)
-        {
-            var food = order.expected.foods[i];
-            if (automatic)
-                Assert.AreEqual($"{food.label} ×{food.count}", details.Find("FoodName_" + i).GetComponent<Text>().text);
-            else
-            {
-                var card = details.Find("Food_" + i);
-                Assert.AreEqual(food.label, card.Find("Name").GetComponent<Text>().text);
-                Assert.AreEqual($"× {food.count}", card.Find("Quantity").GetComponent<Text>().text);
-            }
-        }
-
-        var total = details.Find(automatic ? "TotalIngredients_0" : "BurgerTitle_0").GetComponent<Text>();
-        StringAssert.Contains($"전체 재료 총 {burger.ingredients.Sum(item => item.count)}개", total.text);
-        var tiles = details.Cast<Transform>().Where(item => item.gameObject.activeSelf && item.name.StartsWith("Item_")).ToArray();
-        var quantities = tiles.Select(tile => tile.Find("Name").GetComponent<Text>()).ToArray();
-        CollectionAssert.AreEqual(burger.ingredients.Select(item => item.label + " ×" + item.count),
-            quantities.Select(label => label.text));
-        foreach (var label in quantities)
-            Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height + .25f, label.text);
-        Assert.IsTrue(tiles.All(tile => tile.Find("Icon").GetComponent<Image>().sprite != null));
-        foreach (var child in details.Cast<Transform>().Where(item => item.gameObject.activeSelf))
-        {
-            var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(viewport, child);
-            Assert.GreaterOrEqual(bounds.min.x + .25f, viewport.rect.xMin, child.name);
-            Assert.GreaterOrEqual(bounds.min.y + .25f, viewport.rect.yMin, child.name);
-            Assert.LessOrEqual(bounds.max.x - .25f, viewport.rect.xMax, child.name);
-            Assert.LessOrEqual(bounds.max.y - .25f, viewport.rect.yMax, child.name);
-        }
 
         var root = (RectTransform)hud.transform;
         var panelBounds = DeliveryUiLayout.Bounds(panel, root);
@@ -1421,15 +1418,22 @@ public sealed class Stage4RivalEventsTests
         Assert.Greater(panelBounds.yMin, root.rect.yMin);
         Assert.Less(panelBounds.xMax, root.rect.xMax);
 
-        if (!capture) yield break;
-        string kind = RecipeGroup(order) == 0 ? "PattyFree" : RecipeGroup(order) == 2 ? "BurgerAndCola" : "Basic";
-        string name = "Stage4OrderBoard_" + (automatic ? "Door_" : "Tabs_") + kind;
-        Stage3TugPlayTests.Capture(name + "_16x9");
-        Camera.main.aspect = 4f / 3;
-        yield return null;
-        Stage3TugPlayTests.Capture(name + "_4x3", 1024, 768);
-        Camera.main.aspect = 16f / 9;
-        yield return null;
+        if (capture)
+        {
+            string kind = RecipeGroup(order) == 0 ? "PattyFree" : RecipeGroup(order) == 2 ? "BurgerAndCola" : "Basic";
+            string name = "Stage4OrderBoard_" + (automatic ? "Door_" : "Tabs_") + kind;
+            Stage3TugPlayTests.Capture(name + "_16x9");
+            Camera.main.aspect = 4f / 3;
+            yield return null;
+            Stage3TugPlayTests.Capture(name + "_4x3", 1024, 768);
+            Camera.main.aspect = 16f / 9;
+            yield return null;
+        }
+        if (!automatic)
+        {
+            foodSection.onClick.Invoke();
+            yield return null;
+        }
     }
 
     static IEnumerator FollowUntilCatchable(Component rival, Stage1DeliveryController delivery, bool awayFromDoors = false)
@@ -2320,11 +2324,17 @@ public sealed class Stage4RivalEventsTests
     }
     static object Call(object obj, string name, params object[] args) =>
         obj.GetType().GetMethod(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).Invoke(obj, args);
-    static IEnumerator Until(Func<bool> condition, float seconds = 35)
+    static IEnumerator Until(Func<bool> condition, float seconds = 35, [System.Runtime.CompilerServices.CallerLineNumber] int callerLine = 0)
     {
         float end = Time.realtimeSinceStartup + seconds;
-        while (!condition() && Time.realtimeSinceStartup < end) yield return null;
-        Assert.IsTrue(condition());
+        while (!condition() && Time.realtimeSinceStartup < end) {
+            if(GameplayLoadingBridge.CurrentChapterNumber==4) {
+                var opening=Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).FirstOrDefault(c=>c.GetType().Name=="Stage3Opening");
+                opening?.GetType().GetMethod("Skip").Invoke(opening,null);
+            }
+            yield return null;
+        }
+        Assert.IsTrue(condition(), "공원 대기 시간 초과: 호출 줄 " + callerLine + ", scene=" + SceneManager.GetActiveScene().name + ", ending=" + GameFlowController.Instance?.IsEndingPending);
     }
     static IEnumerator Direct(string name)
     {

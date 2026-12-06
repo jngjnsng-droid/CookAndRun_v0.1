@@ -276,13 +276,25 @@ namespace CookAndRun.Delivery
             }
             var orderRect=(RectTransform)ordersPanel.transform;
             // 튜토리얼/아파트의 주방과 조립에서 같은 상단 배치. 학교/Stage3의 모드는 유지한다.
-            if(orderBoard!=null)orderBoard.SetAssemblyMode(assembly || kitchen && run!=null && (run.IsTutorial || run.StageNumber==1));
+            if(orderBoard!=null && run?.StageNumber!=4)orderBoard.SetAssemblyMode(assembly || kitchen && run!=null && (run.IsTutorial || run.StageNumber==1));
             orderRect.anchorMin=orderRect.anchorMax=orderRect.pivot=new Vector2(compact?0:1,1);
             float panelTop=requestTop+requestHeight+8;
             if(DeliveryUiLayout.ResidentialFirstPerson!=null || (parkDelivery && automaticDestinationView))panelTop=16;
             if(compact && DeliveryUiLayout.Visible(timerRoot))
                 panelTop=Mathf.Max(panelTop,root.rect.yMax-InHudSpace(timerRoot,root).yMin+8);
-            if(run!=null && (run.IsTutorial || run.IsSchool || run.StageNumber==1)) {
+            if(run?.StageNumber==4 && orderBoard!=null) {
+                if(assembly)panelTop=12;
+                orderRect.anchorMin=orderRect.anchorMax=orderRect.pivot=new Vector2(0,1);
+                orderRect.anchoredPosition=new Vector2(16,-panelTop);
+                float availableWidth=width-(assembly?224:32);
+                float availableHeight=Mathf.Max(1,(assembly?height*.43f:height)-panelTop-12);
+                float scale= Mathf.Max(.02f,Mathf.Min(1f,availableWidth/ParkOrderBoard.CookingWidth,availableHeight/164));
+                orderBoard.SetParkCooking(kitchen || assembly,assembly?Mathf.Clamp(Mathf.FloorToInt(availableHeight/scale),164,242):kitchen?222:0);
+                orderBoard.SetAssemblyMode(kitchen || assembly);
+                var size=orderBoard.PanelSize;
+                orderRect.sizeDelta=size;
+                orderRect.localScale=Vector3.one*Mathf.Max(.02f,Mathf.Min(1f,availableWidth/size.x,availableHeight/size.y));
+            } else if(run!=null && (run.IsTutorial || run.IsSchool || run.StageNumber==1)) {
             bool schoolAssembly=assembly && run!=null;
             if(schoolAssembly && CookAndRun.Cooking.BurgerAssemblyHud.Active!=null)
                 panelTop=Mathf.Max(panelTop,root.rect.yMax-InHudSpace(CookAndRun.Cooking.BurgerAssemblyHud.Active.ToolbarBottom,root).yMin+8);
@@ -305,6 +317,7 @@ namespace CookAndRun.Delivery
             float horizontalInset = stage4OrderBesideTools ? 224 : 32;
             if(compact)ordersPanel.transform.localScale=Vector3.one*Mathf.Max(.1f,Mathf.Min(1,
                 (width-horizontalInset)/panelWidth,(height-panelTop-12)/orderHeight));
+            }
             if (stage4OrderBesideTools && timerRoot != null)
             {
                 float left = InHudSpace(orderRect, root).xMax + 12;
@@ -316,8 +329,7 @@ namespace CookAndRun.Delivery
                     timerRoot.localScale = Vector3.one * Mathf.Min(1, available / timerRoot.rect.width);
                 }
             }
-            }
-            if(!compact)FitPanel(ordersPanel,760,610,width,height);
+            if(!compact && run?.StageNumber!=4)FitPanel(ordersPanel,760,610,width,height);
             FitResidentialOrderAwayFromFace(root,orderRect);
             FitPanel(resultPanel,610,620,width,height);FitPanel(pausePanel,440,220,width,height);
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();

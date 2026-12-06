@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1ac13f84b9a4f6da37330613ab45421, type: 3}
+  m_Name: StageDialoguePortraits
+  m_EditorClassIdentifier:
+  portraits:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 2800000, guid: 3510f1082f0fe4440865f375baff3936, type: 3}
+  - {fileID: 2800000, guid: 98ec3872c0b8844b8a694857e6a9a96c, type: 3}
+  - {fileID: 2800000, guid: 92e52a655302348609e58befdd6d1fe6, type: 3}
+  - {fileID: 2800000, guid: 8e77c19af2ee54138b8bee3dcb073f43, type: 3}
+  - {fileID: 2800000, guid: 35a7db508f75b4f7ea8272851d050104, type: 3}
+  - {fileID: 2800000, guid: b3917c1449951419daee288772dec6a1, type: 3}
+  - {fileID: 2800000, guid: 17fd06e3cb48948bf9ba7e631091b270, type: 3}
+  - {fileID: 2800000, guid: a18c672419290410f8022a50b01622e6, type: 3}
+  - {fileID: 2800000, guid: d372a8df6f28c4f2885cbfa922e2f8b2, type: 3}
+  - {fileID: 2800000, guid: f9fed48c199704045bc79645ea6adfb3, type: 3}
+  - {fileID: 2800000, guid: 2d18c5a6357d44c1b91709d5707fce1a, type: 3}
+  - {fileID: 2800000, guid: 5ce3aa9c96c5146afbe9cdcae7abf646, type: 3}
+  - {fileID: 2800000, guid: e6099822a59cd4ac8a99506d6706016a, type: 3}
+  - {fileID: 2800000, guid: a8a9ae0eeab954350a65eb2ad6c065ce, type: 3}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 2800000, guid: c05f7873fcc09477eb008a61c99f187c, type: 3}
+  - {fileID: 2800000, guid: 4795da22326c34440af588aada5ed5ce, type: 3}
