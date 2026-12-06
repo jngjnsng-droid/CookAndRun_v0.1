@@ -48,6 +48,7 @@ namespace CookAndRun.Cooking
             root.transform.position = new Vector3(10000, 10000, 0);
             instance.HideKitchen();
             root.SetActive(true);
+            CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.MenuOpen);
             return true;
         }
 
@@ -63,7 +64,8 @@ namespace CookAndRun.Cooking
             foreach (var canvas in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
             {
                 if (canvas.transform.IsChildOf(transform) || canvas.GetComponentInParent<CookAndRun.Presentation.GlobalPauseMenu>() != null ||
-                    canvas.GetComponentInParent<CookAndRun.Presentation.GuidedKitchenTutorial>() != null) continue;
+                    canvas.GetComponentInParent<CookAndRun.Presentation.GuidedKitchenTutorial>() != null ||
+                    canvas.GetComponentInParent<CookAndRun.Feedback.GameFeedback>() != null) continue;
                 bool sharedHud = canvas.GetComponent<CookAndRun.Delivery.Stage1HUD>() != null;
                 bool inventory = canvas.GetComponent<KitchenInventoryView>() != null;
                 if (sharedHud || inventory)

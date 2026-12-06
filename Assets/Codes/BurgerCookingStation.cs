@@ -31,7 +31,7 @@ namespace CookAndRun.Cooking
 
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (scene.name != "Kitchen") return;
+            if (!CookAndRun.Progression.GameplayLoadingBridge.IsKitchenScene(scene.name)) return;
             var settings = Resources.Load<BurgerCookingConfig>("BurgerCookingConfig");
             if (settings == null) return;
             PlayerMovement character = null;
@@ -67,7 +67,7 @@ namespace CookAndRun.Cooking
             prompt.sortingLayerID = background.sortingLayerID;
             prompt.sortingOrder = 30;
             if (prompt.sprite != null)
-                prompt.transform.localScale = Vector3.one * (config.promptWidth / prompt.sprite.bounds.size.x);
+                prompt.transform.localScale = Vector3.one * (KitchenFoodSprites.InteractionPromptScale(prompt.sprite));
             prompt.transform.position = position + config.promptOffset -
                 Vector3.Scale(prompt.sprite != null ? prompt.sprite.bounds.center : Vector3.zero, prompt.transform.localScale);
             Subscribe();
@@ -91,11 +91,13 @@ namespace CookAndRun.Cooking
 
         private bool CanInteract()
         {
+            if (GameplayLoadingBridge.IsTutorialMode && (GameplayLoadingBridge.GuideStep != TutorialGuideStep.AssembleBurger ||
+                CookAndRun.Delivery.Stage1HUD.ReadingChefDialogue)) return false;
             if (!isActiveAndEnabled || config == null || stock == null || player == null ||
                 !player.gameObject.activeInHierarchy || inputBlocked || BurgerAssemblyOverlay.BlocksKitchenInput || Time.timeScale <= 0 ||
                 Input.GetKeyDown(KeyCode.Escape)) return false;
             var flow = GameFlowController.Instance;
-            if (flow != null && (flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions))) return false;
+            if (flow != null && flow.IsLoading) return false;
             if (ruleWindows != null)
                 foreach (var window in ruleWindows) if (window != null && window.IsOpen) return false;
             return true;

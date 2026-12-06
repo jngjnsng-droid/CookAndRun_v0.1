@@ -1,0 +1,624 @@
+fileFormatVersion: 2
+guid: a8a9ae0eeab954350a65eb2ad6c065ce
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3285817031321085311
+    second: 03_accepts_challenge_0
+  - first:
+      213: -5101688372866716320
+    second: 03_accepts_challenge_1
+  - first:
+      213: -4133206881642657949
+    second: 03_accepts_challenge_2
+  - first:
+      213: 5527508812791784728
+    second: 03_accepts_challenge_3
+  - first:
+      213: -1768585875472077754
+    second: 03_accepts_challenge_4
+  - first:
+      213: 1728596676588463370
+    second: 03_accepts_challenge_5
+  - first:
+      213: 1336619014097107990
+    second: 03_accepts_challenge_6
+  - first:
+      213: -8066747087260940991
+    second: 03_accepts_challenge_7
+  - first:
+      213: 9052850883366247977
+    second: 03_accepts_challenge_8
+  - first:
+      213: -5956171258355518339
+    second: 03_accepts_challenge_9
+  - first:
+      213: -2192742637204996454
+    second: 03_accepts_challenge_10
+  - first:
+      213: -1773007062484175155
+    second: 03_accepts_challenge_11
+  - first:
+      213: 707341464613503122
+    second: 03_accepts_challenge_12
+  - first:
+      213: -1639706483763769643
+    second: 03_accepts_challenge_13
+  - first:
+      213: -7845854196485279814
+    second: 03_accepts_challenge_14
+  - first:
+      213: 8270624748677748652
+    second: 03_accepts_challenge_15
+  - first:
+      213: -8535442914856994985
+    second: 03_accepts_challenge_16
+  - first:
+      213: -1992300224362322446
+    second: 03_accepts_challenge_17
+  - first:
+      213: -66648903399706349
+    second: 03_accepts_challenge_18
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: 03_accepts_challenge_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 507
+        width: 5
+        height: 5
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18a9d2ba1de6662d0800000000000000
+      internalID: -3285817031321085311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_accepts_challenge_1
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 0
+        width: 502
+        height: 507
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06de98c64792339b0800000000000000
+      internalID: -5101688372866716320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_accepts_challenge_2
+      rect:
+        serializedVersion: 2
+        x: 231
+        y: 500
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3674d746d36e3a6c0800000000000000
+      internalID: -4133206881642657949
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_accepts_challenge_3
+      rect:
+        serializedVersion: 2
+        x: 249
+        y: 503
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 815ab4faaf7a5bc40800000000000000
+      internalID: 5527508812791784728
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_accepts_challenge_4
+      rect:
+        serializedVersion: 2
+        x: 442
+        y: 435
+        width: 70
+        height: 77
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64ca6b14488b477e0800000000000000
+      internalID: -1768585875472077754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_accepts_challenge_5
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 333
+        width: 50
+        height: 121
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a05e9f3d4853df710800000000000000
+      internalID: 1728596676588463370
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_accepts_challenge_6
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 435
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61c7a4f59ef9c8210800000000000000
+      internalID: 1336619014097107990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_accepts_challenge_7
+      rect:
+        serializedVersion: 2
+        x: 61
+        y: 438
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14505ea73482d0090800000000000000
+      internalID: -8066747087260940991
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_accepts_challenge_8
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 252
+        width: 37
+        height: 86
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92e50a31aef22ad70800000000000000
+      internalID: 9052850883366247977
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_accepts_challenge_9
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 239
+        width: 17
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d74f3543ccd675da0800000000000000
+      internalID: -5956171258355518339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_accepts_challenge_10
+      rect:
+        serializedVersion: 2
+        x: 62
+        y: 296
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9efa896030d191e0800000000000000
+      internalID: -2192742637204996454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_accepts_challenge_11
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 90
+        width: 48
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc63f5078730567e0800000000000000
+      internalID: -1773007062484175155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_accepts_challenge_12
+      rect:
+        serializedVersion: 2
+        x: 5
+        y: 151
+        width: 58
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 290413d705bf0d900800000000000000
+      internalID: 707341464613503122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_accepts_challenge_13
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 157
+        width: 33
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5de0b5bf3a79e39e0800000000000000
+      internalID: -1639706483763769643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_accepts_challenge_14
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 147
+        width: 8
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: abfacfa6d2ded1390800000000000000
+      internalID: -7845854196485279814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_accepts_challenge_15
+      rect:
+        serializedVersion: 2
+        x: 453
+        y: 22
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca7dd77a36927c270800000000000000
+      internalID: 8270624748677748652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_accepts_challenge_16
+      rect:
+        serializedVersion: 2
+        x: 312
+        y: 0
+        width: 30
+        height: 5
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 757f25344e30c8980800000000000000
+      internalID: -8535442914856994985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_accepts_challenge_17
+      rect:
+        serializedVersion: 2
+        x: 409
+        y: 0
+        width: 23
+        height: 5
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f5e3f8608de954e0800000000000000
+      internalID: -1992300224362322446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 03_accepts_challenge_18
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 0
+        width: 26
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 311f03cec27331ff0800000000000000
+      internalID: -66648903399706349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      03_accepts_challenge_0: -3285817031321085311
+      03_accepts_challenge_1: -5101688372866716320
+      03_accepts_challenge_10: -2192742637204996454
+      03_accepts_challenge_11: -1773007062484175155
+      03_accepts_challenge_12: 707341464613503122
+      03_accepts_challenge_13: -1639706483763769643
+      03_accepts_challenge_14: -7845854196485279814
+      03_accepts_challenge_15: 8270624748677748652
+      03_accepts_challenge_16: -8535442914856994985
+      03_accepts_challenge_17: -1992300224362322446
+      03_accepts_challenge_18: -66648903399706349
+      03_accepts_challenge_2: -4133206881642657949
+      03_accepts_challenge_3: 5527508812791784728
+      03_accepts_challenge_4: -1768585875472077754
+      03_accepts_challenge_5: 1728596676588463370
+      03_accepts_challenge_6: 1336619014097107990
+      03_accepts_challenge_7: -8066747087260940991
+      03_accepts_challenge_8: 9052850883366247977
+      03_accepts_challenge_9: -5956171258355518339
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

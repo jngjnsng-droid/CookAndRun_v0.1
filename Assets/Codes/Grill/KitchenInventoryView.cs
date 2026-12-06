@@ -15,6 +15,15 @@ namespace CookAndRun.Cooking
         private Sprite croppedFrame, croppedPatty;
         private Sprite[] itemSprites;
         private bool subscribed;
+        private CanvasGroup packingVisibility;
+
+        /// <summary>포장 화면이 열리는 동안 조리 보관함 표시와 클릭만 숨긴다. 닫을 때 false로 복원한다.</summary>
+        public void SetCoveredByPacking(bool covered)
+        {
+            if (packingVisibility == null) packingVisibility = gameObject.AddComponent<CanvasGroup>();
+            packingVisibility.alpha = covered ? 0 : 1;
+            packingVisibility.blocksRaycasts = packingVisibility.interactable = !covered;
+        }
 
         /// <summary>설치 담당이 한 번 호출. 대상 보관함/기존 이미지/레이아웃 설정을 연결하며 아이템은 지급하지 않는다.</summary>
         public void Initialize(KitchenPattyInventory target, KitchenCookingConfig config)
@@ -99,7 +108,7 @@ namespace CookAndRun.Cooking
         {
             if (inventory == null || Time.timeScale <= 0) return;
             var flow = CookAndRun.Progression.GameFlowController.Instance;
-            if (flow != null && (flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions))) return;
+            if (flow != null && flow.IsLoading) return;
             foreach (var window in ruleWindows)
                 if (window != null && window.IsOpen) return;
             var hud = CookAndRun.Delivery.Stage1Run.Instance == null ? null : CookAndRun.Delivery.Stage1Run.Instance.hud;
@@ -117,7 +126,24 @@ namespace CookAndRun.Cooking
                 burgerDetails.Show(burger, slotIndex + 1);
                 return;
             }
-            inventory.TryDiscardItem(slotIndex);
+            if (inventory.TryDiscardItem(slotIndex)) { CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.Discard); CookAndRun.Feedback.GameFeedback.Pulse(icons[slotIndex].rectTransform); }
+        }
+        /// <summary>조립 표시 담당: 실제 새 버거 저장 성공 후 호출. 보관함에서 마지막 버거 칸을 찾아 강조하며 아이템을 지급하지 않는다.</summary>
+        public static void CelebrateNewestBurger()
+        {
+            foreach(var view in FindObjectsByType<KitchenInventoryView>(FindObjectsSortMode.None)) {
+                if(view.icons==null || view.inventory==null)continue;
+                for(int i=view.icons.Length-1;i>=0;i--)if(view.inventory.GetItem(i)==FoodItem.Burger) {
+                    CookAndRun.Feedback.GameFeedback.Pulse(view.icons[i].rectTransform);
+                    CookAndRun.Feedback.GameFeedback.Celebrate(view.icons[i].rectTransform);break;
+                }
+            }
+        }
+        /// <summary>조리 표시 담당: 회수가 거절된 경우 기존 보관함만 강조한다. 재고/용량은 변경하지 않는다.</summary>
+        public static void HighlightFull()
+        {
+            foreach(var view in FindObjectsByType<KitchenInventoryView>(FindObjectsSortMode.None))
+                if(view.icons!=null)foreach(var icon in view.icons)CookAndRun.Feedback.GameFeedback.Pulse(icon.rectTransform,new Color(1,.35f,.15f));
         }
         private void OnEnable() { Subscribe(); if (inventory != null && icons != null) Refresh(inventory.Count); }
         private void Subscribe()

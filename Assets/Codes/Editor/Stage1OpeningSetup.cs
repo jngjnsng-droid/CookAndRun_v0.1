@@ -21,7 +21,7 @@ public static class Stage1OpeningSetup
         };
     }
 
-    [MenuItem("CookAndRun/Stage 1/Connect Opening Assets")]
+    [MenuItem("CookAndRun/개발 도구/1 아파트/오프닝 에셋 연결")]
     public static void Configure()
     {
         var chef = new SpriteRect[12];
@@ -54,7 +54,7 @@ public static class Stage1OpeningSetup
         settings.sparkle = sprites["Sparkle"];
         settings.stageBanner = sprites["Stage1Banner"];
         settings.sighFrames = new[] { sprites["Sigh2"], sprites["Sigh1"], sprites["Sigh0"] };
-        settings.tutorialBubble = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Resources/Opening/SpeechBubble.png");
+        settings.tutorialBubble = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/Tutorial/Opening/SpeechBubble.png");
         settings.dialogueFont = Resources.Load<Font>("Fonts/Cafe24Ssurround-v2.0");
         if (created)
         {

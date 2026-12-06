@@ -29,7 +29,7 @@ namespace CookAndRun.Delivery
         void SetDoorAngleV41(float angle)
         {
             if(motionPack.cutscenePack!=null){SetCutsceneDoor(Mathf.RoundToInt(Mathf.Clamp01(angle/motionPack.doorOpenAngle)*4));return;}
-            angle=Mathf.Clamp(angle,0,motionPack.doorOpenAngle);doorFrame=Mathf.Clamp(Mathf.RoundToInt(angle/motionPack.doorOpenAngle*7),0,7);DoorIsClosed=angle<.001f;
+            OpeningSound(angle>=.001f);angle=Mathf.Clamp(angle,0,motionPack.doorOpenAngle);doorFrame=Mathf.Clamp(Mathf.RoundToInt(angle/motionPack.doorOpenAngle*7),0,7);DoorIsClosed=angle<.001f;
             door.sprite=animationPack.doors[0];doorProjection.SetAngle(angle);
         }
         void LayoutRegisteredHandsV41()
@@ -59,7 +59,9 @@ namespace CookAndRun.Delivery
         }
         IEnumerator Timeline(float seconds,Action<float> sample)
         {
-            float time=0;sample(0);while(time<seconds){yield return null;if(Time.deltaTime>0){time=Mathf.Min(seconds,time+Time.deltaTime);sample(time);}}
+            float time=0;sample(0);while(time<seconds && !SkipAnimationRequested()){yield return null;if(Time.deltaTime>0){time=Mathf.Min(seconds,time+Time.deltaTime);sample(time);}}
+            while(Time.deltaTime<=0)yield return null;
+            if(time<seconds)sample(seconds);
         }
         IEnumerator CallV41(DeliveryAction action)
         {

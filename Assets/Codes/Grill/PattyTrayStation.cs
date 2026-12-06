@@ -8,7 +8,8 @@ namespace CookAndRun.Cooking
     /// <summary>기존 빈 트레이 위에 완성 패티를 두 개씩 쌓고, 가장 가까운 F 요청으로 인벤토리에서 이동한다.</summary>
     public sealed class PattyTrayStation : MonoBehaviour, ICookingInteraction
     {
-        private Transform player, stackRoot;
+        private Transform player, stackRoot, trayPresentation;
+        private SortingGroup stackSorting;
         private KitchenPattyInventory inventory;
         private PattyTrayStock stock;
         private KitchenCookingConfig config;
@@ -41,7 +42,7 @@ namespace CookAndRun.Cooking
             // 패티끼리의 쌓임 순서는 유지하고, 트레이 전체는 플레이어 뒤에 표시한다.
             stackRoot = new GameObject("PattyTrayStack", typeof(SortingGroup)).transform;
             stackRoot.SetParent(transform, false);
-            var stackSorting = stackRoot.GetComponent<SortingGroup>();
+            stackSorting = stackRoot.GetComponent<SortingGroup>();
             var playerRenderer = player.GetComponent<SpriteRenderer>();
             stackSorting.sortingLayerID = playerRenderer != null ? playerRenderer.sortingLayerID : background.sortingLayerID;
             stackSorting.sortingOrder = playerRenderer != null ? playerRenderer.sortingOrder - 1 : 9;
@@ -55,7 +56,7 @@ namespace CookAndRun.Cooking
             var texture = config.pattyTrayPromptTexture;
             promptSprite = KitchenFoodSprites.Crop(texture, config.pattyTrayPromptRect, new Vector2(2135, 737), "PattyTrayPrompt");
             prompt.sprite = promptSprite;
-            if (promptSprite != null) prompt.transform.localScale = Vector3.one * (config.promptWidth / promptSprite.bounds.size.x);
+            if (promptSprite != null) prompt.transform.localScale = Vector3.one * (KitchenFoodSprites.InteractionPromptScale(promptSprite));
             prompt.transform.position = center + config.promptOffset;
             Subscribe(); RefreshStack(); RefreshPrompt();
         }
@@ -71,10 +72,11 @@ namespace CookAndRun.Cooking
         private void OnStockChanged(int count) { RefreshStack(); }
         private bool CanInteract()
         {
+            if (GameplayLoadingBridge.IsTutorialMode && GameplayLoadingBridge.GuideStep != TutorialGuideStep.StorePatty) return false;
             if (!isActiveAndEnabled || config == null || inventory == null || inventory.CookedPattyCount == 0 ||
                 player == null || !player.gameObject.activeInHierarchy || inputBlocked || BurgerAssemblyOverlay.BlocksKitchenInput || Time.timeScale <= 0 || Input.GetKeyDown(KeyCode.Escape)) return false;
             var flow = GameFlowController.Instance;
-            if (flow != null && (flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions))) return false;
+            if (flow != null && flow.IsLoading) return false;
             foreach (var window in ruleWindows) if (window != null && window.IsOpen) return false;
             return true;
         }
@@ -85,6 +87,7 @@ namespace CookAndRun.Cooking
         {
             if (!CanInteract() || !GrillInteractionInput.IsNearest(this)) return 0;
             int moved = inventory.MoveAllCookedPattiesTo(stock);
+            if (moved > 0) CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.TrayPlace);
             RefreshPrompt();
             return moved;
         }
@@ -109,11 +112,27 @@ namespace CookAndRun.Cooking
             {
                 int row = i / 2;
                 Vector2 pixels = config.pattyTrayCenter + new Vector2((i % 2 == 0 ? -0.5f : 0.5f) * config.pattyTrayColumnSpacing, row * config.pattyTrayLayerHeight);
-                patties[i].transform.position = MapPoint(pixels);
+                if (trayPresentation != null)
+                    patties[i].transform.localPosition = MapPoint(pixels) - MapPoint(config.pattyTrayCenter);
+                else patties[i].transform.position = MapPoint(pixels);
                 patties[i].transform.localScale = Vector3.one * (width / config.cookedPatty.bounds.size.x);
                 patties[i].sortingOrder = 10 + Mathf.Min(row, 32000);
             }
         }
+        // Stage 4에서만 연결한다. 기존 스테이지는 원래 월드 배치를 그대로 사용한다.
+        internal void BindTrayPresentation(Transform pose)
+        {
+            trayPresentation = pose;
+            SyncTrayPresentation(); RefreshStack();
+        }
+        internal IReadOnlyList<SpriteRenderer> DisplayedPatties => patties;
+        internal void SyncTrayPresentation()
+        {
+            if (trayPresentation != null && stackRoot != null)
+                stackRoot.SetPositionAndRotation(trayPresentation.position, trayPresentation.rotation);
+        }
+        internal void SetTrayDrawOrder(int order) { if (stackSorting != null) stackSorting.sortingOrder = order; }
+        private void LateUpdate() { SyncTrayPresentation(); }
         private static void Release(Object value) { if (Application.isPlaying) Destroy(value); else DestroyImmediate(value); }
         private void OnDestroy() { if (stock != null) stock.Changed -= OnStockChanged; if (promptSprite != null) Release(promptSprite); }
     }

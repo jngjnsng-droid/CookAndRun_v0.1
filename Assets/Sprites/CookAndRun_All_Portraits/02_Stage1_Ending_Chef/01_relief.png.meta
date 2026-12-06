@@ -1,0 +1,1248 @@
+fileFormatVersion: 2
+guid: c1f32d5f463bc490398cc94171ef8780
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4143749301225976683
+    second: 01_relief_0
+  - first:
+      213: 3187793659464085303
+    second: 01_relief_1
+  - first:
+      213: 7499845524815698569
+    second: 01_relief_2
+  - first:
+      213: 2061029948583473359
+    second: 01_relief_3
+  - first:
+      213: 9076498126121118063
+    second: 01_relief_4
+  - first:
+      213: -4543058015973846902
+    second: 01_relief_5
+  - first:
+      213: -4811393028918709539
+    second: 01_relief_6
+  - first:
+      213: -7696024778782724880
+    second: 01_relief_7
+  - first:
+      213: 2976582907358943690
+    second: 01_relief_8
+  - first:
+      213: 2069476106480918426
+    second: 01_relief_9
+  - first:
+      213: 7740129817775211136
+    second: 01_relief_10
+  - first:
+      213: -6694621474825463411
+    second: 01_relief_11
+  - first:
+      213: -4339428478121370635
+    second: 01_relief_12
+  - first:
+      213: 2887514337171799996
+    second: 01_relief_13
+  - first:
+      213: 3167458034153786876
+    second: 01_relief_14
+  - first:
+      213: -2420104979161555813
+    second: 01_relief_15
+  - first:
+      213: 3310967224278050588
+    second: 01_relief_16
+  - first:
+      213: -4873367468525894783
+    second: 01_relief_17
+  - first:
+      213: -9045349293667146643
+    second: 01_relief_18
+  - first:
+      213: 7707306922554670266
+    second: 01_relief_19
+  - first:
+      213: -180289463831712778
+    second: 01_relief_20
+  - first:
+      213: 5304740212755346611
+    second: 01_relief_21
+  - first:
+      213: -8581488489179242265
+    second: 01_relief_22
+  - first:
+      213: 1437946020434063280
+    second: 01_relief_23
+  - first:
+      213: -8597722477155729352
+    second: 01_relief_24
+  - first:
+      213: 6772411957368754272
+    second: 01_relief_25
+  - first:
+      213: 5948333577786442992
+    second: 01_relief_26
+  - first:
+      213: 6172122574996895089
+    second: 01_relief_27
+  - first:
+      213: -1507649981685792551
+    second: 01_relief_28
+  - first:
+      213: 67032938627104433
+    second: 01_relief_29
+  - first:
+      213: -4140125652577341472
+    second: 01_relief_30
+  - first:
+      213: -8115324298195944378
+    second: 01_relief_31
+  - first:
+      213: -4026892950285946971
+    second: 01_relief_32
+  - first:
+      213: 8144782978055376945
+    second: 01_relief_33
+  - first:
+      213: -5117972719404489414
+    second: 01_relief_34
+  - first:
+      213: -6173378693555771948
+    second: 01_relief_35
+  - first:
+      213: -8072283756320836051
+    second: 01_relief_36
+  - first:
+      213: 7844136459950283828
+    second: 01_relief_37
+  - first:
+      213: -8703099645417283334
+    second: 01_relief_38
+  - first:
+      213: 689705485852382673
+    second: 01_relief_39
+  - first:
+      213: 8694420051959438416
+    second: 01_relief_40
+  - first:
+      213: 8847345382158885414
+    second: 01_relief_41
+  - first:
+      213: 3015678263910958043
+    second: 01_relief_42
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: 01_relief_0
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 9
+        width: 480
+        height: 503
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b63f8d1f80e818930800000000000000
+      internalID: 4143749301225976683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_1
+      rect:
+        serializedVersion: 2
+        x: 35
+        y: 435
+        width: 30
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73f699191715d3c20800000000000000
+      internalID: 3187793659464085303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_2
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 455
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98a51f8d4cdc41860800000000000000
+      internalID: 7499845524815698569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_3
+      rect:
+        serializedVersion: 2
+        x: 68
+        y: 455
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc072c481df3a9c10800000000000000
+      internalID: 2061029948583473359
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_4
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 455
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f69a2f3d4f236fd70800000000000000
+      internalID: 9076498126121118063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_5
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 425
+        width: 15
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8053ebfdc0d3f0c0800000000000000
+      internalID: -4543058015973846902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_6
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 440
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd27284388f7a3db0800000000000000
+      internalID: -4811393028918709539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_7
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 393
+        width: 26
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0fc2d0e2d3a323590800000000000000
+      internalID: -7696024778782724880
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_8
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 410
+        width: 16
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac911a53262fe4920800000000000000
+      internalID: 2976582907358943690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_9
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 348
+        width: 22
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9f14f5ed8148bc10800000000000000
+      internalID: 2069476106480918426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_10
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 375
+        width: 8
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08286ef6f077a6b60800000000000000
+      internalID: 7740129817775211136
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_11
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 376
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d89935ffc3de713a0800000000000000
+      internalID: -6694621474825463411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_12
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 383
+        width: 23
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5fb9c595ac047c3c0800000000000000
+      internalID: -4339428478121370635
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_13
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 379
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cbff8feadf2821820800000000000000
+      internalID: 2887514337171799996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_14
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 357
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cfd81b6dc4215fb20800000000000000
+      internalID: 3167458034153786876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_15
+      rect:
+        serializedVersion: 2
+        x: 35
+        y: 370
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9cdbedf75f0a6ed0800000000000000
+      internalID: -2420104979161555813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_16
+      rect:
+        serializedVersion: 2
+        x: 43
+        y: 371
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c17ed02f52be2fd20800000000000000
+      internalID: 3310967224278050588
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_17
+      rect:
+        serializedVersion: 2
+        x: 486
+        y: 371
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 183c19a8b125e5cb0800000000000000
+      internalID: -4873367468525894783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_18
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 347
+        width: 18
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d64a3a1edb6787280800000000000000
+      internalID: -9045349293667146643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_19
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 329
+        width: 12
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: abcb7cd9fcad5fa60800000000000000
+      internalID: 7707306922554670266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_20
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 325
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6fba09710bb7f7df0800000000000000
+      internalID: -180289463831712778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_21
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 252
+        width: 40
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b433072e193e9940800000000000000
+      internalID: 5304740212755346611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_22
+      rect:
+        serializedVersion: 2
+        x: 483
+        y: 314
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e02e5e8fad68e880800000000000000
+      internalID: -8581488489179242265
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_23
+      rect:
+        serializedVersion: 2
+        x: 492
+        y: 320
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0bfa82a794c94f310800000000000000
+      internalID: 1437946020434063280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_24
+      rect:
+        serializedVersion: 2
+        x: 507
+        y: 308
+        width: 5
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 830cdbfa5f0cea880800000000000000
+      internalID: -8597722477155729352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_25
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 291
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 060929f1bc07cfd50800000000000000
+      internalID: 6772411957368754272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_26
+      rect:
+        serializedVersion: 2
+        x: 484
+        y: 289
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f44d759fd9bc8250800000000000000
+      internalID: 5948333577786442992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_27
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 250
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 175fbd8d7c8c7a550800000000000000
+      internalID: 6172122574996895089
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_28
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 241
+        width: 12
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d08efb5450c31be0800000000000000
+      internalID: -1507649981685792551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_29
+      rect:
+        serializedVersion: 2
+        x: 35
+        y: 234
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1be7e1f3a162ee000800000000000000
+      internalID: 67032938627104433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_30
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 209
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ef25a087a15b86c0800000000000000
+      internalID: -4140125652577341472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_31
+      rect:
+        serializedVersion: 2
+        x: 474
+        y: 213
+        width: 9
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64c3fe03c83906f80800000000000000
+      internalID: -8115324298195944378
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_32
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 195
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5af6ea5723a9d18c0800000000000000
+      internalID: -4026892950285946971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_33
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 176
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13093a337f4180170800000000000000
+      internalID: 8144782978055376945
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_34
+      rect:
+        serializedVersion: 2
+        x: 459
+        y: 140
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3561c98dee49f8b0800000000000000
+      internalID: -5117972719404489414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_35
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 123
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d5a4a249c0c35aa0800000000000000
+      internalID: -6173378693555771948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_36
+      rect:
+        serializedVersion: 2
+        x: 460
+        y: 103
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d26375241bc79ff80800000000000000
+      internalID: -8072283756320836051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_37
+      rect:
+        serializedVersion: 2
+        x: 458
+        y: 92
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43cd601ec88fbdc60800000000000000
+      internalID: 7844136459950283828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_38
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 30
+        width: 20
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af02316cbf0683780800000000000000
+      internalID: -8703099645417283334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_39
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 61
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d59ed33c73529900800000000000000
+      internalID: 689705485852382673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_40
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 48
+        width: 6
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05c5315e8f8c8a870800000000000000
+      internalID: 8694420051959438416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_41
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 53
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 622e5c4ffb518ca70800000000000000
+      internalID: 8847345382158885414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_relief_42
+      rect:
+        serializedVersion: 2
+        x: 492
+        y: 30
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd3874d3767d9d920800000000000000
+      internalID: 3015678263910958043
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      01_relief_0: 4143749301225976683
+      01_relief_1: 3187793659464085303
+      01_relief_10: 7740129817775211136
+      01_relief_11: -6694621474825463411
+      01_relief_12: -4339428478121370635
+      01_relief_13: 2887514337171799996
+      01_relief_14: 3167458034153786876
+      01_relief_15: -2420104979161555813
+      01_relief_16: 3310967224278050588
+      01_relief_17: -4873367468525894783
+      01_relief_18: -9045349293667146643
+      01_relief_19: 7707306922554670266
+      01_relief_2: 7499845524815698569
+      01_relief_20: -180289463831712778
+      01_relief_21: 5304740212755346611
+      01_relief_22: -8581488489179242265
+      01_relief_23: 1437946020434063280
+      01_relief_24: -8597722477155729352
+      01_relief_25: 6772411957368754272
+      01_relief_26: 5948333577786442992
+      01_relief_27: 6172122574996895089
+      01_relief_28: -1507649981685792551
+      01_relief_29: 67032938627104433
+      01_relief_3: 2061029948583473359
+      01_relief_30: -4140125652577341472
+      01_relief_31: -8115324298195944378
+      01_relief_32: -4026892950285946971
+      01_relief_33: 8144782978055376945
+      01_relief_34: -5117972719404489414
+      01_relief_35: -6173378693555771948
+      01_relief_36: -8072283756320836051
+      01_relief_37: 7844136459950283828
+      01_relief_38: -8703099645417283334
+      01_relief_39: 689705485852382673
+      01_relief_4: 9076498126121118063
+      01_relief_40: 8694420051959438416
+      01_relief_41: 8847345382158885414
+      01_relief_42: 3015678263910958043
+      01_relief_5: -4543058015973846902
+      01_relief_6: -4811393028918709539
+      01_relief_7: -7696024778782724880
+      01_relief_8: 2976582907358943690
+      01_relief_9: 2069476106480918426
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

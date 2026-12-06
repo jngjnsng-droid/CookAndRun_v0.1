@@ -13,7 +13,9 @@ namespace CookAndRun.Delivery
         public Transform player;
         public Transform destination;
         public TutorialDeliveryController delivery;
-        /// <summary>1번 현관 씬 연결 담당이 지정한다. 현재 주문의 목적지/완료 여부를 읽으며 구독이나 정산 변경은 하지 않는다. 튜토리얼은 null이다.</summary>
+        /// <summary>프론트: 본편 공통 배달 컨트롤러. 3번 씬에서만 연결하며 현재 주문 주소를 읽어 마커를 갱신한다. 주문/재화 변경 없음.</summary>
+        public Stage1DeliveryController stageDelivery;
+        /// <summary>1번 최신 배달 씬의 지도 연결. 주택가 stageDelivery 연결과 공존하며 읽기만 한다.</summary>
         public Stage1DeliveryController apartment;
         [Tooltip("Sprite 사각형 내부의 표시 범위(0~1). 원본의 투명 여백을 제외할 때 수정. 원본 PNG/Importer는 변경하지 않습니다.")]
         public Rect normalizedRegion = new Rect(0, 0, 1, 1);
@@ -62,7 +64,6 @@ namespace CookAndRun.Delivery
         /// <summary>프론트/테스트: 현재 Transform/LastResult를 읽어 표시를 동기화. 수량·시간·돈 변경 없음.</summary>
         public void Refresh()
         {
-            if(apartment!=null)destination=apartment.MinimapDestination;
             RefreshVisibility();
             if (mapSource == null || mapSource.sprite == null || mapImage == null || playerMarker == null || destinationMarker == null ||
                 normalizedRegion.width <= 0 || normalizedRegion.height <= 0 || normalizedRegion.xMin < 0 || normalizedRegion.yMin < 0 ||
@@ -90,9 +91,23 @@ namespace CookAndRun.Delivery
             float width = Mathf.Min(mapDisplaySize.x, mapDisplaySize.y * ratio);
             mapRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
             mapRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, width / ratio);
+            if(stageDelivery!=null && Stage1Run.Instance?.stageData!=null && Stage1Run.Instance.Batch!=null) {
+                var run=Stage1Run.Instance;
+                string address=stageDelivery.ActiveDestinationId ?? run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[run.SelectedOrder]).destinationId;
+                int slot=System.Array.IndexOf(run.stageData.addresses,address);
+                if(slot>=0)destination=stageDelivery.doors[slot];
+            }
             UpdateMarker(playerMarker, player, playerOffset);
-            UpdateMarker(destinationMarker, destination, destinationOffset);
-            completed = apartment!=null?apartment.MinimapDestinationCompleted:delivery != null && delivery.LastResult != null;
+            bool identifyByAppearance = stageDelivery != null && stageDelivery.UsesParkInteraction;
+            UpdateMarker(destinationMarker, identifyByAppearance ? null : destination, destinationOffset);
+            if (destinationLegend != null) destinationLegend.gameObject.SetActive(!identifyByAppearance);
+            if(apartment!=null && Stage1Run.Instance?.Batch!=null) {
+                var run=Stage1Run.Instance;
+                var order=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[run.SelectedOrder]);
+                if(int.TryParse(order.destinationId,out int room) && room>=101 && room<=105)destination=apartment.doors[room-101];
+                UpdateMarker(destinationMarker,destination,destinationOffset);
+                completed=run.Batch.Delivery.IsCompleted(order.orderId);
+            } else completed = delivery != null && delivery.LastResult != null || stageDelivery!=null && stageDelivery.LastResult!=null;
             if (destinationColor != null) destinationColor.color = completed ? completedColor : pendingColor;
             if (destinationSymbol != null) destinationSymbol.text = completed ? "✓" : "!";
             if (destinationLegend != null) destinationLegend.text = completed ? "◆ 배달 완료" : "◆ 배달 대상";
@@ -102,7 +117,7 @@ namespace CookAndRun.Delivery
         /// 지도 배경·마커·설명 전체의 표시만 숨기며 이 컴포넌트와 데이터 갱신은 중지하지 않는다.</summary>
         public void RefreshVisibility()
         {
-            bool hide=false;
+            bool hide=stageDelivery != null && stageDelivery.ParkDeliveryUiFocused;
             foreach(var presentation in Object.FindObjectsByType<DeliveryFirstPersonPresentation>(FindObjectsSortMode.None))
                 if(presentation.isActiveAndEnabled && presentation.IsOpen){hide=true;break;}
             HiddenForFirstPerson=hide;

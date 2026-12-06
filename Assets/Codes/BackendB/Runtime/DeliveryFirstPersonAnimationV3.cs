@@ -13,7 +13,7 @@ namespace CookAndRun.Delivery
         /// <summary>표시/검증 읽기 전용: 문 manifest의 현재 프레임(0 닫힘, 7 열림).</summary>
         public int VisibleDoorFrame=>doorFrame;
         /// <summary>표시/검증 읽기 전용: 별도 봉투 대신 NPC에 그려진 봉투가 보이는지 읽는다.</summary>
-        public bool NpcBagVisible=>npc.gameObject.activeSelf && (motionPack!=null && (NpcPoseSet==DeliveryNpcPoseSet.CalmClose || NpcPoseSet==DeliveryNpcPoseSet.AngryClose) || animationPack!=null && NpcPoseSet==DeliveryNpcPoseSet.Receiving && animationPack.HasPaintedBag(VisibleNpcFrame));
+        public bool NpcBagVisible=>npc.gameObject.activeSelf && (stage1Art!=null && VisibleNpcFrame>=3 || motionPack!=null && (NpcPoseSet==DeliveryNpcPoseSet.CalmClose || NpcPoseSet==DeliveryNpcPoseSet.AngryClose) || animationPack!=null && NpcPoseSet==DeliveryNpcPoseSet.Receiving && animationPack.HasPaintedBag(VisibleNpcFrame));
         /// <summary>표시/검증 읽기 전용: 마지막 보행 후 불투명 신체가 실제 문틀 마스크 밖에 들어간 상태.</summary>
         public bool ExitFullyOccluded {get;private set;}
         /// <summary>검증 읽기 전용: 종료된 보행 포즈 수. 주문 진행 수가 아니다.</summary>
@@ -26,6 +26,7 @@ namespace CookAndRun.Delivery
             overlay.SetActive(true);Phase=DeliveryPresentationPhase.Choosing;EnvelopeOwnedByNpc=false;TransferContinuityError=0;ExitFullyOccluded=false;CompletedWalkSteps=0;
             DeliveryReadableStyle.TextStyle(notice);notice.text="";notice.gameObject.SetActive(false);noticeBubble.gameObject.SetActive(false);speechTail.gameObject.SetActive(false);
             envelope.transform.SetParent(composition,false);var r=envelope.rectTransform;r.anchorMin=r.anchorMax=Vector2.one*.5f;
+            envelope.sprite=animationPack.envelope;
             r.pivot=animationPack.envelope.pivot/animationPack.envelope.rect.size;r.localScale=Vector3.one;r.localRotation=Quaternion.identity;
             r.sizeDelta=animationPack.envelope.rect.size*(animationPack.npcBagPixels.width*npcPixelScale/animationPack.envelopeOpaquePixels.width);
             envelope.gameObject.SetActive(false);hands.gameObject.SetActive(false);if(rightHand!=null)rightHand.gameObject.SetActive(false);
@@ -46,7 +47,7 @@ namespace CookAndRun.Delivery
         void SetDoorV3(int frame)
         {
             if(motionPack!=null && motionPack.continuousV41 && doorProjection!=null){SetDoorAngleV41(frame*motionPack.doorOpenAngle/7);return;}
-            doorFrame=frame;DoorIsClosed=frame==0;door.sprite=animationPack.doors[frame];
+            OpeningSound(frame>0);doorFrame=frame;DoorIsClosed=frame==0;door.sprite=animationPack.doors[frame];
             door.rectTransform.pivot=door.sprite.pivot/door.sprite.rect.size;
             door.rectTransform.sizeDelta=door.sprite.rect.size*doorPixelScale;
             door.rectTransform.anchoredPosition=doorHinge;
@@ -111,12 +112,21 @@ namespace CookAndRun.Delivery
         }
         void TransferV3()
         {
-            var before=SeparateBagCornersV3();Vector2 center=InComposition(npcGrip.position),half=animationPack.npcBagPixels.size*npcPixelScale*.5f;
-            var after=new[]{center+new Vector2(-half.x,-half.y),center+new Vector2(-half.x,half.y),center+half,center+new Vector2(half.x,-half.y)};
+            // 손 인계에는 Contact를 호출하지 않는다. 이 효과는 비활성화 후에도 봉투 복제본을
+            // 0.18초간 비균일하게 눌러 표시하여 NPC 원화 위에 다른 크기의 봉투를 겹쳤다.
+            var before=SeparateBagCornersV3();
+            SetNpcV3(4);
+            var b=animationPack.npcBagPixels;var sprite=npc.sprite;
+            var after=new[]{b.min,new Vector2(b.xMin,b.yMax),b.max,new Vector2(b.xMax,b.yMin)};
+            Vector2 pixelsToRect=npc.rectTransform.rect.size/sprite.rect.size;
+            for(int i=0;i<after.Length;i++)
+                after[i]=InComposition(npc.rectTransform.TransformPoint(Vector2.Scale(after[i]-sprite.pivot,pixelsToRect)));
             for(int i=0;i<4;i++)TransferContinuityError=Mathf.Max(TransferContinuityError,Vector2.Distance(before[i],after[i]));
+            // 수령 포즈의 피벗/앵커를 먼저 확정한 다음 부모를 바꾼다. 현재 월드 위치/회전/배율 보존.
             envelope.transform.SetParent(npcGrip,true);EnvelopeOwnedByNpc=true;
-            // manifest의 ready_to_grip(3) → hold_bag(4)와 같은 프레임에 교체한다. 별도 봉투는 다시 소비하지 않는다.
-            SetNpcV3(4);envelope.gameObject.SetActive(false);Phase=DeliveryPresentationPhase.Receiving;
+            // ready_to_grip(3) → hold_bag(4): 별도 Sprite도 NPC 수령 셀의 같은 봉투 픽셀을 참조한다.
+            // 같은 위치/배율에서 원화의 손가락 가림으로 인계하며 한 프레임에 하나만 표시한다. 소비/판정은 하지 않는다.
+            envelope.gameObject.SetActive(false);Phase=DeliveryPresentationPhase.Receiving;
         }
         IEnumerator DeliverV3(DeliveryResult result,string response)
         {
@@ -153,7 +163,7 @@ namespace CookAndRun.Delivery
                         float progress=(current+t)/12f;
                         npc.rectTransform.anchoredPosition=start+new Vector2(415*progress,240*progress)+Vector2.up*(current%2==0?Mathf.Sin(t*Mathf.PI)*2:0);
                         npc.rectTransform.localScale=Vector3.one*Mathf.Lerp(1,.68f,progress);
-                    });CompletedWalkSteps++;
+                    });CompletedWalkSteps++;NpcFootstep();
                 }
                 var bounds=animationPack.npcOpaquePixels[VisibleNpcFrame];var sprite=npc.sprite;
                 Vector2 left=((RectTransform)npc.transform.parent).InverseTransformPoint(npc.rectTransform.TransformPoint((new Vector2(bounds.xMin,bounds.center.y)-sprite.pivot)*npcPixelScale));

@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c37a18f0056f4375a143d525d5233458, type: 3}
+  m_Name: Stage1EndingSettings
+  m_EditorClassIdentifier:
+  characterFrames:
+  - {fileID: 1802314377, guid: 1dded035e2571436c896651687ff2f6b, type: 3}
+  - {fileID: -1612322560, guid: 1dded035e2571436c896651687ff2f6b, type: 3}
+  - {fileID: 500922611, guid: 1dded035e2571436c896651687ff2f6b, type: 3}
+  - {fileID: 1731588089, guid: 1dded035e2571436c896651687ff2f6b, type: 3}
+  - {fileID: -1397801876, guid: 1dded035e2571436c896651687ff2f6b, type: 3}
+  - {fileID: 1246662756, guid: 1dded035e2571436c896651687ff2f6b, type: 3}
+  - {fileID: -240327445, guid: 1dded035e2571436c896651687ff2f6b, type: 3}
+  - {fileID: -44180049, guid: 1dded035e2571436c896651687ff2f6b, type: 3}
+  - {fileID: -1676720946, guid: 1dded035e2571436c896651687ff2f6b, type: 3}
+  - {fileID: -159822002, guid: 1dded035e2571436c896651687ff2f6b, type: 3}
+  - {fileID: -502959889, guid: 1dded035e2571436c896651687ff2f6b, type: 3}
+  - {fileID: -1619643798, guid: 1dded035e2571436c896651687ff2f6b, type: 3}
+  phoneBefore: {fileID: -1842967422, guid: e3d7edaedecc5471a9ae14373dbd2a96, type: 3}
+  phoneAfter: {fileID: -345405472, guid: e3d7edaedecc5471a9ae14373dbd2a96, type: 3}
+  notificationSound: {fileID: 8300000, guid: 17e1a40052f9433291c16cef208d97ed, type: 3}
+  fadeSeconds: 0.45
+  zoomSeconds: 1
+  finalFadeSeconds: 1.2
+  durationMultiplier: 1.25
+  dialogueSeconds: 3
+  sleepyDialogueSeconds: 2
+  sleepyDialogue: "오늘 너무 무리했나... 잠이 오네..."
+  sleepFadeSeconds: 1.2
+  joyDialogue: "아싸, 다행히 이번 달은 버틸 수 있겠다!! 점점 어떻게 해야 할지 감이 잡히는걸!?"
+  sleepSeconds: 1.8
+  phoneQuietSeconds: 0.7
+  reviewSeconds: 3.5
+  sleepFrameSeconds: 0.4
+  frameSeconds:
+  - 0.25
+  - 0.3
+  - 0.3
+  - 0.4
+  - 0.3
+  - 0.35
+  - 0.5
+  - 0.35
+  - 0.3
+  - 0.35
+  referenceHeightPixels: 273
+  characterScale: 0.97
+  cameraPadding: 1.2
+  actorOffset: {x: 0, y: 0}
+  phoneScreenFraction: 0.88
+  allowSpaceSkip: 1

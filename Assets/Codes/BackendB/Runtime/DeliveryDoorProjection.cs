@@ -11,6 +11,7 @@ namespace CookAndRun.Delivery
         public Vector2 hingeBottom,size;
         public float perspective=1100;
         public bool opensOutward;
+        public bool hingeOnRight;
         float angle;
         /// <summary>표시/검증 읽기: 도 단위 실제 회전각. 0이 닫힘이다.</summary>
         public float Angle=>angle;
@@ -19,6 +20,12 @@ namespace CookAndRun.Delivery
         /// <summary>표시/검증 담당: 문 평면의 좌하 원점 좌표를 방 좌표로 투영한다. 가림/안쪽 가장자리 판정에도 같은 실제 면을 읽는다.</summary>
         public Vector2 Project(Vector2 point)
         {
+            if(hingeOnRight) {
+                float radians=angle*Mathf.Deg2Rad,dx=point.x-size.x;
+                float depthRight=-dx*Mathf.Sin(radians)*(opensOutward?-1:1);
+                float factor=perspective/(perspective+depthRight);
+                return hingeBottom+new Vector2(dx*Mathf.Cos(radians),point.y)*factor;
+            }
             float a=angle*Mathf.Deg2Rad,depth=point.x*Mathf.Sin(a)*(opensOutward?-1:1),scale=perspective/(perspective+depth);
             return new Vector2(hingeBottom.x+point.x*Mathf.Cos(a),hingeBottom.y+point.y)*scale;
         }

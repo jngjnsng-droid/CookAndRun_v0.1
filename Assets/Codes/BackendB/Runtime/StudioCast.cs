@@ -1,0 +1,42 @@
+using System;
+using UnityEngine;
+
+namespace CookAndRun.Delivery
+{
+    public enum StudioGuestPose { Idle, Reach, Happy, Displeased }
+
+    /// <summary>결승 배달과 안내창에서 공용으로 쓰는 원본 스프라이트 참조.</summary>
+    public sealed class StudioCast : ScriptableObject
+    {
+        [Serializable]
+        struct GuestPortraits
+        {
+            public Sprite idle, reach, happy, displeased;
+        }
+
+        public Sprite boss;
+        public Sprite secretaryTripIdle, secretaryTrip, secretaryIdol, secretaryKickIdle, secretaryKick;
+        public Sprite secretaryTripBack, secretaryKickBack, secretaryRun1, secretaryRun2;
+        public Sprite courierFaceplant;
+        [Tooltip("제2대기실에서 문틀을 짚으며 숙이기 시작하는 전신 자세")] public Sprite giantBrace;
+        [SerializeField] GuestPortraits[] guests;
+
+        /// <summary>프론트에서 결승 화면을 열 때 조회한다. 리소스 누락 시 null이며 원본의 수명은 Unity가 관리한다.</summary>
+        public static StudioCast Load() => Resources.Load<StudioCast>("StudioCast");
+
+        /// <summary>프론트에서 대기실 번호(1~3)와 응대 동작으로 원화를 읽는다. 미연결·범위 밖은 null이다.</summary>
+        public Sprite Guest(int roomNumber, StudioGuestPose pose)
+        {
+            if (guests == null || roomNumber < 1 || roomNumber > guests.Length) return null;
+            var guest = guests[roomNumber - 1];
+            return pose switch
+            {
+                StudioGuestPose.Idle => guest.idle,
+                StudioGuestPose.Reach => guest.reach,
+                StudioGuestPose.Happy => guest.happy,
+                StudioGuestPose.Displeased => guest.displeased,
+                _ => null
+            };
+        }
+    }
+}

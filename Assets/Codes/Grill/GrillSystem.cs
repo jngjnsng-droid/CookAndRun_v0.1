@@ -20,6 +20,7 @@ namespace CookAndRun.Cooking
             [SerializeField] private PattyState state;
             [SerializeField] private float elapsedSeconds;
             [NonSerialized] public GrillSlotState model = new GrillSlotState();
+            [NonSerialized] public float activeCookSeconds;
 
             public void RefreshDebug()
             {
@@ -54,7 +55,6 @@ namespace CookAndRun.Cooking
         [SerializeField] private Sprite collectPrompt;
         [SerializeField] private Sprite discardPrompt;
         [SerializeField] private Vector3 promptOffset = new Vector3(0f, 0.8f, 0f);
-        [SerializeField] private Vector2 promptScale = new Vector2(0.12f, 0.12f);
 
         [Header("정렬 (현재 배경 Default/5, 플레이어 Default/10)")]
         [SerializeField] private string sortingLayerName = "Default";
@@ -64,6 +64,8 @@ namespace CookAndRun.Cooking
         [Header("실제 인벤토리 아님: 실행 중 임시 보관 개수")]
         [SerializeField] private int temporaryCookedPattyCount;
         private GameFlowController flow;
+        private KitchenCookingConfig cookingConfig;
+        private float NextCookSeconds => cookingConfig != null ? cookingConfig.PattyCookSeconds(GameplayLoadingBridge.ShopSession.GetAppliedLevel(ProgressionSettings.SpatulaId)) : cookSeconds;
         private GameRuleUI[] ruleWindows;
         private int selectedSlotIndex = -1;
         private bool inputBlocked;
@@ -89,6 +91,18 @@ namespace CookAndRun.Cooking
         public bool IsTutorialInRange => player!=null&&TutorialSlot?.interactionPoint!=null&&
             ((Vector2)(player.position-TutorialSlot.interactionPoint.position)).sqrMagnitude<=interactionDistance*interactionDistance;
 
+        /// <summary>튜토리얼 표시 담당이 실제 패티 조리/완성 후 탐 시간(초)을 읽는다. 설정·슬롯 상태를 변경하지 않는다.</summary>
+        public double CookSeconds
+        {
+            get
+            {
+                var slot = TutorialSlot;
+                return slot != null && slot.model.State != PattyState.Empty && slot.activeCookSeconds > 0
+                    ? slot.activeCookSeconds : NextCookSeconds;
+            }
+        }
+        /// <summary>튜토리얼 표시 담당이 읽는 패티 완성 후 타기까지의 시간(초). 설정·슬롯 상태를 변경하지 않는다.</summary>
+        public double BurnAfterSeconds => burnAfterSeconds;
         /// <summary>프론트 표시용 임시 보관 개수(개). 실제 인벤토리가 연결되면 증가하지 않는다.</summary>
         public int TemporaryCookedPattyCount => temporaryCookedPattyCount;
         /// <summary>프론트 표시용 현재 슬롯 인덱스(왼쪽부터 0~3). 범위 밖/차단 시 -1.</summary>
@@ -116,8 +130,6 @@ namespace CookAndRun.Cooking
             cookSeconds = config.cookSeconds; burnAfterSeconds = config.burnAfterSeconds;
             float scale = config.pattyWidth / Mathf.Max(0.01f, rawPatty.bounds.size.x);
             pattyScale = new Vector2(scale, scale);
-            scale = config.promptWidth / Mathf.Max(0.01f, cookPrompt.bounds.size.x);
-            promptScale = new Vector2(scale, scale);
             promptOffset = config.promptOffset;
             ConnectPresentation(inventory, config);
         }
@@ -127,6 +139,9 @@ namespace CookAndRun.Cooking
         {
             pattyReceiver = inventory;
             usesReceiver = inventory != null;
+            cookingConfig = config;
+            cookSeconds = config.cookSeconds;
+            burnAfterSeconds = config.PattyBurnAfterSeconds(GameplayLoadingBridge.ShopSession.GetAppliedLevel(ProgressionSettings.PattyBurnGuardId));
             if (slots == null) return;
             foreach (Slot slot in slots)
             {
@@ -207,7 +222,23 @@ namespace CookAndRun.Cooking
         private void Update()
         {
             // scaled deltaTime: 자리를 떠나도 진행, 일시정지 시 정지.
-            foreach (Slot slot in slots) slot.model.Tick(Time.deltaTime, cookSeconds, burnAfterSeconds);
+            foreach (Slot slot in slots)
+            {
+                var before = slot.model.State;
+                if (before == PattyState.Empty) slot.activeCookSeconds = 0;
+                else if (slot.activeCookSeconds <= 0) slot.activeCookSeconds = NextCookSeconds;
+                float duration = slot.activeCookSeconds > 0 ? slot.activeCookSeconds : NextCookSeconds;
+                if (GameplayLoadingBridge.IsTutorialMode && !GameplayLoadingBridge.TutorialBurnExplained && GameplayLoadingBridge.GuideStep == TutorialGuideStep.CookPatty)
+                {
+                    // 첫 시도에는 완성/회수 구간 없이 정확히 1초에 탄다.
+                    if (GameplayLoadingBridge.CanGuideTutorial) slot.model.Tick(Time.deltaTime, 1, 0);
+                }
+                else if(Time.timeScale>0 && slot.model.State==PattyState.Cooking && GameplayLoadingBridge.ConsumeTutorialCookingSkip(false))
+                    slot.model.Tick(System.Math.Max(0,duration-slot.model.ElapsedSeconds),duration,burnAfterSeconds);
+                else slot.model.Tick(Time.deltaTime,duration,burnAfterSeconds);
+                if (before == PattyState.Cooking && slot.model.State == PattyState.Cooked)
+                    GameAudio.PlayThrottled(SoundCue.CookingReady, .2f);
+            }
             selectedSlotIndex = CanInteract() && GrillInteractionInput.IsNearest(this) ? FindNearestSlot() : -1;
             if (selectedSlotIndex >= 0 && GrillInteractionInput.TryConsumePress(this))
                 TryInteract();
@@ -224,18 +255,23 @@ namespace CookAndRun.Cooking
             var model = slots[index].model;
             var previousState = model.State;
             bool wasEmpty = previousState == PattyState.Empty;
+            if (wasEmpty) slots[index].activeCookSeconds = NextCookSeconds;
             bool changed = model.TryInteract(TryStoreCookedPatty);
             if (changed && wasEmpty && model.State == PattyState.Cooking) GameAudio.Play(SoundCue.GrillStart);
             if (changed && previousState == PattyState.Cooked) GameAudio.Play(SoundCue.FoodPickup);
             if (changed && previousState == PattyState.Burnt) GameAudio.Play(SoundCue.Discard);
+            if (!changed && previousState == PattyState.Cooked) { GameAudio.PlayThrottled(SoundCue.Rejected, .25f); KitchenInventoryView.HighlightFull(); }
             RefreshAll();
             return changed;
         }
 
         private bool CanInteract()
         {
+            if (GameplayLoadingBridge.IsTutorialMode &&
+                (GameplayLoadingBridge.GuideStep != TutorialGuideStep.CookPatty ||
+                (TutorialPattyState == PattyState.Burnt && !GameplayLoadingBridge.TutorialBurnExplained))) return false;
             if (!isActiveAndEnabled || player == null || inputBlocked || BurgerAssemblyOverlay.BlocksKitchenInput || Time.timeScale <= 0f ||
-                flow == null || flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions) ||
+                flow == null || flow.IsLoading ||
                 Input.GetKeyDown(KeyCode.Escape)) return false;
             foreach (GameRuleUI window in ruleWindows)
                 if (window != null && window.IsOpen) return false;
@@ -250,6 +286,7 @@ namespace CookAndRun.Cooking
             int result = -1;
             for (int i = 0; i < slots.Length; i++)
             {
+                if (GameplayLoadingBridge.IsTutorialMode && i != 0) continue;
                 if (slots[i].interactionPoint == null) continue;
                 float distance = ((Vector2)(player.position - slots[i].interactionPoint.position)).sqrMagnitude;
                 // 동거리면 왼쪽(작은 인덱스) 유지. Z 거리는 비교하지 않는다.
@@ -274,13 +311,13 @@ namespace CookAndRun.Cooking
             foreach (Slot slot in slots)
             {
                 slot.RefreshDebug();
-                if (slot.visual != null) slot.visual.Refresh(slot.model.State, slot.model.ElapsedSeconds, cookSeconds, burnAfterSeconds);
+                if (slot.visual != null) slot.visual.Refresh(slot.model.State, slot.model.ElapsedSeconds, slot.activeCookSeconds > 0 ? slot.activeCookSeconds : NextCookSeconds, burnAfterSeconds);
                 if (slot.pattyRenderer == null) continue;
                 Sprite sprite = null;
                 switch (slot.model.State)
                 {
                     case PattyState.Cooking:
-                        sprite = slot.model.ElapsedSeconds >= cookSeconds * 0.5 ? halfCookedPatty : rawPatty;
+                        sprite = slot.model.ElapsedSeconds >= (slot.activeCookSeconds > 0 ? slot.activeCookSeconds : NextCookSeconds) * 0.5 ? halfCookedPatty : rawPatty;
                         break;
                     case PattyState.Cooked: sprite = cookedPatty; break;
                     case PattyState.Burnt: sprite = burntPatty; break;
@@ -299,7 +336,8 @@ namespace CookAndRun.Cooking
             if (prompt == null) return;
             promptRenderer.sprite = prompt;
             Transform t = promptRenderer.transform;
-            t.localScale = new Vector3(promptScale.x, promptScale.y, 1f);
+            float buttonScale=KitchenFoodSprites.InteractionPromptScale(prompt);
+            t.localScale = new Vector3(buttonScale, buttonScale, 1f);
             // 안내 원본 Pivot이 좌하단이어도 시각적 중앙을 선택 슬롯 위에 맞춘다.
             t.position = selected.pattyRenderer.transform.position + promptOffset - t.TransformVector(prompt.bounds.center);
             promptRenderer.enabled = true;

@@ -86,3 +86,23 @@ MonoBehaviour:
   contentsPanel: {fileID: 3077349581799921495, guid: 3200557c0c2778247a9d592813525e0b, type: 3}
   confirmPanel: {fileID: 3077349581799921495, guid: a2123e25043f9264da069de446e91cc2, type: 3}
   resultPanel: {fileID: 3077349581799921495, guid: 522c8229d42e95445bfa6c5d1bc220ca, type: 3}
+  schoolDoorstep:
+    normal: {fileID: -2602986476971349181, guid: eb0ece448de147bfb6144bf563844060, type: 3}
+    highlighted: {fileID: 2046879319368435522, guid: eb0ece448de147bfb6144bf563844060, type: 3}
+    pressed: {fileID: -4141297846974340666, guid: eb0ece448de147bfb6144bf563844060, type: 3}
+  schoolPrepaid:
+    normal: {fileID: -2602986476971349181, guid: cb2f99db198d4571bcfcc7082c1d64de, type: 3}
+    highlighted: {fileID: 2046879319368435522, guid: cb2f99db198d4571bcfcc7082c1d64de, type: 3}
+    pressed: {fileID: -4141297846974340666, guid: cb2f99db198d4571bcfcc7082c1d64de, type: 3}
+  schoolCash:
+    normal: {fileID: -2602986476971349181, guid: c64bd2ba0abe40fb8d94e28c99edb626, type: 3}
+    highlighted: {fileID: 2046879319368435522, guid: c64bd2ba0abe40fb8d94e28c99edb626, type: 3}
+    pressed: {fileID: -4141297846974340666, guid: c64bd2ba0abe40fb8d94e28c99edb626, type: 3}
+  schoolKnockYes:
+    normal: {fileID: -2602986476971349181, guid: 01c31327699a4da9a87074c76530a35a, type: 3}
+    highlighted: {fileID: 2046879319368435522, guid: 01c31327699a4da9a87074c76530a35a, type: 3}
+    pressed: {fileID: -4141297846974340666, guid: 01c31327699a4da9a87074c76530a35a, type: 3}
+  schoolKnockNo:
+    normal: {fileID: -2602986476971349181, guid: d6568ffaf31841aaa949a8e633baab22, type: 3}
+    highlighted: {fileID: 2046879319368435522, guid: d6568ffaf31841aaa949a8e633baab22, type: 3}
+    pressed: {fileID: -4141297846974340666, guid: d6568ffaf31841aaa949a8e633baab22, type: 3}

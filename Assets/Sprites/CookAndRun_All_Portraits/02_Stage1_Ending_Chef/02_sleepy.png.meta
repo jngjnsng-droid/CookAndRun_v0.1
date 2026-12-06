@@ -1,0 +1,936 @@
+fileFormatVersion: 2
+guid: b4f70e856f8864a998f1c8b6c4d02eb9
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5163875602411514505
+    second: 02_sleepy_0
+  - first:
+      213: -7137285735368454922
+    second: 02_sleepy_1
+  - first:
+      213: -5609857947763275436
+    second: 02_sleepy_2
+  - first:
+      213: 9039659861516871874
+    second: 02_sleepy_3
+  - first:
+      213: 7014127645088199990
+    second: 02_sleepy_4
+  - first:
+      213: -6230083714888408287
+    second: 02_sleepy_5
+  - first:
+      213: 3853582882001385961
+    second: 02_sleepy_6
+  - first:
+      213: 8061157239424997138
+    second: 02_sleepy_7
+  - first:
+      213: 5709631668272442312
+    second: 02_sleepy_8
+  - first:
+      213: 6405418275397377950
+    second: 02_sleepy_9
+  - first:
+      213: -251746891257967748
+    second: 02_sleepy_10
+  - first:
+      213: -5420402486147006981
+    second: 02_sleepy_11
+  - first:
+      213: 7053722169780066330
+    second: 02_sleepy_12
+  - first:
+      213: -1988512867992697284
+    second: 02_sleepy_13
+  - first:
+      213: -8699748956648514238
+    second: 02_sleepy_14
+  - first:
+      213: 2430492105658178806
+    second: 02_sleepy_15
+  - first:
+      213: 3473595576400172073
+    second: 02_sleepy_16
+  - first:
+      213: -6802868326146341463
+    second: 02_sleepy_17
+  - first:
+      213: -8062094736803301236
+    second: 02_sleepy_18
+  - first:
+      213: -3375625243561989967
+    second: 02_sleepy_19
+  - first:
+      213: 5452358690162959269
+    second: 02_sleepy_20
+  - first:
+      213: 465341935035950769
+    second: 02_sleepy_21
+  - first:
+      213: -1435918505920319811
+    second: 02_sleepy_22
+  - first:
+      213: 8017675518778276266
+    second: 02_sleepy_23
+  - first:
+      213: 1579820532995825183
+    second: 02_sleepy_24
+  - first:
+      213: 5192439276133054099
+    second: 02_sleepy_25
+  - first:
+      213: 1383615958086185393
+    second: 02_sleepy_26
+  - first:
+      213: -1067925795019788831
+    second: 02_sleepy_27
+  - first:
+      213: 233339083147682686
+    second: 02_sleepy_28
+  - first:
+      213: -2678475470490212642
+    second: 02_sleepy_29
+  - first:
+      213: 7828351524293549196
+    second: 02_sleepy_30
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: 02_sleepy_0
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 9
+        width: 472
+        height: 492
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98a6b024085c9a740800000000000000
+      internalID: 5163875602411514505
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_1
+      rect:
+        serializedVersion: 2
+        x: 226
+        y: 497
+        width: 27
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6fc86ea407443fc90800000000000000
+      internalID: -7137285735368454922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_2
+      rect:
+        serializedVersion: 2
+        x: 303
+        y: 496
+        width: 31
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4590b273be7c522b0800000000000000
+      internalID: -5609857947763275436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_3
+      rect:
+        serializedVersion: 2
+        x: 350
+        y: 483
+        width: 8
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c8e118ffb2537d70800000000000000
+      internalID: 9039659861516871874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_4
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 384
+        width: 32
+        height: 55
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 635bab64eef275160800000000000000
+      internalID: 7014127645088199990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_5
+      rect:
+        serializedVersion: 2
+        x: 9
+        y: 369
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1236125aedb4a89a0800000000000000
+      internalID: -6230083714888408287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_6
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 356
+        width: 37
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9e9f73ac63daa7530800000000000000
+      internalID: 3853582882001385961
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_7
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 418
+        width: 11
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 217de76accbfedf60800000000000000
+      internalID: 8061157239424997138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_8
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 374
+        width: 46
+        height: 108
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8cb23b950cfac3f40800000000000000
+      internalID: 5709631668272442312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_9
+      rect:
+        serializedVersion: 2
+        x: 35
+        y: 390
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9f1bdeebfd94e850800000000000000
+      internalID: 6405418275397377950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_10
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 402
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7b8245498d918cf0800000000000000
+      internalID: -251746891257967748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_11
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 411
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bfd309948acd6c4b0800000000000000
+      internalID: -5420402486147006981
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_12
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 355
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a18d902f0fad3e160800000000000000
+      internalID: 7053722169780066330
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_13
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 331
+        width: 26
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c36800805126764e0800000000000000
+      internalID: -1988512867992697284
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_14
+      rect:
+        serializedVersion: 2
+        x: 35
+        y: 364
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24dd3ebca68444780800000000000000
+      internalID: -8699748956648514238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_15
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 260
+        width: 55
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6fc952b51b7dab120800000000000000
+      internalID: 2430492105658178806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_16
+      rect:
+        serializedVersion: 2
+        x: 500
+        y: 299
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92453b8d5c0b43030800000000000000
+      internalID: 3473595576400172073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_17
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 255
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a58a4eec4b5791a0800000000000000
+      internalID: -6802868326146341463
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_18
+      rect:
+        serializedVersion: 2
+        x: 45
+        y: 254
+        width: 12
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c88fa4b3d8fad1090800000000000000
+      internalID: -8062094736803301236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_19
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 241
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b865aec9be5721d0800000000000000
+      internalID: -3375625243561989967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_20
+      rect:
+        serializedVersion: 2
+        x: 35
+        y: 221
+        width: 14
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a36d23475baaab40800000000000000
+      internalID: 5452358690162959269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_21
+      rect:
+        serializedVersion: 2
+        x: 53
+        y: 227
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b629e0460a357600800000000000000
+      internalID: 465341935035950769
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_22
+      rect:
+        serializedVersion: 2
+        x: 45
+        y: 212
+        width: 21
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dbea5380ab7921ce0800000000000000
+      internalID: -1435918505920319811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_23
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 199
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa9ff15a761844f60800000000000000
+      internalID: 8017675518778276266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_24
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 171
+        width: 15
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1e951e8766ace510800000000000000
+      internalID: 1579820532995825183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_25
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 147
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39672bbc2004f0840800000000000000
+      internalID: 5192439276133054099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_26
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 128
+        width: 10
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b1f9471267933310800000000000000
+      internalID: 1383615958086185393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_27
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 120
+        width: 6
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ed6e55c527fd21f0800000000000000
+      internalID: -1067925795019788831
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_28
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 105
+        width: 16
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e73ab3be8acfc3300800000000000000
+      internalID: 233339083147682686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_29
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 39
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed665d130c424dad0800000000000000
+      internalID: -2678475470490212642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 02_sleepy_30
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 21
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8c97662c34e3ac60800000000000000
+      internalID: 7828351524293549196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      02_sleepy_0: 5163875602411514505
+      02_sleepy_1: -7137285735368454922
+      02_sleepy_10: -251746891257967748
+      02_sleepy_11: -5420402486147006981
+      02_sleepy_12: 7053722169780066330
+      02_sleepy_13: -1988512867992697284
+      02_sleepy_14: -8699748956648514238
+      02_sleepy_15: 2430492105658178806
+      02_sleepy_16: 3473595576400172073
+      02_sleepy_17: -6802868326146341463
+      02_sleepy_18: -8062094736803301236
+      02_sleepy_19: -3375625243561989967
+      02_sleepy_2: -5609857947763275436
+      02_sleepy_20: 5452358690162959269
+      02_sleepy_21: 465341935035950769
+      02_sleepy_22: -1435918505920319811
+      02_sleepy_23: 8017675518778276266
+      02_sleepy_24: 1579820532995825183
+      02_sleepy_25: 5192439276133054099
+      02_sleepy_26: 1383615958086185393
+      02_sleepy_27: -1067925795019788831
+      02_sleepy_28: 233339083147682686
+      02_sleepy_29: -2678475470490212642
+      02_sleepy_3: 9039659861516871874
+      02_sleepy_30: 7828351524293549196
+      02_sleepy_4: 7014127645088199990
+      02_sleepy_5: -6230083714888408287
+      02_sleepy_6: 3853582882001385961
+      02_sleepy_7: 8061157239424997138
+      02_sleepy_8: 5709631668272442312
+      02_sleepy_9: 6405418275397377950
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

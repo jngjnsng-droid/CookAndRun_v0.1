@@ -560,3 +560,10 @@ NPC가 문을 닫을 때 `handleGrip`의 복제 손을 표시하지 않는다. `
 - 검증: 별도 Unity 6000.0.65f1 프로젝트에서 Stage1OpeningTests 2/2 통과. 이름 화면의 단일 Canvas·3초 유지·180초 보존, 이후 UI/조작 복구·첫 주문 중복 방지·수동 요청 조회·재진입/중단을 확인했다. 결과: UserSettings/Stage1PresentationValidation/UserSettings/TitleFinalTests.xml. 실제 렌더 확인: 같은 폴더의 Stage1Title.png.
 - 직접 실행 경로 수정: Stage1_Start에서 StartStage1Session(target)을 최초 호출할 때도 IsStage1OpeningPending을 예약한다. Stage1Entry는 기존 ContinueStage1OpeningToKitchen을 호출하며, B는 Stage1OpeningCompleting 구독으로 연출 종료 후 첫 주문을 만든다. Kitchen/배달 왕복과 기존 세션의 재호출에서는 재예약하지 않는다. 선택 화면 경로와 동일한 연출·잠금·해제 계약을 사용한다.
 - 직접 실행 수정 검증: Stage1OpeningTests 3/3 통과. Stage1_Start 직접 실행과 Stage_Select 선택 모두 주방 오프닝·단일 Canvas 이름 화면·180초 보존·첫 주문 생성·수동 요청 조회를 확인했다. 결과: UserSettings/Stage1PresentationValidation/UserSettings/DirectTitleTests.xml.
+
+## Stage1 브랜치의 아파트 배달 연결
+
+- 선택 화면에서 `TrySelectStage(1)`을 요청한다. `Stage1_Start`와 `Kitchen`은 같은 회차를 사용하고, 오프닝 종료 후 첫 주문 세 건과 영업 시계를 시작한다.
+- 주방과 배달 화면은 `Stage1Run.Batch`의 주문·봉투를 공유한다. 배달 담당은 봉투 전달과 정산을 확정한 뒤 `PublishStage1Settlement()`를 호출한다.
+- 성공 결과 표시 시 `IsStageClearPending`을 읽고, 확인 버튼에서 현재 회차의 `ConfirmStageClear(runId)`를 호출한다. 본편은 주방 엔딩을 거치며 연습 배달에서는 선택 화면으로 복귀한다. 이전 회차나 중복 확인은 거절된다.
+- 엔딩 담당은 `IsStage1EndingPending`과 `Stage1EndingToken`을 읽어 `ReturnToStage1EndingKitchen(token)`, `CompleteStage1Ending(token)` 순으로 요청한다. 결과 UI에서 보상을 다시 계산하지 않는다.

@@ -62,7 +62,25 @@ namespace CookAndRun.Delivery
         int sessionAttemptToken;
         int deliveryGeneration;
         bool requestsRead;
-        int firstReadReceiptVisit=-1;
+        bool guidedDoorDialogueRead;
+        /// <summary>배달 안내가 주문창과 목적지 대사를 확인한 뒤 true를 전달한다. 기존 현관 F 입력과 표시를 열며 배달 판정은 바꾸지 않는다.</summary>
+        public bool GuidedTravelReady { private get; set; }
+        /// <summary>셰프 대사 표시 담당이 매 프레임 읽는다. 첫 현관 F 입력으로 주문 조건 대사를 기다리는 동안 true다.</summary>
+        public bool GuidedDoorDialoguePending { get; private set; }
+        /// <summary>주문 조건 대사의 다음 입력을 받은 프론트가 호출한다. 대기 중이며 현관·입력이 유효하면 기존 배달 메뉴를 연다. 정지 중이나 중복 요청은 무시한다.</summary>
+        public void ConfirmGuidedDoorDialogue()
+        {
+            if (!GuidedDoorDialoguePending || !CanAct) return;
+            GuidedDoorDialoguePending = false;
+            if (!CanStartInteraction) return;
+            guidedDoorDialogueRead = true;
+            OpenOrder();
+        }
+        /// <summary>실제 튜토리얼 배달 표현 담당이 읽는다. 준비된 회차의 배달 화면에서만 true이며 독립 연습 화면은 기존 표현을 유지한다.</summary>
+        internal bool UseGuidedDeliveryArt => run != null;
+        /// <summary>셰프 대사 표시 담당이 매 프레임 읽는다. 봉투를 내리고 성공 알림이 보이는 동안 true이며 결과를 확인하거나 소비하지 않는다.</summary>
+        public bool IsShowingDoorstepCompletion => stage == 5 && LastResult is {Success:true} result &&
+            (result.Actions & DeliveryAction.Door) != 0 && firstPerson != null && firstPerson.IsOpen && firstPerson.noticeBubble.gameObject.activeInHierarchy;
         /// <summary>안내 표시 담당 읽기: 연출/로딩/정지 중에는 false. 현재 상태를 읽기만 하며 일반 스테이지에는 연결하지 않는다.</summary>
         public bool CanShowGuide => CanAct && !returning && customerState!=DeliveryCustomerState.Emerging && stage!=5 && reaction==null;
         /// <summary>안내 표시 담당이 매 프레임 읽는 현재 선택 단계(0 이동, 1 행동, 2 봉투, 4 확인, 6 결과). 상태 변경 없음.</summary>
@@ -71,9 +89,8 @@ namespace CookAndRun.Delivery
         public string SelectedBagId => selectedBag;
         /// <summary>안내 담당 읽기: 실제 요청 상세를 표시한 이력. 취소·배달 재시도에도 유지하며 새 튜토리얼에서 초기화한다.</summary>
         public bool RequestsRead => run!=null?run.TutorialRequestsRead:requestsRead;
-        /// <summary>안내 담당이 매 프레임 읽는 최초 상세 확인 후 닫기 안내 여부. 같은 열람 회차의 실제 열린 창에만 true다.
-        /// 목록/상세 왕복은 유지하고 닫은 뒤 재열기·씬 재진입에는 반복하지 않는다. 판정/입력/읽기 이력은 변경하지 않는다.</summary>
-        public bool NeedsReceiptCloseGuide => firstReadReceiptVisit>=0 && ReceiptOpen && view.ReceiptVisit==firstReadReceiptVisit;
+        /// <summary>구버전 안내 연결 호환용. 영수증 닫기 안내는 폐지되어 항상 false다.</summary>
+        public bool NeedsReceiptCloseGuide => false;
         /// <summary>안내 담당 읽기: 음식 판정 및 체크포인트가 허용하는 배달 전용 재시도 여부.</summary>
         public bool CanRetryDeliveryOnly => run!=null && run.CanRetryDeliveryOnly;
         /// <summary>튜토리얼 메뉴 표시 담당 읽기: 호출 후에도 주문이 문 앞 전달을 요구하면 기존 문 앞 버튼을 허용한다. 본편에는 적용하지 않는다.</summary>
@@ -108,9 +125,9 @@ namespace CookAndRun.Delivery
         bool InCustomerRange => firstPerson!=null ? InDoorRange : InRange(customer, interactionRadius);
         bool CanOpenMenu => InDoorRange && (customerState == DeliveryCustomerState.Inside || customerState == DeliveryCustomerState.Available);
         /// <summary>프론트/B가 매 프레임 읽는 F 안내/메뉴 진입 가능 여부. NPC 표시와 무관하게 문 반경을 검사하며
-        /// 영수증·가방·전체 주문·일시정지·로딩·등장·완료 중은 false다. 시간/판정 상태를 변경하지 않는다.</summary>
+        /// 영수증·가방·일시정지·로딩·등장·완료 중은 false다. 시간/판정 상태를 변경하지 않는다.</summary>
         public bool CanStartInteraction => view!=null && stage==0 && !ReceiptOpen && !view.window.activeSelf &&
-            CanOpenMenu && CanAct && LastResult==null && (run==null || run.hud==null || !run.hud.ordersPanel.activeSelf);
+            CanOpenMenu && CanAct && LastResult==null;
         bool CanDeliver => CanAct && LastResult == null && (method == DeliveryAction.Door ? InDoorRange && (customerState == DeliveryCustomerState.Inside || (AllowsDoorAfterCall && customerState==DeliveryCustomerState.Available)) : method == DeliveryAction.Hand && customerState == DeliveryCustomerState.Available && InCustomerRange);
         bool CanAct { get { var flow=Flow.Instance; return isActiveAndEnabled && !returning && Time.timeScale>0 && (run==null || (run.AttemptToken==sessionAttemptToken && run.TutorialDeliveryGeneration==deliveryGeneration && run.Batch.Delivery==session)) && (flow==null || !flow.HasRun || flow.CanAcceptActions); } }
         void Awake() { Initialize(); }
@@ -150,12 +167,11 @@ namespace CookAndRun.Delivery
         void Update()
         {
             if(view==null || session==null || data==null) return;
-            if(CanAct && ReceiptOpen && view.receiptImage.gameObject.activeInHierarchy) {
-                if(!RequestsRead)firstReadReceiptVisit=view.ReceiptVisit;
-                requestsRead=true;run?.MarkTutorialRequestsRead();
+            if(CanAct && run!=null && run.IsTutorial && stage>=1 && stage<=4 && run.hud!=null && run.hud.ordersPanel.activeInHierarchy) {
+                requestsRead=true;run.MarkTutorialRequestsRead();
             }
-            view.SetReceiptButton(stage!=5 && stage!=6);
-            view.SetPrompt(CanStartInteraction);
+            view.SetReceiptButton(false);
+            view.SetPrompt(CanStartInteraction && (run == null || GuidedTravelReady && !GuidedDoorDialoguePending));
             if(firstPerson!=null && firstPerson.IsOpen && !CanAct) {
                 if(Time.timeScale>0) { if(emergence!=null){StopCoroutine(emergence);emergence=null;} if(reaction!=null){StopCoroutine(reaction);reaction=null;resumeReaction=true;} firstPerson.Close();view.Hide();UnlockPlayer(); }
                 return;
@@ -166,7 +182,12 @@ namespace CookAndRun.Delivery
             if((stage==1 && !CanOpenMenu) || ((stage==2 || stage==4) && !CanDeliver)) Close();
             if(Keyboard.current==null) return;
             if(Keyboard.current.escapeKey.wasPressedThisFrame && !CookAndRun.Progression.GameplayLoadingBridge.PauseShortcutConsumedThisFrame) { if(ReceiptOpen || stage!=0)Flow.Instance?.ConsumePauseShortcut();if(ReceiptOpen) {GameAudio.Play(SoundCue.Cancel);view.CloseReceipts();} else Close(); return; }
-            if(stage==0 && Keyboard.current.fKey.wasPressedThisFrame) { OpenOrder(); return; }
+            if(stage==0 && Keyboard.current.fKey.wasPressedThisFrame && (run == null || GuidedTravelReady) && CanStartInteraction)
+            {
+                if (run != null && !guidedDoorDialogueRead) GuidedDoorDialoguePending = true;
+                else OpenOrder();
+                return;
+            }
             if(stage==1 && !ReceiptOpen && view.actionArea.activeInHierarchy && CanAct) {
                 var keys=Keyboard.current;
                 view.SetMenuKeyboardState(keys.digit1Key.isPressed || keys.numpad1Key.isPressed ? 1 : keys.digit2Key.isPressed || keys.numpad2Key.isPressed ? 2 : keys.digit3Key.isPressed || keys.numpad3Key.isPressed ? 3 : 0);
@@ -198,6 +219,7 @@ namespace CookAndRun.Delivery
         {
             if(!CanStartInteraction) return;
             stage=1; openedFrame=Time.frameCount; view.CloseReceipts();
+            GameAudio.Play(SoundCue.MenuOpen);
             if(firstPerson!=null) {LockPlayer();firstPerson.Open(customerState==DeliveryCustomerState.Available);}
             view.ShowInteractionMenu(customerState);
         }
@@ -246,7 +268,7 @@ namespace CookAndRun.Delivery
             if(value==DeliveryAction.Door ? !InDoorRange || (customerState!=DeliveryCustomerState.Inside && !(AllowsDoorAfterCall && customerState==DeliveryCustomerState.Available)) : customerState!=DeliveryCustomerState.Available || !InCustomerRange) return;
             method=value; OpenBag();
         }
-        public void OpenTravelReceipt() { if(CanAct && stage!=5 && stage!=6) view.OpenReceiptList(data.order,LastResult!=null); }
+        public void OpenTravelReceipt() { view.CloseReceipts(); }
         void LockPlayer()
         {
             if(locked) return; locked=true;
@@ -260,6 +282,7 @@ namespace CookAndRun.Delivery
         public void Close()
         {
             if(stage==5 || stage==6 || returning || (firstPerson!=null && customerState==DeliveryCustomerState.Emerging)) return;
+            GuidedDoorDialoguePending = false;
             if(stage!=0) GameAudio.Play(SoundCue.Cancel);
             selectedBag=null; method=DeliveryAction.None; stage=0; view.Hide(); UnlockPlayer();
             if(firstPerson!=null)firstPerson.Close();

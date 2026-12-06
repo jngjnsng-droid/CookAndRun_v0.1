@@ -7,6 +7,26 @@ using UnityEditor;
 
 public sealed class Stage1FoodJudgementTests
 {
+    [Test] public void StandardOrderAcceptsEveryKitchenIngredientOnceAndRejectsTheOldPartialBurger()
+    {
+        var source=AssetDatabase.LoadAssetAtPath<TutorialDeliveryData>("Assets/Codes/BackendB/TutorialPractice.asset");
+        var sourceBefore=DeliveryJudge.Describe(source.order.expected);
+        var art=UnityEngine.Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork");
+        foreach(var ingredient in TutorialBurgerConvention.BasicIngredients())Assert.IsNotNull(art.Food(ingredient.id),ingredient.id+" 주문 아이콘");
+        var batch=new Stage1Batch(19,"standard-full");Assert.IsTrue(batch.Next(source.order.expected,8000));
+        var order=batch.Delivery.ReadOrder(batch.OrderIds[0]);
+        var recipe=new BurgerRecipe(new[]{BurgerIngredient.BottomBun,BurgerIngredient.Patty,BurgerIngredient.Cheese,
+            BurgerIngredient.Lettuce,BurgerIngredient.Tomato,BurgerIngredient.Onion,BurgerIngredient.Olives,
+            BurgerIngredient.Ketchup,BurgerIngredient.Mustard,BurgerIngredient.Mayonnaise,BurgerIngredient.TopBun});
+        var inventory=new KitchenInventoryState(8);Assert.IsTrue(inventory.TryAddBurger(recipe,_=>true));
+        inventory.TryAdd(FoodItem.ColaCan);inventory.TryAdd(FoodItem.FrenchFries);
+        var packing=new PackingState();packing.Deposit(inventory);Assert.IsTrue(packing.TryPack(new[]{0,1,2},out var packed));
+        var bag=PackedBagAdapter.Convert(packed);
+        Assert.IsEmpty(DeliveryJudge.Compare(order,bag.contents,order.required));
+        Assert.AreEqual(0,Stage1Batch.Penalty(order,bag,order.required,int.Parse(order.destinationId)));
+        Assert.IsNotEmpty(DeliveryJudge.Compare(order,source.order.expected,order.required),"기존 일부 재료 버거는 새 기본 주문과 다르다.");
+        Assert.AreEqual(sourceBefore,DeliveryJudge.Describe(source.order.expected),"튜토리얼 원본 레시피는 보존한다.");
+    }
     [Test] public void ActualPackedRecipesSatisfyAllGeneratedOrdersWithoutDiscount()
     {
         var source=AssetDatabase.LoadAssetAtPath<TutorialDeliveryData>("Assets/Codes/BackendB/TutorialPractice.asset");

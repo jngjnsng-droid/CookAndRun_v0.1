@@ -18,7 +18,17 @@ namespace CookAndRun.Cooking
         static void Register() {SceneManager.sceneLoaded-=Loaded;SceneManager.sceneLoaded+=Loaded;}
         static void Loaded(Scene scene,LoadSceneMode mode)
         {
-            if(scene.name!="Kitchen" || Stage1Run.Instance==null)return;
+            if(scene.name=="Stage_Select")
+            {
+                // 선택 화면 진입에서만 영속 작업을 비운다. 철판·조립 표시·포장 선택은 주방 씬과 함께 제거된다.
+                PattyTrayStock.ResetForNewAttempt();
+                FryerCookingRuntime.ResetForNewAttempt();
+                BurgerDraftWorkspace.Reset();
+                PackingController.ResetForNewAttempt();
+                lastAttempt=-1;
+                return;
+            }
+            if(!CookAndRun.Progression.GameplayLoadingBridge.IsKitchenScene(scene.name) || Stage1Run.Instance==null)return;
             var go=new GameObject("KitchenStage1Link");SceneManager.MoveGameObjectToScene(go,scene);
             go.AddComponent<KitchenStage1Link>();
         }

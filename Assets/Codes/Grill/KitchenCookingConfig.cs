@@ -1,4 +1,5 @@
 using UnityEngine;
+using CookAndRun.Progression;
 
 namespace CookAndRun.Cooking
 {
@@ -23,11 +24,23 @@ namespace CookAndRun.Cooking
         [Min(0.01f)] public float interactionDistance = 0.9f;
         [Min(0.01f)] public float cookSeconds = 8f;
         [Min(0)] public float burnAfterSeconds = 5f;
+        /// <summary>조리/상점 담당이 적용 단계(0~3)로 패티 탐 유예 시간(초)을 읽는다. 완료 시간은 유지하고 단계당 1초만 더한다.</summary>
+        public float PattyBurnAfterSeconds(int level) => Mathf.Max(0, burnAfterSeconds) + Mathf.Clamp(level, 0, ProgressionSettings.MaxUpgradeLevel);
+        /// <summary>조리/상점 담당이 적용 단계(0~3)로 감자튀김 탐 유예 시간(초)을 읽는다. 효과를 중복 누적하지 않는다.</summary>
+        public float FryerBurnAfterSeconds(int level) => Mathf.Max(0, burnAfterSeconds) + Mathf.Clamp(level, 0, ProgressionSettings.MaxUpgradeLevel);
+        [Header("뒤집개 강화: 레벨당 패티 조리 1초 단축, 최대 3레벨")]
+        [Min(0.01f)] public float minimumPattyCookSeconds = 1f;
+        /// <summary>조리/상점 담당이 적용 단계(0~3)로 완성 시간(초)을 읽는다. 기본 시간에서 한 번만 차감하고 최소 시간을 보장한다.</summary>
+        public float PattyCookSeconds(int level) =>
+            Mathf.Max(Mathf.Max(.01f, minimumPattyCookSeconds), cookSeconds - Mathf.Clamp(level, 0, ProgressionSettings.MaxUpgradeLevel));
         [Header("월드 표시 크기")]
         public float pattyWidth = 0.68f;
-        public float promptWidth = 2.3f;
         public Vector3 promptOffset = new Vector3(0, 1.05f, 0);
-        [Header("감자튀김: 두 바구니, 패티 시간의 1.5배")]
+        [Header("감자튀김: 기본 패티 시간의 1.5배, 단계당 2초 단축, 최대 3레벨")]
+        [Min(.01f)] public float minimumFryerCookSeconds = 1f;
+        /// <summary>조리/상점 담당이 적용 단계(0~3)로 완성 시간(초)을 읽는다. 기본 시간에서 단계당 2초를 한 번만 차감한다.</summary>
+        public float FryerCookSeconds(int level) =>
+            Mathf.Max(Mathf.Max(.01f, minimumFryerCookSeconds), cookSeconds * 1.5f - Mathf.Clamp(level, 0, ProgressionSettings.MaxUpgradeLevel) * 2);
         public Texture2D fryTexture, fryPromptTexture;
         [Tooltip("verification 맵에서 추출한 왼쪽/오른쪽 9프레임 시트. 각 칸은 96×112 픽셀입니다.")]
         public Texture2D[] fryerBasketTextures = new Texture2D[2];
@@ -41,10 +54,6 @@ namespace CookAndRun.Cooking
         public Vector2 fryPromptSourceSize = new Vector2(2058, 764);
         public Rect fryCookPromptRect = new Rect(137, 385, 1785, 341);
         public Rect fryCollectPromptRect = new Rect(137, 29, 1785, 341);
-        public Vector2 fryerHorizontalRange = new Vector2(0.198f, 0.303f);
-        [Range(0, 1)] public float fryerHeight = 0.465f;
-        [Min(0.01f)] public float fryerBasketWidth = 1.12f;
-        public float fryerPromptWidth = 2.3f;
         public Vector3 fryerPromptOffset = new Vector3(0, 1.1f, 0);
         [Header("냉장고: 1 캔 / 2 페트 / 3 제로 캔 / 4 제로 페트")]
         public Texture2D[] beverageTextures = new Texture2D[4];

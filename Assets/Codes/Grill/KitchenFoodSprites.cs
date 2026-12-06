@@ -5,6 +5,9 @@ namespace CookAndRun.Cooking
     /// <summary>원본 PNG/meta를 변경하지 않고 기존 음식 영역을 표시한다. 일반 Sprite는 호출자가 해제하고 공용 음료 Sprite는 캐시가 소유한다.</summary>
     public static class KitchenFoodSprites
     {
+        /// <summary>주방 표시 담당: F/C 상호작용 버튼은 높이 0.52 월드 단위로 통일한다.
+        /// 원본 가로세로 비율은 유지하며 null은 배율 1을 반환한다. 음식/입력 상태는 변경하지 않는다.</summary>
+        public static float InteractionPromptScale(Sprite sprite) => sprite==null ? 1 : .52f/Mathf.Max(.01f,sprite.bounds.size.y);
         static readonly Sprite[] beverages=new Sprite[4];
         static readonly System.Collections.Generic.List<Sprite> sharedBeverages=new System.Collections.Generic.List<Sprite>();
         static readonly Texture2D[] beverageTextures=new Texture2D[4];

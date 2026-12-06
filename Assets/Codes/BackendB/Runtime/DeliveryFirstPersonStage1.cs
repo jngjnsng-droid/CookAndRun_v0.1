@@ -35,6 +35,7 @@ namespace CookAndRun.Delivery
 
         void OpenStage1(bool available)
         {
+            if(UseTutorialDoorstepPlacement){OpenSchool(available);return;}
             overlay.SetActive(true);BagGrounded=false;GroundContactTick=GroundReleaseTick=-1;
             Phase=DeliveryPresentationPhase.Choosing;EnvelopeOwnedByNpc=false;TransferContinuityError=0;
             DoorHandleContacted=false;ExitFullyOccluded=false;stage1Failed=false;stage1IdleTime=0;
@@ -57,16 +58,23 @@ namespace CookAndRun.Delivery
             float scale=stage1Art.npcHeight/bounds.height;
             npc.sprite=s;npc.rectTransform.pivot=new Vector2(bounds.center.x,bounds.yMin)/s.rect.size;
             npc.rectTransform.sizeDelta=s.rect.size*scale;
+            if (UseTutorialDoorstepPlacement)
+                npc.rectTransform.localScale = new Vector3(index >= 8 ? -1 : 1, 1, 1);
             npcHead.anchorMin=npcHead.anchorMax=npc.rectTransform.pivot;
             npcHead.anchoredPosition=new Vector2(0,bounds.height*.80f*scale);
         }
         void Stage1Door(int index)
         {
-            doorFrame=index;DoorIsClosed=index==0;
+            OpeningSound(index>0);doorFrame=index;DoorIsClosed=index==0;
             var s=stage1Art.doors[index];var closed=stage1Art.doorOpaque[0];var opening=stage1Art.doorway;
-            door.sprite=s;door.rectTransform.pivot=stage1Art.doorHinges[index]/s.rect.size;
-            door.rectTransform.sizeDelta=Vector2.Scale(s.rect.size,new Vector2(opening.width/closed.width,opening.height/closed.height));
-            door.rectTransform.anchoredPosition=new Vector2(opening.xMax,opening.center.y);
+            bool classroom = UseTutorialDoorstepPlacement;
+            door.rectTransform.localScale = new Vector3(classroom ? -1 : 1, 1, 1);
+            var hinge = stage1Art.doorHinges[index];
+            if (classroom) hinge.y = stage1Art.doorHinges[0].y;
+            door.sprite=s;door.rectTransform.pivot=hinge/s.rect.size;
+            door.rectTransform.sizeDelta=Vector2.Scale(s.rect.size,new Vector2(opening.width/closed.width,
+                opening.height/(!classroom && stage1Art.normalizeDoorHeight?stage1Art.doorOpaque[index].height:closed.height)));
+            door.rectTransform.anchoredPosition=new Vector2(classroom ? opening.xMin : opening.xMax,opening.center.y);
         }
         void Stage1Hand(Sprite[] frames,int index,Vector2 contact,float scale,Vector2 target)
         {
@@ -153,6 +161,7 @@ namespace CookAndRun.Delivery
         }
         void LayoutStage1()
         {
+            if(UseTutorialDoorstepPlacement){LayoutSchool();return;}
             var area=((RectTransform)overlay.transform).rect;
             composition.localScale=Vector3.one*Mathf.Min(area.width/1280f,area.height/720f);
             composition.anchoredPosition=Vector2.zero;
@@ -160,6 +169,7 @@ namespace CookAndRun.Delivery
         }
         void TickStage1()
         {
+            if(UseTutorialDoorstepPlacement){TickSchool();return;}
             if(Phase==DeliveryPresentationPhase.Choosing && npc.gameObject.activeSelf) {
                 stage1IdleTime+=Time.deltaTime;Stage1Pose(stage1IdleTime%3.8f>3.64f?1:0);
             }
@@ -167,6 +177,7 @@ namespace CookAndRun.Delivery
         }
         IEnumerator CallStage1(DeliveryAction action)
         {
+            if(UseTutorialDoorstepPlacement){yield return CallSchool(action);yield break;}
             Phase=DeliveryPresentationPhase.Calling;var m=stage1Art.playerHands;
             if(action==DeliveryAction.Bell) {
                 var pack=m.cutscenePack;
@@ -205,6 +216,7 @@ namespace CookAndRun.Delivery
         }
         IEnumerator DeliverStage1(DeliveryResult result,string response)
         {
+            if(UseTutorialDoorstepPlacement){yield return DeliverSchool(result,response);yield break;}
             bool atDoor=(result.Actions&DeliveryAction.Door)!=0;
             OpenStage1(!atDoor);Phase=DeliveryPresentationPhase.Offering;stage1Failed=!result.Success;
             Sound(deliverySound,SoundCue.Handoff);var m=stage1Art.playerHands;

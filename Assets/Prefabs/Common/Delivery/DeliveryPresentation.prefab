@@ -1215,9 +1215,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 894945321173968318, guid: fc27a3cafe6d55e488d14798807f9a01, type: 3}
-  m_Type: 1
-  m_PreserveAspect: 0
+  m_Sprite: {fileID: 21300000, guid: 082154c67902c1146aec9b5ee78de6a3, type: 2}
+  m_Type: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -14666,7 +14666,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1.15
-  m_Text: "\uBB38 \uC55E\uC5D0 \uB450\uAE30"
+  m_Text: "\uBB38 \uC55E\uC5D0 \uB193\uAE30"
 --- !u!1 &5439915766268896338
 GameObject:
   m_ObjectHideFlags: 0
@@ -21688,7 +21688,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1.15
-  m_Text: "\uBB38 \uC55E\uC5D0 \uB450\uAE30"
+  m_Text: "\uBB38 \uC55E\uC5D0 \uB193\uAE30"
 --- !u!1 &7494465141781396094
 GameObject:
   m_ObjectHideFlags: 0

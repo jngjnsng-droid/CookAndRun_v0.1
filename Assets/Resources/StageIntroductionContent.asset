@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 380c7434313d4299af8a7aed7131ed7e, type: 3}
+  m_Name: StageIntroductionContent
+  m_EditorClassIdentifier: 
+  tourTitle: "우리의 다음 목적지"
+  tourBody: "주방을 나서면, 더 넓은 세상이 기다려요!"
+  outwardSeconds: 3.2
+  returnSeconds: 2.6
+  farEndPause: 0.5
+  pages:
+  - id: stages
+    title: "원하는 스테이지에 도전하세요"
+    body: "튜토리얼과 스테이지 1~4는 원하는 순서로 선택할 수 있어요.\n본편에서는 주문 3건을 정확하게 배달해 보세요."
+    buttonLabel: "다음"
+    motif: 0
+  - id: wallet
+    title: "한 번의 클리어로 끝나지 않아요"
+    body: "번 돈은 자동으로 저장돼요.\n클리어한 스테이지도 다시 도전해서 돈을 모을 수 있어요."
+    buttonLabel: "다음"
+    motif: 1
+  - id: shop
+    title: "모은 돈으로 주방을 더 든든하게"
+    body: "상점에서는 주방 장비를 업그레이드하고\n도움이 되는 아이템을 준비할 수 있어요.\n자세한 상점 이용법은 다음에 함께 알아봐요!"
+    buttonLabel: "다음"
+    motif: 2
+  - id: journey
+    title: "이제, 여러분의 차례예요!"
+    body: "앞으로의 스테이지에는 새롭고 재미있는 도전들이 기다리고 있어요.\n가끔은 주문이 어렵고, 배달이 정신없어도 괜찮아요!\n우리 함께 요리하고, 달리고, 하나씩 해내봐요!"
+    buttonLabel: "계속하기"
+    motif: 3

@@ -15,5 +15,4 @@ MonoBehaviour:
   makingBurgerUI: {fileID: -5500650791787265509, guid: 529713d214463ed47b69e6893ec16289, type: 3}
   preparationPoint: {x: 1010, y: 310}
   interactionDistance: 0.9
-  promptWidth: 3.2
   promptOffset: {x: 0, y: 1.05, z: 0}

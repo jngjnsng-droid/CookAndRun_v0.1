@@ -53,6 +53,23 @@ namespace CookAndRun.Cooking
             NotifyChanged();
             return true;
         }
+        /// <summary>자동 기계가 기존 조리 판정에서 회수를 확정할 때만 호출. 1개 입고 후 Changed 한 번, 상한은 false다.
+        /// 미구매/관리자 없음은 false로 입고하지 않는다. 수동 패티 이동은 MoveAllCookedPattiesTo를 사용한다.
+        /// 화면이나 조리 호출자가 성공 후 개수를 다시 더하지 않는다.</summary>
+        public bool TryAddCookedPatty()
+        {
+            if (!CookAndRun.Progression.GameplayLoadingBridge.HasAutomaticPattyMachine) return false;
+            if (!State.TryAddCookedPatty()) return false;
+            NotifyChanged(); return true;
+        }
+        /// <summary>Stage 4 방해 담당이 엎기 순간 한 번 호출. 현재 트레이 패티만 모두 제거하고 제거 수(개)를 반환한다.
+        /// 빈 트레이는 0으로 무변경. 인벤토리·조립 예약·이후 새로 입고될 패티는 변경하지 않는다.</summary>
+        public int SpillAll()
+        {
+            int removed = Count;
+            if (removed > 0) TryConsume(removed);
+            return removed;
+        }
         private void OnDestroy() { if (instance == this) instance = null; }
     }
 }

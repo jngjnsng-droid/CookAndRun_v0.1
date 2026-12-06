@@ -14,8 +14,37 @@ namespace CookAndRun.Cooking
         [SerializeField] private Text stageValue;
         /// <summary>공용 HUD 표시 담당이 읽는다. 조립 화면이 활성화된 동안에만 현재 화면을 반환한다.</summary>
         public static BurgerAssemblyHud Active { get; private set; }
+        /// <summary>공용 주문창 배치 담당이 읽는 도구막대 하단 기준. 조립 완료/뒤로 버튼 아래에 주문창을 놓는다.</summary>
+        public RectTransform ToolbarBottom => backButtonRect;
+        /// <summary>HUD 배치 담당 읽기: 조립 완성 버튼 영역. 튜토리얼 주문창이 이 버튼 왼쪽까지만 펼쳐지도록 매 배치마다 읽는다.</summary>
+        public RectTransform FinishButton => finishButtonRect;
 
-        private const float Padding = 24, ButtonGap = 24;
+        Transform ingredientBoard;
+        Vector3 ingredientEdge;
+        /// <summary>조립 컨트롤러가 시작 시 배경과 가장 높은 재료 통의 월드 위치를 연결한다. 표시 전용이다.</summary>
+        public void BindIngredientEdge(Transform board, Vector3 worldPosition)
+        {
+            ingredientBoard = board;
+            ingredientEdge = board.InverseTransformPoint(worldPosition);
+        }
+
+        /// <summary>HUD·튜토리얼 안내 배치 담당 읽기: 재료 통 윗변이 hud 상단에서 떨어진 거리(hud UI 단위).
+        /// 조립 화면이 없거나 카메라를 찾지 못하면 hud 높이의 43%를 반환한다. 조립 상태는 변경하지 않는다.</summary>
+        public float IngredientTopIn(RectTransform hud)
+        {
+            var camera = Camera.main;
+            if (ingredientBoard != null && camera != null)
+            {
+                var screen = camera.WorldToScreenPoint(ingredientBoard.TransformPoint(ingredientEdge));
+                var ui = hud.GetComponentInParent<Canvas>().rootCanvas;
+                var uiCamera = ui.renderMode == RenderMode.ScreenSpaceOverlay ? null : ui.worldCamera;
+                if (screen.z > 0 && RectTransformUtility.ScreenPointToLocalPointInRectangle(hud, screen, uiCamera, out var point))
+                    return hud.rect.yMax - point.y;
+            }
+            return hud.rect.height * .43f;
+        }
+
+        private const float Padding = 24, ButtonGap = 12;
         private Canvas canvas;
         private RectTransform canvasRect, draftControls;
         private Vector2 finishSize, backSize;
@@ -45,6 +74,7 @@ namespace CookAndRun.Cooking
             if (sharedHud == null) sharedHud = FindFirstObjectByType<Stage1HUD>();
             RefreshStage();
             RefreshLayout();
+            sharedHud?.RefreshResponsiveLayout();
         }
         private void BindFlow()
         {
@@ -60,9 +90,12 @@ namespace CookAndRun.Cooking
             stagePanel.enabled = stageValue.enabled = visible;
             if (!visible) return;
             var session = flow.Session;
-            stageValue.text = session.CurrentRules.HasTimeLimit
-                ? $"STAGE {session.ChapterNumber}   수익 {session.ChapterRevenue:N0} / {session.CurrentRules.RevenueTarget:N0}원"
-                : $"STAGE {session.ChapterNumber} · 튜토리얼";
+            if (session.StudioRace != null)
+                stageValue.text = $"STAGE 5   대기실 배달 {session.StudioRace.CompletedRooms} / {CookAndRun.Progression.Stage5DeliveryRace.RoomCount}";
+            else
+                stageValue.text = session.CurrentRules.HasTimeLimit
+                    ? $"STAGE {session.ChapterNumber}   수익 {session.ChapterRevenue:N0} / {session.CurrentRules.RevenueTarget:N0}원"
+                    : $"STAGE {session.ChapterNumber} · 튜토리얼";
             FitStageText();
         }
         private void RefreshLayout()
@@ -70,11 +103,6 @@ namespace CookAndRun.Cooking
             Rect area = canvasRect.rect;
             if (area.width <= 0 || area.height <= 0) return;
             float padding = Mathf.Min(Padding, area.width * .05f, area.height * .05f);
-            float scale = Mathf.Max(.05f, Mathf.Min(1, area.width * .25f / finishSize.x,
-                (area.height - padding * 2 - 56) / (finishSize.y + ButtonGap + backSize.y)));
-            PlaceButton(finishButtonRect, finishSize * scale, padding, padding);
-            PlaceButton(backButtonRect, backSize * scale, padding, padding + (finishSize.y + ButtonGap) * scale);
-
             float width = 400 * Mathf.Max(.05f, Mathf.Min(1, (area.width - 32) / 1416));
             float aspect = stagePanel.sprite.rect.width / stagePanel.sprite.rect.height;
             var rect = stagePanel.rectTransform;
@@ -84,22 +112,53 @@ namespace CookAndRun.Cooking
             FitStageText();
 
             if (draftControls == null) draftControls = transform.Find("BurgerDraftControls") as RectTransform;
-            if (draftControls == null) return;
-            float headerBottom = padding + rect.rect.height;
+            float headerBottom = stagePanel.enabled ? padding + rect.rect.height : padding;
             if (sharedHud != null && sharedHud.HeaderRect != null)
-                headerBottom = area.yMax - InCanvas(sharedHud.HeaderRect).yMin;
-            float top = Mathf.Max(headerBottom, padding + (finishSize.y + ButtonGap + backSize.y) * scale) + 12;
-            draftControls.anchorMin = new Vector2(0, 1);
-            draftControls.anchorMax = Vector2.one;
-            draftControls.pivot = new Vector2(.5f, 1);
-            draftControls.anchoredPosition = new Vector2(0, -top);
-            draftControls.sizeDelta = new Vector2(-padding * 2, Mathf.Min(44, area.height * .12f));
+                headerBottom = Mathf.Max(headerBottom, area.yMax - InCanvas(sharedHud.HeaderRect).yMin);
+            if (sharedHud != null && sharedHud.orders != null && sharedHud.orders.gameObject.activeInHierarchy)
+                headerBottom = Mathf.Max(headerBottom, area.yMax - InCanvas((RectTransform)sharedHud.orders.transform).yMin);
+
+            float available = area.width - padding * 2;
+            float layoutLeft=padding;
+            // 안내 카드가 상단에 있을 때만 버튼을 카드 오른쪽에 모은다. 조립 중 카드는 조리대 왼쪽 아래로 옮겨 본편과 같은 버튼 위치를 쓴다.
+            bool tutorialToolbar = Stage1Run.Instance?.IsTutorial == true && DeliveryUiLayout.GuideCard != null &&
+                (DeliveryUiLayout.Visible(DeliveryUiLayout.GuideCard) || Stage1HUD.ReadingChefDialogue) && InCanvas(DeliveryUiLayout.GuideCard).center.y > area.center.y;
+            if (tutorialToolbar)
+            {
+                // 한 버거만 연습하는 조립대에서는 완성·뒤로 버튼을 상단 설명 오른쪽에 모은다.
+                layoutLeft = InCanvas(DeliveryUiLayout.GuideCard).xMax - area.xMin + ButtonGap;
+                available = Mathf.Max(1, area.width - layoutLeft - padding);
+            }
+            float undoRatio = draftControls != null ? 4.25f : 0;
+            float gaps = draftControls != null ? 2 * ButtonGap : ButtonGap;
+            float ratios = undoRatio + finishSize.x / finishSize.y + backSize.x / backSize.y;
+            float rowHeight = Mathf.Min(Mathf.Clamp(area.height * .059f, 32, 48), (available - gaps) / ratios);
+            var finish = new Vector2(rowHeight * finishSize.x / finishSize.y, rowHeight);
+            var back = new Vector2(rowHeight * backSize.x / backSize.y, rowHeight);
+            float toolbarTop = headerBottom + ButtonGap;
+            float draftWidth = rowHeight * undoRatio;
+            float toolbarLeft = area.width - padding - finish.x - back.x - draftWidth - gaps;
+            if (draftControls != null) Place(draftControls, new Vector2(draftWidth, rowHeight), toolbarLeft, toolbarTop);
+            float actionTop = toolbarTop;
+            float actionLeft = toolbarLeft + (draftControls != null ? draftWidth + ButtonGap : 0);
+            Place(finishButtonRect, finish, actionLeft, actionTop);
+            Place(backButtonRect, back, actionLeft + finish.x + ButtonGap, actionTop);
+
+            // F/마우스 안내도 이 배치가 소유한다. 재료를 바꿀 때 안내가 버튼 사이로 이동하지 않는다.
+            if (ingredientPrompt != null && ingredientPrompt.sprite != null) {
+                bool orderOpen=Stage1Run.Instance!=null && sharedHud!=null && sharedHud.ordersPanel.activeSelf;
+                ingredientPrompt.gameObject.SetActive(!orderOpen);
+                float promptAspect = ingredientPrompt.sprite.rect.width / ingredientPrompt.sprite.rect.height;
+                float promptWidth = Mathf.Min(320, available, rowHeight * promptAspect);
+                Place(ingredientPrompt.rectTransform, new Vector2(promptWidth, promptWidth / promptAspect),
+                    padding+(available - promptWidth) * .5f, actionTop + rowHeight + ButtonGap);
+            }
         }
-        private static void PlaceButton(RectTransform rect, Vector2 size, float padding, float top)
+        private static void Place(RectTransform rect, Vector2 size, float left, float top)
         {
-            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
             rect.sizeDelta = size;
-            rect.anchoredPosition = new Vector2(-padding, -top);
+            rect.anchoredPosition = new Vector2(left, -top);
         }
         private Rect InCanvas(RectTransform target)
         {

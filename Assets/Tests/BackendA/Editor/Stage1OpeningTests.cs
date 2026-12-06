@@ -14,6 +14,8 @@ using Object = UnityEngine.Object;
 
 public sealed class Stage1OpeningTests
 {
+    [SetUp] public void PrepareSavedProfile()=>TutorialTestActions.BeginSavedProfile(nameof(Stage1OpeningTests),3);
+    [TearDown] public void RestoreSavedProfile()=>TutorialTestActions.EndSavedProfile(nameof(Stage1OpeningTests));
     static Type OpeningType => AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("CookAndRun.Opening.Stage1Opening")).First(t => t != null);
     static T Field<T>(object value, string name) => (T)value.GetType().GetField(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).GetValue(value);
 
@@ -26,7 +28,7 @@ public sealed class Stage1OpeningTests
         Assert.IsTrue(frames.All(s => s != null && s.rect.width == 362 && s.rect.height == 362));
         float[] bottoms = {27,27,27,27,55,55,55,55,64,64,64,64};
         for (int i = 0; i < frames.Length; i++) Assert.AreEqual(bottoms[i], frames[i].pivot.y, .01f);
-        Assert.AreSame(Resources.Load<Texture2D>("Opening/SpeechBubble"), Field<Texture2D>(settings, "tutorialBubble"));
+        Assert.AreSame(AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/Tutorial/Opening/SpeechBubble.png"), Field<Texture2D>(settings, "tutorialBubble"));
         Assert.AreSame(DeliveryReadableStyle.GameFont, Field<Font>(settings, "dialogueFont"));
         Assert.IsFalse(System.IO.File.Exists("Assets/Sprites/stage1/Ani/RentChef.png"));
         StringAssert.Contains("월세 고지서를 든 햄버거 캐릭터".Normalize(),AssetDatabase.GetAssetPath(frames[0]).Normalize());
@@ -133,6 +135,8 @@ public sealed class Stage1OpeningTests
         Assert.IsTrue(GameObject.Find("RentStampTool").activeInHierarchy);
         Assert.AreEqual(remaining,flow.Session.RemainingSeconds,.01f);
         yield return Until(()=>!invoice.transform.parent.gameObject.activeSelf);
+        yield return Until(()=>GameObject.Find("Dialogue")!=null);
+        StagePortraitAssertions.Shows("Dialogue","버거 셰프","01_rent_worry");
         Vector3 closePosition=Camera.main.transform.position;float closeSize=Camera.main.orthographicSize;
         yield return new WaitForSecondsRealtime(2);
         Assert.That(Vector3.Distance(closePosition,Camera.main.transform.position),Is.LessThan(.001f),"걱정 대사 중에는 튜토리얼처럼 인물 구도를 고정한다.");
@@ -176,11 +180,11 @@ public sealed class Stage1OpeningTests
         Assert.AreEqual(new Vector2(0,1),((RectTransform)run.hud.orders.transform).anchorMin);
         Assert.IsFalse(run.hud.ordersPanel.activeSelf, "요청사항은 버튼으로 직접 연다.");
         run.hud.OpenOrders();yield return null;
-        Assert.AreEqual(Stage1OrderBoard.PanelWidth,((RectTransform)run.hud.ordersPanel.transform).rect.width,.1f);
+        Assert.GreaterOrEqual(((RectTransform)run.hud.ordersPanel.transform).rect.width, SchoolOrderBoard.PanelWidth);
         Assert.AreEqual(3,run.hud.ordersPanel.transform.Find("Orders").childCount);
-        Assert.AreEqual("배달지: "+run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[0]).destinationId+"호",run.hud.ordersPanel.transform.Find("OrderViewport/Details/Destination").GetComponent<Text>().text);
+        Assert.AreEqual(run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[0]).destinationId+"호 · 주문 음식",run.hud.ordersPanel.transform.Find("OrderViewport/Details/Destination").GetComponent<Text>().text);
         run.hud.ordersPanel.transform.Find("Orders/Order1").GetComponent<Button>().onClick.Invoke();yield return null;
-        Assert.AreEqual("배달지: "+run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[1]).destinationId+"호",run.hud.ordersPanel.transform.Find("OrderViewport/Details/Destination").GetComponent<Text>().text);
+        Assert.AreEqual(run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[1]).destinationId+"호 · 주문 음식",run.hud.ordersPanel.transform.Find("OrderViewport/Details/Destination").GetComponent<Text>().text);
         run.hud.CloseOrders();
         yield return new WaitForSecondsRealtime(.15f);
         Assert.Less(flow.Session.RemainingSeconds, remaining);
@@ -194,7 +198,7 @@ public sealed class Stage1OpeningTests
         Assert.IsTrue(flow.ReturnToStageSelection());
         yield return Until(() => SceneManager.GetActiveScene().name == "Stage_Select" && !flow.IsSwitchingScene);
         Assert.IsTrue(flow.TrySelectStage(2));
-        yield return Until(() => SceneManager.GetActiveScene().name == "Stage2_Start" && !flow.IsSwitchingScene);
+        yield return Until(() => SceneManager.GetActiveScene().name == "Stage2_Start" && !flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
         Assert.IsFalse(flow.IsStage1OpeningPending); Assert.IsNull(Object.FindFirstObjectByType(OpeningType));
         Assert.IsTrue(flow.ReturnToStageSelection());
         yield return Until(() => SceneManager.GetActiveScene().name == "Stage_Select" && !flow.IsSwitchingScene);

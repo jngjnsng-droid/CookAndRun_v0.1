@@ -22,6 +22,7 @@ namespace CookAndRun.Delivery
         public Customer[] customers;
         public Sprite background, bag;
         public Rect bagOpaque;
+        public Sprite classroomInterior;
         public Sprite[] doors;
         public Rect[] doorOpaque;
         public Vector2[] doorHinges;
@@ -30,6 +31,7 @@ namespace CookAndRun.Delivery
         public Vector2 bellPoint = new Vector2(275,57);
         public Vector2 npcFoot = new Vector2(-8,-260);
         public float npcHeight = 430;
+        public bool normalizeDoorHeight;
         public TextAsset manifest;
     }
 }
