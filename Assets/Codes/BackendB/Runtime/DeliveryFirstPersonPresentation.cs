@@ -45,11 +45,9 @@ namespace CookAndRun.Delivery
         public void Open(bool available)
         {
             if(groundShadow!=null)groundShadow.gameObject.SetActive(false);
-            // 파생 V3/V4 경로도 같은 프레임에 전체 미니맵 표시를 전환한다.
             bool wasOpen=IsOpen;
             overlay.SetActive(true);
             if(!wasOpen)OpenChanged?.Invoke(true);
-            foreach(var map in FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))map.RefreshVisibility();
             if(IsParkView){OpenPark();return;}
             if(stage3Art!=null){OpenStage3(available);return;}
             if(stage1Art!=null){OpenStage1(available);return;}
@@ -77,7 +75,6 @@ namespace CookAndRun.Delivery
             overlay.SetActive(false);hands.gameObject.SetActive(false);envelope.gameObject.SetActive(false);noticeBubble.gameObject.SetActive(false);
             if(wasOpen)OpenChanged?.Invoke(false);
             DeliveryUiLayout.SyncResidentialHud();
-            foreach(var map in FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))map.RefreshVisibility();
             gripping=false;if(rightHand!=null)rightHand.gameObject.SetActive(false);
             if(speechTail!=null)speechTail.gameObject.SetActive(false);Phase=DeliveryPresentationPhase.Closed;if(audioSource!=null)audioSource.Stop();
         }

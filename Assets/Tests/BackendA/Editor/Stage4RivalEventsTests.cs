@@ -1038,7 +1038,6 @@ public sealed class Stage4RivalEventsTests
                 var delivery = Object.FindFirstObjectByType<Stage1DeliveryController>();
                 var view = delivery.view;
                 var hud = run.hud;
-                var map = Object.FindFirstObjectByType<DeliveryMinimap>();
                 int stop = Array.IndexOf(run.stageData.addresses, order.destinationId);
                 if (stage == 4)
                 {
@@ -1075,7 +1074,7 @@ public sealed class Stage4RivalEventsTests
                 yield return null;
                 Assert.AreEqual(order.destinationId, delivery.ActiveDestinationId);
                 Assert.IsTrue(hud.ordersPanel.activeInHierarchy);
-                Assert.IsTrue(map.HiddenForFirstPerson);
+                Assert.IsNull(Object.FindFirstObjectByType<DeliveryMinimap>());
                 Assert.IsFalse(DeliveryUiLayout.Visible(hud.TimerRect));
                 var actions = (RectTransform)view.actionArea.transform;
                 Assert.IsTrue(actions.gameObject.activeInHierarchy);
@@ -1093,7 +1092,7 @@ public sealed class Stage4RivalEventsTests
                 Stage3TugPlayTests.Capture("DeliveryUiStage" + stage + "_Interaction");
 
                 view.menuClose.onClick.Invoke();
-                yield return Until(() => delivery.CanStartInteraction && !actions.gameObject.activeInHierarchy && !map.HiddenForFirstPerson && DeliveryUiLayout.Visible(hud.TimerRect));
+                yield return Until(() => delivery.CanStartInteraction && !actions.gameObject.activeInHierarchy && DeliveryUiLayout.Visible(hud.TimerRect));
                 yield return PressParkInteract(delivery);
                 yield return null;
                 Assert.IsTrue(delivery.ActivateInteractionSlot(stage == 4 ? 1 : 3));
@@ -1200,9 +1199,7 @@ public sealed class Stage4RivalEventsTests
         var image = follow.map.sprite;
         float pathY = follow.map.transform.TransformPoint(new Vector3(0, (image.rect.height - 576 - image.pivot.y) / image.pixelsPerUnit, 0)).y;
         Assert.AreEqual(pathY, floor.bounds.max.y, .001f);
-        var mini = Object.FindFirstObjectByType<DeliveryMinimap>();
-        Assert.AreSame(follow.map, mini.mapSource);
-        Assert.AreSame(follow.map.sprite.texture, mini.mapImage.texture);
+        Assert.IsNull(Object.FindFirstObjectByType<DeliveryMinimap>());
         Assert.IsNotNull(delivery.firstPerson);
         Assert.IsFalse(delivery.firstPerson.IsOpen);
 
@@ -1263,8 +1260,6 @@ public sealed class Stage4RivalEventsTests
             yield return null;
             Assert.AreEqual(order.destinationId, delivery.ActiveDestinationId);
             Assert.IsTrue(run.hud.ordersPanel.activeInHierarchy);
-            Assert.IsFalse(mini.destinationMarker.gameObject.activeSelf);
-            Assert.IsFalse(mini.destinationLegend.gameObject.activeSelf);
 
             if (clearStage)
                 yield return VerifyParkOrderBoard(run.hud, order, automatic: true, capture: true);

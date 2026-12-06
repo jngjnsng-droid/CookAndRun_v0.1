@@ -289,7 +289,7 @@ public sealed class DeliveryUiRefinementTests
     {
         yield return StartTutorial();var flow=GameFlowController.Instance;var run=Stage1Run.Instance;
         Assert.IsTrue(flow.LoadGameplayScene(run.DeliveryScene));yield return Until(()=>SceneManager.GetActiveScene().name==run.DeliveryScene && flow.CanAcceptActions);yield return null;
-        var c=Object.FindFirstObjectByType<TutorialDeliveryController>();var guide=Find("GuidedKitchenTutorial");var map=Object.FindFirstObjectByType<DeliveryMinimap>();
+        var c=Object.FindFirstObjectByType<TutorialDeliveryController>();var guide=Find("GuidedKitchenTutorial");
         yield return TutorialTestActions.AcceptChefLine("어디로 가야 했더라?");
         Assert.IsTrue(run.hud.ToggleOrders());
         yield return null;
@@ -303,7 +303,6 @@ public sealed class DeliveryUiRefinementTests
             camera.transform.position=new Vector3(c.doorstep.position.x,originalCamera.y,originalCamera.z);yield return null;yield return null;
             Assert.IsTrue((bool)Field(guide,"doorVisible"));Assert.That(Mathf.DeltaAngle(arrow.rectTransform.localEulerAngles.z,-90),Is.EqualTo(0).Within(.01));
             Assert.Greater(Vector2.Distance(c.player.position,c.doorstep.position),c.doorRadius,"상호작용 거리와 무관한 문 가시성");
-            Assert.IsFalse(DeliveryUiLayout.Bounds(card.transform as RectTransform,canvas).Overlaps(DeliveryUiLayout.Bounds(map.panel,canvas)));
             var fixedCard=DeliveryUiLayout.Bounds(card.transform as RectTransform,canvas);
             Assert.That(canvas.rect.yMax-fixedCard.yMax,Is.EqualTo(24).Within(.5f));
             Assert.That(fixedCard.center.x, Is.EqualTo(canvas.rect.center.x).Within(.5f));
@@ -329,10 +328,9 @@ public sealed class DeliveryUiRefinementTests
         c.playerBody.simulated=false;c.player.position=c.doorstep.position;yield return null;yield return null;
         Assert.IsFalse(DeliveryUiLayout.Bounds(arrow.rectTransform,canvas).Overlaps(DeliveryUiLayout.Bounds(c.view.prompt.transform as RectTransform,canvas)),"현관 F 안내와 지붕 화살표 간격");
         c.SendMessage("OpenOrder");yield return null;
-        Assert.IsTrue(c.firstPerson.IsOpen);Assert.IsTrue(map.HiddenForFirstPerson);Assert.AreEqual(0,map.panel.GetComponent<CanvasGroup>().alpha);
-        var before=map.WorldToNormalized(c.player.position);c.player.position+=Vector3.right*.1f;map.Refresh();
-        Assert.AreNotEqual(before,map.WorldToNormalized(c.player.position),"숨김 중 좌표 갱신 유지");c.player.position=c.doorstep.position;c.Close();map.Refresh();
-        Assert.IsFalse(map.HiddenForFirstPerson);Assert.IsTrue(DeliveryUiLayout.Visible(map.panel));Assert.IsTrue(c.RequestsRead);
+        Assert.IsTrue(c.firstPerson.IsOpen);Assert.IsNull(Object.FindFirstObjectByType<DeliveryMinimap>());
+        c.Close();
+        Assert.IsNull(Object.FindFirstObjectByType<DeliveryMinimap>());Assert.IsTrue(c.RequestsRead);
         var meal=new Meal();meal.foods.Add(new Amount("burger","햄버거"));meal.foods.Add(new Amount("zero-cola","제로 콜라"));meal.foods.Add(new Amount("fries","감자튀김"));
         meal.burgers.Add(new Burger {ingredients={new Amount("bun","빵",2),new Amount("cheese","치즈",2),new Amount("patty","패티")}});
         var bag=new Bag {id="actual-layout",contents=meal};

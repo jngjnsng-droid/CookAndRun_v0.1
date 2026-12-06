@@ -8,7 +8,7 @@ using UnityEngine.EventSystems;
 namespace CookAndRun.Delivery
 {
     /// <summary>편집 시점에 저장한 UI를 갱신. 데이터 판정/소비는 Controller만 담당한다.</summary>
-    [DefaultExecutionOrder(21000)] // HUD와 미니맵 배치가 끝난 뒤 표시 영역만 읽는다. A 시간 계산은 변경하지 않는다.
+    [DefaultExecutionOrder(21000)] // HUD 배치가 끝난 뒤 표시 영역만 읽는다. A 시간 계산은 변경하지 않는다.
     public sealed class TutorialDeliveryView : MonoBehaviour
     {
         public GameObject window, prompt, bagArea, actionArea, tooltip;
@@ -89,6 +89,12 @@ namespace CookAndRun.Delivery
         Text parkTargetMarker;
         RectTransform receiptRowsContent;
         Button[] receiptRows;
+        void Awake()
+        {
+            // 기존 배달 씬에 직렬화된 지도 전체를 첫 화면이 그려지기 전에 끈다.
+            if (minimapHud != null) minimapHud.gameObject.SetActive(false);
+        }
+
         public void Bind(IDeliveryViewContext owner)
         {
             DeliveryReadableStyle.ApplyTree(transform);
@@ -927,10 +933,6 @@ namespace CookAndRun.Delivery
                 if(header.Overlaps(receiptBounds))
                     receiptRect.anchoredPosition=new Vector2(16,-Mathf.Max(top,area.yMax-header.yMin+12));
             }
-            if(minimapHud!=null) {
-                minimapHud.anchorMin=minimapHud.anchorMax=minimapHud.pivot=Vector2.one;
-                minimapHud.anchoredPosition=new Vector2(-16,-top);
-            }
 
         }
         void FitParkDirectHandButton(RectTransform menu, Rect area)
@@ -1035,7 +1037,7 @@ namespace CookAndRun.Delivery
             if(flowHud!=null)Reserve(flowHud.TimerRect,ref top);
             if(controller is Stage1DeliveryController stage1 && stage1.selectedReceiptLabel!=null)
                 Reserve(stage1.selectedReceiptLabel.rectTransform,ref top);
-            Reserve(receiptButton.transform as RectTransform,ref top);Reserve(minimapHud,ref top);
+            Reserve(receiptButton.transform as RectTransform,ref top);
             return top;
         }
         void Reserve(RectTransform target,ref float top)

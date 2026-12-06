@@ -280,7 +280,7 @@ public sealed class Stage0JourneyTests
         Canvas.ForceUpdateCanvases();hud.RefreshResponsiveLayout();Canvas.ForceUpdateCanvases();
         var timerBounds=ScreenBounds((RectTransform)Get(hud,"timerRoot"));
         Assert.IsFalse(timerBounds.Overlaps(ScreenBounds(Object.FindFirstObjectByType<TutorialDeliveryController>().view.receiptButton.GetComponent<RectTransform>())));
-        Assert.IsFalse(timerBounds.Overlaps(ScreenBounds(Object.FindFirstObjectByType<DeliveryMinimap>().panel)));
+        Assert.IsNull(Object.FindFirstObjectByType<DeliveryMinimap>());
         Capture("Stage0Delivery");
         Assert.AreEqual(1, run.Batch.Delivery.BagCount);Assert.IsFalse(run.CompleteTutorial());
         // 미전달 상태의 왕복도 같은 음식과 시계를 보존한다.

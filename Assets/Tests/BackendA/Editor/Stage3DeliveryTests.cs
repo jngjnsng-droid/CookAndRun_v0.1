@@ -212,7 +212,7 @@ public sealed class Stage3DeliveryTests
         Assert.IsTrue(flow.LoadGameplayScene(run.DeliveryScene));yield return Until(()=>SceneManager.GetActiveScene().name==run.DeliveryScene && flow.CanAcceptActions);yield return null;
         var c=Object.FindFirstObjectByType<Stage1DeliveryController>();
         c.player.position=c.doors[0].position;c.playerBody.linearVelocity=Vector2.zero;yield return null;
-        c.OpenInteraction();Assert.IsTrue(c.firstPerson.IsOpen);Assert.IsTrue(Object.FindFirstObjectByType<DeliveryMinimap>().HiddenForFirstPerson);
+        c.OpenInteraction();Assert.IsTrue(c.firstPerson.IsOpen);Assert.IsNull(Object.FindFirstObjectByType<DeliveryMinimap>());
         Assert.IsTrue(c.ActivateInteractionSlot(1));yield return Until(()=>c.CustomerState==DeliveryCustomerState.Available);
         Assert.AreEqual(DeliveryAction.Knock,run.Batch.Calls(0));c.Close();yield return Until(()=>c.CanStartInteraction);c.OpenInteraction();yield return null;
         Assert.AreEqual(DeliveryAction.Knock,run.Batch.Calls(0));Assert.IsTrue(c.ActivateInteractionSlot(1));yield return Until(()=>c.CustomerState==DeliveryCustomerState.Available);
@@ -221,7 +221,7 @@ public sealed class Stage3DeliveryTests
         yield return Until(()=>c.ReactionFinished);Assert.IsTrue(c.LastResult.Success);
         Assert.IsTrue(c.firstPerson.DoorIsClosed);Assert.IsFalse(c.firstPerson.IsOpen);
         Assert.IsTrue(c.firstPerson.DoorHandleContacted);Assert.IsTrue(c.firstPerson.ExitFullyOccluded);
-        Assert.IsFalse(Object.FindFirstObjectByType<DeliveryMinimap>().HiddenForFirstPerson);c.AcknowledgeResult();
+        Assert.IsNull(Object.FindFirstObjectByType<DeliveryMinimap>());c.AcknowledgeResult();
         Assert.AreEqual(8000,flow.Session.ChapterRevenue);
         // 오른쪽 대문/할아버지 실패 반응도 실제 공통 전달 판정과 닫기 시퀀스를 지난다.
         var wrong=JsonUtility.FromJson<Meal>(JsonUtility.ToJson(first.expected));wrong.burgers[0].ingredients[0].count++;

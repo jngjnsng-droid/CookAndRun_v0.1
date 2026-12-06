@@ -151,9 +151,7 @@ public sealed class DeliveryArtworkTests
                     var corners=new Vector3[4]; ((RectTransform)v.actionArea.transform).GetWorldCorners(corners);
                     for(int i=0;i<corners.Length;i++) corners[i]=RectTransformUtility.WorldToScreenPoint(camera,corners[i]);
                     foreach(var corner in corners) { Assert.That(corner.x,Is.InRange(0,size.x)); Assert.That(corner.y,Is.InRange(0,size.y)); }
-                    var map=Object.FindFirstObjectByType<DeliveryMinimap>(); var mc=new Vector3[4];map.panel.GetWorldCorners(mc);
-                    for(int i=0;i<mc.Length;i++) mc[i]=RectTransformUtility.WorldToScreenPoint(camera,mc[i]);
-                    Assert.IsFalse(Rect.MinMaxRect(corners[0].x,corners[0].y,corners[2].x,corners[2].y).Overlaps(Rect.MinMaxRect(mc[0].x,mc[0].y,mc[2].x,mc[2].y)),"메뉴/미니맵 겹침");
+                    Assert.IsNull(Object.FindFirstObjectByType<DeliveryMinimap>());
                 });
             }
         } finally { camera.transform.position=position; }

@@ -138,8 +138,7 @@ public sealed class Stage1VideoFormatTests
         Assert.AreEqual(.2f,music.volume,.001f);
         music.mute=true;
         var view=c.view;
-        Assert.IsNotNull(view.minimapHud,"이동 화면 오른쪽 위 지도 연결");
-        var minimap=view.minimapHud.GetComponent<DeliveryMinimap>();
+        Assert.IsNull(Object.FindFirstObjectByType<DeliveryMinimap>());
         keyboard=InputSystem.AddDevice<Keyboard>();InputSystem.EnableDevice(keyboard);keyboard.MakeCurrent();
         c.playerBody.simulated=false;c.playerMovement.enabled=false;
         // 실제 주문 생성기를 쓰되 테스트에서만 난수 입력을 고정해 세 전달 방식을 모두 검증한다.
@@ -185,12 +184,12 @@ public sealed class Stage1VideoFormatTests
         c.player.position=c.doors[run.Batch.Rooms[0]-101].position;yield return null;
         yield return Press(c,run.hud,Key.F);Assert.IsTrue(c.firstPerson.IsOpen);
         Assert.IsFalse(run.hud.TimerRect.gameObject.activeSelf);
-        Assert.IsTrue(minimap.HiddenForFirstPerson);
+        Assert.IsNull(Object.FindFirstObjectByType<DeliveryMinimap>());
         Assert.IsFalse(view.receiptButton.gameObject.activeSelf);
         Capture("Stage1FirstPersonVideoFormat");
         yield return Press(c,run.hud,Key.Escape);Assert.IsFalse(c.firstPerson.IsOpen);
         yield return null;Assert.IsFalse(run.hud.ordersPanel.activeSelf);
-        Assert.IsFalse(minimap.HiddenForFirstPerson);
+        Assert.IsNull(Object.FindFirstObjectByType<DeliveryMinimap>());
 
         // 각 호수가 주문 없는 경우에도 다섯 주민 모두 호출과 대화가 가능해야 한다.
         var deliveryBatch=run.Batch;

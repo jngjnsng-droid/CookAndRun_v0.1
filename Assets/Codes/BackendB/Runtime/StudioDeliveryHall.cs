@@ -78,11 +78,6 @@ namespace CookAndRun.Delivery
             hallCamera = Camera.main;
             follow = hallCamera != null ? hallCamera.GetComponent<Stage1CameraFollow>() : null;
             if (follow != null) follow.enabled = false;
-            foreach (var minimap in FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))
-            {
-                minimap.enabled = false;
-                if (minimap.panel != null) minimap.panel.gameObject.SetActive(false);
-            }
             canvas = (RectTransform)scene.view.GetComponentInParent<Canvas>().rootCanvas.transform;
             panel = new StudioEncounterPanel(canvas, scene.view.assetPack?.prompt?.normal);
             var display = scene.player.GetComponent<DeliveryCharacterPresentation>();
