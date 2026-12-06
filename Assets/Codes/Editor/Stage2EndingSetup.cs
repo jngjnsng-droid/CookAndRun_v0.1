@@ -18,7 +18,7 @@ public static class Stage2EndingSetup
                 System.IO.File.Exists(ChefPath) && System.IO.File.Exists(CardsPath) && System.IO.File.Exists(PhonePath))Configure();
         };
     }
-    [MenuItem("CookAndRun/Stage 2/Connect Ending Assets")]
+    [MenuItem("CookAndRun/개발 도구/2 학교/엔딩 에셋 연결")]
     public static void Configure()
     {
         // 셀별 바닥 15px의 실제 발 접촉 범위 중심. 원본의 행 내 좌우 드리프트를 피벗으로 보정한다.

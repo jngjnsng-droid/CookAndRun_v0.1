@@ -1,3 +1,4 @@
+using UnityEngine.EventSystems;
 using System;
 using System.Collections;
 using System.IO;
@@ -33,6 +34,29 @@ public sealed class DeliveryInteractionLayoutTests
         var camera=canvas.renderMode==RenderMode.ScreenSpaceOverlay?null:canvas.worldCamera;
         var a=RectTransformUtility.WorldToScreenPoint(camera,points[0]);var b=RectTransformUtility.WorldToScreenPoint(camera,points[2]);
         return Rect.MinMaxRect(a.x,a.y,b.x,b.y);
+    }
+    internal static IEnumerator HoverAndClickBag(TutorialDeliveryView view, string id)
+    {
+        yield return null;
+        yield return null;
+        var slot = view.slots.Single(s => s.BagId == id);
+        var slotRect = (RectTransform)slot.button.transform;
+        var mouse = new PointerEventData(EventSystem.current)
+        {
+            position = Bounds(slotRect).center,
+            button = PointerEventData.InputButton.Left
+        };
+        slot.OnPointerEnter(mouse);
+        yield return null;
+        yield return null;
+        Assert.IsTrue(view.tooltip.activeInHierarchy);
+        Assert.Less(Vector2.Distance(mouse.position, Bounds(slotRect).center), 1f, "봉투를 가리킨 지점이 그대로 유지되어야 한다.");
+        var hits = new System.Collections.Generic.List<RaycastResult>();
+        EventSystem.current.RaycastAll(mouse, hits);
+        Assert.IsNotEmpty(hits);
+        Assert.AreSame(slot.button, hits[0].gameObject.GetComponentInParent<Button>(), "원래 마우스 위치에서 같은 봉투를 클릭할 수 있어야 한다.");
+        ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, mouse, ExecuteEvents.pointerClickHandler);
+        Assert.IsTrue(slot.selection.enabled);
     }
     static void Capture(TutorialDeliveryView view,string name,int width,int height,Action validate=null)
     {

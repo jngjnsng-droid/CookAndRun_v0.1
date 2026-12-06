@@ -48,6 +48,7 @@ namespace CookAndRun.Delivery
         [Min(.1f)] public float reactionSeconds = 2f;
         DeliverySession session;
         Stage1Run run;
+        internal bool UseGuidedDeliveryArt => run != null;
         bool ownsData;
         readonly Dictionary<string, DeliveryAction> performed = new Dictionary<string, DeliveryAction>(StringComparer.Ordinal);
         bool initialized, locked, previousMovement, returning, worldReaction, npcReactionActive, resumeReaction;

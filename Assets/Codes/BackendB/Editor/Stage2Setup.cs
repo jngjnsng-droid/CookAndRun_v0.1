@@ -51,7 +51,7 @@ namespace CookAndRun.Delivery.Editor
             renderer.transform.localScale=Vector3.one*scale;
             renderer.transform.position=new Vector3(renderer.transform.position.x,floor+(renderer.sprite.pivot.y-bounds.yMin)/renderer.sprite.pixelsPerUnit*scale,0);
         }
-        [MenuItem("CookAndRun/Stage2/Update Classroom Interaction Art")]
+        [MenuItem("CookAndRun/개발 도구/2 학교/교실 상호작용 그림 갱신")]
         public static void UpdateClassroomArt()
         {
             var art=AssetDatabase.LoadAssetAtPath<Stage1DeliveryArt>(Root+"SchoolDeliveryArt.asset");
@@ -74,7 +74,7 @@ namespace CookAndRun.Delivery.Editor
             }
             EditorUtility.SetDirty(guide);AssetDatabase.SaveAssets();
         }
-        [MenuItem("CookAndRun/Stage2/Build School Scenes")]
+        [MenuItem("CookAndRun/개발 도구/2 학교/학교 씬 구성")]
         public static void Build()
         {
             AssetDatabase.Refresh();
@@ -106,7 +106,7 @@ namespace CookAndRun.Delivery.Editor
             follow.GetComponent<Camera>().orthographicSize=SchoolCorridorLayout.CameraHalfHeight;
             const float floor=-2.15f;
             c.player.localScale*=1.7f;c.player.position=new Vector3(-13f,floor+.55f*1.7f,0);
-            var movement=new SerializedObject(c.playerMovement);movement.FindProperty("allowRunning").boolValue=false;movement.ApplyModifiedPropertiesWithoutUndo();
+            var movement=new SerializedObject(c.playerMovement);movement.FindProperty("allowRunning").boolValue=true;movement.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(c.playerMovement);PrefabUtility.RecordPrefabInstancePropertyModifications(c.playerMovement);
             // 기존 배달 표시기는 부모 배율을 상쇄한다. 학교 물리 크기에 맞춰 보이는 키와 발 보정도 함께 확대한다.
             var playerArt=c.player.GetComponent<DeliveryCharacterPresentation>();
@@ -161,7 +161,7 @@ namespace CookAndRun.Delivery.Editor
             var scenes=EditorBuildSettings.scenes.ToList();if(!scenes.Any(s=>s.path=="Assets/Scenes/Stage2_Delivery.unity"))scenes.Add(new EditorBuildSettingsScene("Assets/Scenes/Stage2_Delivery.unity",true));
             EditorBuildSettings.scenes=scenes.ToArray();ApplySchoolSelection();AssetDatabase.SaveAssets();Debug.Log("STAGE2_SCHOOL_READY");
         }
-        [MenuItem("CookAndRun/Stage2/Apply School And Housing Map Order")]
+        [MenuItem("CookAndRun/개발 도구/2 학교/학교와 주택가 맵 순서 적용")]
         public static void ApplySchoolSelection()
         {
             var mapArt=AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GUIDToAssetPath("4232df3f09acd487497352de2af0876f")).OfType<Sprite>().Single();

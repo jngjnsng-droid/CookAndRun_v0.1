@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Linq;
 using System.Reflection;
@@ -100,7 +100,7 @@ public sealed partial class Stage2SchoolTests
         if(!Application.isPlaying)EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         yield return new EnterPlayMode();yield return CashJourney(4);yield return new ExitPlayMode();
     }
-    [UnityTest]public IEnumerator WrongFinalCashFinishesReactionThenFailsWithoutEnding()
+    [UnityTest]public IEnumerator WrongFinalCashFinishesAngryReactionThenFailsWithoutEnding()
     {
         if(!Application.isPlaying)EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         yield return new EnterPlayMode();yield return CashJourney(5);yield return new ExitPlayMode();
@@ -203,15 +203,11 @@ public sealed partial class Stage2SchoolTests
         Assert.AreEqual(prior+1,flow.Session.CompletedOrders);Assert.AreEqual(prior*10000+(wrongChange?7000:10000),flow.Session.ChapterRevenue);Assert.AreEqual(0,run.Batch.Delivery.BagCount);
         Assert.AreEqual(!wrongChange,c.LastResult.Success);Assert.AreEqual(wrongChange?30:0,c.LastResult.PaymentPenaltyPercent);
         yield return Until(()=>c.firstPerson.Phase==DeliveryPresentationPhase.Reacting);Capture("Cash_"+mode+"_Reaction");
-        if(mode==4) {
-            Assert.IsTrue(flow.IsStage2EndingPending);Assert.IsTrue(flow.Stage2DeliveryPresentationHeld);Assert.IsFalse(GameplayLoadingBridge.CanPlayStage2Ending);
-            Assert.IsNull(GameObject.Find("Stage2EndingCanvas"));Assert.Greater(flow.Session.RemainingSeconds,0);Assert.IsFalse(run.Ended);Assert.IsFalse(flow.CanAcceptActions);
-        }
-        if(mode==5) {
-            Assert.IsFalse(flow.Session.LastResult.Passed);Assert.AreEqual(2,flow.Session.AccurateOrders);
-            Assert.IsTrue(flow.Stage2ResultPresentationPending);Assert.IsFalse(GameplayLoadingBridge.IsStageFailure);
-            Assert.IsFalse(flow.IsEndingPending);Assert.IsTrue(run.Ended);Assert.IsFalse(flow.CanAcceptActions);
-            Assert.IsFalse(run.hud.resultPanel.activeSelf);Assert.IsNull(GameObject.Find("Stage2EndingCanvas"));
+        if(finalDelivery) {
+            Assert.AreEqual(!wrongChange,flow.IsStageClearPending);Assert.IsFalse(flow.IsStage2EndingPending);Assert.IsFalse(GameplayLoadingBridge.IsStageFailure,"마지막 학생 반응 동안 실패 화면도 기다린다.");Assert.IsTrue(flow.Stage2DeliveryPresentationHeld);Assert.IsFalse(GameplayLoadingBridge.CanPlayStage2Ending);
+            Assert.IsNull(GameObject.Find("Stage2EndingCanvas"));Assert.AreEqual(0,flow.Session.RemainingSeconds,"Test 클리어 확정은 시계를 종료한다");Assert.IsTrue(run.Ended);Assert.IsFalse(flow.CanAcceptActions);
+            Assert.IsFalse(flow.ConfirmStageClear(run.AttemptToken),"마지막 학생 연출 동안 클리어 확인 금지");
+            Assert.IsFalse(run.hud.resultPanel.activeSelf,"마지막 전달 연출을 클리어 화면이 가리지 않음");
         }
         Assert.AreEqual(c.firstPerson.stage1Art.customers[order.awkwardKorean?3:index].poses[wrongChange?6:5],c.firstPerson.npc.sprite);
         yield return Until(()=>c.ReactionFinished);Assert.IsFalse(c.firstPerson.IsOpen);Assert.IsTrue(c.firstPerson.DoorIsClosed);Assert.IsTrue(c.firstPerson.ExitFullyOccluded);Assert.IsFalse(payment.IsOpen);
@@ -221,25 +217,27 @@ public sealed partial class Stage2SchoolTests
             var summary=c.view.body.transform.Find("ResultSummary");Assert.IsTrue(summary.gameObject.activeSelf);
             Assert.IsTrue(c.view.resultDetails.gameObject.activeSelf);
             StringAssert.Contains("정산 금액",summary.Find("Settlement").GetComponent<Text>().text);
-            Assert.AreEqual("배달 조건 — "+(mode==1?"실패":"성공"),summary.Find("DeliveryStatus").GetComponent<Text>().text);
+            Assert.AreEqual("배달 조건 — "+(wrongChange?"실패":"성공"),summary.Find("DeliveryStatus").GetComponent<Text>().text);
             ClickVisible(c.view.resultDetails);yield return null;
             Assert.IsFalse(summary.gameObject.activeSelf);StringAssert.Contains("음식 — 성공",c.view.body.text);
-            if(mode==1)StringAssert.Contains("현금 결제 — 실패",c.view.body.text);
+            if(wrongChange)StringAssert.Contains("현금 결제 — 실패",c.view.body.text);
             Capture("Result_Detail_"+mode);Capture("Result_Detail_Small_"+mode,960,540);
             ClickVisible(c.view.resultDetails);yield return null;Assert.IsTrue(summary.gameObject.activeSelf);
             Capture("Result_Summary_"+mode);Capture("Result_Summary_Small_"+mode,960,540);
             Assert.AreEqual(wallet,flow.Session.Wallet);Assert.AreEqual(bags,run.Batch.Delivery.BagCount);Assert.AreEqual(settled,flow.Session.CompletedOrders);
         }
-        if(mode==4) {
+        if(mode==5) {
+            Assert.IsFalse(flow.IsStageClearPending);Assert.IsFalse(flow.ConfirmStageClear(run.AttemptToken));
+            Assert.IsFalse(flow.Session.LastResult.Passed);Assert.AreEqual(2,flow.Session.AccurateOrders);
+            Assert.IsTrue(GameplayLoadingBridge.IsStageFailure);Assert.IsFalse(flow.IsEndingPending);
+            Assert.IsNull(GameObject.Find("Stage2EndingCanvas"));
+        }
+        if(finalDelivery && !wrongChange) {
+            Assert.IsTrue(flow.IsStageClearPending);Assert.IsTrue(flow.ConfirmStageClear(run.AttemptToken));
             yield return Until(()=>GameObject.Find("Stage2EndingCanvas")!=null);
             var ending=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CookAndRun.Opening.Stage2Ending")).First(t=>t!=null);
             ending.GetMethod("Skip").Invoke(Object.FindFirstObjectByType(ending),null);
             yield return Until(()=>flow.Session.LastResult!=null);Assert.IsTrue(flow.Session.LastResult.Passed);Assert.AreEqual(30000,flow.Session.ChapterRevenue);
-        }
-        if(mode==5) {
-            Assert.IsFalse(flow.Stage2ResultPresentationPending);Assert.IsTrue(GameplayLoadingBridge.IsStageFailure);
-            Assert.IsFalse(flow.IsEndingPending);Assert.IsFalse(flow.CompleteStage2Ending(run.AttemptToken));
-            Assert.IsFalse(flow.IsStageCleared(2));Assert.IsNull(GameObject.Find("Stage2EndingCanvas"));
         }
     }
 }

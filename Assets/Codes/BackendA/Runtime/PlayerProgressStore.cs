@@ -11,7 +11,7 @@ namespace CookAndRun.Progression
         /// <summary>A 저장/검증 담당의 로컬 프로필 키. 프론트에서 직접 삭제하거나 수정하지 않는다.</summary>
         public const string DefaultKey = "CookAndRun.PlayerProgress.v1";
         readonly string key;
-        [Serializable] sealed class Data { public int version=1; public string wallet; public int clearedStages; public Purchase[] purchases; }
+        [Serializable] sealed class Data { public int version=1; public string wallet; public int clearedStages; public Purchase[] purchases; public Purchase[] appliedLevels; }
         [Serializable] sealed class Purchase { public string id; public int level; }
         /// <summary>A 초기화 담당이 Load 직후 사용하는 복원 값. 게임 중 상태 변경 요청은 GameFlowController를 사용한다.</summary>
         public sealed class Snapshot
@@ -22,11 +22,15 @@ namespace CookAndRun.Progression
             public int ClearedStages;
             /// <summary>상품 ID별 양의 보유 단계. 세션 생성 시 복사하며 UI가 이 사전으로 게임 구매를 변경하지 않는다.</summary>
             public readonly Dictionary<string,int> Purchases=new Dictionary<string,int>(StringComparer.Ordinal);
+            /// <summary>A 복원 담당이 세션 생성 때 전달하는 적용 단계. 구형 저장은 비어 있어 보유 단계로 복원한다.</summary>
+            public readonly Dictionary<string,int> AppliedLevels=new Dictionary<string,int>(StringComparer.Ordinal);
+            /// <summary>A 초기화 담당이 읽는 강화 보정 여부. true이면 이 Snapshot을 저장해 3단계 보정을 유지하며 재화·다른 구매는 보존한다.</summary>
+            public bool HasLevelCorrections { get; internal set; }
         }
         /// <summary>A/검증 담당이 생성. key는 저장 슬롯 식별자이며 null이면 실제 프로필 키를 쓴다.</summary>
         public PlayerProgressStore(string key=null) { this.key=key??DefaultKey; }
         /// <summary>A 초기화 담당 호출. 저장 없음/형식 오류는 기본 잔액(원)과 기존 클리어 마스크로 복구한다.
-        /// 유효하지 않은 구매 항목은 제외하며 이 읽기 자체로 기존 저장을 덮어쓰지 않는다.</summary>
+        /// 유효하지 않은 구매 항목은 제외하고 네 강화 상품만 3단계 이내로 보정한다. 읽기 자체는 저장하지 않으며 HasLevelCorrections로 알린다.</summary>
         public Snapshot Load(long initialWallet,int legacyClears)
         {
             var result=new Snapshot {Wallet=initialWallet,ClearedStages=legacyClears&63};
@@ -39,15 +43,36 @@ namespace CookAndRun.Progression
             if(data.purchases!=null)foreach(var purchase in data.purchases)
                 if(purchase!=null && !string.IsNullOrWhiteSpace(purchase.id) && purchase.level>0)
                     result.Purchases[purchase.id]=purchase.level;
+            if(data.appliedLevels!=null)foreach(var selection in data.appliedLevels)
+                if(selection!=null && !string.IsNullOrWhiteSpace(selection.id) && selection.level>0)
+                    result.AppliedLevels[selection.id]=selection.level;
+            foreach (var id in new[] { ProgressionSettings.SpatulaId, ProgressionSettings.FryerSpeedMachineId, ProgressionSettings.PattyBurnGuardId, ProgressionSettings.FryBurnGuardId })
+            {
+                if (result.Purchases.TryGetValue(id, out int owned))
+                {
+                    int bounded = Math.Min(ProgressionSettings.MaxUpgradeLevel, owned);
+                    if (bounded != owned) { result.Purchases[id] = bounded; result.HasLevelCorrections = true; }
+                    if (result.AppliedLevels.TryGetValue(id, out int applied))
+                    {
+                        int selected = Math.Max(1, Math.Min(bounded, applied));
+                        if (selected != applied) { result.AppliedLevels[id] = selected; result.HasLevelCorrections = true; }
+                    }
+                }
+                else if (result.AppliedLevels.Remove(id)) result.HasLevelCorrections = true;
+            }
             return result;
         }
-        /// <summary>A가 정산/구매/클리어 수락 후 호출. wallet은 원, levels는 상품 ID별 보유 단계다.
+        /// <summary>A가 정산/구매/클리어 수락 후 호출. wallet은 원, levels는 상품 ID별 보유 단계, selectedLevels는 적용 단계다.
+        /// selectedLevels를 생략한 기존 호출은 다음 복원에서 보유 단계의 효과를 사용한다.
         /// 상태를 한 JSON 값으로 기록하고 디스크에 저장한다. 금액·구매 효과를 추가 적용하지 않는다.</summary>
-        public void Save(long wallet,int clears,IReadOnlyDictionary<string,int> levels)
+        public void Save(long wallet,int clears,IReadOnlyDictionary<string,int> levels, IReadOnlyDictionary<string,int> selectedLevels=null)
         {
             var purchases=new List<Purchase>();
             foreach(var item in levels)if(!string.IsNullOrWhiteSpace(item.Key)&&item.Value>0)purchases.Add(new Purchase{id=item.Key,level=item.Value});
-            PlayerPrefs.SetString(key,JsonUtility.ToJson(new Data {wallet=wallet.ToString(CultureInfo.InvariantCulture),clearedStages=clears&63,purchases=purchases.ToArray()}));
+            var selections=new List<Purchase>();
+            if(selectedLevels!=null)foreach(var item in selectedLevels)
+                if(!string.IsNullOrWhiteSpace(item.Key)&&item.Value>0)selections.Add(new Purchase{id=item.Key,level=item.Value});
+            PlayerPrefs.SetString(key,JsonUtility.ToJson(new Data {wallet=wallet.ToString(CultureInfo.InvariantCulture),clearedStages=clears&63,purchases=purchases.ToArray(),appliedLevels=selections.ToArray()}));
             PlayerPrefs.Save();
         }
     }

@@ -1,5 +1,5 @@
 {
   "name": "CookAndRun.Audio",
-  "references": ["Unity.ugui", "CookAndRun.Progression", "CookAndRun.Progression.Unity"],
+  "references": ["Unity.ugui", "Unity.InputSystem", "CookAndRun.Progression", "CookAndRun.Progression.Unity"],
   "autoReferenced": true
 }

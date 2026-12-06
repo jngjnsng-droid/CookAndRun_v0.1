@@ -11,13 +11,17 @@ namespace CookAndRun.Delivery
         public sealed class Customer
         {
             public string id;
+            public string displayName;
+            public CookAndRun.Audio.NpcVoice voice;
+            [TextArea] public string greetingLine,noOrderLine,completedLine,successLine,failureLine;
             public Sprite[] poses;
             public Rect[] opaque;
             public Rect receivedBag;
         }
-        // 프론트 연결: Stage1DeliveryController.customers와 같은 할머니/남성/여성 순서.
+        // 프론트 연결: 101~105호 고정 주민 순서. 배달 주문 추첨 순서와 별개다.
         public Customer[] customers;
         public Sprite background, bag;
+        public Rect bagOpaque;
         public Sprite classroomInterior;
         public Sprite[] doors;
         public Rect[] doorOpaque;

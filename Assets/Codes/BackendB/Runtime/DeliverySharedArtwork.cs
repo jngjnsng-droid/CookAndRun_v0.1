@@ -5,6 +5,16 @@ namespace CookAndRun.Delivery
     // 표시 전용: 공용 원화의 SpriteSwap·9-slice를 재사용한다. 입력/판정/시간을 변경하지 않는다.
     public static class DeliverySharedArtwork
     {
+        /// <summary>배달 창 표시 담당: 가방·봉투 내용·전달 확인·결과 창 원화를 튜토리얼과 1~5스테이지 공통 회색으로 표시한다.
+        /// 원화와 클릭 영역은 그대로이며 머티리얼만 바꾼다. 에셋이 없으면 기본 머티리얼로 둔다.</summary>
+        internal static void MuteTutorialPanel(Image panel)
+        {
+            panel.material = Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork")?.TutorialPanelMaterial;
+        }
+        internal const string ConfirmDelivery = "전달 확정", ReselectBag = "봉투 다시 선택",
+            BackToCorridor = "복도로 돌아가기", LeaveAtDoor = "문 앞에 놓기";
+        internal static void PlaceFinalAction(Button button, bool confirm, float y) =>
+            Place((RectTransform)button.transform,new Vector2(confirm ? 83 : -83,y),new Vector2(154,48));
         internal static void Panel(GameObject target)
         {
             HideFrame(target.transform,"CasualFrame");
@@ -25,6 +35,29 @@ namespace CookAndRun.Delivery
                 selectedSprite=gold?ui.highlightedButton:ui.confirmation,pressedSprite=gold?ui.pressedButton:ui.result,disabledSprite=image.sprite};
             var label=button.GetComponentInChildren<Text>(true);if(label!=null){label.gameObject.SetActive(true);DeliveryReadableStyle.TextStyle(label,20);}
         }
+        /// <summary>봉투 슬롯 담당이 읽기 라벨을 한 번 구성한다. 어두운 글씨와 밝은 바탕을 사용하며 클릭은 슬롯이 받는다.</summary>
+        public static void BagTag(Text label, Vector2 position, Vector2 size, int fontSize)
+        {
+            var plate = new GameObject("BagTag", typeof(RectTransform)).GetComponent<RectTransform>();
+            plate.SetParent(label.transform.parent, false);
+            Place(plate, position, size);
+            Panel(plate.gameObject);
+            plate.GetComponent<Image>().raycastTarget = false;
+            label.transform.SetParent(plate, false);
+            Place(label.rectTransform, Vector2.zero, size - new Vector2(8, 2));
+            DeliveryReadableStyle.TextStyle(label, fontSize);
+            label.alignment = TextAnchor.MiddleCenter;
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = Mathf.CeilToInt(fontSize * .58f);
+            label.resizeTextMaxSize = fontSize;
+            label.raycastTarget = false;
+            var outline = label.GetComponent<Outline>();
+            if (outline != null) outline.enabled = false;
+            label.gameObject.SetActive(true);
+        }
+        internal static string BagHeading(int number,string note) =>
+            string.IsNullOrWhiteSpace(note) ? $"봉투 {number}" : $"봉투 {number} · {note}";
         internal static void Action(Button button,string caption,Sprite icon,Sprite key,bool compact=false)
         {
             Button(button);var r=(RectTransform)button.transform;float w=r.sizeDelta.x;

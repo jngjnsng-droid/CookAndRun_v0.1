@@ -20,6 +20,7 @@ namespace CookAndRun.Progression
         private readonly List<OrderSettlement> settledOrders = new List<OrderSettlement>();
         private readonly HashSet<string> settledOrderIds = new HashSet<string>(StringComparer.Ordinal);
         private readonly Dictionary<string, int> purchases = new Dictionary<string, int>(StringComparer.Ordinal);
+        private readonly Dictionary<string,int> appliedLevels = new Dictionary<string,int>(StringComparer.Ordinal);
         private readonly ReadOnlyCollection<OrderSettlement> readOnlyOrders;
         private long chapterStartWallet;
         private long baseRewardTotal;
@@ -34,6 +35,42 @@ namespace CookAndRun.Progression
         public double RemainingSeconds { get; private set; }
         /// <summary>표시 담당: 현재 스테이지에서 실제 진행된 영업 시간(초). 정지/로딩은 제외하며 제한 없는 0번에서도 같은 A 시계로 누적한다.</summary>
         public double ElapsedSeconds { get; private set; }
+        /// <summary>결승 HUD/B 담당 읽기. 현재 회차의 방·방해·회복 상태. 다른 스테이지에서는 null이다. 상태 변경은 GameFlowController에 요청한다.</summary>
+        public Stage5DeliveryRace StudioRace { get; private set; }
+        /// <summary>5번 표시 담당 읽기: 현재 회차의 직원·심판 상태. 다른 단계/미설정 회차는 null. 변경은 Flow로 요청한다.</summary>
+        public Stage5KitchenFoulState KitchenFoul { get; private set; }
+        /// <summary>5번 NPC/게이지 읽기: 도움과 제재를 반영한 사장 진행 초. 플레이어 경과 시간으로 대체하지 않는다.</summary>
+        public double RivalElapsedSeconds { get; private set; }
+        /// <summary>결승 HUD 담당 읽기. 도움/제재를 반영한 사장 진행 초로 계산한 게이지(0~1). Changed 구독 후 표시만 갱신한다.</summary>
+        public double RivalProgress01 => StudioRace == null ? 0 : Math.Min(1, RivalElapsedSeconds / (RivalCookingSeconds + RivalDeliverySeconds));
+        /// <summary>A가 5번 회차 시작 직후 설정한다. 첫 출현/재출현은 영업 초, multiplier는 1보다 큰 배율이다.
+        /// duration은 기존 연결 호환용으로 무시한다. 직원은 신고 수락 또는 사장 조리 종료까지 계속 돕는다.
+        /// 프론트는 직접 호출하지 않는다. 다른 단계/이미 진행한 회차는 false, 잘못된 수치는 구성 예외다.</summary>
+        public bool ConfigureKitchenFouls(double firstDelay, double duration, double interval, double multiplier)
+        {
+            if (StudioRace == null || ElapsedSeconds != 0 || RivalElapsedSeconds != 0) return false;
+            KitchenFoul = new Stage5KitchenFoulState(firstDelay, duration, interval, multiplier); return true;
+        }
+        /// <summary>A가 Flow의 같은 프레임 직접 목격 검사 후 현재 회차·출현 번호로 한 번 호출한다.
+        /// approachSeconds는 심판 이동 거리/속도로 계산한 영업 초(생략 시 호환용 2초)이며 0 이하/비유한 값은 false다.
+        /// 첫 조리 도움 신고만 true. 프론트는 직접 호출하면 목격 검사/Changed 알림이 누락되므로 Flow를 사용한다.</summary>
+        public bool TryReportKitchenFoul(int runId, int incidentId, double approachSeconds = Stage5KitchenFoulState.RefereeSeconds) => CanAcceptActions && runId == RunId &&
+            KitchenFoul != null && KitchenFoul.TryReport(incidentId, approachSeconds);
+        /// <summary>결승 HUD 담당 읽기. 사장 조리 구간의 기본 진행 목표 초. 실제 영업 소요 시간은 도움/제재에 따라 달라진다.</summary>
+        public double RivalCookingSeconds { get; private set; } = 108;
+        /// <summary>결승 HUD 담당 읽기. 사장 배달 구간의 기본 진행 목표 초. 두 구간의 합은 게이지 100% 기준이며 실제 영업 도달 시각은 아니다.</summary>
+        public double RivalDeliverySeconds { get; private set; } = 72;
+
+        /// <summary>A가 결승 회차 시작 전 주방/배달 소요 시간(초)을 설정한다. 준비 상태와 유한한 양수만 허용하고 실패 시 false를 반환한다.</summary>
+        public bool ConfigureRivalTiming(double cookingSeconds, double deliverySeconds)
+        {
+            if (State != SessionState.Ready || !(cookingSeconds > 0) || !(deliverySeconds > 0) ||
+                double.IsInfinity(cookingSeconds + deliverySeconds)) return false;
+            RivalCookingSeconds = cookingSeconds;
+            RivalDeliverySeconds = deliverySeconds;
+            if (ChapterNumber == 5) StudioRace = new Stage5DeliveryRace(cookingSeconds + deliverySeconds);
+            return true;
+        }
         /// <summary>현재 보유금(원). 상점에서 사용하며 음수가 될 수 있다.</summary>
         public long Wallet { get; private set; }
         /// <summary>이번 챕터의 정산 수익(원). 통과 기준이며 상점 구매로 줄어들지 않는다.</summary>
@@ -54,6 +91,15 @@ namespace CookAndRun.Progression
         public ChapterResult LastResult { get; private set; }
         /// <summary>회차 식별자. B는 주문 생성 시 보관하고 완료 시 OrderOutcome에 그대로 전달한다.</summary>
         public int RunId { get; private set; }
+        /// <summary>B 표시 읽기: 현재 회차 조우/쟁탈 상태. 변경은 GameFlowController를 통한다.</summary>
+        public NeighborhoodTugState Stage3Tug {get;private set;}
+        /// <summary>B 공원 표시용 현재 회차 도주 위치·방향·점프 높이. 씬 왕복 때 읽고 도주 시작·갱신은 Flow를 호출한다.</summary>
+        public NeighborhoodTugState Stage4CourierChase {get;private set;}
+        /// <summary>B 공원 표시 읽기: 현재 회차의 경쟁사 직원 포박 여부. 변경은 Flow를 호출한다.</summary>
+        public bool Stage4CourierBound { get; private set; }
+        /// <summary>B 공원 안내 읽기: 주문 세 건 성공 후 포획 대기 상태인지 읽는다.</summary>
+        public bool Stage4AwaitingCourierCapture => State == SessionState.Playing && ChapterNumber == 4 &&
+            CompletedOrders >= 3 && AccurateOrders == CompletedOrders && !Stage4CourierBound;
         /// <summary>현재 챕터의 목표 수익/제한 시간/정확도 기준. 안내 텍스트에 사용한다.</summary>
         public ChapterRules CurrentRules => rules[ChapterNumber - rules[0].ChapterNumber];
         /// <summary>이번 챕터의 읽기 전용 영수증 목록. OrderSettled 시 마지막 항목을 읽어 배달 결과를 표시한다.</summary>
@@ -61,7 +107,7 @@ namespace CookAndRun.Progression
 
         /// <summary>A 저장 담당이 읽는 상품 ID별 현재 구매 단계의 읽기 전용 뷰. 변경은 GameFlowController.TryBuy를 사용한다.</summary>
         public IReadOnlyDictionary<string,int> PurchaseLevels => new ReadOnlyDictionary<string,int>(purchases);
-        public GameSession(long initialWallet = 0, bool allowNegativeWallet = true, ChapterRules[] rules = null, IReadOnlyDictionary<string,int> ownedItems = null)
+        public GameSession(long initialWallet = 0, bool allowNegativeWallet = true, ChapterRules[] rules = null, IReadOnlyDictionary<string,int> ownedItems = null, IReadOnlyDictionary<string,int> selectedLevels = null)
         {
             if (!allowNegativeWallet && initialWallet < 0) throw new ArgumentOutOfRangeException(nameof(initialWallet));
             var sourceRules = rules ?? ChapterRules.CreateDefaults();
@@ -77,6 +123,9 @@ namespace CookAndRun.Progression
             readOnlyOrders = settledOrders.AsReadOnly();
             ResetRun();
             if(ownedItems!=null)foreach(var item in ownedItems)if(!string.IsNullOrWhiteSpace(item.Key)&&item.Value>0)purchases[item.Key]=item.Value;
+            foreach (var item in purchases)
+                appliedLevels[item.Key] = selectedLevels != null && selectedLevels.TryGetValue(item.Key, out int selected)
+                    ? Math.Max(1, Math.Min(item.Value, selected)) : item.Value;
         }
 
         /// <summary>A 관리자 전용: 새 Ready 회차에서 기존 규칙의 챕터 번호로 시작한다.
@@ -125,6 +174,25 @@ namespace CookAndRun.Progression
             if (double.IsNaN(deltaSeconds) || double.IsInfinity(deltaSeconds) || deltaSeconds < 0)
                 throw new ArgumentOutOfRangeException(nameof(deltaSeconds));
             if (State != SessionState.Playing) return;
+            if (StudioRace != null)
+            {
+                if (IsPaused || LoadingDepth > 0) return;
+                double finish = RivalCookingSeconds + RivalDeliverySeconds;
+                if (KitchenFoul == null)
+                {
+                    deltaSeconds = Math.Min(finish - RivalElapsedSeconds, deltaSeconds);
+                    RivalElapsedSeconds += deltaSeconds;
+                }
+                else
+                {
+                    deltaSeconds = KitchenFoul.Advance(deltaSeconds, RivalCookingSeconds, finish);
+                    RivalElapsedSeconds = KitchenFoul.RivalWorkSeconds;
+                }
+                ElapsedSeconds += deltaSeconds;
+                StudioRace.AdvanceTo(ElapsedSeconds, RivalElapsedSeconds);
+                if (StudioRace.Phase == Stage5RacePhase.RivalFinished) FinishChapter("경쟁사 사장이 먼저 배달을 마쳤어요!");
+                return;
+            }
             if (!CurrentRules.HasTimeLimit)
             {
                 if (!IsPaused && LoadingDepth == 0) ElapsedSeconds += deltaSeconds;
@@ -162,6 +230,33 @@ namespace CookAndRun.Progression
         /// <summary>A 내부 정산. B는 주문 단계 검사까지 수행하는 관리자 TryCompleteOrder로 결과를 전달한다.</summary>
         public bool TrySettleOrder(OrderOutcome outcome)
         {
+            return StudioRace == null && TryCommitOrder(outcome);
+        }
+
+        /// <summary>A 내부. 현재 회차의 방 직전 트리거로 조우를 시작한다. 방 번호는 1~3이며 중복·이전 회차·정지 중에는 false다.</summary>
+        public bool TryBeginStudioEncounter(int runId, int roomNumber) =>
+            CanAcceptActions && runId == RunId && StudioRace != null && StudioRace.TryBeginEncounter(roomNumber, ElapsedSeconds);
+
+        /// <summary>A 내부. 현재 방의 방해 성공 여부를 한 번 반영한다. 가방 탈취 실패이면 즉시 챕터를 마감한다.</summary>
+        public bool TryResolveStudioEncounter(int runId, int roomNumber, bool succeeded)
+        {
+            if (!CanAcceptActions || runId != RunId || StudioRace == null ||
+                !StudioRace.TryResolveEncounter(roomNumber, succeeded, ElapsedSeconds)) return false;
+            if (StudioRace.Phase == Stage5RacePhase.BagLost) FinishChapter("배달 가방을 빼앗겼어요!");
+            return true;
+        }
+
+        /// <summary>A 내부. 선택한 방(1~3)의 주문을 검증하고 정산한다. 세 번째 방이 정확하면 즉시 마감한다.</summary>
+        public bool TrySettleStudioOrder(int roomNumber, OrderOutcome outcome)
+        {
+            if (StudioRace == null || !TryCommitOrder(outcome, roomNumber)) return false;
+            if (StudioRace.Phase == Stage5RacePhase.Won) FinishChapter();
+            else if (StudioRace.Phase == Stage5RacePhase.WrongDelivery) FinishChapter("대기실 주문과 다르게 배달했어요!");
+            return true;
+        }
+
+        private bool TryCommitOrder(OrderOutcome outcome, int? studioRoom = null)
+        {
             if (ChapterNumber == 0 || outcome == null || !CanAcceptActions || outcome.RunId != RunId ||
                 outcome.ChapterNumber != ChapterNumber || settledOrderIds.Contains(outcome.OrderId)) return false;
 
@@ -184,6 +279,10 @@ namespace CookAndRun.Progression
             {
                 return false;
             }
+
+            // 금액 검사가 끝난 뒤 대기실 판정을 한 번만 요청한다. 거절된 봉투는 보상과 장부 양쪽에 남기지 않는다.
+            if (studioRoom.HasValue && !StudioRace.TryDeliver(studioRoom.Value, settlement.IsAccurate, ElapsedSeconds))
+                return false;
 
             Wallet = allowNegativeWallet ? newWallet : Math.Max(0, newWallet);
             ChapterRevenue = newRevenue;
@@ -215,6 +314,14 @@ namespace CookAndRun.Progression
             return true;
         }
 
+        /// <summary>A 상점 진입 담당 호출. 준비 상태·로딩 완료에서만 상점으로 전환하며 재화·구매 내역은 유지한다.</summary>
+        public bool TryOpenShop()
+        {
+            if (State != SessionState.Ready || LoadingDepth > 0 || IsPaused) return false;
+            State = SessionState.Shop;
+            return true;
+        }
+
         /// <summary>A 내부 구매 계산. 프론트는 등록 상품 검증과 알림을 수행하는 관리자 TryBuy(id)를 호출한다.</summary>
         public bool TryPurchase(ShopOffer offer)
         {
@@ -223,6 +330,7 @@ namespace CookAndRun.Progression
             if (level >= offer.MaxLevel) return false;
             Wallet -= offer.Price;
             purchases[offer.Id] = level + 1;
+            if (level == 0) appliedLevels[offer.Id] = 1;
             return true;
         }
 
@@ -232,6 +340,16 @@ namespace CookAndRun.Progression
             return id != null && purchases.TryGetValue(id, out int level) ? level : 0;
         }
 
+        /// <summary>A 저장 담당이 읽는 적용 단계 사전. 프론트는 관리자 TrySetAppliedLevel을 사용한다.</summary>
+        public IReadOnlyDictionary<string,int> AppliedLevels => new ReadOnlyDictionary<string,int>(appliedLevels);
+        /// <summary>조리/표시 담당이 읽는 적용 단계. 미보유는 0, 구형 저장에서 선택이 없으면 보유 단계를 반환한다.</summary>
+        public int GetAppliedLevel(string id) => id != null && appliedLevels.TryGetValue(id, out int selected) ? selected : GetPurchaseLevel(id);
+        /// <summary>A 내부 적용 단계 요청. 1~보유 단계만 허용하고 동일 값은 false, 구매/재화는 변경하지 않는다.</summary>
+        public bool TrySetAppliedLevel(string id, int level)
+        {
+            if (string.IsNullOrEmpty(id) || level < 1 || level > GetPurchaseLevel(id) || level == GetAppliedLevel(id)) return false;
+            appliedLevels[id] = level; return true;
+        }
         /// <summary>A 내부 전체 초기화. 재시작 버튼에서는 관리자 StartNewGame을 호출한다.</summary>
         public void ResetRun()
         {
@@ -241,13 +359,18 @@ namespace CookAndRun.Progression
             ChapterNumber = rules[0].ChapterNumber;
             Wallet = initialWallet;
             LoadingDepth = 0;
-            purchases.Clear();
+            purchases.Clear(); appliedLevels.Clear();
             ClearChapter();
             State = SessionState.Ready;
         }
 
         private void ClearChapter()
         {
+            Stage3Tug=new NeighborhoodTugState();
+            StudioRace = ChapterNumber == 5 ? new Stage5DeliveryRace(RivalCookingSeconds + RivalDeliverySeconds) : null;
+            Stage4CourierChase=new NeighborhoodTugState();
+            Stage4CourierBound = false;
+            KitchenFoul = null; RivalElapsedSeconds = 0;
             RemainingSeconds = CurrentRules.DurationSeconds;
             ElapsedSeconds = 0;
             ChapterRevenue = 0;
@@ -261,12 +384,13 @@ namespace CookAndRun.Progression
             settledOrderIds.Clear();
         }
 
-        /// <summary>A 내부 마감. 주문 수 목표를 처리했거나 기존 수익 목표를 달성하면 결과를 확정한다.
-        /// true는 마감 수락이며 통과 여부는 LastResult.Passed로 읽는다. 주문 수 모드의 오배달은 실패 결과다. 미달/정지/로딩은 false·무변경이다.</summary>
+        /// <summary>A 내부 마감: 주문 수 목표를 처리했거나 기존 수익·정확도 조건을 충족하면 결과를 확정한다.
+        /// true는 마감 수락이며 통과 여부는 LastResult.Passed로 읽는다. 주문 수 모드에서는 오배달이 있으면 실패 결과가 된다. 거부는 false·무변경이다.</summary>
         public bool TryFinishEarly()
         {
-            if(ChapterNumber == 0 || !CanAcceptActions) return false;
-            if(CurrentRules.CompletedOrderTarget>0 ? CompletedOrders<CurrentRules.CompletedOrderTarget : ChapterRevenue<CurrentRules.RevenueTarget)return false;
+            if(ChapterNumber == 0 || StudioRace != null || !CanAcceptActions || Stage4AwaitingCourierCapture) return false;
+            if(CurrentRules.CompletedOrderTarget > 0) { if(CompletedOrders < CurrentRules.CompletedOrderTarget)return false; }
+            else if(ChapterRevenue < CurrentRules.RevenueTarget || AccuracyPercent < CurrentRules.MinimumAccuracyPercent)return false;
             FinishChapter();return true;
         }
         /// <summary>실패한 현재 챕터만 재준비. preserveWallet=true는 이미 정산한 재화를 유지한다. 기본 false는 종전 모델 검증용 진입 잔액 복구다.</summary>
@@ -276,12 +400,77 @@ namespace CookAndRun.Progression
             RunId=Interlocked.Increment(ref nextRunId); if(!preserveWallet)Wallet=chapterStartWallet;
             ClearChapter(); State=SessionState.Ready; return true;
         }
+        /// <summary>A 내부/자동화 검증: 도난 등 확정 실패를 결과로 기록한다. Playing 이외에는 false. 프론트/B는 관리자 TryFailStage3를 사용한다.</summary>
+        public bool TryForceFailure()
+        {
+            if (State != SessionState.Playing) return false;
+            FinishChapter("배달 가방을 빼앗겼어요."); return true;
+        }
+        /// <summary>A 내부: Playing 3번 최초 조우만 수락. held는 진입 순간 F 유지 여부다. B는 관리자를 사용한다.</summary>
+        public bool TryBeginStage3Tug(bool held) => ChapterNumber==3 && CanAcceptActions && Stage3Tug.Begin(held);
+        /// <summary>A 내부: 3번 최초 벤치 조우를 수락한다. X/경계는 월드 단위. B는 관리자 API를 사용한다.</summary>
+        public bool TryBeginStage3Encounter(double benchX,double playerX,double leftEdge,double rightEdge)
+            => ChapterNumber==3 && CanAcceptActions && Stage3Tug.Encounter(benchX,playerX,leftEdge,rightEdge);
+        /// <summary>A 내부: B가 실제 지도에 등록한 전봇대/담벽의 접촉점 목록. 최초 조우 뒤에는 변경하지 않는다.</summary>
+        public bool ConfigureStage3Climbs(ThiefClimbSpot[] spots) => ChapterNumber==3 && Stage3Tug.ConfigureClimbs(spots);
+        /// <summary>A 내부: 승리한 도둑의 실제 발 X에서 가까운 끝으로 퇴장을 시작한다. 중복/승리 전은 false.</summary>
+        public bool BeginStage3Exit(double x) => Stage3Tug.BeginExit(x);
+        /// <summary>A 내부: 승리 퇴장 시간(초). 일반 배달 입력/타이머를 막지 않고 정지/로딩에는 멈춘다.</summary>
+        public void AdvanceStage3Exit(double seconds,bool blocked=false) => Stage3Tug.AdvanceExit(seconds,blocked || IsPaused || LoadingDepth>0 || State!=SessionState.Playing);
+        /// <summary>A 내부: 초 단위 delta와 플레이어 월드 X로 탈취/놀람/추격을 진행한다. 정지/로딩은 보존한다.</summary>
+        public void AdvanceStage3Encounter(double seconds,double playerX,bool held,bool blocked=false)
+        {
+            if(State==SessionState.Playing)Stage3Tug.AdvanceEncounter(seconds,playerX,held,blocked || IsPaused || LoadingDepth>0);
+        }
+        /// <summary>A 내부: 접근을 수락해 현재 회차의 공원 추격을 시작한다. 좌표는 월드 X이며 중복·정지·범위 오류는 false다. B는 Flow를 호출한다.</summary>
+        public bool TryBeginStage4CourierChase(double x, double playerX, double leftEdge, double rightEdge)
+            => ChapterNumber == 4 && CanAcceptActions && Stage4CourierChase.BeginDeliveryChase(x, playerX, leftEdge, rightEdge);
+        /// <summary>A 내부: 도주 중인 직원의 포박을 한 번 수락한다. 미조우·정지·중복은 false다.</summary>
+        public bool TryBindStage4Courier()
+        {
+            if (ChapterNumber != 4 || !CanAcceptActions || Stage4CourierBound ||
+                Stage4CourierChase.Phase != ThiefEncounterPhase.Chasing) return false;
+            Stage4CourierBound = true;
+            return true;
+        }
+
+        /// <summary>A 내부: 포박 해제(true) 또는 추격 이탈(false) 시 도주 상태를 비운다.
+        /// 현재 도주 단계와 기대한 포박 상태가 일치할 때 true다. 실패 시 상태를 유지한다.</summary>
+        public bool TryEndStage4CourierChase(bool expectedBound = true)
+        {
+            if (ChapterNumber != 4 || !CanAcceptActions || Stage4CourierBound != expectedBound ||
+                Stage4CourierChase.Phase != ThiefEncounterPhase.Chasing) return false;
+            Stage4CourierBound = false;
+            Stage4CourierChase = new NeighborhoodTugState();
+            return true;
+        }
+
+        /// <summary>A 내부: 초와 플레이어 월드 X로 도주만 진행한다. 충돌 제한 함수는 출발·목표 X와 보도 기준 높이에서 도달 가능한 X를 반환한다.</summary>
+        public void AdvanceStage4CourierChase(double seconds, double playerX, Func<double,double,double,double> clipToTerrain)
+        {
+            if (ChapterNumber == 4 && CanAcceptActions && !Stage4CourierBound)
+                Stage4CourierChase.AdvanceEncounter(seconds, playerX, false, false, clipToTerrain, canBeginTug: false);
+        }
+        /// <summary>A 내부: 초 단위 delta와 실제 F 상태. 정지/로딩에는 멈추고 패배 즉시 실패 결과를 만든다. B는 관리자를 사용한다.</summary>
+        public void AdvanceStage3Tug(double seconds,bool held,bool blocked=false)
+        {
+            if(State!=SessionState.Playing || !Stage3Tug.Active)return;
+            Stage3Tug.Tick(seconds,held,blocked || IsPaused || LoadingDepth>0);
+            if(!Stage3Tug.Active && !Stage3Tug.Won)TryForceFailure();
+        }
+        /// <summary>A 내부 스토리 연결: Playing 3번 회차의 승리 뒤 정체 공개를 한 번 수락한다.
+        /// B는 GameFlowController.TryRevealStage3Spy를 사용한다. 정지/로딩/미승리/중복은 false이며 재화·주문은 변경하지 않는다.</summary>
+        public bool TryRevealStage3Spy() => State==SessionState.Playing && ChapterNumber==3 && !IsPaused && LoadingDepth==0 && Stage3Tug.RevealIdentity();
         private void FinishChapter(string failureReason = null)
         {
+            if (string.IsNullOrEmpty(failureReason) && Stage4AwaitingCourierCapture)
+                failureReason = "제한 시간 안에 경쟁사 직원을 잡지 못했어요.";
             RemainingSeconds = 0;
             IsPaused = false;
             LastResult = new ChapterResult(RunId, CurrentRules, baseRewardTotal, discountTotal,
-                changeLossTotal, ChapterRevenue, Wallet, AccurateOrders, settledOrders, failureReason);
+                changeLossTotal, ChapterRevenue, Wallet, AccurateOrders, settledOrders, failureReason,
+                StudioRace == null ? (bool?)null : StudioRace.Phase == Stage5RacePhase.Won);
+            Wallet = LastResult.WalletAtFinish;
             State = SessionState.Result;
         }
     }

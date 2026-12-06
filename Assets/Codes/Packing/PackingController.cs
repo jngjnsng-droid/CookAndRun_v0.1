@@ -11,7 +11,7 @@ namespace CookAndRun.Cooking
     public sealed class PackingController : MonoBehaviour, ICookingInteraction
     {
         private static PackingState shared;
-        private static PackingController openPacking;
+        private static PackingController openPacking, activeStation;
         /// <summary>튀김 시간 담당이 읽는다. 포장 창만 열린 경우 true이며 실제 로딩/일시정지는 false다.
         /// 학교 포장은 플레이어 입력만 막고 영업 시간도 흐른다. 기존 단계의 포장 시계 정책은 유지한다.</summary>
         public static bool AllowsBackgroundCooking => openPacking != null && openPacking.CanUseOpenPacking;
@@ -48,9 +48,23 @@ namespace CookAndRun.Cooking
         public int BagNoteRoom {get;private set;}
         /// <summary>열린 학교 포장창에서 반 이름을 고른다. 잘못된 반/닫힌 창/일시정지는 false이며 기존 메모를 보존한다.</summary>
         public bool SelectBagNote(int room) {
-            var run=CookAndRun.Delivery.Stage1Run.Instance;
-            if(!CanUseOpenPacking || run==null || !run.IsSchool || (room!=0 && (room<101 || room>105)))return false;
-            BagNoteRoom=room;NotifyChanged();return true;
+            var run = CookAndRun.Delivery.Stage1Run.Instance;
+            if (!CanUseOpenPacking || run == null || (room != 0 &&
+                (room < 101 || room > 105 || string.IsNullOrEmpty(run.BagNoteDestination(room - 101))))) return false;
+            BagNoteRoom = room;
+            NotifyChanged();
+            return true;
+        }
+        /// <summary>포장 창에서 선택한 실제 봉투를 해체한다. 배달을 마쳤거나 이미 풀린 봉투는 false다.</summary>
+        public bool TryUnpack(string id)
+        {
+            var run = CookAndRun.Delivery.Stage1Run.Instance;
+            if (!CanUseOpenPacking || !shared.TryUnpack(id, bagId => run?.Batch?.Delivery.RemoveBag(bagId) == true)) return false;
+            run?.SetBagNote(id, null);
+            selected.Clear();
+            NotifyChanged();
+            view.ShowMessage("봉투를 풀었어요. 음식은 포장대로 돌아갔어요.");
+            return true;
         }
         /// <summary>프론트/B 담당: OnEnable에서 구독, OnDisable에서 해제. 이동/선택/포장 후 발생한다. 새 화면에서는 State와 IsSelected를 먼저 읽는다. 이벤트에서 음식을 재차 차감하지 않는다.</summary>
         public event Action Changed;
@@ -65,7 +79,7 @@ namespace CookAndRun.Cooking
             }
         }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetState() { shared = null; openPacking = null; }
+        private static void ResetState() { shared = null; openPacking = null; activeStation = null; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Register()
         {
@@ -73,13 +87,22 @@ namespace CookAndRun.Cooking
         }
         private static void SceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            if (scene.name != "Kitchen") return;
+            if (!CookAndRun.Progression.GameplayLoadingBridge.IsKitchenScene(scene.name)) return;
             foreach (var root in scene.GetRootGameObjects()) if (root.GetComponentInChildren<PackingController>(true) != null) return;
             var rootObject = new GameObject("PackingStation"); SceneManager.MoveGameObjectToScene(rootObject, scene);
             rootObject.AddComponent<PackingController>();
         }
         /// <summary>새 게임/본편 재도전에서만 호출. 일반 주방·배달 왕복에서는 호출하지 않아 미포장 음식과 봉투를 보존한다.</summary>
         public static void ResetForNewAttempt() { shared=null; }
+        /// <summary>자동 튀김 시간 담당만 완성 순간 호출한다. 구매/진행/포장대 준비 상태가 유효할 때 한 개 입고하고 UI를 알린다.
+        /// 실패는 false이며 원본 바구니는 유지해야 한다. 수량·시간을 UI에서 재차 변경하지 않는다.</summary>
+        public static bool TryReceiveAutomaticFries()
+        {
+            if (shared == null || GameplayLoadingBridge.IsSystemMenuOpen || !GameplayLoadingBridge.CanAdvanceBackgroundCooking(AllowsBackgroundCooking) ||
+                GameplayLoadingBridge.ShopSession.GetPurchaseLevel(ProgressionSettings.AutoFryMachineId) == 0 || !shared.TryAddAutomaticFries()) return false;
+            if (activeStation != null) activeStation.NotifyChanged();
+            return true;
+        }
         /// <summary>아파트 출발 직전 호출. A가 허용한 현재 시도에 봉투를 인계하고 수락된 원본만 소비한다.
         /// 반환값은 이동 개수(개). 종료/로딩/중복 인계는 0이며 기존 저장 봉투는 유지한다.</summary>
         public int TransferToDelivery(CookAndRun.Delivery.Stage1Run run)
@@ -120,12 +143,13 @@ namespace CookAndRun.Cooking
             Mathf.Abs(player.transform.position.x - table.x) <= settings.interactionDistance;
         private bool CanAct()
         {
+            if (GameplayLoadingBridge.IsTutorialMode && GameplayLoadingBridge.GuideStep != TutorialGuideStep.DepositFoods && GameplayLoadingBridge.GuideStep != TutorialGuideStep.PackBag && GameplayLoadingBridge.GuideStep != TutorialGuideStep.Deliver) return false;
             if (BurgerAssemblyOverlay.BlocksKitchenInput || !isActiveAndEnabled || settings == null || player == null || inventory == null || Time.timeScale <= 0) return false;
             if (flow != null && flow.IsLoading) return false;
             if (windows != null) foreach (var window in windows) if (window != null && window.IsOpen) return false;
             return true;
         }
-        private void OnEnable() { GrillInteractionInput.Register(this); }
+        private void OnEnable() { activeStation = this; GrillInteractionInput.Register(this); }
         private void Update()
         {
             if (view == null) return;
@@ -135,7 +159,8 @@ namespace CookAndRun.Cooking
             else if (IsOpen && Input.GetKeyDown(KeyCode.Escape) && !GameplayLoadingBridge.PauseShortcutConsumedThisFrame) {GameplayLoadingBridge.ConsumePauseShortcut();SetOpen(false);}
             if (!IsOpen && CanAct() && GrillInteractionInput.TryConsumePress(this)) TryDeposit();
             if (prompt != null) prompt.enabled = !float.IsPositiveInfinity(InteractionDistanceSquared) && GrillInteractionInput.IsNearest(this);
-            if (openPrompt != null) openPrompt.enabled = !IsOpen && CanAct() && IsNearTable();
+            if (openPrompt != null) openPrompt.enabled = !IsOpen && CanAct() && IsNearTable() &&
+                (!GameplayLoadingBridge.IsTutorialMode || GameplayLoadingBridge.GuideStep == TutorialGuideStep.PackBag);
             view.SetHudVisible(IsOpen);
         }
         /// <summary>포장대 F/버튼 담당이 호출. 가까운 기구 우선권과 입력 허용 조건을 만족할 때 완성 음식 전부 이동한다.
@@ -151,12 +176,14 @@ namespace CookAndRun.Cooking
             return moved;
         }
         /// <summary>프론트/C 입력 담당이 포장 창을 열거나 닫는다. true는 열기, false는 닫기. 포장대 범위 밖/로딩/다른 안내/일시정지 중 열기는 false.
-        /// 학교에서는 입력만 잠그고 시계/조리는 계속 진행한다. 닫기/중단 때 자기 잠금만 해제하며 음식 선택은 유지한다.</summary>
+        /// 학교와 스튜디오 결승에서는 입력만 잠그고 시계/조리는 계속 진행한다. 닫기/중단 때 자기 잠금만 해제하며 음식 선택은 유지한다.</summary>
         public bool SetOpen(bool open)
         {
             if (view == null || open == IsOpen) return false;
+            if (open && GameplayLoadingBridge.IsTutorialMode && GameplayLoadingBridge.GuideStep != TutorialGuideStep.PackBag) return false;
             if (open && (!CanAct() || !IsNearTable())) return false;
-            if(open && CookAndRun.Delivery.Stage1Run.Instance?.IsSchool==true) {
+            var run=CookAndRun.Delivery.Stage1Run.Instance;
+            if(open && run!=null && (run.IsSchool || run.IsStudio)) {
                 loadingId=GameplayLoadingBridge.BeginSchoolPacking(this);
                 if(loadingId<0)return false;
                 holdsSchoolInput=true;
@@ -168,6 +195,7 @@ namespace CookAndRun.Cooking
                 openPacking = this;
             }
             else { ReleaseLoading(); GameAudio.Play(SoundCue.Cancel); }
+            run?.hud?.SetPackingOverlayVisible(open);
             view.SetOpen(open); NotifyChanged(); return true;
         }
         /// <summary>선택 표시 담당이 0 기반 대기 슬롯의 선택 여부를 읽는다.</summary>
@@ -189,9 +217,11 @@ namespace CookAndRun.Cooking
             if (!shared.TryPack(new SortedSet<int>(selected), out var bag))
             { GameAudio.Play(SoundCue.Rejected); view.ShowMessage(shared.Bags.Count >= shared.BagCapacity ? "배달 가방이 가득 찼어요. 음식은 그대로 유지됩니다." : "봉투에 함께 담을 음식을 먼저 선택해 주세요."); return false; }
             var run=CookAndRun.Delivery.Stage1Run.Instance;
-            if(run!=null && run.IsSchool)run.SetBagNote(bag.Id,BagNoteRoom==0?null:BagNoteRoom.ToString());
+            string destination = BagNoteRoom == 0 ? null : run?.BagNoteDestination(BagNoteRoom - 101);
+            run?.SetBagNote(bag.Id, destination);
             GameAudio.Play(SoundCue.Packed); selected.Clear(); NotifyChanged(); view.PlayPacking(snapshot,TotalBagCount-1);
-            view.ShowMessage(bag.Contents.Count + "개를 종이봉투에 담았어요."+(BagNoteRoom==0?"":"  ·  "+CookAndRun.Delivery.SchoolOrderWording.Destination(BagNoteRoom.ToString())+" 메모")); return true;
+            view.ShowMessage(bag.Contents.Count + "개를 종이봉투에 담았어요." + (destination == null ? "" : "  ·  " + run.ReadBagNote(bag.Id)));
+            return true;
         }
         private void NotifyChanged()
         {
@@ -206,6 +236,8 @@ namespace CookAndRun.Cooking
         }
         private void OnDisable()
         {
+            if (activeStation == this) activeStation = null;
+            if (IsOpen) CookAndRun.Delivery.Stage1Run.Instance?.hud?.SetPackingOverlayVisible(false);
             GrillInteractionInput.Unregister(this); ReleaseLoading(); IsOpen = false;
             if (prompt != null) prompt.enabled = false;
             if (openPrompt != null) openPrompt.enabled = false;

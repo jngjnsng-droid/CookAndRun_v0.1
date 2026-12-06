@@ -89,9 +89,10 @@ public sealed class Stage2OpeningTests
         {
             var settings=Resources.Load<ScriptableObject>("Stage2OpeningSettings");
             var frames=Field<Sprite[]>(settings,"characterFrames");
-            foreach(var item in new[]{(5,"아이쿠…","Wake"),(7,"가게에서 깜빡 잠들어버렸네…","Embarrassed"),(11,"오늘은 뭔가 특별한 주문이 들어올 것만 같은 느낌이 드는 걸?","Expectation")})
+            foreach(var item in new[]{(5,"아이쿠…","Wake","01_groggy"),(7,"가게에서 깜빡 잠들어버렸네…","Embarrassed","02_embarrassed"),(11,"오늘은 뭔가 특별한 주문이 들어올 것만 같은 느낌이 드는 걸?","Expectation","03_hopeful")})
             {
                 yield return Until(()=>GameObject.Find("Dialogue")!=null && GameObject.Find("Dialogue").GetComponent<Text>().text==item.Item2);
+                StagePortraitAssertions.Shows("Dialogue","버거 셰프",item.Item4);
                 Assert.AreSame(frames[item.Item1],actor.sprite);Assert.AreEqual(remaining,flow.Session.RemainingSeconds,.01);
                 Assert.AreEqual(0,run.Batch.BatchNumber);Capture(item.Item3);
             }

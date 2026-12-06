@@ -24,6 +24,7 @@ namespace CookAndRun.Cooking
         private bool transferring;
         private readonly KitchenInventoryState loose = new KitchenInventoryState(int.MaxValue);
         private readonly List<PackedBag> bags = new List<PackedBag>();
+        private readonly Dictionary<string, PackedBag> transferred = new Dictionary<string, PackedBag>();
         private readonly ReadOnlyCollection<PackedBag> readOnlyBags;
         /// <summary>프론트가 화면을 열 때 읽는 대기 음식 수와 가방의 봉투 최대 개수(개). 공간은 생성 시 지정한다.</summary>
         public int Count => loose.Count;
@@ -36,6 +37,8 @@ namespace CookAndRun.Cooking
         }
         /// <summary>포장대가 원본 보관함을 넘겨 완성 음식만 일괄 이동. 실패는 0, 성공은 개수. 패티와 버거 기록은 보존한다.</summary>
         public int Deposit(KitchenInventoryState source) => source == null || transferring ? 0 : source.MoveFinishedFoodsTo(loose);
+        /// <summary>자동 튀김 수신 담당이 완성품 한 개를 입고한다. 인계 중/공간 부족은 false, 성공 때만 true다.</summary>
+        public bool TryAddAutomaticFries() => !transferring && loose.TryAdd(FoodItem.FrenchFries);
         /// <summary>표시 담당이 0 기반 대기 슬롯을 조회. 범위 밖이면 None/null이다.</summary>
         public FoodItem GetItem(int index) => loose.GetItem(index);
         public BurgerRecipe GetBurger(int index) => loose.GetBurger(index);
@@ -47,11 +50,36 @@ namespace CookAndRun.Cooking
             int moved=0;transferring=true;
             try {
                 for(int i=0;i<bags.Count;) {
-                    if(!accept(bags[i]))break;
+                    var bag = bags[i];
+                    if(!accept(bag))break;
+                    transferred.Add(bag.Id, bag);
                     bags.RemoveAt(i);moved++;
                 }
             } finally {transferring=false;}
             return moved;
+        }
+        /// <summary>포장대가 봉투 ID와, 이미 인계한 봉투를 회수하는 함수를 전달한다. 회수 거절·없는 ID는 false다.
+        /// 성공 때만 레시피와 음료 종류를 원래대로 포장 대기에 복원한다.</summary>
+        public bool TryUnpack(string id, Func<string, bool> recall)
+        {
+            if (transferring || string.IsNullOrEmpty(id)) return false;
+            int index = bags.FindIndex(bag => bag.Id == id);
+            PackedBag source = index >= 0 ? bags[index] :
+                transferred.TryGetValue(id, out var carried) ? carried : null;
+            if (source == null || source.Contents.Count > loose.Capacity - loose.Count) return false;
+            transferring = true;
+            try
+            {
+                if (index >= 0) bags.RemoveAt(index);
+                else
+                {
+                    if (recall == null || !recall(id)) return false;
+                    transferred.Remove(id);
+                }
+                loose.RestorePackedFoods(source.Contents);
+                return true;
+            }
+            finally { transferring = false; }
         }
         /// <summary>포장 버튼 담당이 선택된 대기 슬롯 번호(0 기반)를 전달한다. 중복/잘못된 번호/빈 선택/가방 만원이면
         /// 상태를 바꾸지 않고 false와 bag=null. 성공하면 선택 음식만 한 봉투로 묶는다. 화면은 재차 차감하지 않는다.</summary>

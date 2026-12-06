@@ -9,6 +9,25 @@ namespace CookAndRun.Progression
     /// 공통 전환 표현은 프론트가 등록하며 백엔드는 UI 없이도 로드한다.</summary>
     public static class GameplayLoadingBridge
     {
+        /// <summary>결승 주방 설치 시 사용하는 A 관리자. 해제 시에는 ExistingBusinessFlow를 읽는다.</summary>
+        public static GameFlowController BusinessFlow => GameFlowController.EnsureExists();
+        /// <summary>씬 해제 담당이 읽는다. 관리자가 없으면 null이며 새로 생성하지 않는다.</summary>
+        public static GameFlowController ExistingBusinessFlow => GameFlowController.Instance;
+        /// <summary>조리·이동 담당의 씬 이름 판별. 일반 주방과 결승 전용 주방이면 true다.</summary>
+        public static bool IsKitchenScene(string name) => name == "Kitchen" || IsStage5KitchenScene(name);
+        /// <summary>메뉴/이동 담당 읽기: 씬 이름(단위 없음)이 튜토리얼·1~5번 배달 또는 기존 배달 연습이면 true다.
+        /// 구독 없이 씬 진입 때 읽으며 알 수 없는 이름은 false다. 진행 상태는 변경하지 않는다.</summary>
+        public static bool IsDeliveryScene(string name) => name == "Tutorial_delivery" ||
+            name == "Stage1_Delivery" || name == "Stage2_Delivery" || name == "Stage3_Delivery" ||
+            name == "Stage4_Delivery" || name == "Stage5_Delivery" ||
+            name == "Stage1_Delivery_Practice" || name == "Stage3_Delivery_Practice";
+        /// <summary>이동 담당이 주방/배달 진입 때 읽는 공통 속도(월드 단위/초). x=걷기, y=달리기.
+        /// 본편과 튜토리얼 배달은 결승과 같은 5/7, 튜토리얼 주방은 4/5.6을 반환한다. 구독·상태 변경 없음.</summary>
+        public static Vector2 GameplayMovementSpeeds(string sceneName) =>
+            sceneName == "Kitchen" && CurrentChapterNumber <= 0
+                ? new Vector2(4f, 5.6f) : new Vector2(5f, 7f);
+        /// <summary>결승 배치 담당의 씬 이름 판별. 전용 주방에서만 true다.</summary>
+        public static bool IsStage5KitchenScene(string name) => name == "Stage5_Kitchen";
         /// <summary>공통 실패 화면 담당 읽기: 확정된 강제 실패 사유. 일반 실패/진행 중이면 빈 문자열이다.
         /// 새 화면에서도 현재 값을 읽으며 정산/저장을 변경하지 않는다.</summary>
         public static string StageFailureReason => GameFlowController.Instance?.Session.LastResult?.FailureReason ?? "";
@@ -18,6 +37,23 @@ namespace CookAndRun.Progression
         /// <summary>결과 화면의 사유 표시용 읽기. 제한시간이 있는 현재 회차의 시간이 0초일 때만 true.
         /// 관리자가 없으면 false. 새 화면도 즉시 읽을 수 있고 시간 변경/추가 Tick은 금지한다.</summary>
         public static bool StageTimeExpired => GameFlowController.Instance!=null && GameFlowController.Instance.Session.CurrentRules.HasTimeLimit && GameFlowController.Instance.Session.RemainingSeconds<=0;
+#if UNITY_EDITOR
+        /// <summary>에디터 플레이 메뉴 요청: 0~5번 실제 오프닝·게임을 시작하며 영구 저장을 차단한다.
+        /// true=시작, false=전환 중 재시도 또는 잘못된 번호. Play 종료 때 차단이 해제된다.</summary>
+        public static bool BeginEditorStagePlay(int stage) => GameFlowController.EnsureExists().BeginEditorStagePlay(stage);
+        /// <summary>에디터 메뉴 전용: 0은 저장 차단, 1~5는 해당 엔딩 예약, -1/-2는 1번/튜토리얼 오프닝, -3은 튜토리얼 완료 소개. 준비 전이면 false, 다음 에디터 업데이트에 재시도한다.</summary>
+        public static bool BeginEditorCutscenePreview(int endingStage)=>GameFlowController.EnsureExists().BeginEditorCutscenePreview(endingStage);
+#endif
+        /// <summary>5번 프론트/B 읽기: 오프닝 완료 후 입력 허용 여부. 구독 없이 현재 상태를 읽는다.</summary>
+        public static bool CanPreviewStage5 => GameFlowController.Instance!=null && GameFlowController.Instance.IsStage5OpeningReady && GameFlowController.Instance.CanAcceptActions;
+        /// <summary>5번 컷신 종료/스킵 담당: 시작 때 받은 token(회차 ID)으로 한 번 요청. 이전/중복/잘못된 씬이면 false.</summary>
+        public static bool CompleteStage5Opening(int token)=>GameFlowController.Instance!=null && GameFlowController.Instance.CompleteStage5Opening(token);
+        /// <summary>5번 미리보기 소유자가 시작 시 held=true, OnDisable 시 false 요청. owner는 소유 컴포넌트.
+        /// 오프닝과 독립 프리뷰의 시계만 보류하며 입력/점수/재화는 변경하지 않는다. 관리자 없음은 무시한다.</summary>
+        public static void HoldStage5PreviewClock(UnityEngine.Object owner,bool held)
+        {
+            if(GameFlowController.Instance!=null)GameFlowController.Instance.SetBusinessClockSuspended(owner,held);
+        }
         /// <summary>엔딩 프론트 매 프레임 조회. A의 예약 여부이며 UI/재화 변경 없음, 구독/해제 불필요.</summary>
         public static bool IsStage1EndingPending => GameFlowController.Instance != null && GameFlowController.Instance.IsStage1EndingPending;
         /// <summary>엔딩 시작 때 보관하는 회차 ID(단위 없음). 예약 없음은 -1.</summary>
@@ -30,6 +66,9 @@ namespace CookAndRun.Progression
 
         /// <summary>프론트/B 매 프레임 또는 새 화면에서 읽는 공통 엔딩 잠금. 구독 불필요, 시간/재화 변경 없음.</summary>
         public static bool IsEndingPending => GameFlowController.Instance!=null && GameFlowController.Instance.IsEndingPending;
+        /// <summary>전환 프론트가 매 프레임 읽는 엔딩 후 선택 복귀 상태. true 동안 주방과 로딩 그림을 드러내지 않는다.
+        /// 읽기 전용이며 구독 불필요. 완료/상태 변경은 A가 처리한다.</summary>
+        public static bool IsReturningFromEnding => GameFlowController.Instance!=null && GameFlowController.Instance.IsReturningFromEnding;
         /// <summary>2번 프론트 예약 조회. 새 화면에서 즉시 읽으며 구독/해제 불필요.</summary>
         public static bool IsStage2EndingPending => GameFlowController.Instance!=null && GameFlowController.Instance.IsStage2EndingPending;
         /// <summary>학교 엔딩 프론트 Update에서 읽기: 마지막 학생 수령/문 닫힘이 끝난 엔딩 예약만 true. 상태/시간/재화는 변경하지 않는다.</summary>
@@ -40,6 +79,38 @@ namespace CookAndRun.Progression
         public static bool ReturnToStage2EndingKitchen(int token) => GameFlowController.Instance!=null && GameFlowController.Instance.ReturnToStage2EndingKitchen(token);
         /// <summary>2번 종료/스킵 담당이 저장한 RunId로 완료 요청. 중복/이전 회차/로딩은 false. 보상·해금은 A만 처리한다.</summary>
         public static bool CompleteStage2Ending(int token) => GameFlowController.Instance!=null && GameFlowController.Instance.CompleteStage2Ending(token);
+
+        /// <summary>3번 프론트 예약 조회. 새 화면에서 즉시 읽으며 구독/해제 불필요.</summary>
+        public static bool IsStage3EndingPending => GameFlowController.Instance!=null && GameFlowController.Instance.IsStage3EndingPending;
+        /// <summary>3번 연출 시작 때 보관하는 RunId. 예약 없음은 -1.</summary>
+        public static int Stage3EndingToken => IsStage3EndingPending ? GameFlowController.Instance.Session.RunId : -1;
+        /// <summary>3번 암전 뒤 RunId로 주방 복귀 요청. 이전 회차/로딩/씬 누락은 false.</summary>
+        public static bool ReturnToStage3EndingKitchen(int token) => GameFlowController.Instance!=null && GameFlowController.Instance.ReturnToStage3EndingKitchen(token);
+        /// <summary>3번 종료/스킵 담당이 저장한 RunId로 완료 요청. 중복/이전 회차/로딩은 false. 보상·해금은 A만 처리한다.</summary>
+        public static bool CompleteStage3Ending(int token) => GameFlowController.Instance!=null && GameFlowController.Instance.CompleteStage3Ending(token);
+
+        /// <summary>프론트 매 프레임/새 화면 조회: 현재 챕터 번호. 세션 없으면 -1, 시간/재화 변경 없음.</summary>
+        public static int CurrentChapterNumber => GameFlowController.Instance!=null ? GameFlowController.Instance.Session.ChapterNumber : -1;
+        /// <summary>4번 프론트 읽기: 기존 성공 조건 충족 뒤의 예약 여부. 새 화면은 즉시 읽고 프레임마다 확인 가능하며 시간/재화는 변경하지 않는다.</summary>
+        public static bool IsStage4EndingPending => GameFlowController.Instance!=null && GameFlowController.Instance.IsStage4EndingPending;
+        /// <summary>4번 프론트: 재생 시작 때 보관하는 회차 토큰. 예약이 없으면 -1이며 완료 요청에 그대로 전달한다.</summary>
+        public static int Stage4EndingToken => IsStage4EndingPending ? GameFlowController.Instance.Session.RunId : -1;
+        /// <summary>4번 프론트: 종료/스킵 정리 뒤 호출. 현재 회차 정산을 한 번 확정하면 true, 중복/이전 토큰/로딩/미예약은 false. 추가 보상은 없다.</summary>
+        public static bool CompleteStage4Ending(int token) => GameFlowController.Instance!=null && GameFlowController.Instance.CompleteStage4Ending(token);
+        /// <summary>5번 엔딩 프론트 읽기. 성공 예약만 true. 활성화 시 현재 값을 읽고 Changed 알림은 GameFlowController에서 구독/해제한다.</summary>
+        public static bool IsStage5EndingPending => GameFlowController.Instance!=null && GameFlowController.Instance.IsStage5EndingPending;
+        /// <summary>프론트가 종료 화면의 회차 유효성을 확인할 때 읽는다. 관리자 없음은 -1, 구독 없이 현재 값을 읽으며 상태를 변경하지 않는다.</summary>
+        public static int CurrentRunToken => GameFlowController.Instance!=null ? GameFlowController.Instance.Session.RunId : -1;
+        /// <summary>프론트가 5번 엔딩 시작 시 보관할 회차 ID. 대기 없음은 -1이며 상태를 변경하지 않는다.</summary>
+        public static int Stage5EndingToken => IsStage5EndingPending ? GameFlowController.Instance.Session.RunId : -1;
+        /// <summary>프론트가 암전/스킵 정리 후 현재 토큰으로 호출. 실패/중복은 false, 성공은 기존 저장·결과 처리 한 번만 수행한다.</summary>
+        public static bool CompleteStage5Ending(int token) => GameFlowController.Instance!=null && GameFlowController.Instance.CompleteStage5Ending(token);
+        /// <summary>공통 엔딩 프론트 조회: 암전 대기 여부. 구독 불필요, 새 화면에서 즉시 읽는다.</summary>
+        public static bool IsGenericEndingPending => GameFlowController.Instance!=null && GameFlowController.Instance.IsGenericEndingPending;
+        /// <summary>공통 엔딩 시작 때 저장할 RunId. 대기 없으면 -1, 단위 없음.</summary>
+        public static int GenericEndingToken => IsGenericEndingPending ? GameFlowController.Instance.Session.RunId : -1;
+        /// <summary>공통 암전 완료 담당: 저장한 회차 ID로 결과 확정 요청. 중복/이전 회차는 false, 추가 보상 없음.</summary>
+        public static bool CompleteGenericEnding(int token) => GameFlowController.Instance!=null && GameFlowController.Instance.CompleteGenericEnding(token);
 
         /// <summary>실패 화면 담당이 매 프레임/새 화면 진입 때 읽는 본편 실패 여부. 인자·단위 없음.
         /// 관리자/회차가 없거나 성공/튜토리얼이면 false. 학교의 마지막 정산 반응 중에도 false로 기다리고 문 닫힘 뒤 true가 된다.
@@ -57,6 +128,24 @@ namespace CookAndRun.Progression
         /// <summary>이어하기 버튼 담당 호출. 인자 없음. true면 현재 회차 재개 또는 저장 해금 선택 화면/미완료 튜토리얼 로드.
         /// false면 저장 없음/전환 중/씬 누락이므로 메뉴 유지. 화면에서 재화·시간을 추가 변경하지 않는다.</summary>
         public static bool ContinueSavedGame() => GameFlowController.EnsureExists().ContinueSavedGame();
+        /// <summary>상점/조리 프론트의 읽기 전용 조회 창구. 현재 잔액·구매 단계만 읽으며 변경은 TryBuy로 요청한다.</summary>
+        public static GameSession ShopSession => GameFlowController.EnsureExists().Session;
+        /// <summary>B 자동 조리/트레이 담당이 시작·입고 직전에 읽는 패티 기계 구매 여부. 관리자 없음/미구매는 false.
+        /// 조회로 관리자를 생성하거나 저장/수량을 변경하지 않는다. 화면은 OnEnable에 ShopChanged 구독 후 즉시 조회하고 OnDisable에 해제한다.</summary>
+        public static bool HasAutomaticPattyMachine => GameFlowController.Instance != null &&
+            GameFlowController.Instance.Session.GetPurchaseLevel(ProgressionSettings.AutoPattyMachineId) > 0;
+        /// <summary>상점 표시용 등록 상품 목록. 보유 단계로 각 상품의 GetNextPrice를 호출해 다음 비용(원)을 읽는다.</summary>
+        public static System.Collections.Generic.IReadOnlyList<ShopItemDefinition> ShopOffers => GameFlowController.EnsureExists().Settings.shopItems;
+        /// <summary>상점 표시 담당이 OnEnable에서 구독하고 OnDisable에서 해제. 구독 직후 ShopSession을 읽는다.</summary>
+        public static event Action ShopChanged
+        {
+            add { GameFlowController.EnsureExists().Changed += value; }
+            remove { if (GameFlowController.Instance != null) GameFlowController.Instance.Changed -= value; }
+        }
+        /// <summary>상품 버튼 담당이 영구 ID로 구매를 요청한다. 성공 때만 true, 저장·잔액 처리를 화면에서 중복하지 않는다.</summary>
+        public static bool TryBuy(string id) => GameFlowController.EnsureExists().TryBuy(id);
+        /// <summary>상점 도구 선택 UI 요청. ID/1~보유 단계를 전달하며 성공 때만 true. 별도 비용 차감 없이 저장·ShopChanged로 갱신한다.</summary>
+        public static bool TrySetAppliedLevel(string id, int level) => GameFlowController.EnsureExists().TrySetAppliedLevel(id, level);
 
         /// <summary>선택 화면 프론트가 번호(0~5, 단위 없음)로 클리어 여부만 읽는다. 범위 오류는 false.
         /// 재선택/주문/재화/시간을 변경하지 않으며 표시용으로 사용한다.</summary>
@@ -74,17 +163,21 @@ namespace CookAndRun.Progression
             add { GameFlowController.EnsureExists().StageClearsChanged += value; }
             remove { if (GameFlowController.Instance != null) GameFlowController.Instance.StageClearsChanged -= value; }
         }
-        /// <summary>튜토리얼 설명 시작 버튼 담당 호출. true면 현재 설명 확인 수락, false면 중복/전환/다른 화면으로 무변경.
+        /// <summary>튜토리얼 오프닝 종료 담당 호출. true면 현재 설명 확인 수락, false면 중복/전환/다른 화면으로 무변경.
         /// 시계 잠금은 A가 관리하므로 프론트가 timeScale/시간을 직접 변경하지 않는다.</summary>
         public static bool ConfirmTutorialBriefing() => GameFlowController.EnsureExists().ConfirmTutorialBriefing();
-        /// <summary>스토리 직후 규칙 설명 확인 버튼 담당 호출. true면 규칙 확인 기록, false면 중복/잘못된 단계다.
+        /// <summary>스토리 종료 또는 규칙 확인 담당 호출. true면 규칙 확인 기록, false면 중복/잘못된 단계다.
         /// 소유 로딩 잠금은 설명창이 End로 해제하며 시간·재화를 직접 바꾸지 않는다.</summary>
         public static bool ConfirmTutorialRules() => GameFlowController.EnsureExists().ConfirmTutorialRules();
-        /// <summary>안내가 재연결 시 읽는 0번 패티 Space 요청 기록. 자동 완성 조건으로 쓰지 않으며 본편은 false다.</summary>
+        /// <summary>안내가 재연결 시 읽는 0번 패티 S 요청 기록. 자동 완성 조건으로 쓰지 않으며 본편은 false다.</summary>
         public static bool TutorialPattyLessonRead => IsTutorialMode && GameFlowController.Instance.TutorialPattyLessonRead;
-        /// <summary>안내가 재연결 시 읽는 0번 튀김 Space 요청 기록. 자동 완성 조건으로 쓰지 않으며 본편은 false다.</summary>
+        /// <summary>안내가 재연결 시 읽는 0번 재시도 튀김 S 요청 기록. 자동 완성 조건으로 쓰지 않으며 본편은 false다.</summary>
         public static bool TutorialFriesLessonRead => IsTutorialMode && GameFlowController.Instance.TutorialFriesLessonRead;
-        /// <summary>조리 안내의 Space 입력 담당. fries=true는 튀김, false는 패티이며 true일 때만 확인을 수락한다.
+        /// <summary>주방 B가 매 프레임 첫 과열 대사를 넘겼는지 확인한다. 튜토리얼 외에는 false다.</summary>
+        public static bool TutorialBurnExplained => IsTutorialMode && GameFlowController.Instance.TutorialBurnExplained;
+        /// <summary>안내 담당이 탄 패티 대사의 Space 입력에서 호출한다. 인자 없음. 다른 단계·정지·중복은 false다.</summary>
+        public static bool ConfirmTutorialBurn() => IsTutorialMode && GameFlowController.Instance.ConfirmTutorialBurn();
+        /// <summary>조리 안내의 S 입력 담당. fries=true는 재시도 튀김, false는 패티이며 true일 때만 확인을 수락한다.
         /// 실패는 무변경. 안내는 로딩 잠금을 만들지 않으며 일반 이동과 조리를 유지한다.</summary>
         public static bool ConfirmTutorialCookingLesson(bool fries) => GameFlowController.EnsureExists().ConfirmTutorialCookingLesson(fries);
         /// <summary>조리 시간 소유자 B가 Cooking 슬롯 Tick 전에 호출. fries=true는 튀김, false는 패티.
@@ -108,6 +201,17 @@ namespace CookAndRun.Progression
         public static bool StartStage2Opening() => GameFlowController.EnsureExists().StartStage2Opening();
         /// <summary>2번 완료/스킵 담당이 시작 때 저장한 RunId로 요청. 중복/이전 회차는 false. 시계와 주문을 추가 변경하지 않는다.</summary>
         public static bool CompleteStage2Opening(int token) => GameFlowController.Instance != null && GameFlowController.Instance.CompleteStage2Opening(token);
+        /// <summary>공통 로더 없이 Stage4_Start에 도착했을 때 자동 진입 담당이 실제 로드 완료 후 한 번 호출한다. 인자 없음.
+        /// 선택한 4번 회차를 유지해 Kitchen으로 이어 가며, 중복/다른 씬/다른 회차는 false·무변경이다.</summary>
+        public static bool ContinueStage4StartToKitchen() => GameFlowController.EnsureExists().ContinueStage4StartToKitchen();
+        /// <summary>3번 프론트 읽기: 예약 여부. 새 씬에서도 즉시 조회하며 구독/해제 불필요, 시간/재화 변경 없음.</summary>
+        public static bool IsStage3OpeningPending => GameFlowController.Instance != null && GameFlowController.Instance.IsStage3OpeningPending;
+        /// <summary>3번 연출 시작 때 보관할 RunId(단위 없음). 예약 없음은 -1, 구독 불필요.</summary>
+        public static int Stage3OpeningToken => IsStage3OpeningPending ? GameFlowController.Instance.Session.RunId : -1;
+        /// <summary>3~5번 직접 진입 담당: stageNumber(3~5, 기본 3)로 기존 준비 씬/주방 이동 요청. 중복/전환/잘못된 번호·씬은 false.</summary>
+        public static bool StartStage3Opening(int stageNumber = 3) => GameFlowController.EnsureExists().StartStage3Opening(stageNumber);
+        /// <summary>3번 완료/스킵 담당이 시작 때 저장한 RunId로 요청. 중복/이전 회차는 false. 시계와 주문을 추가 변경하지 않는다.</summary>
+        public static bool CompleteStage3Opening(int token) => GameFlowController.Instance != null && GameFlowController.Instance.CompleteStage3Opening(token);
         /// <summary>1번 연출 프론트 읽기: 선택 버튼에서 예약한 입력/시계 잠금. 구독은 별도로 필요 없으며 새 화면도 즉시 읽는다.</summary>
         public static bool IsStage1OpeningPending => GameFlowController.Instance != null && GameFlowController.Instance.IsStage1OpeningPending;
         /// <summary>오프닝 프론트 읽기: 연출 잠금을 제외한 실제 씬 로딩/페이드 여부. false가 된 뒤 연출을 시작한다.</summary>
@@ -128,6 +232,8 @@ namespace CookAndRun.Progression
         public static bool SetSystemMenuOpen(bool open) => GameFlowController.EnsureExists().SetSystemMenuOpen(open);
         /// <summary>전역 메뉴의 선택/메인 메뉴 버튼 연결. 전환 실패 시 false이며 현재 씬을 유지한다.</summary>
         public static bool ReturnToStageSelection() => GameFlowController.EnsureExists().ReturnToStageSelection();
+        /// <summary>ESC 메뉴에서 현재 스테이지를 다시 시작한다. 진행 중/실패 상태에 맞춰 재도전 또는 재선택 흐름을 사용한다.</summary>
+        public static bool RetryCurrentStage() => GameFlowController.EnsureExists().RetryCurrentStage();
         /// <summary>전역 메뉴 버튼 요청. 인자/반환값 없음, 전환 중이면 관리자가 요청을 무시한다.</summary>
         public static void ReturnToMenu() => GameFlowController.EnsureExists().ReturnToMenu();
         /// <summary>관측 프론트가 실제 수행값(월드 거리/개수)으로 안내 진행을 요청한다. 재화/음식을 수정하지 않는다.</summary>
@@ -175,9 +281,9 @@ namespace CookAndRun.Progression
         public static int Begin() => GameFlowController.EnsureExists().BeginLoading();
         /// <summary>이전 회차의 완료 콜백은 새 회차의 로딩을 해제하지 않는다.</summary>
         public static void End(int token) {if(GameFlowController.Instance!=null)GameFlowController.Instance.EndLoading(token);}
-        /// <summary>학교 포장 담당이 열 때 요청. 입력만 잠그고 시간은 계속 흐른다. 실패 -1, 성공은 닫기 때 쓸 회차 토큰이다.</summary>
+        /// <summary>학교·결승 포장 담당이 열 때 요청. 입력만 잠그고 시간은 계속 흐른다. 실패 -1, 성공은 닫기 때 쓸 회차 토큰이다.</summary>
         public static int BeginSchoolPacking(UnityEngine.Object owner) => GameFlowController.EnsureExists().BeginSchoolPacking(owner);
-        /// <summary>학교 포장 담당 매 프레임 조회. 이전 회차/종료/해제라면 false이므로 창을 닫는다. 조회만 하며 구독 불필요.</summary>
+        /// <summary>학교·결승 포장 담당 매 프레임 조회. 이전 회차/종료/해제라면 false이므로 창을 닫는다. 조회만 하며 구독 불필요.</summary>
         public static bool OwnsSchoolPacking(UnityEngine.Object owner,int token) => GameFlowController.Instance!=null && GameFlowController.Instance.OwnsSchoolPacking(owner,token);
         /// <summary>학교 포장 선택/메모/확정 담당이 직전에 읽는 입력 허용 여부. 일시정지/실제 로딩/종료는 false다.</summary>
         public static bool CanUseSchoolPacking(UnityEngine.Object owner,int token) => GameFlowController.Instance!=null && GameFlowController.Instance.CanUseSchoolPacking(owner,token);
@@ -187,7 +293,7 @@ namespace CookAndRun.Progression
         /// 실제 씬 전환·중첩 로딩·일시정지·정산 중에는 false다. 토큰 소유 확인은 호출자가 담당한다.</summary>
         public static bool CanUseOwnedOverlay(int runToken) => GameFlowController.Instance!=null &&
             GameFlowController.Instance.Session.RunId==runToken &&
-            !GameFlowController.Instance.IsStage1OpeningPending && !IsStage2OpeningPending && !IsEndingPending &&
+            !GameFlowController.Instance.IsStage1OpeningPending && !IsStage2OpeningPending && !IsStage3OpeningPending && !IsEndingPending &&
             !GameFlowController.Instance.IsSwitchingScene && !GameFlowController.Instance.Session.IsPaused &&
             GameFlowController.Instance.Session.LoadingDepth==1 &&
             (!GameFlowController.Instance.HasRun || GameFlowController.Instance.Session.State==SessionState.Playing);
@@ -197,7 +303,7 @@ namespace CookAndRun.Progression
         {
             var flow = GameFlowController.Instance;
             return flow == null || (!flow.IsSwitchingScene && !flow.Session.IsPaused &&
-                !flow.IsStage1OpeningPending && !IsStage2OpeningPending && !flow.IsEndingPending &&
+                !flow.IsStage1OpeningPending && !IsStage2OpeningPending && !IsStage3OpeningPending && !flow.IsEndingPending &&
                 (!flow.HasRun || flow.Session.State == SessionState.Playing) &&
                 (flow.Session.LoadingDepth == 0 || (ownedPackingOverlay && flow.Session.LoadingDepth == 1)));
         }
@@ -207,6 +313,6 @@ namespace CookAndRun.Progression
         /// 실제 씬 로딩 여부는 IsSceneLoading을 읽는다. 화면에서 직접 수정하지 않는다.</summary>
         public static bool IsLoading => GameFlowController.Instance!=null &&
             (GameFlowController.Instance.IsSwitchingScene || GameFlowController.Instance.Session.LoadingDepth>0 || GameFlowController.Instance.IsSchoolPackingOpen ||
-             GameFlowController.Instance.IsStage1OpeningPending || IsStage2OpeningPending || IsEndingPending);
+             GameFlowController.Instance.IsStage1OpeningPending || IsStage2OpeningPending || IsStage3OpeningPending || IsEndingPending);
     }
 }

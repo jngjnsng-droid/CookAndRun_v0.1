@@ -15,6 +15,15 @@ namespace CookAndRun.Cooking
         private Sprite croppedFrame, croppedPatty;
         private Sprite[] itemSprites;
         private bool subscribed;
+        private CanvasGroup packingVisibility;
+
+        /// <summary>포장 화면이 열리는 동안 조리 보관함 표시와 클릭만 숨긴다. 닫을 때 false로 복원한다.</summary>
+        public void SetCoveredByPacking(bool covered)
+        {
+            if (packingVisibility == null) packingVisibility = gameObject.AddComponent<CanvasGroup>();
+            packingVisibility.alpha = covered ? 0 : 1;
+            packingVisibility.blocksRaycasts = packingVisibility.interactable = !covered;
+        }
 
         /// <summary>설치 담당이 한 번 호출. 대상 보관함/기존 이미지/레이아웃 설정을 연결하며 아이템은 지급하지 않는다.</summary>
         public void Initialize(KitchenPattyInventory target, KitchenCookingConfig config)
@@ -99,7 +108,7 @@ namespace CookAndRun.Cooking
         {
             if (inventory == null || Time.timeScale <= 0) return;
             var flow = CookAndRun.Progression.GameFlowController.Instance;
-            if (flow != null && (flow.IsLoading || (flow.HasRun && !flow.CanAcceptActions))) return;
+            if (flow != null && flow.IsLoading) return;
             foreach (var window in ruleWindows)
                 if (window != null && window.IsOpen) return;
             var hud = CookAndRun.Delivery.Stage1Run.Instance == null ? null : CookAndRun.Delivery.Stage1Run.Instance.hud;

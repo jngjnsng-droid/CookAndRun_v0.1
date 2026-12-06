@@ -5,22 +5,56 @@ namespace CookAndRun.Delivery
     /// <summary>표시 전용 배치 도우미. 서로 다른 Canvas의 실제 사각형을 같은 좌표로 바꾸며 게임 상태는 변경하지 않는다.</summary>
     public static class DeliveryUiLayout
     {
+        /// <summary>공통 배치 담당 읽기: 현재 주택가 1인칭. 없으면 null. 주문·시간·정산에는 관여하지 않는다.</summary>
+        public static DeliveryFirstPersonPresentation ResidentialFirstPerson {
+            get {foreach(var p in Object.FindObjectsByType<DeliveryFirstPersonPresentation>(FindObjectsSortMode.None))if((p.stage3Art!=null || p.IsParkView) && p.IsOpen)return p;return null;}
+        }
+        struct SavedVisibility {public float alpha;public bool interactable,raycasts;}
+        static readonly Dictionary<CanvasGroup,SavedVisibility> residentialHidden=new Dictionary<CanvasGroup,SavedVisibility>();
+        /// <summary>1인칭 Open/Close 및 공통 LateUpdate 마지막 경로에서 호출. 원래 CanvasGroup 값을 보존/복원하며 활성 상태와 시계는 변경하지 않는다.</summary>
+        public static void SyncResidentialHud()
+        {
+            var p=ResidentialFirstPerson;
+            if(p==null) {
+                foreach(var pair in residentialHidden)if(pair.Key!=null){pair.Key.alpha=pair.Value.alpha;pair.Key.interactable=pair.Value.interactable;pair.Key.blocksRaycasts=pair.Value.raycasts;}
+                residentialHidden.Clear();return;
+            }
+            foreach(var hud in Object.FindObjectsByType<Stage1HUD>(FindObjectsSortMode.None)) {
+                HideResidential(hud.HeaderRect);HideResidential(hud.orders.transform);
+            }
+            var view=p.GetComponentInParent<TutorialDeliveryView>();if(view!=null)HideResidential(view.receiptButton.transform);
+        }
+        static void HideResidential(Transform target)
+        {
+            if(target==null)return;var g=target.GetComponent<CanvasGroup>();if(g==null)g=target.gameObject.AddComponent<CanvasGroup>();
+            if(!residentialHidden.ContainsKey(g))residentialHidden[g]=new SavedVisibility{alpha=g.alpha,interactable=g.interactable,raycasts=g.blocksRaycasts};
+            g.alpha=0;g.interactable=g.blocksRaycasts=false;
+        }
+        /// <summary>기존 View의 공통 배치가 끝난 뒤 HUD 표시만 동기화한다. 메뉴/가방/내용/확인의 위치는 덮어쓰지 않는다.</summary>
+        public static void LayoutResidentialFirstPerson(TutorialDeliveryView view) { SyncResidentialHud(); }
         /// <summary>안내 표시 담당이 Awake에 등록하고 파괴 시 해제하는 기존 카드 참조. 다른 패널은 이 영역을 피한다.</summary>
         public static RectTransform GuideCard { get; set; }
-        /// <summary>배달 View/안내 담당이 LateUpdate 배치 전에 호출. 기존 카드를 우측 상단에 고정하고
-        /// 실제 미니맵/타이머 아래 여유를 확보한다. 다른 창이 이 영역을 피하며 안내 대상 위치는 카드에 영향을 주지 않는다.</summary>
-        public static void PositionDeliveryGuide()
+        /// <summary>튜토리얼 안내와 배달 View가 배치 전에 호출한다. avoidHud=true는 상단에서 주문창을 피한 영역을 사용한다.
+        /// 반환값은 없으며 창이 없거나 숨겨져 있으면 아무 처리도 하지 않는다.</summary>
+        public static void PositionDeliveryGuide(bool avoidHud = false)
         {
-            if(!Visible(GuideCard))return;
-            var root=GuideCard.GetComponentInParent<Canvas>().transform as RectTransform;
-            var area=root.rect;var size=GuideCard.rect.size;
-            float x=area.xMax-20-size.x*.5f,top=area.yMax-20;
-            var fixedHud=new List<Rect>();
-            foreach(var map in Object.FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))Reserve(fixedHud,map.panel,root,16);
-            foreach(var hud in Object.FindObjectsByType<Stage1HUD>(FindObjectsSortMode.None))Reserve(fixedHud,hud.TimerRect,root,16);
-            foreach(var r in fixedHud)if(r.xMax>x-size.x*.5f && r.xMin<x+size.x*.5f)top=Mathf.Min(top,r.yMin);
-            GuideCard.anchorMin=GuideCard.anchorMax=GuideCard.pivot=Vector2.one*.5f;
-            GuideCard.anchoredPosition=new Vector2(x,top-size.y*.5f);
+            if (!Visible(GuideCard)) return;
+            AlignTutorialCard(GuideCard);
+            if (!avoidHud || GuideCard.parent is not RectTransform root) return;
+            var area = root.rect;
+            var size = GuideCard.rect.size;
+            var defaultCenter = new Vector2(0, area.yMax - size.y * .5f);
+            var center = Place(area,size,defaultCenter + Vector2.down * 24,HudObstacles(root,GuideCard));
+            GuideCard.anchoredPosition = center - defaultCenter;
+        }
+
+        /// <summary>튜토리얼 연출·조리 안내 담당이 생성 시 호출한다. card를 부모 Canvas의 상단 중앙에서
+        /// 24 UI 단위 아래에 둔다. 반환값은 없으며 null이면 건너뛴다.</summary>
+        public static void AlignTutorialCard(RectTransform card)
+        {
+            if (card == null) return;
+            card.anchorMin = card.anchorMax = card.pivot = new Vector2(.5f, 1);
+            card.anchoredPosition = new Vector2(0, -24);
         }
         /// <summary>표시 담당: 활성 UI인지 검사한다. 숨긴 Canvas/CanvasGroup도 제외하며 데이터 갱신에는 사용하지 않는다.</summary>
         public static bool Visible(RectTransform rect)
@@ -74,24 +108,25 @@ namespace CookAndRun.Delivery
         {
             if(!Visible(target))return;var r=Bounds(target,root);r.min-=Vector2.one*gap;r.max+=Vector2.one*gap;obstacles.Add(r);
         }
-        /// <summary>표시 담당: 현재 타이머·미니맵·배달 모달의 실제 영역을 수집한다. exclude는 배치 중인 자신의 패널이다.</summary>
+        /// <summary>표시 담당: 현재 타이머·주문창·배달 모달의 실제 영역을 수집한다. exclude는 배치 중인 자신의 패널이다.</summary>
         public static List<Rect> HudObstacles(RectTransform root,RectTransform exclude=null,bool includeGuide=false)
         {
             var result=new List<Rect>();
             foreach(var hud in Object.FindObjectsByType<Stage1HUD>(FindObjectsSortMode.None)) {
                 Reserve(result,hud.TimerRect,root);
                 var orderPanel=hud.ordersPanel.transform as RectTransform;
-                if(Stage1Run.Instance!=null && (Stage1Run.Instance.IsTutorial || Stage1Run.Instance.IsSchool) && orderPanel!=exclude)Reserve(result,orderPanel,root);
+                if(Stage1Run.Instance!=null && (Stage1Run.Instance.IsTutorial || Stage1Run.Instance.IsSchool || Stage1Run.Instance.StageNumber==1 || ResidentialFirstPerson!=null || hud.UsesParkDeliveryLayout) && orderPanel!=exclude)Reserve(result,orderPanel,root);
             }
             foreach(var delivery in Object.FindObjectsByType<Stage1DeliveryController>(FindObjectsSortMode.None))
                 if(delivery.selectedReceiptLabel!=null && delivery.selectedReceiptLabel.rectTransform!=exclude)
                     Reserve(result,delivery.selectedReceiptLabel.rectTransform,root);
-            foreach(var map in Object.FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))Reserve(result,map.panel,root);
             foreach(var view in Object.FindObjectsByType<TutorialDeliveryView>(FindObjectsSortMode.None)) {
-                foreach(var rect in new[]{view.receiptButton.transform as RectTransform,view.minimapHud,view.receiptPanel.transform as RectTransform,
+                foreach(var rect in new[]{view.receiptButton.transform as RectTransform,view.receiptPanel.transform as RectTransform,
                     view.window.transform as RectTransform,view.actionArea.transform as RectTransform,view.prompt.transform as RectTransform,
                     view.tooltip.transform as RectTransform,view.speech})
-                    if(rect!=exclude)Reserve(result,rect,root);
+                    // 봉투 상세가 가방을 피한다. 반대로 가방이 상세를 피하면 hover한 슬롯이 마우스 밑에서 이동한다.
+                    if(rect!=exclude && !(exclude==view.window.transform && rect==view.tooltip.transform && view.bagArea.activeInHierarchy))
+                        Reserve(result,rect,root);
             }
             if(includeGuide && GuideCard!=exclude)Reserve(result,GuideCard,root);
             return result;

@@ -19,12 +19,12 @@ namespace CookAndRun.Opening
         int token;
         bool running, skip, captured;
         GameObject canvasRoot, actorRoot;
-        Image fade, phone, backdrop, speech;
-        Text dialogue; RectTransform viewport;
+        Image fade, phone, backdrop;
+        StageCutsceneDialogue dialogue;
+        RectTransform viewport;
         readonly Image[] cards=new Image[3];
         float reviewScroll; int visibleCards;
         bool ownsSettings;
-        Sprite speechSprite;
         Camera view;
         CinemachineBrain brain;
         PlayerMovement movement;
@@ -55,7 +55,7 @@ namespace CookAndRun.Opening
                 StartCoroutine(Play());
             }
             if(running && settings != null && settings.allowSpaceSkip && Keyboard.current != null &&
-                Keyboard.current.spaceKey.wasPressedThisFrame) Skip();
+                Keyboard.current.spaceKey.wasPressedThisFrame && !GameplayLoadingBridge.IsSystemMenuOpen) Skip();
         }
         /// <summary>프론트 스킵 입력 담당: 재생 중 호출. 인자/반환 없음, 중복은 무해하다.
         /// 주방 로딩은 마친 뒤 A 완료를 한 번 요청한다. 재화/시간을 직접 변경하지 않는다.</summary>
@@ -67,7 +67,7 @@ namespace CookAndRun.Opening
             {
                 if(settings==null){settings=ScriptableObject.CreateInstance<Stage2EndingSettings>();ownsSettings=true;}
                 BuildUI();
-                yield return Animate(settings.fadeSeconds,t=>SetFade(t));SetFade(1);
+                yield return Animate(settings.fadeSeconds, t => { SetFade(t); CookAndRun.Presentation.SceneTransition.CoverMusic(t); });SetFade(1);
                 if(!Current || !GameplayLoadingBridge.ReturnToStage2EndingKitchen(token))yield break;
                 while(Current && (GameplayLoadingBridge.IsSceneLoading || GameplayLoadingBridge.IsTransitionActive))yield return null;
                 if(!Current)yield break;
@@ -75,6 +75,7 @@ namespace CookAndRun.Opening
                 if(settings.characterFrames==null || settings.characterFrames.Length!=12 || Array.Exists(settings.characterFrames,f=>f==null) || !Capture())
                 { Debug.LogWarning("Stage2Ending: 캐릭터 참조 누락. 주방 복귀 후 기존 성공 결과로 연결합니다.");yield break; }
                 yield return Animate(settings.fadeSeconds,t=>SetFade(1-t));SetFade(0);
+                CookAndRun.Presentation.SceneTransition.RevealCoveredMusic();
                 yield return Pose(0);yield return Pose(1);
                 Bounds bounds=settings.characterFrames[0].bounds;
                 foreach(var frame in settings.characterFrames)bounds.Encapsulate(frame.bounds);
@@ -88,10 +89,10 @@ namespace CookAndRun.Opening
                     view.orthographicSize=Mathf.Lerp(cameraSize,size,ease);
                 });
                 yield return Animate(FrameSeconds(2),null);
-                yield return Pose(3);Say(settings.checkLine);yield return Animate(settings.checkDialogueSeconds,null);Say(null);
+                yield return Pose(3);Say(settings.checkLine, StagePortrait.ReadingReviews);yield return Animate(settings.checkDialogueSeconds,null);Say(null);
                 actor.sprite=settings.characterFrames[4];PlaySound(settings.surpriseSound,settings.surpriseVolume);
                 yield return Animate(FrameSeconds(4),null);
-                yield return Pose(5);Say(settings.surpriseLine);yield return Animate(settings.surpriseDialogueSeconds,null);Say(null);
+                yield return Pose(5);Say(settings.surpriseLine, StagePortrait.ReviewSurprise);yield return Animate(settings.surpriseDialogueSeconds,null);Say(null);
                 if(!skip && Current && settings.phoneScreen!=null)
                 {
                     yield return Animate(settings.phoneFadeSeconds,t=>SetFade(t));
@@ -118,8 +119,8 @@ namespace CookAndRun.Opening
                     yield return Animate(settings.phoneFadeSeconds,t=>SetFade(1-t));
                 }
                 yield return Pose(6);yield return Pose(7);yield return Pose(8);yield return Pose(9);
-                Say(settings.resolveLine);yield return Animate(settings.resolveDialogueSeconds,null);
-                Say(settings.cheerLine);
+                Say(settings.resolveLine, StagePortrait.ReviewProud);yield return Animate(settings.resolveDialogueSeconds,null);
+                Say(settings.cheerLine, StagePortrait.Cheer);
                 Vector3 foot=actor.transform.position;
                 for(int beat=0;beat<2 && !skip && Current;beat++)
                 {
@@ -128,9 +129,9 @@ namespace CookAndRun.Opening
                 }
                 actor.transform.position=foot;
                 yield return Animate(settings.finalHoldSeconds,null);Say(null);
-                yield return Animate(settings.finalFadeSeconds,t=>SetFade(Mathf.SmoothStep(0,1,t)));SetFade(1);
+                yield return Animate(settings.finalFadeSeconds,t=>{float cover=Mathf.SmoothStep(0,1,t);SetFade(cover);CookAndRun.Presentation.SceneTransition.CoverMusic(cover);});SetFade(1);
             }
-            finally { Finish(); }
+            finally { if(running && isActiveAndEnabled && Current)StartCoroutine(CookAndRun.Presentation.SceneTransition.RevealResult(Finish));else Finish(); }
         }
         float FrameSeconds(int i)=>settings.frameSeconds!=null && i<settings.frameSeconds.Length?Mathf.Max(0,settings.frameSeconds[i]):.3f;
         IEnumerator Pose(int i){if(!skip && Current)actor.sprite=settings.characterFrames[i];yield return Animate(FrameSeconds(i),null);}
@@ -141,7 +142,8 @@ namespace CookAndRun.Opening
             {elapsed+=Time.unscaledDeltaTime;update?.Invoke(Mathf.Clamp01(elapsed/Mathf.Max(.001f,seconds)));yield return null;}
             update?.Invoke(1);
         }
-        void Say(string line){speech.gameObject.SetActive(!string.IsNullOrEmpty(line));dialogue.text=line??"";}
+        void Say(string line, StagePortrait portrait = StagePortrait.None, string speaker = "버거 셰프")
+            => dialogue.Show(line, portrait, speaker);
         void PlaySound(AudioClip clip,float volume){if(!skip && Current && clip!=null)sound.PlayOneShot(clip,volume);}
         void LayoutCards(int entering=-1,float rise=0)
         {
@@ -189,7 +191,7 @@ namespace CookAndRun.Opening
             canvasRoot=new GameObject("Stage2EndingCanvas",typeof(RectTransform),typeof(Canvas),typeof(GraphicRaycaster));
             canvasRoot.transform.SetParent(transform,false);
             var scaler=canvasRoot.AddComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution=new Vector2(1280,720);scaler.matchWidthOrHeight=.5f;
+            scaler.referenceResolution=new Vector2(1920,1080);scaler.matchWidthOrHeight=.5f;
             var canvas=canvasRoot.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=32760;
             backdrop=Image("ReviewBackdrop",canvasRoot.transform);backdrop.color=settings.phoneBackdrop;backdrop.gameObject.SetActive(false);
             var area=new GameObject("PhoneFitArea",typeof(RectTransform)).GetComponent<RectTransform>();area.SetParent(canvasRoot.transform,false);
@@ -213,18 +215,9 @@ namespace CookAndRun.Opening
                 cards[i].gameObject.SetActive(false);
             }
             area.gameObject.SetActive(false);
-            speech=Image("Stage2EndingSpeech",canvasRoot.transform);
-            var texture=Resources.Load<Texture2D>("Opening/SpeechBubble");
-            if(texture!=null){speechSprite=Sprite.Create(texture,new Rect(35,110,texture.width-70,texture.height-250),Vector2.one*.5f,100);speech.sprite=speechSprite;}
-            speech.raycastTarget=false;speech.rectTransform.anchorMin=new Vector2(.06f,.73f);speech.rectTransform.anchorMax=new Vector2(.94f,.97f);
-            var textRoot=new GameObject("Stage2EndingDialogue",typeof(RectTransform),typeof(Text));textRoot.transform.SetParent(speech.transform,false);
-            dialogue=textRoot.GetComponent<Text>();dialogue.rectTransform.anchorMin=new Vector2(.07f,.24f);dialogue.rectTransform.anchorMax=new Vector2(.93f,.88f);
-            dialogue.rectTransform.offsetMin=dialogue.rectTransform.offsetMax=Vector2.zero;
-            dialogue.font=CookAndRun.Delivery.DeliveryReadableStyle.GameFont;dialogue.color=new Color(.22f,.1f,.04f);
-            dialogue.alignment=TextAnchor.MiddleCenter;dialogue.raycastTarget=false;dialogue.resizeTextForBestFit=true;
-            dialogue.resizeTextMinSize=14;dialogue.resizeTextMaxSize=30;dialogue.horizontalOverflow=HorizontalWrapMode.Wrap;Say(null);
+            dialogue = new StageCutsceneDialogue(canvasRoot.transform, "Stage2EndingSpeech", "Stage2EndingDialogue");
             fade=Image("Stage2EndingFade",canvasRoot.transform);SetFade(0);
-            sound=canvasRoot.AddComponent<AudioSource>();sound.playOnAwake=false;sound.spatialBlend=0;sound.mute=Application.isBatchMode;
+            sound=canvasRoot.AddComponent<AudioSource>(); CookAndRun.Audio.SettingsAudioRouting.Register(sound);sound.playOnAwake=false;sound.spatialBlend=0;sound.mute=Application.isBatchMode;
         }
         static Image Image(string name,Transform parent)
         {
@@ -251,11 +244,10 @@ namespace CookAndRun.Opening
             hiddenCanvases.Clear();
             if(actorRoot!=null)Destroy(actorRoot);
             if(canvasRoot!=null)Destroy(canvasRoot);
-            if(speechSprite!=null)Destroy(speechSprite);
             if(Current)GameplayLoadingBridge.CompleteStage2Ending(token);
             if(ownsSettings){Destroy(settings);settings=null;ownsSettings=false;}
             running=false;
         }
-        void OnDisable() { StopAllCoroutines(); Finish(); }
+        void OnDisable() { StopAllCoroutines(); Finish(); if (!GameplayLoadingBridge.IsReturningFromEnding) CookAndRun.Presentation.SceneTransition.RevealCoveredMusic(); }
     }
 }

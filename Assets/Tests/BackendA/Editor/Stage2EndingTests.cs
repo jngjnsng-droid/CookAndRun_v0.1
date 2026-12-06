@@ -16,6 +16,7 @@ using SessionState=CookAndRun.Progression.SessionState;
 
 public sealed class Stage2EndingTests
 {
+    [UnityTearDown] public IEnumerator StopPlay() { if(Application.isPlaying)yield return new ExitPlayMode(); }
     [SetUp] public void Save()=>TutorialTestActions.BeginSavedProfile(nameof(Stage2EndingTests),3);
     [TearDown] public void Restore()=>TutorialTestActions.EndSavedProfile(nameof(Stage2EndingTests));
     static Type EndingType=>AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CookAndRun.Opening.Stage2Ending")).First(t=>t!=null);
@@ -82,8 +83,9 @@ public sealed class Stage2EndingTests
                     order.payment==DeliveryPayment.Cash?(int?)(order.cashReceived-order.displayPrice):null),reason);
                 flow.PublishStage1Settlement();
             }
+            Assert.IsTrue(flow.IsStageClearPending);Assert.IsTrue(flow.ConfirmStageClear(token));
             Assert.IsTrue(flow.IsStage2EndingPending);Assert.IsFalse(flow.IsStage1EndingPending);Assert.IsFalse(flow.CanAcceptActions);
-            Assert.IsFalse(flow.IsStageCleared(2));Assert.IsFalse(flow.IsStageUnlocked(3));Assert.AreEqual(0,completed);
+            Assert.IsFalse(flow.IsStageCleared(2));Assert.AreEqual(1,completed);
             Assert.IsFalse(run.NextBatch());Assert.AreEqual(0,Time.timeScale);Assert.IsFalse(flow.CompleteStage2Ending(token-1));
             long wallet=flow.Session.Wallet;double remaining=flow.Session.RemainingSeconds;
             yield return Until(()=>GameObject.Find("Stage2EndingCanvas")!=null);
@@ -99,12 +101,13 @@ public sealed class Stage2EndingTests
                 if(mode==0)
                 {
                     yield return Until(()=>GameObject.Find("Stage2EndingDialogue")!=null && GameObject.Find("Stage2EndingDialogue").GetComponent<Text>().text=="정신없이 일만 하다 보니까 리뷰를 챙겨보지 못했네…");Capture("CheckPhone");
-                    yield return Until(()=>GameObject.Find("Stage2EndingDialogue")!=null && GameObject.Find("Stage2EndingDialogue").GetComponent<Text>().text=="어…? 리뷰가 이렇게 많이?!");Capture("Surprised");
+                    yield return Until(()=>GameObject.Find("Stage2EndingDialogue")!=null && GameObject.Find("Stage2EndingDialogue").GetComponent<Text>().text=="어…? 리뷰가 이렇게 많이?!");
+                    StagePortraitAssertions.Shows("Stage2EndingDialogue","버거 셰프","02_review_surprise");Capture("Surprised");
                 }
                 if(mode!=3)
                 {
                     yield return Until(()=>GameObject.Find("Stage2ReviewPhone")!=null);
-                    Assert.AreEqual(remaining,flow.Session.RemainingSeconds,.01);Assert.AreEqual(0,completed);
+                    Assert.AreEqual(remaining,flow.Session.RemainingSeconds,.01);Assert.AreEqual(1,completed);
                     Assert.IsNull(GameObject.Find("Stage2EndingSpeech"));
                     Assert.IsNotNull(GameObject.Find("ReviewViewport").GetComponent<RectMask2D>());
                     if(mode==2)EndingType.GetMethod("Skip").Invoke(ending,null);
@@ -126,16 +129,10 @@ public sealed class Stage2EndingTests
                     }
                 }
             }
-            yield return Until(()=>!flow.IsStage2EndingPending);
-            yield return null;
-            Assert.AreEqual("Kitchen",SceneManager.GetActiveScene().name);Assert.AreEqual(SessionState.Result,flow.Session.State);
-            Assert.IsTrue(flow.Session.LastResult.Passed);Assert.AreEqual(1,completed);Assert.AreEqual(wallet,flow.Session.Wallet);
-            Assert.AreEqual(3,flow.Session.CompletedOrders);Assert.AreEqual(1,run.Batch.BatchNumber);
-            Assert.AreEqual(30000,flow.Session.ChapterRevenue);
-            Assert.IsTrue(flow.IsStageCleared(2));Assert.IsTrue(flow.IsStageUnlocked(3));Assert.IsTrue(run.hud.resultPanel.activeSelf);
+            yield return Until(()=>SceneManager.GetActiveScene().name=="Stage_Select" && !flow.IsSwitchingScene);
+            Assert.AreEqual(1,completed);Assert.AreEqual(wallet,flow.Session.Wallet);
+            Assert.IsTrue(flow.IsStageCleared(2));
             Assert.IsFalse(flow.CompleteStage2Ending(token));Assert.IsFalse(flow.TryClearStage2());
-            Assert.IsTrue(GameObject.Find("Player").GetComponent<SpriteRenderer>().enabled);
-            Assert.IsTrue(Camera.main.GetComponents<Behaviour>().Single(b=>b.GetType().Name=="CinemachineBrain").enabled);
             Assert.IsNull(GameObject.Find("Stage2EndingCanvas"));
             if(mode==0)Capture("Success");
         }
@@ -157,13 +154,15 @@ public sealed class Stage2EndingTests
         yield return null;
         Assert.IsFalse(flow.IsStage2EndingPending);Assert.IsFalse(flow.Session.LastResult.Passed);Assert.IsFalse(flow.IsStageCleared(2));
     }
-    [UnityTest] public IEnumerator SuccessfulTimeExpiryDefersResultAndUnlockUntilEnding()
+    [UnityTest] public IEnumerator SuccessfulTimeExpiryDefersResultAndClearRecordUntilEnding()
     {yield return new EnterPlayMode();yield return StartRun();yield return TimeoutJourney();yield return new ExitPlayMode();}
     static IEnumerator TimeoutJourney()
     {
         var flow=Flow.Instance;int token=flow.Session.RunId,ended=0;
         flow.ChapterEnded+=r=>ended++;
-        for(int i=0;i<3;i++)Assert.IsTrue(flow.TrySettleStage1Order(new OrderOutcome(token,2,"timeout-success-"+i,10000)));
+        var rules=flow.Session.CurrentRules;
+        for(int i=0;i<rules.CompletedOrderTarget;i++)
+            Assert.IsTrue(flow.TrySettleStage1Order(new OrderOutcome(token,2,"timeout-success-"+i,rules.RevenueTarget)));
         // 정산 알림 전 시간 종료 경로도 성공 결과를 즉시 노출하지 않아야 한다.
         flow.Session.AdvanceTime(flow.Session.RemainingSeconds-.001);
         yield return Until(()=>flow.IsStage2EndingPending);
@@ -171,8 +170,8 @@ public sealed class Stage2EndingTests
         Assert.IsFalse(flow.ContinueFromResult());
         yield return Until(()=>GameObject.Find("Stage2EndingCanvas")!=null);
         EndingType.GetMethod("Skip").Invoke(Object.FindFirstObjectByType(EndingType),null);
-        yield return Until(()=>!flow.IsStage2EndingPending);
-        Assert.AreEqual(1,ended);Assert.IsTrue(flow.IsStageCleared(2));Assert.AreEqual("Kitchen",SceneManager.GetActiveScene().name);
+        yield return Until(()=>!flow.IsStage2EndingPending && SceneManager.GetActiveScene().name=="Stage_Select" && !flow.IsSwitchingScene);
+        Assert.IsTrue(flow.IsStageCleared(2));Assert.IsNull(GameObject.Find("Stage2EndingCanvas"));
     }
     static void Capture(string name,int width=1280,int height=720)
     {
@@ -186,5 +185,21 @@ public sealed class Stage2EndingTests
         float end=Time.realtimeSinceStartup+60;
         while(!ready() && Time.realtimeSinceStartup<end){TutorialTestActions.ClickBriefingIfVisible();yield return null;}
         Assert.IsTrue(ready(),"2번 엔딩 대기 시간 초과 · "+SceneManager.GetActiveScene().name);
+    }
+}
+
+internal static class StagePortraitAssertions
+{
+    internal static void Shows(string labelName, string speakerName, string textureName)
+    {
+        var label = GameObject.Find(labelName);
+        Assert.IsNotNull(label);
+        var panel = label.transform.parent;
+        Assert.AreEqual(0f, ((RectTransform)panel).anchorMin.y);
+        Assert.AreEqual(speakerName, panel.Find("Speaker").GetComponent<UnityEngine.UI.Text>().text);
+        var portrait = panel.Find("ChefPortrait").GetComponent<UnityEngine.UI.RawImage>();
+        Assert.IsTrue(portrait.isActiveAndEnabled);
+        Assert.IsNotNull(portrait.texture);
+        Assert.AreEqual(textureName.Normalize(), portrait.texture.name.Normalize());
     }
 }

@@ -15,7 +15,7 @@ namespace CookAndRun.Delivery.Editor
         const float OriginalWidth=28,Width=44,Spacing=7.5f;
         internal const float CameraHalfHeight=5.4f;
         static readonly float[] OriginalCenters={.079f,.29f,.5f,.71f,.92f};
-        [MenuItem("CookAndRun/Stage2/Expand Existing School Corridor")]
+        [MenuItem("CookAndRun/개발 도구/2 학교/기존 학교 복도 확장")]
         public static void ApplyExpandedCorridor()
         {
             var scene=EditorSceneManager.OpenScene("Assets/Scenes/Stage2_Delivery.unity");
@@ -34,7 +34,9 @@ namespace CookAndRun.Delivery.Editor
             if(stored==null){stored=mesh;AssetDatabase.CreateAsset(stored,Root+"SchoolCorridorExpanded.asset");}
             else {EditorUtility.CopySerialized(mesh,stored);Object.DestroyImmediate(mesh);EditorUtility.SetDirty(stored);}
             var material=AssetDatabase.LoadAssetAtPath<Material>(Root+"SchoolCorridorExpanded.mat");
-            if(material==null){material=new Material(Shader.Find("Sprites/Default"));AssetDatabase.CreateAsset(material,Root+"SchoolCorridorExpanded.mat");}
+            var shader = Shader.Find("CookAndRun/School Corridor Light");
+            if(material==null){material=new Material(shader);AssetDatabase.CreateAsset(material,Root+"SchoolCorridorExpanded.mat");}
+            else material.shader = shader;
             material.mainTexture=map.sprite.texture;material.color=map.color;EditorUtility.SetDirty(material);
             var display=map.transform.Find("Expanded Corridor Artwork");
             if(display==null) {

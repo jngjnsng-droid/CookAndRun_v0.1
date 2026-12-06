@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using CookAndRun.Progression;
 using CookAndRun.Cooking;
 using UnityEngine;
@@ -21,6 +22,8 @@ namespace CookAndRun.Presentation
         RenderTexture blurred, intermediate;
         Material ownedBlur;
         bool opening;
+        bool settingsOpenedDirectly;
+        const string FullscreenKey = "CookAndRun.Fullscreen";
         int operation;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatic() { instance = null; }
@@ -36,34 +39,103 @@ namespace CookAndRun.Presentation
             instance = this; DontDestroyOnLoad(gameObject);
             panel.SetActive(false); SceneManager.sceneLoaded += Loaded;
             if (blurMaterial != null) ownedBlur = new Material(blurMaterial);
-            volume.SetValueWithoutNotify(PlayerPrefs.GetFloat("CookAndRun.MasterVolume", AudioListener.volume));
-            AudioListener.volume = volume.value;
-            fullscreen.SetIsOnWithoutNotify(Screen.fullScreen);
-            volume.onValueChanged.AddListener(value => { AudioListener.volume = value; PlayerPrefs.SetFloat("CookAndRun.MasterVolume", value); });
-            fullscreen.onValueChanged.AddListener(value => { if (!Application.isEditor) Screen.fullScreen = value; });
+            bool useFullscreen = PlayerPrefs.GetInt(FullscreenKey, Screen.fullScreen ? 1 : 0) != 0;
+            fullscreen.SetIsOnWithoutNotify(useFullscreen);
+            if (!Application.isEditor && Screen.fullScreen != useFullscreen) Screen.fullScreen = useFullscreen;
+            settingsPanel.AddComponent<EnvironmentSettingsView>().Initialize(this);
+            fullscreen.onValueChanged.AddListener(value => {
+                PlayerPrefs.SetInt(FullscreenKey, value ? 1 : 0);
+                if (!Application.isEditor) Screen.fullScreen = value;
+            });
+            EnsureMenuChoices();
         }
-        void Loaded(Scene scene, LoadSceneMode mode) { if (GameplayLoadingBridge.IsSystemMenuOpen || opening) ResumeGame(); }
+        void EnsureMenuChoices()
+        {
+            if (choices == null) return;
+            var directButtons = new List<Button>();
+            foreach (var button in choices.GetComponentsInChildren<Button>(true))
+            {
+                if (button.transform.parent == choices.transform) directButtons.Add(button);
+            }
+            string[] labels = { "게임 재개", "스테이지 재도전", "스테이지 선택", "환경설정", "메인메뉴", "게임 종료" };
+            System.Action[] actions = { ResumeGame, RetryCurrentStage, SelectStage, OpenSettings, MainMenu, QuitGame };
+            for (int i = 0; i < labels.Length; i++)
+            {
+                Button button = null;
+                foreach (var candidate in directButtons)
+                {
+                    if (candidate.name == "PauseChoice" + i)
+                    {
+                        button = candidate;
+                        break;
+                    }
+                }
+                if (button == null)
+                {
+                    var template = directButtons.Count > 0 ? directButtons[0] : null;
+                    if (template == null) return;
+                    button = Instantiate(template, choices.transform);
+                    button.name = "PauseChoice" + i;
+                    button.transform.SetSiblingIndex(i);
+                    var label = button.GetComponentInChildren<Text>();
+                    if (label != null)
+                    {
+                        label.text = labels[i];
+                    }
+                }
+                var rect = button.GetComponent<RectTransform>();
+                if (rect != null)
+                {
+                    rect.anchorMin = new Vector2(0.5f, 0.5f);
+                    rect.anchorMax = new Vector2(0.5f, 0.5f);
+                    rect.anchoredPosition = new Vector2(0f, 110f - i * 78f);
+                    rect.sizeDelta = new Vector2(444f, 68f);
+                }
+                // 프리팹에 저장된 예전 메뉴 순서의 콜백까지 교체한다.
+                button.onClick = new Button.ButtonClickedEvent();
+                var action = actions[i];
+                button.onClick.AddListener(() => action.Invoke());
+                var buttonText = button.GetComponentInChildren<Text>();
+                if (buttonText != null) buttonText.text = labels[i];
+            }
+            var keep = new List<Transform>();
+            for (int i = 0; i < labels.Length; i++)
+            {
+                var target = choices.transform.Find("PauseChoice" + i);
+                if (target != null) keep.Add(target);
+            }
+            foreach (Transform child in choices.transform)
+            {
+                if (child.name.StartsWith("PauseChoice") && !keep.Contains(child)) DestroyImmediate(child.gameObject);
+            }
+        }
+        void Loaded(Scene scene, LoadSceneMode mode) { if (mode == LoadSceneMode.Single && (settingsOpenedDirectly || GameplayLoadingBridge.IsSystemMenuOpen || opening)) ResumeGame(); }
         void Update()
         {
             if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame || GameplayLoadingBridge.PauseShortcutConsumedThisFrame) return;
-            if (!GameplayLoadingBridge.IsSystemMenuOpen && !opening && !CanOpenInKitchen())
-                return; // 조립/배달 등 화면의 자체 ESC 닫기 처리를 보존한다.
+            if (settingsOpenedDirectly) { GameplayLoadingBridge.ConsumePauseShortcut(); CloseSettings(); return; }
+            if (!GameplayLoadingBridge.IsSystemMenuOpen && !opening && !CanOpenInGameplay())
+                return; // 조립/배달 모달이 입력을 소유하면 자체 ESC 닫기 처리를 보존한다.
             GameplayLoadingBridge.ConsumePauseShortcut();
             if (GameplayLoadingBridge.IsSystemMenuOpen && settingsPanel.activeSelf && panel.activeSelf) CloseSettings();
             else if (GameplayLoadingBridge.IsSystemMenuOpen || opening) ResumeGame();
             else OpenMenu();
         }
-        private static bool CanOpenInKitchen()
+        private static bool CanOpenInGameplay()
         {
-            return SceneManager.GetActiveScene().name == "Kitchen" && !BurgerAssemblyOverlay.BlocksKitchenInput &&
+            string scene = SceneManager.GetActiveScene().name;
+            return (GameplayLoadingBridge.IsKitchenScene(scene) || GameplayLoadingBridge.IsDeliveryScene(scene)) && !BurgerAssemblyOverlay.BlocksKitchenInput &&
                 GameplayLoadingBridge.CanOpenSystemMenu;
         }
-        /// <summary>프론트 ESC/일시정지 버튼 요청. 주방 플레이 중에만 열며 조립/로딩/다른 씬에서는 무시한다.
+        /// <summary>프론트 ESC/일시정지 버튼 요청. 주방과 튜토리얼·모든 배달/연습 맵에서 열며 조립/로딩 중에는 무시한다.
         /// 인자·반환값 없음. 실제 정지는 A가 처리하며 화면은 시간을 직접 변경하지 않는다.</summary>
         public void OpenMenu()
         {
-            if (!CanOpenInKitchen() || opening || GameplayLoadingBridge.IsSystemMenuOpen || !GameplayLoadingBridge.SetSystemMenuOpen(true)) return;
+            if (!CanOpenInGameplay() || opening || GameplayLoadingBridge.IsSystemMenuOpen || !GameplayLoadingBridge.SetSystemMenuOpen(true)) return;
             CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.MenuOpen);
+            background.color = Color.white;
+            background.raycastTarget = true;
+            background.enabled = true;
             opening = true; int request = ++operation;
             StartCoroutine(CaptureAndShow(request));
         }
@@ -96,15 +168,42 @@ namespace CookAndRun.Presentation
         public void ResumeGame()
         {
             if (GameplayLoadingBridge.IsSystemMenuOpen) CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.Cancel);
-            operation++; opening = false; panel.SetActive(false);
-            GameplayLoadingBridge.SetSystemMenuOpen(false); PlayerPrefs.Save();
+            operation++; opening = false; settingsOpenedDirectly = false; panel.SetActive(false);
+            if (GameplayLoadingBridge.IsSystemMenuOpen) GameplayLoadingBridge.SetSystemMenuOpen(false);
+            PlayerPrefs.Save();
+        }
+        /// <summary>프론트 현재 스테이지 재도전 버튼. 실패/진행 중인 스테이지를 다시 시작하고 메뉴와 시간 잠금을 모두 닫는다.</summary>
+        public void RetryCurrentStage()
+        {
+            if (opening || !GameplayLoadingBridge.IsSystemMenuOpen) return;
+            ResumeGame();
+            GameplayLoadingBridge.RetryCurrentStage();
         }
         /// <summary>프론트 스테이지 선택 버튼. 메뉴를 닫고 A의 선택 화면 이동을 요청한다.</summary>
         public void SelectStage() { ResumeGame(); GameplayLoadingBridge.ReturnToStageSelection(); }
+        /// <summary>메인플레이 환경설정 버튼 담당. 씬 이동 없이 같은 설정 창을 연다. 인자/반환 없음.
+        /// 로딩/중복 요청은 무시하고 닫을 때 원래 메인 화면으로 돌아온다. 게임 세션/시간을 변경하지 않는다.</summary>
+        public static void OpenMainMenuSettings()
+        {
+            if (instance == null || instance.panel.activeSelf || GameplayLoadingBridge.IsSceneSwitching) return;
+            instance.ShowDirectSettings();
+        }
+        void ShowDirectSettings()
+        {
+            settingsOpenedDirectly = true;
+            background.texture = null;
+            background.enabled = true;
+            background.color = Color.clear;
+            background.raycastTarget = true;
+            choices.SetActive(false);
+            settingsPanel.SetActive(true);
+            panel.SetActive(true);
+            CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.MenuOpen);
+        }
         /// <summary>프론트 환경설정 버튼. 게임 정지를 유지한 채 음량/전체 화면 설정을 표시한다.</summary>
-        public void OpenSettings() { if(settingsPanel.activeSelf)return;choices.SetActive(false);settingsPanel.SetActive(true);CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.MenuOpen); }
-        /// <summary>프론트 설정 뒤로 버튼. 게임 정지를 유지하고 다섯 선택지로 돌아간다.</summary>
-        public void CloseSettings() { if(!settingsPanel.activeSelf)return;settingsPanel.SetActive(false);choices.SetActive(true);CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.Cancel);PlayerPrefs.Save(); }
+        public void OpenSettings() { if(!panel.activeSelf || settingsPanel.activeSelf)return;choices.SetActive(false);settingsPanel.SetActive(true);CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.MenuOpen); }
+        /// <summary>프론트 설정 뒤로 버튼. 게임 정지를 유지하고 여섯 선택지로 돌아간다.</summary>
+        public void CloseSettings() { if(settingsOpenedDirectly) { ResumeGame(); return; } if(!settingsPanel.activeSelf)return;settingsPanel.SetActive(false);choices.SetActive(true);CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.Cancel);PlayerPrefs.Save(); }
         /// <summary>프론트 메인 메뉴 버튼. A에 현재 회차 종료와 메뉴 복귀를 요청한다.</summary>
         public void MainMenu() { ResumeGame(); GameplayLoadingBridge.ReturnToMenu(); }
         /// <summary>프론트 게임 종료 버튼. 에디터는 Play 종료, 플레이어는 종료 요청한다.</summary>
