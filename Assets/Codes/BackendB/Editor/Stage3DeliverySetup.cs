@@ -79,7 +79,7 @@ namespace CookAndRun.Delivery.Editor
             p.door.rectTransform.anchoredPosition=Vector2.zero;p.door.rectTransform.sizeDelta=new Vector2(1280,720);
             p.Open(false);p.Close();return p;
         }
-        [MenuItem("CookAndRun/Stage3/Connect Neighborhood Delivery")]
+        [MenuItem("CookAndRun/개발 도구/3 주택가/주택가 배달 연결")]
         public static void Build()
         {
             if(File.Exists("Assets/Sprites/Stage3/Delivery/V12/asset_manifest.json")){Stage3DeliveryV12Setup.Build();return;}

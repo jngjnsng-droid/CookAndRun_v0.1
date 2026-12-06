@@ -33,7 +33,7 @@ namespace CookAndRun.Progression
                 throw new InvalidOperationException("챕터 목표 금액은 CH 1~5의 다섯 개가 필요합니다.");
             var rules = new ChapterRules[5];
             for (int i = 0; i < rules.Length; i++)
-                rules[i] = new ChapterRules(i + 1, chapterDuration, chapterTargets[i], i == 4 ? finalAccuracyPercent : 0);
+                rules[i] = new ChapterRules(i + 1, chapterDuration, chapterTargets[i], i == 4 ? finalAccuracyPercent : 0, i == 2 ? 3 : 0);
             return rules;
         }
     }

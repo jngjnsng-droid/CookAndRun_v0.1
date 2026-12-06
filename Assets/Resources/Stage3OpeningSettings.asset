@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c44ccafdf0194f8a96c8e1bbca8712c6, type: 3}
+  m_Name: Stage3OpeningSettings
+  m_EditorClassIdentifier: 
+  characterFrames:
+  - {fileID: -1603586910, guid: 68aab6ee3af164558b8fdc276456c134, type: 3}
+  - {fileID: 882156694, guid: 68aab6ee3af164558b8fdc276456c134, type: 3}
+  - {fileID: -1075338034, guid: 68aab6ee3af164558b8fdc276456c134, type: 3}
+  - {fileID: -882167653, guid: 68aab6ee3af164558b8fdc276456c134, type: 3}
+  - {fileID: -1226022206, guid: 68aab6ee3af164558b8fdc276456c134, type: 3}
+  - {fileID: -587578788, guid: 68aab6ee3af164558b8fdc276456c134, type: 3}
+  - {fileID: 809443535, guid: 68aab6ee3af164558b8fdc276456c134, type: 3}
+  - {fileID: -454963065, guid: 68aab6ee3af164558b8fdc276456c134, type: 3}
+  - {fileID: 2112652983, guid: 68aab6ee3af164558b8fdc276456c134, type: 3}
+  - {fileID: -2137929937, guid: 68aab6ee3af164558b8fdc276456c134, type: 3}
+  - {fileID: 1438067694, guid: 68aab6ee3af164558b8fdc276456c134, type: 3}
+  - {fileID: 1671711542, guid: 68aab6ee3af164558b8fdc276456c134, type: 3}
+  meetingFrames:
+  - {fileID: -1207306039, guid: 10978bab191534e01bee2e9d93c82f16, type: 3}
+  - {fileID: -958342943, guid: 10978bab191534e01bee2e9d93c82f16, type: 3}
+  - {fileID: -1499853797, guid: 10978bab191534e01bee2e9d93c82f16, type: 3}
+  - {fileID: -1195266640, guid: 10978bab191534e01bee2e9d93c82f16, type: 3}
+  stageBanner: {fileID: -7043859890972430173, guid: 6dcd0bfc2c3f6944b9d5fa478b791617, type: 3}
+  stageTitle: "\uB4DC\uB9AC\uC6B0\uB294 \uADF8\uB9BC\uC790"
+  disturbedIngredients: {fileID: 0}
+  frameHeights: []
+  orderSound: {fileID: 0}
+  tutorialBubble: {fileID: 2800000, guid: 99faf0e41f3534b6e8226b234ec6ff3f, type: 3}
+  dialogueFont: {fileID: 12800000, guid: 82aba5757b88418480804bd15028a4ee, type: 3}
+  bossLines:
+  - "\uC694\uC998 \uC774 \uAC00\uAC8C\uAC00 \uB728\uACE0 \uC788\uB294 \uAC83 \uAC19\uB124?"
+  - "\uC7A5\uB09C \uC880 \uD55C \uBC88 \uCCD0\uBD10\uC57C\uACA0\uC5B4 \uD750\uD750\uD750..."
+  chefLines:
+  - "\uC624\uB298\uC740 \uBB54\uAC00 \uBD88\uAE38\uD55C \uC608\uAC10\uC774 \uB4DC\uB294\uAC78..."
+  - "\uC5D0\uC774, \uBB54\uC77C \uC788\uACA0\uC5B4?"
+  - "\uC624\uB298 \uD558\uB8E8\uB3C4 \uC5F4\uC2EC\uD788 \uD574\uBCF4\uC790!"
+  meetingLeadInSeconds: 2
+  bossDialogueSeconds: 3
+  chefDialogueSeconds: 2.5
+  meetingFrameSeconds: 0.75
+  fadeSeconds: 0.7
+  meetingFadeOutSeconds: 2
+  kitchenFadeInSeconds: 2
+  kitchenBlackHoldSeconds: 1
+  returnCameraSeconds: 1.2
+  actorBlendSeconds: 0.35
+  referenceHeightPixels: 310
+  cameraPadding: 1.2
+  characterScale: 0.97
+  allowSpaceSkip: 1

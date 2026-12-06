@@ -1,12 +1,19 @@
 fileFormatVersion: 2
-guid: 10978bab191534e01bee2e9d93c82f16
+guid: fee63bb0ef89448d3b5aeee0555f2a69
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 6295979834693183862
-    second: "\u110B\u1165\u1103\u116E\u110B\u116E\u11AB \u1112\u116C\u110B\u1174\u1109\u1175\u11AF,
-      \u1107\u1165\u1100\u1165 \u1106\u1169\u110C\u1161\u110B\u1174 \u1102\u1166
-      \u110F\u1165\u11BA_0"
+      213: -6842264033013783869
+    second: 01_curious_0
+  - first:
+      213: -7491975435027739885
+    second: 01_curious_1
+  - first:
+      213: -6384973046341570346
+    second: 01_curious_2
+  - first:
+      213: -5086813201618530034
+    second: 01_curious_3
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -39,7 +46,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 0
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -77,7 +84,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -90,7 +97,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -103,7 +110,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -115,15 +122,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: "\u110B\u1165\u1103\u116E\u110B\u116E\u11AB \u1112\u116C\u110B\u1174\u1109\u1175\u11AF,
-        \u1107\u1165\u1100\u1165 \u1106\u1169\u110C\u1161\u110B\u1174 \u1102\u1166
-        \u110F\u1165\u11BA_0"
+      name: 01_curious_0
       rect:
         serializedVersion: 2
         x: 0
-        y: 0
-        width: 1672
-        height: 941
+        y: 314
+        width: 64
+        height: 52
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -132,8 +137,74 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 679e8e75d40df5750800000000000000
-      internalID: 6295979834693183862
+      spriteID: 3c228c42d156b01a0800000000000000
+      internalID: -6842264033013783869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_curious_1
+      rect:
+        serializedVersion: 2
+        x: 25
+        y: 10
+        width: 466
+        height: 481
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31b08393908270890800000000000000
+      internalID: -7491975435027739885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_curious_2
+      rect:
+        serializedVersion: 2
+        x: 51
+        y: 244
+        width: 21
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d0fd58e7d40467a0800000000000000
+      internalID: -6384973046341570346
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: 01_curious_3
+      rect:
+        serializedVersion: 2
+        x: 466
+        y: 153
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0192ce18520869b0800000000000000
+      internalID: -5086813201618530034
       vertices: []
       indices: 
       edges: []
@@ -152,7 +223,10 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      "\u110B\u1165\u1103\u116E\u110B\u116E\u11AB \u1112\u116C\u110B\u1174\u1109\u1175\u11AF, \u1107\u1165\u1100\u1165 \u1106\u1169\u110C\u1161\u110B\u1174 \u1102\u1166 \u110F\u1165\u11BA_0": 6295979834693183862
+      01_curious_0: -6842264033013783869
+      01_curious_1: -7491975435027739885
+      01_curious_2: -6384973046341570346
+      01_curious_3: -5086813201618530034
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

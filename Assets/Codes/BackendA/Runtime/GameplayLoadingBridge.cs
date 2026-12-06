@@ -9,6 +9,15 @@ namespace CookAndRun.Progression
     /// 공통 전환 표현은 프론트가 등록하며 백엔드는 UI 없이도 로드한다.</summary>
     public static class GameplayLoadingBridge
     {
+
+        public static bool IsStage3OpeningPending => GameFlowController.Instance != null && GameFlowController.Instance.IsStage3OpeningPending;
+        public static bool IsStage3EndingPending => GameFlowController.Instance != null && GameFlowController.Instance.IsStage3EndingPending;
+        public static int Stage3OpeningToken => IsStage3OpeningPending ? BusinessFlow.Session.RunId : -1;
+        public static int Stage3EndingToken => IsStage3EndingPending ? BusinessFlow.Session.RunId : -1;
+        public static bool CompleteStage3Opening(int token) => IsStage3OpeningPending && BusinessFlow.CompleteStage3Opening(token);
+        public static bool ReturnToStage3EndingKitchen(int token) => IsStage3EndingPending && BusinessFlow.ReturnToStage3EndingKitchen(token);
+        public static bool CompleteStage3Ending(int token) => IsStage3EndingPending && BusinessFlow.CompleteStage3Ending(token);
+
         /// <summary>5번 프론트 연결용 A 관리자. OnEnable에서 Changed 구독, OnDisable 해제 후 현재 Session을 읽는다. 상태 변경은 관리자 함수만 사용한다.</summary>
         public static GameFlowController BusinessFlow => GameFlowController.EnsureExists();
         /// <summary>프론트 해제/파괴 담당: 기존 A만 반환한다. 종료 중 null이며 새 관리자를 생성하지 않는다.</summary>
@@ -145,7 +154,7 @@ namespace CookAndRun.Progression
         /// 실제 씬 전환·중첩 로딩·일시정지·정산 중에는 false다. 토큰 소유 확인은 호출자가 담당한다.</summary>
         public static bool CanUseOwnedOverlay(int runToken) => GameFlowController.Instance!=null &&
             GameFlowController.Instance.Session.RunId==runToken &&
-            !GameFlowController.Instance.IsStage1OpeningPending &&
+            !GameFlowController.Instance.IsStage1OpeningPending && !IsStage3OpeningPending && !IsStage3EndingPending &&
             !GameFlowController.Instance.IsSwitchingScene && !GameFlowController.Instance.Session.IsPaused &&
             GameFlowController.Instance.Session.LoadingDepth==1 &&
             (!GameFlowController.Instance.HasRun || GameFlowController.Instance.Session.State==SessionState.Playing);
@@ -155,7 +164,7 @@ namespace CookAndRun.Progression
         {
             var flow = GameFlowController.Instance;
             return flow == null || (!flow.IsSwitchingScene && !flow.Session.IsPaused &&
-                !flow.IsStage1OpeningPending &&
+                !flow.IsStage1OpeningPending && !flow.IsStage3OpeningPending && !flow.IsStage3EndingPending &&
                 (!flow.HasRun || flow.Session.State == SessionState.Playing) &&
                 (flow.Session.LoadingDepth == 0 || (ownedPackingOverlay && flow.Session.LoadingDepth == 1)));
         }
@@ -164,6 +173,6 @@ namespace CookAndRun.Progression
         /// <summary>조리 입력 담당이 읽는 전체 씬 로딩/포장/1번 시작 연출 잠금 상태. 화면에서 직접 수정하지 않는다.</summary>
         public static bool IsLoading => GameFlowController.Instance!=null &&
             (GameFlowController.Instance.IsSwitchingScene || GameFlowController.Instance.Session.LoadingDepth>0 ||
-             GameFlowController.Instance.IsStage1OpeningPending);
+             GameFlowController.Instance.IsStage1OpeningPending || IsStage3OpeningPending || IsStage3EndingPending);
     }
 }

@@ -264,7 +264,8 @@ namespace CookAndRun.Progression
         /// <summary>목표 달성 후 수동 마감. 미달/정지/로딩 중에는 상태를 바꾸지 않는다.</summary>
         public bool TryFinishEarly()
         {
-            if(ChapterNumber == 0 || !CanAcceptActions || ChapterRevenue<CurrentRules.RevenueTarget) return false;
+            if(ChapterNumber == 0 || !CanAcceptActions || (CurrentRules.CompletedOrderTarget > 0
+                ? CompletedOrders < CurrentRules.CompletedOrderTarget : ChapterRevenue < CurrentRules.RevenueTarget)) return false;
             FinishChapter();return true;
         }
         /// <summary>실패한 현재 챕터만 재준비. preserveWallet=true는 이미 정산한 재화를 유지한다. 기본 false는 종전 모델 검증용 진입 잔액 복구다.</summary>

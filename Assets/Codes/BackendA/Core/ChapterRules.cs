@@ -9,11 +9,12 @@ namespace CookAndRun.Progression
         public double DurationSeconds { get; }
         /// <summary>표시 담당: false인 0번 튜토리얼은 제한 미설정이다. 남은 시간 대신 A의 경과 시간을 표시한다.</summary>
         public bool HasTimeLimit => DurationSeconds > 0;
+        public int CompletedOrderTarget { get; }
         public long RevenueTarget { get; }
         public int MinimumAccuracyPercent { get; }
 
         public ChapterRules(int chapterNumber, double durationSeconds, long revenueTarget,
-            int minimumAccuracyPercent = 0)
+            int minimumAccuracyPercent = 0, int completedOrderTarget = 0)
         {
             if (chapterNumber < 0) throw new ArgumentOutOfRangeException(nameof(chapterNumber));
             if (double.IsNaN(durationSeconds) || double.IsInfinity(durationSeconds) || durationSeconds < 0 ||
@@ -26,6 +27,8 @@ namespace CookAndRun.Progression
             ChapterNumber = chapterNumber;
             DurationSeconds = durationSeconds;
             RevenueTarget = revenueTarget;
+            if (completedOrderTarget < 0) throw new ArgumentOutOfRangeException(nameof(completedOrderTarget));
+            CompletedOrderTarget = completedOrderTarget;
             MinimumAccuracyPercent = minimumAccuracyPercent;
         }
 
@@ -35,7 +38,7 @@ namespace CookAndRun.Progression
             {
                 new ChapterRules(1, 180, 20000),
                 new ChapterRules(2, 180, 30000),
-                new ChapterRules(3, 180, 45000),
+                new ChapterRules(3, 180, 45000, 0, 3),
                 new ChapterRules(4, 180, 60000),
                 new ChapterRules(5, 180, 80000, 80)
             };

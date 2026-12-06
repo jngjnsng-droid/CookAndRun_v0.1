@@ -47,7 +47,9 @@ namespace CookAndRun.Progression
             bool accuracyPassed = CompletedOrders == 0
                 ? rules.MinimumAccuracyPercent == 0
                 : (long)AccurateOrders * 100 >= (long)CompletedOrders * rules.MinimumAccuracyPercent;
-            Passed = !forcedFailure && NetRevenue >= rules.RevenueTarget && accuracyPassed;
+            Passed = !forcedFailure && (rules.CompletedOrderTarget > 0
+                ? CompletedOrders >= rules.CompletedOrderTarget && AccurateOrders == CompletedOrders
+                : NetRevenue >= rules.RevenueTarget && accuracyPassed);
         }
     }
 }

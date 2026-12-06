@@ -57,7 +57,7 @@ namespace CookAndRun.Delivery
             if(holding)return true;
             run=Stage1Run.Instance;
             var flow=GameFlowController.Instance;
-            if(run==null || run.StageNumber!=3 || run.Ended || flow==null || !flow.HasRun || flow.Session.ChapterNumber!=3)return false;
+            if(run==null || run.StageNumber!=3 || run.Ended || flow==null || flow.IsStage3OpeningPending || !flow.HasRun || flow.Session.ChapterNumber!=3)return false;
             if(seenRun!=run || seenAttempt!=run.AttemptToken) {
                 seenRun=run;seenAttempt=run.AttemptToken;briefingSeen=false;
             }
@@ -68,6 +68,7 @@ namespace CookAndRun.Delivery
         IEnumerator Start()
         {
             // 기존 Run이 준비된 첫 주방에서 두 규칙 페이지를 같은 잠금 아래 표시한다.
+            while(GameplayLoadingBridge.IsStage3OpeningPending)yield return null;
             if(!TryHold()){Destroy(gameObject);yield break;}
             // 자신의 안내 토큰 하나만 남은 뒤 표시해 씬 페이드의 입력 차단과 겹치지 않게 한다.
             while(holding && (GameplayLoadingBridge.IsSceneSwitching || GameplayLoadingBridge.IsTransitionActive || GameFlowController.Instance.Session.LoadingDepth>1))yield return null;
@@ -102,7 +103,7 @@ namespace CookAndRun.Delivery
                 card.gameObject.AddComponent<Image>().color=new Color(1,.93f,.75f);
                 if(cooking)DrawKitchen(card,i,art);else DrawDelivery(card,i,art);
             }
-            Label(panel,"Reminder",cooking?"재료와 조립 순서, 배달 조건을 주방에서 함께 확인하세요":"주방에서 확인한 배달 조건을 기억해 주세요",new Vector2(0,-231),new Vector2(1140,40),23);
+            Label(panel,"Reminder",cooking?"주문 3건 모두 정확히! 재료·조립 순서·배달 조건을 확인하세요":"주방에서 확인한 배달 조건을 기억해 주세요",new Vector2(0,-231),new Vector2(1140,40),23);
             BeginButton=DeliveryReadableStyle.CreateButton(panel,"Stage3RulesUnderstood",cooking?"다음 · 배달 안내":"알겠어요 · 3스테이지 시작");
             var button=(RectTransform)BeginButton.transform;button.anchorMin=button.anchorMax=button.pivot=Vector2.one*.5f;
             button.anchoredPosition=new Vector2(0,-288);button.sizeDelta=new Vector2(470,58);
@@ -151,7 +152,7 @@ namespace CookAndRun.Delivery
                 DeliveryConditionBlur.Apply(conditions);
             } else if(index==1) {
                 DrawActions(card,art);
-                Label(card,"Methods","문 앞에 두기 · 직접 전달",new Vector2(0,-47),new Vector2(320,40),21);
+                Label(card,"Methods","문 앞에 놓기 · 직접 전달",new Vector2(0,-47),new Vector2(320,40),21);
             } else {
                 Picture(card,"DeliveryBag",art.Food("bag"),new Vector2(-28,28),new Vector2(130,144));
                 Picture(card,"Check",art.Food("success"),new Vector2(85,27),new Vector2(64,64));

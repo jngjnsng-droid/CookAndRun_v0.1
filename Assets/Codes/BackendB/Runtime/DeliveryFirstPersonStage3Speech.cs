@@ -47,9 +47,15 @@ namespace CookAndRun.Delivery
         }
         void LayoutStage3Speech()
         {
-            var viewport=DeliveryUiLayout.Bounds((RectTransform)overlay.transform,composition);
             bool resident=npc.gameObject.activeSelf;
             var outline=resident?Stage3BodyBounds():House3.opening;
+            Vector2 target=resident?new Vector2(outline.xMin-12,outline.yMax-outline.height*.22f):
+                new Vector2(House3.opening.xMin+12,House3.opening.yMax-64);
+            LayoutResidentSpeech(outline,target);
+        }
+        void LayoutResidentSpeech(Rect outline,Vector2 target)
+        {
+            var viewport=DeliveryUiLayout.Bounds((RectTransform)overlay.transform,composition);
             const float gap=12,padding=18;
             float right=outline.xMin-gap,left=viewport.xMin+16;
             float width=Mathf.Min(400,Mathf.Max(80,right-left));
@@ -69,8 +75,6 @@ namespace CookAndRun.Delivery
             box.y=Mathf.Max(viewport.yMin+16,box.y);
             noticeBubble.rectTransform.sizeDelta=box.size;noticeBubble.rectTransform.anchoredPosition=box.center;
             notice.rectTransform.anchoredPosition=box.center;notice.rectTransform.sizeDelta=new Vector2(width-padding*2,height-28);
-            Vector2 target=resident?new Vector2(outline.xMin-12,outline.yMax-outline.height*.22f):
-                new Vector2(House3.opening.xMin+12,House3.opening.yMax-64);
             var edge=new Vector2(box.xMax-2,Mathf.Clamp(target.y,box.yMin+14,box.yMax-14));
             var direction=target-edge;speechTail.gameObject.SetActive(true);speechTail.pivot=new Vector2(.5f,1);
             speechTail.anchoredPosition=edge;speechTail.sizeDelta=new Vector2(16,Mathf.Max(12,direction.magnitude));

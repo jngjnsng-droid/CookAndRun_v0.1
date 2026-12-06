@@ -12,7 +12,8 @@ namespace CookAndRun.Delivery
             var run=Stage1Run.Instance;
             if(run==null)yield break;
             run.EnsureStarted();
-            if(flow.CanAcceptActions)run.Travel("Kitchen");
+            if(flow.IsStage3OpeningPending)flow.ContinueStage1OpeningToKitchen();
+            else if(flow.CanAcceptActions)run.Travel("Kitchen");
         }
     }
 }
