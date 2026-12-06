@@ -145,7 +145,7 @@ namespace CookAndRun.Delivery
                     var button=DeliveryReadableStyle.CreateButton(tabs,"Order"+i,(selected==i?"● ":"")+destination+(session.IsCompleted(ids[i])?" 완료":""));
                     float tabWidth = StudioAssembly ? 144 : UsesSectionTabs ? Mathf.Min(120*K,(PanelSize.x-24)/ids.Length-6) : 82;
                     Place((RectTransform)button.transform,i*(tabWidth+6),0,tabWidth,UsesSectionTabs ? 38*K : StudioAssembly ? 38 : 30);
-                    if (UsesSectionTabs) DeliverySharedArtwork.Button(button, selected == i);
+                    if (UsesSectionTabs) SetTabTint(button, selected == i);
                     var text=button.GetComponentInChildren<Text>();DeliveryReadableStyle.TextStyle(text,13);
                     text.resizeTextForBestFit=true;text.resizeTextMinSize=UsesSectionTabs?F(15):StudioAssembly?18:readingWidth>0?13:10;
                     text.resizeTextMaxSize=UsesSectionTabs?F(20):StudioAssembly?22:readingWidth>0?17:13;
@@ -205,9 +205,14 @@ namespace CookAndRun.Delivery
                 recipeButton.GetComponentInChildren<Text>().text=recipeHelp?"주문 보기":"기본 레시피";
             }
         }
+        static void SetTabTint(Button button, bool active)
+        {
+            button.targetGraphic.color = active ? new Color32(255, 230, 178, 255) : Color.white;
+        }
+
         static void LayoutSectionButton(Button button, string caption, float x, float y, bool active, float scale)
         {
-            DeliverySharedArtwork.Button(button, active);
+            SetTabTint(button, active);
             Place((RectTransform)button.transform, x, y, 154 * scale, 40 * scale);
             var label = button.GetComponentInChildren<Text>();
             label.text = active ? "● " + caption : caption;

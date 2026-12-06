@@ -315,7 +315,6 @@ namespace CookAndRun.Cooking
                 var button=DeliveryReadableStyle.CreateButton(root,"BagNote"+i,NoteCaption(run,i));
                 var r=(RectTransform)button.transform;r.anchorMin=r.anchorMax=Vector2.one*.5f;r.pivot=Vector2.one*.5f;
                 r.anchoredPosition=new Vector2(-849+i%3*154,-215-i/3*54);r.sizeDelta=new Vector2(142,44);
-                CookAndRun.Delivery.DeliverySharedArtwork.Button(button);
                 var caption = button.GetComponentInChildren<Text>();
                 caption.resizeTextForBestFit = true;
                 caption.resizeTextMinSize = 12;
