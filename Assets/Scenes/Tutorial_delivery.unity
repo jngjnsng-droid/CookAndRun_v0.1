@@ -10875,7 +10875,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1.15
-  m_Text: "\uBB38 \uC55E\uC5D0 \uB450\uAE30"
+  m_Text: "\uBB38 \uC55E\uC5D0 \uB193\uAE30"
 --- !u!222 &742653872
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -23730,7 +23730,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1.15
-  m_Text: "\uBB38 \uC55E\uC5D0 \uB450\uAE30"
+  m_Text: "\uBB38 \uC55E\uC5D0 \uB193\uAE30"
 --- !u!1 &1568793648
 GameObject:
   m_ObjectHideFlags: 0

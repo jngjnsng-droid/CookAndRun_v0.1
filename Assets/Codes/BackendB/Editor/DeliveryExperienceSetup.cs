@@ -129,7 +129,7 @@ namespace CookAndRun.Delivery.Editor
                 float y=i==0||i==3?65:i==1?0:-65;
                 Place((RectTransform)b.transform,0,y,230,58);
                 var icon=b.transform.Find("ActionIcon").GetComponent<Image>(); Place(icon.rectTransform,-78,0,44,44); icon.sprite=v.art.actions[i];icon.type=UnityEngine.UI.Image.Type.Simple;icon.preserveAspect=true;icon.raycastTarget=false;
-                Place(v.actionLabels[i].rectTransform,22,0,160,50); v.actionLabels[i].text=new[]{"벨 누르기","노크하기","문 앞에 두기","직접 전달"}[i];
+                Place(v.actionLabels[i].rectTransform,22,0,160,50); v.actionLabels[i].text=new[]{"벨 누르기","노크하기","문 앞에 놓기","직접 전달"}[i];
                 Place(v.actionSelections[i].rectTransform,0,0,230,58); v.actionSelections[i].enabled=false;
             }
             if(v.menuClose==null) {

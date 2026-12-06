@@ -23,6 +23,20 @@ public sealed class DeliveryPauseMovementTests
     [TearDown] public void Restore() => TutorialTestActions.EndSavedProfile(nameof(DeliveryPauseMovementTests));
     [UnityTearDown] public IEnumerator Leave() { if (Application.isPlaying) yield return new ExitPlayMode(); }
 
+    [Test]
+    public void RunFramesPlayLandingToFlightLikeFinalStage()
+    {
+        // 주방·배달 달리기 원화(0~5번 컷)는 공중→중간→착지 순서다. 진행도가 늘면 5→0 역순(착지→중간→공중)으로 보여야 한다.
+        var frameTime = Runtime("PlayerMovement").GetMethod("RunFrameTime", BindingFlags.Static | BindingFlags.Public);
+        Assert.IsNotNull(frameTime);
+        Assert.AreEqual(0f, (float)frameTime.Invoke(null, new object[] { 0f }), 1e-6f, "정지 상태는 0이다.");
+        var shown = Enumerable.Range(0, 6).Select(i => Mathf.FloorToInt((float)frameTime.Invoke(null, new object[] { (i + .5f) / 6f }) * 6f)).ToArray();
+        CollectionAssert.AreEqual(new[] { 5, 4, 3, 2, 1, 0 }, shown);
+        // 튜토리얼 배달도 2번 배달과 같은 걷기/달리기 속도를 쓰므로 다리 속도도 같다.
+        Assert.AreEqual(new Vector2(5f, 7f), GameplayLoadingBridge.GameplayMovementSpeeds("Tutorial_delivery"));
+        Assert.AreEqual(GameplayLoadingBridge.GameplayMovementSpeeds("Stage2_Delivery"), GameplayLoadingBridge.GameplayMovementSpeeds("Tutorial_delivery"));
+    }
+
     [UnityTest]
     public IEnumerator EveryDeliveryUsesKitchenSpeedsAndExistingEscapeMenu()
     {
@@ -57,8 +71,8 @@ public sealed class DeliveryPauseMovementTests
                 movement.GetType().GetField("runSpeed").SetValue(movement, 99f);
                 movement.GetType().GetField("allowRunning").SetValue(movement, false);
                 player.SetActive(true);
-                bool tutorial = name == "Tutorial_delivery";
-                var expected = tutorial ? new Vector2(4f, 5.6f) : new Vector2(5f, 7f);
+                // 튜토리얼 배달도 2번 배달과 같은 걷기/달리기 속도를 쓴다.
+                var expected = new Vector2(5f, 7f);
                 Assert.AreEqual(expected.x, Read(movement, "walkSpeed"), name);
                 Assert.AreEqual(expected.y, Read(movement, "runSpeed"), name);
                 Assert.IsTrue((bool)Read(movement, "allowRunning"), name);

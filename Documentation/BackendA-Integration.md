@@ -1327,7 +1327,7 @@ Stage2만 `stage2`의 학교 주문·포장 시계·C 즉시 은신·F부터 1�
 ### 모든 배달 씬의 ESC 메뉴와 주방 이동 속도 (2026-11-25)
 
 - 기존 `GlobalPauseMenu`를 튜토리얼·1~5번 배달과 기존 배달 연습 맵에서도 사용한다. ESC 열기/닫기와 재개 버튼은 `GameFlowController.SetSystemMenuOpen`을 통하며 시간·재화·주문을 초기화하지 않는다. 조립/로딩 등 입력을 소유한 모달에서는 기존 닫기 처리를 유지한다.
-- `PlayerMovement.Awake`는 주방과 배달 모두 `GameplayLoadingBridge.GameplayMovementSpeeds(sceneName)`에서 월드 단위/초 값을 읽는다. 튜토리얼·1~4번은 걷기 4/달리기 5.6, 5번은 기존 최종전 주방 기준 5/7이다. 학교의 과거 걷기 전용 설정도 진입 때 해제되며 Shift 달리기를 허용한다. 메뉴 중에는 이동 입력과 수평 속도를 차단한다.
+- `PlayerMovement.Awake`는 주방과 배달 모두 `GameplayLoadingBridge.GameplayMovementSpeeds(sceneName)`에서 월드 단위/초 값을 읽는다. 현재 값은 튜토리얼 주방만 걷기 4/달리기 5.6이고, 튜토리얼 배달과 1~5번 주방·배달은 최종전 기준 5/7이다(아래 「달리기 재생 속도 (2026-12-06 되돌림)」 참고). 학교의 과거 걷기 전용 설정도 진입 때 해제되며 Shift 달리기를 허용한다. 메뉴 중에는 이동 입력과 수평 속도를 차단한다.
 - 기존 메뉴 버튼의 콜백이 반복문의 마지막 인덱스를 참조하던 문제도 수정하여 재개·재도전 등의 지정 동작을 실행한다.
 - `DeliveryPauseMovementTests`는 모든 배달/연습 씬 이름에서 실제 ESC 처리, 기존 메뉴 표시, 정지/재개와 이동 속도 초기화를 검사한다. 별도 UI나 프리팹을 만들지 않는다.
 - 검증 결과: Unity 6000.0.65f1 EditMode `EveryDeliveryUsesKitchenSpeedsAndExistingEscapeMenu` 통과. 하나의 통합 검사에서 튜토리얼·1~5번·1/3번 연습의 8개 씬 경로를 확인했다.
@@ -1445,7 +1445,10 @@ Stage2만 `stage2`의 학교 주문·포장 시계·C 즉시 은신·F부터 1�
 - **배달 이동 중 주문창**: 직접 펼친 탭 주문창(음식·재료 / 배달 조건)은 75% 글자·간격을 쓴다. 재료는 3열이며, 높이는 표시 내용에 맞춘다(최대 높이를 넘으면 기존 스크롤). 포장 화면의 주문창과 현관 자동 주문창은 기존 배치를 유지한다.
 - **배달 창 회색 통일**: 가방·봉투 내용·전달 확인·결과 창은 튜토리얼과 1~5스테이지 모두 `DeliverySharedArtwork.MuteTutorialPanel` 회색 원화를 쓴다. 튜토리얼 결과도 스테이지와 같은 두꺼운 `resultPanel` 원화와 금색 확인 버튼을 쓴다. 인물이 보이는 현관에서 가방을 열면 가방을 주문창 아래 높이에 맞춘다. 봉투 내용 창은 같은 배율로 가방 오른쪽(공간이 없으면 왼쪽)에 붙이고, 위쪽 주문창과 겹치면 줄인다. 전달 확인 창 위치 규칙(화면 중앙 하단, 인물·주문창과 겹칠 때만 옆으로 이동)은 그대로다.
 - **포장 선택 표시**: 선택한 음식 칸은 모든 스테이지에서 `PackingView.SelectedSlotColor`(진한 주황)로 채운다. 선택·포장 판정은 `PackingController`가 그대로 담당한다.
-- **달리기 재생 속도**: `PlayerMovement.RunCyclesPerSecond(입력)`은 `입력 × runSpeed × MovementSpeedScale ÷ (RunStrideBodyHeights × 표시 키)`다. 씬 이름별 고정 주기를 없애 튜토리얼·주방·1~5스테이지 배달이 같은 보폭(키의 2.2배)으로 보인다. 표시 키는 시작 시 배달 표시 Renderer(없으면 원본 Sprite × 월드 배율)로 한 번 읽는다. 이동 속도·판정·시간은 변경하지 않는다.
-- **튜토리얼 배달 행동 안내 문구**: "○○ 버튼을 클릭하거나 N번 키를 누르세요"의 버튼 이름은 `TutorialDeliveryView.actionLabels`에 저장된 버튼 라벨(원화에 새겨진 이름, 예: `문 앞에 두기`)을 그대로 쓴다. 라벨이 비어 있을 때만 `DeliveryJudge.ActionName`을 쓴다. 버튼 원화를 바꾸면 해당 라벨 텍스트도 같은 이름으로 맞춘다.
+- **달리기 재생 속도 (2026-12-06 되돌림)**: 12-05의 키 기준 보폭 계산(`RunCyclesPerSecond`, `RunStrideBodyHeights`)을 없애고 이전 규칙으로 되돌렸다. 주방과 모든 배달은 `입력 × runSpeed ÷ 5`(이동 5유닛에 6컷 한 바퀴)로 `RunCycle`을 진행한다.
+- **튜토리얼 배달 = 2번 배달**: `GameplayMovementSpeeds("Tutorial_delivery")`는 본편 배달과 같은 걷기 5/달리기 7을 반환한다. 튜토리얼 주방(`Kitchen`, 챕터 0 이하)만 4/5.6을 유지한다. 튜토리얼 배달도 `DeliveryCharacterPresentation`의 달리기 들썩임을 쓴다. 카메라(Cinemachine 따라가기)는 바꾸지 않았다.
+- **달리기 컷 순서**: 주방 `Player0_run`과 배달 `TutorialPlayer_Delivery_Run` 원화는 6컷이 공중→중간→착지 순서라 정방향으로 재생하면 깡충 뛰는(한 발로 뛰는) 느낌이 난다. `PlayerMovement.RunFrameTime(진행도)`가 `1 − 진행도`를 Animator `RunCycle`에 넣어 5→0 역순(착지→중간→공중, 결승 원화와 같은 순서)으로 재생한다. 클립·원화·컨트롤러는 바꾸지 않았다. 결승(`Stage5CostumeMotion`)은 Animator를 쓰지 않으므로 영향이 없다.
+- **들썩임 위상**: `DeliveryCharacterPresentation`은 `sin²(2π(RunCycle − 1/3))`로 발 보정을 더한다. 공중 컷(0·3번)에서 가장 높고 착지→중간 컷 사이에서 바닥에 닿는다. 크기(0.06 × 균일 배율)와 달리기 판정(`SpeedY > 0.8`)은 그대로다. `RunCycle`을 직접 쓰는 다른 코드는 `RunFrameTime`을 거친 값임을 전제로 한다.
+- **튜토리얼 배달 행동 안내 문구**: "○○ 버튼을 클릭하거나 N번 키를 누르세요"의 버튼 이름은 `TutorialDeliveryView.actionLabels`에 저장된 버튼 라벨(원화에 새겨진 이름, 예: `문 앞에 놓기`)을 그대로 쓴다. 라벨이 비어 있을 때만 `DeliveryJudge.ActionName`을 쓴다. 버튼 원화를 바꾸면 해당 라벨 텍스트도 같은 이름으로 맞춘다.
 - **학교 현금 결제 확정 버튼**: `거스름돈 주고 전달`은 공용 확정 버튼 크기(154×48) 안에 두 줄로 들어가도록 16pt로 표시한다.
 - 위 화면 코드는 주문·재고·재화·시간을 직접 변경하지 않는다. 진행 요청은 기존처럼 `GameFlowController`를 통한다.
