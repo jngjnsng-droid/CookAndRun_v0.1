@@ -242,7 +242,7 @@ namespace CookAndRun.Progression
         {
             if (!CanAcceptActions || runId != RunId || StudioRace == null ||
                 !StudioRace.TryResolveEncounter(roomNumber, succeeded, ElapsedSeconds)) return false;
-            if (StudioRace.Phase == Stage5RacePhase.BagLost) FinishChapter("배달 가방을 빼앗겼어요!");
+            if (StudioRace.Phase == Stage5RacePhase.BagLost) FinishChapter("배달 봉투를 빼앗겼어요!");
             return true;
         }
 

@@ -99,18 +99,22 @@ public class StudioRetryJourneyTests
     static IEnumerator ConfirmGuide(string scene)
     {
         yield return Until(() => SceneManager.GetActiveScene().name == scene &&
-            GameObject.Find("StudioRulesUnderstood") != null);
-        GameObject.Find("StudioRulesUnderstood").GetComponent<Button>().onClick.Invoke();
+            (scene == "Stage5_Kitchen" || GameObject.Find("StudioRulesUnderstood") != null));
+        // Test의 오프닝 대화에서 규칙을 이미 설명하므로 본편 주방 진입은 안내창을 다시 열지 않는다.
+        if (scene != "Stage5_Kitchen")
+            GameObject.Find("StudioRulesUnderstood").GetComponent<Button>().onClick.Invoke();
         yield return Until(() => GameFlowController.Instance.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive);
         if (scene == "Stage5_Kitchen")
         {
             var presentation = UnityEngine.Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None)
                 .Single(c => c.GetType().Name == "Stage5KitchenPresentation");
             var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
-            var background = (SpriteRenderer)presentation.GetType().GetField("background", flags).GetValue(presentation);
+            var bounds = (Bounds)presentation.GetType().GetField("fullBounds", flags).GetValue(presentation);
             var player = (Component)presentation.GetType().GetField("player", flags).GetValue(presentation);
-            Assert.That(player.transform.position.x, Is.EqualTo(background.bounds.center.x).Within(.01f),
-                "최초 시작과 재도전은 플레이어 주방 중앙에서 시작해야 한다.");
+            var settings = Resources.Load<ScriptableObject>("Stage5OpeningSettings");
+            float start = (float)settings.GetType().GetField("chefStartX").GetValue(settings);
+            Assert.That(player.transform.position.x, Is.EqualTo(Mathf.Lerp(bounds.min.x, bounds.max.x, start)).Within(.01f),
+                "최초 시작과 재도전은 Test 오프닝에서 인계한 시작 위치를 사용해야 한다.");
         }
     }
 

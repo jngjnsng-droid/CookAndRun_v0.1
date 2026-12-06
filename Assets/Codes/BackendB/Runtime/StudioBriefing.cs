@@ -39,9 +39,11 @@ namespace CookAndRun.Delivery
             bool fromOpening = previousScene == "Stage5_Start";
             previousScene = scene.name;
             var flow = GameFlowController.Instance;
-            if (flow == null || !flow.HasRun || flow.Session.ChapterNumber != 5) return;
+            // 연습 씬은 sceneLoaded 이후 Run.Start에서 독립 회차를 준비하므로 안내 설치를 먼저 예약한다.
+            bool practice = scene.name == "Stage5_Delivery_Practice";
+            if (!practice && (flow == null || !flow.HasRun || flow.Session.ChapterNumber != 5)) return;
             bool kitchen = GameplayLoadingBridge.IsKitchenScene(scene.name);
-            if (!kitchen && scene.name != Stage1Run.Instance?.DeliveryScene) return;
+            if (!practice && !kitchen && scene.name != Stage1Run.Instance?.DeliveryScene) return;
             var host = new GameObject("StudioBriefing");
             SceneManager.MoveGameObjectToScene(host, scene);
             var briefing = host.AddComponent<StudioBriefing>();
@@ -52,6 +54,9 @@ namespace CookAndRun.Delivery
         IEnumerator Start()
         {
             yield return null;
+            if (gameObject.scene.name == "Stage5_Delivery_Practice")
+                while (Stage1Run.Instance == null || Stage1Run.Instance.Batch == null || !Stage1Run.Instance.IsStudio)
+                    yield return null;
             run = Stage1Run.Instance;
             if (run == null || !run.IsStudio) yield break;
             if (run != lastRun || run.AttemptToken != lastAttempt)

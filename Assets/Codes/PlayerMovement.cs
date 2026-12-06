@@ -150,7 +150,9 @@ public class PlayerMovement : MonoBehaviour
         }
 
         rb.linearVelocity = new Vector2(
-            moveX * currentSpeed * MovementSpeedScale,
+            moveX * (CookAndRun.Progression.GameplayLoadingBridge.IsStage5DeliveryScene(gameObject.scene.name) &&
+                CookAndRun.Progression.GameplayLoadingBridge.BusinessFlow?.Session.StudioRace?.IsCrawling == true
+                ? walkSpeed * .30f : currentSpeed) * MovementSpeedScale,
             rb.linearVelocity.y
         );
     }

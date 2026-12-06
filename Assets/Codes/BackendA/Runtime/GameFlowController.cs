@@ -172,21 +172,28 @@ namespace CookAndRun.Progression
 
         /// <summary>선택 화면과 결승 시작/전용 주방 직접 실행에서 호출한다. 새 회차와 주문을 준비하며 중복 요청은 false다.</summary>
         public bool StartStudioFinal()
+            => BeginStudioFinal(false);
+        /// <summary>전용 Stage5_Delivery_Practice 씬의 Run이 첫 초기화 때 호출한다. 인자·단위 없음.
+        /// true면 독립 5번 연습 회차 준비 완료. 진행 중/로딩/다른 씬은 false로 유지한다.
+        /// 주문·봉투는 B가 준비하며 연습은 저장·해금하지 않고 선택 복귀 시 원래 Session을 복원한다.</summary>
+        public bool StartStudioDeliveryPractice() => BeginStudioFinal(true);
+        bool BeginStudioFinal(bool practice)
         {
             string scene = SceneManager.GetActiveScene().name;
             if (HasRun || IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive ||
-                (scene != "Stage5_Start" && scene != "Stage_Select" && scene != "Stage5_Kitchen") ||
+                (practice ? scene != "Stage5_Delivery_Practice" : scene != "Stage5_Start" && scene != "Stage_Select" && scene != "Stage5_Kitchen") ||
                 (scene == "Stage_Select" && StageIntroductionPending) ||
                 !CanLoad("Stage5_Kitchen") || !CanLoad("Stage5_Delivery")) return false;
-            var next = FreshSession(Settings.BuildRules());
+            var next = FreshSession(Settings.BuildRules(), practice);
             if (!next.PrepareSelectedChapter(5) || !next.ConfigureRivalTiming(Settings.stage5RivalCookingSeconds,
                 Settings.stage5RivalDeliverySeconds) || !next.StartChapter()) return false;
+            if (practice) { beforePractice = Session; IsDeliveryPractice = true; }
             Session = next;
-            if (Settings.stage5KitchenFoulsEnabled)
+            if (!practice && Settings.stage5KitchenFoulsEnabled)
                 Session.ConfigureKitchenFouls(Settings.stage5FoulFirstDelay, Settings.stage5FoulHelpDuration,
                     Settings.stage5FoulInterval, Settings.stage5FoulHelpMultiplier);
-            IsStage5OpeningPending = true;
-            IsStage3OpeningPending = scene != "Stage5_Kitchen";
+            IsStage5OpeningPending = !practice;
+            IsStage3OpeningPending = !practice && scene != "Stage5_Kitchen";
             Stage1Mode = true;
             HasRun = true;
             publishedStage1Orders = 0;
@@ -352,14 +359,14 @@ namespace CookAndRun.Progression
             Session=beforePractice;beforePractice=null;IsDeliveryPractice=false;
             HasRun=false;Stage1Mode=false;clockHolders.Clear();
         }
-        GameSession FreshSession(ChapterRules[] rules)
+        GameSession FreshSession(ChapterRules[] rules, bool studioPractice = false)
         {
             var gameplayRules = rules.Select(rule =>
             {
                 bool standardDelivery = rule.ChapterNumber is >= 1 and <= 3;
                 return new ChapterRules(rule.ChapterNumber, standardDelivery ? 180 : rule.DurationSeconds,
                     rule.RevenueTarget, rule.MinimumAccuracyPercent, standardDelivery ? 3 : rule.CompletedOrderTarget,
-                    IsDeliveryPractice || rule.ChapterNumber == 0 ? 0 : 4000);
+                    studioPractice || IsDeliveryPractice || rule.ChapterNumber == 0 ? 0 : 4000);
             }).ToArray();
             return new GameSession(Session.Wallet, Settings.allowNegativeWallet, gameplayRules, Session.PurchaseLevels, Session.AppliedLevels);
         }
@@ -1140,7 +1147,7 @@ namespace CookAndRun.Progression
 
         private void PublishStudioResult()
         {
-            if (Session.LastResult.Passed) { IsGenericEndingPending = true; Publish(); return; }
+            if (Session.LastResult.Passed && !IsDeliveryPractice) { IsGenericEndingPending = true; Publish(); return; }
             ActiveOrderId = null;
             Phase = OrderPhase.AwaitingOrder;
             clockHolders.Clear();
@@ -1165,8 +1172,25 @@ namespace CookAndRun.Progression
             return true;
         }
 
+        int studioParcelTickFrame = -1;
+        /// <summary>B 봉투 쟁탈 담당이 잡기 연출 뒤 프레임당 한 번 현재 RunId, delta(초), F 유지 여부를 전달한다.
+        /// 정지 중에도 호출해 재개 시 유지 키를 차단한다. true는 현재 2번 조우에 반영, 다른 회차/중복 프레임/잘못된 delta는 false다.
+        /// UI는 Session.StudioRace.ParcelTug의 Gauge/Active/Won을 매 프레임 읽는다. 구독은 불필요하며 돈·시간·봉투를 중복 변경하지 않는다.
+        /// 종료 자세가 끝나면 기존 ResolveStudioEncounter로 결과를 한 번 확정한다.</summary>
+        public bool TickStudioParcelTug(int runId, double seconds, bool held)
+        {
+            var race = Session.StudioRace;
+            if (!HasRun || Session.RunId != runId || Session.State != SessionState.Playing || race == null ||
+                race.RoomNumber != 2 || race.Phase != Stage5RacePhase.Encounter || studioParcelTickFrame == Time.frameCount ||
+                double.IsNaN(seconds) || double.IsInfinity(seconds) || seconds < 0) return false;
+            studioParcelTickFrame = Time.frameCount;
+            race.AdvanceParcelTug(seconds, held, Session.IsPaused || Session.LoadingDepth > 0 || IsSwitchingScene ||
+                IsSystemMenuOpen || IsClockSuspended || GameplayLoadingBridge.IsTransitionActive);
+            return true;
+        }
+
         /// <summary>결승 방해 담당. 조우 때 받은 회차·방 번호와 방어 성공 여부로 한 번 호출한다. 거절 시 false.
-        /// 실패 시 방 2는 즉시 종료, 방 1·3은 3초 회복이다. 연출은 시계·게이지를 별도로 진행하거나 정지하지 않는다.</summary>
+        /// 실패 시 방 2는 즉시 종료, 방 1·3은 1.8초 회복 뒤 현재 문까지 기어간다. 연출은 시계·게이지를 별도로 진행하거나 정지하지 않는다.</summary>
         public bool ResolveStudioEncounter(int runId, int roomNumber, bool succeeded)
         {
             if (!CanUseStudioRace(runId) || !Session.TryResolveStudioEncounter(runId, roomNumber, succeeded)) return false;
@@ -1236,7 +1260,7 @@ namespace CookAndRun.Progression
             Publish();return true;
         }
         string ResultDeliveryScene() => "Stage" + Session.ChapterNumber
-            + "_Delivery" + (IsDeliveryPractice && Session.ChapterNumber == 3 ? "_Practice" : "");
+            + "_Delivery" + (IsDeliveryPractice && (Session.ChapterNumber == 3 || Session.ChapterNumber == 5) ? "_Practice" : "");
 
         /// <summary>엔딩 프론트/B 읽기: 주문 세 건 정산 후 연출 대기 여부.
         /// Changed를 OnEnable 구독/OnDisable 해제하고 새 화면은 즉시 이 값을 읽는다. 시간/돈을 직접 바꾸지 않는다.</summary>
@@ -1527,6 +1551,12 @@ namespace CookAndRun.Progression
         public bool RetryCurrentStage()
         {
             if (!HasRun || IsSwitchingScene || Session.LoadingDepth > 0 || GameplayLoadingBridge.IsTransitionActive) return false;
+            if (IsDeliveryPractice && Session.ChapterNumber == 5)
+            {
+                if (!ReturnToStageSelection()) return false;
+                StartCoroutine(RetryStudioPracticeAfterSelection());
+                return true;
+            }
             if (TutorialMode)
             {
                 if (!ReturnToStageSelection()) return false;
@@ -1542,6 +1572,12 @@ namespace CookAndRun.Progression
             if (!ReturnToStageSelection()) return false;
             StartCoroutine(RetryAfterStageSelection(chapter));
             return true;
+        }
+        IEnumerator RetryStudioPracticeAfterSelection()
+        {
+            while (IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive) yield return null;
+            if (SceneManager.GetActiveScene().name == "Stage_Select" && CanLoad("Stage5_Delivery_Practice"))
+                yield return LoadSceneRoutine("Stage5_Delivery_Practice", false);
         }
         private IEnumerator RetryAfterStageSelection(int stageNumber)
         {

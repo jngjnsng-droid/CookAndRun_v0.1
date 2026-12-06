@@ -150,8 +150,15 @@ namespace CookAndRun.Delivery
                 presentationRoutine=StartCoroutine(Present(lastResult));
             else if(stage!=5){stage=0;view.Hide();}
         }
-        void Start()
+        System.Collections.IEnumerator Start()
         {
+            // 연습 씬 직접 실행/재시도에서는 공통 로딩 종료 후 독립 회차와 자동 봉투가 준비될 때까지 기다린다.
+            if (gameObject.scene.name == "Stage5_Delivery_Practice")
+                while (Stage1Run.Instance == null || Stage1Run.Instance.Batch == null)
+                {
+                    Stage1Run.Instance?.EnsureStarted();
+                    yield return null;
+                }
             run=Stage1Run.Instance;run.EnsureStarted();
             if(run.IsStudio)
             {
@@ -165,7 +172,7 @@ namespace CookAndRun.Delivery
                 foreach (var bag in doorBags) bag.enabled=false;
                 studioHall=gameObject.AddComponent<StudioDeliveryHall>();
                 studioHall.Initialize(this,run);
-                return;
+                yield break;
             }
             if(firstPerson!=null)firstPerson.UseTutorialDoorstepPlacement=run.IsSchool;
             presentation=Instantiate(run.recipeSource);presentation.usePracticeBags=false;

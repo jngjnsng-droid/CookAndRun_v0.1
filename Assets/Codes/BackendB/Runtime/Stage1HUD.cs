@@ -580,7 +580,7 @@ namespace CookAndRun.Delivery
             SyncDestinationOrders();
             int seconds=run.IsTutorial?(int)s.ElapsedSeconds:(int)Math.Ceiling(s.RemainingSeconds);
             if (!run.IsStudio) SetTimer(seconds);
-            travelLabel.text=run.stageData!=null && run.practiceMode?"연습 종료 · 스테이지 선택":apartment?"가게로 돌아가기":"배달 시작";
+            travelLabel.text=(run.stageData!=null || run.IsStudio) && run.practiceMode?"연습 종료 · 스테이지 선택":apartment?"가게로 돌아가기":"배달 시작";
             bool assembly=AssemblyOpen;
             travel.gameObject.SetActive(!assembly && !packingOverlayVisible);
             clear.gameObject.SetActive(false);
@@ -607,11 +607,11 @@ namespace CookAndRun.Delivery
                 revenueValue.rectTransform.anchoredPosition=new Vector2(130,r.Passed?-5:15);
                 completedValue.rectTransform.anchoredPosition=new Vector2(130,r.Passed?-76:-55);
                 resultText.rectTransform.anchoredPosition=new Vector2(0,r.Passed?-143:-137);
-                resultText.text=run.stageData!=null && run.practiceMode?"연습 결과 · 일반 저장/해금에 반영되지 않습니다.\n"+(r.Passed?"연습 배달 완료":"연습에 다시 도전하세요."):
+                resultText.text=(run.stageData!=null || run.IsStudio) && run.practiceMode?"연습 결과 · 일반 저장/해금에 반영되지 않습니다.\n"+(r.Passed?"연습 배달 완료":"연습에 다시 도전하세요."):
                     $"보유 {r.WalletAtFinish:N0}원\n"+(r.Passed?
                         (s.ChapterNumber==4?"3건 모두 성공! 확인하면 스테이지 선택으로 돌아갑니다.":"3건 모두 성공! 확인하면 엔딩을 시작합니다."):
                         $"성공 {r.AccurateOrders} / 3건 · 다시 도전하세요.");
-                if (run.IsStudio && r.Passed) resultText.text = $"세 대기실 모두 정확히 배달했어요!\n보유 {r.WalletAtFinish:N0}원";
+                if (run.IsStudio && r.Passed && !run.practiceMode) resultText.text = $"세 대기실 모두 정확히 배달했어요!\n보유 {r.WalletAtFinish:N0}원";
                 if (r.ClearBonus > 0) resultText.text += $"\n클리어 보상 +{r.ClearBonus:N0}원";
                 menu.GetComponentInChildren<Text>(true).text=f.IsStageClearPending?"확인":"스테이지 선택";
                 retry.gameObject.SetActive(!r.Passed);

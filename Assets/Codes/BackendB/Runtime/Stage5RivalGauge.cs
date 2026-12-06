@@ -27,22 +27,23 @@ namespace CookAndRun.Stage5
         static void Loaded(Scene scene, LoadSceneMode mode)
         {
             var flow = Flow.Instance;
-            if (flow == null || !flow.HasRun || flow.Session.StudioRace == null ||
+            bool practice = scene.name == "Stage5_Delivery_Practice";
+            if (!practice && (flow == null || !flow.HasRun || flow.Session.StudioRace == null ||
                 (!GameplayLoadingBridge.IsKitchenScene(scene.name) && scene.name != "Making_Burger" &&
-                 scene.name != Stage1Run.Instance?.DeliveryScene)) return;
+                 scene.name != Stage1Run.Instance?.DeliveryScene))) return;
             var go = new GameObject("Stage5 Rival Progress"); SceneManager.MoveGameObjectToScene(go, scene);
             go.AddComponent<Stage5RivalGauge>();
         }
         void OnEnable()
         {
-            flow = Flow.Instance;
+            flow = gameObject.scene.name == "Stage5_Delivery_Practice" ? Flow.EnsureExists() : Flow.Instance;
             if (flow != null) { flow.Changed += Refresh; Refresh(); }
         }
         void Start()
         {
             var root = new GameObject("Rival Progress Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
             root.transform.SetParent(transform, false);
-            canvas = root.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = gameObject.scene.name == "Stage5_Delivery" ? 65 : 15; canvas.pixelPerfect = true;
+            canvas = root.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = GameplayLoadingBridge.IsStage5DeliveryScene(gameObject.scene.name) ? 65 : 15; canvas.pixelPerfect = true;
             var scaler = root.GetComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920, 1080); scaler.matchWidthOrHeight = .5f;
             var panel = Rect("사장 진행도", root.transform, new Vector2(1, .5f), new Vector2(-64, 0), new Vector2(168, 504));

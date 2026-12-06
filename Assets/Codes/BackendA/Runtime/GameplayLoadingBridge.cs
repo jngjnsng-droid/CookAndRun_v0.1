@@ -19,8 +19,10 @@ namespace CookAndRun.Progression
         /// 구독 없이 씬 진입 때 읽으며 알 수 없는 이름은 false다. 진행 상태는 변경하지 않는다.</summary>
         public static bool IsDeliveryScene(string name) => name == "Tutorial_delivery" ||
             name == "Stage1_Delivery" || name == "Stage2_Delivery" || name == "Stage3_Delivery" ||
-            name == "Stage4_Delivery" || name == "Stage5_Delivery" ||
+            name == "Stage4_Delivery" || IsStage5DeliveryScene(name) ||
             name == "Stage1_Delivery_Practice" || name == "Stage3_Delivery_Practice";
+        /// <summary>5번 배달 표시·이동 담당: 씬 이름(단위 없음)으로 본편/전용 연습 여부를 읽는다. 구독 없이 진입 때 조회하며 다른 이름은 false다.</summary>
+        public static bool IsStage5DeliveryScene(string name) => name == "Stage5_Delivery" || name == "Stage5_Delivery_Practice";
         /// <summary>이동 담당이 주방/배달 진입 때 읽는 공통 속도(월드 단위/초). x=걷기, y=달리기.
         /// 본편과 튜토리얼 배달은 결승과 같은 5/7, 튜토리얼 주방은 4/5.6을 반환한다. 구독·상태 변경 없음.</summary>
         public static Vector2 GameplayMovementSpeeds(string sceneName) =>
