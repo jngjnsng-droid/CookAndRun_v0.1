@@ -1,5 +1,7 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using CookAndRun.Audio;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -21,6 +23,10 @@ namespace CookAndRun.Presentation
         private float animationStart;
         private int token;
         private bool holding;
+        private bool holdSceneMusic;
+        private readonly List<AudioSource> heldMusic = new List<AudioSource>();
+        private float musicGain = 1f;
+        private Coroutine musicFadeIn;
         /// <summary>주방 오프닝 프론트가 읽는 밝아지는 연출 시작 여부. false면 검정 로딩 화면이 아직 가려진 상태다.</summary>
         public static bool IsKitchenRevealActive { get; private set; }
 
@@ -28,6 +34,93 @@ namespace CookAndRun.Presentation
         private static void Register()
         {
             GameplayLoadingBridge.SceneLoader = Load;
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
+        private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            bool holdingMusic = instance != null && instance.holdSceneMusic;
+            bool kitchen = scene.name == "Stage5_Kitchen";
+            if (!holdingMusic && !kitchen) return;
+            // 준비용 중간 씬에 곡이 있어도 최종 씬의 곡만 로딩 종료 때 시작한다.
+            if (holdingMusic) instance.heldMusic.Clear();
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                foreach (var source in root.GetComponentsInChildren<AudioSource>())
+                {
+                    if (!source.isActiveAndEnabled || source.clip == null || !SettingsAudioRouting.IsMusic(source)) continue;
+                    bool kitchenPlayer = kitchen && source.name == "BGMPlayer" && source.clip.name == "KitchenBGM";
+                    if (holdingMusic && (kitchenPlayer || source.playOnAwake || source.isPlaying))
+                    {
+                        SettingsAudioRouting.Register(source, music: true);
+                        source.Stop();
+                        instance.heldMusic.Add(source);
+                    }
+                    else if (kitchenPlayer && !source.isPlaying)
+                    {
+                        SettingsAudioRouting.Register(source, music: true);
+                        source.Play();
+                    }
+                }
+            }
+        }
+
+        private void SetMusicGain(float gain)
+        {
+            musicGain = gain;
+            SettingsAudioRouting.SetMusicTransitionGain(gain);
+        }
+
+        private void StartHeldMusic()
+        {
+            holdSceneMusic = false;
+            foreach (var source in heldMusic)
+            {
+                if (source == null || !source.isActiveAndEnabled) continue;
+                source.Play();
+            }
+            heldMusic.Clear();
+        }
+
+        private void StopMusicFade()
+        {
+            if (musicFadeIn == null) return;
+            StopCoroutine(musicFadeIn);
+            musicFadeIn = null;
+        }
+
+        // 전환 캔버스를 직접 사용하는 오프닝·엔딩도 같은 Music 채널을 사용한다.
+        internal static void CoverMusic(float progress)
+        {
+            Install();
+            instance.StopMusicFade();
+            instance.holdSceneMusic = true;
+            instance.SetMusicGain(Mathf.Min(instance.musicGain, 1f - Mathf.Clamp01(progress)));
+        }
+
+        internal static void RevealCoveredMusic()
+        {
+            if (instance != null && !instance.busy && instance.holdSceneMusic)
+                instance.FinishMusicTransition(.6f);
+        }
+
+        private void FinishMusicTransition(float seconds)
+        {
+            StartHeldMusic();
+            musicFadeIn = StartCoroutine(FadeInMusic(seconds));
+        }
+
+        private IEnumerator FadeInMusic(float seconds)
+        {
+            float started = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - started < seconds)
+            {
+                SetMusicGain(Mathf.SmoothStep(0f, 1f, (Time.realtimeSinceStartup - started) / seconds));
+                yield return null;
+            }
+            SetMusicGain(1f);
+            musicFadeIn = null;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -88,6 +181,9 @@ namespace CookAndRun.Presentation
                 sceneName == "Making_Burger" || SceneManager.GetActiveScene().name == "Making_Burger" ||
                 studioOpening;
             bool endingReturn=GameplayLoadingBridge.IsReturningFromEnding && sceneName=="Stage_Select";
+            bool studioRoute = sceneName.StartsWith("Stage5_",StringComparison.Ordinal) || SceneManager.GetActiveScene().name.StartsWith("Stage5_",StringComparison.Ordinal);
+            bool fadeStudioMusic=studioRoute && (!skip || studioOpening);
+            if(fadeStudioMusic){StopMusicFade();holdSceneMusic=true;}
             bool startingTutorial = sceneName == "Stage1_Start";
             GameplayLoadingBridge.RunReset += RenewLoading;
             RenewLoading();
@@ -118,10 +214,14 @@ namespace CookAndRun.Presentation
                         yield return Fade(0, 1, 2f, true);
                         character.color = Color.white;
                     }
-                    else { group.alpha = 1; character.color = Color.white; }
+                    else {
+                        if(fadeStudioMusic){character.color=Color.clear;yield return Fade(0,1,fade,true,musicTarget:0f);}
+                        group.alpha=1;character.color=Color.white;
+                    }
                     // 비동기 로드를 시작하기 전에 실제 로딩 화면을 한 프레임 그린다.
                     yield return null;
                 }
+                if(fadeStudioMusic)SetMusicGain(0);
                 var operation = SceneManager.LoadSceneAsync(sceneName);
                 if (operation == null) throw new InvalidOperationException("씬 로드 요청 실패: " + sceneName);
                 while (!operation.isDone) yield return null;
@@ -135,7 +235,7 @@ namespace CookAndRun.Presentation
                 }
                 // 주방 오프닝의 카메라/화면 초기화가 검정 배경 아래에서 끝나도록 기다린다.
                 yield return null;
-                if(studioOpening)yield return Fade(1,0,.35f,true);
+                if(studioOpening){if(holdSceneMusic)FinishMusicTransition(.35f);yield return Fade(1,0,.35f,true);}
                 if(endingReturn)yield return Fade(1,0,.7f,true);
                 if (!skip && !endingReturn)
                 {
@@ -164,6 +264,7 @@ namespace CookAndRun.Presentation
                         loadingLabel.gameObject.SetActive(false);
                         // 완전한 검정 프레임을 표시한 뒤 주방을 서서히 밝힌다.
                         yield return null;
+                        if(fadeStudioMusic && holdSceneMusic)FinishMusicTransition(fade);
                         IsKitchenRevealActive = true;
                         yield return Fade(1, 0, revealFade, startingTutorial);
                     }
@@ -172,6 +273,7 @@ namespace CookAndRun.Presentation
             }
             finally
             {
+                if(fadeStudioMusic && holdSceneMusic)FinishMusicTransition(.6f);
                 IsKitchenRevealActive = false;
                 if (group != null) { group.alpha = 0; group.blocksRaycasts = false; }
                 GameplayLoadingBridge.IsTransitionActive = false;
@@ -255,23 +357,27 @@ namespace CookAndRun.Presentation
             character.sprite = frames[index];
         }
 
-        private IEnumerator Fade(float from, float to, float seconds, bool ease = false)
+        private IEnumerator Fade(float from, float to, float seconds, bool ease = false, float? musicTarget = null)
         {
             group.blocksRaycasts = true;
             float started = Time.realtimeSinceStartup;
+            float initialMusicGain = musicGain;
             while (Time.realtimeSinceStartup - started < seconds)
             {
                 float progress = Mathf.Clamp01((Time.realtimeSinceStartup - started) / seconds);
                 if (ease) progress = Mathf.SmoothStep(0f, 1f, progress);
                 group.alpha = Mathf.Lerp(from, to, progress);
+                if (musicTarget.HasValue) SetMusicGain(Mathf.Lerp(initialMusicGain, musicTarget.Value, progress));
                 yield return null;
             }
             group.alpha = to;
+            if (musicTarget.HasValue) SetMusicGain(musicTarget.Value);
         }
 
         private void OnDestroy()
         {
             if (instance == this) instance = null;
+            if (musicGain < 1f) SetMusicGain(1f);
             if (characterMaterial != null) Destroy(characterMaterial);
             if (frames != null) foreach (var frame in frames) if (frame != null) Destroy(frame);
         }

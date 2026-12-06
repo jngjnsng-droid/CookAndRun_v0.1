@@ -51,12 +51,12 @@ namespace CookAndRun.Delivery
         /// <summary>프론트 포장 버튼이 새 봉투에 붙이는 수동 배달지 메모. id는 실제 봉투 ID, destination은 101~105 또는 null(해제)이다.
         /// 주문 일치 여부를 판정하지 않으며 음식/정산을 바꾸지 않는다. 새 회차에는 삭제한다.</summary>
         public void SetBagNote(string id,string destination) {
-            if(string.IsNullOrEmpty(id) || !IsSchool)return;
+            if(string.IsNullOrEmpty(id) || (!IsSchool && !IsStudio))return;
             if(destination==null){bagNotes.Remove(id);return;}
-            if(int.TryParse(destination,out int room) && room>=101 && room<=105)bagNotes[id]=destination;
+            if(int.TryParse(destination,out int room) && room>=101 && room<=(IsStudio?103:105))bagNotes[id]=destination;
         }
         /// <summary>가방/포장 표시가 열릴 때 읽는 수동 메모. 없으면 빈 문자열이며 정답/전달 대상은 뜻하지 않는다.</summary>
-        public string ReadBagNote(string id) => id!=null && bagNotes.TryGetValue(id,out var destination)?SchoolOrderWording.Destination(destination):"";
+        public string ReadBagNote(string id) => id!=null && bagNotes.TryGetValue(id,out var destination)?DestinationLabel(destination):"";
         public Stage1HUD hud;
         [Header("스테이지별 기존 배달 씬")]
         public string tutorialDeliveryScene = "Tutorial_delivery", stage1DeliveryScene = "Stage1_Delivery";

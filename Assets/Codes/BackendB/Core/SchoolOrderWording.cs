@@ -9,7 +9,7 @@ namespace CookAndRun.Delivery
         /// <summary>표시 담당: 내부 배달지 ID(101~105)를 학년/반으로 표시한다. 판정 ID는 바꾸지 않는다.</summary>
         public static string Destination(string id) => int.TryParse(id,out int number)?$"{number/100}학년 {number%100}반":id;
         /// <summary>B 생성 담당: 확정된 주문을 한국어로 표시한다. awkward는 묶음당 한 건만 true로 지정한다.</summary>
-        public static string Describe(DeliveryOrder order,bool awkward=true)
+        public static string Describe(DeliveryOrder order,bool awkward=true,bool includeDelivery=true)
         {
             var text=new StringBuilder(awkward?"원해요 ":"");
             text.Append(string.Join(", ",order.expected.foods.Select(item=>item.label+" "+(item.count==2?"두 개":item.count==1?"한 개":item.count+"개"))));
@@ -25,6 +25,7 @@ namespace CookAndRun.Delivery
                 text.Append(awkward?". ":count==0?" 빼 주세요. ":" 넣어 주세요. ");
             }
             if(!changed)text.Append(awkward?"버거는 기본 원해요.":"햄버거는 기본으로 주세요.");
+            if (!includeDelivery) return text.ToString();
             text.Append('\n');
             if((order.forbidden&DeliveryAction.Bell)!=0)text.Append("벨 누르지 말아요. ");
             if((order.forbidden&DeliveryAction.Knock)!=0)text.Append(awkward?"노크는 안 해줘요. ":"노크하지 말아 주세요. ");

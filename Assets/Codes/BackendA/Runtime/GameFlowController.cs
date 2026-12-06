@@ -183,7 +183,7 @@ namespace CookAndRun.Progression
                 (practice ? scene != "Stage5_Delivery_Practice" : scene != "Stage5_Start" && scene != "Stage_Select" && scene != "Stage5_Kitchen") ||
                 (scene == "Stage_Select" && StageIntroductionPending) ||
                 !CanLoad("Stage5_Kitchen") || !CanLoad("Stage5_Delivery")) return false;
-            var next = FreshSession(Settings.BuildRules());
+            var next = FreshSession(Settings.BuildRules(), practice);
             if (!next.PrepareSelectedChapter(5) || !next.ConfigureRivalTiming(Settings.stage5RivalCookingSeconds,
                 Settings.stage5RivalDeliverySeconds) || !next.StartChapter()) return false;
             if (practice) { beforePractice = Session; IsDeliveryPractice = true; }
@@ -355,7 +355,20 @@ namespace CookAndRun.Progression
             Session=beforePractice;beforePractice=null;IsDeliveryPractice=false;
             HasRun=false;Stage1Mode=false;clockHolders.Clear();
         }
-        GameSession FreshSession(ChapterRules[] rules) => new GameSession(Session.Wallet,Settings.allowNegativeWallet,rules.Select(r => r.ChapterNumber>=1 && r.ChapterNumber<=3 ? new ChapterRules(r.ChapterNumber,180,r.RevenueTarget,r.MinimumAccuracyPercent,3) : r).ToArray(),Session.PurchaseLevels,Session.AppliedLevels);
+        GameSession FreshSession(ChapterRules[] rules, bool studioPractice = false)
+        {
+            var gameplayRules = rules.Select(rule =>
+            {
+                if (rule.ChapterNumber is >= 1 and <= 3)
+                    return new ChapterRules(rule.ChapterNumber, 180, rule.RevenueTarget, rule.MinimumAccuracyPercent, 3);
+                if (rule.ChapterNumber == 5 && !studioPractice && !IsDeliveryPractice)
+                    return new ChapterRules(5, rule.DurationSeconds, rule.RevenueTarget, rule.MinimumAccuracyPercent,
+                        rule.CompletedOrderTarget, 4000);
+                return rule;
+            }).ToArray();
+            return new GameSession(Session.Wallet, Settings.allowNegativeWallet, gameplayRules,
+                Session.PurchaseLevels, Session.AppliedLevels);
+        }
         /// <summary>선택 프론트가 단계의 해금 여부를 읽는다. 튜토리얼과 결승은 바로 선택할 수 있고 1~3번은 자신 또는 이전 단계의 클리어가 필요하다.
         /// 범위 오류는 false. StageClearsChanged를 활성화 때 구독하고 비활성화 때 해제한 뒤 새 화면에서는 즉시 읽는다.</summary>
         public bool IsStageUnlocked(int stageNumber) => stageNumber == 0 || stageNumber == 5 ||

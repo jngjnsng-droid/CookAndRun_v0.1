@@ -88,6 +88,13 @@ namespace CookAndRun.Delivery
             while(current!=template.root.transform){names.Insert(0,current.name);current=current.parent;}
             var target=names.Count==0?clone.transform:clone.transform.Find(string.Join("/",names));return target.GetComponent<T>();
         }
+        internal static string DisplayName(string id,string label) {
+            switch(id) {
+                case "cola":return "일반 콜라 캔";case "cola-bottle":return "일반 콜라 페트";
+                case "zero-cola":return "제로 콜라 캔";case "zero-cola-bottle":return "제로 콜라 페트";
+                default:return string.IsNullOrWhiteSpace(label)?id:label;
+            }
+        }
         static string DisplayName(IEnumerable<Amount> values) {
             switch(values.First().id) {
                 case "cola":return "일반 콜라 캔";case "cola-bottle":return "일반 콜라 페트";

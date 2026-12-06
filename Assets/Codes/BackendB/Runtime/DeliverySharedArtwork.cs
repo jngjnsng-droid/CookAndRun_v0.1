@@ -25,6 +25,12 @@ namespace CookAndRun.Delivery
                 selectedSprite=gold?ui.highlightedButton:ui.confirmation,pressedSprite=gold?ui.pressedButton:ui.result,disabledSprite=image.sprite};
             var label=button.GetComponentInChildren<Text>(true);if(label!=null){label.gameObject.SetActive(true);DeliveryReadableStyle.TextStyle(label,20);}
         }
+        internal const string ConfirmDelivery = "전달 확정", ReselectBag = "봉투 다시 선택",
+            BackToCorridor = "복도로 돌아가기", LeaveAtDoor = "문 앞에 놓기";
+        internal static void PlaceFinalAction(Button button, bool confirm, float y) =>
+            Place((RectTransform)button.transform,new Vector2(confirm ? 83 : -83,y),new Vector2(154,48));
+        internal static string BagHeading(int number,string note) =>
+            string.IsNullOrWhiteSpace(note) ? $"봉투 {number}" : $"봉투 {number} · {note}";
         internal static void Action(Button button,string caption,Sprite icon,Sprite key,bool compact=false)
         {
             Button(button);var r=(RectTransform)button.transform;float w=r.sizeDelta.x;

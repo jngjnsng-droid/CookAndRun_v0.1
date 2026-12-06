@@ -32,10 +32,10 @@ namespace CookAndRun.Delivery
         Flow displayFlow;
         bool HasCounterPanels => statusGroup != null && timerPanel != null && moneyPanel != null && walletValue != null && stageSummary != null;
         /// <summary>조립 화면 표시 담당이 읽는 공용 헤더와 스테이지 이미지 연결 여부.</summary>
-        public RectTransform HeaderRect => UseCounterPanels ? statusGroup : timerRoot;
+        public RectTransform HeaderRect => run?.IsStudio==true ? null : UseCounterPanels ? statusGroup : timerRoot;
         public bool HasStagePanel => stagePanel != null;
         // 3번도 주방/배달/조립에서 중앙 타이머와 주문 요청 표시를 공통으로 사용한다.
-        bool UseCounterPanels => HasCounterPanels && run != null && !run.IsTutorial && !run.IsSchool && Flow.Instance != null && Flow.Instance.Session.ChapterNumber > 1 && run.StageNumber!=3;
+        bool UseCounterPanels => HasCounterPanels && run != null && !run.IsTutorial && !run.IsSchool && !run.IsStudio && Flow.Instance != null && Flow.Instance.Session.ChapterNumber > 1 && run.StageNumber!=3;
         bool AssemblyOpen => CookAndRun.Cooking.BurgerAssemblyHud.Active != null || SceneManager.GetActiveScene().name=="Making_Burger";
         Stage1Run run;
         float residentialOrderFit=1;
@@ -282,8 +282,6 @@ namespace CookAndRun.Delivery
             if(DeliveryUiLayout.ResidentialFirstPerson!=null)panelTop=16;
             if(compact && DeliveryUiLayout.Visible(timerRoot))
                 panelTop=Mathf.Max(panelTop,root.rect.yMax-InHudSpace(timerRoot,root).yMin+8);
-            if(run!=null && run.IsStudio && UseCounterPanels)
-                panelTop=Mathf.Max(panelTop,root.rect.yMax-InHudSpace(top,root).yMin+8);
             if(run!=null && (run.IsTutorial || run.IsSchool || run.IsStudio || run.StageNumber==1)) {
             bool schoolAssembly=assembly && run!=null;
             if(schoolAssembly && CookAndRun.Cooking.BurgerAssemblyHud.Active!=null)
@@ -295,20 +293,20 @@ namespace CookAndRun.Delivery
                 // 넓이는 화면에 맞추고 높이만 실제 재료 통 바로 위에서 끝낸다.
                 float trayTop = CookAndRun.Cooking.BurgerAssemblyHud.Active?.IngredientTopIn(root) ?? height * .43f;
                 float freeHeight = Mathf.Max(1, trayTop - panelTop - 8);
-                float usableWidth = width - 16 - Mathf.Max(16, width * .065f); // 오른쪽 사장 게이지
-                float scale = Mathf.Min(usableWidth / SchoolOrderBoard.StudioWidth, freeHeight / 108f);
+                float usableWidth = LeftOfRivalGauge(root,width - 16 - Mathf.Max(16, width * .065f)); // 오른쪽 사장 게이지
+                float scale = Mathf.Min(1,usableWidth / SchoolOrderBoard.StudioWidth, freeHeight / 164f);
                 scale = Mathf.Max(.05f, scale);
-                orderBoard?.SetStudioAssemblyHeight(Mathf.Clamp(Mathf.FloorToInt(freeHeight / scale), 108, 212));
+                orderBoard?.SetStudioAssemblyHeight(Mathf.Clamp(Mathf.FloorToInt(freeHeight / scale), 164, 242));
                 orderRect.sizeDelta = orderBoard.PanelSize;
                 orderRect.localScale = Vector3.one * scale;
             }
             else
             {
-                orderBoard?.SetStudioAssemblyHeight(0);
+                orderBoard?.SetStudioAssemblyHeight(run.IsStudio && kitchen ? 222 : 0);
                 var panelSize=orderBoard!=null?orderBoard.PanelSize:new Vector2(Stage1OrderBoard.PanelWidth,Stage1OrderBoard.HeightFor(run));
                 orderRect.sizeDelta=compact?panelSize:new Vector2(760,610);
                 if(compact)orderRect.localScale=Vector3.one*Mathf.Max(.1f,Mathf.Min(1,
-                    (width-32)/panelSize.x,((schoolAssembly?height*.43f:height)-panelTop-12)/panelSize.y));
+                    (run.IsStudio?LeftOfRivalGauge(root,width-32):width-32)/panelSize.x,((schoolAssembly?height*.43f:height)-panelTop-12)/panelSize.y));
             }
             } else {
             if(run!=null && run.StageNumber==3 && assembly)panelTop=12;
@@ -456,6 +454,13 @@ namespace CookAndRun.Delivery
             walletValue.text=$"{session.Wallet:N0}원";
             stageSummary.text=run!=null && run.StageNumber==3 ? "<color=#B12418>STAGE 3</color>\n경쟁사의 견제" : tutorial?$"STAGE {session.ChapterNumber} · 튜토리얼":$"STAGE {session.ChapterNumber}{(Flow.Instance!=null && Flow.Instance.IsDeliveryPractice?" · 연습":"")}   성공 {session.AccurateOrders} / 3건 · 처리 {session.CompletedOrders}";
             FitCounterValue(status);FitCounterValue(walletValue);
+        }
+        float LeftOfRivalGauge(RectTransform root,float usableWidth)
+        {
+            var gauge=CookAndRun.Stage5.Stage5RivalGauge.VisiblePanel;
+            if(gauge!=null && DeliveryUiLayout.Visible(gauge))
+                usableWidth=Mathf.Min(usableWidth,InHudSpace(gauge,root).xMin-root.rect.xMin-16-12);
+            return Mathf.Max(1,usableWidth);
         }
         Rect InHudSpace(RectTransform target,RectTransform root)
         {
@@ -608,6 +613,7 @@ namespace CookAndRun.Delivery
                 resultText.text=run.practiceMode?"연습 결과 · 일반 저장/해금에 반영되지 않습니다.\n"+(r.Passed?"연습 배달 완료":"연습에 다시 도전하세요."):
                     $"보유 {r.WalletAtFinish:N0}원\n"+(r.Passed?"3건 모두 성공! 확인하면 엔딩을 시작합니다.":$"성공 {r.AccurateOrders} / 3건 · 다시 도전하세요.");
                 if (run.IsStudio && r.Passed && !run.practiceMode) resultText.text = $"세 대기실 모두 정확히 배달했어요!\n보유 {r.WalletAtFinish:N0}원";
+                if(run.IsStudio && r.ClearBonus>0)resultText.text+=$"\n클리어 보상 +{r.ClearBonus:N0}원";
                 menu.GetComponentInChildren<Text>(true).text=f.IsStageClearPending?"확인":"스테이지 선택";
                 retry.gameObject.SetActive(!r.Passed);
                 menu.GetComponent<RectTransform>().anchoredPosition=new Vector2(r.Passed?0:125,-220);

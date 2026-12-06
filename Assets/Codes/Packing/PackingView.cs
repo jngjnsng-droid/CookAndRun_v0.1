@@ -212,7 +212,7 @@ namespace CookAndRun.Cooking
                 }
                 for(int i=0;i<noteButtons.Count;i++) {
                     bool chosen=owner.BagNoteRoom==(i==0?0:100+i);
-                    noteButtons[i].GetComponentInChildren<Text>().text=(chosen?"● ":"")+(i==0?"없음":"1-"+i);
+                    noteButtons[i].GetComponentInChildren<Text>().text=(chosen?"● ":"")+(i==0?"없음":run.IsStudio?run.DestinationLabel((100+i).ToString()):"1-"+i);
                 }
             }
         }
@@ -222,16 +222,16 @@ namespace CookAndRun.Cooking
             inventory.anchoredPosition=new Vector2(570,0);
             summary.rectTransform.anchoredPosition=new Vector2(-90,260);summary.rectTransform.sizeDelta=new Vector2(520,60);summary.fontSize=22;
             bagDetails.rectTransform.anchoredPosition=new Vector2(-90,-350);bagDetails.rectTransform.sizeDelta=new Vector2(520,190);bagDetails.fontSize=20;
-            var memo=Rect(run.IsSchool ? "SchoolPackingOrder" : "StudioPackingOrder",root,Vector2.one*.5f,new Vector2(-665,run.IsSchool ? 130 : 0),new Vector2(460,500));
+            var memo=Rect(run.IsSchool ? "SchoolPackingOrder" : "StudioPackingOrder",root,Vector2.one*.5f,new Vector2(-665,130),new Vector2(460,500));
             memo.gameObject.AddComponent<Image>();
             var legacy=Label("Legacy",memo,Vector2.zero,Vector2.one,12);
             var close=Rect("Close",memo,Vector2.one*.5f,Vector2.zero,Vector2.one);close.gameObject.AddComponent<Image>();
             var closeButton=close.gameObject.AddComponent<Button>();
             packingOrders=memo.gameObject.AddComponent<CookAndRun.Delivery.Stage1OrderBoard>();
             packingOrders.Initialize(run,legacy,closeButton);packingOrders.SetReadingWidth(460);close.gameObject.SetActive(false);
-            if (!run.IsSchool) return;
-            Label("NoteHint",root,new Vector2(-665,-155),new Vector2(460,50),23).text="다음 봉투에 붙일 반 메모";
-            for(int i=0;i<6;i++) {
+            if (!run.IsSchool && !run.IsStudio) return;
+            Label("NoteHint",root,new Vector2(-665,-155),new Vector2(460,50),23).text=run.IsStudio?"다음 봉투에 붙일 대기실 메모":"다음 봉투에 붙일 반 메모";
+            for(int i=0;i<(run.IsStudio?4:6);i++) {
                 int room=i==0?0:100+i;
                 var button=CookAndRun.Delivery.DeliveryReadableStyle.CreateButton(root,"BagNote"+i,i==0?"없음":"1-"+i);
                 var r=(RectTransform)button.transform;r.anchorMin=r.anchorMax=Vector2.one*.5f;r.pivot=Vector2.one*.5f;

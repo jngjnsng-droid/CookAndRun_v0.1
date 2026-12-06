@@ -27,6 +27,7 @@ namespace CookAndRun.Delivery
         const float GiantStandingZoom = 2.08f;
         bool reached;
 
+        internal RectTransform Opening => opening;
         internal StudioGuestDoorway(RectTransform desk, int room, Stage1DeliveryController scene)
         {
             this.room = room;

@@ -13,9 +13,11 @@ namespace CookAndRun.Progression
         public int MinimumAccuracyPercent { get; }
         /// <summary>표시 담당 읽기: 정산 후 마감할 주문 수(건). 전부 정확해야 통과하며, 실패 주문도 처리 수에는 포함한다. 0이면 기존 수익·정확도 규칙이다.</summary>
         public int CompletedOrderTarget { get; }
+        /// <summary>결과 표시 담당 읽기. 클리어 시 주문 정산과 별도로 지급하는 보상(원)이다.</summary>
+        public int ClearBonus { get; }
 
         public ChapterRules(int chapterNumber, double durationSeconds, long revenueTarget,
-            int minimumAccuracyPercent = 0, int completedOrderTarget = 0)
+            int minimumAccuracyPercent = 0, int completedOrderTarget = 0, int clearBonus = 0)
         {
             if (chapterNumber < 0) throw new ArgumentOutOfRangeException(nameof(chapterNumber));
             if (double.IsNaN(durationSeconds) || double.IsInfinity(durationSeconds) || durationSeconds < 0 ||
@@ -26,7 +28,9 @@ namespace CookAndRun.Progression
                 throw new ArgumentOutOfRangeException(nameof(minimumAccuracyPercent));
 
             if (completedOrderTarget < 0) throw new ArgumentOutOfRangeException(nameof(completedOrderTarget));
+            if (clearBonus < 0) throw new ArgumentOutOfRangeException(nameof(clearBonus));
             CompletedOrderTarget = completedOrderTarget;
+            ClearBonus = clearBonus;
             ChapterNumber = chapterNumber;
             DurationSeconds = chapterNumber == 5 ? 0 : durationSeconds;
             RevenueTarget = revenueTarget;

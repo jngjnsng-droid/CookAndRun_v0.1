@@ -562,7 +562,7 @@ public sealed class Stage5HallPlayTests
                     // 먼저 잘못 고른 뒤 되돌아가거나 응대를 취소해도 봉투/정산이 변하지 않는다.
                     int originalBags = run.Batch.Delivery.BagCount;
                     Assert.IsFalse(guest.transform.Find("Desk/Contents").gameObject.activeInHierarchy);
-                    Assert.IsFalse(guest.GetComponentInChildren<SchoolPaymentView>(true).IsOpen);
+                    Assert.IsFalse(guest.GetComponentInChildren<StudioPaymentView>(true).IsOpen);
                     Click(guest, "Bag" + bagIndex);
                     Click(guest, "Cash");
                     Click(guest, "Back");

@@ -5,7 +5,7 @@ namespace CookAndRun.Delivery
 {
     /// <summary>튜토리얼·아파트·학교 조리·조립·배달·포장의 공통 주문 조회 화면. 실제 주문의 음식/버거별 재료와 행동만 읽는다.
     /// 탭 선택은 조회 대상만 바꾸며 전달 대상·판정·시간·재화를 변경하지 않는다.</summary>
-    public sealed class SchoolOrderBoard : MonoBehaviour
+    public class SchoolOrderBoard : MonoBehaviour
     {
         /// <summary>HUD 배치 담당이 읽는 일반 주문창 기준 크기(UI 단위). 좁은 화면에서는 HUD가 배율을 맞춘다.</summary>
         public const float PanelWidth=600, PanelHeight=360;
@@ -15,7 +15,7 @@ namespace CookAndRun.Delivery
         RectTransform tabs,content,closeRect;
         ScrollRect scroll;
         Text title, footer;
-        internal const int StudioWidth = 1440;
+        internal const int StudioWidth = 1120;
         int studioHeight;
         bool StudioAssembly => studioHeight > 0;
         Button recipeButton;
@@ -27,10 +27,10 @@ namespace CookAndRun.Delivery
         bool UsesWrittenRequests => run!=null && (run.IsSchool || run.IsStudio);
         bool WrittenOrder => UsesWrittenRequests && (recipeHelp || displayedOrder?.awkwardKorean==true);
         /// <summary>HUD/포장 표시 담당이 매 프레임 읽는 크기. 교환학생 원문은 기존 세로 응대/가로 조리 배치를 유지한다.</summary>
-        public Vector2 PanelSize => StudioAssembly ? new Vector2(StudioWidth, studioHeight) : readingWidth>0?new Vector2(readingWidth,500):WrittenOrder?
+        public virtual Vector2 PanelSize => StudioAssembly ? new Vector2(StudioWidth, studioHeight) : readingWidth>0?new Vector2(readingWidth,500):WrittenOrder?
             (destinationMode?new Vector2(330,530):new Vector2(820,assemblyMode?208:244)):
             new Vector2(assemblyMode?900:destinationMode?560:PanelWidth,assemblyMode?232:PanelHeight);
-        internal void SetStudioAssemblyHeight(int height)
+        internal virtual void SetStudioAssemblyHeight(int height)
         {
             if (studioHeight == height) return;
             studioHeight = height;
@@ -38,13 +38,13 @@ namespace CookAndRun.Delivery
             Refresh();
         }
         /// <summary>포장 담당이 Initialize 뒤 지정하는 읽기 폭(UI 단위). 0은 일반 HUD 배치. 주문·시계는 그대로다.</summary>
-        public void SetReadingWidth(float width) {readingWidth=Mathf.Max(0,width);dirty=true;Refresh();}
+        public virtual void SetReadingWidth(float width) {readingWidth=Mathf.Max(0,width);dirty=true;Refresh();}
         /// <summary>학교 기본 레시피 버튼이 호출한다. 확정 주문을 수정하지 않고 공통 기본 구성/주문을 번갈아 보여준다.</summary>
-        public void ToggleRecipeHelp() {recipeHelp=!recipeHelp;dirty=true;Refresh();}
+        public virtual void ToggleRecipeHelp() {recipeHelp=!recipeHelp;dirty=true;Refresh();}
         /// <summary>HUD가 조립창 열기/닫기 때 호출한다. 조립 버튼과 재료 통에 공간을 남기고 내용은 스크롤한다.</summary>
-        public void SetAssemblyMode(bool value) {if(assemblyMode==value)return;assemblyMode=value;dirty=true;Refresh();}
+        public virtual void SetAssemblyMode(bool value) {if(assemblyMode==value)return;assemblyMode=value;dirty=true;Refresh();}
         /// <summary>HUD Start에서 한 번 연결. 기존 패널/닫기 버튼의 이벤트를 보존한다. Refresh는 활성 화면에서 호출한다.</summary>
-        public void Initialize(Stage1Run source,Text legacy,Button close)
+        public virtual void Initialize(Stage1Run source,Text legacy,Button close)
         {
             run=source;art=Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork");
             legacy.gameObject.SetActive(false);DeliveryReadableStyle.FramePanel(gameObject);
@@ -68,7 +68,7 @@ namespace CookAndRun.Delivery
         }
         /// <summary>HUD가 배달 상호작용 중 실제 배달지 ID로 호출한다. 자동 모드에서는 해당 집/반의 주문만 표시한다.
         /// 주문이 없으면 false이므로 HUD가 닫는다. 선택 탭/전달 대상/정산에는 영향을 주지 않는다.</summary>
-        public bool SetDestinationMode(bool automatic,string id)
+        public virtual bool SetDestinationMode(bool automatic,string id)
         {
             if(destinationMode!=automatic || destinationId!=id){dirty=true;recipeHelp=false;}
             destinationMode=automatic;destinationId=id;
@@ -77,7 +77,7 @@ namespace CookAndRun.Delivery
         }
         /// <summary>활성 주문서의 표시만 갱신한다. 새 화면은 Initialize 뒤 호출하고 변경 시 현재 주문을 다시 읽는다.
         /// 이벤트 구독/해제 없이 HUD·포장 화면이 활성 동안 호출하며 봉투·주문·시간을 변경하지 않는다.</summary>
-        public void Refresh()
+        public virtual void Refresh()
         {
             if(run?.Batch==null)return;
             var session=run.Batch.Delivery;var ids=run.Batch.OrderIds;var key=string.Join("|",ids);

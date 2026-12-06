@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1ac13f84b9a4f6da37330613ab45421, type: 3}
+  m_Name: StageDialoguePortraits
+  m_EditorClassIdentifier:
+  portraits:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 2800000, guid: 1e4c02ca2da0e42729e9d0c0f0de3030, type: 3}
+  - {fileID: 2800000, guid: 3b7b71bc75937409fa28bb9872b51ed2, type: 3}
+  - {fileID: 2800000, guid: a9e395c54425a44a5a848ed4d871d9c6, type: 3}
+  - {fileID: 2800000, guid: 6c6e66db157e742899424ae79326beb4, type: 3}
+  - {fileID: 2800000, guid: aa4f4cc8152c94c6f9d46167504cf373, type: 3}
+  - {fileID: 2800000, guid: 09624d0508aff4cedbf122baebc245bd, type: 3}
+  - {fileID: 2800000, guid: cd51350f3fd964259ac019b8b7a313b2, type: 3}
+  - {fileID: 2800000, guid: 57bcee4853b1045b3a22b1fd92e5848d, type: 3}
+  - {fileID: 2800000, guid: e3e99b4df0ee346558ead5814eaeaf62, type: 3}
+  - {fileID: 2800000, guid: ac77ea5bef2cd4536baecf62ad21c9e0, type: 3}
+  - {fileID: 2800000, guid: b0ea1fbe9c7a341a092c87e2bb9d5756, type: 3}
+  - {fileID: 2800000, guid: ecc6b34a0252d4fd8ae32e212028d42c, type: 3}
+  - {fileID: 0}
+  - {fileID: 0}
