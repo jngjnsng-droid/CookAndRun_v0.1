@@ -34,7 +34,7 @@ namespace CookAndRun.Delivery
         public static void LayoutResidentialFirstPerson(TutorialDeliveryView view) { SyncResidentialHud(); }
         /// <summary>안내 표시 담당이 Awake에 등록하고 파괴 시 해제하는 기존 카드 참조. 다른 패널은 이 영역을 피한다.</summary>
         public static RectTransform GuideCard { get; set; }
-        /// <summary>튜토리얼 안내와 배달 View가 배치 전에 호출한다. avoidHud=true는 상단에서 주문창과 미니맵이 비어 있는 영역을 사용한다.
+        /// <summary>튜토리얼 안내와 배달 View가 배치 전에 호출한다. avoidHud=true는 상단에서 주문창을 피한 영역을 사용한다.
         /// 반환값은 없으며 창이 없거나 숨겨져 있으면 아무 처리도 하지 않는다.</summary>
         public static void PositionDeliveryGuide(bool avoidHud = false)
         {
@@ -108,7 +108,7 @@ namespace CookAndRun.Delivery
         {
             if(!Visible(target))return;var r=Bounds(target,root);r.min-=Vector2.one*gap;r.max+=Vector2.one*gap;obstacles.Add(r);
         }
-        /// <summary>표시 담당: 현재 타이머·미니맵·배달 모달의 실제 영역을 수집한다. exclude는 배치 중인 자신의 패널이다.</summary>
+        /// <summary>표시 담당: 현재 타이머·주문창·배달 모달의 실제 영역을 수집한다. exclude는 배치 중인 자신의 패널이다.</summary>
         public static List<Rect> HudObstacles(RectTransform root,RectTransform exclude=null,bool includeGuide=false)
         {
             var result=new List<Rect>();
@@ -120,12 +120,13 @@ namespace CookAndRun.Delivery
             foreach(var delivery in Object.FindObjectsByType<Stage1DeliveryController>(FindObjectsSortMode.None))
                 if(delivery.selectedReceiptLabel!=null && delivery.selectedReceiptLabel.rectTransform!=exclude)
                     Reserve(result,delivery.selectedReceiptLabel.rectTransform,root);
-            foreach(var map in Object.FindObjectsByType<DeliveryMinimap>(FindObjectsSortMode.None))Reserve(result,map.panel,root);
             foreach(var view in Object.FindObjectsByType<TutorialDeliveryView>(FindObjectsSortMode.None)) {
-                foreach(var rect in new[]{view.receiptButton.transform as RectTransform,view.minimapHud,view.receiptPanel.transform as RectTransform,
+                foreach(var rect in new[]{view.receiptButton.transform as RectTransform,view.receiptPanel.transform as RectTransform,
                     view.window.transform as RectTransform,view.actionArea.transform as RectTransform,view.prompt.transform as RectTransform,
                     view.tooltip.transform as RectTransform,view.speech})
-                    if(rect!=exclude)Reserve(result,rect,root);
+                    // 봉투 상세가 가방을 피한다. 반대로 가방이 상세를 피하면 hover한 슬롯이 마우스 밑에서 이동한다.
+                    if(rect!=exclude && !(exclude==view.window.transform && rect==view.tooltip.transform && view.bagArea.activeInHierarchy))
+                        Reserve(result,rect,root);
             }
             if(includeGuide && GuideCard!=exclude)Reserve(result,GuideCard,root);
             return result;

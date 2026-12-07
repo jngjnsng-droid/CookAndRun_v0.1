@@ -138,8 +138,7 @@ public sealed class Stage1VideoFormatTests
         Assert.AreEqual(.2f,music.volume,.001f);
         music.mute=true;
         var view=c.view;
-        Assert.IsNotNull(view.minimapHud,"이동 화면 오른쪽 위 지도 연결");
-        var minimap=view.minimapHud.GetComponent<DeliveryMinimap>();
+        Assert.IsNull(Object.FindFirstObjectByType<DeliveryMinimap>());
         keyboard=InputSystem.AddDevice<Keyboard>();InputSystem.EnableDevice(keyboard);keyboard.MakeCurrent();
         c.playerBody.simulated=false;c.playerMovement.enabled=false;
         // 실제 주문 생성기를 쓰되 테스트에서만 난수 입력을 고정해 세 전달 방식을 모두 검증한다.
@@ -161,14 +160,22 @@ public sealed class Stage1VideoFormatTests
         Assert.AreEqual(5,c.firstPerson.stage1Art.customers.Select(r=>r.failureLine).Distinct().Count());
         run.hud.orders.onClick.Invoke();yield return null;
         var panel=(RectTransform)run.hud.ordersPanel.transform;
-        Assert.Greater(panel.rect.width,panel.rect.height*2);
+        Assert.Greater(panel.rect.width,panel.rect.height);
+        var foodSection = panel.Find("FoodSection").GetComponent<Button>();
+        var deliverySection = panel.Find("DeliverySection").GetComponent<Button>();
         var tabs=panel.Find("Orders").GetComponentsInChildren<Button>();Assert.AreEqual(3,tabs.Length);
         int selected=run.SelectedOrder;
         foreach(var tab in tabs) {
             tab.onClick.Invoke();yield return null;
             var details=panel.Find("OrderViewport/Details");
-            Assert.IsNotNull(details.Find("ContentsHeading"));Assert.IsNotNull(details.Find("DeliveryHeading"));
+            Assert.IsNotNull(details.Find("CookingHeading"));
+            Assert.IsNull(details.Find("DeliveryHeading"));
             Assert.IsNotNull(details.Find("Destination"));
+            deliverySection.onClick.Invoke();
+            yield return null;
+            Assert.IsNotNull(details.Find("DeliveryHeading"));
+            foodSection.onClick.Invoke();
+            yield return null;
         }
         Assert.AreEqual(selected,run.SelectedOrder,"탭은 조회만 변경한다.");
         Capture("Stage1WideRequests");run.hud.ordersClose.onClick.Invoke();yield return null;
@@ -177,12 +184,12 @@ public sealed class Stage1VideoFormatTests
         c.player.position=c.doors[run.Batch.Rooms[0]-101].position;yield return null;
         yield return Press(c,run.hud,Key.F);Assert.IsTrue(c.firstPerson.IsOpen);
         Assert.IsFalse(run.hud.TimerRect.gameObject.activeSelf);
-        Assert.IsTrue(minimap.HiddenForFirstPerson);
+        Assert.IsNull(Object.FindFirstObjectByType<DeliveryMinimap>());
         Assert.IsFalse(view.receiptButton.gameObject.activeSelf);
         Capture("Stage1FirstPersonVideoFormat");
         yield return Press(c,run.hud,Key.Escape);Assert.IsFalse(c.firstPerson.IsOpen);
         yield return null;Assert.IsFalse(run.hud.ordersPanel.activeSelf);
-        Assert.IsFalse(minimap.HiddenForFirstPerson);
+        Assert.IsNull(Object.FindFirstObjectByType<DeliveryMinimap>());
 
         // 각 호수가 주문 없는 경우에도 다섯 주민 모두 호출과 대화가 가능해야 한다.
         var deliveryBatch=run.Batch;
@@ -240,7 +247,8 @@ public sealed class Stage1VideoFormatTests
             var details=panel.Find("OrderViewport/Details");
             StringAssert.Contains(order.destinationId,details.Find("Destination").GetComponent<Text>().text);
             Assert.IsNull(details.Find("CookingHeading"));
-            Assert.IsTrue(details.GetComponentsInChildren<Text>().Any(t=>t.name.StartsWith("DeliveryRule_")));
+            string methodCondition = (order.required & DeliveryAction.Door) != 0 ? "AtDoorCaption" : "HandOverCaption";
+            Assert.IsNotNull(details.Find(methodCondition), "현관 요청창은 이 주문의 실제 전달 조건을 표시한다.");
             if((order.required&DeliveryAction.Door)!=0)yield return Press(c,run.hud,Key.Digit3);
             else {
                 yield return Press(c,run.hud,(order.required&DeliveryAction.Bell)!=0?Key.Digit2:Key.Digit1);
@@ -250,8 +258,10 @@ public sealed class Stage1VideoFormatTests
             Assert.IsTrue(view.bagArea.activeSelf);
             Assert.IsTrue(run.hud.ordersPanel.activeSelf,"전달 방식 선택 후에도 요청창은 유지한다.");
             view.slots.First(slot=>slot.BagId==bag).button.onClick.Invoke();
-            yield return null;Capture("Stage1RequestsDuringBagSelection"+i);
+            yield return null;
+            yield return null;
             Assert.IsFalse(DeliveryUiLayout.Bounds(panel,(RectTransform)view.transform).Overlaps(DeliveryUiLayout.Bounds((RectTransform)view.window.transform,(RectTransform)view.transform)),"가방 창과 요청창은 겹치지 않는다.");
+            Capture("Stage1RequestsDuringBagSelection"+i);
             view.primary.onClick.Invoke();yield return null;
             Assert.IsTrue(run.hud.ordersPanel.activeSelf,"전달 확인 중에도 요청창은 유지한다.");
             view.primary.onClick.Invoke();

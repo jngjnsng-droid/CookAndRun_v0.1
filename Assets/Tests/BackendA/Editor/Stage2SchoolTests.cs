@@ -356,7 +356,7 @@ public sealed partial class Stage2SchoolTests
         AssertWrittenOrder(run.hud.ordersPanel.transform,o);Capture("07_ClassroomBagSelection");
         yield return null;ClickVisible(c.view.transform.Find("SchoolDeliveryMethods/SchoolQuiet").GetComponent<UnityEngine.UI.Button>());
         yield return null;ClickVisible(c.view.transform.Find("SchoolDeliveryMethods/SchoolKnock").GetComponent<UnityEngine.UI.Button>());
-        yield return null;var slot=c.view.slots.Single(s=>s.BagId=="school-test-bag");ClickVisible(slot.button);Assert.IsTrue(slot.selection.enabled);
+        yield return DeliveryInteractionLayoutTests.HoverAndClickBag(c.view, "school-test-bag");
         Assert.IsTrue(c.view.primary.interactable);Assert.AreEqual(DeliveryAction.None,run.Batch.Calls(run.SelectedOrder));
         flow.SetPaused(true);time=flow.Session.RemainingSeconds;teacherX=school.Patrol.X;
         yield return new WaitForSecondsRealtime(.15f);Assert.AreEqual(time,flow.Session.RemainingSeconds);Assert.AreEqual(teacherX,school.Patrol.X);
@@ -565,13 +565,14 @@ public sealed partial class Stage2SchoolTests
         var order=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[index]);AssertWrittenOrder(panel,order,true);
         var board=panel.GetComponent<Stage1OrderBoard>();board.ToggleRecipeHelp();yield return null;
         StringAssert.Contains("각각 1개",panel.Find("OrderViewport/Details/BasicRecipe").GetComponent<UnityEngine.UI.Text>().text);
-        board.ToggleRecipeHelp();run.hud.CloseOrders();
+        board.ToggleRecipeHelp();
         var packing=Object.FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).Single(c=>c.GetType().Name=="PackingController");
         var type=packing.GetType();var state=(PackingState)type.GetProperty("State").GetValue(packing);
         var source=new KitchenInventoryState(3);source.TryAdd(FoodItem.ZeroColaBottle);source.TryAdd(FoodItem.FrenchFries);state.Deposit(source);
         var player=GameObject.Find("Player").transform;var table=(Vector3)type.GetProperty("TutorialTargetPosition").GetValue(packing);
         player.position=new Vector3(table.x,player.position.y,player.position.z);yield return null;
         Assert.IsTrue((bool)type.GetMethod("SetOpen").Invoke(packing,new object[]{true}));yield return null;yield return null;
+        Assert.IsFalse(run.hud.ordersPanel.activeSelf,"포장 화면 뒤에 주방 주문창이 겹치지 않는다.");
         var note=GameObject.Find("SchoolPackingOrder").transform;AssertWrittenOrder(note,order);
         Assert.AreEqual(index,run.ViewedOrderIndex,"포장창을 처음 열어도 방금 읽던 주문 유지");
         Assert.IsFalse((bool)type.GetMethod("SelectBagNote").Invoke(packing,new object[]{999}));
@@ -584,6 +585,8 @@ public sealed partial class Stage2SchoolTests
         Assert.AreEqual(FoodItem.ZeroColaBottle,bag.Contents[0].Item);Assert.AreEqual(0,flow.Session.CompletedOrders);
         yield return new WaitForSecondsRealtime(1.4f);Capture("19_PackingManualTag");
         type.GetMethod("SetOpen").Invoke(packing,new object[]{false});
+        Assert.IsTrue(run.hud.ordersPanel.activeSelf,"포장창을 닫으면 열려 있던 주방 주문창을 복원한다.");
+        Assert.AreEqual(index,run.ViewedOrderIndex);
         Assert.AreEqual(1,type.GetMethod("TransferToDelivery").Invoke(packing,new object[]{run}));
         Assert.IsNotNull(run.Batch.Delivery.ReadBag(id));Assert.AreEqual("1학년 5반",run.ReadBagNote(id));
         Assert.AreEqual(0,flow.Session.ChapterRevenue,"수동 메모는 정답 판정/정산을 하지 않는다.");

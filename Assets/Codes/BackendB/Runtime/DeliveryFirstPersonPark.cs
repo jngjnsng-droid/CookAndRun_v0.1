@@ -198,15 +198,6 @@ namespace CookAndRun.Delivery
             if (blend >= 1) { parkPoseBlend.gameObject.SetActive(false); npc.color = Color.white; }
         }
 
-        internal float Stage3BagReferenceRight(Rect viewport)
-        {
-            // 주택가 첫 집의 기본 대기 프레임을 봉투 창 크기 기준으로 사용한다.
-            var house = parkPlayerArt.houses[0];
-            float fit = Mathf.Min(viewport.width / 1280, viewport.height / 720);
-            float right = house.foot.x + (house.npcOpaque[0].xMax - house.feet[0].x) * house.npcScale;
-            return (house.framingOffset.x + right * house.framingScale) * fit;
-        }
-
         internal Rect ParkBodyBounds(RectTransform root)
         {
             // 원본 셀의 넓은 투명 여백을 피하고 인물과 소품을 함께 보호한다.

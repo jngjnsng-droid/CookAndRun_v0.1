@@ -21,8 +21,6 @@ namespace CookAndRun.Delivery
 
         /// <summary>프론트/검증 조회: 규칙 카드가 표시 중인지 읽는다. 시간/주문/재화를 변경하지 않는다.</summary>
         public bool IsVisible => root!=null && root.activeSelf;
-        /// <summary>프론트/검증 조회: 두 규칙 안내에 앞서 스테이지 이름을 표시하는 동안 true다. 입력/시계 잠금은 계속 유지한다.</summary>
-        public bool IsShowingTitle { get; private set; }
         /// <summary>프론트/검증 조회: 현재 페이지가 주방 안내면 true, 배달 안내면 false. 두 페이지 모두 첫 주방에서 표시한다.</summary>
         public bool IsKitchen => cooking;
         /// <summary>확인 버튼 연결/검증용. 표시 생성 뒤 읽으며 클릭은 Confirm에 연결된다. 생성 전에는 null이다.</summary>
@@ -67,17 +65,12 @@ namespace CookAndRun.Delivery
         }
         IEnumerator Start()
         {
-            // 통합판 오프닝이 끝난 뒤 이름과 규칙을 안내한다. 먼저 로딩 토큰을 잡으면 오프닝과 서로 기다리게 된다.
+            // 오프닝의 제목까지 끝난 뒤 규칙을 안내한다. 먼저 로딩 토큰을 잡으면 오프닝과 서로 기다리게 된다.
             while(GameplayLoadingBridge.IsStage3OpeningPending)yield return null;
             // 기존 Run이 준비된 첫 주방에서 두 규칙 페이지를 같은 잠금 아래 표시한다.
             if(!TryHold()){Destroy(gameObject);yield break;}
             // 자신의 안내 토큰 하나만 남은 뒤 표시해 씬 페이드의 입력 차단과 겹치지 않게 한다.
             while(holding && (GameplayLoadingBridge.IsSceneSwitching || GameplayLoadingBridge.IsTransitionActive || GameFlowController.Instance.Session.LoadingDepth>1))yield return null;
-            if(!holding || run==null || run.Ended)yield break;
-            IsShowingTitle=true;
-            try {
-                if(run.hud!=null)yield return run.hud.PresentStage3Introduction();
-            } finally { IsShowingTitle=false; }
             if(!holding || run==null || run.Ended || run.AttemptToken!=token)yield break;
             Build();
         }
@@ -153,7 +146,7 @@ namespace CookAndRun.Delivery
                 DeliveryConditionBlur.Apply(conditions);
             } else if(index==1) {
                 DrawActions(card,art);
-                Label(card,"Methods","문 앞에 두기 · 직접 전달",new Vector2(0,-47),new Vector2(320,40),21);
+                Label(card,"Methods","문 앞에 놓기 · 직접 전달",new Vector2(0,-47),new Vector2(320,40),21);
             } else {
                 Picture(card,"DeliveryBag",art.Food("bag"),new Vector2(-28,28),new Vector2(130,144));
                 Picture(card,"Check",art.Food("success"),new Vector2(85,27),new Vector2(64,64));

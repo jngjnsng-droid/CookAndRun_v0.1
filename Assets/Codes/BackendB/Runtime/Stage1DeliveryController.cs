@@ -133,7 +133,6 @@ namespace CookAndRun.Delivery
                 var settlement=Flow.Instance?.Session.SettledOrders.FirstOrDefault(s=>s.Outcome.OrderId==lastResult?.OrderId);
                 if(settlement==null)return "정산 내역을 확인 중입니다.";
                 string loss=settlement.Outcome.ChangeLoss>0?$"\n거스름돈 손실 -{settlement.Outcome.ChangeLoss:N0}원":"";
-                if(!IsSchoolDelivery)return $"받은 금액 {settlement.NetReward:N0}원\n기본 보상 {settlement.Outcome.BaseReward:N0}원\n감액 {settlement.AppliedPenaltyPercent}% (-{settlement.DiscountAmount:N0}원){loss}";
                 return $"기본 보상 {settlement.Outcome.BaseReward:N0}원\n감액 {settlement.AppliedPenaltyPercent}% (-{settlement.DiscountAmount:N0}원){loss}\n<b>정산 금액 {settlement.NetReward:N0}원</b>";
             }
         }
@@ -151,8 +150,15 @@ namespace CookAndRun.Delivery
                 presentationRoutine=StartCoroutine(Present(lastResult));
             else if(stage!=5){stage=0;view.Hide();}
         }
-        void Start()
+        System.Collections.IEnumerator Start()
         {
+            // 연습 씬 직접 실행/재시도에서는 공통 로딩 종료 후 독립 회차와 자동 봉투가 준비될 때까지 기다린다.
+            if (gameObject.scene.name == "Stage5_Delivery_Practice")
+                while (Stage1Run.Instance == null || Stage1Run.Instance.Batch == null)
+                {
+                    Stage1Run.Instance?.EnsureStarted();
+                    yield return null;
+                }
             run=Stage1Run.Instance;run.EnsureStarted();
             if(run.IsStudio)
             {
@@ -166,7 +172,7 @@ namespace CookAndRun.Delivery
                 foreach (var bag in doorBags) bag.enabled=false;
                 studioHall=gameObject.AddComponent<StudioDeliveryHall>();
                 studioHall.Initialize(this,run);
-                return;
+                yield break;
             }
             if(firstPerson!=null)firstPerson.UseTutorialDoorstepPlacement=run.IsSchool;
             presentation=Instantiate(run.recipeSource);presentation.usePracticeBags=false;
@@ -445,13 +451,12 @@ namespace CookAndRun.Delivery
                 view.confirmationDestination.text = "인상착의 · " + run.stageData.ResidentAppearance(Order.customerId);
                 return;
             }
-            view.confirmationDestination.text=$"주문 {run.DestinationLabel(Order.destinationId)} / 현재 {run.DestinationLabel(TargetAddress)}";
-            if(Order.destinationId!=TargetAddress)view.confirmationDestination.text+="\n주소 불일치 · 100% 감액";
+            view.ShowConfirmationAddress(run.DestinationLabel(Order.destinationId),run.DestinationLabel(TargetAddress),Order.destinationId!=TargetAddress);
         }
         void ShowConfirmationDestination()
         {
-            view.confirmationDestination.text=$"주문 {Destination(Order.destinationId)} / 현재 {Destination(targetRoom.ToString())}";
-            if(Order.destinationId!=targetRoom.ToString())view.confirmationDestination.text+="\n배달지 불일치 · 100% 감액";
+            string current=targetRoom.ToString();
+            view.ShowConfirmationAddress(Destination(Order.destinationId),Destination(current),Order.destinationId!=current);
         }
         IEnumerator OpenSchoolStudent()
         {

@@ -1,9 +1,9 @@
 using System.Collections;
-using System.Reflection;
 using CookAndRun.Delivery;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
@@ -48,93 +48,60 @@ public sealed class DeliveryMinimapTests
         }
         finally { EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); }
     }
-    [UnityTest] public IEnumerator LivePositionsCompletionAndDialogLayout()
+    static readonly string[] DeliveryScenes =
     {
+        "Tutorial_delivery", "Stage1_Delivery", "Stage1_Delivery_Practice", "Stage2_Delivery",
+        "Stage3_Delivery", "Stage3_Delivery_Practice", "Stage4_Delivery", "Stage5_Delivery"
+    };
+
+    [UnityTearDown] public IEnumerator LeavePlayMode()
+    {
+        if (Application.isPlaying) yield return new ExitPlayMode();
+    }
+
+    [UnityTest] public IEnumerator DeliveryScreenHasNoActiveMinimap([ValueSource(nameof(DeliveryScenes))] string scene)
+    {
+        if (!Application.isPlaying) EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         yield return new EnterPlayMode();
-        yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/Tutorial_delivery.unity", new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+        // 공원은 연습 진입점, 방송국은 전용 주방에서 배달에 필요한 회차를 만든다.
+        string entry = scene == "Stage4_Delivery" ? "Practice" :
+            scene == "Stage5_Delivery" ? "Stage5_Kitchen" : scene;
+        var loading = EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/" + entry + ".unity",
+            new LoadSceneParameters(LoadSceneMode.Single));
+        while (!loading.isDone) yield return null;
         yield return null;
-        DeliveryMinimap map = null;
-        for (int frame = 0; frame < 60 && map == null; frame++)
+        if (entry == "Stage5_Kitchen")
         {
-            map = Object.FindFirstObjectByType<DeliveryMinimap>(FindObjectsInactive.Include);
-            if (map == null) yield return null;
+            float readyBy = Time.realtimeSinceStartup + 30;
+            while (Time.realtimeSinceStartup < readyBy &&
+                (Stage1Run.Instance?.Batch?.OrderIds.Length != 3 ||
+                 !CookAndRun.Progression.GameFlowController.Instance.CanAcceptActions))
+            {
+                GameObject.Find("StudioRulesUnderstood")?.GetComponent<Button>().onClick.Invoke();
+                yield return null;
+            }
+            var run = Stage1Run.Instance;
+            Assert.AreEqual(3, run?.Batch?.OrderIds.Length);
+            foreach (var id in run.Batch.OrderIds)
+            {
+                var order = run.Batch.Delivery.ReadOrder(id);
+                Assert.IsTrue(run.TryReceiveCookedBag(new Bag { id = id, contents = order.expected }, run.AttemptToken));
+            }
+            loading = SceneManager.LoadSceneAsync(run.DeliveryScene);
+            while (!loading.isDone) yield return null;
         }
-        Assert.NotNull(map, "로드 후 미니맵 누락. 활성 씬: " + UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
-        Assert.IsTrue(map.gameObject.activeInHierarchy, "미니맵 부모 활성 상태");
-        var c = map.delivery;
-        var bounds = map.mapSource.bounds;
-        c.playerMovement.enabled = false;
-        float previous = float.NegativeInfinity;
-        for (int i = 0; i < 3; i++)
-        {
-            c.playerBody.position = new Vector2(Mathf.Lerp(bounds.min.x + .6f, bounds.max.x - .6f, i * .5f), c.player.position.y);
-            c.playerBody.linearVelocity = Vector2.zero;
-            yield return new WaitForFixedUpdate(); yield return null;
-            Assert.Greater(map.playerMarker.anchoredPosition.x, previous); previous = map.playerMarker.anchoredPosition.x;
-            var uv = map.WorldToNormalized(c.player.position);
-            // 작은 HUD에서도 마커가 테두리를 넘지 않으므로, 끝 지점은 마커 반폭만큼 안쪽에 표시된다.
-            var imageRect=map.mapImage.rectTransform.rect;
-            float padding=map.playerMarker.rect.width*map.playerMarker.localScale.x*.5f+map.edgePadding;
-            float expected=Mathf.Clamp(Mathf.Lerp(imageRect.xMin,imageRect.xMax,uv.x),imageRect.xMin+padding,imageRect.xMax-padding);
-            Assert.That(Mathf.Abs(map.playerMarker.anchoredPosition.x - expected), Is.LessThan(.01));
-            AssertMarkerInside(map.playerMarker, map.mapImage.rectTransform);
-            DeliveryPlayTests.Capture(c.view, "MinimapPosition" + i);
-        }
-        c.playerBody.position = new Vector2(bounds.center.x - 2, c.player.position.y);
-        yield return new WaitForFixedUpdate(); yield return null;
-        float before = map.playerMarker.anchoredPosition.x;
-        float bodyBefore = c.playerBody.position.x;
-        var simulationMode = Physics2D.simulationMode;
-        Physics2D.simulationMode = SimulationMode2D.Script;
-        c.playerBody.WakeUp();
-        c.playerBody.linearVelocity = new Vector2(2, 0);
-        for (int i = 0; i < 5; i++) Physics2D.Simulate(.02f);
-        Physics2D.simulationMode = simulationMode;
-        yield return null; yield return null;
-        Assert.Greater(c.playerBody.position.x, bodyBefore, "검증용 Rigidbody 시뮬레이션 이동");
-        Assert.Greater(map.playerMarker.anchoredPosition.x, before);
-        c.playerBody.linearVelocity = Vector2.zero;
-        var destinationUv = map.WorldToNormalized(c.doorstep.position);
-        Assert.That(Mathf.Abs(map.destinationMarker.anchoredPosition.x - Mathf.Lerp(map.mapImage.rectTransform.rect.xMin, map.mapImage.rectTransform.rect.xMax, destinationUv.x)), Is.LessThan(.01));
-        // 이동/물리 추적 검증 후 상호작용 검증 위치는 충돌/보간의 영향을 받지 않도록 고정한다.
-        c.playerBody.simulated = false;
-        c.player.position = c.doorstep.position + Vector3.left * (c.doorRadius*.5f);
-        c.playerBody.linearVelocity = Vector2.zero;
-        Physics2D.SyncTransforms(); yield return null;
-        Assert.IsTrue(c.view.prompt.activeSelf,"현관 안내: 거리="+Vector2.Distance(c.player.position,c.doorstep.position)+", timeScale="+Time.timeScale);
-        typeof(TutorialDeliveryController).GetMethod("OpenOrder", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(c, null);
-        Assert.IsTrue(c.view.actionArea.activeSelf,"현관 F 메뉴 진입");
-        c.ChooseDelivery(DeliveryAction.Door); yield return null;
-        Assert.IsTrue(c.view.bagArea.activeInHierarchy, "현관 범위에서 문앞 전달 가방 열기");
-        foreach (var resolution in new[] { new Vector2Int(1280, 900), new Vector2Int(1920, 1080), new Vector2Int(720, 1280) })
-        {
-            // RenderTexture 해상도가 적용된 동안 검사한다. Capture 후에는 Editor GameView 크기로 복원된다.
-            CaptureAndCheck(c.view, map, "MinimapBag" + resolution.x, resolution.x, resolution.y);
-        }
-        c.SelectBag("봉투-03"); c.OpenConfirmation(); c.Confirm();
-        Assert.NotNull(c.LastResult, "유효 전달 완료 후에 미니맵 완료 표시 검사");
+        float timeout = Time.realtimeSinceStartup + 30;
+        while (SceneManager.GetActiveScene().name != scene && Time.realtimeSinceStartup < timeout) yield return null;
         yield return null;
-        Assert.IsTrue(map.DestinationCompleted); Assert.AreEqual(map.completedColor, map.destinationColor.color);
-        StringAssert.Contains("완료", map.destinationLegend.text); Assert.IsTrue(map.playerMarker.gameObject.activeInHierarchy);
-        map.enabled = false; map.enabled = true; Assert.IsTrue(map.DestinationCompleted, "늦은 재구독도 현재 결과로 동기화");
-        CaptureAndCheck(c.view, map, "MinimapCompleted", 1280, 900);
+        Assert.AreEqual(scene, SceneManager.GetActiveScene().name);
+        var view = Object.FindFirstObjectByType<TutorialDeliveryView>();
+        Assert.NotNull(view);
+        Assert.IsNull(Object.FindFirstObjectByType<DeliveryMinimap>());
+        if (view.minimapHud != null) Assert.IsFalse(view.minimapHud.gameObject.activeInHierarchy);
+        Assert.NotNull(view.prompt);
         yield return new ExitPlayMode();
     }
-    static void CaptureAndCheck(TutorialDeliveryView view, DeliveryMinimap map, string name, int width, int height)
-    {
-        // EnterPlayMode 도메인 재로드를 넘는 IEnumerator에 캡처 클로저를 보관하지 않는다.
-        DeliveryPlayTests.Capture(view, name, width, height,
-            () => {
-                typeof(TutorialDeliveryView).GetMethod("LateUpdate", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(view, null);
-                Canvas.ForceUpdateCanvases();
-                Assert.IsFalse(ScreenRect(map.panel).Overlaps(ScreenRect(view.window.GetComponent<RectTransform>())), "미니맵/배달창 겹침 " + name);
-            });
-    }
-    static Rect ScreenRect(RectTransform rect)
-    {
-        var corners = new Vector3[4]; rect.GetWorldCorners(corners);
-        return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
-    }
+
     static void AssertMarkerInside(RectTransform marker, RectTransform image)
     {
         var corners = new Vector3[4]; marker.GetWorldCorners(corners);

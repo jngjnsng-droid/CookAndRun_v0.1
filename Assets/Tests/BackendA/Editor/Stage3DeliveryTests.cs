@@ -48,7 +48,7 @@ public sealed class Stage3DeliveryTests
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         yield return new EnterPlayMode();yield return Journey();yield return new ExitPlayMode();
     }
-    [UnityTest] public IEnumerator KitchenUsesDeliveryTimerAndShowsStageNameOncePerAttempt()
+    [UnityTest] public IEnumerator KitchenUsesDeliveryTimerWithoutRepeatingOpeningTitle()
     {
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         yield return new EnterPlayMode();
@@ -63,28 +63,20 @@ public sealed class Stage3DeliveryTests
         flow=GameFlowController.EnsureExists();
         yield return TutorialTestActions.AcceptStageIntroduction();
         Assert.IsTrue(flow.TrySelectStage(3));
-        yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && Stage1Run.Instance!=null && Stage1Run.Instance.hud.Stage3IntroductionVisible);
+        yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && Stage1Run.Instance!=null && flow.CanAcceptActions);
         yield return null;
         var run=Stage1Run.Instance;
         var hud=run.hud;
         Assert.AreEqual(180,flow.Session.CurrentRules.DurationSeconds,"본편 3번 제한시간은 3분이다.");
         var fields=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
         var banner=(Image)typeof(Stage1HUD).GetField("stagePanel",fields).GetValue(hud);
-        var title=(Text)typeof(Stage1HUD).GetField("stageSummary",fields).GetValue(hud);
         var money=(Image)typeof(Stage1HUD).GetField("moneyPanel",fields).GetValue(hud);
         var counterTimer=(Image)typeof(Stage1HUD).GetField("timerPanel",fields).GetValue(hud);
-        Assert.IsTrue(banner.gameObject.activeInHierarchy);
-        StringAssert.Contains("STAGE 3",title.text);
-        StringAssert.Contains("경쟁사의 견제",title.text);
-        StringAssert.DoesNotContain("수익",title.text);
+        Assert.IsFalse(banner.gameObject.activeInHierarchy);
         Assert.IsFalse(money.gameObject.activeInHierarchy);
         Assert.IsFalse(counterTimer.gameObject.activeInHierarchy);
-        Assert.IsFalse(hud.GetComponent<Canvas>().enabled,"이름 표시 중 일반 HUD를 숨긴다.");
-        Assert.IsFalse(hud.ordersPanel.activeInHierarchy,"스테이지 이름 표시 중에는 주문창을 자동으로 열지 않는다.");
-        Assert.IsTrue(Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Any(c=>c.name=="Stage3TitleCanvas" && c.isActiveAndEnabled));
-        CaptureKitchen("Introduction");
-        yield return Until(()=>flow.CanAcceptActions);
-        Assert.IsFalse(banner.gameObject.activeInHierarchy,"이름과 두 안내가 끝나면 게임 플레이를 시작한다.");
+        Assert.IsTrue(hud.GetComponent<Canvas>().enabled);
+        Assert.IsNull(GameObject.Find("Stage3TitleCanvas"));
         Assert.IsFalse(hud.ordersPanel.activeInHierarchy);
         hud.orders.onClick.Invoke();yield return null;
         Assert.IsTrue(hud.ordersPanel.activeInHierarchy);hud.CloseOrders();
@@ -99,10 +91,14 @@ public sealed class Stage3DeliveryTests
         Assert.IsFalse(banner.gameObject.activeInHierarchy,"같은 회차 주방 복귀에는 시작 배너를 반복하지 않는다.");
         Assert.IsTrue(hud.TimerRect.gameObject.activeInHierarchy);
         Assert.IsFalse(money.gameObject.activeInHierarchy);
-        Assert.IsTrue(flow.TryFailStage3(run.AttemptToken));
+        int attempt=run.AttemptToken;
+        Assert.IsTrue(flow.TryFailStage3(attempt));
         run.Retry();
-        yield return Until(()=>banner.gameObject.activeInHierarchy);
-        StringAssert.Contains("경쟁사의 견제",title.text);
+        yield return Until(()=>run.AttemptToken!=attempt && SceneManager.GetActiveScene().name=="Kitchen" && flow.CanAcceptActions);
+        yield return null;
+        Assert.IsNull(GameObject.Find("Stage3Banner"),"오프닝을 재생하지 않는 재도전은 바로 규칙을 안내한다.");
+        Assert.IsNull(GameObject.Find("Stage3TitleCanvas"));
+        Assert.IsFalse(banner.gameObject.activeInHierarchy);
     }
     static void CaptureKitchen(string name)
     {
@@ -139,9 +135,20 @@ public sealed class Stage3DeliveryTests
         var root=(RectTransform)controller.view.transform;
         Assert.IsFalse(DeliveryUiLayout.Bounds((RectTransform)run.hud.ordersPanel.transform,root).Overlaps(controller.firstPerson.Stage3FaceBounds(root)));
         Stage3TugPlayTests.Capture("ReadableDeliveryRequests");
+        var packedRecipe=new Burger {
+            ingredients={new Amount("bun","빵",2),new Amount("cheese","치즈",2),new Amount("patty","패티")},
+            layers={"bottom-bun","cheese","patty","cheese","top-bun"}
+        };
+        controller.view.ShowTooltip(new Bag {id="layer-preview",contents=new Meal {
+            foods={new Amount("burger","햄버거")},burgers={packedRecipe}
+        }});
+        Assert.IsTrue(controller.view.contents.rows.Any(row=>row.root.activeSelf &&
+            row.label.text.Contains("아래→위: 밑번 → 치즈 → 패티 → 치즈 → 윗번")));
+        controller.view.HideTooltip();
         Assert.IsTrue(controller.ActivateInteractionSlot(3));
         string bag=run.Batch.Delivery.BagIds.First(id=>DeliveryJudge.Compare(order,run.Batch.Delivery.ReadBag(id).contents,order.required).Count==0);
-        controller.SelectBag(bag);controller.OpenConfirmation();controller.Confirm();
+        yield return DeliveryInteractionLayoutTests.HoverAndClickBag(controller.view, bag);
+        controller.OpenConfirmation();controller.Confirm();
         var presentation=controller.firstPerson;
         yield return Until(()=>presentation.BagGrounded);
         var rect=presentation.envelope.rectTransform;
@@ -162,6 +169,12 @@ public sealed class Stage3DeliveryTests
         Assert.IsTrue(controller.view.resultDetails.gameObject.activeSelf);
         StringAssert.DoesNotContain("순서여야",controller.view.body.text);
         yield return null;yield return null;
+        var settlement=controller.view.window.transform.Find("Settlement").GetComponent<Text>();
+        StringAssert.Contains("기본 보상",settlement.text);
+        StringAssert.Contains("감액",settlement.text);
+        StringAssert.Contains("정산 금액",settlement.text);
+        Assert.IsFalse(DeliveryUiLayout.Bounds(settlement.rectTransform,root)
+            .Overlaps(DeliveryUiLayout.Bounds(controller.view.resultScroll.viewport,root)));
         Stage3TugPlayTests.Capture("CleanDeliveryResult");
         var detailsButton=controller.view.resultDetails;
         var pointer=new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current);
@@ -174,6 +187,7 @@ public sealed class Stage3DeliveryTests
         detailsButton.OnPointerUp(pointer);
         controller.view.resultDetails.onClick.Invoke();
         Assert.AreEqual("요약 보기",detailsButton.GetComponentInChildren<Text>().text);
+        Assert.IsTrue(settlement.gameObject.activeInHierarchy,"상세 내용으로 바꿔도 정산 금액은 계속 표시한다.");
         foreach(var reason in controller.LastResult.DeliveryReasons)StringAssert.Contains(reason,controller.view.body.text);
         Stage3TugPlayTests.Capture("ResultDetailsVisible");
         controller.view.resultDetails.onClick.Invoke();
@@ -198,7 +212,7 @@ public sealed class Stage3DeliveryTests
         Assert.IsTrue(flow.LoadGameplayScene(run.DeliveryScene));yield return Until(()=>SceneManager.GetActiveScene().name==run.DeliveryScene && flow.CanAcceptActions);yield return null;
         var c=Object.FindFirstObjectByType<Stage1DeliveryController>();
         c.player.position=c.doors[0].position;c.playerBody.linearVelocity=Vector2.zero;yield return null;
-        c.OpenInteraction();Assert.IsTrue(c.firstPerson.IsOpen);Assert.IsTrue(Object.FindFirstObjectByType<DeliveryMinimap>().HiddenForFirstPerson);
+        c.OpenInteraction();Assert.IsTrue(c.firstPerson.IsOpen);Assert.IsNull(Object.FindFirstObjectByType<DeliveryMinimap>());
         Assert.IsTrue(c.ActivateInteractionSlot(1));yield return Until(()=>c.CustomerState==DeliveryCustomerState.Available);
         Assert.AreEqual(DeliveryAction.Knock,run.Batch.Calls(0));c.Close();yield return Until(()=>c.CanStartInteraction);c.OpenInteraction();yield return null;
         Assert.AreEqual(DeliveryAction.Knock,run.Batch.Calls(0));Assert.IsTrue(c.ActivateInteractionSlot(1));yield return Until(()=>c.CustomerState==DeliveryCustomerState.Available);
@@ -207,7 +221,7 @@ public sealed class Stage3DeliveryTests
         yield return Until(()=>c.ReactionFinished);Assert.IsTrue(c.LastResult.Success);
         Assert.IsTrue(c.firstPerson.DoorIsClosed);Assert.IsFalse(c.firstPerson.IsOpen);
         Assert.IsTrue(c.firstPerson.DoorHandleContacted);Assert.IsTrue(c.firstPerson.ExitFullyOccluded);
-        Assert.IsFalse(Object.FindFirstObjectByType<DeliveryMinimap>().HiddenForFirstPerson);c.AcknowledgeResult();
+        Assert.IsNull(Object.FindFirstObjectByType<DeliveryMinimap>());c.AcknowledgeResult();
         Assert.AreEqual(8000,flow.Session.ChapterRevenue);
         // 오른쪽 대문/할아버지 실패 반응도 실제 공통 전달 판정과 닫기 시퀀스를 지난다.
         var wrong=JsonUtility.FromJson<Meal>(JsonUtility.ToJson(first.expected));wrong.burgers[0].ingredients[0].count++;

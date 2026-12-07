@@ -61,7 +61,7 @@ namespace CookAndRun.Delivery.Editor
             v.menuStatus.gameObject.SetActive(false);
             Configure(v.actionButtons[1],v.actionLabels[1],"노크하기",Sprite("icon_action_knock.png"),1,88,normal,highlight,pressed);
             Configure(v.actionButtons[0],v.actionLabels[0],"벨 누르기",Sprite("icon_action_doorbell.png"),2,12,normal,highlight,pressed);
-            Configure(v.actionButtons[2],v.actionLabels[2],"문 앞에 두기",Sprite("icon_action_leave_at_door.png"),3,-64,normal,highlight,pressed);
+            Configure(v.actionButtons[2],v.actionLabels[2],"문 앞에 놓기",Sprite("icon_action_leave_at_door.png"),3,-64,normal,highlight,pressed);
             Configure(v.actionButtons[3],v.actionLabels[3],"직접 전달",v.art.actions[3],2,12,normal,highlight,pressed);
             foreach(var image in v.actionSelections) {image.enabled=false;image.raycastTarget=false;image.gameObject.SetActive(false);}
             var close=v.menuClose; Place((RectTransform)close.transform,16,-126,144,32);

@@ -27,6 +27,7 @@ namespace CookAndRun.Delivery
         const float GiantStandingZoom = 2.08f;
         bool reached;
 
+        internal RectTransform Opening => opening;
         internal StudioGuestDoorway(RectTransform desk, int room, Stage1DeliveryController scene)
         {
             this.room = room;
@@ -68,9 +69,10 @@ namespace CookAndRun.Delivery
             // 왼쪽 경첩은 고정하고 오른쪽 손잡이와 래치가 관객 쪽으로 나온다.
             doorFrames = new StudioDoorFrames(leaf.GetComponent<RawImage>(), room, doorSize);
             Swing(0);
-            motion = scene.firstPerson.stage1Art.playerHands;
+            // 3번의 동일한 공용 손 시트와 프레임별 접점을 사용한다. 5번 전용 고정 포즈로 대체하지 않는다.
+            motion = scene.firstPerson.stage3Art != null ? scene.firstPerson.stage3Art.playerHands : scene.firstPerson.stage1Art.playerHands;
             envelope = Picture(desk,"CarriedBag",scene.view.assetPack.envelope,Vector2.zero,new Vector2(108,110));
-            hands = Picture(desk,"CourierHands",motion.handoff[3],Vector2.zero,Vector2.one);
+            hands = Picture(desk,"CourierHands",motion.handoff[0],Vector2.zero,Vector2.one);
             hands.gameObject.SetActive(false); envelope.gameObject.SetActive(false);
             bubble = Node(desk,"Reaction",new Vector2(0,243),new Vector2(380,84));
             StudioFirstPersonHandOff.DarkPanel(bubble);
@@ -150,11 +152,18 @@ namespace CookAndRun.Delivery
             var target = Vector2.Lerp(new Vector2(0,-382), room == 2 ? GiantParcelCenter(retract) : new Vector2(30,-85),rise);
             envelope.rectTransform.anchoredPosition = target;
             envelope.rectTransform.localScale = Vector3.one * scale;
-            var sprite = motion.handoff[3];
-            var grip = motion.handGripPixels[3];
+            // 3번처럼 0~3 내밀기, 4~7 놓기/회수로 이어 재생한다. 큰 NPC가 숙이는 동안은 손을 준비한 채 기다린다.
+            float offering = Mathf.InverseLerp(giant ? .23f : 0, contact, progress);
+            int frame = progress < contact ? Mathf.Min(3, (int)(offering * 4)) : 4 + Mathf.Min(3, (int)(Mathf.InverseLerp(contact, 1, progress) * 4));
+            frame = Mathf.Min(frame, motion.handoff.Length - 1, motion.handGripPixels.Length - 1);
+            var sprite = motion.handoff[frame];
+            var grip = motion.handGripPixels[frame];
+            hands.sprite = sprite;
             var rect = hands.rectTransform;
-            rect.sizeDelta = sprite.rect.size * scale;
-            rect.anchoredPosition = target - (grip - sprite.rect.size*.5f)*scale + Vector2.down*(14+350*retract);
+            rect.pivot = sprite.pivot / sprite.rect.size;
+            rect.sizeDelta = sprite.rect.size * motion.handoffScale;
+            rect.localScale = Vector3.one;
+            rect.anchoredPosition = target - (grip - sprite.pivot) * motion.handoffScale + Vector2.down * (14 + 350 * retract);
         }
 
         internal void Greet()
@@ -174,7 +183,6 @@ namespace CookAndRun.Delivery
         {
             hands.gameObject.SetActive(false); envelope.gameObject.SetActive(false);
             SetPose(result.Success ? StudioGuestPose.Happy : StudioGuestPose.Displeased);
-            if (room == 2) bubble.anchoredPosition = new Vector2(367, 162);
             bool paymentError = result.PaymentPenaltyPercent > 0 && result.FoodMatches;
             line.text = room switch
             {

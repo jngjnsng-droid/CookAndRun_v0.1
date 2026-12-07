@@ -14,8 +14,16 @@ namespace CookAndRun.Progression
         /// <summary>B 맵 담당: 방문 순서대로 대기실 번호는 1~3이다.</summary>
         public const int RoomCount = 3;
 
-        /// <summary>B 연출 담당: 넘어지고 가방을 회수하는 데 걸리는 영업 시간(초). UI에서 시계를 멈추거나 3초를 별도로 더하지 않는다.</summary>
-        public const double RecoverySeconds = 3;
+        /// <summary>B 연출 담당: 세 번째 방 날아차기도 첫 다리걸기와 같은 1.8초 회복을 사용한다. 화면에서 시간을 별도로 더하지 않는다.</summary>
+        public const double RecoverySeconds = TripRecoverySeconds;
+
+        /// <summary>프론트/B 연출 담당: 첫 다리걸기 착지 후 엎드린 포즈를 유지하는 영업 초(1초).
+        /// 회복 연출 시작 때 읽으며 이 시간이 지난 뒤 몸을 일으킨다. 화면에서 시계를 별도 변경하지 않는다.</summary>
+        public const double TripProneHoldSeconds = 1;
+
+        /// <summary>프론트/B 연출 담당: 첫 다리걸기 착지 후 네 발 자세와 이동 입력을 준비하는 영업 초(1.8초 = 엎드림 1초 + 일어나기 0.8초).
+        /// 회복 중 매 프레임 RecoverySecondsRemaining을 읽고, 이 값으로 연출을 배치한다. 화면에서 시계를 차감하지 않는다.</summary>
+        public const double TripRecoverySeconds = TripProneHoldSeconds + .8;
 
         private readonly double rivalFinishSeconds;
         private double elapsedSeconds;
@@ -28,10 +36,31 @@ namespace CookAndRun.Progression
         /// <summary>B HUD 담당: 필요한 음식·요청을 정확히 맞춰 인정된 서로 다른 방의 수(0~3).</summary>
         public int CompletedRooms { get; private set; }
 
+        /// <summary>프론트/B 이동 담당: 첫 다리걸기 또는 세 번째 날아차기 실패 후 true. 회복 중 엎드린 뒤 손·무릎으로 몸을 일으켜 현재 문까지 네 발로 이동한다.
+        /// 매 프레임 Session.StudioRace에서 읽으며, 새 화면도 이 값을 먼저 읽는다. 이벤트 구독은 필요 없다.
+        /// 현재 방 정상 배달이 수락되면 false로 복구한다. 화면에서 변경하거나 재화·시간을 추가 차감하지 않는다.</summary>
+        public bool IsCrawling { get; private set; }
+        /// <summary>B 봉투 쟁탈 표시 담당이 매 프레임 읽는다. 3번과 같은 50 시작/초당 -20/새 F +5/0·100 종료 모델이다.
+        /// 상태 변경은 GameFlowController.TickStudioParcelTug로만 요청한다. 새 화면은 Gauge/Active/Won을 즉시 조회한다.</summary>
+        public NeighborhoodTugState ParcelTug { get; } = new NeighborhoodTugState();
+
+        /// <summary>A 관리자 전용 진행 함수. seconds는 이번 프레임 초, held는 F 유지, paused는 입력 차단 여부다.
+        /// 반환값 없음. 2번 방해 외에는 무시하며 정지 중에는 유지 키를 차단한다. 프론트/B는 이 모델을 직접 변경하지 말고 TickStudioParcelTug를 요청한다.</summary>
+        public void AdvanceParcelTug(double seconds, bool held, bool paused)
+        {
+            if (RoomNumber != 2 || Phase != Stage5RacePhase.Encounter) return;
+            if (!ParcelTug.Encountered)
+            {
+                if (paused) return;
+                ParcelTug.Begin(held);
+            }
+            ParcelTug.Tick(seconds, held, paused);
+        }
+
         /// <summary>B 지도 담당: 현재 대기실 번호(1~3). 세 방을 모두 마치면 마지막 방 번호 3을 유지한다.</summary>
         public int RoomNumber => Math.Min(RoomCount, CompletedRooms + 1);
 
-        /// <summary>B 결과 담당: 세 방 배달 성공, 가방 탈취, 오배달, 사장 선착 중 한 결과가 확정되면 true.</summary>
+        /// <summary>B 결과 담당: 세 방 배달 성공, 음식 봉투 탈취, 오배달, 사장 선착 중 한 결과가 확정되면 true.</summary>
         public bool IsFinished => Phase == Stage5RacePhase.Won || Phase == Stage5RacePhase.BagLost ||
                                   Phase == Stage5RacePhase.RivalFinished || Phase == Stage5RacePhase.WrongDelivery;
 
@@ -49,7 +78,7 @@ namespace CookAndRun.Progression
         /// <summary>A 시계 담당: 매 영업 시계 갱신 및 입력 직전에 세션의 절대 경과 초로 동기화한다.
         /// 같은 시각을 여러 번 전달해도 회복 시간은 한 번만 흐른다. 완료·잘못된 시간·과거 시간은 false이며 무변경이다.</summary>
         public bool AdvanceTo(double elapsedBusinessSeconds)
-            // 같은 프레임의 두 번째 판정에서는 정확히 0초를 더해 사장 시계가 반올림으로 역행하지 않게 한다.
+            // 같은 시각의 요청에서 (사장 시간 + 영업 시간) - 영업 시간을 계산하면 반올림으로 사장 시간이 역행할 수 있다.
             => AdvanceTo(elapsedBusinessSeconds, rivalElapsedSeconds + (elapsedBusinessSeconds - elapsedSeconds));
 
         internal bool AdvanceTo(double elapsedBusinessSeconds, double rivalWorkSeconds)
@@ -77,8 +106,8 @@ namespace CookAndRun.Progression
             return true;
         }
 
-        /// <summary>A가 방해 판정 직후 호출한다. roomNumber는 1 다리 걸기·2 가방 쟁탈·3 뒤차기, succeeded는 회피/방어 성공, 시간은 절대 영업 초다.
-        /// 현재 방해의 첫 결과만 true다. 가방을 잃으면 즉시 패배, 다른 실패는 3초 회복 뒤 전달 가능하다.</summary>
+        /// <summary>A가 방해 판정 직후 호출한다. roomNumber는 1 다리 걸기·2 음식 봉투 쟁탈·3 뒤차기, succeeded는 회피/방어 성공, 시간은 절대 영업 초다.
+        /// 현재 방해의 첫 결과만 true다. 봉투를 잃으면 즉시 패배하며 기존 BagLost 값은 연결 호환용으로 유지한다. 첫 방·세 번째 방은 1.8초 회복 뒤 기어서 전달 가능하다.</summary>
         public bool TryResolveEncounter(int roomNumber, bool succeeded, double elapsedBusinessSeconds)
         {
             if (!CanAct(roomNumber, Stage5RacePhase.Encounter, elapsedBusinessSeconds)) return false;
@@ -86,8 +115,9 @@ namespace CookAndRun.Progression
             else if (roomNumber == 2) Phase = Stage5RacePhase.BagLost;
             else
             {
+                IsCrawling = true;
                 Phase = Stage5RacePhase.Recovering;
-                recoveryEndsAt = elapsedSeconds + RecoverySeconds;
+                recoveryEndsAt = elapsedSeconds + (roomNumber == 1 ? TripRecoverySeconds : RecoverySeconds);
             }
             return true;
         }
@@ -103,6 +133,7 @@ namespace CookAndRun.Progression
                 return true;
             }
             CompletedRooms++;
+            IsCrawling = false;
             Phase = CompletedRooms == RoomCount ? Stage5RacePhase.Won : Stage5RacePhase.AwaitingEncounter;
             return true;
         }

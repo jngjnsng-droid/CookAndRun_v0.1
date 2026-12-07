@@ -154,13 +154,13 @@ public sealed class StudioRaceSessionTests
         session.SetPaused(true);
         session.AdvanceTime(40);
         session.SetPaused(false);
-        session.AdvanceTime(2);
-        Assert.AreEqual(1, session.StudioRace.RecoverySecondsRemaining);
-        Assert.AreEqual(.9, session.RivalProgress01, .00001);
+        session.AdvanceTime(.6);
+        Assert.AreEqual(1.2, session.StudioRace.RecoverySecondsRemaining, .00001);
+        Assert.AreEqual(.83, session.RivalProgress01, .00001);
         Assert.IsFalse(session.TrySettleStudioOrder(1, Order(1)));
-        session.AdvanceTime(1);
+        session.AdvanceTime(1.2);
         Assert.AreEqual(Stage5RacePhase.AwaitingDelivery, session.StudioRace.Phase);
-        session.AdvanceTime(1);
+        session.AdvanceTime(2.2);
         Assert.AreEqual(1, session.RivalProgress01);
         Assert.AreEqual(Stage5RacePhase.RivalFinished, session.StudioRace.Phase);
         Assert.IsFalse(session.LastResult.Passed);

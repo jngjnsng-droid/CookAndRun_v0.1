@@ -98,9 +98,10 @@ public sealed class Stage3OpeningTests
         var actor=GameObject.Find("Stage3Chef").GetComponent<SpriteRenderer>();
         var player=GameObject.Find("Player").GetComponent<SpriteRenderer>();
         double remaining=flow.Session.RemainingSeconds;long wallet=flow.Session.Wallet;
-        Assert.AreEqual(3,flow.Session.ChapterNumber);Assert.AreEqual(1,run.Batch.BatchNumber);
-        var orders=run.Batch.OrderIds.ToArray();
-        Assert.AreEqual(3,orders.Length);Assert.IsFalse(flow.CanAcceptActions);
+        var batch=run.Batch;
+        var orderIds=batch.OrderIds.ToArray();
+        Assert.AreEqual(3,flow.Session.ChapterNumber);Assert.AreEqual(1,batch.BatchNumber);
+        Assert.AreEqual(3,orderIds.Length);Assert.IsFalse(flow.CanAcceptActions);
         Assert.IsTrue(GameplayLoadingBridge.IsLoading);Assert.AreEqual(0,Time.timeScale);
         Assert.IsFalse(GameplayLoadingBridge.CanAdvanceBackgroundCooking(false));
         Assert.IsFalse(player.enabled);Assert.IsFalse(player.GetComponent<Rigidbody2D>().simulated);
@@ -134,7 +135,8 @@ public sealed class Stage3OpeningTests
                 StagePortraitAssertions.Shows("Dialogue","라이벌 대표",line.Contains("요즘")?"01_curious":"02_scheming");
                 Assert.IsNotNull(GameObject.Find("Stage3Meeting"));
                 Capture(line.Contains("요즘")?"MeetingFirst":"MeetingSecond");
-                Assert.AreEqual(remaining,flow.Session.RemainingSeconds,.01);CollectionAssert.AreEqual(orders,run.Batch.OrderIds);
+                Assert.AreEqual(remaining,flow.Session.RemainingSeconds,.01);Assert.AreEqual(1,run.Batch.BatchNumber);
+                CollectionAssert.AreEqual(orderIds,run.Batch.OrderIds);
             }
             int row=0;
             foreach(var line in new[]{"오늘은 뭔가 불길한 예감이 드는걸...","에이, 뭔일 있겠어?","오늘 하루도 열심히 해보자!"})
@@ -143,31 +145,63 @@ public sealed class Stage3OpeningTests
                 Assert.IsNull(GameObject.Find("Stage3Meeting"));
                 Assert.AreSame(frames[row*4],actor.sprite);
                 StagePortraitAssertions.Shows("Dialogue","버거 셰프",row==0?"01_foreboding":row==1?"02_reassuring":"자신감 넘치는 버거 셰프-4");
-                Assert.AreEqual(remaining,flow.Session.RemainingSeconds,.01);CollectionAssert.AreEqual(orders,run.Batch.OrderIds);
+                Assert.AreEqual(remaining,flow.Session.RemainingSeconds,.01);Assert.AreEqual(1,run.Batch.BatchNumber);
+                CollectionAssert.AreEqual(orderIds,run.Batch.OrderIds);
                 Capture("Chef"+row);row++;
             }
 
         }
-        if(!skip) {
-            yield return Until(()=>GameObject.Find("Stage3Banner")!=null);
-            var banner=GameObject.Find("Stage3Banner").GetComponent<Image>();
-            var reference=Resources.Load<ScriptableObject>("Stage2OpeningSettings");
-            Assert.AreEqual(new Vector2(.5f,1),banner.rectTransform.anchorMin);
-            Assert.AreEqual(new Vector2(.5f,1),banner.rectTransform.pivot);
-            Assert.AreEqual(Field<Vector2>(reference,"bannerPosition"),banner.rectTransform.anchoredPosition);
-            Assert.AreEqual(Field<Vector2>(reference,"bannerSize"),banner.rectTransform.sizeDelta);
-            Assert.IsTrue(banner.preserveAspect);Capture("Banner");
-        }
-        yield return Until(()=>!flow.IsStage3OpeningPending);
-        yield return Until(()=>flow.CanAcceptActions);
+        yield return CheckTitleUntilGameplay(flow,skip);
         yield return null;
         Assert.AreEqual("Kitchen",SceneManager.GetActiveScene().name);Assert.IsTrue(flow.CanAcceptActions);
         Assert.AreEqual(1,Time.timeScale);Assert.IsTrue(player.enabled);Assert.IsTrue(player.GetComponent<Rigidbody2D>().simulated);
         Assert.IsTrue(Camera.main.GetComponents<Behaviour>().Single(b=>b.GetType().Name=="CinemachineBrain").enabled);
-        Assert.AreEqual(1,run.Batch.BatchNumber);CollectionAssert.AreEqual(orders,run.Batch.OrderIds);
+        Assert.AreSame(batch,run.Batch);Assert.AreEqual(1,run.Batch.BatchNumber);
+        CollectionAssert.AreEqual(orderIds,run.Batch.OrderIds,"오프닝이 끝나도 준비한 주문을 다시 생성하지 않는다.");
         Assert.AreEqual(wallet,flow.Session.Wallet);Assert.IsFalse(flow.CompleteStage3Opening(token));
         Assert.AreEqual(1,run.Batch.BatchNumber);Assert.IsNull(Object.FindFirstObjectByType(OpeningType));
         if(!skip)Capture("OrdersReady");
+    }
+    static IEnumerator CheckTitleUntilGameplay(Flow flow,bool skip)
+    {
+        bool wasVisible=false;
+        int appearances=0;
+        yield return Until(()=>{
+            var title=GameObject.Find("Stage3Banner");
+            if(title!=null && !wasVisible)
+            {
+                appearances++;
+                var banner=title.GetComponent<Image>();
+                var reference=Resources.Load<ScriptableObject>("Stage2OpeningSettings");
+                Assert.AreEqual(new Vector2(.5f,1),banner.rectTransform.anchorMin);
+                Assert.AreEqual(new Vector2(.5f,1),banner.rectTransform.pivot);
+                Assert.AreEqual(Field<Vector2>(reference,"bannerPosition"),banner.rectTransform.anchoredPosition);
+                Assert.AreEqual(Field<Vector2>(reference,"bannerSize"),banner.rectTransform.sizeDelta);
+                var referenceSprite = Field<Sprite>(reference, "stageBanner");
+                Assert.AreSame(referenceSprite, banner.sprite);
+                Assert.IsFalse(banner.enabled, "원본 배너에 그려진 Stage 2 문구는 표시하지 않는다.");
+                var artwork = title.GetComponentsInChildren<RawImage>();
+                Assert.IsNotEmpty(artwork);
+                Assert.IsTrue(artwork.All(piece => piece.texture == referenceSprite.texture && !piece.raycastTarget));
+                Assert.IsNull(GameObject.Find("Dialogue"),"마지막 오프닝 대사가 끝난 뒤 제목을 표시한다.");
+                var number = title.transform.Find("StageBannerNumber").GetComponent<Text>();
+                var subtitle = title.transform.Find("StageBannerTitle").GetComponent<Text>();
+                Assert.AreEqual("STAGE 3", number.text);
+                Assert.AreEqual("드리우는 그림자", subtitle.text);
+                foreach (var label in new[] { number, subtitle })
+                {
+                    Assert.AreSame(Field<Font>(reference, "dialogueFont"), label.font);
+                    Assert.LessOrEqual(label.preferredWidth, label.rectTransform.rect.width);
+                    Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height);
+                }
+                Capture("Banner");
+            }
+            wasVisible=title!=null;
+            Assert.IsNull(GameObject.Find("Stage3TitleCanvas"),"규칙 안내에서 오프닝 제목을 다시 띄우지 않는다.");
+            return !flow.IsStage3OpeningPending && flow.CanAcceptActions;
+        });
+        Assert.AreEqual(skip?0:1,appearances,"전체 재생에서 제목을 한 번만 표시한다.");
+        Assert.IsNull(GameObject.Find("Stage3Banner"));
     }
     static void Capture(string name)
     {

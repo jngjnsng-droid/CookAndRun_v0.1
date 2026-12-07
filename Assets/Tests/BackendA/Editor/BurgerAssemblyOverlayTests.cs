@@ -466,13 +466,20 @@ public sealed class BurgerAssemblyOverlayTests
             CookAndRun.Delivery.Stage1Run.Instance.hud.CloseOrders();
             yield return null;
         }
+        var hud = CookAndRun.Delivery.Stage1Run.Instance.hud;
+        hud.OpenOrders();
+        yield return null;
+        var details = hud.ordersPanel.transform.Find("OrderViewport/Details");
+        var food = (RectTransform)details.Find("Food_0");
+        var cooking = (RectTransform)details.Find("CookingHeading");
+        Assert.Less(food.anchoredPosition.x,cooking.anchoredPosition.x,"주방에서도 음식은 재료 왼쪽에 표시한다.");
+        Assert.IsNull(details.Find("DeliveryHeading"));
         Assert.IsTrue((bool)RuntimeType("BurgerAssemblyOverlay").GetMethod("TryOpen").Invoke(null, null));
         yield return null;
         yield return null;
         var assembly = (Component)Object.FindFirstObjectByType(RuntimeType("BurgerAssemblyController"));
         var inventory = Object.FindFirstObjectByType(RuntimeType("KitchenPattyInventory"));
         var tray = RuntimeType("PattyTrayStock").GetProperty("Instance").GetValue(null);
-        var hud = CookAndRun.Delivery.Stage1Run.Instance.hud;
         var settings = ConfigureKeyboard(out var previous, out var keyboard);
         var previousMouse = Mouse.current;
         var mouse = InputSystem.AddDevice<Mouse>();

@@ -121,7 +121,7 @@ public class PlayerMovement : MonoBehaviour
             {
                 // 결승처럼 달리기 6컷을 이동 5유닛에 한 번 재생한다.
                 runCycle = isRunning ? Mathf.Repeat(runCycle + Mathf.Abs(moveX) * runSpeed * Time.deltaTime / 5f, 1f) : 0f;
-                animator.SetFloat(RunCycleParameter, runCycle);
+                animator.SetFloat(RunCycleParameter, RunFrameTime(runCycle));
             }
 
             animator.SetFloat(
@@ -130,6 +130,11 @@ public class PlayerMovement : MonoBehaviour
             );
         }
     }
+
+    /// <summary>검증/표시 담당 읽기: 달리기 진행도(0~1, 이동 5유닛에 1바퀴)를 Animator RunCycle 값(0~1, 컷 k는 k/6~(k+1)/6)으로 바꾼다.
+    /// 주방 Player0_run과 배달 TutorialPlayer_Delivery_Run 원화는 6컷이 공중→중간→착지 순서로 그려져 있어 정방향이면 깡충 뛰는 느낌이 난다.
+    /// 결승 원화와 같은 착지→중간→공중 순서가 되도록 역순(5→0)으로 재생한다. 진행도 0(정지)은 0을 반환하며 이동·판정은 변경하지 않는다.</summary>
+    public static float RunFrameTime(float runProgress) => Mathf.Repeat(1f - runProgress, 1f);
 
     private void FixedUpdate()
     {
@@ -145,7 +150,9 @@ public class PlayerMovement : MonoBehaviour
         }
 
         rb.linearVelocity = new Vector2(
-            moveX * currentSpeed * MovementSpeedScale,
+            moveX * (CookAndRun.Progression.GameplayLoadingBridge.IsStage5DeliveryScene(gameObject.scene.name) &&
+                CookAndRun.Progression.GameplayLoadingBridge.BusinessFlow?.Session.StudioRace?.IsCrawling == true
+                ? walkSpeed * .30f : currentSpeed) * MovementSpeedScale,
             rb.linearVelocity.y
         );
     }

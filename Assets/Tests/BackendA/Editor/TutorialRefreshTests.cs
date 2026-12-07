@@ -143,15 +143,18 @@ public sealed class TutorialRefreshTests
         delivery.ChooseDelivery(DeliveryAction.Door);yield return null;
         var slot=delivery.view.slots.Single(s=>s.BagId=="tutorial-correct");
         slot.OnPointerEnter(new PointerEventData(EventSystem.current));yield return null;
-        string[] lines = delivery.view.contents.rows.Where(row => row.root.activeSelf).Select(row => row.label.text).ToArray();
-        CollectionAssert.AreEquivalent(new[] { "양파 빼기", "치즈 1개 추가" }, lines);
+        var ingredients = delivery.view.contents.rows.Where(row => row.root.activeSelf).ToArray();
+        Assert.IsFalse(ingredients.Any(row => row.label.text == "양파"));
+        Assert.AreEqual("×2", ingredients.Single(row => row.label.text == "치즈").quantity.text);
         Assert.IsTrue(run.hud.ordersPanel.activeInHierarchy);Assert.AreEqual(2,run.Batch.Delivery.BagCount);
         var deliveryRoot=(RectTransform)delivery.view.transform;
         Assert.IsFalse(DeliveryUiLayout.Bounds(run.hud.ordersPanel.transform as RectTransform,deliveryRoot).Overlaps(DeliveryUiLayout.Bounds(delivery.view.window.transform as RectTransform,deliveryRoot)),"주문서와 봉투 선택 창은 겹치지 않는다.");
         Assert.LessOrEqual(delivery.view.contents.foodContent.rect.height,((RectTransform)delivery.view.contents.foodContent.parent).rect.height+.5f,"튜토리얼의 음식 세 개를 한눈에 표시한다.");
         Capture("BagChanges",1280,720);Capture("BagChangesSmall",960,540);
         delivery.view.slots.Single(s=>s.BagId=="tutorial-basic").OnPointerEnter(new PointerEventData(EventSystem.current));yield return null;
-        Assert.AreEqual("기본 구성", delivery.view.contents.rows.Single(row => row.root.activeSelf).label.text);
+        var basicIngredients = delivery.view.contents.rows.Where(row => row.root.activeSelf).ToArray();
+        Assert.AreEqual("×1", basicIngredients.Single(row => row.label.text == "양파").quantity.text);
+        Assert.AreEqual("×1", basicIngredients.Single(row => row.label.text == "치즈").quantity.text);
         delivery.Close();yield return null;Assert.IsFalse(run.hud.ordersPanel.activeSelf);
     }
 }

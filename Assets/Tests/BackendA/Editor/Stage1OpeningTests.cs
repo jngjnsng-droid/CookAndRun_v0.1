@@ -184,9 +184,9 @@ public sealed class Stage1OpeningTests
         run.hud.OpenOrders();yield return null;
         Assert.GreaterOrEqual(((RectTransform)run.hud.ordersPanel.transform).rect.width, SchoolOrderBoard.PanelWidth);
         Assert.AreEqual(3,run.hud.ordersPanel.transform.Find("Orders").childCount);
-        Assert.AreEqual("배달지: "+run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[0]).destinationId+"호",run.hud.ordersPanel.transform.Find("OrderViewport/Details/Destination").GetComponent<Text>().text);
+        Assert.AreEqual(run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[0]).destinationId+"호 · 주문 음식",run.hud.ordersPanel.transform.Find("OrderViewport/Details/Destination").GetComponent<Text>().text);
         run.hud.ordersPanel.transform.Find("Orders/Order1").GetComponent<Button>().onClick.Invoke();yield return null;
-        Assert.AreEqual("배달지: "+run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[1]).destinationId+"호",run.hud.ordersPanel.transform.Find("OrderViewport/Details/Destination").GetComponent<Text>().text);
+        Assert.AreEqual(run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[1]).destinationId+"호 · 주문 음식",run.hud.ordersPanel.transform.Find("OrderViewport/Details/Destination").GetComponent<Text>().text);
         run.hud.CloseOrders();
         yield return new WaitForSecondsRealtime(.15f);
         Assert.Less(flow.Session.RemainingSeconds, remaining);

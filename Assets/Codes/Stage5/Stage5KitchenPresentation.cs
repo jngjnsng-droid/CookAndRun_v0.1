@@ -40,7 +40,7 @@ namespace CookAndRun.Stage5
 
         static void DressCourier(Scene scene, LoadSceneMode mode)
         {
-            if (scene.name != "Stage5_Delivery") return;
+            if (!GameplayLoadingBridge.IsStage5DeliveryScene(scene.name)) return;
             var movement = FindFirstObjectByType<PlayerMovement>();
             if (movement != null) movement.StartCoroutine(DressAfterPlacement(movement));
         }

@@ -6,6 +6,7 @@ using System.Reflection;
 using CookAndRun.Delivery;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
@@ -33,6 +34,29 @@ public sealed class DeliveryInteractionLayoutTests
         var camera=canvas.renderMode==RenderMode.ScreenSpaceOverlay?null:canvas.worldCamera;
         var a=RectTransformUtility.WorldToScreenPoint(camera,points[0]);var b=RectTransformUtility.WorldToScreenPoint(camera,points[2]);
         return Rect.MinMaxRect(a.x,a.y,b.x,b.y);
+    }
+    internal static IEnumerator HoverAndClickBag(TutorialDeliveryView view, string id)
+    {
+        yield return null;
+        yield return null;
+        var slot = view.slots.Single(s => s.BagId == id);
+        var slotRect = (RectTransform)slot.button.transform;
+        var mouse = new PointerEventData(EventSystem.current)
+        {
+            position = Bounds(slotRect).center,
+            button = PointerEventData.InputButton.Left
+        };
+        slot.OnPointerEnter(mouse);
+        yield return null;
+        yield return null;
+        Assert.IsTrue(view.tooltip.activeInHierarchy);
+        Assert.Less(Vector2.Distance(mouse.position, Bounds(slotRect).center), 1f, "봉투를 가리킨 지점이 그대로 유지되어야 한다.");
+        var hits = new System.Collections.Generic.List<RaycastResult>();
+        EventSystem.current.RaycastAll(mouse, hits);
+        Assert.IsNotEmpty(hits);
+        Assert.AreSame(slot.button, hits[0].gameObject.GetComponentInParent<Button>(), "원래 마우스 위치에서 같은 봉투를 클릭할 수 있어야 한다.");
+        ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, mouse, ExecuteEvents.pointerClickHandler);
+        Assert.IsTrue(slot.selection.enabled);
     }
     static void Capture(TutorialDeliveryView view,string name,int width,int height,Action validate=null)
     {
@@ -100,7 +124,10 @@ public sealed class DeliveryInteractionLayoutTests
             Assert.AreEqual(v.assetPack.prompt.normal,sprite);Assert.Less(sprite.rect.height,sprite.texture.height/2f);
             foreach(Transform child in v.prompt.transform)Assert.IsFalse(child.gameObject.activeSelf,"중복 일반 안내 숨김");
             Capture(v,"TutorialNearDoor",1280,900);
-            yield return PressF(keyboard,c);Assert.IsTrue(v.actionArea.activeSelf);Assert.IsFalse(v.prompt.activeSelf);c.Close();yield return null;
+            yield return PressF(keyboard,c);Assert.IsTrue(v.actionArea.activeSelf);Assert.IsFalse(v.prompt.activeSelf);
+            Assert.AreSame(v.assetPack.doorstepInside.normal,v.actionButtons[2].image.sprite);
+            Assert.AreSame(v.assetPack.doorstepInside.pressed,v.actionButtons[2].spriteState.pressedSprite);
+            c.Close();yield return null;
             c.OpenTravelReceipt();yield return null;Assert.IsTrue(c.CanStartInteraction);Assert.IsTrue(v.prompt.activeSelf);
             Assert.IsFalse(v.IsReceiptOpen);Assert.IsFalse(v.receiptButton.gameObject.activeSelf);
             yield return PressF(keyboard,c);Assert.IsTrue(c.ExecuteCall(DeliveryAction.Knock));yield return null;
@@ -114,9 +141,10 @@ public sealed class DeliveryInteractionLayoutTests
             Assert.IsTrue(c.CanStartInteraction,"Deliver의 근접 배달은 고객 등장 뒤에도 현관에서 진입");Assert.IsTrue(v.prompt.activeSelf);
             Assert.AreSame(c.doorstep,c.InteractionTarget);
             yield return PressF(keyboard,c);Assert.IsTrue(v.actionArea.activeSelf);
-            c.ChooseDelivery(DeliveryAction.Hand);c.SelectBag("봉투-03");yield return null;
+            c.ChooseDelivery(DeliveryAction.Hand);
+            yield return HoverAndClickBag(v, "봉투-03");
             Capture(v,"BagContents",1920,1080);Capture(v,"BagContentsSmall",960,540);
-            Assert.AreEqual("봉투 3 · 음식 3개",v.contentsTitle.text);
+            Assert.AreEqual("봉투 3",v.contentsTitle.text);
             Assert.AreEqual("봉투 3",v.slots[2].label.text);
             c.OpenConfirmation();yield return null;
             Assert.IsFalse(v.prompt.activeSelf);StringAssert.Contains("제로 콜라 캔 ×1",v.confirmationBag.text);
@@ -162,7 +190,8 @@ public sealed class DeliveryInteractionLayoutTests
                 yield return Until(()=>c.CustomerState==DeliveryCustomerState.Available);c.OpenInteraction();c.ChooseDelivery(DeliveryAction.Hand);
             } else c.ChooseDelivery(DeliveryAction.Door);
             string id="layout-"+index;Assert.IsTrue(run.TryReceiveCookedBag(new Bag {id=id,contents=success?order.expected:new Meal()},run.AttemptToken));
-            c.SelectBag(id);c.OpenConfirmation();c.Confirm();Assert.AreEqual(success,c.LastResult.Success);
+            yield return HoverAndClickBag(v, id);
+            c.OpenConfirmation();c.Confirm();Assert.AreEqual(success,c.LastResult.Success);
             yield return Until(()=>c.ReactionFinished);yield return null;
             var fixedPosition=((RectTransform)run.hud.status.transform.parent).anchoredPosition;
             Capture(v,success?"Stage1SuccessSpeech":"Stage1FailureSpeech",1280,900,()=>ValidateSpeech(v));

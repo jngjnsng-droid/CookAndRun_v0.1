@@ -254,25 +254,54 @@ public sealed class Stage4RivalEventsTests
             Stage3TugPlayTests.Capture("Stage4Rival12Holding");
             Vector3 planted = actor.transform.position;
             var resident = delivery.customers[stop];
+            var residentType = Runtime("CookAndRun.Delivery.Stage4ParkResident");
+            var target = resident.GetComponent(residentType);
+            var bystander = delivery.customers.First(body => body != resident).GetComponent(residentType);
+            yield return Until(() => (bool)Read(run, "RivalDeliveryAttemptStarted"));
+            var position = resident.transform.position;
+            var scale = resident.transform.localScale;
+            var pose = resident.sprite;
+            var facing = resident.flipX;
+            float breathAge = (float)Read(target, "breathAge");
+            float otherAge = (float)Read(bystander, "breathAge");
+            void AssertStill()
+            {
+                Assert.IsTrue((bool)Read(target, "HandoffFrozen"));
+                Assert.AreEqual(position, resident.transform.position);
+                Assert.AreEqual(scale, resident.transform.localScale);
+                Assert.AreSame(pose, resident.sprite);
+                Assert.AreEqual(facing, resident.flipX);
+                Assert.AreEqual(actor.transform.position.x < position.x, resident.flipX);
+                Assert.AreEqual(breathAge, Read(target, "breathAge"));
+                Assert.IsFalse((bool)Read(bystander, "HandoffFrozen"));
+            }
+            AssertStill();
             yield return Until(() => actor.sprite.name == "Stage4_Courier_Parcel_Handoff_0");
             Assert.That(Vector3.Distance(planted, actor.transform.position), Is.LessThan(.015f));
-            Assert.AreEqual(((Sprite)Read(chase, "residentReach")).name, resident.sprite.name);
+            AssertStill();
             Assert.IsTrue(bag.enabled);
             Assert.AreSame(actor.transform, bag.transform.parent);
             Assert.IsFalse((bool)Read(run, "RivalBagHandedOff"));
-            Vector3 offeredAt = bag.transform.position;
             Stage3TugPlayTests.Capture("Stage4Rival12OfferingParcel");
 
             yield return Until(() => ReferenceEquals(bag.transform.parent, resident.transform));
             Assert.IsTrue((bool)Read(run, "RivalBagHandedOff"));
             Assert.AreEqual("Stage4_Courier_Parcel_Handoff_1", actor.sprite.name);
-            Assert.AreEqual(((Sprite)Read(chase, "residentHold")).name, resident.sprite.name);
-            Assert.IsFalse(bag.enabled, "수령 원화 안의 봉투만 표시해야 합니다.");
+            AssertStill();
+            Assert.IsTrue(bag.enabled, "고정된 손님 자세 위에 기존 연출용 봉투를 표시한다.");
             Assert.That(Vector3.Distance((Vector3)Read(chase, "residentHand"), bag.transform.position), Is.LessThan(.18f));
             Stage3TugPlayTests.Capture("Stage4Rival12ParcelReceived");
-            yield return Until(() => resident.sprite.name != ((Sprite)Read(chase, "residentHold")).name);
+            yield return Until(() =>
+            {
+                AssertStill();
+                return (float)Read(run, "RivalApproachElapsed") >= 2;
+            });
             Assert.AreSame(resident.transform, bag.transform.parent);
-            Assert.IsFalse(resident.sprite.name.StartsWith("Stage4_Resident_"));
+            Assert.IsFalse(bag.enabled);
+            Assert.AreEqual("접근", ((Text)Read(chase, "label")).text);
+            Assert.IsTrue(((RectTransform)Read(chase, "prompt")).gameObject.activeInHierarchy);
+            Assert.Greater((float)Read(bystander, "breathAge"), otherAge);
+            Stage3TugPlayTests.Capture("Stage4Rival12RecipientWaitsWithGauge");
             Assert.IsFalse(delivery.doorBags[stop].enabled);
             Assert.IsFalse(run.Batch.LeftBags[stop]);
             Assert.AreSame(delivery.doorBags[stop].sprite, bag.sprite);
@@ -299,6 +328,9 @@ public sealed class Stage4RivalEventsTests
             Assert.That(movement.ThiefX, Is.EqualTo(startX).Within(.01));
             Assert.AreEqual(ThiefEncounterPhase.Chasing, movement.Phase);
             Assert.IsFalse(flow.Session.Stage3Tug.Encountered);
+            Assert.IsFalse(IsFrozenRecipient(resident));
+            yield return Until(() => (float)Read(target, "breathAge") > breathAge);
+            Assert.AreSame(Call(target, "ConversationSprite", Read(target, "breathAge")), resident.sprite);
             yield return Until(() => actor.transform.position.x > startX + .05f);
             Assert.IsFalse((bool)Call(chase, "CanCapture"));
             var hint = (RectTransform)Read(chase, "chaseHint");
@@ -495,7 +527,13 @@ public sealed class Stage4RivalEventsTests
                 Assert.That(lastBound, Is.InRange(11.94f, 12f));
                 Assert.AreEqual(12f, Read(run, "RivalBoundElapsed"));
                 Assert.IsFalse((bool)Read(chase, "IsChasing"));
-                Assert.AreEqual(nearest.index, Read(run, "RivalDeliveryStop"));
+                int stopAtRelease = (int)Read(run, "RivalDeliveryStop");
+                float DistanceFromCapture(SpriteRenderer body) =>
+                    Vector2.Distance(body.transform.position, caughtAt);
+                // 포박 중에도 주민이 이동하므로 해제 프레임의 위치와 비교한다.
+                Assert.LessOrEqual(DistanceFromCapture(residents[stopAtRelease]),
+                    residents.Min(DistanceFromCapture) + .2f);
+                nearest = (residents[stopAtRelease], stopAtRelease);
                 float restartX = (float)Read(chase, "doorstepX");
                 if (release == 0)
                     Assert.IsTrue(delivery.firstPerson.IsOpen, "포박 해제는 봉투 전달 확인 중에도 진행된다.");
@@ -512,6 +550,8 @@ public sealed class Stage4RivalEventsTests
                 yield return Until(() => (bool)Read(run, "RivalDeliveryAttemptStarted"));
                 Assert.That(actor.transform.position.x, Is.EqualTo(restartX).Within(.001f));
                 Assert.AreEqual(0f, Read(run, "RivalApproachElapsed"));
+                var assertStill = CheckStillRecipient(residents, nearest.sprite, actor);
+                assertStill();
                 Assert.That(gauge.rectTransform.anchorMax.x, Is.EqualTo(.97f).Within(.001f));
                 Assert.IsFalse((bool)Read(run, "RivalBagHandedOff"));
                 if (release == 0)
@@ -537,20 +577,27 @@ public sealed class Stage4RivalEventsTests
 
                 yield return Until(() => (bool)Read(run, "RivalBagHandedOff"));
                 Assert.AreSame(nearest.sprite.transform, ((SpriteRenderer)Read(chase, "doorstepBag")).transform.parent);
-                var holdSource = (Sprite)Read(chase, "residentHold");
-                Assert.AreEqual(holdSource.name, nearest.sprite.sprite.name);
-                Assert.AreSame(holdSource.texture, nearest.sprite.sprite.texture);
-                Assert.That(nearest.sprite.bounds.size.y,
-                    Is.EqualTo(((Sprite)Read(nearest.sprite.GetComponent(Runtime("CookAndRun.Delivery.Stage4ParkResident")), "IdleSprite")).bounds.size.y * nearest.sprite.transform.lossyScale.y).Within(.02f));
+                assertStill();
                 Assert.AreEqual(revision, run.Batch.Delivery.Revision);
                 Assert.IsNotNull(run.Batch.Delivery.ReadBag("untouched-by-rival"));
 
-                if (release == 1) break;
+                if (release == 1)
+                {
+                    yield return Until(() =>
+                    {
+                        assertStill();
+                        return (float)Read(run, "RivalApproachElapsed") >= 2;
+                    });
+                    Assert.AreEqual("접근", ((Text)Read(chase, "label")).text);
+                    break;
+                }
                 float approachX = restartX + Mathf.Sign(safeX - restartX) * (settings.approachDistance - .25f);
                 delivery.Player.position = new Vector3(approachX, playerY);
                 yield return Until(() => (bool)Read(chase, "IsChasing"));
+                Assert.AreEqual(0, residents.Count(body => IsFrozenRecipient(body)));
                 yield return PressParkInteract(delivery, chase);
                 Assert.IsTrue((bool)Read(chase, "IsBound"));
+                Assert.AreEqual(0, residents.Count(body => IsFrozenRecipient(body)));
                 Assert.That((float)Read(run, "RivalBoundElapsed"), Is.LessThan(.1f));
                 caughtAt = actor.transform.position;
             }
@@ -587,12 +634,17 @@ public sealed class Stage4RivalEventsTests
             yield return Ready("Stage4_Delivery");
             var delivery = Object.FindFirstObjectByType<Stage1DeliveryController>();
             var rival = Find("CookAndRun.Delivery.RivalDeliveryPursuit");
+            yield return Until(() => (bool)Read(run, "RivalDeliveryAttemptStarted"));
+            var residents = delivery.customers;
+            int previousStop = (int)Read(run, "RivalDeliveryStop");
+            var actor = (SpriteRenderer)Read(rival, "actor");
+            CheckStillRecipient(residents, residents[previousStop], actor)();
             yield return StartParkChase(delivery, rival);
+            Assert.AreEqual(0, residents.Count(body => IsFrozenRecipient(body)));
 
             var settings = (RivalPursuitSettings)Read(rival, "settings");
             Assert.AreEqual(8f, settings.loseChaseDistance);
             Assert.AreEqual(1f, settings.loseChaseSeconds);
-            var actor = (SpriteRenderer)Read(rival, "actor");
             var map = ((SpriteRenderer)Read(rival, "map")).bounds;
             float playerY = delivery.Player.position.y;
             float left = map.min.x + .7f, right = map.max.x - .7f;
@@ -625,42 +677,104 @@ public sealed class Stage4RivalEventsTests
             Assert.AreSame(chase, flow.Session.Stage4CourierChase);
             flow.SetPaused(false);
 
-            yield return Until(() => !(bool)Read(rival, "IsChasing"));
-            Assert.IsFalse(flow.Session.Stage4CourierBound);
-            Assert.IsFalse((bool)Read(rival, "RequiresCapture"));
-            Assert.AreEqual(0f, Separation());
-            Vector2 stopPoint = new Vector2((float)chase.ThiefX, (float)Read(rival, "ground"));
-            var nearest = delivery.customers.Select((sprite, index) => (sprite, index))
-                .OrderBy(entry => ((Vector2)entry.sprite.transform.position - stopPoint).sqrMagnitude).First();
-            Assert.AreEqual(nearest.index, Read(run, "RivalDeliveryStop"));
-            if ((bool)Read(rival, "IsReturning"))
+            for (int repeat = 0; repeat < 2; repeat++)
             {
-                Assert.IsFalse((bool)Read(run, "RivalDeliveryAttemptStarted"));
-                StringAssert.StartsWith("Stage4_Rival_Courier_Run_", actor.sprite.name);
+                // 이전 손님을 도주 반대쪽에 두어 매번 다른 주민이 선택되는 경우를 검증한다.
+                var former = residents[previousStop].transform;
+                former.position = new Vector3(delivery.Player.position.x, former.position.y, former.position.z);
+                var nearby = residents[(previousStop + 1) % residents.Length].transform;
+                nearby.position = new Vector3(actor.transform.position.x, nearby.position.y, nearby.position.z);
+                yield return Until(() => !(bool)Read(rival, "IsChasing"));
+                Assert.IsFalse(flow.Session.Stage4CourierBound);
+                Assert.IsFalse((bool)Read(rival, "RequiresCapture"));
+                Assert.AreEqual(0f, Separation());
+
+                int stop = (int)Read(run, "RivalDeliveryStop");
+                var lostAt = new Vector2((float)chase.ThiefX, (float)Read(rival, "ground"));
+                float DistanceToStop(SpriteRenderer body) => Vector2.Distance(body.transform.position, lostAt);
+                Assert.LessOrEqual(DistanceToStop(residents[stop]), residents.Min(DistanceToStop) + .2f);
+                Assert.AreNotEqual(previousStop, stop);
+                Assert.IsFalse(IsFrozenRecipient(residents[previousStop]));
+                if ((bool)Read(rival, "IsReturning"))
+                {
+                    Assert.IsFalse((bool)Read(run, "RivalDeliveryAttemptStarted"));
+                    Assert.AreEqual(0, residents.Count(body => IsFrozenRecipient(body)));
+                    StringAssert.StartsWith("Stage4_Rival_Courier_Run_", actor.sprite.name);
+                }
+
+                yield return Until(() => (bool)Read(run, "RivalDeliveryAttemptStarted"));
+                var recipientBody = residents[stop];
+                var assertStill = CheckStillRecipient(residents, recipientBody, actor);
+                assertStill();
+                float doorstepX = (float)Read(rival, "doorstepX");
+                Assert.That(actor.transform.position.x, Is.EqualTo(doorstepX).Within(.01f));
+                Assert.AreEqual(0f, Read(run, "RivalApproachElapsed"));
+                var fill = (Image)Read(rival, "countdownFill");
+                Assert.That(fill.rectTransform.anchorMax.x, Is.EqualTo(.97f).Within(.001f));
+                float viewSide = doorstepX < map.center.x ? 1f : -1f;
+                MovePlayer(doorstepX + viewSide * (settings.approachDistance + .6f));
+                yield return Until(() =>
+                {
+                    assertStill();
+                    return (bool)Read(run, "RivalBagHandedOff");
+                });
+                var parcel = (SpriteRenderer)Read(rival, "doorstepBag");
+                Assert.AreSame(recipientBody.transform, parcel.transform.parent);
+                var recipient = recipientBody.GetComponent(Runtime("CookAndRun.Delivery.Stage4ParkResident"));
+                float frozenAge = (float)Read(recipient, "breathAge");
+                Assert.AreEqual(revision, run.Batch.Delivery.Revision);
+                Assert.AreEqual(0, flow.Session.CompletedOrders);
+                Stage3TugPlayTests.Capture("Stage4RivalRedeliveryAfterEscape" + (repeat + 1));
+
+                if (repeat == 0)
+                {
+                    yield return Until(() =>
+                    {
+                        assertStill();
+                        return (float)Read(run, "RivalApproachElapsed") >= 2;
+                    });
+                    Assert.IsFalse(parcel.enabled);
+                    Assert.AreEqual("접근", ((Text)Read(rival, "label")).text);
+                }
+                MovePlayer(doorstepX + viewSide * .65f);
+                yield return Until(() => (bool)Read(rival, "IsChasing"));
+                Assert.AreEqual(0, residents.Count(body => IsFrozenRecipient(body)));
+                Assert.IsFalse(parcel.enabled);
+                yield return Until(() => (float)Read(recipient, "breathAge") > frozenAge);
+                Assert.AreNotSame(chase, flow.Session.Stage4CourierChase);
+                Assert.IsTrue((bool)Read(rival, "RequiresCapture"));
+
+                previousStop = stop;
+                chase = flow.Session.Stage4CourierChase;
+                if (repeat == 0)
+                {
+                    MovePlayer(FarSide());
+                    yield return Until(() => Separation() >= .3f);
+                }
             }
-
-            yield return Until(() => (bool)Read(run, "RivalDeliveryAttemptStarted"));
-            float doorstepX = (float)Read(rival, "doorstepX");
-            Assert.That(actor.transform.position.x, Is.EqualTo(doorstepX).Within(.01f));
-            Assert.AreEqual(0f, Read(run, "RivalApproachElapsed"));
-            var fill = (Image)Read(rival, "countdownFill");
-            Assert.That(fill.rectTransform.anchorMax.x, Is.EqualTo(.97f).Within(.001f));
-            float viewSide = doorstepX < map.center.x ? 1f : -1f;
-            MovePlayer(doorstepX + viewSide * (settings.approachDistance + .6f));
-            yield return Until(() => (bool)Read(run, "RivalBagHandedOff"));
-            var parcel = (SpriteRenderer)Read(rival, "doorstepBag");
-            Assert.AreSame(nearest.sprite.transform, parcel.transform.parent);
-            Assert.AreEqual(revision, run.Batch.Delivery.Revision);
-            Assert.AreEqual(0, flow.Session.CompletedOrders);
-            Stage3TugPlayTests.Capture("Stage4RivalRedeliversAfterLosingPlayer");
-
-            MovePlayer(doorstepX + viewSide * .65f);
-            yield return Until(() => (bool)Read(rival, "IsChasing"));
-            Assert.AreNotSame(chase, flow.Session.Stage4CourierChase);
-            Assert.IsTrue((bool)Read(rival, "RequiresCapture"));
         }
         finally { Time.captureDeltaTime = previousDelta; }
         yield return new ExitPlayMode();
+    }
+
+    static bool IsFrozenRecipient(SpriteRenderer body) =>
+        (bool)Read(body.GetComponent(Runtime("CookAndRun.Delivery.Stage4ParkResident")), "HandoffFrozen");
+
+    static Action CheckStillRecipient(SpriteRenderer[] residents, SpriteRenderer recipient, SpriteRenderer rival)
+    {
+        var position = recipient.transform.position;
+        var scale = recipient.transform.localScale;
+        var sprite = recipient.sprite;
+        bool facing = recipient.flipX;
+        return () =>
+        {
+            CollectionAssert.AreEqual(new[] { recipient }, residents.Where(IsFrozenRecipient).ToArray());
+            Assert.AreEqual(position, recipient.transform.position);
+            Assert.AreEqual(scale, recipient.transform.localScale);
+            Assert.AreSame(sprite, recipient.sprite);
+            Assert.AreEqual(facing, recipient.flipX);
+            Assert.AreEqual(rival.transform.position.x < position.x, recipient.flipX);
+        };
     }
 
     [UnityTest] public IEnumerator RivalOwnsFOnlyWhenCatchableAndResidentsRemainAvailable()
@@ -830,8 +944,17 @@ public sealed class Stage4RivalEventsTests
             Camera.main.aspect = 16f / 9;
             Assert.That((float)Read(run, "RivalApproachElapsed"), Is.InRange(elapsed, elapsed + .10f));
 
-            gauge = (Image)Read(Find("CookAndRun.Delivery.RivalDeliveryPursuit"), "countdownFill");
-            yield return Until(() => (float)Read(run, "RivalApproachElapsed") >= RivalApproachSeconds - .2f);
+            chase = Find("CookAndRun.Delivery.RivalDeliveryPursuit");
+            yield return Until(() => (bool)Read(chase, "spawned"));
+            gauge = (Image)Read(chase, "countdownFill");
+            var residents = Object.FindFirstObjectByType<Stage1DeliveryController>().customers;
+            var recipient = residents[(int)Read(run, "RivalDeliveryStop")];
+            var assertStill = CheckStillRecipient(residents, recipient, (SpriteRenderer)Read(chase, "actor"));
+            yield return Until(() =>
+            {
+                assertStill();
+                return (float)Read(run, "RivalApproachElapsed") >= RivalApproachSeconds - .2f;
+            });
             Assert.That(gauge.rectTransform.anchorMax.x, Is.InRange(.03f, .07f));
             Assert.IsFalse(run.Ended);
             float lastActiveTime = 0;
@@ -842,6 +965,7 @@ public sealed class Stage4RivalEventsTests
                 return false;
             });
             Assert.That(lastActiveTime, Is.InRange(RivalApproachSeconds - .06f, RivalApproachSeconds));
+            Assert.IsFalse(IsFrozenRecipient(recipient));
             Assert.IsTrue(GameplayLoadingBridge.IsStageFailure);
             Assert.AreEqual(4, flow.Session.LastResult.ChapterNumber);
             StringAssert.Contains("10초 안에", flow.Session.LastResult.FailureReason);
@@ -914,7 +1038,6 @@ public sealed class Stage4RivalEventsTests
                 var delivery = Object.FindFirstObjectByType<Stage1DeliveryController>();
                 var view = delivery.view;
                 var hud = run.hud;
-                var map = Object.FindFirstObjectByType<DeliveryMinimap>();
                 int stop = Array.IndexOf(run.stageData.addresses, order.destinationId);
                 if (stage == 4)
                 {
@@ -951,7 +1074,7 @@ public sealed class Stage4RivalEventsTests
                 yield return null;
                 Assert.AreEqual(order.destinationId, delivery.ActiveDestinationId);
                 Assert.IsTrue(hud.ordersPanel.activeInHierarchy);
-                Assert.IsTrue(map.HiddenForFirstPerson);
+                Assert.IsNull(Object.FindFirstObjectByType<DeliveryMinimap>());
                 Assert.IsFalse(DeliveryUiLayout.Visible(hud.TimerRect));
                 var actions = (RectTransform)view.actionArea.transform;
                 Assert.IsTrue(actions.gameObject.activeInHierarchy);
@@ -969,11 +1092,11 @@ public sealed class Stage4RivalEventsTests
                 Stage3TugPlayTests.Capture("DeliveryUiStage" + stage + "_Interaction");
 
                 view.menuClose.onClick.Invoke();
-                yield return Until(() => delivery.CanStartInteraction && !actions.gameObject.activeInHierarchy && !map.HiddenForFirstPerson && DeliveryUiLayout.Visible(hud.TimerRect));
+                yield return Until(() => delivery.CanStartInteraction && !actions.gameObject.activeInHierarchy && DeliveryUiLayout.Visible(hud.TimerRect));
                 yield return PressParkInteract(delivery);
                 yield return null;
                 Assert.IsTrue(delivery.ActivateInteractionSlot(stage == 4 ? 1 : 3));
-                delivery.SelectBag("ui-comparison");
+                yield return DeliveryInteractionLayoutTests.HoverAndClickBag(view, "ui-comparison");
                 delivery.OpenConfirmation();
                 yield return null;
                 var window = (RectTransform)view.window.transform;
@@ -987,7 +1110,18 @@ public sealed class Stage4RivalEventsTests
                 Assert.AreSame(art.confirmPanel, view.window.GetComponent<Image>().sprite);
                 Match("Confirmation width and height", window.rect.size);
                 Match("Confirmation button position", ((RectTransform)view.primary.transform).anchoredPosition);
-                Assert.Less(window.anchoredPosition.x, 0);
+                var canvas=(RectTransform)view.transform;
+                var windowBounds=DeliveryUiLayout.Bounds(window,canvas);
+                var orderCard=(RectTransform)hud.ordersPanel.transform;
+                if(DeliveryUiLayout.Visible(orderCard))
+                    Assert.IsFalse(windowBounds.Overlaps(DeliveryUiLayout.Bounds(orderCard,canvas)));
+                if(delivery.firstPerson.npc.gameObject.activeInHierarchy)
+                {
+                    var portrait=stage==4?(Rect)Call(delivery.firstPerson,"ParkBodyBounds",canvas):delivery.firstPerson.Stage3FaceBounds(canvas);
+                    Assert.IsFalse(windowBounds.Overlaps(portrait));
+                }
+                Assert.That(((RectTransform)view.primary.transform).anchoredPosition.x,Is.GreaterThan(0));
+                Assert.That(((RectTransform)view.secondary.transform).anchoredPosition.x,Is.LessThan(0));
                 Stage3TugPlayTests.Capture("DeliveryUiStage" + stage + "_Confirmation");
                 view.primary.onClick.Invoke();
 
@@ -1044,7 +1178,7 @@ public sealed class Stage4RivalEventsTests
         foreach (var order in clearStage ? orders : orders.Take(1))
         {
             var layers = BuildOrderRecipe(order.expected.burgers.Single()).ToArray();
-            var burger = new BurgerRecipe(clearStage ? layers : layers.Reverse());
+            var burger = new BurgerRecipe(clearStage ? layers.Reverse() : layers.Prepend(BurgerIngredient.Tofu));
             var bag = PackForOrder(burger, order);
             bag.id = "park-" + order.destinationId;
             Assert.IsTrue(run.TryReceiveCookedBag(bag, run.AttemptToken));
@@ -1065,9 +1199,7 @@ public sealed class Stage4RivalEventsTests
         var image = follow.map.sprite;
         float pathY = follow.map.transform.TransformPoint(new Vector3(0, (image.rect.height - 576 - image.pivot.y) / image.pixelsPerUnit, 0)).y;
         Assert.AreEqual(pathY, floor.bounds.max.y, .001f);
-        var mini = Object.FindFirstObjectByType<DeliveryMinimap>();
-        Assert.AreSame(follow.map, mini.mapSource);
-        Assert.AreSame(follow.map.sprite.texture, mini.mapImage.texture);
+        Assert.IsNull(Object.FindFirstObjectByType<DeliveryMinimap>());
         Assert.IsNotNull(delivery.firstPerson);
         Assert.IsFalse(delivery.firstPerson.IsOpen);
 
@@ -1128,8 +1260,6 @@ public sealed class Stage4RivalEventsTests
             yield return null;
             Assert.AreEqual(order.destinationId, delivery.ActiveDestinationId);
             Assert.IsTrue(run.hud.ordersPanel.activeInHierarchy);
-            Assert.IsFalse(mini.destinationMarker.gameObject.activeSelf);
-            Assert.IsFalse(mini.destinationLegend.gameObject.activeSelf);
 
             if (clearStage)
                 yield return VerifyParkOrderBoard(run.hud, order, automatic: true, capture: true);
@@ -1181,7 +1311,7 @@ public sealed class Stage4RivalEventsTests
             else
             {
                 yield return Until(() => delivery.ReactionFinished);
-                StringAssert.Contains(clearStage ? "음식 — 성공" : "조리 순서 확인", delivery.view.body.text);
+                StringAssert.Contains(clearStage ? "음식 — 성공" : "재료 수량", delivery.view.body.text);
                 Stage3TugPlayTests.Capture(clearStage ? "Stage4ParkSuccess" : "Stage4ParkMismatch");
                 delivery.view.primary.onClick.Invoke();
                 yield return null;
@@ -1249,47 +1379,36 @@ public sealed class Stage4RivalEventsTests
         var viewport = (RectTransform)panel.Find("OrderViewport");
         var details = viewport.Find("Details");
         var burger = order.expected.burgers.Single();
-        var sequence = details.Find("LayerOrder_0").GetComponent<Text>();
-        Assert.AreEqual((automatic ? "아래→위: " : "") + DeliveryJudge.LayerDescription(burger), sequence.text);
-        Assert.GreaterOrEqual(sequence.rectTransform.rect.height, sequence.preferredHeight);
-        var request = details.Find("SpecialRequest");
-        if (automatic) Assert.IsNull(request);
-        else Assert.AreEqual(order.requestText, request.GetComponent<Text>().text);
+        var foodSection = panel.Find("FoodSection").GetComponent<Button>();
+        var deliverySection = panel.Find("DeliverySection").GetComponent<Button>();
+        Assert.AreEqual(!automatic, foodSection.gameObject.activeInHierarchy);
+        Assert.AreEqual(!automatic, deliverySection.gameObject.activeInHierarchy);
+        if (!automatic)
+        {
+            foodSection.onClick.Invoke();
+            yield return null;
+        }
+        OrderBoardAssertions.Picture(panel, order);
+        Assert.IsNull(details.Find("LayerOrder_0"));
+        var request = details.Find("SpecialRequest").GetComponent<Text>();
+        Assert.AreEqual(order.requestText, request.text);
+        Assert.LessOrEqual(request.preferredHeight, request.rectTransform.rect.height + .25f);
+        Assert.IsFalse(panel.GetComponentsInChildren<Text>().Any(text => text.text.Contains("번지")));
+        var total = details.Find("TotalIngredients_0").GetComponent<Text>();
+        StringAssert.Contains($"전체 재료 총 {burger.ingredients.Sum(item => item.count)}개", total.text);
+        var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(viewport, total.transform);
+        Assert.GreaterOrEqual(bounds.min.y + .25f, viewport.rect.yMin);
+        Assert.LessOrEqual(bounds.max.y - .25f, viewport.rect.yMax);
+
+        if (!automatic)
+        {
+            deliverySection.onClick.Invoke();
+            yield return null;
+        }
         Assert.AreEqual("인상착의", details.Find("RecipientHeading").GetComponent<Text>().text);
         var recipient = details.Find("RecipientAppearance").GetComponent<Text>();
         Assert.AreEqual(ParkClues[order.customerId], recipient.text);
         Assert.LessOrEqual(recipient.preferredHeight, recipient.rectTransform.rect.height + .25f);
-        Assert.IsFalse(panel.GetComponentsInChildren<Text>().Any(text => text.text.Contains("번지")));
-        for (int i = 0; i < order.expected.foods.Count; i++)
-        {
-            var food = order.expected.foods[i];
-            if (automatic)
-                Assert.AreEqual($"{food.label} ×{food.count}", details.Find("FoodName_" + i).GetComponent<Text>().text);
-            else
-            {
-                var card = details.Find("Food_" + i);
-                Assert.AreEqual(food.label, card.Find("Name").GetComponent<Text>().text);
-                Assert.AreEqual($"× {food.count}", card.Find("Quantity").GetComponent<Text>().text);
-            }
-        }
-
-        var total = details.Find(automatic ? "TotalIngredients_0" : "BurgerTitle_0").GetComponent<Text>();
-        StringAssert.Contains($"전체 재료 총 {burger.ingredients.Sum(item => item.count)}개", total.text);
-        var tiles = details.Cast<Transform>().Where(item => item.gameObject.activeSelf && item.name.StartsWith("Item_")).ToArray();
-        var quantities = tiles.Select(tile => tile.Find("Name").GetComponent<Text>()).ToArray();
-        CollectionAssert.AreEqual(burger.ingredients.Select(item => item.label + " ×" + item.count),
-            quantities.Select(label => label.text));
-        foreach (var label in quantities)
-            Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height + .25f, label.text);
-        Assert.IsTrue(tiles.All(tile => tile.Find("Icon").GetComponent<Image>().sprite != null));
-        foreach (var child in details.Cast<Transform>().Where(item => item.gameObject.activeSelf))
-        {
-            var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(viewport, child);
-            Assert.GreaterOrEqual(bounds.min.x + .25f, viewport.rect.xMin, child.name);
-            Assert.GreaterOrEqual(bounds.min.y + .25f, viewport.rect.yMin, child.name);
-            Assert.LessOrEqual(bounds.max.x - .25f, viewport.rect.xMax, child.name);
-            Assert.LessOrEqual(bounds.max.y - .25f, viewport.rect.yMax, child.name);
-        }
 
         var root = (RectTransform)hud.transform;
         var panelBounds = DeliveryUiLayout.Bounds(panel, root);
@@ -1302,15 +1421,22 @@ public sealed class Stage4RivalEventsTests
         Assert.Greater(panelBounds.yMin, root.rect.yMin);
         Assert.Less(panelBounds.xMax, root.rect.xMax);
 
-        if (!capture) yield break;
-        string kind = RecipeGroup(order) == 0 ? "PattyFree" : RecipeGroup(order) == 2 ? "BurgerAndCola" : "Basic";
-        string name = "Stage4OrderBoard_" + (automatic ? "Door_" : "Tabs_") + kind;
-        Stage3TugPlayTests.Capture(name + "_16x9");
-        Camera.main.aspect = 4f / 3;
-        yield return null;
-        Stage3TugPlayTests.Capture(name + "_4x3", 1024, 768);
-        Camera.main.aspect = 16f / 9;
-        yield return null;
+        if (capture)
+        {
+            string kind = RecipeGroup(order) == 0 ? "PattyFree" : RecipeGroup(order) == 2 ? "BurgerAndCola" : "Basic";
+            string name = "Stage4OrderBoard_" + (automatic ? "Door_" : "Tabs_") + kind;
+            Stage3TugPlayTests.Capture(name + "_16x9");
+            Camera.main.aspect = 4f / 3;
+            yield return null;
+            Stage3TugPlayTests.Capture(name + "_4x3", 1024, 768);
+            Camera.main.aspect = 16f / 9;
+            yield return null;
+        }
+        if (!automatic)
+        {
+            foodSection.onClick.Invoke();
+            yield return null;
+        }
     }
 
     static IEnumerator FollowUntilCatchable(Component rival, Stage1DeliveryController delivery, bool awayFromDoors = false)
@@ -1732,7 +1858,12 @@ public sealed class Stage4RivalEventsTests
 
             var residents = delivery.customers.Select(body => body.GetComponent(Runtime("CookAndRun.Delivery.Stage4ParkResident"))).ToArray();
             var originalPositions = residents.Select(component => component.transform.position).ToArray();
-            foreach (var component in residents) Call(component, "ReserveHandoff", true);
+            foreach (var component in residents)
+            {
+                Call(component, "ReserveHandoff", true);
+                Call(Read(component, "passingContacts"), "Clear");
+                component.GetType().GetField("encounterRemaining", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(component, 0f);
+            }
             float meetingX = Camera.main.GetComponent<Stage1CameraFollow>().map.bounds.center.x;
             for (int i = 0; i < 2; i++) {
                 Call(residents[i], "ReserveHandoff", false);
@@ -1834,6 +1965,7 @@ public sealed class Stage4RivalEventsTests
         doublePatty.RemoveAt(firstPatty);
         CollectionAssert.AreEqual(replacement.expected.burgers.Single().layers, doublePatty);
         Assert.IsTrue(replacement.strictBurgerRecipe);
+        Assert.IsTrue(replacement.ignoreBurgerLayerOrder);
         Assert.AreEqual(DeliveryAction.Hand, replacement.required);
         Assert.AreEqual(DeliveryAction.None, replacement.forbidden);
         Assert.AreEqual(DeliveryPayment.Prepaid, replacement.payment);
@@ -1922,6 +2054,89 @@ public sealed class Stage4RivalEventsTests
         }
     }
 
+    [UnityTest] public IEnumerator Stage4OrdersUseTheKoreanSchoolCardLayout()
+    {
+        if(!Application.isPlaying) UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene,UnityEditor.SceneManagement.NewSceneMode.Single);
+        yield return new EnterPlayMode();
+        yield return CompareSchoolAndParkOrderBoards();
+        yield return new ExitPlayMode();
+    }
+
+    static IEnumerator CompareSchoolAndParkOrderBoards()
+    {
+        GameplayLoadingBridge.SceneLoader = Direct;
+        yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
+            "Assets/Scenes/Stage2_Delivery.unity", new LoadSceneParameters(LoadSceneMode.Single));
+        yield return Until(() => Stage1Run.Instance?.Batch?.OrderIds.Length == 3 && Object.FindFirstObjectByType<SchoolDeliveryController>()?.BriefingOpen == true);
+        var school = Object.FindFirstObjectByType<SchoolDeliveryController>();
+        school.ConfirmBriefing();
+        school.enabled = false;
+        var run = Stage1Run.Instance;
+        var flow = GameFlowController.Instance;
+        Assert.IsTrue(run.Travel("Kitchen"));
+        yield return Until(() => SceneManager.GetActiveScene().name == "Kitchen" &&
+            (run.SchoolCookingBriefingSeen || Object.FindFirstObjectByType<SchoolCookingBriefing>()?.IsVisible == true));
+        if (!run.SchoolCookingBriefingSeen) Object.FindFirstObjectByType<SchoolCookingBriefing>().Confirm();
+        yield return Until(() => flow.CanAcceptActions);
+        int index = Array.FindIndex(run.Batch.OrderIds, id => !run.Batch.Delivery.ReadOrder(id).awkwardKorean);
+        Assert.GreaterOrEqual(index, 0);
+        run.ViewedOrderIndex = index;
+        run.hud.OpenOrders();
+        yield return null;
+        yield return null;
+        var schoolPanel = (RectTransform)run.hud.ordersPanel.transform;
+        OrderBoardAssertions.Picture(schoolPanel, run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[index]), cooking: true);
+        var schoolSize = schoolPanel.rect.size;
+        var schoolDetails = schoolPanel.Find("OrderViewport/Details");
+        var schoolLabel = schoolDetails.Find("Food_0/NameQuantity").GetComponent<Text>();
+        var font = schoolLabel.font;
+        int fontSize = schoolLabel.fontSize;
+        float cardHeight = ((RectTransform)schoolLabel.transform.parent).rect.height;
+        string ingredientHeading = schoolDetails.Find("CookingHeading").GetComponent<Text>().text;
+        Stage3TugPlayTests.Capture("Stage2KoreanKitchenOrder", 1280, 720);
+        run.hud.CloseOrders();
+
+        Assert.IsTrue(flow.ReturnToStageSelection());
+        yield return Ready("Stage_Select");
+        Assert.IsTrue(flow.TrySelectStage(4));
+        yield return Ready("Kitchen");
+        run = Stage1Run.Instance;
+        yield return Until(() => run.Batch?.OrderIds.Length == 3 && flow.CanAcceptActions);
+        string originalOrders = OrderSnapshot(run.Batch);
+        run.hud.OpenOrders();
+        yield return null;
+        yield return null;
+        var parkPanel = (RectTransform)run.hud.ordersPanel.transform;
+        var parkDetails = parkPanel.Find("OrderViewport/Details");
+        Assert.AreEqual(schoolSize, parkPanel.rect.size);
+        for (int i = 0; i < run.Batch.OrderIds.Length; i++)
+        {
+            parkPanel.Find("Orders/Order" + i).GetComponent<Button>().onClick.Invoke();
+            yield return null;
+            var order = run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[i]);
+            Assert.IsFalse(string.IsNullOrWhiteSpace(order.requestText));
+            Assert.IsNull(parkDetails.Find("SpecialRequest"));
+            Assert.IsNull(parkDetails.Find("LayerOrder_0"));
+            Assert.AreEqual(ingredientHeading, parkDetails.Find("CookingHeading").GetComponent<Text>().text);
+            OrderBoardAssertions.Picture(parkPanel, order, cooking: true);
+            var parkLabel = parkDetails.Find("Food_0/NameQuantity").GetComponent<Text>();
+            Assert.AreSame(font, parkLabel.font);
+            Assert.AreEqual(fontSize, parkLabel.fontSize);
+            Assert.AreEqual(cardHeight, ((RectTransform)parkLabel.transform.parent).rect.height);
+            Stage3TugPlayTests.Capture("Stage4KitchenOrder" + i, 1280, 720);
+        }
+        Assert.AreEqual(originalOrders, OrderSnapshot(run.Batch));
+        run.hud.CloseOrders();
+
+        Assert.IsTrue(flow.LoadGameplayScene("Stage4_Delivery"));
+        yield return Ready("Stage4_Delivery");
+        run.hud.OpenOrders();
+        yield return null;
+        yield return null;
+        var deliveryOrder = run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[run.ViewedOrderIndex]);
+        yield return VerifyParkOrderBoard(run.hud, deliveryOrder, automatic: false, capture: false);
+    }
+
     [UnityTest] public IEnumerator Stage4AssemblyShowsThreeOrdersAndDeliversTheirActualRecipes()
     {
         if(!Application.isPlaying) UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene,UnityEditor.SceneManagement.NewSceneMode.Single);
@@ -1948,6 +2163,7 @@ public sealed class Stage4RivalEventsTests
         foreach (var order in orders)
         {
             Assert.IsTrue(order.strictBurgerRecipe);
+            Assert.IsTrue(order.ignoreBurgerLayerOrder);
             Assert.IsNotEmpty(order.expected.burgers.Single().layers);
             Assert.IsFalse(BuildOrderRecipe(order.expected.burgers.Single()).Any(BurgerRecipe.IsSabotage));
             foreach (var name in new[] { "된장", "장난감", "김치" })
@@ -2014,19 +2230,10 @@ public sealed class Stage4RivalEventsTests
             var tab = run.hud.ordersPanel.GetComponentsInChildren<Button>().Single(b => b.name == "Order" + i);
             tab.onClick.Invoke();
             yield return null;
-            Assert.AreEqual(orders[i].requestText,
-                run.hud.ordersPanel.GetComponentsInChildren<Text>().Single(t => t.name == "SpecialRequest").text);
-            var shownOrder = run.hud.ordersPanel.GetComponentsInChildren<Text>().Single(t => t.name == "LayerOrder_0");
-            StringAssert.Contains(DeliveryJudge.LayerDescription(orders[i].expected.burgers.Single()), shownOrder.text);
-            if (RecipeGroup(orders[i]) == 0)
-            {
-                StringAssert.Contains("총 8개", orders[i].requestText);
-                var quantities = run.hud.ordersPanel.GetComponentsInChildren<Text>()
-                    .Where(text => text.name == "NameQuantity" && text.transform.parent.name.StartsWith("Item_"))
-                    .Select(text => text.text);
-                CollectionAssert.AreEquivalent(orders[i].expected.burgers.Single().ingredients.Select(item => item.label + " ×" + item.count),
-                    quantities);
-            }
+            var details = orderRect.Find("OrderViewport/Details");
+            Assert.IsNull(details.Find("SpecialRequest"));
+            Assert.IsFalse(details.Cast<Transform>().Any(item => item.name.StartsWith("LayerOrder_")));
+            OrderBoardAssertions.Picture(orderRect, orders[i], cooking: true);
             Stage3TugPlayTests.Capture("Stage4AssemblyOrder" + i, 1280, 720);
         }
 
@@ -2084,10 +2291,13 @@ public sealed class Stage4RivalEventsTests
             Assert.IsNotEmpty(DeliveryJudge.CompareFood(orders[i], PackForOrder(burger, orders[i], incorrectCola).contents));
             Assert.IsNotEmpty(DeliveryJudge.CompareFood(orders[i], PackForOrder(burger, orders[i], colaCount: 2).contents));
 
-            var reordered = recipe.ToArray();
-            int different = Array.FindIndex(reordered, 2, item => item != reordered[1]);
-            (reordered[1], reordered[different]) = (reordered[different], reordered[1]);
+            var reordered = recipe.Reverse().ToArray();
+            CollectionAssert.AreNotEqual(recipe, reordered);
+            var reorderedBag = PackForOrder(new BurgerRecipe(reordered), orders[i]);
+            Assert.IsEmpty(DeliveryJudge.CompareFood(orders[i], reorderedBag.contents));
+            orders[i].ignoreBurgerLayerOrder = false;
             AssertRejectedRecipe(orders[i], reordered, "쌓는 순서");
+            orders[i].ignoreBurgerLayerOrder = true;
             AssertRejectedRecipe(orders[i], recipe.Where((_, index) => index != 1), "부족");
             AssertRejectedRecipe(orders[i], recipe.Prepend(BurgerIngredient.Tomato), "추가");
             foreach (var odd in new[] { BurgerIngredient.ToyCar, BurgerIngredient.Kimchi, BurgerIngredient.Tofu, BurgerIngredient.Seaweed, BurgerIngredient.Doenjang })
@@ -2096,8 +2306,8 @@ public sealed class Stage4RivalEventsTests
             var wrongPlan = DeliveryAction.Door;
             Assert.IsNotEmpty(DeliveryJudge.Compare(orders[i], packed.contents, wrongPlan));
             var session = run.Batch.Delivery;
-            Assert.IsTrue(session.AddBag(packed));
-            Assert.IsTrue(session.TryDeliver(orders[i].orderId, packed.id, orders[i].required, session.Revision, true, out var result, out var reason), reason);
+            Assert.IsTrue(session.AddBag(reorderedBag));
+            Assert.IsTrue(session.TryDeliver(orders[i].orderId, reorderedBag.id, orders[i].required, session.Revision, true, out var result, out var reason), reason);
             Assert.IsTrue(result.Success, string.Join("\n", result.Reasons));
         }
         Assert.IsTrue(run.Batch.AllCompleted);

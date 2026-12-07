@@ -237,7 +237,7 @@ public sealed class Stage0JourneyTests
         board=hud.ordersPanel.GetComponent<Stage1OrderBoard>();
         Assert.AreEqual(3,run.Batch.OrderIds.Length);
         Assert.IsNotNull(board.transform.Find("OrderViewport/Details/Item_bun/Icon").GetComponent<UnityEngine.UI.Image>().sprite);
-        Assert.AreEqual("× 2",board.transform.Find("OrderViewport/Details/Item_bun/Quantity").GetComponent<UnityEngine.UI.Text>().text);
+        StringAssert.EndsWith(" ×2",board.transform.Find("OrderViewport/Details/Item_bun/NameQuantity").GetComponent<UnityEngine.UI.Text>().text);
         if(run.Batch.OrderIds.Length>1) {
             int revision=run.Batch.Delivery.Revision;
             board.transform.Find("Orders/Order1").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();yield return null;
@@ -280,7 +280,7 @@ public sealed class Stage0JourneyTests
         Canvas.ForceUpdateCanvases();hud.RefreshResponsiveLayout();Canvas.ForceUpdateCanvases();
         var timerBounds=ScreenBounds((RectTransform)Get(hud,"timerRoot"));
         Assert.IsFalse(timerBounds.Overlaps(ScreenBounds(Object.FindFirstObjectByType<TutorialDeliveryController>().view.receiptButton.GetComponent<RectTransform>())));
-        Assert.IsFalse(timerBounds.Overlaps(ScreenBounds(Object.FindFirstObjectByType<DeliveryMinimap>().panel)));
+        Assert.IsNull(Object.FindFirstObjectByType<DeliveryMinimap>());
         Capture("Stage0Delivery");
         Assert.AreEqual(1, run.Batch.Delivery.BagCount);Assert.IsFalse(run.CompleteTutorial());
         // 미전달 상태의 왕복도 같은 음식과 시계를 보존한다.
