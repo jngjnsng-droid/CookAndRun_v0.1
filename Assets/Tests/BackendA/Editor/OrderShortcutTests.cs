@@ -35,6 +35,7 @@ public sealed class OrderShortcutTests
         {
             hud.CloseOrders();Press(hud,keyboard,Key.E);Assert.IsTrue(hud.ordersPanel.activeSelf);
             double remaining=flow.Session.RemainingSeconds;long wallet=flow.Session.Wallet;
+            AssertOrderNumbers(hud, keyboard, run);
             controller.player.position=controller.doors[run.Batch.Rooms[0]-101].position;
             yield return null;yield return null;
             Assert.IsTrue(controller.playerMovement.enabled,"주문 조회는 이동을 잠그지 않는다");
@@ -50,14 +51,32 @@ public sealed class OrderShortcutTests
             Assert.IsTrue(hud.ordersPanel.activeSelf,"현관을 나와도 열어 둔 요청사항 유지");
             Assert.IsTrue(controller.playerMovement.enabled);Assert.AreEqual(wallet,flow.Session.Wallet);
             Assert.AreEqual(0,flow.Session.CompletedOrders);Assert.LessOrEqual(flow.Session.RemainingSeconds,remaining);
-            flow.SetPaused(true);Assert.IsFalse(hud.ToggleOrders());Assert.IsTrue(hud.ordersPanel.activeSelf);flow.SetPaused(false);
+            flow.SetPaused(true);Assert.IsFalse(hud.ToggleOrders());Assert.IsTrue(hud.ordersPanel.activeSelf);
+            Press(hud, keyboard, Key.Digit3);
+            Assert.AreEqual(0, run.ViewedOrderIndex);
+            flow.SetPaused(false);
             Assert.IsTrue(flow.LoadGameplayScene("Kitchen"));
             yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen" && flow.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive);
             hud.CloseOrders();Press(hud,keyboard,Key.E);Assert.IsTrue(hud.ordersPanel.activeSelf);
+            AssertOrderNumbers(hud, keyboard, run);
             Press(hud,keyboard,Key.E);Assert.IsFalse(hud.ordersPanel.activeSelf);
+            Press(hud,keyboard,Key.Digit2);
+            Assert.AreEqual(0, run.ViewedOrderIndex);
         }
         finally{InputSystem.RemoveDevice(keyboard);InputSystem.settings=original;Object.DestroyImmediate(settings);}
     }
+    static void AssertOrderNumbers(Stage1HUD hud, Keyboard keyboard, Stage1Run run)
+    {
+        int deliveryOrder = run.SelectedOrder;
+        Press(hud, keyboard, Key.Digit2);
+        Assert.AreEqual(1, run.ViewedOrderIndex);
+        Press(hud, keyboard, Key.Numpad3);
+        Assert.AreEqual(2, run.ViewedOrderIndex);
+        Press(hud, keyboard, Key.Digit1);
+        Assert.AreEqual(0, run.ViewedOrderIndex);
+        Assert.AreEqual(deliveryOrder, run.SelectedOrder);
+    }
+
     static void Press(Component receiver,Keyboard keyboard,Key key)
     {
         InputSystem.QueueStateEvent(keyboard,new KeyboardState(key));InputSystem.Update();receiver.SendMessage("Update");

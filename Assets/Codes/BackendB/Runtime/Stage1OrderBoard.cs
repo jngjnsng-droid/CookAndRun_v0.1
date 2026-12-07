@@ -22,6 +22,9 @@ namespace CookAndRun.Delivery
         internal void SetCooking(bool cooking) => board.SetCooking(cooking);
         /// <summary>포장 담당이 연결 후 사용할 주문서 너비(UI 단위)를 지정한다.</summary>
         public void SetReadingWidth(float width) => board.SetReadingWidth(width);
+        /// <summary>주문창을 소유한 HUD·포장이 활성 입력 프레임마다 호출한다.
+        /// 숫자 1~3은 주문 목록 순서이며 비활성 창/없는 주문/문자 입력 중에는 변경하지 않는다. 반환값 없음.</summary>
+        public void ReadNumberShortcut() => board.ReadNumberShortcut();
         internal void SetAssemblyMode(bool assembly) => board.SetAssemblyMode(assembly);
         internal bool SetDestinationMode(bool automatic, string id) => board.SetDestinationMode(automatic, id);
         /// <summary>포장/배달 HUD가 새 화면이나 주문 갱신 때 호출한다. 현재 주문을 다시 읽는다.</summary>

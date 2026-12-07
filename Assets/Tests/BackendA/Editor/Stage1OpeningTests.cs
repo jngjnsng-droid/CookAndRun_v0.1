@@ -105,8 +105,8 @@ public sealed class Stage1OpeningTests
         var preparation=Object.FindFirstObjectByType(OpeningType);
         if(GameplayLoadingBridge.IsTransitionActive||GameplayLoadingBridge.IsSceneLoading)
         {
-            Assert.IsFalse(Field<CanvasGroup>(preparation,"invoiceGroup").gameObject.activeSelf,"씬 페이드 중에는 빈 고지서를 노출하지 않는다.");
-            Assert.IsTrue(GameObject.Find("RentChef").GetComponent<SpriteRenderer>().enabled);
+            Assert.IsTrue(Field<CanvasGroup>(preparation,"invoiceGroup").gameObject.activeSelf,"페이드가 걷히기 전에 고지서 첫 컷을 준비한다.");
+            Assert.IsFalse(GameObject.Find("RentChef").GetComponent<SpriteRenderer>().enabled,"고지서 전에 인물이 깜빡이지 않는다.");
         }
         yield return Until(() => SceneManager.GetActiveScene().name == "Kitchen" && !flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
         yield return Until(() => Object.FindFirstObjectByType(OpeningType) != null && GameObject.Find("RentChef") != null && Stage1Run.Instance!=null && Stage1Run.Instance.Batch!=null);
@@ -129,12 +129,14 @@ public sealed class Stage1OpeningTests
         var invoice=GameObject.Find("RentInvoice").GetComponent<Image>();
         var settings=Resources.Load<ScriptableObject>("Stage1OpeningSettings");
         Assert.AreSame(Field<Sprite>(settings,"invoice"),invoice.sprite);
+        Assert.IsFalse(GameObject.Find("RentChef").GetComponent<SpriteRenderer>().enabled);
         double paperAt=Time.realtimeSinceStartupAsDouble;
         yield return Until(()=>invoice.sprite==Field<Sprite>(settings,"overdueInvoice"));
         Assert.That(Time.realtimeSinceStartupAsDouble-paperAt,Is.InRange(.85,1.2),"종이 표시 후 약 1초에 도장이 찍혀야 한다.");
         Assert.IsTrue(GameObject.Find("RentStampTool").activeInHierarchy);
         Assert.AreEqual(remaining,flow.Session.RemainingSeconds,.01f);
         yield return Until(()=>!invoice.transform.parent.gameObject.activeSelf);
+        Assert.IsTrue(GameObject.Find("RentChef").GetComponent<SpriteRenderer>().enabled);
         yield return Until(()=>GameObject.Find("Dialogue")!=null);
         StagePortraitAssertions.Shows("Dialogue","버거 셰프","01_rent_worry");
         Vector3 closePosition=Camera.main.transform.position;float closeSize=Camera.main.orthographicSize;

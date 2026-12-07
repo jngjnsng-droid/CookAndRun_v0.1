@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using CookAndRun.Progression;
+using CookAndRun.Presentation;
 using Flow=CookAndRun.Progression.GameFlowController;
 
 namespace CookAndRun.Delivery
@@ -83,8 +84,12 @@ namespace CookAndRun.Delivery
             introductionAge=0;
             CloseOrders();
             BuildTitleOnlyCanvas(stage, title);
+            var skipRing = stage == 5
+                ? CutsceneSkipRing.Create((RectTransform)titleOnlyCanvas.transform, DeliveryReadableStyle.GameFont, 2f / 3)
+                : null;
             try {
                 while(run!=null && !run.Ended && run.AttemptToken==attempt && introductionAge<Stage3TitleSeconds) {
+                    if (skipRing != null && skipRing.PollWhile(true)) break;
                     HideOtherTitleCanvases();
                     LayoutTitleOnly();
                     RefreshVisibility();
@@ -560,6 +565,17 @@ namespace CookAndRun.Delivery
         bool AllowsOrderInput => GuidedKitchen ? !ReadingChefDialogue && (AssemblyOpen || GameplayLoadingBridge.GuideStep == TutorialGuideStep.AssembleBurger ||
             (ReadingFirstOrder && (!ordersPanel.activeSelf || OrderLessonPage == 2))) :
             run == null || !run.IsTutorial || SceneManager.GetActiveScene().name != run.DeliveryScene || !ReadingChefDialogue;
+        /// <summary>키보드 입력 담당이 1~3을 처리하기 직전에 읽는다. 일반 주문 탭이 보이면 true이며
+        /// 조작을 잠근 상태나 현관 자동 주문서에서는 false다. 조회할 주문만 바꿀 수 있다.</summary>
+        public bool OrderNumberShortcutsActive =>
+            isActiveAndEnabled && run?.Batch != null && !run.IsTutorial && !OpeningOrderPending &&
+            !packingOverlayVisible && !automaticDestinationView && ordersPanel.activeInHierarchy &&
+            GetComponent<Canvas>().enabled && Flow.Instance?.CanAcceptActions == true &&
+            !GameplayLoadingBridge.IsSystemMenuOpen && !GameplayLoadingBridge.IsTransitionActive &&
+            (delivery == null || !delivery.IsModalOpen) &&
+            (schoolDelivery == null || !schoolDelivery.Choosing);
+
+        SchoolDeliveryController schoolDelivery;
         void Update()
         {
             var canvas=GetComponent<Canvas>();
@@ -616,6 +632,9 @@ namespace CookAndRun.Delivery
             // 이동 중에는 전체 주문을 직접 조회하고, 현관 상호작용 중에는 그 집의 주문만 자동 표시한다.
             var tutorial=run.IsTutorial?UnityEngine.Object.FindFirstObjectByType<TutorialDeliveryController>():null;
             SyncDestinationOrders();
+            if (run.IsSchool && apartment && schoolDelivery == null)
+                schoolDelivery = UnityEngine.Object.FindFirstObjectByType<SchoolDeliveryController>();
+            if (OrderNumberShortcutsActive) orderBoard.ReadNumberShortcut();
             int seconds=run.IsTutorial?(int)s.ElapsedSeconds:(int)Math.Ceiling(s.RemainingSeconds);
             if (!run.IsStudio) SetTimer(seconds);
             travelLabel.text=run.stageData!=null && run.practiceMode?"연습 종료 · 스테이지 선택":apartment?"가게로 돌아가기":"배달 시작";

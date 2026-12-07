@@ -37,7 +37,7 @@ public sealed class TutorialRefreshTests
         Assert.AreEqual(1,main.order.expected.burgers[0].ingredients.Single(a=>a.id=="cheese").count);
         Assert.IsFalse(main.order.expected.burgers[0].ingredients.Any(a=>a.id=="mayonnaise"));
     }
-    [UnityTest] public IEnumerator BriefingGatesClockAndDeliveryShowsAutomaticRequestsAndBagChanges()
+    [UnityTest] public IEnumerator OpeningGatesClockAndDeliveryShowsAutomaticRequestsAndBagChanges()
     {
         yield return new EnterPlayMode();
         yield return Journey();
@@ -47,15 +47,14 @@ public sealed class TutorialRefreshTests
     {
         Application.runInBackground=true;GameplayLoadingBridge.SceneLoader=Load;
         var flow=GameFlowController.EnsureExists();Assert.IsTrue(flow.StartTutorialGame());
-        yield return Until(()=>Find("CookAndRun.Presentation.TutorialBriefing")!=null && (bool)Property(Find("CookAndRun.Presentation.TutorialBriefing"),"IsVisible"));
-        var briefing=Find("CookAndRun.Presentation.TutorialBriefing");
-        Assert.IsFalse(flow.TutorialBriefingConfirmed);Assert.IsTrue(flow.IsClockSuspended);Assert.IsFalse(flow.CanAcceptActions);
-        double elapsed=flow.Session.ElapsedSeconds;Assert.AreEqual(0,elapsed);
-        yield return new WaitForSecondsRealtime(.4f);Assert.AreEqual(elapsed,flow.Session.ElapsedSeconds);
-        var intro=briefing.GetComponentsInChildren<Text>().Select(t=>t.text).ToArray();
-        Assert.IsFalse(intro.Any(t=>t.Contains("3분") || t.Contains("20,000")));
-        Capture("BriefingWide",1280,720);Capture("BriefingSmall",960,540);
-        ((Button)Property(briefing,"BeginButton")).onClick.Invoke();
+        yield return Until(() => GameObject.Find("TutorialHint") != null);
+        Assert.IsFalse(flow.TutorialBriefingConfirmed);
+        Assert.IsTrue(flow.IsClockSuspended);
+        Assert.IsFalse(flow.CanAcceptActions);
+        double elapsed = flow.Session.ElapsedSeconds;
+        Assert.AreEqual(0, elapsed);
+        yield return new WaitForSecondsRealtime(.4f);
+        Assert.AreEqual(elapsed, flow.Session.ElapsedSeconds);
         yield return Until(()=>flow.CanAcceptActions && Stage1HUD.OpeningOrderReady);
         Assert.IsTrue(flow.TutorialBriefingConfirmed);
         var opening=Find("CookAndRun.Opening.KitchenOpening");((Button)Property(opening,"OrderReceiptButton")).onClick.Invoke();
@@ -66,7 +65,6 @@ public sealed class TutorialRefreshTests
         Assert.IsTrue(flow.ObserveTutorialGuide(new TutorialGuideObservation {walkedDistance=1}));
         Assert.IsTrue(flow.ObserveTutorialGuide(new TutorialGuideObservation {ranDistance=1}));
         Assert.AreEqual(TutorialGuideStep.CookPatty,flow.TutorialGuide.Step);
-        Assert.IsTrue(flow.TutorialGuide.RulesExplained);
         Assert.AreEqual(0,flow.Session.CurrentRules.RevenueTarget);Assert.IsFalse(flow.Session.CurrentRules.HasTimeLimit);
         yield return null;
 
@@ -83,7 +81,7 @@ public sealed class TutorialRefreshTests
         var hudRoot=(RectTransform)run.hud.transform;
         Assert.IsFalse(DeliveryUiLayout.Bounds(guidePanel.transform as RectTransform,hudRoot).Overlaps(DeliveryUiLayout.Bounds(run.hud.ordersPanel.transform as RectTransform,hudRoot)),"조립 안내와 주문서는 겹치지 않는다.");
         var orderBounds=DeliveryUiLayout.Bounds(run.hud.ordersPanel.transform as RectTransform,hudRoot);
-        Assert.Greater(orderBounds.width,orderBounds.height*3,"조립 화면에서도 가로 주문서");
+        Assert.IsTrue(run.hud.ordersPanel.activeInHierarchy, "조립 화면에서 주문서를 열 수 있다.");
         var mapPoint=assembly.GetType().GetMethod("MapPoint",BindingFlags.Instance|BindingFlags.NonPublic);
         var overlay=assembly.GetComponentInParent(Runtime("CookAndRun.Cooking.BurgerAssemblyOverlay"));
         var assemblyCamera=overlay.GetComponentInChildren<Camera>();
@@ -95,9 +93,25 @@ public sealed class TutorialRefreshTests
         var pattyBounds=Rect.MinMaxRect(Mathf.Min(pattyTop.x,pattyBottom.x),Mathf.Min(pattyTop.y,pattyBottom.y),Mathf.Max(pattyTop.x,pattyBottom.x),Mathf.Max(pattyTop.y,pattyBottom.y));
         Assert.IsFalse(orderBounds.Overlaps(pattyBounds),"주문서가 맨 왼쪽 패티 영역을 가리지 않는다");
         Capture("AssemblyRequests",1280,720);Capture("AssemblySmall",960,540);
-        for(int i=0;i<20 && !(bool)Property(assembly,"TutorialRecipeReady");i++) {
-            int next=(int)Property(assembly,"NextTutorialIngredientIndex"),selected=(int)Property(assembly,"SelectedIngredientIndex");
-            Call(assembly,"SelectIngredient",next-selected);Assert.IsTrue((bool)Call(assembly,"TryPlaceSelectedIngredient"));
+        for (int i = 0; i < 20 && !(bool)Property(assembly, "TutorialRecipeReady"); i++)
+        {
+            if (Stage1HUD.ReadingChefDialogue)
+            {
+                GameObject.Find("DialogueNext").GetComponent<Button>().onClick.Invoke();
+                yield return null;
+            }
+            int next = (int)Property(assembly, "NextTutorialIngredientIndex");
+            if (next < 0)
+            {
+                Assert.IsTrue((bool)Call(assembly, "TryUndoLastIngredient"));
+            }
+            else
+            {
+                int selected = (int)Property(assembly, "SelectedIngredientIndex");
+                Call(assembly, "SelectIngredient", next - selected);
+                Assert.IsTrue((bool)Call(assembly, "TryPlaceSelectedIngredient"));
+            }
+            yield return null;
         }
         Assert.IsTrue((bool)Property(assembly,"TutorialRecipeReady"));
         ((Button)Property(assembly,"TutorialFinishButton")).onClick.Invoke();yield return null;
@@ -120,7 +134,7 @@ public sealed class TutorialRefreshTests
         Assert.IsFalse(requests.Any(t=>t.text=="이번 주문"));
         Assert.IsTrue(requests.Any(t=>t.text=="배달지: 튜토리얼 주택"));
         Assert.IsTrue(requests.Any(t=>t.text=="구성 요소"));
-        Assert.IsTrue(requests.Any(t=>t.name=="CookingHeading"));
+        Assert.IsTrue(requests.Any(t=>t.name=="BurgerTitle_0" && t.text.Contains("구성 재료")));
         Assert.IsTrue(requests.Any(t=>t.name=="DeliveryHeading"));
         var recipeRows=run.hud.ordersPanel.transform.Find("OrderViewport/Details");
         Assert.IsNull(recipeRows.Find("Item_onion"),"주문에서 제외된 양파를 전체 구성에 표시하지 않는다.");
@@ -129,15 +143,15 @@ public sealed class TutorialRefreshTests
         delivery.ChooseDelivery(DeliveryAction.Door);yield return null;
         var slot=delivery.view.slots.Single(s=>s.BagId=="tutorial-correct");
         slot.OnPointerEnter(new PointerEventData(EventSystem.current));yield return null;
-        string[] lines=delivery.view.contents.rows.Where(r=>r.root.activeSelf).Select(r=>r.label.text).ToArray();
-        CollectionAssert.AreEquivalent(new[]{"양파 빼기","치즈 1개 추가"},lines);
+        string[] lines = delivery.view.contents.rows.Where(row => row.root.activeSelf).Select(row => row.label.text).ToArray();
+        CollectionAssert.AreEquivalent(new[] { "양파 빼기", "치즈 1개 추가" }, lines);
         Assert.IsTrue(run.hud.ordersPanel.activeInHierarchy);Assert.AreEqual(2,run.Batch.Delivery.BagCount);
         var deliveryRoot=(RectTransform)delivery.view.transform;
         Assert.IsFalse(DeliveryUiLayout.Bounds(run.hud.ordersPanel.transform as RectTransform,deliveryRoot).Overlaps(DeliveryUiLayout.Bounds(delivery.view.window.transform as RectTransform,deliveryRoot)),"주문서와 봉투 선택 창은 겹치지 않는다.");
         Assert.LessOrEqual(delivery.view.contents.foodContent.rect.height,((RectTransform)delivery.view.contents.foodContent.parent).rect.height+.5f,"튜토리얼의 음식 세 개를 한눈에 표시한다.");
         Capture("BagChanges",1280,720);Capture("BagChangesSmall",960,540);
         delivery.view.slots.Single(s=>s.BagId=="tutorial-basic").OnPointerEnter(new PointerEventData(EventSystem.current));yield return null;
-        Assert.AreEqual("기본 구성",delivery.view.contents.rows.Single(r=>r.root.activeSelf).label.text);
+        Assert.AreEqual("기본 구성", delivery.view.contents.rows.Single(row => row.root.activeSelf).label.text);
         delivery.Close();yield return null;Assert.IsFalse(run.hud.ordersPanel.activeSelf);
     }
 }

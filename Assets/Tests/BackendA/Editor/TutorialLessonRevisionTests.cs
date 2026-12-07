@@ -27,13 +27,13 @@ public sealed class TutorialLessonRevisionTests
     static void Capture(string name,int width=1280,int height=720) {
         Runtime("CookAndRun.Delivery.Editor.DeliveryGraphicsAudit").GetMethod("CaptureScene").Invoke(null,new object[]{"Documentation/TutorialPolishValidation/"+name+".png",width,height});
     }
-    [Test] public void RulesConfirmedBeforeControlsDoNotRepeatAfterRunning()
+    [Test] public void RunningLeadsDirectlyToCooking()
     {
-        var state=new TutorialGuideState();state.Reset();Assert.IsTrue(state.ConfirmRules());Assert.IsFalse(state.ConfirmRules());
+        var state=new TutorialGuideState();state.Reset();
         Assert.IsTrue(state.Observe(new TutorialGuideObservation {orderChecked=true}));
         Assert.IsTrue(state.Observe(new TutorialGuideObservation {walkedDistance=1}));
         Assert.IsTrue(state.Observe(new TutorialGuideObservation {ranDistance=1}));
-        Assert.AreEqual(TutorialGuideStep.CookPatty,state.Step);state.Reset();Assert.IsFalse(state.RulesExplained);
+        Assert.AreEqual(TutorialGuideStep.CookPatty,state.Step);
         var normal=new GrillSlotState();normal.TryInteract(null);normal.Tick(7.99,8,5);Assert.AreEqual(PattyState.Cooking,normal.State);
         normal.Tick(.01,8,5);Assert.AreEqual(PattyState.Cooked,normal.State);normal.Tick(4.99,8,5);Assert.AreEqual(PattyState.Cooked,normal.State);
         normal.Tick(.02,8,5);Assert.AreEqual(PattyState.Burnt,normal.State);
@@ -204,6 +204,59 @@ public sealed class TutorialLessonRevisionTests
         dialogue.GetComponentInChildren<Button>().onClick.Invoke();
         yield return null;
     }
+    [UnityTest] public IEnumerator EarlyOpeningSkipStopsWalkingAndWaitsForKitchenHandoff()
+    {
+        yield return new EnterPlayMode();
+        yield return EarlyOpeningSkipJourney();
+        yield return new ExitPlayMode();
+    }
+
+    static IEnumerator EarlyOpeningSkipJourney()
+    {
+        bool finishLoading = false;
+        IEnumerator LoadKitchen(string scene)
+        {
+            yield return Load(scene);
+            while (scene == "Kitchen" && !finishLoading) yield return null;
+        }
+
+        Application.runInBackground = true;
+        GameplayLoadingBridge.SceneLoader = LoadKitchen;
+        var flow = GameFlowController.EnsureExists();
+        Assert.IsTrue(flow.StartTutorialGame());
+        try
+        {
+            yield return Until(() => GameObject.Find("TutorialHint") != null);
+            var opening = Find("CookAndRun.Opening.KitchenOpening");
+            var animator = GameObject.Find("Player").GetComponent<Animator>();
+            Assert.IsTrue(flow.IsSwitchingScene);
+            Assert.IsTrue(animator.GetBool("isWalking"));
+            opening.SendMessage("Skip");
+            Assert.IsFalse(animator.enabled, "스킵을 수락한 프레임에 오프닝 걷기를 멈춘다.");
+            yield return new WaitForSecondsRealtime(.4f);
+            Assert.IsFalse(flow.TutorialBriefingConfirmed);
+            Assert.IsFalse(flow.CanAcceptActions);
+
+            finishLoading = true;
+            yield return Until(() => flow.CanAcceptActions && Stage1HUD.OpeningOrderReady);
+            Assert.IsTrue(flow.TutorialBriefingConfirmed);
+            Assert.IsTrue(animator.enabled);
+            Assert.IsFalse(animator.GetBool("isWalking"));
+            Assert.IsFalse(flow.Session.CurrentRules.HasTimeLimit);
+            Assert.IsTrue(flow.ObserveTutorialGuide(new TutorialGuideObservation { orderChecked = true }));
+            Assert.IsTrue(flow.ObserveTutorialGuide(new TutorialGuideObservation { walkedDistance = 1 }));
+            Assert.IsTrue(flow.ObserveTutorialGuide(new TutorialGuideObservation { ranDistance = 1 }));
+            yield return null;
+            Assert.AreEqual(TutorialGuideStep.CookPatty, flow.TutorialGuide.Step);
+            Assert.IsNull(GameObject.Find("TutorialRules"));
+        }
+        finally
+        {
+            finishLoading = true;
+            GameplayLoadingBridge.SceneLoader = null;
+        }
+    }
+
     [UnityTest] public IEnumerator StoryRulesControlsAndInstantCookingLessonsKeepButtonsAndStationsVisible()
     {
         yield return new EnterPlayMode();

@@ -14,12 +14,12 @@ namespace CookAndRun.Opening
     /// <summary>5번 오프닝. 일반 플레이는 기존 최종전 주방으로 연결하고 에디터 프리뷰는 독립 이동을 유지한다.</summary>
     public sealed class Stage5Opening : MonoBehaviour
     {
-        CutsceneSkipRing skipRing;
         Stage5OpeningSettings settings;
         Camera view;
         GameObject world,ui;
         SpriteRenderer backdrop,host,chef,rival;
         Image fade;
+        CutsceneSkipRing skipRing;
         StageCutsceneDialogue dialogue;
         int token;
         bool skip,completed,ready,disposed,facingLeft=true;
@@ -84,14 +84,22 @@ namespace CookAndRun.Opening
             }
         }
         static bool Valid(Sprite[] frames,int count)=>frames!=null && frames.Length==count && !Array.Exists(frames,s=>s==null);
-        /// <summary>프론트/테스트: 재생 중 즉시 스킵 요청. 인자/반환 없음. 두 인물 배치 후 A 완료 요청을 한 번만 보낸다.</summary>
-        public void Skip(){if(!ready)skip=true;}
+        /// <summary>프론트/테스트: 재생 중 Space 또는 스킵 요청. 인자/반환 없음. 두 인물 배치 후 A 완료 요청을 한 번만 보낸다.</summary>
+        public void Skip()
+        {
+            if (ready || skip || skipRing == null || fade == null || !Current) return;
+            skip = true;
+            skipRing.SetVisible(false);
+            fade.color = Color.black;
+        }
         void Update()
         {
+            if (skipRing != null && skipRing.PollWhile(!ready && !completed && !skip && Current)) Skip();
             var keyboard=Keyboard.current;
-            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame){GameplayLoadingBridge.ReturnToStageSelection();return;}
-            if (skipRing != null && skipRing.Poll(Current && !skip)) Skip();
-            if (!ready || keyboard == null || !GameplayLoadingBridge.CanPreviewStage5) return;
+            if(keyboard==null)return;
+            if(keyboard.escapeKey.wasPressedThisFrame){GameplayLoadingBridge.ReturnToStageSelection();return;}
+            if(!ready)return;
+            if(!GameplayLoadingBridge.CanPreviewStage5)return;
             float direction=(keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed?1:0)-(keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed?1:0);
             if(direction==0){chef.sprite=settings.chef[facingLeft?7:0];chef.flipX=false;return;}
             facingLeft=direction<0;
@@ -134,7 +142,7 @@ namespace CookAndRun.Opening
             CutsceneOverlay.CreateImage("InputBlocker",ui.transform).color=Color.clear;
             dialogue = new StageCutsceneDialogue(ui.transform, "Stage5Speech", "Stage5Dialogue");
             fade=CutsceneOverlay.CreateImage("Stage5Fade",ui.transform);fade.color=Color.black;fade.raycastTarget=false;
-            skipRing = CutsceneSkipRing.Create((RectTransform)ui.transform);
+            skipRing = CutsceneSkipRing.Create((RectTransform)ui.transform, CookAndRun.Delivery.DeliveryReadableStyle.GameFont);
         }
         SpriteRenderer Visual(string name,Sprite sprite,Vector3 position,int order,float scale)
         {
@@ -232,6 +240,7 @@ namespace CookAndRun.Opening
             label.font=CookAndRun.Delivery.DeliveryReadableStyle.GameFont;label.fontSize=36;
             label.alignment=TextAnchor.MiddleCenter;label.color=new Color(.22f,.1f,.04f);label.text="STAGE 5";label.raycastTarget=false;
             var group=panel.gameObject.AddComponent<CanvasGroup>();
+            skipRing.transform.parent.SetAsLastSibling();
             yield return Wait(previous!=null?previous.bannerHoldSeconds:3);
             yield return Wait(previous!=null?previous.bannerFadeSeconds:1,t=>group.alpha=1-t);
             panel.gameObject.SetActive(false);
@@ -258,8 +267,11 @@ namespace CookAndRun.Opening
             chef.sprite=settings.chef[7];rival.sprite=settings.rival[7];chef.flipX=rival.flipX=false;
             SetCamera(chef.transform.position.x,kitchenBounds.size.y*.5f);
             if(host!=null)Destroy(host.gameObject);
-            ui.SetActive(false);
-            if(GameplayLoadingBridge.BusinessFlow.IsEditorCutscenePreview) CookAndRun.Presentation.SceneTransition.RevealCoveredMusic();
+            if (GameplayLoadingBridge.BusinessFlow.IsEditorCutscenePreview)
+            {
+                ui.SetActive(false);
+                CookAndRun.Presentation.SceneTransition.RevealCoveredMusic();
+            }
             completed=GameplayLoadingBridge.CompleteStage5Opening(token);ready=completed && GameplayLoadingBridge.BusinessFlow.IsEditorCutscenePreview;Phase=ready?"Ready":"Waiting";
         }
         void OnDisable()

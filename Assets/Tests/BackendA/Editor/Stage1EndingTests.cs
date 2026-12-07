@@ -8,6 +8,8 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 using SessionState=CookAndRun.Progression.SessionState;
@@ -68,8 +70,8 @@ public sealed class Stage1EndingTests
         Assert.IsFalse(run.hud.clear.gameObject.activeSelf);
         if(skip)
         {
-            var type=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CookAndRun.Opening.Stage1Ending")).First(t=>t!=null);
-            type.GetMethod("Skip").Invoke(Object.FindFirstObjectByType(type),null);
+            yield return Until(() => GameObject.Find("EndingChef") != null && GameObject.Find("SkipProgress") != null);
+            yield return HoldEndingSkip(flow);
         }
         else
         {
@@ -131,6 +133,41 @@ public sealed class Stage1EndingTests
         Assert.IsFalse(flow.CompleteStage1Ending(token));
 
     }
+    static IEnumerator HoldEndingSkip(Flow flow)
+    {
+        var original = InputSystem.settings;
+        var settings = Object.Instantiate(original);
+        settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+        settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        InputSystem.settings = settings;
+        var keyboard = InputSystem.AddDevice<Keyboard>();
+        keyboard.MakeCurrent();
+        try
+        {
+            var fill = GameObject.Find("SkipProgress").transform.Find("Fill").GetComponent<Image>();
+            Assert.AreEqual("space:skip", GameObject.Find("TutorialHint").GetComponent<Text>().text);
+            yield return null;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Space));
+            InputSystem.Update();
+            yield return Until(() => fill.fillAmount > .1f);
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            InputSystem.Update();
+            yield return null;
+            yield return null;
+            Assert.AreEqual(0, fill.fillAmount);
+            Assert.IsTrue(flow.IsStage1EndingPending);
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Space));
+            InputSystem.Update();
+            yield return Until(() => !flow.IsStage1EndingPending);
+        }
+        finally
+        {
+            InputSystem.RemoveDevice(keyboard);
+            InputSystem.settings = original;
+            Object.DestroyImmediate(settings);
+        }
+    }
+
     static void Capture(string name,int width=1280,int height=720)
     {
         var type=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CookAndRun.Delivery.Editor.DeliveryGraphicsAudit")).First(t=>t!=null);

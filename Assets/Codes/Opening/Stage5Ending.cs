@@ -17,13 +17,13 @@ namespace CookAndRun.Opening
         static Stage5Ending instance;
         Stage5EndingSettings settings;
         int token=-1,sceneHandle;
-        CutsceneSkipRing skipRing;
         bool running,skip,finishing;
         GameObject world,ui,title;
         Camera view;
         SpriteRenderer backdrop,chef,rival,host;
         Image fade,card,cardShade,sendHighlight;
         Text caption;
+        CutsceneSkipRing skipRing;
         StageCutsceneDialogue dialogue;
         Material spriteMaterial;
         AudioSource sound;
@@ -61,11 +61,18 @@ namespace CookAndRun.Opening
                 skip=false;running=true;OrderNotificationCount=0;ClearTitle();
                 settings=Resources.Load<Stage5EndingSettings>("Stage5EndingSettings");StartCoroutine(Play());
             }
-            if (skipRing != null && skipRing.Poll(running && Current && !skip && !finishing)) Skip();
+            if (skipRing != null && skipRing.PollWhile(running && Current && !skip && !finishing)) Skip();
         }
         /// <summary>프론트/테스트 담당: 재생 중 즉시 스킵을 요청할 때 호출. 인자/반환 없음, 재생 전·종료 후는 무시한다.
         /// 예약 동작을 중단하고 기존 결과 경로에 한 번만 완료를 요청한다. 시간/재화를 화면에서 변경하지 않는다.</summary>
-        public void Skip(){if(running && !finishing)skip=true;}
+        public void Skip()
+        {
+            if (!running || skip || finishing) return;
+            skip = true;
+            SetFade(1);
+            if (skipRing != null) skipRing.SetVisible(false);
+            if (sound != null) sound.Stop();
+        }
         bool ValidAssets()=>settings!=null && settings.opening!=null && settings.opening.kitchen!=null &&
             Valid(settings.opening.host,8) && Valid(settings.chef,8) && Valid(settings.rival,8) &&
             Valid(settings.homeChef,8) && settings.homeKitchen!=null &&
@@ -85,9 +92,16 @@ namespace CookAndRun.Opening
                     SetFade(cover);
                     CookAndRun.Presentation.SceneTransition.CoverMusic(cover);
                 });
-                ShowDuel();yield return Fade(1,0,settings.fadeSeconds);
-                CookAndRun.Presentation.SceneTransition.RevealCoveredMusic();
-                yield return Story();
+                if (Active)
+                {
+                    ShowDuel();
+                    yield return Fade(1,0,settings.fadeSeconds);
+                    if (Active)
+                    {
+                        CookAndRun.Presentation.SceneTransition.RevealCoveredMusic();
+                        yield return Story();
+                    }
+                }
                 if(Current)
                 {
                     finishing=true;SetFade(1);
@@ -130,9 +144,9 @@ namespace CookAndRun.Opening
             sendHighlight.gameObject.SetActive(false);
             caption=Label("Stage5EndingCaption",ui.transform,36);caption.gameObject.SetActive(false);
             fade=CutsceneOverlay.CreateImage("Stage5EndingFade",ui.transform);SetFade(0);
-            skipRing = CutsceneSkipRing.Create((RectTransform)ui.transform);
             // Overlay와 카메라 기반 캡처 모두 같은 연출 레이어를 렌더한다.
             foreach(var child in ui.GetComponentsInChildren<Transform>(true))child.gameObject.layer=PresentationLayer;
+            skipRing = CutsceneSkipRing.Create((RectTransform)ui.transform, CookAndRun.Delivery.DeliveryReadableStyle.GameFont);
         }
         static GameObject CanvasRoot(string name)
         {

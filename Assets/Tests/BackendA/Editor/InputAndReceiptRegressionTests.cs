@@ -156,7 +156,7 @@ public sealed class InputAndReceiptRegressionTests
     {
         yield return StartTutorial();
         var flow=GameFlowController.Instance;
-        var observed=new TutorialGuideObservation {walkedDistance=1,ranDistance=1,cookedPatties=1,trayPatties=1,friesStarted=true,rulesRead=true};
+        var observed=new TutorialGuideObservation {walkedDistance=1,ranDistance=1,cookedPatties=1,trayPatties=1,friesStarted=true};
         for(int i=0;i<5;i++)flow.ObserveTutorialGuide(observed);
         Assert.AreEqual(TutorialGuideStep.TakeDrink,flow.TutorialGuide.Step);
         yield return Load("Tutorial_delivery");yield return null;yield return null;

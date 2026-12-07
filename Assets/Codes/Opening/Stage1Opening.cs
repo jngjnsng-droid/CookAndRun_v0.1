@@ -13,7 +13,6 @@ namespace CookAndRun.Opening
     /// <summary>프론트 전용: 선택 화면 1번으로 예약된 주방 진입만 재생한다. 기존 배경/플레이어는 보존한다.</summary>
     public sealed class Stage1Opening : MonoBehaviour
     {
-        CutsceneSkipRing skipRing;
         [Tooltip("Resources/Stage1OpeningSettings. 재생 수치와 실제 분할 Sprite 참조를 이 에셋에서 조절한다.")]
         [SerializeField] Stage1OpeningSettings settings;
         Stage1Run run;
@@ -30,6 +29,7 @@ namespace CookAndRun.Opening
         bool captured, completed, released, skip;
         GameObject presentation;
         Image banner;
+        CutsceneSkipRing skipRing;
         StageCutsceneDialogue dialogue;
         CanvasGroup bannerGroup;
         CanvasGroup invoiceGroup;
@@ -57,11 +57,15 @@ namespace CookAndRun.Opening
 
         void Update()
         {
-            if (skipRing != null && skipRing.Poll(captured && !released && !skip &&
-                !GameplayLoadingBridge.IsSceneLoading && !GameplayLoadingBridge.IsTransitionActive)) Skip();
+            if (skipRing != null && skipRing.PollWhile(captured && !released && !skip)) Skip();
         }
         /// <summary>프론트 입력 담당: 연출 중 호출. 인자/반환 없음. 기존 복원 및 완료 경로로 진행하며 중복 보상을 지급하지 않는다.</summary>
-        public void Skip() { if (captured && !released) skip = true; }
+        public void Skip()
+        {
+            if (!captured || released || skip) return;
+            skip = true;
+            if (presentation != null) presentation.SetActive(false);
+        }
 
         IEnumerator Start()
         {
@@ -122,7 +126,7 @@ namespace CookAndRun.Opening
             actor = Visual("RentChef", foot, player.sortingOrder);
             float scale = actorHeight * 100f / Mathf.Max(1, settings.referenceHeightPixels) * settings.characterScale;
             actor.transform.localScale = Vector3.one * scale;
-            actor.sprite = settings.characterFrames[0]; actor.enabled = true;
+            actor.sprite = settings.characterFrames[0]; actor.enabled = false;
             effect = Visual("OpeningEffect", foot, player.sortingOrder + 3); effect.enabled = false;
             foreach (var inventory in FindObjectsByType<CookAndRun.Cooking.KitchenInventoryView>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (inventory.gameObject.scene == gameObject.scene)
@@ -141,8 +145,9 @@ namespace CookAndRun.Opening
             float wideSize = Mathf.Max(shop.extents.y, shop.extents.x / Mathf.Max(.1f, view.aspect)) * settings.overviewPadding;
             yield return StampInvoice();
             yield return Animate(settings.openingHoldSeconds, null);
+            if (skip) yield break;
             Say(settings.worryLine, StagePortrait.RentWorry);
-            for (int i = 0; i < 8; i++)
+            for (int i = 0; i < 8 && !skip; i++)
             {
                 actor.sprite = settings.characterFrames[i];
                 int frame = i;
@@ -161,10 +166,11 @@ namespace CookAndRun.Opening
                     effect.color = new Color(1, 1, 1, 1 - Mathf.InverseLerp(.7f, 1, breathT));
                 });
             }
+            if (skip) yield break;
             Say(settings.resolveLine, StagePortrait.TutorialConfident); effect.enabled = false; effect.flipX = false; effect.color = Color.white;
             float resolveElapsed = 0, resolveDuration = 0;
             for (int i = 8; i < 12; i++) resolveDuration += FrameSeconds(i);
-            for (int i = 8; i < 12; i++)
+            for (int i = 8; i < 12 && !skip; i++)
             {
                 actor.sprite = settings.characterFrames[i];
                 if (i == 10) PlaySound(settings.resolveSound);
@@ -180,6 +186,7 @@ namespace CookAndRun.Opening
                 });
                 resolveElapsed += duration;
             }
+            if (skip) yield break;
             Say(null); effect.enabled = false;
             yield return Animate(settings.returnCameraSeconds, t =>
             {
@@ -187,6 +194,7 @@ namespace CookAndRun.Opening
                 view.transform.position = Vector3.Lerp(wide, cameraPosition, eased);
                 view.orthographicSize = Mathf.Lerp(wideSize, cameraSize, eased);
             });
+            if (skip) yield break;
             RestoreActor(); // 같은 발 위치/몸체 크기에서 실제 플레이어로 전환한다. 입력 잠금은 배너 종료까지 유지.
             showingTitle = true;
             HideTitleUI();
@@ -225,9 +233,7 @@ namespace CookAndRun.Opening
         {
             // 카메라는 인물 구도에 고정한다. 종이/도장 UI만 움직여 구도 전환이 튀지 않게 한다.
             bool stamped = false;
-            // 종이가 페이드 중부터 노출되어 오래 기다리는 느낌이 나지 않게, 실제 재생 때만 연다.
-            actor.enabled = false;
-            invoiceGroup.gameObject.SetActive(true); invoiceGroup.alpha = 1;
+            if (skip) yield break;
             float lead = Mathf.Max(0, settings.stampWaitSeconds);
             float impactAt = lead + Mathf.Max(.01f, settings.stampDescentSeconds);
             float totalSeconds = Mathf.Max(settings.stampSeconds, impactAt + .5f);
@@ -252,10 +258,12 @@ namespace CookAndRun.Opening
                 // 짧은 눌림만 주고 미납 표시가 찍힌 종이는 제자리에 남긴다.
                 invoice.rectTransform.localScale = Vector3.one * (seconds >= impactAt && seconds < impactAt + .1f
                     ? Mathf.Lerp(1.025f, 1, Mathf.InverseLerp(impactAt, impactAt + .1f, seconds)) : 1);
-                invoiceGroup.alpha = t < .8f ? 1 : 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.8f, 1, t));
+                float reveal = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.8f, 1, t));
+                actor.enabled = reveal > 0;
+                actor.color = new Color(1, 1, 1, reveal);
+                invoiceGroup.alpha = 1 - reveal;
             });
-            invoiceGroup.gameObject.SetActive(false);
-            actor.enabled = true;
+            if (!skip) invoiceGroup.gameObject.SetActive(false);
         }
 
         Vector3 ClosePosition() => new Vector3(player.bounds.center.x, player.bounds.center.y + .4f, cameraPosition.z);
@@ -270,6 +278,7 @@ namespace CookAndRun.Opening
         float FrameSeconds(int i) => settings.frameSeconds != null && i < settings.frameSeconds.Length ? Mathf.Max(.01f, settings.frameSeconds[i]) : .2f;
         IEnumerator Animate(float seconds, System.Action<float> update)
         {
+            if (skip) yield break;
             float elapsed = 0;
             update?.Invoke(0);
             while (!skip && elapsed < Mathf.Max(0, seconds))
@@ -278,7 +287,7 @@ namespace CookAndRun.Opening
                 { elapsed += Time.unscaledDeltaTime; update?.Invoke(Mathf.Clamp01(elapsed / Mathf.Max(.001f, seconds))); }
                 yield return null;
             }
-            update?.Invoke(1);
+            if (!skip) update?.Invoke(1);
         }
         void PlaySound(AudioClip clip) { if (!skip && clip != null && audioSource != null) audioSource.PlayOneShot(clip); }
         SpriteRenderer Visual(string name, Vector3 position, int order)
@@ -317,13 +326,14 @@ namespace CookAndRun.Opening
             stampTool.sprite = settings.stampTool; stampTool.preserveAspect = true; stampTool.raycastTarget = false; stampTool.gameObject.SetActive(false);
             stampImpact = Rect("RentStampImpact", invoice.transform, Vector2.one * .5f, new Vector2(0, 200), new Vector2(170, 105)).gameObject.AddComponent<Image>();
             stampImpact.sprite = settings.stampImpact; stampImpact.preserveAspect = true; stampImpact.raycastTarget = false; stampImpact.gameObject.SetActive(false);
-            invoiceRoot.gameObject.SetActive(false);
+            // 공통 로딩 페이드가 걷힐 때 첫 컷은 이미 고지서 구도다.
+            invoiceGroup.alpha = 1;
             dialogue = new StageCutsceneDialogue(root, "Speech", "Dialogue");
             banner = Rect("Stage1Banner", root, new Vector2(.5f, 1), settings.bannerPosition, settings.bannerSize).gameObject.AddComponent<Image>();
             banner.rectTransform.pivot = new Vector2(.5f, 1);
             banner.sprite = settings.stageBanner; banner.preserveAspect = true; banner.raycastTarget = false;
             bannerGroup = banner.gameObject.AddComponent<CanvasGroup>(); banner.gameObject.SetActive(false);
-            skipRing = CutsceneSkipRing.Create(root);
+            skipRing = CutsceneSkipRing.Create(root, DeliveryReadableStyle.GameFont);
             Say(null);
         }
         static RectTransform Rect(string name, Transform parent, Vector2 anchor, Vector2 position, Vector2 size)

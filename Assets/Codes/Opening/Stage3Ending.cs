@@ -14,13 +14,13 @@ namespace CookAndRun.Opening
     /// 씬에 수동 부착하지 않는다. 보상/클리어 기록을 직접 변경하지 않는다.</summary>
     public sealed partial class Stage3Ending : MonoBehaviour
     {
-        CutsceneSkipRing skipRing;
         [SerializeField] Stage3EndingSettings settings;
         static Stage3Ending instance;
         int token;
         bool running, skip, captured;
         GameObject canvasRoot, actorRoot;
         Image fade;
+        CutsceneSkipRing skipRing;
         StageCutsceneDialogue dialogue;
         bool ownsSettings;
         Camera view;
@@ -52,11 +52,18 @@ namespace CookAndRun.Opening
                 settings = settings != null ? settings : Resources.Load<Stage3EndingSettings>("Stage3EndingSettings");
                 StartCoroutine(Play());
             }
-            if (skipRing != null && skipRing.Poll(running && Current && !skip && settings.allowSpaceSkip)) Skip();
+            if (skipRing != null && skipRing.PollWhile(running && Current && !skip && settings.allowSpaceSkip && !GameplayLoadingBridge.IsTransitionActive)) Skip();
         }
         /// <summary>프론트 스킵 입력 담당: 재생 중 호출. 인자/반환 없음, 중복은 무해하다.
         /// 주방 로딩은 마친 뒤 A 완료를 한 번 요청한다. 재화/시간을 직접 변경하지 않는다.</summary>
-        public void Skip() { if(running)skip = true; }
+        public void Skip()
+        {
+            if (!running || skip) return;
+            skip = true;
+            SetFade(1);
+            if (skipRing != null) skipRing.SetVisible(false);
+            if (thiefAudio != null) thiefAudio.Stop();
+        }
         bool Current => GameplayLoadingBridge.IsStage3EndingPending && GameplayLoadingBridge.Stage3EndingToken == token;
         IEnumerator Play()
         {
@@ -67,11 +74,14 @@ namespace CookAndRun.Opening
                 yield return Animate(settings.fadeSeconds, t => { SetFade(t); CookAndRun.Presentation.SceneTransition.CoverMusic(t); });SetFade(1);
                 if(!Current || !GameplayLoadingBridge.ReturnToStage3EndingKitchen(token))yield break;
                 while(Current && (GameplayLoadingBridge.IsSceneLoading || GameplayLoadingBridge.IsTransitionActive))yield return null;
-                if(!Current)yield break;
+                if(!Current || skip)yield break;
                 yield return null;
+                if (!Current || skip) yield break;
                 if(settings.characterFrames==null || settings.characterFrames.Length!=12 || Array.Exists(settings.characterFrames,f=>f==null) || !Capture())
                 { Debug.LogWarning("Stage3Ending: 캐릭터 참조 누락. 주방 복귀 후 기존 성공 결과로 연결합니다.");yield break; }
-                yield return Animate(settings.fadeSeconds,t=>SetFade(1-t));SetFade(0);
+                yield return Animate(settings.fadeSeconds,t=>SetFade(1-t));
+                if (!Current || skip) yield break;
+                SetFade(0);
                 CookAndRun.Presentation.SceneTransition.RevealCoveredMusic();
                 Vector3 closePosition=cameraPosition;
                 closePosition.x=actor.transform.position.x;
@@ -121,10 +131,11 @@ namespace CookAndRun.Opening
         IEnumerator Pose(int i){if(!skip && Current)actor.sprite=settings.characterFrames[i];yield return Animate(FrameSeconds(i),null);}
         IEnumerator Animate(float seconds,Action<float> update)
         {
+            if (skip || !Current) yield break;
             float elapsed=0;update?.Invoke(0);
             while(Current && !skip && elapsed<Mathf.Max(0,seconds))
             {elapsed+=Time.unscaledDeltaTime;update?.Invoke(Mathf.Clamp01(elapsed/Mathf.Max(.001f,seconds)));yield return null;}
-            update?.Invoke(1);
+            if (!skip && Current) update?.Invoke(1);
         }
         void Say(string line, StagePortrait portrait = StagePortrait.None, string speaker = "버거 셰프")
             => dialogue.Show(line, portrait, speaker);
@@ -174,8 +185,8 @@ namespace CookAndRun.Opening
             var canvas=canvasRoot.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceOverlay;canvas.sortingOrder=32760;
             dialogue = new StageCutsceneDialogue(canvasRoot.transform, "Stage3EndingSpeech", "Stage3EndingDialogue");
             fade=Image("Stage3EndingFade",canvasRoot.transform);SetFade(0);
-            skipRing = CutsceneSkipRing.Create((RectTransform)canvasRoot.transform);
 
+            skipRing = CutsceneSkipRing.Create((RectTransform)canvasRoot.transform, CookAndRun.Delivery.DeliveryReadableStyle.GameFont);
         }
         static Image Image(string name,Transform parent)
         {

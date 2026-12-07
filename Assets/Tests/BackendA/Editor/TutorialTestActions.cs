@@ -1,6 +1,4 @@
-using System;
 using System.Collections;
-using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UI;
@@ -83,7 +81,7 @@ internal static class TutorialTestActions
     }
     internal static void ClickBriefingIfVisible()
     {
-        var button=(GameObject.Find("ConfirmStageRules")??GameObject.Find("BeginPractice")??GameObject.Find("SchoolCookingUnderstood")??GameObject.Find("Stage3RulesUnderstood"))?.GetComponent<Button>();
+        var button=(GameObject.Find("SchoolCookingUnderstood")??GameObject.Find("Stage3RulesUnderstood"))?.GetComponent<Button>();
         if(button!=null && button.isActiveAndEnabled)button.onClick.Invoke();
     }
     // 현관 전용 검사는 추격 자체를 재검증하지 않지만 승리 뒤 정체 공개/가방 회수까지 기다린다.
@@ -100,23 +98,13 @@ internal static class TutorialTestActions
         while((!run.Tug.Won || view.IsShowing || !flow.CanAcceptActions) && Time.realtimeSinceStartup<end)yield return null;
         Assert.IsTrue(run.Tug.Won && !view.IsShowing && flow.CanAcceptActions,"승리 연출 완료 후 현관 입력 허용");
     }
-    internal static IEnumerator AcceptStageRules()
-    {
-        if(CookAndRun.Progression.GameFlowController.EnsureExists().TutorialGuide.RulesExplained)yield break;
-        float deadline=Time.realtimeSinceStartup+10;
-        while(GameObject.Find("ConfirmStageRules")==null && Time.realtimeSinceStartup<deadline)yield return null;
-        var button=GameObject.Find("ConfirmStageRules");Assert.IsNotNull(button);
-        button.GetComponent<Button>().onClick.Invoke();
-        while(CookAndRun.Progression.GameplayLoadingBridge.IsLoading && Time.realtimeSinceStartup<deadline)yield return null;
-    }
     internal static IEnumerator AcceptBriefing()
     {
-        var type=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CookAndRun.Presentation.TutorialBriefing")).First(t=>t!=null);
         float deadline=Time.realtimeSinceStartup+60;
         while(!CookAndRun.Progression.GameFlowController.EnsureExists().TutorialBriefingConfirmed && Time.realtimeSinceStartup<deadline) {
-            ClickBriefingIfVisible();yield return null;
+            yield return null;
         }
-        Assert.IsTrue(CookAndRun.Progression.GameFlowController.EnsureExists().TutorialBriefingConfirmed,"규칙 → 조리/포장 예고 → 조작법 순서의 소개를 확인한다.");
+        Assert.IsTrue(CookAndRun.Progression.GameFlowController.EnsureExists().TutorialBriefingConfirmed,"오프닝이 끝나면 첫 주문으로 이어진다.");
         yield return null;
     }
 }

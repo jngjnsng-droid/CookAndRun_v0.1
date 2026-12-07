@@ -312,6 +312,7 @@ namespace CookAndRun.Cooking
                 bagNoteLabels.Add(label);
             }
         }
+        internal void ReadOrderNumberShortcut() => packingOrders?.ReadNumberShortcut();
         static string NoteCaption(Stage1Run run, int index)
         {
             if (index == 0) return "없음";

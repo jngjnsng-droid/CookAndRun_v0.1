@@ -13,13 +13,13 @@ namespace CookAndRun.Opening
     /// <summary>2번 프론트: 기존 주방/공통 로더/말풍선/배너 형식을 사용한다. 주문 생성은 A 완료 이벤트의 B가 담당한다.</summary>
     public sealed class Stage2Opening : MonoBehaviour
     {
-        CutsceneSkipRing skipRing;
         [SerializeField] Stage2OpeningSettings settings;
         Camera view; CinemachineBrain brain; PlayerMovement movement;
         SpriteRenderer player,actor; Animator animator; Rigidbody2D body;
         bool brainEnabled,movementEnabled,playerEnabled,animatorEnabled,bodySimulated;
         bool captured,released,skip; int attempt;
         Vector3 cameraPosition; float cameraSize,actorHeight;
+        CutsceneSkipRing skipRing;
         GameObject presentation; Image banner,fade; StageCutsceneDialogue dialogue;
         CanvasGroup bannerGroup; AudioSource audioSource;
         readonly Dictionary<Canvas,bool> inventoryCanvases=new Dictionary<Canvas,bool>();
@@ -36,11 +36,15 @@ namespace CookAndRun.Opening
         }
         void Update()
         {
-            if (skipRing != null && skipRing.Poll(Current && !skip && settings.allowSpaceSkip &&
-                !GameplayLoadingBridge.IsSceneLoading && !GameplayLoadingBridge.IsTransitionActive)) Skip();
+            if (skipRing != null && skipRing.PollWhile(Current && !skip && settings.allowSpaceSkip)) Skip();
         }
         /// <summary>프론트 스킵 입력 담당: 재생 중 호출, 인자/반환 없음. 카메라/입력 복원 후 A에 현재 토큰을 한 번 완료 요청한다.</summary>
-        public void Skip() { skip=true; }
+        public void Skip()
+        {
+            if (!captured || released || skip) return;
+            skip = true;
+            if (presentation != null) presentation.SetActive(false);
+        }
         IEnumerator Start()
         {
             if(!GameplayLoadingBridge.IsStage2OpeningPending){Destroy(gameObject);yield break;}
@@ -130,10 +134,12 @@ namespace CookAndRun.Opening
                 view.orthographicSize=Mathf.Lerp(closeSize,cameraSize,ease);
             });
             // 동일 바닥/균일 몸체 배율에서 기존 기본 자세로 짧게 교차 페이드한다.
+            if (skip || !Current) yield break;
             var original=player.color;player.enabled=playerEnabled;
             try { yield return Animate(settings.actorBlendSeconds,t=>{
                 actor.color=new Color(1,1,1,1-t);player.color=new Color(original.r,original.g,original.b,original.a*t);
             }); } finally { if(player!=null)player.color=original; }
+            if (skip || !Current) yield break;
             RestoreActor();banner.gameObject.SetActive(true);bannerGroup.alpha=1;
             yield return Animate(settings.bannerHoldSeconds,null);
             yield return Animate(settings.bannerFadeSeconds,t=>bannerGroup.alpha=1-t);
@@ -141,12 +147,13 @@ namespace CookAndRun.Opening
         }
         IEnumerator Animate(float seconds,System.Action<float> update)
         {
+            if (skip || !Current) yield break;
             float elapsed=0;update?.Invoke(0);
             while(Current && !skip && elapsed<Mathf.Max(0,seconds))
             {
                 elapsed+=Time.unscaledDeltaTime;update?.Invoke(Mathf.Clamp01(elapsed/Mathf.Max(.001f,seconds)));yield return null;
             }
-            update?.Invoke(1);
+            if (!skip && Current) update?.Invoke(1);
         }
         SpriteRenderer Visual(string name, Vector3 position, int order)
         {
@@ -172,8 +179,8 @@ namespace CookAndRun.Opening
             fade=Rect("OpeningFade",root,Vector2.one*.5f,Vector2.zero,Vector2.zero).gameObject.AddComponent<Image>();
             fade.rectTransform.anchorMin=Vector2.zero;fade.rectTransform.anchorMax=Vector2.one;
             fade.rectTransform.offsetMin=fade.rectTransform.offsetMax=Vector2.zero;fade.color=Color.black;
-            skipRing = CutsceneSkipRing.Create(root);
             Say(null);
+            skipRing = CutsceneSkipRing.Create(root, DeliveryReadableStyle.GameFont);
         }
         static RectTransform Rect(string name, Transform parent, Vector2 anchor, Vector2 position, Vector2 size)
         {

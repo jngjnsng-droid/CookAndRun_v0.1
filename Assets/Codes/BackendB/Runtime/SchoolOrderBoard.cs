@@ -1,5 +1,7 @@
 using System.Linq;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 namespace CookAndRun.Delivery
 {
@@ -124,20 +126,35 @@ namespace CookAndRun.Delivery
                     var text=button.GetComponentInChildren<Text>();DeliveryReadableStyle.TextStyle(text,13);
                     text.resizeTextForBestFit=true;text.resizeTextMinSize=StudioAssembly?18:readingWidth>0?13:10;text.resizeTextMaxSize=StudioAssembly?22:readingWidth>0?17:13;
                     text.fontSize=text.resizeTextMaxSize;
-                    button.onClick.AddListener(() =>
-                    {
-                        selected = run.ViewedOrderIndex = index;
-                        if (run.StageNumber == 4 && !session.IsCompleted(ids[index])) run.SelectedOrder = index;
-                        recipeHelp = false;
-                        dirty = true;
-                        Refresh();
-                    });
+                    button.onClick.AddListener(() => SelectOrder(index, true));
                 }
             }
             LayoutHeader();
             if(WrittenOrder)SchoolWrittenOrder(displayedOrder);
             else if (StudioAssembly) StudioAssemblyOrder(displayedOrder);
             else PictureOrder(displayedOrder);
+        }
+        internal void ReadNumberShortcut()
+        {
+            if (!isActiveAndEnabled || tabs == null || destinationMode) return;
+            var focused = EventSystem.current?.currentSelectedGameObject;
+            if (focused != null && focused.GetComponentInParent<InputField>() != null) return;
+            var keyboard = Keyboard.current;
+            if (keyboard == null) return;
+            if (keyboard.digit1Key.wasPressedThisFrame || keyboard.numpad1Key.wasPressedThisFrame) SelectOrder(0, false);
+            else if (keyboard.digit2Key.wasPressedThisFrame || keyboard.numpad2Key.wasPressedThisFrame) SelectOrder(1, false);
+            else if (keyboard.digit3Key.wasPressedThisFrame || keyboard.numpad3Key.wasPressedThisFrame) SelectOrder(2, false);
+        }
+        void SelectOrder(int index, bool selectParkDelivery)
+        {
+            var batch = run?.Batch;
+            if (batch == null || index >= batch.OrderIds.Length) return;
+            run.ViewedOrderIndex = index;
+            if (selectParkDelivery && run.StageNumber == 4 && !batch.Delivery.IsCompleted(batch.OrderIds[index]))
+                run.SelectedOrder = index;
+            recipeHelp = false;
+            dirty = true;
+            Refresh();
         }
         void LayoutHeader()
         {

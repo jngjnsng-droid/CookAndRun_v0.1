@@ -433,16 +433,6 @@ namespace CookAndRun.Progression
             skipClockThroughFrame = Time.frameCount;
             Publish(); return true;
         }
-        /// <summary>오프닝 종료 또는 규칙 설명 확인 담당 호출. 0번 Kitchen의 소개 중 또는 종전 규칙 단계에서 한 번 수락한다.
-        /// 소유 로딩 잠금 중에도 수락하며 중복/정지/전환/다른 화면은 false다. 시간·재화는 변경하지 않는다.</summary>
-        public bool ConfirmTutorialRules()
-        {
-            if(!TutorialMode || Session.IsPaused || IsSwitchingScene || SceneManager.GetActiveScene().name!="Kitchen")return false;
-            bool accepted=TutorialGuide.Step==TutorialGuideStep.StageRules?
-                TutorialGuide.Observe(new TutorialGuideObservation {rulesRead=true}):
-                !TutorialBriefingConfirmed && TutorialGuide.ConfirmRules();
-            if(accepted)Publish();return accepted;
-        }
         /// <summary>조리/B와 안내가 재연결 때 읽는 패티·튀김 설명 확인 여부. 직접 상태/재고를 바꾸지 않는다.</summary>
         public bool TutorialPattyLessonRead { get; private set; }
         /// <summary>조리/B와 안내가 재연결 때 읽는 감자튀김 설명 확인 여부. 새 튜토리얼에서 초기화하며 직접 변경하지 않는다.</summary>

@@ -50,7 +50,7 @@ namespace CookAndRun.Presentation
         RectTransform uiTarget;
         string targetText;
         BurgerAssemblyController assemblyController;
-        bool deliveryGuide, showingRules, showingCookingLesson;
+        bool deliveryGuide, showingCookingLesson;
         CanvasGroup cardVisibility;
         string deliveryGuideKey;
         float deliveryGuideChangedAt, selectedBagSeenFor;
@@ -198,11 +198,6 @@ namespace CookAndRun.Presentation
         {
             cardVisibility.alpha=1;
             if(showingCookingLesson){UpdateBurnDialogue();panel.SetActive(false);return;}
-            if(GameplayLoadingBridge.IsTutorialMode && GameplayLoadingBridge.GuideStep==TutorialGuideStep.StageRules && !GameplayLoadingBridge.IsSceneSwitching) {
-                HideDialogue();panel.SetActive(false);HideTarget();
-                if(!showingRules){showingRules=true;StartCoroutine(ShowRules());}
-                return;
-            }
             var run=Stage1Run.Instance;var pack=Object.FindFirstObjectByType<PackingController>();
             bool ownedPacking=pack!=null&&pack.IsOpen;
             string scene=SceneManager.GetActiveScene().name;
@@ -309,12 +304,6 @@ namespace CookAndRun.Presentation
             var lesson=gameObject.AddComponent<TutorialCookingLesson>();
             yield return lesson.Present(transform,fries,cook,burn);
             showingCookingLesson=false;Destroy(lesson);
-        }
-        System.Collections.IEnumerator ShowRules()
-        {
-            var briefing=gameObject.AddComponent<TutorialBriefing>();
-            yield return briefing.PresentRules(transform);
-            showingRules=false;Destroy(briefing);
         }
         static FoodItem OrderedDrink(DeliveryOrder order)
         {
