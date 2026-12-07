@@ -20,6 +20,15 @@ public sealed class Stage5HallPlayTests
     [UnityTearDown] public IEnumerator Leave() { if (Application.isPlaying) yield return new ExitPlayMode(); }
 
     [UnityTest]
+    public IEnumerator ChoiHoldsWrongBagUntilConfirmationThenReactsOnce()
+    {
+        if (!Application.isPlaying) EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
+        yield return new EnterPlayMode();
+        foreach (var frame in StudioTestSteps.Frames(PlayHall(false, wrongChoiBag: true))) yield return frame;
+        yield return new ExitPlayMode();
+    }
+
+    [UnityTest]
     public IEnumerator ThreeDoorTriggersRecoveryKeyboardAndGuestButtonsReachImmediateVictory()
     {
         if (!Application.isPlaying) EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
@@ -140,7 +149,7 @@ public sealed class Stage5HallPlayTests
         Assert.IsFalse(deliveryTitle.gameObject.activeSelf);
     }
 
-    static IEnumerator PlayHall(bool loseBag, bool mistimeAndMispay = false, bool failKick = false, bool practice = false)
+    static IEnumerator PlayHall(bool loseBag, bool mistimeAndMispay = false, bool failKick = false, bool practice = false, bool wrongChoiBag = false)
     {
 
         GameSession originalSession = null;
@@ -578,11 +587,22 @@ public sealed class Stage5HallPlayTests
                     $"안내 {GameObject.Find("StudioDoorCue/동작")?.GetComponent<Text>().text}, " +
                     $"주문창 {run.hud.ordersPanel.activeSelf}, 단계 {race.Phase}, 행동 가능 {flow.CanAcceptActions}");
                 var order = run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[room - 1]);
-                int bagIndex = Array.IndexOf(run.Batch.Delivery.PackedBagIds, order.orderId) + 1;
+                bool wrongBag = wrongChoiBag && room == 2;
+                var delivery = run.Batch.Delivery;
+                var chosenId = wrongBag ? delivery.PackedBagIds.First(id =>
+                    DeliveryJudge.CompareFood(order, delivery.ReadBag(id).contents).Count > 0) : order.orderId;
+                var contents = delivery.ReadBag(chosenId).contents;
+                int bagIndex = Array.IndexOf(delivery.PackedBagIds, chosenId) + 1;
                 Assert.Greater(bagIndex, 0);
                 yield return Until(() => !run.hud.travel.gameObject.activeInHierarchy);
                 Assert.IsNull(run.hud.HeaderRect);
                 Assert.IsFalse(run.hud.ToggleOrders());
+                if (room == 2)
+                {
+                    var swinging = guest.transform.Find("Desk/StudioScene/Doorway/DoorLeaf").GetComponent<RawImage>();
+                    yield return Until(() => swinging.uvRect.x > 0);
+                    CaptureWithUi(canvas.GetComponent<Canvas>(), "ChoiDoorOpening");
+                }
                 yield return Until(() => guest.transform.Find("Desk/DeliveryBags").gameObject.activeInHierarchy);
                 Assert.IsTrue(guest.transform.Find("Desk/Receipt").gameObject.activeInHierarchy);
                 var speech = guest.transform.Find("Desk/StudioScene/Reaction").GetComponentInChildren<Text>();
@@ -591,20 +611,19 @@ public sealed class Stage5HallPlayTests
                 var leaf=guest.transform.Find("Desk/StudioScene/Doorway/DoorLeaf");
                 Assert.AreEqual(Vector3.one, leaf.localScale, "문을 가로로 찌그러뜨리지 않는다.");
                 var doorImage = leaf.GetComponent<RawImage>();
-                Assert.AreEqual("StudioDoorsV4", doorImage.texture.name, "얇은 옆면과 작은 경첩을 그린 열림 원화를 사용한다.");
-                Assert.That(doorImage.uvRect.x, Is.EqualTo(940f / 1254).Within(.001f), "최종 열림 컷을 표시한다.");
+                Assert.AreEqual(room == 2 ? "ChoiDoorHinge" : "StudioDoorsV4", doorImage.texture.name, "얇은 옆면과 작은 경첩을 그린 열림 원화를 사용한다.");
+                Assert.That(doorImage.uvRect.x, Is.EqualTo(room == 2 ? 7f / 8 : 940f / 1254).Within(.001f), "최종 열림 컷을 표시한다.");
                 Assert.IsNull(leaf.GetComponent<BaseMeshEffect>(), "한 장의 문을 메시로 납작하게 투영하지 않는다.");
                 Assert.IsFalse(leaf.GetComponent<RawImage>().maskable, "바깥으로 열린 문을 출입구 마스크로 자르지 않는다.");
-                var resident=guest.transform.Find("Desk/StudioScene/Doorway/Resident").GetComponent<Image>();
+                var resident = guest.transform.Find("Desk/StudioScene/Doorway/Resident").GetComponent<RawImage>();
                 if (room == 2)
                 {
+                    Assert.AreEqual("ChoiDeliveryPoses", resident.texture.name);
+                    Assert.AreEqual(0, ChoiFrame(resident));
                     var opening = (RectTransform)resident.transform.parent;
                     Assert.NotNull(opening.GetComponent<RectMask2D>());
-                    Assert.IsNull(opening.Find("Feet"), "최홍만은 한 장의 전신으로 움직인다.");
-                    Assert.AreSame(StudioCast.Load().Guest(2, StudioGuestPose.Reach), resident.sprite);
-                    var body = resident.rectTransform;
-                    float lowerLip = body.anchoredPosition.y + body.rect.height * body.localScale.y * (1 - 195 / 400f);
-                    Assert.Greater(lowerLip, opening.rect.height, "등장할 때 입술 아래까지 문틀 위에 있어 눈·코·입이 가려진다.");
+                    Assert.AreEqual(opening.rect.size, resident.rectTransform.rect.size);
+                    CaptureWithUi(canvas.GetComponent<Canvas>(), "ChoiStanding");
                 }
                 CheckGaugeClearance((RectTransform)guest.transform.Find("Desk/DeliveryBags"));
                 if (room == 1)
@@ -636,12 +655,12 @@ public sealed class Stage5HallPlayTests
                 Assert.AreEqual("CookAndRun/Stage5 Delivery Panel", rows.GetComponent<Image>().material.shader.name);
                 var bagSlot=guest.transform.Find("Desk/DeliveryBags/Bag"+bagIndex);
                 Assert.IsTrue(bagSlot.Find("SelectedCheck").gameObject.activeSelf);
-                Assert.AreEqual(practice ? "봉투 "+bagIndex : run.ReadBagNote(order.orderId), bagSlot.Find("BagTag").GetComponentInChildren<Text>().text);
+                Assert.AreEqual(practice ? "봉투 "+bagIndex : run.ReadBagNote(chosenId), bagSlot.Find("BagTag").GetComponentInChildren<Text>().text);
                 if(!practice) Assert.That(rows.GetComponentsInChildren<Text>().Select(text=>text.text),
-                    Does.Contain("봉투 "+bagIndex+" · "+run.ReadBagNote(order.orderId)), "주방 메모는 슬롯과 내용 제목에 함께 표시한다.");
+                    Does.Contain("봉투 "+bagIndex+" · "+run.ReadBagNote(chosenId)), "주방 메모는 슬롯과 내용 제목에 함께 표시한다.");
                 CaptureWithUi(((RectTransform)guest.transform).GetComponentInParent<Canvas>(), "SharedBagContentsRoom"+room);
                 int icons=rows.GetComponentsInChildren<Image>().Count(image=>image.name=="Icon" && image.sprite!=null);
-                Assert.AreEqual(order.expected.foods.Count+order.expected.burgers.Sum(b=>b.ingredients.Count),icons,
+                Assert.AreEqual(contents.foods.Count+contents.burgers.Sum(b=>b.ingredients.Count),icons,
                     string.Join(", ", rows.GetComponentsInChildren<Image>(true).Where(image=>image.name=="Icon" && image.sprite==null)
                         .Select(image=>image.transform.parent.GetComponentInChildren<Text>().text)));
                 bool cash = order.payment == DeliveryPayment.Cash;
@@ -656,18 +675,6 @@ public sealed class Stage5HallPlayTests
                     Assert.AreEqual(Stage5RacePhase.WrongDelivery, race.Phase);
                     yield break;
                 }
-                Click(guest, "Review");
-                Click(guest, cash ? "Cash" : "Prepaid");
-                yield return null;
-                CheckGaugeClearance((RectTransform)guest.transform.Find("Desk/Payment"));
-                if (cash)
-                {
-                    int change = order.cashReceived - order.displayPrice;
-                    foreach (var note in new[] { 10000, 5000, 1000 })
-                        while (change >= note) { Click(guest, "Add" + note); change -= note; }
-                }
-                Click(guest, cash ? "Confirm" : "Prepaid");
-                Assert.IsTrue(StudioFirstPersonHandOff.ShowingHandoff);
                 var deliveryHands = guest.transform.Find("Desk/StudioScene/CourierHands").GetComponent<Image>();
                 var sharedHands = scene.firstPerson.stage1Art.playerHands;
                 var handFrames = new System.Collections.Generic.HashSet<Sprite>();
@@ -685,46 +692,64 @@ public sealed class Stage5HallPlayTests
                         CaptureWithUi(canvas.GetComponent<Canvas>(), "HandoffHandsRoom" + room);
                     }
                 }
-                SampleDeliveryHands();
+                int beforeBags = delivery.BagCount, beforeRevision = delivery.Revision;
+                int beforeOrders = flow.Session.CompletedOrders;
+                Click(guest, "Review");
                 if (room == 2)
                 {
-                    var body = resident.rectTransform;
-                    Assert.IsNull(resident.GetComponent<BaseMeshEffect>(), "전신 원화 내부를 휘게 하는 변형이 없어야 한다.");
-                    float previous = body.localScale.y;
-                    Assert.Greater(previous, 1.6f);
-                    int movingFrames = 0;
-                    float deadline = Time.realtimeSinceStartup + 12;
-                    while (body.localScale.y > 1 && Time.realtimeSinceStartup < deadline)
-                    {
-                        yield return null;
+                    var methods = guest.transform.Find("Desk/DeliveryMethods").gameObject;
+                    var bodyFrames = new System.Collections.Generic.HashSet<int>();
+                    bool capturedBow = false;
+                    yield return Until(() => {
                         SampleDeliveryHands();
-                        float zoom = body.localScale.y;
-                        Assert.AreSame(cast.Guest(2, StudioGuestPose.Reach), resident.sprite, "숙이는 동안 같은 전신을 사용한다.");
-                        Assert.AreEqual(1f, resident.color.a);
-                        Assert.AreEqual(zoom, body.localScale.x, "전신의 가로·세로 배율이 같다.");
-                        AssertNaturalProportions(resident);
-                        Assert.That(previous - zoom, Is.InRange(0f, .08f), "한 프레임에 자세가 튀지 않는다.");
-                        float soleY = body.anchoredPosition.y + body.rect.height * zoom * (9f / 400);
-                        Assert.That(soleY, Is.EqualTo(0).Within(.01f), "발이 바닥에 닿아 있다.");
-                        if (previous > zoom) movingFrames++;
-                        previous = zoom;
-                    }
-                    Assert.AreEqual(1f, body.localScale.y);
-                    Assert.Greater(movingFrames, 10);
-                    float handTop = body.anchoredPosition.y + body.rect.height * (1 - 12/400f);
-                    float eyeY = body.anchoredPosition.y + body.rect.height * (1 - 148/400f);
-                    var opening = (RectTransform)body.parent;
-                    var clip = opening.GetComponent<RectMask2D>().padding;
-                    Assert.AreEqual(Vector4.zero, clip, "몸의 바깥 윤곽은 실제 문설주에서 가려져야 한다.");
-                    float screenX(float artX) => body.anchoredPosition.x + body.rect.width * (artX / 320f - .5f);
-                    Assert.That(screenX(82), Is.InRange(opening.rect.xMin, opening.rect.xMax), "위에 올린 손마디가 문 안에 보인다.");
-                    Assert.That(screenX(239), Is.InRange(opening.rect.xMin, opening.rect.xMax), "오른쪽으로 기울인 얼굴의 눈이 보인다.");
-                    Assert.That(screenX(174), Is.InRange(opening.rect.xMin, opening.rect.xMax), "빈 손바닥까지 봉투를 내밀 수 있다.");
-                    float knuckle = body.anchoredPosition.y + body.rect.height * (1 - 32/400f);
-                    Assert.Less(knuckle, opening.rect.height, "손마디는 문틀 안에 보인다.");
-                    Assert.GreaterOrEqual(handTop, opening.rect.height, "손끝은 윗문틀까지 올라간다.");
-                    Assert.That(eyeY, Is.InRange(0f, opening.rect.height), "봉투를 받을 때 숙인 얼굴이 보인다.");
+                        int frame = ChoiFrame(resident);
+                        if (frame > 0 && frame < 73) bodyFrames.Add(frame);
+                        if (!capturedBow && frame >= 40 && frame < 73)
+                        {
+                            CaptureWithUi(canvas.GetComponent<Canvas>(), "ChoiBowing");
+                            capturedBow = true;
+                        }
+                        Assert.AreEqual(Vector3.one, resident.rectTransform.localScale);
+                        Assert.AreEqual(Vector2.zero, resident.rectTransform.anchoredPosition);
+                        return methods.activeInHierarchy;
+                    });
+                    Assert.Greater(bodyFrames.Count, 10);
+                    Assert.AreEqual(74, ChoiFrame(resident));
+                    Assert.IsFalse(deliveryHands.gameObject.activeSelf);
+                    Assert.IsFalse(guest.transform.Find("Desk/StudioScene/CarriedBag").gameObject.activeSelf);
+                    CaptureWithUi(canvas.GetComponent<Canvas>(), "ChoiHolding");
+                    yield return new WaitForSecondsRealtime(.35f);
+                    Assert.AreEqual(74, ChoiFrame(resident));
+                    Assert.AreEqual(beforeBags, delivery.BagCount);
+                    Assert.AreEqual(beforeRevision, delivery.Revision);
+                    Assert.IsFalse(delivery.IsCompleted(order.orderId));
                 }
+                Click(guest, cash ? "Cash" : "Prepaid");
+                yield return null;
+                CheckGaugeClearance((RectTransform)guest.transform.Find("Desk/Payment"));
+                if (cash)
+                {
+                    int change = order.cashReceived - order.displayPrice;
+                    foreach (var note in new[] { 10000, 5000, 1000 })
+                        while (change >= note) { Click(guest, "Add" + note); change -= note; }
+                }
+                var confirm = guest.GetComponentsInChildren<Button>().Single(b => b.name == (cash ? "Confirm" : "Prepaid") && b.interactable);
+                confirm.onClick.Invoke();
+                if (room == 2)
+                {
+                    Assert.IsTrue(delivery.IsCompleted(order.orderId));
+                    Assert.AreEqual(chosenId, delivery.GetResult(order.orderId).BagId);
+                    Assert.AreEqual(beforeOrders + 1, flow.Session.CompletedOrders);
+                    int settledRevision = delivery.Revision;
+                    long settledWallet = flow.Session.Wallet;
+                    confirm.onClick.Invoke();
+                    // 오배달로 영업이 끝나면 남아 있던 다른 봉투도 정상적으로 정리된다.
+                    Assert.AreEqual(wrongBag ? 0 : beforeBags - 1, delivery.BagCount);
+                    Assert.AreEqual(settledRevision, delivery.Revision);
+                    Assert.AreEqual(settledWallet, flow.Session.Wallet);
+                    Assert.AreEqual(beforeOrders + 1, flow.Session.CompletedOrders);
+                }
+                Assert.IsTrue(StudioFirstPersonHandOff.ShowingHandoff);
                 yield return Until(() => {
                     SampleDeliveryHands();
                     return guest.transform.Find("Desk/StudioScene/Reaction").gameObject.activeInHierarchy;
@@ -733,12 +758,28 @@ public sealed class Stage5HallPlayTests
                 speech = guest.transform.Find("Desk/StudioScene/Reaction").GetComponentInChildren<Text>();
                 CheckGuestTextBounds(guest, speech);
                 CaptureWithUi(((RectTransform)guest.transform).GetComponentInParent<Canvas>(), "ResponseRoom"+room);
-                Assert.That(speech.text, Does.Contain(room == 1 ? "재주문 버튼" : room == 2 ? "춤추게" : "패티 즙"));
                 if (room == 2)
                 {
-                    Assert.AreSame(StudioCast.Load().Guest(2, StudioGuestPose.Happy), resident.sprite);
-                    AssertNaturalProportions(resident);
+                    Assert.AreEqual(wrongBag ? 76 : 75, ChoiFrame(resident));
+                    Assert.That(speech.text, Does.Contain(wrongBag ? "제 봉투 맞아요?" : "춤추게"));
+                    var desk = (RectTransform)guest.transform.Find("Desk");
+                    Assert.Greater(DeliveryUiLayout.Bounds((RectTransform)speech.transform.parent, desk).yMin,
+                        DeliveryUiLayout.Bounds((RectTransform)resident.transform.parent, desk).yMax);
+                    CaptureWithUi(canvas.GetComponent<Canvas>(), wrongBag ? "ChoiFailure" : "ChoiSuccess");
+                    long walletAfterReaction = flow.Session.Wallet;
+                    int revisionAfterReaction = delivery.Revision;
+                    yield return CheckChoiDeparture(resident, doorImage, canvas.GetComponent<Canvas>(), wrongBag);
+                    Assert.AreEqual(walletAfterReaction, flow.Session.Wallet);
+                    Assert.AreEqual(revisionAfterReaction, delivery.Revision);
+                    Assert.AreEqual(beforeOrders + 1, flow.Session.CompletedOrders);
+                    if (wrongBag)
+                    {
+                        Assert.AreEqual(Stage5RacePhase.WrongDelivery, race.Phase);
+                        yield return Until(() => guest == null || !guest.IsOpen);
+                        yield break;
+                    }
                 }
+                else Assert.That(speech.text, Does.Contain(room == 1 ? "재주문 버튼" : "패티 즙"));
                 if(room<3)
                 {
                     yield return Until(() => guest.transform.Find("Desk/DeliveryResult")!=null);
@@ -773,14 +814,59 @@ public sealed class Stage5HallPlayTests
         }
     }
 
-    static void AssertNaturalProportions(Image image)
+    static int ChoiFrame(RawImage resident) =>
+        (9 - Mathf.RoundToInt(resident.uvRect.y * 10)) * 8 + Mathf.RoundToInt(resident.uvRect.x * 8);
+
+    static IEnumerator CheckChoiDeparture(RawImage resident, RawImage door, Canvas canvas, bool wrongBag)
     {
-        var rect = image.rectTransform;
-        var pixels = image.sprite.rect.size;
-        float pixelWidth = rect.TransformVector(Vector3.right * rect.rect.width).magnitude / pixels.x;
-        float pixelHeight = rect.TransformVector(Vector3.up * rect.rect.height).magnitude / pixels.y;
-        Assert.That(pixelWidth / pixelHeight, Is.EqualTo(1f).Within(.001f),
-            "수령·반응 전신 원화의 한 픽셀은 화면에서도 정사각형이어야 한다.");
+        var parcel = resident.transform.Find("HeldParcel").GetComponent<RawImage>();
+        var hand = resident.transform.Find("DoorHand");
+        Assert.IsFalse(parcel.gameObject.activeSelf);
+        yield return Until(() => parcel.gameObject.activeInHierarchy);
+        Assert.AreEqual("ChoiCarriedParcel", parcel.texture.name);
+        Assert.Less(resident.transform.GetSiblingIndex(), door.transform.GetSiblingIndex());
+        int previousPose = 73, previousAngle = 31;
+        bool sawRise = false, sawStanding = false, sawGrip = false, sawClosing = false;
+        bool capture = Environment.GetEnvironmentVariable("COOKANDRUN_CAPTURE_CHOI_EXIT") == "1";
+        string outcome = wrongBag ? "Wrong" : "Correct";
+        float start = Time.unscaledTime, nextCapture = start;
+        while (resident && Time.unscaledTime - start < 6)
+        {
+            int pose = ChoiFrame(resident);
+            int angle = (3 - Mathf.RoundToInt(door.uvRect.y * 4)) * 8 + Mathf.RoundToInt(door.uvRect.x * 8);
+            Assert.IsTrue(parcel.gameObject.activeInHierarchy);
+            Assert.AreEqual(resident.uvRect, parcel.uvRect, "봉투와 손가락은 같은 자세 프레임을 표시한다.");
+            Assert.AreEqual(Vector2.zero, resident.rectTransform.anchoredPosition);
+            Assert.AreEqual(Vector3.one, resident.rectTransform.localScale);
+            Assert.That(pose, Is.InRange(0, previousPose));
+            Assert.That(angle, Is.InRange(0, previousAngle));
+            if (pose > 0)
+            {
+                Assert.AreEqual(31, angle, "일어서는 동안 문은 완전히 열려 있어야 한다.");
+                Assert.IsFalse(hand.gameObject.activeSelf);
+            }
+            if (pose > 0 && pose < 73) sawRise = true;
+            if (pose == 0 && angle == 31) sawStanding = true;
+            if (sawStanding && angle == 31 && hand.gameObject.activeSelf && hand.localEulerAngles.z > 10) sawGrip = true;
+            if (angle > 0 && angle < 31)
+            {
+                Assert.IsTrue(sawGrip, "정자세에서 빈손을 손잡이로 내민 뒤 문이 움직여야 한다.");
+                sawClosing = true;
+            }
+            if (capture && (Time.unscaledTime >= nextCapture || angle == 0))
+            {
+                int ms = Mathf.RoundToInt((Time.unscaledTime - start) * 1000);
+                CaptureWithUi(canvas, $"ChoiDoorPull{outcome}_{ms:D5}");
+                nextCapture = Time.unscaledTime + .05f;
+            }
+            if (angle == 0) break;
+            previousPose = pose;
+            previousAngle = angle;
+            yield return null;
+        }
+        Assert.IsTrue(sawRise && sawStanding && sawClosing);
+        Assert.IsTrue(door && door.gameObject.activeInHierarchy);
+        Assert.AreEqual(new Rect(0, .75f, .125f, .25f), door.uvRect, "결과 화면 전에 마지막 닫힌 컷을 표시한다.");
     }
 
     static IEnumerator VerifyActivePose(SpriteRenderer actor, Sprite pose)

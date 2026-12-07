@@ -11,6 +11,7 @@ public sealed class StudioDoorFramesTests
     public void SeparateThickDoorPosesKeepTheirHingeFixedAndCloseInReverse(int room, float width, float height)
     {
         var node = new GameObject("Door", typeof(RectTransform), typeof(RawImage));
+        Texture2D atlas = null;
         try
         {
             var image = node.GetComponent<RawImage>();
@@ -18,30 +19,36 @@ public sealed class StudioDoorFramesTests
             var frames = System.Activator.CreateInstance(type, BindingFlags.Instance | BindingFlags.NonPublic,
                 null, new object[] { image, room, new Vector2(width, height) * 2.85f }, null);
             var setOpen = type.GetMethod("SetOpen", BindingFlags.Instance | BindingFlags.NonPublic);
-            var atlas = image.texture as Texture2D;
+            atlas = ReadSourcePixels(image);
             Assert.NotNull(atlas, "문 열림 원화 리소스가 필요하다.");
-            Assert.AreEqual(1254, atlas.width);
-            Assert.AreEqual(1254, atlas.height);
+            Assert.AreEqual(room == 2 ? 1872 : 1254, atlas.width);
+            Assert.AreEqual(room == 2 ? 1568 : 1254, atlas.height);
             Assert.IsFalse(image.maskable);
             var hinge = image.rectTransform.anchoredPosition;
             Assert.That(hinge.x, Is.EqualTo(-width * 2.85f / 2).Within(.001f),
                 "세 문의 경첩 축은 각각의 문틀 안쪽 가장자리에 붙어 있어야 한다.");
-            var poses = new Rect[4];
-            for (int frame = 0; frame < 4; frame++)
+            var poses = new Rect[room == 2 ? 32 : 4];
+            for (int frame = 0; frame < poses.Length; frame++)
             {
-                setOpen.Invoke(frames, new object[] { frame / 3f });
+                setOpen.Invoke(frames, new object[] { (float)frame / (poses.Length - 1) });
                 poses[frame] = image.uvRect;
                 Assert.AreEqual(hinge, image.rectTransform.anchoredPosition);
                 Assert.AreEqual(Vector3.one, image.rectTransform.localScale);
-                Assert.That(image.uvRect.y, Is.EqualTo((3 - room) / 3f).Within(.001f));
-                if (frame > 0) Assert.Greater(poses[frame].x, poses[frame - 1].x);
+                if (room != 2) Assert.That(image.uvRect.y, Is.EqualTo((3 - room) / 3f).Within(.001f));
+                if (room != 2 && frame > 0) Assert.Greater(poses[frame].x, poses[frame - 1].x);
                 Assert.LessOrEqual(image.uvRect.xMax, 1);
                 // 실제 알파가 있는 원화인지 확인한다. 투명 셀/검은 바탕으로 대체되면 실패한다.
                 int x = Mathf.FloorToInt(image.uvRect.x * atlas.width);
                 int y = Mathf.RoundToInt(image.uvRect.y * atlas.height);
-                Assert.Less(atlas.GetPixel(x + 5, y + 5).a, .01f);
-                Assert.Greater(atlas.GetPixel(x + 90, y + 200).a, .9f);
-                Assert.Greater(atlas.GetPixel(x + 90, y + 200).r, .02f);
+                Assert.Less(atlas.GetPixel(x + (room == 2 ? 0 : 5), y + 5).a, .01f);
+                if (room == 2)
+                {
+                    Assert.AreEqual(height * 2.85f, image.rectTransform.rect.height);
+                    Assert.AreEqual(1f, atlas.GetPixel(x + 12, y).a);
+                    Assert.AreEqual(1f, atlas.GetPixel(x + 12, y + 391).a);
+                }
+                Assert.Greater(atlas.GetPixel(x + (room == 2 ? 20 : 90), y + 200).a, .9f);
+                Assert.Greater(atlas.GetPixel(x + (room == 2 ? 20 : 90), y + 200).r, .02f);
                 int frameWidth = Mathf.RoundToInt(image.uvRect.width * atlas.width);
                 if (frame == 0)
                 {
@@ -54,11 +61,11 @@ public sealed class StudioDoorFramesTests
                     Assert.That(closedRight, Is.EqualTo(width * 2.85f / 2).Within(2),
                         "경첩을 문틀에 붙인 뒤에도 닫힌 문의 반대쪽에 틈이 생기면 안 된다.");
                 }
-                foreach (int hingePixelY in new[] { 105, 310 })
+                foreach (int hingePixelY in (room == 2 ? new[] { 77, 310 } : new[] { 105, 310 }))
                 {
                     int firstOpaque = frameWidth;
                     for (int pixel = 0; pixel < frameWidth; pixel++)
-                        if (atlas.GetPixel(x + pixel, y + 418 - hingePixelY).a > .5f)
+                        if (atlas.GetPixel(x + pixel, y + (room == 2 ? 392 : 418) - hingePixelY).a > .5f)
                         {
                             firstOpaque = pixel;
                             break;
@@ -71,16 +78,16 @@ public sealed class StudioDoorFramesTests
                         "열림 각도마다 위·아래 경첩 부분이 문틀에 닿아 있어야 한다.");
                 }
             }
-            for (int frame = 3; frame >= 0; frame--)
+            for (int frame = poses.Length - 1; frame >= 0; frame--)
             {
-                setOpen.Invoke(frames, new object[] { frame / 3f });
+                setOpen.Invoke(frames, new object[] { (float)frame / (poses.Length - 1) });
                 Assert.AreEqual(poses[frame], image.uvRect);
                 Assert.AreEqual(hinge, image.rectTransform.anchoredPosition);
             }
             setOpen.Invoke(frames, new object[] { -1f });
             Assert.AreEqual(poses[0], image.uvRect);
             setOpen.Invoke(frames, new object[] { 2f });
-            Assert.AreEqual(poses[3], image.uvRect);
+            Assert.AreEqual(poses[poses.Length - 1], image.uvRect);
             Assert.IsNull(image.GetComponent<BaseMeshEffect>());
             // 손잡이까지 포함한 실제 알파를 검사한다. 최종 컷이 얼굴 앞까지
             // 남아 있는 문제를 피벗/UV만 확인하는 테스트로 놓치지 않도록 한다.
@@ -104,6 +111,14 @@ public sealed class StudioDoorFramesTests
             Assert.Less(rightEdge, -width * 2.85f * .25f,
                 "완전히 열린 문과 손잡이는 출입구 왼쪽 1/4 안에 머물러 인물을 가리지 않아야 한다.");
         }
-        finally { Object.DestroyImmediate(node); }
+        finally { Object.DestroyImmediate(atlas); Object.DestroyImmediate(node); }
+    }
+    // 플레이용 텍스처에 CPU 복사본을 상주시킬 필요 없이 에디터에서 원화 알파를 검사한다.
+    internal static Texture2D ReadSourcePixels(RawImage image)
+    {
+        var source = UnityEditor.AssetDatabase.GetAssetPath(image.texture);
+        var pixels = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+        pixels.LoadImage(System.IO.File.ReadAllBytes(source));
+        return pixels;
     }
 }

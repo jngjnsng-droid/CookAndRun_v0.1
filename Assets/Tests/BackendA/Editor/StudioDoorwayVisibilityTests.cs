@@ -33,6 +33,7 @@ public sealed class StudioDoorwayVisibilityTests
         var placeholder = Sprite.Create(transparent, new Rect(0, 0, 1, 1), Vector2.one * .5f);
         object doorway = null;
         RenderTexture target = null;
+        Texture2D atlas = null;
         var type = typeof(StudioFirstPersonHandOff).Assembly.GetType("CookAndRun.Delivery.StudioGuestDoorway", true);
         try
         {
@@ -61,7 +62,7 @@ public sealed class StudioDoorwayVisibilityTests
             var opening = (RectTransform)leaf.transform.parent;
             Assert.That(leaf.rectTransform.anchoredPosition.x, Is.EqualTo(opening.rect.xMin).Within(.001f),
                 "실제 제1·2·3대기실의 경첩 축이 각 문의 왼쪽 문틀에 붙어 있어야 한다.");
-            var atlas = (Texture2D)leaf.texture;
+            atlas = StudioDoorFramesTests.ReadSourcePixels(leaf);
             int left = Mathf.RoundToInt(leaf.uvRect.x * atlas.width);
             int bottom = Mathf.RoundToInt(leaf.uvRect.y * atlas.height);
             int width = Mathf.RoundToInt(leaf.uvRect.width * atlas.width);
@@ -79,9 +80,16 @@ public sealed class StudioDoorwayVisibilityTests
             Assert.Less(edge, -opening.rect.width * .25f, "실제 현관에서도 문짝과 손잡이가 인물 앞의 중앙 영역을 침범하면 안 된다.");
             float bottomEdge = leaf.rectTransform.anchoredPosition.y +
                 (lowest - leaf.rectTransform.pivot.y * height) * leaf.rectTransform.sizeDelta.y / height;
-            Assert.Less(bottomEdge, opening.rect.yMin - 10,
-                "열린 문 앞쪽 아랫모서리는 문턱보다 앞의 바닥으로 내려와야 하며 수평으로 잘리면 안 된다.");
-            Assert.NotNull(root.transform.Find("Doorway/Resident").GetComponent<Image>().sprite);
+            if (room == 2)
+            {
+                Assert.That(bottomEdge, Is.EqualTo(opening.rect.yMin).Within(.01f));
+                Assert.NotNull(opening.Find("Resident").GetComponent<RawImage>().texture);
+            }
+            else
+            {
+                Assert.Less(bottomEdge, opening.rect.yMin - 10);
+                Assert.NotNull(opening.Find("Resident").GetComponent<Image>().sprite);
+            }
 
             var output = Environment.GetEnvironmentVariable("COOKANDRUN_DOOR_CAPTURE_DIR");
             var camera = cameraNode.GetComponent<Camera>();
@@ -102,30 +110,22 @@ public sealed class StudioDoorwayVisibilityTests
             }
             if (checkBow)
             {
-                var guest = opening.Find("Resident").GetComponent<Image>();
-                var reach = StudioCast.Load().Guest(2, StudioGuestPose.Reach);
+                var guest = opening.Find("Resident").GetComponent<RawImage>();
                 var body = guest.rectTransform;
-                var initialScale = body.localScale;
-                var initialPosition = body.anchoredPosition;
-                var lowerLip = body.anchoredPosition.y + body.rect.height * body.localScale.y * (1 - 195 / 400f);
-                Assert.Greater(lowerLip, opening.rect.height, "열린 입 아래쪽까지 윗문틀 뒤에 있어야 한다.");
+                var initial = guest.uvRect;
                 var handoff = type.GetMethod("Handoff", BindingFlags.Instance | BindingFlags.NonPublic);
                 foreach (float time in new[] { 0f, .06f, .12f, .2f, .3f, .4f, .68f, .82f, 1f })
                 {
                     handoff.Invoke(doorway, new object[] { time });
                     Assert.That(opening.GetComponent<RectMask2D>().padding, Is.EqualTo(Vector4.zero), $"문틀 고정 t={time}");
-                    CollectionAssert.AreEqual(new[] { guest }, opening.GetComponentsInChildren<Image>(), $"겹치지 않는 전신 한 장 t={time}");
-                    Assert.AreSame(reach, guest.sprite);
+                    Assert.AreEqual(opening.rect.size, body.rect.size);
+                    Assert.AreEqual(Vector2.zero, body.anchoredPosition);
+                    Assert.AreEqual(Vector3.one, body.localScale);
                     Assert.AreEqual(1f, guest.color.a);
                     Assert.IsTrue(guest.maskable);
                     Assert.Less(body.GetSiblingIndex(), leaf.transform.GetSiblingIndex());
-                    Assert.AreEqual(body.localScale.x, body.localScale.y);
-                    Assert.That(body.anchoredPosition.y + body.rect.height * body.localScale.y * (9f/400), Is.EqualTo(0).Within(.01f));
-                    if (time == 0)
-                    {
-                        Assert.AreEqual(initialScale, body.localScale);
-                        Assert.AreEqual(initialPosition, body.anchoredPosition, "건네기 시작하는 프레임에서 인물 위치가 튀지 않는다.");
-                    }
+                    if (time == 0) Assert.AreEqual(initial, guest.uvRect);
+                    if (time >= .2f) Assert.AreNotEqual(initial, guest.uvRect);
                     if (target == null) continue;
                     if (time == .68f)
                     {
@@ -134,13 +134,13 @@ public sealed class StudioDoorwayVisibilityTests
                         var empty = Capture(camera, null, null);
                         guest.enabled = true;
                         AssertPixelsInsideDoor(camera, opening, visible, empty);
-                        foreach (var point in new[] { new Vector2(82, 32), new Vector2(239, 149), new Vector2(202, 287) })
+                        foreach (var point in new[] { new Vector2(162, 100), new Vector2(140, 140), new Vector2(174, 265) })
                         {
                             var rect = guest.rectTransform.rect;
-                            var local = rect.min + Vector2.Scale(rect.size, new Vector2(point.x / 320, 1 - point.y / 400));
+                            var local = rect.min + Vector2.Scale(rect.size, new Vector2(point.x / 224, 1 - point.y / 392));
                             var screen = camera.WorldToScreenPoint(guest.rectTransform.TransformPoint(local));
                             int pixel = Mathf.FloorToInt(screen.y) * target.width + Mathf.FloorToInt(screen.x);
-                            Assert.AreNotEqual(empty[pixel], visible[pixel], $"문짝 뒤로 가려지면 안 되는 손마디·눈·빈손 원화 좌표 {point}");
+                            Assert.AreNotEqual(empty[pixel], visible[pixel], $"문짝 뒤로 가려지면 안 되는 눈·입·손 원화 좌표 {point}");
                         }
                     }
                     else if (!string.IsNullOrEmpty(output))
@@ -153,6 +153,7 @@ public sealed class StudioDoorwayVisibilityTests
             if (doorway != null)
                 foreach (var sprite in (System.Collections.Generic.List<Sprite>)type.GetField("owned", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(doorway))
                     Object.DestroyImmediate(sprite);
+            Object.DestroyImmediate(atlas);
             Object.DestroyImmediate(root);
             Object.DestroyImmediate(inactive);
             Object.DestroyImmediate(cameraNode);

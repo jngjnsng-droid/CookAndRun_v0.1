@@ -25,7 +25,7 @@ namespace CookAndRun.Delivery
         DeliveryArtAssets art;
         DeliveryAssetPack pack;
         float openingAge, handoffAge;
-        bool doorReady, positive, showedReaction, doorClosing;
+        bool doorReady, offering, positive, showedReaction, doorClosing;
         static StudioFirstPersonHandOff delivering;
         static Color32 Charcoal => StudioBriefing.Charcoal;
         internal static Color32 Ivory => StudioBriefing.Ivory;
@@ -172,12 +172,13 @@ namespace CookAndRun.Delivery
             Fit();
         }
 
-        bool CanEdit => IsOpen && !reacting && run != null && !run.Ended && token == run.AttemptToken &&
+        bool CanEdit => IsOpen && !offering && !reacting && run != null && !run.Ended && token == run.AttemptToken &&
             GameFlowController.Instance != null && GameFlowController.Instance.CanAcceptActions;
 
         void ShowBags()
         {
             if (!CanEdit) return;
+            doorway.ResetChoiHandoff();
             payment.Hide(); methods.gameObject.SetActive(false); bags.gameObject.SetActive(true); contents.gameObject.SetActive(false);
             foreach (var check in bagChecks.Values)
             {
@@ -224,9 +225,18 @@ namespace CookAndRun.Delivery
 
         void ShowMethods()
         {
-            if(!CanEdit)return;
+            if(!CanEdit || !bags.gameObject.activeSelf)return;
             if(selectedBag==null){instruction.text="먼저 봉투를 골라 주세요.";GameAudio.Play(SoundCue.Rejected);return;}
-            bags.gameObject.SetActive(false);contents.gameObject.SetActive(false);methods.gameObject.SetActive(true);
+            bags.gameObject.SetActive(false);contents.gameObject.SetActive(false);
+            if (room == 2)
+            {
+                // 봉투를 건네는 동안은 선택만 보관한다. 실제 차감·정산은 결제 확정에서 한 번 수행한다.
+                offering = true;
+                handoffAge = 0;
+                doorway.Handoff(0);
+                GameAudio.Play(SoundCue.Handoff);
+            }
+            else methods.gameObject.SetActive(true);
         }
 
         void Choose(DeliveryPayment choice)
@@ -264,8 +274,11 @@ namespace CookAndRun.Delivery
                 return;
             }
             reacting = true; delivering = this; positive = result.Success; payment.Hide();
-            doorway.Handoff(0);
-            GameAudio.Play(SoundCue.Handoff);
+            if (room != 2)
+            {
+                doorway.Handoff(0);
+                GameAudio.Play(SoundCue.Handoff);
+            }
             accepted = result;
             run.NotifyChanged();
             GameFlowController.Instance.PublishStage1Settlement();
@@ -300,27 +313,30 @@ namespace CookAndRun.Delivery
             if (reacting)
             {
                 handoffAge+=dt;
-                float handoffDuration = room == 2 ? 2.15f : 1.5f;
-                if(handoffAge<handoffDuration){ doorway.Handoff(handoffAge/handoffDuration); return; }
+                if(room != 2 && handoffAge < 1.5f){ doorway.Handoff(handoffAge / 1.5f); return; }
                 if(!showedReaction)
                 {
                     showedReaction=true; doorway.React(accepted);
                     reactionRemaining=Mathf.Max(2.25f,GameAudio.PlayDelivery(accepted,positive,NpcVoice.Male,this));
                 }
                 reactionRemaining-=dt;
-                if(reactionRemaining<=0)
-                {
-                    if(!doorClosing){doorClosing=true;GameAudio.Play(SoundCue.DoorClose);}
-                    doorway.Shut(Mathf.Clamp01(-reactionRemaining/.48f));
-                    if(reactionRemaining<=-.48f)
-                    {
-                        if(run.Ended || flow.Session.State==SessionState.Result) Close();
-                        else ShowSummary();
-                    }
-                }
+                if(reactionRemaining<=0) FinishVisit(-reactionRemaining);
                 return;
             }
             if(run.Ended){ Close(); return; }
+            if (offering)
+            {
+                if (!flow.CanAcceptActions) return;
+                handoffAge += dt;
+                float progress = Mathf.Clamp01(handoffAge / StudioGuestDoorway.ChoiHandoffDuration);
+                doorway.Handoff(progress);
+                if (progress >= 1)
+                {
+                    offering = false;
+                    methods.gameObject.SetActive(true);
+                }
+                return;
+            }
             if(!doorReady)
             {
                 if(!CanEdit)return;
@@ -339,6 +355,28 @@ namespace CookAndRun.Delivery
             }
             else if (payment.IsOpen && !NeedsChange && Time.frameCount != paymentFrame &&
                      keyboard.fKey.wasPressedThisFrame) Confirm();
+        }
+
+        void FinishVisit(float elapsed)
+        {
+            float closeDuration = .48f, closedHold = 0;
+            if (room == 2)
+            {
+                if (!doorClosing) doorway.StandWithParcel(elapsed);
+                closeDuration = .64f;
+                closedHold = .14f;
+                float reachAge = elapsed - StudioGuestDoorway.ChoiStandDuration;
+                if (reachAge < 0) return;
+                const float reachDuration = .25f;
+                elapsed = reachAge - reachDuration;
+                doorway.PullWithFreeHand(Mathf.Clamp01(reachAge / reachDuration), Mathf.Clamp01(elapsed / closeDuration));
+                if (elapsed < 0) return;
+            }
+            if (!doorClosing) { doorClosing = true; GameAudio.Play(SoundCue.DoorClose); }
+            doorway.Shut(Mathf.Clamp01(elapsed / closeDuration));
+            if (elapsed < closeDuration + closedHold) return;
+            if (run.Ended || GameFlowController.Instance.Session.State == SessionState.Result) Close();
+            else ShowSummary();
         }
 
         void LateUpdate() => Fit();
