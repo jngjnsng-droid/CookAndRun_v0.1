@@ -129,7 +129,7 @@ public sealed class DeliveryUiRefinementTests
             Assert.That(frame.yMin,Is.EqualTo(focus.yMin-6).Within(.5));Assert.That(frame.yMax,Is.EqualTo(focus.yMax+6).Within(.5));
         }
     }
-    [UnityTest] public IEnumerator AssemblyGuideStaysAtTopCenterWithoutExtraDraftTabs()
+    [UnityTest] public IEnumerator AssemblyGuideStaysBelowRightToolbarWithoutExtraDraftTabs()
     {
         yield return new EnterPlayMode();yield return AssemblyJourney();yield return new ExitPlayMode();
     }
@@ -146,8 +146,9 @@ public sealed class DeliveryUiRefinementTests
             yield return null;yield return null;Canvas.ForceUpdateCanvases();
             Rect cardBounds=DeliveryUiLayout.Bounds(card,root);
             Assert.IsNull(tabs,"튜토리얼은 한 버거만 연습하므로 본편 초안 탭을 숨긴다.");
-            // 조립 중 안내 카드는 Stage형 주문창과 재료 통을 피해 조리대 왼쪽 아래에 둔다.
-            Assert.Less(cardBounds.center.x, root.rect.center.x);Assert.Less(cardBounds.center.y, root.rect.center.y);
+            var toolbarButton = (Button)assembly.GetType().GetProperty("TutorialFinishButton").GetValue(assembly);
+            Assert.Greater(cardBounds.center.x, root.rect.center.x);
+            Assert.Less(cardBounds.yMax, DeliveryUiLayout.Bounds((RectTransform)toolbarButton.transform, root).yMin);
             foreach(var button in Object.FindObjectsByType<Button>(FindObjectsSortMode.None))
                 if(DeliveryUiLayout.Visible(button.transform as RectTransform))
                     Assert.IsFalse(cardBounds.Overlaps(DeliveryUiLayout.Bounds(button.transform as RectTransform,root)),"조립 설명이 버튼을 가리지 않는다: "+button.name);

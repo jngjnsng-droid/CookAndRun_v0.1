@@ -23,6 +23,16 @@ namespace CookAndRun.Presentation
         Material ownedBlur;
         bool opening;
         bool settingsOpenedDirectly;
+        EnvironmentSettingsView settingsView;
+        int controlsViewedRun = -1;
+        internal static bool TutorialControlsViewed =>
+            instance != null && GameplayLoadingBridge.IsTutorialMode &&
+            instance.controlsViewedRun == GameplayLoadingBridge.BusinessFlow.Session.RunId;
+        internal static void RecordTutorialControlsViewed()
+        {
+            if (instance != null && GameplayLoadingBridge.IsTutorialMode)
+                instance.controlsViewedRun = GameplayLoadingBridge.BusinessFlow.Session.RunId;
+        }
         const string FullscreenKey = "CookAndRun.Fullscreen";
         int operation;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -42,7 +52,8 @@ namespace CookAndRun.Presentation
             bool useFullscreen = PlayerPrefs.GetInt(FullscreenKey, Screen.fullScreen ? 1 : 0) != 0;
             fullscreen.SetIsOnWithoutNotify(useFullscreen);
             if (!Application.isEditor && Screen.fullScreen != useFullscreen) Screen.fullScreen = useFullscreen;
-            settingsPanel.AddComponent<EnvironmentSettingsView>().Initialize(this);
+            settingsView = settingsPanel.AddComponent<EnvironmentSettingsView>();
+            settingsView.Initialize(this);
             fullscreen.onValueChanged.AddListener(value => {
                 PlayerPrefs.SetInt(FullscreenKey, value ? 1 : 0);
                 if (!Application.isEditor) Screen.fullScreen = value;
@@ -112,6 +123,11 @@ namespace CookAndRun.Presentation
         void Loaded(Scene scene, LoadSceneMode mode) { if (mode == LoadSceneMode.Single && (settingsOpenedDirectly || GameplayLoadingBridge.IsSystemMenuOpen || opening)) ResumeGame(); }
         void Update()
         {
+            if (settingsView != null && settingsView.HandleBindingInput())
+            {
+                if (Keyboard.current?.escapeKey.wasPressedThisFrame == true) GameplayLoadingBridge.ConsumePauseShortcut();
+                return;
+            }
             if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame || GameplayLoadingBridge.PauseShortcutConsumedThisFrame) return;
             if (settingsOpenedDirectly) { GameplayLoadingBridge.ConsumePauseShortcut(); CloseSettings(); return; }
             if (!GameplayLoadingBridge.IsSystemMenuOpen && !opening && !CanOpenInGameplay())

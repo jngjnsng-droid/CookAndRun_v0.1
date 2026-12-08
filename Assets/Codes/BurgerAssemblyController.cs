@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using CookAndRun.Audio;
 using CookAndRun.Delivery;
+using CookAndRun.Presentation;
 using CookAndRun.Progression;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -390,6 +391,11 @@ namespace CookAndRun.Cooking
             RefreshFinishButton();
             if(tutorialPlan!=null)RefreshHighlight();
             if (Time.frameCount <= initializedFrame || !CanUseInput()) return;
+            if (tutorialPlan != null && TutorialControls.Pressed(TutorialControl.AssemblyFinish))
+            {
+                OnFinishClicked();
+                return;
+            }
             var keyboard = Keyboard.current;
             if (keyboard != null) {
                 if (keyboard.backspaceKey.wasPressedThisFrame) { TryUndoLastIngredient(); return; }

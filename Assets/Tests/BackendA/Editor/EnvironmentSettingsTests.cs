@@ -52,10 +52,10 @@ public sealed class EnvironmentSettingsTests
             };
             UnityEngine.EventSystems.EventSystem.current.RaycastAll(pointer, hits);
             Assert.IsTrue(hits.Count > 0 && hits[0].gameObject.transform.IsChildOf(menu.transform), "설정 창 뒤 메인 버튼 클릭 차단");
-            var slider = settings.transform.Find("MusicVolume").GetComponent<Slider>();
+            var slider = settings.transform.Find("SoundSettings/MusicVolume").GetComponent<Slider>();
             slider.value = .37f;
             Assert.AreEqual(.37f, GamePreferences.Volume("Music"), .001f);
-            var mute = settings.transform.Find("MusicMute").GetComponent<Button>();
+            var mute = settings.transform.Find("SoundSettings/MusicMute").GetComponent<Button>();
             GamePreferences.SetMuted("Music", false); mute.onClick.Invoke();
             Assert.IsTrue(GamePreferences.Muted("Music")); Assert.IsTrue(panel.activeSelf);
             var mixer = Resources.Load<AudioMixer>("Audio/SettingsAudio");
@@ -63,7 +63,7 @@ public sealed class EnvironmentSettingsTests
             mute.onClick.Invoke(); mixer.GetFloat("MusicVolume", out db);
             Assert.AreEqual(20 * Mathf.Log10(.37f), db, .01f);
             Assert.AreEqual(.37f, slider.value, .001f);
-            settings.transform.Find("PlayGuide").GetComponent<Button>().onClick.Invoke();
+            settings.transform.Find("SoundSettings/PlayGuide").GetComponent<Button>().onClick.Invoke();
             Assert.AreEqual(!oldGuide, GamePreferences.PlayGuideEnabled);
             type.GetMethod("CloseSettings").Invoke(menu, null); Assert.IsFalse(panel.activeSelf);
             type.GetMethod("OpenMainMenuSettings").Invoke(null, null);
@@ -86,7 +86,7 @@ public sealed class EnvironmentSettingsTests
             Assert.IsTrue(flow.IsSystemMenuOpen); Assert.AreEqual(0, Time.timeScale);
             type.GetMethod("OpenSettings").Invoke(menu, null);
             Assert.IsTrue(settings.activeInHierarchy);
-            Assert.AreEqual(.37f, settings.transform.Find("MusicVolume").GetComponent<Slider>().value, .001f);
+            Assert.AreEqual(.37f, settings.transform.Find("SoundSettings/MusicVolume").GetComponent<Slider>().value, .001f);
             type.GetMethod("CloseSettings").Invoke(menu, null);
             Assert.IsTrue(flow.IsSystemMenuOpen); Assert.AreEqual(0, Time.timeScale);
             type.GetMethod("ResumeGame").Invoke(menu, null);

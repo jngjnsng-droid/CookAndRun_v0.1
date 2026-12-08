@@ -3,6 +3,7 @@ using CookAndRun.Audio;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using CookAndRun.Presentation;
 using CookAndRun.Progression;
 
 namespace CookAndRun.Cooking
@@ -165,7 +166,20 @@ namespace CookAndRun.Cooking
             if (openPrompt != null) openPrompt.enabled = !IsOpen && CanAct() && IsNearTable() &&
                 (!GameplayLoadingBridge.IsTutorialMode || GameplayLoadingBridge.GuideStep == TutorialGuideStep.PackBag);
             view.SetHudVisible(IsOpen);
-            if (CanUseOpenPacking) view.ReadOrderNumberShortcut();
+            if (CanUseOpenPacking)
+            {
+                view.ReadOrderNumberShortcut();
+                if (GameplayLoadingBridge.IsTutorialMode) ReadTutorialPackingInput();
+            }
+        }
+        private void ReadTutorialPackingInput()
+        {
+            if (TutorialControls.Pressed(TutorialControl.PackingUp)) view.MoveFoodFocus(0, -1);
+            else if (TutorialControls.Pressed(TutorialControl.PackingDown)) view.MoveFoodFocus(0, 1);
+            else if (TutorialControls.Pressed(TutorialControl.PackingLeft)) view.MoveFoodFocus(-1, 0);
+            else if (TutorialControls.Pressed(TutorialControl.PackingRight)) view.MoveFoodFocus(1, 0);
+            else if (TutorialControls.Pressed(TutorialControl.PackingSelect)) view.ToggleFocusedFood();
+            else if (TutorialControls.Pressed(TutorialControl.PackingFinish)) TryPackSelected();
         }
         /// <summary>포장대 F/버튼 담당이 호출. 가까운 기구 우선권과 입력 허용 조건을 만족할 때 완성 음식 전부 이동한다.
         /// 반환값은 이동 개수(개), 실패/완성 음식 없음은 0. 패티는 유지하고 UI는 추가 차감하지 않는다.</summary>
