@@ -33,6 +33,13 @@ namespace CookAndRun.Cooking
         private int page;
         private int focusedSlot = -1;
         private RectTransform keyboardFocus;
+        private RectTransform selectedHover;
+        private int PackFocusIndex => foodSlots.Length;
+        private int FirstNoteFocusIndex => PackFocusIndex + 1;
+        private int noteReturnSlot = -1;
+        private readonly List<Image> focusEdges = new List<Image>(4);
+        private static readonly Color FocusColor = new Color32(249, 143, 31, 255);
+        private static readonly Color SelectedFocusColor = new Color32(187, 100, 16, 255);
         private bool subscribed;
         private RectTransform foodDetailsPanel;
         private Text foodDetailsText;
@@ -49,6 +56,7 @@ namespace CookAndRun.Cooking
         public RectTransform InventoryRect => panel==null?null:panel.transform as RectTransform;
         public RectTransform FoodDetailsRect => foodDetailsPanel;
         public RectTransform PackButtonRect => packButton==null?null:packButton.transform as RectTransform;
+        internal Button TutorialHomeNote => noteButtons.Count > 1 ? noteButtons[1] : null;
         /// <summary>튜토리얼 표시 담당이 열린 포장창에서 읽는다. 현재 페이지에서 햄버거, 감자튀김, 음료 순으로 아직 선택하지 않은 음식 버튼과 해당 음식을 반환한다.
         /// 빈 칸만 있거나 이미 모두 선택했으면 null이다. 선택 상태와 재고는 변경하지 않는다.</summary>
         internal Button NextTutorialFood(out FoodItem food)
@@ -124,22 +132,25 @@ namespace CookAndRun.Cooking
             var panelRect = Rect("PackingInventory", root, Vector2.one * 0.5f, new Vector2(600,0), new Vector2(600,900)); panel = panelRect.gameObject;
             Picture(panelRect, Load("PackingPanel"));
             // 제공된 1024×1536 이미지의 5열×2행 슬롯 세 구역 위에 클릭 영역을 얹는다.
-            float[] centersX = { 220, 367, 512, 660, 807 };
-            float[] centersY = { 389, 514, 789, 914, 1189, 1314 };
+            float[] centersX = { 220, 367, 513, 658, 804 };
+            float[] edgesTop = { 343, 469, 739, 868, 1141, 1268 };
+            float[] edgesBottom = { 432, 557, 830, 958, 1230, 1356 };
             for (int category = 0; category < 3; category++) for (int i = 0; i < 10; i++)
             {
                 int slot = category * 10 + i;
-                var rect = PixelRect("PackingFood" + slot, panelRect, centersX[i % 5], centersY[category * 2 + i / 5], 117, 108);
+                int row = category * 2 + i / 5;
+                var rect = PixelRect("PackingFood" + slot, panelRect, centersX[i % 5],
+                    (edgesTop[row] + edgesBottom[row]) * .5f, 100, edgesBottom[row] - edgesTop[row] - 4);
                 var mark = rect.gameObject.AddComponent<Image>(); mark.color = Color.clear; selections[slot] = mark;
                 var button = rect.gameObject.AddComponent<Button>(); button.targetGraphic = mark; foodSlots[slot] = button;
                 button.transition = Selectable.Transition.None;
                 rect.gameObject.AddComponent<PackingFoodHover>().Bind(this, slot);
-                var iconRect = Rect("Food", rect, Vector2.one * 0.5f, Vector2.zero, new Vector2(55,55));
+                var iconRect = Rect("Food", rect, Vector2.one * 0.5f, Vector2.zero, new Vector2(44,44));
                 foodIcons[slot] = Picture(iconRect, null);
                 button.onClick.AddListener(() =>
                 {
                     if (slotIndices[slot] < 0) return;
-                    if (Stage1Run.Instance?.IsTutorial == true) FocusFoodSlot(slot);
+                    FocusFoodSlot(slot);
                     owner.ToggleSelection(slotIndices[slot]);
                 });
             }
@@ -264,9 +275,14 @@ namespace CookAndRun.Cooking
                 Sprite icon = null; if (source >= 0) icons.TryGetValue(owner.State.GetItem(source), out icon);
                 foodIcons[slot].sprite = icon; foodIcons[slot].enabled = icon != null;
             }
-            if (Stage1Run.Instance?.IsTutorial == true && owner.IsOpen &&
-                (focusedSlot < 0 || slotIndices[focusedSlot] < 0))
-                FocusFoodSlot(System.Array.FindIndex(slotIndices, index => index >= 0));
+            if (owner.IsOpen)
+            {
+                if (focusedSlot < 0 || (focusedSlot < PackFocusIndex && slotIndices[focusedSlot] < 0) ||
+                    (focusedSlot == PackFocusIndex && selectedCount == 0))
+                    FocusFoodSlot(System.Array.FindIndex(slotIndices, index => index >= 0));
+                RefreshFocusColor();
+                RefreshSelectedHover();
+            }
 
             // 선택만 바뀌면 상세를 유지하되 포장으로 같은 칸의 음식이 교체되면 즉시 다시 읽는다.
             if (hoveredSlot >= 0) {
@@ -305,14 +321,16 @@ namespace CookAndRun.Cooking
             var close=Rect("Close",memo,Vector2.one*.5f,Vector2.zero,Vector2.one);close.gameObject.AddComponent<Image>();
             var closeButton=close.gameObject.AddComponent<Button>();
             packingOrders=memo.gameObject.AddComponent<CookAndRun.Delivery.Stage1OrderBoard>();
-            packingOrders.Initialize(run,legacy,closeButton,keyboardClose:true);
+            packingOrders.Initialize(run,legacy,closeButton);
             packingOrders.SetReadingWidth(480);
-            var openOrder = Rect("OpenPackingOrder", root, Vector2.one*.5f, new Vector2(-817,350), new Vector2(228,46));
+            var openOrder = Rect("OpenPackingOrder", root, Vector2.one*.5f, new Vector2(-817,350), new Vector2(228,228f * 204 / 810));
             var openImage = Picture(openOrder, Stage1OrderBoard.CollapsedButtonArtwork);
             openImage.raycastTarget = true;
             var openButton = openOrder.gameObject.AddComponent<Button>();
             openButton.targetGraphic = openImage;
+            Stage1OrderBoard.AddRequestKeycap(openOrder);
             openButton.onClick.AddListener(() => SetPackingOrdersOpen(true));
+            closeButton.onClick.AddListener(() => SetPackingOrdersOpen(false));
             packingOrderTab = openOrder.gameObject;
             packingOrderTab.SetActive(false);
             Label("NoteHint",root,new Vector2(-695,-155),new Vector2(460,50),23).text="다음 봉투에 붙일 배달지 메모";
@@ -337,6 +355,19 @@ namespace CookAndRun.Cooking
         internal void MoveFoodFocus(int horizontal, int vertical)
         {
             if (focusedSlot < 0) return;
+            if (focusedSlot >= FirstNoteFocusIndex)
+            {
+                MoveNoteFocus(horizontal, vertical);
+                return;
+            }
+            if (focusedSlot == PackFocusIndex)
+            {
+                if (vertical < 0)
+                    FocusFoodSlot(System.Array.FindLastIndex(slotIndices, index => index >= 0));
+                else if (horizontal < 0)
+                    FocusNearestNote();
+                return;
+            }
             const int columns = 5;
             int row = focusedSlot / columns, column = focusedSlot % columns;
             int best = -1, bestDistance = int.MaxValue;
@@ -351,11 +382,58 @@ namespace CookAndRun.Cooking
                 bestDistance = distance;
             }
             if (best >= 0) FocusFoodSlot(best);
+            else if (horizontal < 0) FocusNearestNote();
+            else if (vertical > 0 && System.Array.Exists(slotIndices, index => index >= 0 && owner.IsSelected(index)))
+                FocusFoodSlot(PackFocusIndex);
+        }
+
+        void FocusNearestNote()
+        {
+            if (noteButtons.Count == 0) return;
+            noteReturnSlot = focusedSlot;
+            float y = keyboardFocus.position.y;
+            int nearest = 0;
+            for (int i = 1; i < noteButtons.Count; i++)
+            {
+                var target = noteButtons[i].transform.position;
+                var current = noteButtons[nearest].transform.position;
+                float dy = Mathf.Abs(target.y - y);
+                float best = Mathf.Abs(current.y - y);
+                if (dy < best || (Mathf.Approximately(dy, best) && target.x > current.x)) nearest = i;
+            }
+            FocusFoodSlot(FirstNoteFocusIndex + nearest);
+        }
+
+        void MoveNoteFocus(int horizontal, int vertical)
+        {
+            const int columns = 3;
+            int index = focusedSlot - FirstNoteFocusIndex;
+            int next = index + horizontal + vertical * columns;
+            bool inGrid = next >= 0 && next < noteButtons.Count &&
+                (vertical != 0 || next / columns == index / columns);
+            if (inGrid) FocusFoodSlot(FirstNoteFocusIndex + next);
+            else if (horizontal > 0)
+            {
+                int slot = noteReturnSlot;
+                if (slot < 0 || (slot < PackFocusIndex && slotIndices[slot] < 0))
+                    slot = System.Array.FindIndex(slotIndices, index => index >= 0);
+                FocusFoodSlot(slot);
+            }
         }
 
         internal void ToggleFocusedFood()
         {
             if (focusedSlot < 0) return;
+            if (focusedSlot >= FirstNoteFocusIndex)
+            {
+                noteButtons[focusedSlot - FirstNoteFocusIndex].onClick.Invoke();
+                return;
+            }
+            if (focusedSlot == PackFocusIndex)
+            {
+                packButton.onClick.Invoke();
+                return;
+            }
             int item = slotIndices[focusedSlot];
             if (!owner.ToggleSelection(item) || !owner.IsSelected(item)) return;
 
@@ -378,41 +456,78 @@ namespace CookAndRun.Cooking
                 if (keyboardFocus != null) keyboardFocus.gameObject.SetActive(false);
                 return;
             }
+            Transform target = slot >= FirstNoteFocusIndex ? noteButtons[slot - FirstNoteFocusIndex].transform :
+                slot == PackFocusIndex ? packButton.transform : foodSlots[slot].transform;
             if (keyboardFocus == null)
             {
-                keyboardFocus = Rect("PackingKeyboardFocus", foodSlots[slot].transform, Vector2.zero, Vector2.zero, Vector2.zero);
-                FocusEdge(Vector2.zero, Vector2.right, new Vector2(0, 5));
-                FocusEdge(Vector2.up, Vector2.one, new Vector2(0, -5));
-                FocusEdge(Vector2.zero, Vector2.up, new Vector2(5, 0));
-                FocusEdge(Vector2.right, Vector2.one, new Vector2(-5, 0));
+                keyboardFocus = CreateFocusBorder("PackingKeyboardFocus", target, FocusColor, focusEdges);
             }
-            keyboardFocus.SetParent(foodSlots[slot].transform, false);
+            keyboardFocus.SetParent(target, false);
             keyboardFocus.anchorMin = Vector2.zero;
             keyboardFocus.anchorMax = Vector2.one;
             keyboardFocus.offsetMin = keyboardFocus.offsetMax = Vector2.zero;
             keyboardFocus.SetAsLastSibling();
             keyboardFocus.gameObject.SetActive(true);
+            RefreshFocusColor();
+            RefreshSelectedHover();
+        }
+        void RefreshFocusColor()
+        {
+            bool selected = focusedSlot >= 0 && focusedSlot < PackFocusIndex &&
+                slotIndices[focusedSlot] >= 0 && owner.IsSelected(slotIndices[focusedSlot]);
+            foreach (var edge in focusEdges) edge.color = selected ? SelectedFocusColor : FocusColor;
         }
 
-        private void FocusEdge(Vector2 min, Vector2 max, Vector2 inward)
+        void RefreshSelectedHover()
+        {
+            bool visible = hoveredSlot >= 0 && hoveredSlot != focusedSlot &&
+                slotIndices[hoveredSlot] >= 0 && owner.IsSelected(slotIndices[hoveredSlot]);
+            if (!visible)
+            {
+                if (selectedHover != null) selectedHover.gameObject.SetActive(false);
+                return;
+            }
+            var target = foodSlots[hoveredSlot].transform;
+            if (selectedHover == null)
+                selectedHover = CreateFocusBorder("SelectedHover", target, SelectedFocusColor);
+            selectedHover.SetParent(target, false);
+            selectedHover.SetAsLastSibling();
+            selectedHover.gameObject.SetActive(true);
+        }
+
+        static RectTransform CreateFocusBorder(string name, Transform parent, Color color, List<Image> edges = null)
+        {
+            var border = Rect(name, parent, Vector2.zero, Vector2.zero, Vector2.zero);
+            border.anchorMin = Vector2.zero;
+            border.anchorMax = Vector2.one;
+            border.offsetMin = border.offsetMax = Vector2.zero;
+            AddFocusEdge(border, Vector2.zero, Vector2.right, new Vector2(0, 5), color, edges);
+            AddFocusEdge(border, Vector2.up, Vector2.one, new Vector2(0, -5), color, edges);
+            AddFocusEdge(border, Vector2.zero, Vector2.up, new Vector2(5, 0), color, edges);
+            AddFocusEdge(border, Vector2.right, Vector2.one, new Vector2(-5, 0), color, edges);
+            return border;
+        }
+
+        static void AddFocusEdge(RectTransform border, Vector2 min, Vector2 max, Vector2 inward, Color color, List<Image> edges)
         {
             var edge = new GameObject("Edge", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
-            edge.transform.SetParent(keyboardFocus, false);
+            edge.transform.SetParent(border, false);
             edge.rectTransform.anchorMin = min;
             edge.rectTransform.anchorMax = max;
             edge.rectTransform.offsetMin = Vector2.Min(Vector2.zero, inward);
             edge.rectTransform.offsetMax = Vector2.Max(Vector2.zero, inward);
-            edge.color = new Color32(191, 74, 17, 255);
             edge.raycastTarget = false;
+            edge.color = color;
+            edges?.Add(edge);
         }
 
         internal void ReadOrderShortcuts()
         {
             if (packingOrders == null) return;
-            if (UnityEngine.InputSystem.Keyboard.current?.eKey.wasPressedThisFrame == true)
+            if (UnityEngine.InputSystem.Keyboard.current?.rKey.wasPressedThisFrame == true)
                 SetPackingOrdersOpen(!packingOrders.gameObject.activeSelf);
             else
-                packingOrders.ReadNumberShortcut();
+                packingOrders.ReadTabShortcut(sectionNumbers: true);
         }
 
         private void SetPackingOrdersOpen(bool open)
@@ -451,6 +566,7 @@ namespace CookAndRun.Cooking
             else AddDetailRow(icons.TryGetValue(item,out var icon)?icon:null,Name(item),1);
             for(int i=0;i<detailIcons.Length;i++){bool show=i<detailRows;detailIcons[i].gameObject.SetActive(show);detailNames[i].gameObject.SetActive(show);detailCounts[i].gameObject.SetActive(show);}
             foodDetailsPanel.gameObject.SetActive(true);
+            RefreshSelectedHover();
             LayoutFoodDetails();
         }
         private void AddDetailRow(Sprite icon,string label,int count)
@@ -463,6 +579,7 @@ namespace CookAndRun.Cooking
         {
             if (visibleSlot != hoveredSlot) return;
             hoveredSlot = -1;
+            RefreshSelectedHover();
             if (foodDetailsPanel != null) foodDetailsPanel.gameObject.SetActive(false);
             if(foodDetailsText!=null)foodDetailsText.text="";
             detailRows=0;

@@ -15,7 +15,8 @@ namespace CookAndRun.Presentation
         internal static Key Get(TutorialControl action, bool alternate = false)
         {
             var fallback = (alternate ? Alternate : Defaults)[(int)action];
-            return (Key)PlayerPrefs.GetInt(Prefix + action + (alternate ? ".Alternate" : ""), (int)fallback);
+            var key = (Key)PlayerPrefs.GetInt(Prefix + action + (alternate ? ".Alternate" : ""), (int)fallback);
+            return IsOrderShortcut(key) ? fallback : key;
         }
         internal static bool HasAlternate(TutorialControl action) => Alternate[(int)action] != Key.None;
         internal static bool Pressed(TutorialControl action)
@@ -41,8 +42,8 @@ namespace CookAndRun.Presentation
         }
         internal static bool TrySet(TutorialControl action, bool alternate, Key key)
         {
-            // E/C/ESC는 주문창·포장창·정지 메뉴에 계속 사용한다.
-            if (key == Key.C || key == Key.E ||
+            // 주문창·포장창·정지 메뉴에 쓰이는 조작은 재지정하지 않는다.
+            if (key == Key.C || IsOrderShortcut(key) ||
                 !(key >= Key.A && key <= Key.Z || key == Key.Space || key == Key.UpArrow ||
                   key == Key.DownArrow || key == Key.LeftArrow || key == Key.RightArrow)) return false;
             if (action != TutorialControl.AssemblyFinish)
@@ -60,6 +61,7 @@ namespace CookAndRun.Presentation
             PlayerPrefs.Save();
             return true;
         }
+        static bool IsOrderShortcut(Key key) => key == Key.Q || key == Key.E || key == Key.R;
         internal static void Reset()
         {
             for (int i = 0; i < Defaults.Length; i++)

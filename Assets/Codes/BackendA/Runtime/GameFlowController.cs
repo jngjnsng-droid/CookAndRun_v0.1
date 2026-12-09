@@ -349,7 +349,7 @@ namespace CookAndRun.Progression
 #if UNITY_EDITOR
             if(editorCutscenePreview || editorStagePlay)return;
 #endif
-            if(Session!=null && !IsDeliveryPractice)progressStore.Save(Session.Wallet,clearedStageMask,Session.PurchaseLevels,Session.AppliedLevels); }
+            if(Session!=null && !IsDeliveryPractice)progressStore.Save(Session.Wallet,clearedStageMask,Session.PurchaseLevels,Session.AppliedLevels,PlayerName); }
         /// <summary>프론트 읽기: 전용 배달 연습 회차 여부. 연습 정산/클리어는 영구 저장하지 않는다. 종료는 ReturnToStageSelection을 요청한다.</summary>
         public bool IsDeliveryPractice {get;private set;}
         GameSession beforePractice;
@@ -521,7 +521,8 @@ namespace CookAndRun.Progression
                 ownsSettings = true;
             }
             var saved=progressStore.Load(Settings.initialWallet,PlayerPrefs.GetInt(ClearedStagesKey,0));
-            if (saved.HasLevelCorrections) progressStore.Save(saved.Wallet, saved.ClearedStages, saved.Purchases, saved.AppliedLevels);
+            PlayerName = ValidatePlayerName(saved.PlayerName) ?? DefaultPlayerName;
+            if (saved.HasLevelCorrections) progressStore.Save(saved.Wallet, saved.ClearedStages, saved.Purchases, saved.AppliedLevels, PlayerName);
             clearedStageMask=saved.ClearedStages;
             Session=new GameSession(Settings.allowNegativeWallet?saved.Wallet:Math.Max(0,saved.Wallet),Settings.allowNegativeWallet,Settings.BuildRules(),saved.Purchases,saved.AppliedLevels);
             SceneManager.sceneLoaded += OnSceneLoaded;
@@ -678,11 +679,31 @@ namespace CookAndRun.Progression
         public bool CanContinueGame => HasRun || PlayerPrefs.HasKey(PlayerProgressStore.DefaultKey) ||
             PlayerPrefs.GetInt(ClearedStagesKey, 0) != 0;
 
-        /// <summary>시작 메뉴의 처음부터 확정 버튼에서 호출. 인자 없음. 재화·구매·해금 기록을 초기화하고
-        /// 튜토리얼부터 시작한다. 전환 중/시작 씬 누락은 false로 무변경. true일 때만 프론트/B가 이전 음식·Run을 정리한다.</summary>
-        public bool StartFreshTutorial()
+        internal const string DefaultPlayerName = "버거 셰프";
+        internal const int PlayerNameLimit = 16;
+        /// <summary>대사 표시 담당이 대사를 열 때 읽는 주인공 이름. 구형 저장이나 직접 실행은 기본 이름을 사용한다. 구독은 필요 없다.</summary>
+        public string PlayerName { get; private set; } = DefaultPlayerName;
+
+        static string ValidatePlayerName(string value)
         {
+            value = value?.Trim();
+            if (string.IsNullOrEmpty(value) || value.Length > PlayerNameLimit) return null;
+            foreach (char character in value)
+                if (char.IsControl(character)) return null;
+            return value;
+        }
+
+        /// <summary>기존 이름 입력이 없는 호출 담당. 기본 이름으로 처음부터 시작하고 전환 실패 시 false를 반환한다.</summary>
+        public bool StartFreshTutorial() => StartFreshTutorial(DefaultPlayerName);
+
+        /// <summary>시작 메뉴의 이름 확인에서 호출한다. name은 앞뒤 공백을 뺀 1~16자다. 이름과 초기 진행을 저장하고 튜토리얼을 시작한다.
+        /// 잘못된 이름/전환 중/씬 누락은 false로 무변경이며 true일 때만 프론트/B가 이전 음식·Run을 정리한다.</summary>
+        public bool StartFreshTutorial(string name)
+        {
+            string validatedName = ValidatePlayerName(name);
+            if (validatedName == null) return false;
             if (IsSwitchingScene || GameplayLoadingBridge.IsTransitionActive || !CanLoad("Stage1_Start")) return false;
+            PlayerName = validatedName;
             HasRun = false;
             StageIntroductionPending = false;
             clearedStageMask = 0;

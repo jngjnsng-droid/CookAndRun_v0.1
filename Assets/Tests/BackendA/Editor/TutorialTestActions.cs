@@ -67,7 +67,8 @@ internal static class TutorialTestActions
         }
         var fresh = GameObject.Find("StartGameChoices/Choices/Fresh").GetComponent<Button>();
         fresh.onClick.Invoke();
-        if (fresh.GetComponentInChildren<Text>().text == "초기화하고 시작") fresh.onClick.Invoke();
+        GameObject.Find("StartGameChoices/Choices/PlayerName").GetComponent<InputField>().text = "버거 셰프";
+        fresh.onClick.Invoke();
     }
     internal static IEnumerator AcceptStageIntroduction()
     {

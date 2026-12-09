@@ -1067,7 +1067,7 @@ public sealed class Stage4RivalEventsTests
                 Match("Order board position", board.anchoredPosition);
                 Match("Order board width", new Vector2(board.rect.width, hud.ordersClose.GetComponent<RectTransform>().rect.width));
                 Stage3TugPlayTests.Capture("DeliveryUiStage" + stage + "_Orders");
-                hud.ordersClose.onClick.Invoke();
+                hud.CloseOrders();
                 yield return Until(() => !hud.ordersPanel.activeInHierarchy && hud.orders.gameObject.activeInHierarchy);
 
                 yield return PressParkInteract(delivery);
@@ -2186,7 +2186,7 @@ public sealed class Stage4RivalEventsTests
         Assert.That(Camera.main.orthographicSize, Is.GreaterThanOrEqualTo(5.1f));
         var orderBounds = DeliveryUiLayout.Bounds(orderRect, root);
         Assert.IsFalse(DeliveryUiLayout.Bounds(run.hud.TimerRect, root).Overlaps(orderBounds));
-        foreach (var control in new[] { (RectTransform)finish.transform, (RectTransform)back.transform, (RectTransform)Read(assembly,"DraftControls") })
+        foreach (var control in new[] { (RectTransform)finish.transform, (RectTransform)back.transform })
         {
             var bounds = DeliveryUiLayout.Bounds(control, root);
             Assert.IsFalse(bounds.Overlaps(orderBounds));

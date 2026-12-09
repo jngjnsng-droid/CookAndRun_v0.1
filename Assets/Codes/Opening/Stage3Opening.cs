@@ -20,6 +20,7 @@ namespace CookAndRun.Opening
         bool captured,released,skip; int attempt;
         Vector3 cameraPosition; float cameraSize,actorHeight;
         CutsceneSkipRing skipRing;
+        bool showingTitle;
         GameObject presentation; Image meeting,fade; StageCutsceneDialogue dialogue;
         AudioSource audioSource;
         readonly Dictionary<Canvas,bool> inventoryCanvases=new Dictionary<Canvas,bool>();
@@ -36,12 +37,12 @@ namespace CookAndRun.Opening
         }
         void Update()
         {
-            if (skipRing != null && skipRing.PollWhile(Current && !skip && settings.allowSpaceSkip)) Skip();
+            if (skipRing != null && skipRing.PollWhile(Current && !skip && !showingTitle && settings.allowSpaceSkip)) Skip();
         }
         /// <summary>프론트 스킵 입력 담당: 재생 중 호출, 인자/반환 없음. 카메라/입력 복원 후 A에 현재 토큰을 한 번 완료 요청한다.</summary>
         public void Skip()
         {
-            if (!captured || released || skip) return;
+            if (!captured || released || skip || showingTitle) return;
             skip = true;
             if (presentation != null) presentation.SetActive(false);
         }

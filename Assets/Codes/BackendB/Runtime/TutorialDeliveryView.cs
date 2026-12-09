@@ -197,6 +197,7 @@ namespace CookAndRun.Delivery
         }
         void RestoreResultLayout()
         {
+            if (nextDeliveryShortcut != null) nextDeliveryShortcut.gameObject.SetActive(false);
             if(resultSummary!=null)resultSummary.SetActive(false);
             if(resultSettlement!=null)resultSettlement.gameObject.SetActive(false);
             if(resultScrollHint!=null)resultScrollHint.gameObject.SetActive(false);
@@ -205,8 +206,32 @@ namespace CookAndRun.Delivery
             resultRects.Clear();primaryLabel.fontSize=oldPrimaryFont;body.fontSize=oldBodyFont;title.fontSize=oldTitleFont;body.resizeTextForBestFit=oldBodyFit;body.alignment=oldBodyAlignment;
             body.lineSpacing=oldBodyLineSpacing;message.fontSize=oldMessageFont;message.alignment=oldMessageAlignment;
         }
+        readonly DeliveryKeyboardFocus keyboardFocus = new DeliveryKeyboardFocus();
+        Text nextDeliveryShortcut;
+
+        internal bool ReadKeyboardActions()
+        {
+            if (!window.activeInHierarchy || IsReceiptOpen) return false;
+            return keyboardFocus.Read(KeyboardButtons());
+        }
+
+        System.Collections.Generic.IEnumerable<Button> KeyboardButtons()
+        {
+            if (bagArea.activeInHierarchy)
+            {
+                foreach (var slot in slots)
+                    if (slot.BagId != null) yield return slot.button;
+                yield return previousPage;
+                yield return nextPage;
+            }
+            yield return primary;
+            yield return secondary;
+            yield return close;
+        }
+
         void Base(string heading, string content)
         {
+            keyboardFocus.Clear();
             if(schoolMethods!=null)schoolMethods.gameObject.SetActive(false);
             RestoreConfirmationScroll();
             RestoreResultLayout();
@@ -235,6 +260,7 @@ namespace CookAndRun.Delivery
         }
         public void Hide()
         {
+            keyboardFocus.Clear();
             if(schoolMethods!=null)schoolMethods.gameObject.SetActive(false);
             RestoreConfirmationScroll();
             RestoreResultLayout();
@@ -369,9 +395,10 @@ namespace CookAndRun.Delivery
             hoverPending = false; hoveredId = bag.id;
             string heading=DeliverySharedArtwork.BagHeading(BagNumber(bag.id),Stage1Run.Instance?.ReadBagNote(bag.id));
             tooltipText.text=contentsTitle.text=heading;
+            contentsTitle.gameObject.SetActive(true);
             if(assetPack!=null && tooltipText!=contentsTitle)tooltipText.gameObject.SetActive(false);
             bool checkLayers=Stage1Run.Instance?.StageNumber is 3 or 4;
-            contents.Show(bag.contents,true,includeLayerOrder:checkLayers);
+            contents.Show(bag.contents,includeLayerOrder:checkLayers);
             tooltip.SetActive(true);
         }
         public void ScheduleTooltipHide() { if(selectedId!=null && bagArea.activeInHierarchy)return; hoverPending = true; hideAt = Time.unscaledTime + .15f; }
@@ -441,7 +468,10 @@ namespace CookAndRun.Delivery
                     label.gameObject.SetActive(true);
                     label.alignment=TextAnchor.MiddleCenter;
                     DeliveryReadableStyle.TextStyle(label,19);
-                    DeliverySharedArtwork.Place(label.rectTransform,Vector2.zero,new Vector2(148,40));
+                    DeliverySharedArtwork.Place(label.rectTransform,Vector2.zero,new Vector2(132,36));
+                    label.resizeTextForBestFit = true;
+                    label.resizeTextMinSize = 13;
+                    label.resizeTextMaxSize = 19;
                 }
                 DeliveryAssetLayout.Place(confirmationDestination.rectTransform,window.GetComponent<Image>(),new Rect(160,432,824,166));
                 confirmationDestination.alignment=TextAnchor.MiddleLeft;
@@ -654,6 +684,9 @@ namespace CookAndRun.Delivery
             message.text=nextAction ?? "";resultScroll.verticalNormalizedPosition=1;
         }
         public void AllowResultAcknowledge() { primary.interactable = true; }
+        internal void ShowNextDeliveryShortcut() =>
+            nextDeliveryShortcut = DeliverySharedArtwork.ShowNextDeliveryShortcut(primary, primaryLabel);
+
         public void ShowReturn()
         {
             Base("배달 완료", ""); resultLayout = true;
@@ -879,12 +912,12 @@ namespace CookAndRun.Delivery
                 SetCenter(promptRect,DeliveryUiLayout.Place(area,promptRect.rect.size,p,obstacles,!park));
             }
             var tr = tooltip.GetComponent<RectTransform>();
-            const float contentsWidth=350;
+            const float contentsWidth=400;
             tr.sizeDelta = assetPack!=null?new Vector2(contentsWidth,contentsWidth*assetPack.contentsPanel.rect.height/assetPack.contentsPanel.rect.width):new Vector2(245,390);
             tr.localScale = Vector3.one * Mathf.Min(1,(area.height-32)/tr.rect.height,(area.width-32)/tr.rect.width);
             if(assetPack!=null && tooltip.activeSelf) {
-                DeliveryAssetLayout.Place(contentsTitle.rectTransform,tooltip.GetComponent<Image>(),new Rect(128,278,805,72));
                 DeliveryReadableStyle.TextStyle(contentsTitle,18,true);contentsTitle.alignment=TextAnchor.MiddleCenter;
+                DeliveryAssetLayout.Place(contentsTitle.rectTransform,tooltip.GetComponent<Image>(),new Rect(128,278,805,72));
                 contents.LayoutArtwork(tooltip.GetComponent<Image>());
             }
             if (tooltip.activeSelf && bagArea.activeInHierarchy && window.activeSelf) PlaceBesideBag(tr, r, area);
@@ -1004,29 +1037,26 @@ namespace CookAndRun.Delivery
         void PlaceBesideBag(RectTransform contentsRect, RectTransform bagRect, Rect area)
         {
             var root = (RectTransform)transform;
-            float scale = Mathf.Min(contentsRect.localScale.x, bagRect.localScale.x);
-            contentsRect.localScale = Vector3.one * scale;
-            Vector2 size = contentsRect.rect.size * scale;
             Rect bag = DeliveryUiLayout.Bounds(bagRect, root);
             const float gap = 12;
-            float x = bag.xMax + gap + size.x * .5f;
-            if (x + size.x * .5f > area.xMax - gap && bag.xMin - gap - size.x >= area.xMin + gap)
-                x = bag.xMin - gap - size.x * .5f;
-            x = Mathf.Clamp(x, area.xMin + gap + size.x * .5f, area.xMax - gap - size.x * .5f);
-            // 위쪽 주문창과 겹치면 주문창 아래 공간에 맞춰 줄인다. 가방과 같은 바닥선을 유지한다.
+            float rightRoom = area.xMax - bag.xMax - gap * 2;
+            float leftRoom = bag.xMin - area.xMin - gap * 2;
+            bool right = rightRoom >= Mathf.Min(leftRoom, contentsRect.rect.width * .65f);
+            float width = right ? rightRoom : leftRoom;
+            float top = area.yMax - gap;
             if (flowHud != null && flowHud.ordersPanel.transform is RectTransform orders && DeliveryUiLayout.Visible(orders))
             {
                 Rect order = DeliveryUiLayout.Bounds(orders, root);
-                if (x - size.x * .5f < order.xMax && x + size.x * .5f > order.xMin && bag.yMin + size.y > order.yMin - gap)
-                {
-                    float fit = Mathf.Max(.45f, (order.yMin - gap - bag.yMin) / Mathf.Max(1, contentsRect.rect.height));
-                    if (fit < scale)
-                    {
-                        scale = fit; contentsRect.localScale = Vector3.one * scale; size = contentsRect.rect.size * scale;
-                        x = x > bag.center.x ? bag.xMax + gap + size.x * .5f : bag.xMin - gap - size.x * .5f;
-                    }
-                }
+                bool sharesSide = right ? order.xMax > bag.xMax + gap : order.xMin < bag.xMin - gap;
+                if (sharesSide && order.yMin > bag.yMin + gap) top = order.yMin - gap;
             }
+            float bottom = Mathf.Max(area.yMin + gap, bag.yMin);
+            float scale = Mathf.Clamp(Mathf.Min(contentsRect.localScale.x, width / contentsRect.rect.width,
+                (top - bottom) / contentsRect.rect.height), .25f, 1);
+            contentsRect.localScale = Vector3.one * scale;
+            Vector2 size = contentsRect.rect.size * scale;
+            float x = right ? bag.xMax + gap + size.x * .5f : bag.xMin - gap - size.x * .5f;
+            x = Mathf.Clamp(x, area.xMin + gap + size.x * .5f, area.xMax - gap - size.x * .5f);
             float y = Mathf.Clamp(bag.yMin + size.y * .5f, area.yMin + gap + size.y * .5f, area.yMax - gap - size.y * .5f);
             SetCenter(contentsRect, new Vector2(x, y));
         }

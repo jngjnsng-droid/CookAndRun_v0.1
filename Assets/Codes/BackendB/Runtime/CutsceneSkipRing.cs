@@ -28,7 +28,7 @@ namespace CookAndRun.Presentation
             label.transform.SetParent(group, false);
             label.font = font;
             label.fontSize = 30;
-            label.text = "space:skip";
+            label.text = "스페이스바-skip";
             label.color = Color.white;
             label.alignment = TextAnchor.MiddleRight;
             label.raycastTarget = false;

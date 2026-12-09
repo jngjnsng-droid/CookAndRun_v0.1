@@ -69,21 +69,29 @@ public sealed class Stage5OpeningHandoffTests
         var title = GameObject.Find("Stage3TitleCanvas");
         var labels = title.GetComponentsInChildren<Text>();
         Assert.IsTrue(labels.Any(t => t.text == "STAGE 5"));
-        Assert.IsTrue(labels.Any(t => t.text == "경쟁사와 승부"));
+        Assert.IsTrue(labels.Any(t => t.text == "정면 승부"));
         var player = GameObject.Find("Stage5 Costume").transform;
         var boss = GameObject.Find("Boss Chef").transform;
         var playerPosition = player.position;
         var bossPosition = boss.position;
         var cameraPosition = Camera.main.transform.position;
         Capture(skip ? "SkippedTitle" : "DialogueTitle");
+        var banner = title.transform.Find("Stage5Banner").GetComponent<CanvasGroup>();
+        Assert.AreEqual(new Vector2(570, 142.5f), ((RectTransform)banner.transform).sizeDelta);
+        bool faded = false;
+        float previousAlpha = 1;
         while(title != null && title.activeInHierarchy)
         {
+            Assert.LessOrEqual(banner.alpha, previousAlpha + .001f);
+            faded |= banner.alpha > 0 && banner.alpha < .98f;
+            previousAlpha = banner.alpha;
             Assert.AreEqual(0, flow.Session.ElapsedSeconds, .001);
             Assert.Less(Vector3.Distance(playerPosition, player.position), .001f);
             Assert.Less(Vector3.Distance(bossPosition, boss.position), .001f);
             Assert.Less(Vector3.Distance(cameraPosition, Camera.main.transform.position), .001f);
             yield return null;
         }
+        Assert.IsTrue(faded, "결승 팻말도 중간 투명도를 거쳐 사라진다.");
         // 중첩 코루틴 종료를 러너가 관찰하는 프레임 차이만 허용한다. 1.2초 카메라 연출은 허용하지 않는다.
         int releaseFrame=Time.frameCount;
         while(!flow.CanAcceptActions && Time.frameCount-releaseFrame<3)yield return null;

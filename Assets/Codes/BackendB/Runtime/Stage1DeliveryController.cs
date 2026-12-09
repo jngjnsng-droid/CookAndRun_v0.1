@@ -247,10 +247,19 @@ namespace CookAndRun.Delivery
                 else if(stage!=0) {Flow.Instance.ConsumePauseShortcut();Close();}
                 return;
             }
+            if (stage == 5 && finishedReaction && CanAct && view.primary.isActiveAndEnabled &&
+                view.primary.IsInteractable() && k.spaceKey.wasPressedThisFrame)
+            {
+                view.primary.onClick.Invoke();
+                return;
+            }
+            if (CanAct && (stage == 2 || stage == 4 || stage == 6) && view.ReadKeyboardActions()) return;
             if (k.fKey.wasPressedThisFrame && rival != null && rival.TryCapture())
             {
                 return;
             }
+            if (IsSchoolDelivery && CanAct && menuFrame != Time.frameCount &&
+                paymentView != null && paymentView.ReadKeyboardActions()) return;
             if(IsSchoolDelivery && stage==3 && CanAct && menuFrame!=Time.frameCount &&
                 (k.fKey.wasPressedThisFrame || k.digit1Key.wasPressedThisFrame || k.numpad1Key.wasPressedThisFrame))Confirm();
             if(acceptDoorKey && stage==0 && !view.IsReceiptOpen && k.fKey.wasPressedThisFrame) {OpenInteraction();return;}
@@ -528,6 +537,7 @@ namespace CookAndRun.Delivery
             view.primary.onClick.RemoveAllListeners();view.primary.onClick.AddListener(AcknowledgeResult);
             view.primaryLabel.gameObject.SetActive(true);view.primaryLabel.text="확인 · 다음 배달";
             if(IsSchoolDelivery)DeliverySharedArtwork.Button(view.primary);
+            view.ShowNextDeliveryShortcut();
             presentationRoutine=null;
         }
         string ResidentReply(bool success)

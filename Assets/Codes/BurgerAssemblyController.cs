@@ -85,8 +85,8 @@ namespace CookAndRun.Cooking
             get
             {
                 if(tutorialPlan==null)return "";
-                if(TutorialExitReady)return "햄버거를 보관했어요.\n뒤로 가기 또는 Esc 키로 조립 화면을 나가세요.";
-                if(TutorialNeedsOrderReview)return "먼저 주문 요청사항을 클릭하거나 E 키로 펼쳐 주세요.\n기본 햄버거에는 모든 재료가 하나씩 들어가요.";
+                if (TutorialExitReady) return "햄버거를 보관했어요.\n뒤로 가기 또는 Esc 키로 조립 화면을 나가세요.";
+                if(TutorialNeedsOrderReview)return "먼저 주문 요청사항을 클릭하거나 R 키로 펼쳐 주세요.\n기본 햄버거에는 모든 재료가 하나씩 들어가요.";
                 if(Time.unscaledTime<feedbackUntil)return tutorialFeedback;
                 if(TutorialRecipeReady)return "주문에 맞게 다 올렸어요.\n햄버거 완성하기 버튼을 눌러 주세요.";
                 if (NeedsOnionUndo) return "Backspace 키로 방금 올린 양파를 빼세요.";
@@ -101,7 +101,6 @@ namespace CookAndRun.Cooking
         private float accumulatedHeight;
         private KitchenTraySabotageSettings sabotageSettings;
         private readonly Sprite[] legacySabotageSprites = new Sprite[2];
-        private Button undoButton;
         public int SelectedDraft => BurgerDraftWorkspace.Selected;
         private int AvailablePatties => stock == null ? 0 : System.Math.Max(0,stock.Count-BurgerDraftWorkspace.OtherPatties(SelectedDraft));
         /// <summary>표시/버튼 연결용. 미완성 현재 슬롯의 마지막 재료가 있을 때만 취소 가능하다.</summary>
@@ -191,7 +190,6 @@ namespace CookAndRun.Cooking
         {
             if (finishButton != null) finishButton.interactable = CanCompleteBurger;
             if (backButton != null) backButton.interactable = CanUseInput(true);
-            if(undoButton!=null)undoButton.interactable=CanUndoIngredient;
         }
 
         /// <summary>
@@ -285,7 +283,6 @@ namespace CookAndRun.Cooking
                     background.transform, MapPoint(new Vector2(SourceWidth * .5f, top)));
             }
             EnsureInventoryView();
-            BuildDraftControls();
             BurgerDraftWorkspace.Select(0);
             LoadDraft();
         }
@@ -328,7 +325,7 @@ namespace CookAndRun.Cooking
             }
             selectedIngredientIndex = saved.Count == 0 || saved[saved.Count - 1] == BurgerIngredient.BottomBun ? 9 : Mathf.Clamp((int)saved[saved.Count - 1], 0, 9);RefreshHighlight();RefreshFinishButton();
         }
-        /// <summary>취소 버튼/Backspace에서 호출. 마지막 이미지·구성·예약 패티를 함께 제거하며 실제 재고는 변경하지 않는다. 입력 차단/빈 슬롯은 false다.</summary>
+        /// <summary>Backspace 입력에서 호출. 마지막 이미지·구성·예약 패티를 함께 제거하며 실제 재고는 변경하지 않는다. 입력 차단/빈 슬롯은 false다.</summary>
         public bool TryUndoLastIngredient()
         {
             if(!CanUndoIngredient)return false;
@@ -342,36 +339,6 @@ namespace CookAndRun.Cooking
             GameAudio.Play(SoundCue.Cancel);
             return true;
         }
-
-        void BuildDraftControls()
-        {
-            if(finishButton==null || tutorialPlan!=null)return;
-            var canvas=finishButton.GetComponentInParent<Canvas>();
-            var bar=new GameObject("BurgerDraftControls",typeof(RectTransform));bar.transform.SetParent(canvas.transform,false);
-            var rect=(RectTransform)bar.transform;rect.anchorMin=new Vector2(0,1);rect.anchorMax=Vector2.one;rect.pivot=new Vector2(.5f,1);
-            draftControls=rect;
-            rect.anchoredPosition=new Vector2(0,-88);rect.sizeDelta=new Vector2(-40,48);
-            var layout=bar.AddComponent<HorizontalLayoutGroup>();layout.spacing=10;layout.childControlWidth=true;layout.childControlHeight=true;layout.childForceExpandWidth=true;
-            undoButton=CookAndRun.Delivery.DeliveryReadableStyle.CreateButton(bar.transform,"UndoIngredient","재료 되돌리기");
-            DeliverySharedArtwork.Button(undoButton);
-            undoButton.onClick.AddListener(()=>TryUndoLastIngredient());
-            if (Stage1Run.Instance?.IsStudio == true)
-            {
-                foreach (var border in bar.GetComponentsInChildren<DeliveryPixelButton>()) border.FitBorderToHeight();
-                foreach (var label in bar.GetComponentsInChildren<Text>())
-                {
-                    label.rectTransform.offsetMin = new Vector2(4, 1);
-                    label.rectTransform.offsetMax = new Vector2(-4, -1);
-                    label.resizeTextForBestFit = true;
-                    label.resizeTextMinSize = 9;
-                    label.resizeTextMaxSize = label.fontSize;
-                }
-            }
-        }
-
-        RectTransform draftControls;
-        /// <summary>튜토리얼 배치 담당이 읽는 기존 햄버거 탭의 실제 영역. 생성 전 null이며 조립 상태를 바꾸지 않는다.</summary>
-        public RectTransform DraftControls => draftControls;
 
         private bool CanUseInput(bool allowTutorialExit = false)
         {
@@ -391,7 +358,7 @@ namespace CookAndRun.Cooking
             RefreshFinishButton();
             if(tutorialPlan!=null)RefreshHighlight();
             if (Time.frameCount <= initializedFrame || !CanUseInput()) return;
-            if (tutorialPlan != null && TutorialControls.Pressed(TutorialControl.AssemblyFinish))
+            if (TutorialControls.Pressed(TutorialControl.AssemblyFinish))
             {
                 OnFinishClicked();
                 return;

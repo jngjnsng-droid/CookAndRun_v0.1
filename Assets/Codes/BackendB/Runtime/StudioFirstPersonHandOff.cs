@@ -35,11 +35,13 @@ namespace CookAndRun.Delivery
         Renderer[] playerRenderers;
         GameObject courierCostume;
         Text instruction, contentsTitle;
+        Button nextDelivery;
         StudioPaymentView payment;
         readonly System.Collections.Generic.List<Material> methodTextMaterials = new System.Collections.Generic.List<Material>();
         bool reacting;
         float reactionRemaining;
         int paymentFrame;
+        readonly DeliveryKeyboardFocus keyboardFocus = new DeliveryKeyboardFocus();
 
         /// <summary>복도 담당이 이동 입력 전에 읽는다. 봉투 선택부터 반응 종료까지 true다.</summary>
         public bool IsOpen => isActiveAndEnabled;
@@ -148,7 +150,9 @@ namespace CookAndRun.Delivery
             contents=Instantiate(scene.view.tooltip,layout,false).GetComponent<RectTransform>();
             contents.name="Contents";
             contents.localScale=Vector3.one;
-            DeliverySharedArtwork.Place(contents,new Vector2(-123,-90),new Vector2(310,310*pack.contentsPanel.rect.height/pack.contentsPanel.rect.width));
+            const float contentsWidth = 380;
+            float contentsHeight = contentsWidth * pack.contentsPanel.rect.height / pack.contentsPanel.rect.width;
+            DeliverySharedArtwork.Place(contents, new Vector2(-12, -344 + contentsHeight / 2), new Vector2(contentsWidth, contentsHeight));
             contentsTitle=ClonedComponent(scene.view.contentsTitle,scene.view.tooltip.transform,contents);
             contentsList=ClonedComponent(scene.view.contents,scene.view.tooltip.transform,contents);
             contentsList.art=art;
@@ -200,7 +204,7 @@ namespace CookAndRun.Delivery
             contents.gameObject.SetActive(true);
             string note = run.ReadBagNote(id);
             contentsTitle.text=DeliverySharedArtwork.BagHeading(number,note);
-            contentsList.Show(bag.contents,true);
+            contentsList.Show(bag.contents);
             contentsList.LayoutArtwork(contents.GetComponent<Image>());
             foreach(var text in contents.GetComponentsInChildren<Text>(true)) text.color=Ivory;
             // 공용 재료 스크롤의 밝은 바탕만 5번 톤으로 맞춘다. 음식·선택 체크의 원색은 유지한다.
@@ -282,7 +286,8 @@ namespace CookAndRun.Delivery
             Caption(summary,"Room",run.DestinationLabel(order.destinationId),new Vector2(0,54),new Vector2(320,35),21);
             Caption(summary,"Result","음식 · 배달 조건 일치",new Vector2(0,10),new Vector2(320,40),22);
             Caption(summary,"Count",$"정확한 배달   {room} / 3",new Vector2(0,-36),new Vector2(320,36),20);
-            Button(summary,"Next","확인 · 다음 배달",new Vector2(0,-94),new Vector2(288,46),Close);
+            nextDelivery = Button(summary,"Next","확인 · 다음 배달",new Vector2(0,-94),new Vector2(288,46),Close);
+            DeliverySharedArtwork.ShowNextDeliveryShortcut(nextDelivery, nextDelivery.GetComponentInChildren<Text>());
         }
         void Update()
         {
@@ -292,7 +297,9 @@ namespace CookAndRun.Delivery
             if (summary != null)
             {
                 if(run.Ended || flow.Session.State==SessionState.Result) Close();
-                else if(flow.CanAcceptActions && Keyboard.current?.fKey.wasPressedThisFrame==true) Close();
+                else if (flow.CanAcceptActions && Keyboard.current is Keyboard resultKeyboard &&
+                    (resultKeyboard.fKey.wasPressedThisFrame || resultKeyboard.spaceKey.wasPressedThisFrame))
+                    nextDelivery.onClick.Invoke();
                 return;
             }
             if (flow.IsSystemMenuOpen || flow.Session.IsPaused) return;
@@ -338,7 +345,12 @@ namespace CookAndRun.Delivery
                 Close();
             }
             else if (payment.IsOpen && !NeedsChange && Time.frameCount != paymentFrame &&
-                     keyboard.fKey.wasPressedThisFrame) Confirm();
+                     keyboard.fKey.wasPressedThisFrame && !keyboardFocus.HasFocusWithin(payment.transform)) Confirm();
+            else
+            {
+                var current = payment.IsOpen ? payment.transform : methods.gameObject.activeSelf ? methods : bags;
+                keyboardFocus.Read(current.GetComponentsInChildren<Button>());
+            }
         }
 
         void LateUpdate() => Fit();

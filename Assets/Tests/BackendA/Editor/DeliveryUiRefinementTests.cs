@@ -140,12 +140,12 @@ public sealed class DeliveryUiRefinementTests
         var type=AppDomain.CurrentDomain.GetAssemblies().Select(a=>a.GetType("CookAndRun.Cooking.BurgerAssemblyOverlay")).First(t=>t!=null);
         Assert.IsTrue((bool)type.GetMethod("TryOpen").Invoke(null,null));yield return null;yield return null;
         var assembly=Find("BurgerAssemblyController");var guide=Find("GuidedKitchenTutorial");
-        var tabs=(RectTransform)assembly.GetType().GetProperty("DraftControls").GetValue(assembly);
+        Assert.IsNull(GameObject.Find("UndoShortcutHint"));
+        Assert.IsNull(GameObject.Find("UndoIngredient"));
         var card=((GameObject)Field(guide,"panel")).transform as RectTransform;var root=guide.transform as RectTransform;
         foreach(var size in new[]{new Vector2Int(960,540),new Vector2Int(1280,720)})using(new LayoutSize(size.x,size.y)) {
             yield return null;yield return null;Canvas.ForceUpdateCanvases();
             Rect cardBounds=DeliveryUiLayout.Bounds(card,root);
-            Assert.IsNull(tabs,"튜토리얼은 한 버거만 연습하므로 본편 초안 탭을 숨긴다.");
             var toolbarButton = (Button)assembly.GetType().GetProperty("TutorialFinishButton").GetValue(assembly);
             Assert.Greater(cardBounds.center.x, root.rect.center.x);
             Assert.Less(cardBounds.yMax, DeliveryUiLayout.Bounds((RectTransform)toolbarButton.transform, root).yMin);
@@ -220,7 +220,7 @@ public sealed class DeliveryUiRefinementTests
             yield return null;yield return null;MarkerPointsAt(guide,DeliveryUiLayout.ImageBounds(finish.image,root));
             Assert.Greater(guide.GetComponent<Canvas>().sortingOrder,finish.GetComponentInParent<Canvas>().sortingOrder);
             Assert.IsFalse(guide.GetComponent<GraphicRaycaster>().enabled);
-            Assert.IsFalse(DeliveryUiLayout.Bounds(((Image)Field(guide,"targetArrow")).rectTransform,root).Overlaps(DeliveryUiLayout.Bounds(tabs,root)));
+
         }
         finish.onClick.Invoke();yield return null;
         Assert.IsTrue((bool)assembly.GetType().GetProperty("TutorialExitReady").GetValue(assembly));
@@ -333,7 +333,7 @@ public sealed class DeliveryUiRefinementTests
         c.Close();
         Assert.IsNull(Object.FindFirstObjectByType<DeliveryMinimap>());Assert.IsTrue(c.RequestsRead);
         var meal=new Meal();meal.foods.Add(new Amount("burger","햄버거"));meal.foods.Add(new Amount("zero-cola","제로 콜라"));meal.foods.Add(new Amount("fries","감자튀김"));
-        meal.burgers.Add(new Burger {ingredients={new Amount("bun","빵",2),new Amount("cheese","치즈",2),new Amount("patty","패티")}});
+        meal.burgers.Add(new Burger {ingredients={new Amount("bun","빵",2),new Amount("cheese","치즈",2),new Amount("patty","패티"),new Amount("ketchup","케첩"),new Amount("mustard","머스터드"),new Amount("mayonnaise","마요네즈"),new Amount("toycar","장난감 자동차"),new Amount("kimchi","김치"),new Amount("doenjang","된장"),new Amount("tofu","두부"),new Amount("seaweed","김")}});
         var bag=new Bag {id="actual-layout",contents=meal};
         foreach(var size in new[]{new Vector2Int(960,540),new Vector2Int(1280,720)})using(new LayoutSize(size.x,size.y)) {
             c.view.ShowTooltip(bag);yield return null;yield return null;Canvas.ForceUpdateCanvases();
@@ -341,16 +341,27 @@ public sealed class DeliveryUiRefinementTests
             InArt(c.view.contentsTitle.rectTransform,background,new Rect(128,278,805,72));
             InArt(c.view.contents.foodContent.parent as RectTransform,background,new Rect(125,503,810,235));
             InArt(c.view.contents.burgerLabel.rectTransform,background,new Rect(230,920,600,64));
-            InArt(c.view.contents.scroll.viewport,background,new Rect(125,1015,810,272));
+            InArt(c.view.contents.scroll.viewport,background,new Rect(125,993,810,308));
             Assert.IsFalse(DeliveryUiLayout.Bounds(card.transform as RectTransform,canvas).Overlaps(DeliveryUiLayout.Bounds(background.rectTransform,canvas)));
             foreach(var row in c.view.contents.rows.Where(r=>r.root.activeInHierarchy)) {
                 var label=DeliveryUiLayout.Bounds(row.label.rectTransform,canvas);
                 Assert.IsFalse(label.Overlaps(DeliveryUiLayout.Bounds(row.quantity.rectTransform,canvas)));
                 Assert.IsFalse(label.Overlaps(DeliveryUiLayout.Bounds(row.icon.rectTransform,canvas)));
-                if(row.icon.enabled)Assert.IsNotNull(row.icon.sprite);
+                Assert.IsTrue(row.icon.enabled, row.label.text);
+                Assert.IsNotNull(row.icon.sprite, row.label.text);
+                Assert.IsFalse(row.status != null && row.status.gameObject.activeSelf, row.label.text);
                 Assert.IsNotEmpty(row.label.text,"실제 재료 이름을 텍스트로 표시한다");
             }
         }
+        var oversized = new Meal();
+        for (int i = 0; i < 6; i++) oversized.burgers.Add(meal.burgers[0]);
+        c.view.contents.Show(oversized);
+        c.view.contents.LayoutArtwork(c.view.tooltip.GetComponent<Image>());
+        Assert.IsTrue(c.view.contents.next.gameObject.activeSelf);
+        Assert.IsTrue(c.view.contents.next.interactable);
+        c.view.contents.next.onClick.Invoke();
+        Assert.Greater(c.view.contents.content.anchoredPosition.y, 0);
+        Assert.IsTrue(c.view.contents.previous.interactable);
         c.view.HideTooltip();
         Assert.IsTrue(run.TryReceiveCookedBag(bag,run.AttemptToken));
         c.SendMessage("OpenOrder");yield return null;c.ChooseDelivery(DeliveryAction.Door);c.SelectBag(bag.id);
@@ -365,7 +376,7 @@ public sealed class DeliveryUiRefinementTests
             Assert.AreEqual(ingredientsBeforeHover,string.Join("|",c.view.contents.rows.Where(r=>r.root.activeInHierarchy).Select(r=>r.label.text+r.quantity.text)));
         }
         c.OpenConfirmation();yield return null;yield return null;
-        MarkerPointsAt(guide,DeliveryUiLayout.ImageBounds(c.view.primary.image,canvas));
+        MarkerPointsAt(guide,DeliveryUiLayout.ImageBounds(c.view.primary.image,canvas), outline: false);
         c.Close();
         foreach(var size in new[]{new Vector2Int(960,540),new Vector2Int(1280,720)})using(new LayoutSize(size.x,size.y)) {
             c.view.ShowReaction(ManyReasons(),"확인해 주세요.",false);c.view.ShowDeliveryOutcome(ManyReasons(),"주문에 맞게 음식을 다시 준비해 주세요.");

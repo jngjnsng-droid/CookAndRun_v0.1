@@ -1,5 +1,4 @@
 using CookAndRun.Audio;
-using CookAndRun.Progression;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine;
@@ -15,8 +14,6 @@ namespace CookAndRun.Presentation
         readonly Slider[] sliders = new Slider[3];
         readonly Text[] values = new Text[3];
         readonly Text[] muteLabels = new Text[3];
-        Button guide;
-        Text guideLabel;
         Text template;
         Button buttonTemplate;
         bool built;
@@ -84,16 +81,11 @@ namespace CookAndRun.Presentation
                 mute.onClick.AddListener(() => GamePreferences.SetMuted(channels[index], !GamePreferences.Muted(channels[index])));
             }
             template.gameObject.SetActive(false);
-            guide = CopyButton("PlayGuide", 0, -170, 540, 52, soundPage);
-            guideLabel = guide.GetComponentInChildren<Text>(); guideLabel.fontSize = 25;
-            guide.onClick.AddListener(() => GamePreferences.SetPlayGuideEnabled(!GamePreferences.PlayGuideEnabled));
-            var hint = Instantiate(template, soundPage); hint.gameObject.SetActive(true);
-            hint.text = "단계별 플레이 도움말 · 추후 적용 예정"; hint.fontSize = 19;
-            Place(hint.rectTransform, 0, -215, 610, 32);
             menu.fullscreen.transform.SetParent(soundPage, false);
             menu.fullscreen.GetComponentInChildren<Text>().color = new Color(1, .94f, .77f);
             Place(menu.fullscreen.GetComponent<RectTransform>(), 0, -258, 380, 40);
             Place(buttonTemplate.GetComponent<RectTransform>(), 0, -318, 380, 55);
+            CenterButtonLabel(buttonTemplate);
             BuildControls();
             ShowSound();
             Refresh();
@@ -112,10 +104,10 @@ namespace CookAndRun.Presentation
         void BuildControls()
         {
             controlsPage = CreatePage("ControlSettings");
-            soundTab = CopyButton("SoundTab", -145, 215, 270, 42);
+            soundTab = CopyButton("SoundTab", -145, 215, 270, 54);
             soundTab.GetComponentInChildren<Text>().text = "사운드";
             soundTab.onClick.AddListener(ShowSound);
-            controlsTab = CopyButton("ControlsTab", 145, 215, 270, 42);
+            controlsTab = CopyButton("ControlsTab", 145, 215, 270, 54);
             controlsTab.GetComponentInChildren<Text>().text = "조작법";
             controlsTab.onClick.AddListener(() =>
             {
@@ -124,7 +116,7 @@ namespace CookAndRun.Presentation
             });
 
             string[] rows = { "조립 · 햄버거 완성", "포장 · 위로 이동", "포장 · 아래로 이동",
-                "포장 · 왼쪽으로 이동", "포장 · 오른쪽으로 이동", "포장 · 선택 / 해제", "포장 · 봉투에 담기" };
+                "포장 · 왼쪽으로 이동", "포장 · 오른쪽으로 이동", "상호작용", "포장 · 봉투에 담기" };
             for (int i = 0; i < rows.Length; i++)
             {
                 var action = (TutorialControl)i;
@@ -135,8 +127,10 @@ namespace CookAndRun.Presentation
                 if (alternate) AddBinding(action, true, 235, y);
             }
             bindingHint = ControlLabel("바꿀 키를 클릭하세요.", 0, -212, 636, TextAnchor.MiddleCenter);
-            var reset = CopyButton("ResetControls", 0, -264, 250, 43, controlsPage);
-            reset.GetComponentInChildren<Text>().text = "기본 조작키 복원";
+            var reset = CopyButton("ResetControls", 0, -266, 272, 48, controlsPage);
+            var resetLabel = reset.GetComponentInChildren<Text>();
+            resetLabel.text = "기본 조작키 복원";
+            resetLabel.fontSize = 22;
             reset.onClick.AddListener(() =>
             {
                 TutorialControls.Reset();
@@ -191,10 +185,6 @@ namespace CookAndRun.Presentation
 
         void ShowPage(bool showControls)
         {
-            bool tutorial = GameplayLoadingBridge.IsTutorialMode;
-            soundTab.gameObject.SetActive(tutorial);
-            controlsTab.gameObject.SetActive(tutorial);
-            showControls &= tutorial;
             waitingForKey = null;
             soundPage.gameObject.SetActive(!showControls);
             controlsPage.gameObject.SetActive(showControls);
@@ -238,7 +228,19 @@ namespace CookAndRun.Presentation
             // 복제 원본의 뒤로 가기 persistent listener도 제거한다.
             button.onClick = new Button.ButtonClickedEvent();
             Place(button.GetComponent<RectTransform>(), x, y, w, h);
+            CenterButtonLabel(button);
             return button;
+        }
+        static void CenterButtonLabel(Button button)
+        {
+            var label = button.GetComponentInChildren<Text>();
+            label.alignment = TextAnchor.MiddleCenter;
+            var rect = label.rectTransform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.pivot = Vector2.one * .5f;
+            rect.offsetMin = new Vector2(10, 2);
+            rect.offsetMax = new Vector2(-10, -6);
         }
         static void Place(RectTransform rect, float x, float y, float w, float h)
         {
@@ -249,14 +251,13 @@ namespace CookAndRun.Presentation
         void OnDisable() { GamePreferences.Changed -= Refresh; PlayerPrefs.Save(); }
         void Refresh()
         {
-            if (!built || guideLabel == null) return;
+            if (!built) return;
             for (int i = 0; i < 3; i++) {
                 sliders[i].SetValueWithoutNotify(GamePreferences.Volume(channels[i]));
                 values[i].text = Mathf.RoundToInt(GamePreferences.Volume(channels[i]) * 100) + "%";
                 muteLabels[i].text = GamePreferences.Muted(channels[i]) ? "음소거 중" : "음소거";
                 muteLabels[i].color = GamePreferences.Muted(channels[i]) ? new Color(.7f,.18f,.08f) : new Color(.22f,.12f,.05f);
             }
-            guideLabel.text = "플레이 가이드   " + (GamePreferences.PlayGuideEnabled ? "ON" : "OFF");
         }
     }
 }

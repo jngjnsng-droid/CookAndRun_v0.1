@@ -109,12 +109,14 @@ namespace CookAndRun.Delivery
             selected=Mathf.Clamp(selected,0,ids.Length-1);displayedOrder=session.ReadOrder(ids[selected]);
             if(tabs!=null && !destinationMode) {
                 Clear(tabs);
+                float tabWidth = StudioAssembly ? 144 : UsesSectionTabs ? Mathf.Min(120*K,(PanelSize.x-24)/ids.Length-6) : 82;
+                float tabHeight = UsesSectionTabs ? 38*K : StudioAssembly ? 38 : 30;
+                float firstTab = ids.Length > 1 ? Stage1OrderBoard.TabKeySpace : 0;
                 for(int i=0;i<ids.Length;i++) {
                     int index=i;var order=session.ReadOrder(ids[i]);
                     string destination=run.DestinationLabel(order.destinationId);
                     var button=DeliveryReadableStyle.CreateButton(tabs,"Order"+i,(selected==i?"● ":"")+destination+(session.IsCompleted(ids[i])?" 완료":""));
-                    float tabWidth = StudioAssembly ? 144 : UsesSectionTabs ? Mathf.Min(120*K,(PanelSize.x-24)/ids.Length-6) : 82;
-                    Place((RectTransform)button.transform,i*(tabWidth+6),0,tabWidth,UsesSectionTabs ? 38*K : StudioAssembly ? 38 : 30);
+                    Place((RectTransform)button.transform,firstTab+i*(tabWidth+6),0,tabWidth,tabHeight);
                     if (UsesSectionTabs) SetTabTint(button, selected == i);
                     var text=button.GetComponentInChildren<Text>();DeliveryReadableStyle.TextStyle(text,13);
                     text.resizeTextForBestFit=true;text.resizeTextMinSize=UsesSectionTabs?F(15):StudioAssembly?18:readingWidth>0?13:10;
@@ -122,6 +124,8 @@ namespace CookAndRun.Delivery
                     text.fontSize=text.resizeTextMaxSize;
                     button.onClick.AddListener(() => SelectViewedOrder(index));
                 }
+                if (ids.Length > 1)
+                    Stage1OrderBoard.AddTabKeycaps(tabs, firstTab + ids.Length * (tabWidth + 6), tabHeight);
             }
             LayoutHeader();
             if(WrittenOrder)SchoolWrittenOrder(displayedOrder);
@@ -138,7 +142,7 @@ namespace CookAndRun.Delivery
             dirty = true;
             Refresh();
         }
-        void ShowSection(bool delivery)
+        internal void ShowSection(bool delivery)
         {
             if (!UsesSectionTabs || displayedOrder == null || showingDelivery == delivery) return;
             showingDelivery = delivery;
@@ -161,8 +165,8 @@ namespace CookAndRun.Delivery
             if (UsesSectionTabs)
             {
                 float sectionY = (tabs == null ? 45 : 91) * K;
-                LayoutSectionButton(foodTab, "음식 · 재료", 12, sectionY, !showingDelivery, K);
-                LayoutSectionButton(deliveryTab, "배달 조건", 12 + 164 * K, sectionY, showingDelivery, K);
+                LayoutSectionButton(foodTab, "음식 · 재료", 12, sectionY, !showingDelivery, K, art?.SectionKey(false));
+                LayoutSectionButton(deliveryTab, "배달 조건", 12 + 206 * K, sectionY, showingDelivery, K, art?.SectionKey(true));
                 top = sectionY + 48 * K;
             }
             Place(scroll.viewport,8,top,size.x-16,size.y-top-8);
@@ -180,13 +184,14 @@ namespace CookAndRun.Delivery
             button.targetGraphic.color = active ? new Color32(255, 230, 178, 255) : Color.white;
         }
 
-        static void LayoutSectionButton(Button button, string caption, float x, float y, bool active, float scale)
+        static void LayoutSectionButton(Button button, string caption, float x, float y, bool active, float scale, Sprite key)
         {
             SetTabTint(button, active);
-            Place((RectTransform)button.transform, x, y, 154 * scale, 40 * scale);
+            Place((RectTransform)button.transform, x, y, 194 * scale, 40 * scale);
             var label = button.GetComponentInChildren<Text>();
-            label.text = active ? "● " + caption : caption;
+            label.text = caption;
             DeliveryReadableStyle.TextStyle(label, Mathf.RoundToInt(21 * scale));
+            Stage1OrderBoard.LayoutSectionKey(button, key, 194 * scale, 40 * scale, active);
         }
         void DrawSection()
         {

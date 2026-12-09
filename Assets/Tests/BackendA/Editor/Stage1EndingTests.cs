@@ -145,7 +145,7 @@ public sealed class Stage1EndingTests
         try
         {
             var fill = GameObject.Find("SkipProgress").transform.Find("Fill").GetComponent<Image>();
-            Assert.AreEqual("space:skip", GameObject.Find("TutorialHint").GetComponent<Text>().text);
+            Assert.AreEqual("스페이스바-skip", GameObject.Find("TutorialHint").GetComponent<Text>().text);
             yield return null;
             InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Space));
             InputSystem.Update();

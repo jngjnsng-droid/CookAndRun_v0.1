@@ -28,10 +28,9 @@ namespace CookAndRun.Opening
         int attempt;
         bool captured, completed, released, skip;
         GameObject presentation;
-        Image banner;
+        CanvasGroup banner;
         CutsceneSkipRing skipRing;
         StageCutsceneDialogue dialogue;
-        CanvasGroup bannerGroup;
         CanvasGroup invoiceGroup;
         Image invoice, stampTool, stampImpact;
         AudioSource audioSource;
@@ -57,12 +56,12 @@ namespace CookAndRun.Opening
 
         void Update()
         {
-            if (skipRing != null && skipRing.PollWhile(captured && !released && !skip)) Skip();
+            if (skipRing != null && skipRing.PollWhile(captured && !released && !skip && !showingTitle)) Skip();
         }
         /// <summary>프론트 입력 담당: 연출 중 호출. 인자/반환 없음. 기존 복원 및 완료 경로로 진행하며 중복 보상을 지급하지 않는다.</summary>
         public void Skip()
         {
-            if (!captured || released || skip) return;
+            if (!captured || released || skip || showingTitle) return;
             skip = true;
             if (presentation != null) presentation.SetActive(false);
         }
@@ -77,7 +76,7 @@ namespace CookAndRun.Opening
             player = movement != null ? movement.GetComponent<SpriteRenderer>() : null;
             if (settings == null || player == null || player.sprite == null ||
                 view == null || settings.characterFrames == null || settings.characterFrames.Length != 12 ||
-                System.Array.Exists(settings.characterFrames, frame => frame == null) || settings.stageBanner == null ||
+                System.Array.Exists(settings.characterFrames, frame => frame == null) ||
                 settings.invoice == null || settings.overdueInvoice == null || settings.stampTool == null)
             {
                 Debug.LogError("Stage1Opening: 필수 연출 참조가 없어 기존 주문 시작으로 연결합니다.", this);
@@ -96,7 +95,11 @@ namespace CookAndRun.Opening
                 while (GameplayLoadingBridge.IsSceneLoading || GameplayLoadingBridge.IsTransitionActive) yield return null;
                 run = Stage1Run.Instance; if (run != null) run.EnsureStarted();
                 attempt = GameplayLoadingBridge.Stage1OpeningToken;
-                if (run != null && !run.IsTutorial && run.Batch != null) yield return Play();
+                if (run != null && !run.IsTutorial && run.Batch != null)
+                {
+                    yield return Play();
+                    yield return ShowBanner();
+                }
             }
             finally { Restore(); Release(); }
             completed = true;
@@ -165,6 +168,12 @@ namespace CookAndRun.Opening
                     ShowEffect(sprite, actor.transform.position + new Vector3(actorHeight * Mathf.Lerp(.38f, .6f, breathT), actorHeight * .42f), breathHeight, sighing);
                     effect.color = new Color(1, 1, 1, 1 - Mathf.InverseLerp(.7f, 1, breathT));
                 });
+                if (i == 6 && !skip)
+                {
+                    // 입김이 사라지면 눈을 감고 웅크린 컷을 유지하고, 그다음 고개를 든다.
+                    effect.enabled = false;
+                    yield return Animate(settings.afterSighHoldSeconds, null);
+                }
             }
             if (skip) yield break;
             Say(settings.resolveLine, StagePortrait.TutorialConfident); effect.enabled = false; effect.flipX = false; effect.color = Color.white;
@@ -194,14 +203,24 @@ namespace CookAndRun.Opening
                 view.transform.position = Vector3.Lerp(wide, cameraPosition, eased);
                 view.orthographicSize = Mathf.Lerp(wideSize, cameraSize, eased);
             });
-            if (skip) yield break;
-            RestoreActor(); // 같은 발 위치/몸체 크기에서 실제 플레이어로 전환한다. 입력 잠금은 배너 종료까지 유지.
+        }
+
+        IEnumerator ShowBanner()
+        {
+            if (skip)
+            {
+                presentation.SetActive(true);
+                view.transform.position = cameraPosition;
+                view.orthographicSize = cameraSize;
+                if (invoiceGroup != null) invoiceGroup.gameObject.SetActive(false);
+                Say(null);
+                effect.enabled = false;
+            }
+            RestoreActor(); // 제목이 사라질 때까지 입력 잠금을 유지한다.
             showingTitle = true;
             HideTitleUI();
-            banner.gameObject.SetActive(true); bannerGroup.alpha = 1;
-            yield return Animate(settings.bannerHoldSeconds, null);
-            yield return Animate(settings.bannerFadeSeconds, t => bannerGroup.alpha = 1 - t);
-            banner.gameObject.SetActive(false);
+            skipRing.SetVisible(false);
+            yield return StageOpeningBanner.Present(banner);
             RestoreTitleUI();
         }
 
@@ -329,10 +348,8 @@ namespace CookAndRun.Opening
             // 공통 로딩 페이드가 걷힐 때 첫 컷은 이미 고지서 구도다.
             invoiceGroup.alpha = 1;
             dialogue = new StageCutsceneDialogue(root, "Speech", "Dialogue");
-            banner = Rect("Stage1Banner", root, new Vector2(.5f, 1), settings.bannerPosition, settings.bannerSize).gameObject.AddComponent<Image>();
-            banner.rectTransform.pivot = new Vector2(.5f, 1);
-            banner.sprite = settings.stageBanner; banner.preserveAspect = true; banner.raycastTarget = false;
-            bannerGroup = banner.gameObject.AddComponent<CanvasGroup>(); banner.gameObject.SetActive(false);
+            banner = StageOpeningBanner.Create(root, 1);
+            banner.gameObject.SetActive(false);
             skipRing = CutsceneSkipRing.Create(root, DeliveryReadableStyle.GameFont);
             Say(null);
         }

@@ -20,8 +20,9 @@ namespace CookAndRun.Opening
         bool captured,released,skip; int attempt;
         Vector3 cameraPosition; float cameraSize,actorHeight;
         CutsceneSkipRing skipRing;
-        GameObject presentation; Image banner,fade; StageCutsceneDialogue dialogue;
-        CanvasGroup bannerGroup; AudioSource audioSource;
+        bool showingTitle;
+        GameObject presentation; Image fade; StageCutsceneDialogue dialogue;
+        CanvasGroup banner; AudioSource audioSource;
         readonly Dictionary<Canvas,bool> inventoryCanvases=new Dictionary<Canvas,bool>();
         bool Current => GameplayLoadingBridge.IsStage2OpeningPending &&
             GameplayLoadingBridge.Stage2OpeningToken==attempt;
@@ -36,12 +37,12 @@ namespace CookAndRun.Opening
         }
         void Update()
         {
-            if (skipRing != null && skipRing.PollWhile(Current && !skip && settings.allowSpaceSkip)) Skip();
+            if (skipRing != null && skipRing.PollWhile(Current && !skip && !showingTitle && settings.allowSpaceSkip)) Skip();
         }
         /// <summary>프론트 스킵 입력 담당: 재생 중 호출, 인자/반환 없음. 카메라/입력 복원 후 A에 현재 토큰을 한 번 완료 요청한다.</summary>
         public void Skip()
         {
-            if (!captured || released || skip) return;
+            if (!captured || released || skip || showingTitle) return;
             skip = true;
             if (presentation != null) presentation.SetActive(false);
         }
@@ -56,7 +57,7 @@ namespace CookAndRun.Opening
             {
                 bool valid=settings!=null && player!=null && player.sprite!=null && view!=null &&
                     settings.characterFrames!=null && settings.characterFrames.Length==12 &&
-                    !System.Array.Exists(settings.characterFrames,s=>s==null) && settings.stageBanner!=null;
+                    !System.Array.Exists(settings.characterFrames,s=>s==null);
                 if(valid)
                 {
                     yield return null;Capture();
@@ -69,7 +70,11 @@ namespace CookAndRun.Opening
                 while(Current && (GameplayLoadingBridge.IsSceneLoading || GameplayLoadingBridge.IsTransitionActive))yield return null;
                 if(!Current)yield break;
                 var run=Stage1Run.Instance;if(run!=null)run.EnsureStarted();
-                if(valid)yield return Play();
+                if(valid)
+                {
+                    yield return Play();
+                    if (Current) yield return ShowBanner();
+                }
                 else Debug.LogError("Stage2Opening: 필수 참조 누락. 기존 주문 시작으로 연결합니다.",this);
             }
             finally { Restore();Release(); }
@@ -139,11 +144,21 @@ namespace CookAndRun.Opening
             try { yield return Animate(settings.actorBlendSeconds,t=>{
                 actor.color=new Color(1,1,1,1-t);player.color=new Color(original.r,original.g,original.b,original.a*t);
             }); } finally { if(player!=null)player.color=original; }
-            if (skip || !Current) yield break;
-            RestoreActor();banner.gameObject.SetActive(true);bannerGroup.alpha=1;
-            yield return Animate(settings.bannerHoldSeconds,null);
-            yield return Animate(settings.bannerFadeSeconds,t=>bannerGroup.alpha=1-t);
-            banner.gameObject.SetActive(false);
+        }
+        IEnumerator ShowBanner()
+        {
+            showingTitle = true;
+            if (skip)
+            {
+                presentation.SetActive(true);
+                view.transform.position = cameraPosition;
+                view.orthographicSize = cameraSize;
+                fade.color = Color.clear;
+                Say(null);
+            }
+            RestoreActor();
+            skipRing.SetVisible(false);
+            yield return StageOpeningBanner.Present(banner);
         }
         IEnumerator Animate(float seconds,System.Action<float> update)
         {
@@ -172,10 +187,8 @@ namespace CookAndRun.Opening
             blocker.rectTransform.anchorMin = Vector2.zero; blocker.rectTransform.anchorMax = Vector2.one;
             blocker.color = Color.clear;
             dialogue = new StageCutsceneDialogue(root, "Speech", "Dialogue");
-            banner = Rect("Stage2Banner", root, new Vector2(.5f, 1), settings.bannerPosition, settings.bannerSize).gameObject.AddComponent<Image>();
-            banner.rectTransform.pivot = new Vector2(.5f, 1);
-            banner.sprite = settings.stageBanner; banner.preserveAspect = true; banner.raycastTarget = false;
-            bannerGroup = banner.gameObject.AddComponent<CanvasGroup>(); banner.gameObject.SetActive(false);
+            banner = StageOpeningBanner.Create(root, 2);
+            banner.gameObject.SetActive(false);
             fade=Rect("OpeningFade",root,Vector2.one*.5f,Vector2.zero,Vector2.zero).gameObject.AddComponent<Image>();
             fade.rectTransform.anchorMin=Vector2.zero;fade.rectTransform.anchorMax=Vector2.one;
             fade.rectTransform.offsetMin=fade.rectTransform.offsetMax=Vector2.zero;fade.color=Color.black;

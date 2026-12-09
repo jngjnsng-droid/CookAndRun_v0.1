@@ -37,7 +37,8 @@ namespace CookAndRun.Presentation
 
             var speaker = view.speaker = Child<Text>("Speaker", panel);
             DeliveryReadableStyle.TextStyle(speaker, 24);
-            speaker.text = "버거 셰프";
+            speaker.text = CookAndRun.Progression.GameplayLoadingBridge.PlayerName;
+            speaker.supportRichText = false;
             speaker.color = new Color(.52f, .21f, .06f);
             speaker.alignment = TextAnchor.MiddleLeft;
             SetTextBounds(speaker, 113, 148, false);
@@ -89,7 +90,7 @@ namespace CookAndRun.Presentation
         {
             portrait.texture = expression;
             portrait.enabled = expression != null;
-            speaker.text = speakerName;
+            speaker.text = speakerName == "버거 셰프" ? CookAndRun.Progression.GameplayLoadingBridge.PlayerName : speakerName;
             dialogue.text = line;
             if (nextButton != null) nextButton.gameObject.SetActive(showNext);
             gameObject.SetActive(true);

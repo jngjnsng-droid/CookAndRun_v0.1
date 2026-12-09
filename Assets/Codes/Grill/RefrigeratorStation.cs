@@ -96,9 +96,7 @@ namespace CookAndRun.Cooking
         {
             RefreshPrompt();
             if (!CanInteract()) return;
-            // 주문창을 열었을 때 1~3은 주문 조회에 우선 배정한다. 4번 음료는 계속 선택할 수 있다.
-            int first = CookAndRun.Delivery.Stage1Run.Instance?.hud?.OrderNumberShortcutsActive == true ? 3 : 0;
-            for (int i = first; i < 4; i++)
+            for (int i = 0; i < 4; i++)
                 if (Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1 + i)) || Input.GetKeyDown((KeyCode)((int)KeyCode.Keypad1 + i)))
                 { TryTakeDrink(i + 1); break; }
         }

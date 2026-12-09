@@ -169,16 +169,17 @@ namespace CookAndRun.Cooking
             if (CanUseOpenPacking)
             {
                 view.ReadOrderShortcuts();
-                if (GameplayLoadingBridge.IsTutorialMode) ReadTutorialPackingInput();
+                ReadPackingKeyboardInput();
             }
         }
-        private void ReadTutorialPackingInput()
+        private void ReadPackingKeyboardInput()
         {
             if (TutorialControls.Pressed(TutorialControl.PackingUp)) view.MoveFoodFocus(0, -1);
             else if (TutorialControls.Pressed(TutorialControl.PackingDown)) view.MoveFoodFocus(0, 1);
             else if (TutorialControls.Pressed(TutorialControl.PackingLeft)) view.MoveFoodFocus(-1, 0);
             else if (TutorialControls.Pressed(TutorialControl.PackingRight)) view.MoveFoodFocus(1, 0);
-            else if (TutorialControls.Pressed(TutorialControl.PackingSelect)) view.ToggleFocusedFood();
+            else if (UnityEngine.InputSystem.Keyboard.current?.fKey.wasPressedThisFrame == true ||
+                TutorialControls.Pressed(TutorialControl.PackingSelect)) view.ToggleFocusedFood();
             else if (TutorialControls.Pressed(TutorialControl.PackingFinish)) TryPackSelected();
         }
         /// <summary>포장대 F/버튼 담당이 호출. 가까운 기구 우선권과 입력 허용 조건을 만족할 때 완성 음식 전부 이동한다.

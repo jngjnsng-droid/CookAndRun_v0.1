@@ -99,7 +99,7 @@ namespace CookAndRun.Presentation
                 {
                     rect.anchorMin = new Vector2(0.5f, 0.5f);
                     rect.anchorMax = new Vector2(0.5f, 0.5f);
-                    rect.anchoredPosition = new Vector2(0f, 110f - i * 78f);
+                    rect.anchoredPosition = new Vector2(0f, 145f - i * 78f);
                     rect.sizeDelta = new Vector2(444f, 68f);
                 }
                 // 프리팹에 저장된 예전 메뉴 순서의 콜백까지 교체한다.
@@ -119,6 +119,14 @@ namespace CookAndRun.Presentation
             {
                 if (child.name.StartsWith("PauseChoice") && !keep.Contains(child)) DestroyImmediate(child.gameObject);
             }
+        }
+        void LateUpdate()
+        {
+            if (!choices.activeInHierarchy) return;
+            var menu = (RectTransform)choices.transform;
+            var available = ((RectTransform)panel.transform).rect.size - Vector2.one * 32;
+            float scale = Mathf.Clamp(Mathf.Min(available.x / menu.rect.width, available.y / menu.rect.height), .1f, 1);
+            menu.localScale = Vector3.one * scale;
         }
         void Loaded(Scene scene, LoadSceneMode mode) { if (mode == LoadSceneMode.Single && (settingsOpenedDirectly || GameplayLoadingBridge.IsSystemMenuOpen || opening)) ResumeGame(); }
         void Update()

@@ -76,6 +76,14 @@ namespace CookAndRun.Opening
             // 오프닝 중에는 실제 경기 시계를 멈추고, 독립 프리뷰에서는 종료 후에도 보류한다.
             GameplayLoadingBridge.HoldStage5PreviewClock(this,true);
             yield return Play();
+            if (Current && skip && GameplayLoadingBridge.BusinessFlow.IsEditorCutscenePreview)
+            {
+                dialogue.Show(null);
+                fade.color = Color.clear;
+                ShowKitchen();
+                SetCamera(chef.transform.position.x, kitchenBounds.size.y * .5f);
+                yield return ShowTitle();
+            }
             skipRing.SetVisible(false);
             skipRing = null;
             if(Current) {
@@ -87,14 +95,14 @@ namespace CookAndRun.Opening
         /// <summary>프론트/테스트: 재생 중 Space 또는 스킵 요청. 인자/반환 없음. 두 인물 배치 후 A 완료 요청을 한 번만 보낸다.</summary>
         public void Skip()
         {
-            if (ready || skip || skipRing == null || fade == null || !Current) return;
+            if (ready || skip || skipRing == null || fade == null || !Current || Phase == "Banner") return;
             skip = true;
             skipRing.SetVisible(false);
             fade.color = Color.black;
         }
         void Update()
         {
-            if (skipRing != null && skipRing.PollWhile(!ready && !completed && !skip && Current)) Skip();
+            if (skipRing != null && skipRing.PollWhile(!ready && !completed && !skip && Current && Phase != "Banner")) Skip();
             var keyboard=Keyboard.current;
             if(keyboard==null)return;
             if(keyboard.escapeKey.wasPressedThisFrame){GameplayLoadingBridge.ReturnToStageSelection();return;}
@@ -221,29 +229,15 @@ namespace CookAndRun.Opening
             yield return Wait(.2f);
             yield return Wait(.8f,t=>fade.color=new Color(0,0,0,1-t));
             CookAndRun.Presentation.SceneTransition.RevealCoveredMusic();
-            yield return ShowTitle();
+            if (!skip) yield return ShowTitle();
         }
         IEnumerator ShowTitle()
         {
-            if(!Current || skip)yield break;
+            if(!Current)yield break;
+            skipRing.SetVisible(false);
             Phase="Banner";
-            var previous=Resources.Load<Stage2OpeningSettings>("Stage2OpeningSettings");
-            var art=Resources.Load<CookAndRun.Delivery.DeliveryArtAssets>("DeliveryUiArtwork");
-            var panel=CutsceneOverlay.CreateImage("Stage5Banner",ui.transform);
-            panel.sprite=art!=null?art.stageInfoPanel:null;panel.preserveAspect=true;panel.raycastTarget=false;
-            var rect=panel.rectTransform;rect.anchorMin=rect.anchorMax=rect.pivot=new Vector2(.5f,1);
-            rect.anchoredPosition=previous!=null?previous.bannerPosition:new Vector2(0,-56);
-            rect.sizeDelta=previous!=null?previous.bannerSize:new Vector2(760,190);
-            var label=new GameObject("Stage5Title",typeof(RectTransform),typeof(Text)).GetComponent<Text>();
-            label.transform.SetParent(rect,false);label.rectTransform.anchorMin=Vector2.zero;label.rectTransform.anchorMax=Vector2.one;
-            label.rectTransform.offsetMin=label.rectTransform.offsetMax=Vector2.zero;
-            label.font=CookAndRun.Delivery.DeliveryReadableStyle.GameFont;label.fontSize=36;
-            label.alignment=TextAnchor.MiddleCenter;label.color=new Color(.22f,.1f,.04f);label.text="STAGE 5";label.raycastTarget=false;
-            var group=panel.gameObject.AddComponent<CanvasGroup>();
-            skipRing.transform.parent.SetAsLastSibling();
-            yield return Wait(previous!=null?previous.bannerHoldSeconds:3);
-            yield return Wait(previous!=null?previous.bannerFadeSeconds:1,t=>group.alpha=1-t);
-            panel.gameObject.SetActive(false);
+            var banner = CookAndRun.Delivery.StageOpeningBanner.Create((RectTransform)ui.transform, 5);
+            yield return CookAndRun.Delivery.StageOpeningBanner.Present(banner);
         }
         void ShowKitchen()
         {

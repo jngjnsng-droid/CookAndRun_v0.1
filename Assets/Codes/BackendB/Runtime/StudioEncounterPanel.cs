@@ -41,7 +41,7 @@ namespace CookAndRun.Delivery
             spaceKey = Box(panel, "Space 키캡", 85, 34, Color.white);
             spaceKey.anchoredPosition = new Vector2(-163, -31);
             DeliverySharedArtwork.Panel(spaceKey.gameObject);
-            var spaceCaption = DeliverySharedArtwork.Label(spaceKey, "키 이름", "SPACE", Vector2.zero, new Vector2(76, 29), 15);
+            var spaceCaption = DeliverySharedArtwork.Label(spaceKey, "키 이름", "스페이스바", Vector2.zero, new Vector2(76, 29), 14);
             spaceCaption.alignment = TextAnchor.MiddleCenter;
             track = Box(panel, "조작 게이지", TrackWidth, 16, new Color32(98, 82, 78, 255));
             track.anchoredPosition = new Vector2(0, 0);

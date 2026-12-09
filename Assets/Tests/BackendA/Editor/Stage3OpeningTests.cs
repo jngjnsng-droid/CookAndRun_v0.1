@@ -151,7 +151,7 @@ public sealed class Stage3OpeningTests
             }
 
         }
-        yield return CheckTitleUntilGameplay(flow,skip);
+        yield return CheckTitleUntilGameplay(flow);
         yield return null;
         Assert.AreEqual("Kitchen",SceneManager.GetActiveScene().name);Assert.IsTrue(flow.CanAcceptActions);
         Assert.AreEqual(1,Time.timeScale);Assert.IsTrue(player.enabled);Assert.IsTrue(player.GetComponent<Rigidbody2D>().simulated);
@@ -162,7 +162,7 @@ public sealed class Stage3OpeningTests
         Assert.AreEqual(1,run.Batch.BatchNumber);Assert.IsNull(Object.FindFirstObjectByType(OpeningType));
         if(!skip)Capture("OrdersReady");
     }
-    static IEnumerator CheckTitleUntilGameplay(Flow flow,bool skip)
+    static IEnumerator CheckTitleUntilGameplay(Flow flow)
     {
         bool wasVisible=false;
         int appearances=0;
@@ -171,26 +171,22 @@ public sealed class Stage3OpeningTests
             if(title!=null && !wasVisible)
             {
                 appearances++;
-                var banner=title.GetComponent<Image>();
-                var reference=Resources.Load<ScriptableObject>("Stage2OpeningSettings");
-                Assert.AreEqual(new Vector2(.5f,1),banner.rectTransform.anchorMin);
-                Assert.AreEqual(new Vector2(.5f,1),banner.rectTransform.pivot);
-                Assert.AreEqual(Field<Vector2>(reference,"bannerPosition"),banner.rectTransform.anchoredPosition);
-                Assert.AreEqual(Field<Vector2>(reference,"bannerSize"),banner.rectTransform.sizeDelta);
-                var referenceSprite = Field<Sprite>(reference, "stageBanner");
-                Assert.AreSame(referenceSprite, banner.sprite);
-                Assert.IsFalse(banner.enabled, "원본 배너에 그려진 Stage 2 문구는 표시하지 않는다.");
-                var artwork = title.GetComponentsInChildren<RawImage>();
-                Assert.IsNotEmpty(artwork);
-                Assert.IsTrue(artwork.All(piece => piece.texture == referenceSprite.texture && !piece.raycastTarget));
+                var banner = title.GetComponent<RawImage>();
+                Assert.AreEqual(new Vector2(.5f, 1), banner.rectTransform.anchorMin);
+                Assert.AreEqual(new Vector2(.5f, 1), banner.rectTransform.pivot);
+                Assert.AreEqual(new Vector2(0, -56), banner.rectTransform.anchoredPosition);
+                Assert.AreEqual(new Vector2(570, 142.5f), banner.rectTransform.sizeDelta);
+                Assert.AreSame(Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork").stageInfoPanel.texture, banner.texture);
+                Assert.IsFalse(banner.raycastTarget);
                 Assert.IsNull(GameObject.Find("Dialogue"),"마지막 오프닝 대사가 끝난 뒤 제목을 표시한다.");
                 var number = title.transform.Find("StageBannerNumber").GetComponent<Text>();
                 var subtitle = title.transform.Find("StageBannerTitle").GetComponent<Text>();
                 Assert.AreEqual("STAGE 3", number.text);
-                Assert.AreEqual("드리우는 그림자", subtitle.text);
+                Assert.AreEqual("다가오는 그림자", subtitle.text);
                 foreach (var label in new[] { number, subtitle })
                 {
-                    Assert.AreSame(Field<Font>(reference, "dialogueFont"), label.font);
+                    Assert.AreSame(DeliveryReadableStyle.GameFont, label.font);
+                    Assert.AreEqual(FontStyle.Bold, label.fontStyle);
                     Assert.LessOrEqual(label.preferredWidth, label.rectTransform.rect.width);
                     Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height);
                 }
@@ -200,7 +196,7 @@ public sealed class Stage3OpeningTests
             Assert.IsNull(GameObject.Find("Stage3TitleCanvas"),"규칙 안내에서 오프닝 제목을 다시 띄우지 않는다.");
             return !flow.IsStage3OpeningPending && flow.CanAcceptActions;
         });
-        Assert.AreEqual(skip?0:1,appearances,"전체 재생에서 제목을 한 번만 표시한다.");
+        Assert.AreEqual(1,appearances,"오프닝 재생/스킵 모두 제목을 한 번 표시한다.");
         Assert.IsNull(GameObject.Find("Stage3Banner"));
     }
     static void Capture(string name)

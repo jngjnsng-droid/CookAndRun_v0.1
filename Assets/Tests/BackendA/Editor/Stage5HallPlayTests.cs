@@ -129,7 +129,7 @@ public sealed class Stage5HallPlayTests
         var deliveryTitle = (Text)typeof(StudioOrderBoard).GetField("title", flags).GetValue(delivery);
         Assert.IsTrue(deliveryTitle.gameObject.activeSelf);
         Assert.IsFalse(kitchenTitle.gameObject.activeSelf);
-        yield return CheckOrderBoardNumberInput(run);
+        yield return CheckOrderBoardTabInput(run);
 
         yield return SceneManager.LoadSceneAsync("Stage5_Kitchen");
         yield return Until(() => GameFlowController.Instance.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive);
@@ -141,7 +141,7 @@ public sealed class Stage5HallPlayTests
         Assert.IsFalse(deliveryTitle.gameObject.activeSelf);
     }
 
-    static IEnumerator CheckOrderBoardNumberInput(Stage1Run run)
+    static IEnumerator CheckOrderBoardTabInput(Stage1Run run)
     {
         var original = InputSystem.settings;
         var settings = Object.Instantiate(original);
@@ -153,11 +153,15 @@ public sealed class Stage5HallPlayTests
         try
         {
             int deliveryOrder = run.SelectedOrder;
-            yield return Tap(run.hud, keyboard, Key.Digit2);
-            Assert.AreEqual(1, run.ViewedOrderIndex);
-            yield return Tap(run.hud, keyboard, Key.Numpad3);
+            yield return Tap(run.hud, keyboard, Key.Q);
             Assert.AreEqual(2, run.ViewedOrderIndex);
-            yield return Tap(run.hud, keyboard, Key.Digit1);
+            yield return Tap(run.hud, keyboard, Key.E);
+            Assert.AreEqual(0, run.ViewedOrderIndex);
+            yield return Tap(run.hud, keyboard, Key.E);
+            Assert.AreEqual(1, run.ViewedOrderIndex);
+            yield return Tap(run.hud, keyboard, Key.E);
+            Assert.AreEqual(2, run.ViewedOrderIndex);
+            yield return Tap(run.hud, keyboard, Key.E);
             Assert.AreEqual(0, run.ViewedOrderIndex);
             Assert.AreEqual(deliveryOrder, run.SelectedOrder);
         }
@@ -771,7 +775,9 @@ public sealed class Stage5HallPlayTests
                 if(room<3)
                 {
                     yield return Until(() => guest.transform.Find("Desk/DeliveryResult")!=null);
-                    Click(guest,"Next");
+                    var shortcut = guest.transform.Find("Desk/DeliveryResult/Next/NextDeliveryShortcut").GetComponent<Text>();
+                    Assert.AreEqual("스페이스바", shortcut.text);
+                    yield return Tap(guest, keyboard, Key.Space);
                 }
                 yield return Until(() => race.CompletedRooms == room && (guest == null || !guest.IsOpen));
                 if (room < 3)

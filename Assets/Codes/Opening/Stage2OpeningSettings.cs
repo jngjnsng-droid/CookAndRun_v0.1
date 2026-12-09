@@ -18,10 +18,9 @@ namespace CookAndRun.Opening
         [Min(.01f)] public float fadeSeconds=.6f,sleepSeconds=1.5f,sleepFrameSeconds=.6f;
         public float[] frameSeconds={.6f,.6f,.16f,.22f,.45f,.55f,.4f,.5f,.45f,.6f,.45f,.55f};
         [Min(0)] public float finalHoldSeconds=.5f;
-        [Min(.01f)] public float returnCameraSeconds=1.2f,actorBlendSeconds=.35f,bannerHoldSeconds=3f,bannerFadeSeconds=1f;
+        [Min(.01f)] public float returnCameraSeconds=1.2f,actorBlendSeconds=.35f;
         [Min(1)] public float referenceHeightPixels=292f,cameraPadding=1.2f;
         [Min(.1f)] public float characterScale=.97f;
-        public Vector2 bannerSize=new Vector2(760,190),bannerPosition=new Vector2(0,-56);
         public bool allowSpaceSkip=true;
     }
 }

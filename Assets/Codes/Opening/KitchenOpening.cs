@@ -21,7 +21,7 @@ namespace CookAndRun.Opening
         private readonly Dictionary<Canvas, bool> inventoryVisibility = new Dictionary<Canvas, bool>();
         private Camera view;
         private CinemachineBrain brain;
-        private bool brainWasEnabled, animatorWasEnabled, holding, restored;
+        private bool brainWasEnabled, animatorWasEnabled, holding, restored, showingTitle;
         private AnimatorUpdateMode animatorUpdateMode;
         private Animator animator;
         private SpriteRenderer actor, playerRenderer;
@@ -241,6 +241,7 @@ namespace CookAndRun.Opening
             Say(null);
             yield return MoveCamera(closePosition, closeSize, cameraPosition, cameraSize, 0.8f);
             yield return FinishSceneTransition();
+            yield return ShowStageBanner();
             CompleteOpening();
         }
 
@@ -248,6 +249,17 @@ namespace CookAndRun.Opening
         {
             while (GameplayLoadingBridge.IsSceneSwitching || GameplayLoadingBridge.IsTransitionActive)
                 yield return null;
+        }
+
+        private IEnumerator ShowStageBanner()
+        {
+            showingTitle = true;
+            skipRing.SetVisible(false);
+            actor.gameObject.SetActive(false);
+            playerRenderer.sprite = originalSprite;
+            playerRenderer.enabled = playerWasVisible;
+            var banner = CookAndRun.Delivery.StageOpeningBanner.Create((RectTransform)canvas.transform, 0);
+            yield return CookAndRun.Delivery.StageOpeningBanner.Present(banner);
         }
 
         private void CompleteOpening()
@@ -458,7 +470,7 @@ namespace CookAndRun.Opening
         /// <summary>프론트 입력 담당: 오프닝 중 호출. 인자/반환 없음. 현재 화면을 짧게 페이드 아웃/인한 뒤 연출을 건너뛴다. 전환 중 중복/시스템 메뉴 요청은 무시하고 첫 주문 확인은 유지한다.</summary>
         public void Skip()
         {
-            if (!holding || restored || skip || GameplayLoadingBridge.IsSystemMenuOpen) return;
+            if (!holding || restored || skip || showingTitle || GameplayLoadingBridge.IsSystemMenuOpen) return;
             if (blocker == null) return;
             skip = true;
             // 걷기는 별도 Animator에서 재생되므로 스토리 코루틴과 함께 바로 멈춘다.
@@ -491,6 +503,7 @@ namespace CookAndRun.Opening
             // 주방 로딩이 먼저 끝나야 첫 주문을 받을 수 있다.
             yield return FinishSceneTransition();
             yield return FadeSkip(1, 0, .4f);
+            yield return ShowStageBanner();
             // 화면이 밝아질 때까지 기존 로딩 잠금을 유지해 이동/첫 주문 입력을 차단한다.
             CompleteOpening();
         }
@@ -510,7 +523,7 @@ namespace CookAndRun.Opening
         }
         private void Update()
         {
-            if (skipRing != null && skipRing.PollWhile(holding && !restored && !skip)) Skip();
+            if (skipRing != null && skipRing.PollWhile(holding && !restored && !skip && !showingTitle)) Skip();
         }
         private void LateUpdate()=>PositionNotice();
         private void PositionNotice()

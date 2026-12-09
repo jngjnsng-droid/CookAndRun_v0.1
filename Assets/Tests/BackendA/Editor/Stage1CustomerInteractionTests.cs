@@ -10,6 +10,9 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.UI;
 using UnityEngine.TestTools;
 using Object=UnityEngine.Object;
 
@@ -54,7 +57,7 @@ public sealed class Stage1CustomerInteractionTests
         yield return new WaitForSecondsRealtime(.12f);
         Assert.Less(GameFlowController.Instance.Session.RemainingSeconds,seconds,"수동 주문 조회 중 시간 진행");
         Capture("ManualDeliveryRequests",960,540);
-        run.hud.ordersClose.onClick.Invoke();yield return null;yield return null;
+        run.hud.CloseOrders();yield return null;yield return null;
         Assert.IsFalse(run.hud.ordersPanel.activeSelf);Assert.IsTrue(run.hud.orders.gameObject.activeSelf);
         // 수동 주문 선택 없이 다섯 집을 왕복하고 직전 집의 표시가 남지 않는지 확인한다.
         foreach(int room in new[]{105,102,104,101,103,105}) {
@@ -183,6 +186,68 @@ public sealed class Stage1CustomerInteractionTests
         yield return null;
         Assert.IsTrue(run.Ended);Assert.IsTrue(f.Session.LastResult.Passed);Assert.AreEqual(wallet,f.Session.Wallet);
         Assert.IsFalse(c.firstPerson.IsOpen);Assert.AreEqual(0,run.Batch.Delivery.BagCount);
+    }
+    [UnityTest]
+    public IEnumerator SpaceAcknowledgesStageOneDeliveryResultWithoutSettlingAgain()
+    {
+        if (!Application.isPlaying) EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        yield return new EnterPlayMode();
+        foreach (var frame in StudioTestSteps.Frames(VerifyStageOneResultShortcut())) yield return frame;
+        yield return new ExitPlayMode();
+    }
+
+    static IEnumerator VerifyStageOneResultShortcut()
+    {
+        yield return Load();
+        var c = Object.FindFirstObjectByType<Stage1DeliveryController>();
+        Assert.IsNotNull(c);
+        Time.captureDeltaTime = .05f;
+        var batch = Stage1Run.Instance.Batch;
+        c.playerBody.simulated = false;
+        c.player.position = c.doors[batch.Rooms[0] - 101].position;
+        yield return null;
+        c.OpenInteraction();
+        yield return null;
+        c.ChooseDelivery(DeliveryAction.Door);
+        c.SelectBag(batch.Delivery.BagIds[0]);
+        c.OpenConfirmation();
+        c.Confirm();
+        yield return Until(() => c.ReactionFinished);
+        int settled = GameFlowController.Instance.Session.CompletedOrders;
+        var shortcut = c.view.primary.transform.Find("NextDeliveryShortcut").GetComponent<Text>();
+        Assert.AreEqual("스페이스바", shortcut.text);
+        Assert.IsTrue(shortcut.gameObject.activeInHierarchy);
+        Assert.Greater(shortcut.rectTransform.anchorMin.x, .5f);
+        Capture("ResultShortcut", 960, 540);
+        AcknowledgeWithSpace(c);
+        Assert.IsNull(c.LastResult);
+        Assert.IsFalse(shortcut.gameObject.activeInHierarchy);
+        Assert.AreEqual(settled, GameFlowController.Instance.Session.CompletedOrders);
+        yield return null;
+    }
+
+    static void AcknowledgeWithSpace(Stage1DeliveryController controller)
+    {
+        var original = InputSystem.settings;
+        var settings = Object.Instantiate(original);
+        settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+        settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        InputSystem.settings = settings;
+        var keyboard = InputSystem.AddDevice<Keyboard>();
+        keyboard.MakeCurrent();
+        try
+        {
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Space));
+            InputSystem.Update();
+            Assert.IsTrue(keyboard.spaceKey.wasPressedThisFrame);
+            controller.SendMessage("Update");
+        }
+        finally
+        {
+            InputSystem.RemoveDevice(keyboard);
+            InputSystem.settings = original;
+            Object.Destroy(settings);
+        }
     }
     [UnityTest] public IEnumerator PauseAndDisableStopTheCallWithoutLeavingInputLocked()
     {yield return new EnterPlayMode();yield return AbortJourney();yield return new ExitPlayMode();}

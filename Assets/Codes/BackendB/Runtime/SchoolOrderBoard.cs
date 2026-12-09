@@ -23,9 +23,6 @@ namespace CookAndRun.Delivery
         /// <summary>튜토리얼 주방·조립의 Stage형 주문창 폭(UI 단위). 재료를 3열로 줄여 상단 안내 카드·버튼과 나란히 둔다.</summary>
         public const int TutorialStudioWidth = 800;
         Text tutorialChanges;
-        RectTransform numberLesson;
-        bool showNumberLesson;
-        const float NumberLessonWidth = 300;
         bool TutorialStudio => StudioAssembly && run != null && run.IsTutorial;
         bool cooking;
         int studioHeight;
@@ -116,22 +113,6 @@ namespace CookAndRun.Delivery
             }
             LayoutHeader();
         }
-        internal void SetNumberLessonVisible(bool visible)
-        {
-            showNumberLesson = visible;
-            if (visible && numberLesson == null)
-            {
-                numberLesson = Rect(transform, "OrderNumberLesson", 0, 0, NumberLessonWidth, 36);
-                DeliverySharedArtwork.Panel(numberLesson.gameObject);
-                numberLesson.GetComponent<Image>().raycastTarget = false;
-                for (int i = 0; i < 3; i++)
-                    DeliverySharedArtwork.Picture(numberLesson, "Key" + (i + 1), art?.OrderNumberKey(i),
-                        new Vector2(22 + i * 33 - NumberLessonWidth / 2, 0), new Vector2(30, 30));
-                Label(numberLesson, "Caption", "숫자키로 주문 바꾸기", 110, 0, 184, 36, 20);
-            }
-            if (numberLesson != null) numberLesson.gameObject.SetActive(visible && !destinationMode);
-            if (visible) dirty = true;
-        }
         /// <summary>HUD가 배달 상호작용 중 실제 배달지 ID로 호출한다. 자동 모드에서는 해당 집/반의 주문만 표시한다.
         /// 주문이 없으면 false이므로 HUD가 닫는다. 선택 탭/전달 대상/정산에는 영향을 주지 않는다.</summary>
         public bool SetDestinationMode(bool automatic,string id)
@@ -139,7 +120,6 @@ namespace CookAndRun.Delivery
             if(destinationMode!=automatic || destinationId!=id){dirty=true;recipeHelp=false;showingDelivery=false;}
             destinationMode=automatic;destinationId=id;
             if(tabs!=null)tabs.gameObject.SetActive(!automatic);
-            if (numberLesson != null) numberLesson.gameObject.SetActive(showNumberLesson && !automatic);
             return !automatic || (id!=null && run?.Batch!=null && run.Batch.OrderIds.Any(key=>
                 run.Batch.Delivery.ReadOrder(key).destinationId==id && (run.stageData==null || !run.Batch.Delivery.IsCompleted(key))));
         }
@@ -159,12 +139,14 @@ namespace CookAndRun.Delivery
             selected=Mathf.Clamp(selected,0,ids.Length-1);displayedOrder=session.ReadOrder(ids[selected]);
             if(tabs!=null && !destinationMode) {
                 Clear(tabs);
+                float tabWidth = StudioAssembly ? 144 : UsesSectionTabs ? Mathf.Min(120*K,(PanelSize.x-24)/ids.Length-6) : 82;
+                float tabHeight = UsesSectionTabs ? 38*K : StudioAssembly ? 38 : 30;
+                float firstTab = ids.Length > 1 ? Stage1OrderBoard.TabKeySpace : 0;
                 for(int i=0;i<ids.Length;i++) {
                     int index=i;var order=session.ReadOrder(ids[i]);
                     string destination=run.StageNumber == 4 ? "주문 " + (i + 1) : run.IsSchool?order.destinationId.Substring(0,1)+"-"+int.Parse(order.destinationId.Substring(1)):run.DestinationLabel(order.destinationId);
                     var button=DeliveryReadableStyle.CreateButton(tabs,"Order"+i,(selected==i?"● ":"")+destination+(session.IsCompleted(ids[i])?" 완료":""));
-                    float tabWidth = StudioAssembly ? 144 : UsesSectionTabs ? Mathf.Min(120*K,(PanelSize.x-24)/ids.Length-6) : 82;
-                    Place((RectTransform)button.transform,i*(tabWidth+6),0,tabWidth,UsesSectionTabs ? 38*K : StudioAssembly ? 38 : 30);
+                    Place((RectTransform)button.transform,firstTab+i*(tabWidth+6),0,tabWidth,tabHeight);
                     if (UsesSectionTabs) SetTabTint(button, selected == i);
                     var text=button.GetComponentInChildren<Text>();DeliveryReadableStyle.TextStyle(text,13);
                     text.resizeTextForBestFit=true;text.resizeTextMinSize=UsesSectionTabs?F(15):StudioAssembly?18:readingWidth>0?13:10;
@@ -172,6 +154,8 @@ namespace CookAndRun.Delivery
                     text.fontSize=text.resizeTextMaxSize;
                     button.onClick.AddListener(() => SelectOrder(index, true));
                 }
+                if (ids.Length > 1)
+                    Stage1OrderBoard.AddTabKeycaps(tabs, firstTab + ids.Length * (tabWidth + 6), tabHeight);
             }
             LayoutHeader();
             if(WrittenOrder)SchoolWrittenOrder(displayedOrder);
@@ -194,7 +178,7 @@ namespace CookAndRun.Delivery
             dirty = true;
             Refresh();
         }
-        void ShowSection(bool delivery)
+        internal void ShowSection(bool delivery)
         {
             if (!UsesSectionTabs || displayedOrder == null || showingDelivery == delivery) return;
             showingDelivery = delivery;
@@ -211,11 +195,6 @@ namespace CookAndRun.Delivery
             float closeHeight = 34 * K;
             float closeWidth = closeArt == null ? closeHeight : closeHeight * closeArt.rect.width / closeArt.rect.height;
             Place(closeRect,size.x-closeWidth-8,5*K,closeWidth,closeHeight);
-            if (numberLesson != null)
-            {
-                Place(numberLesson, size.x - closeWidth - 16 - NumberLessonWidth * K, 5 * K, NumberLessonWidth, 36);
-                numberLesson.localScale = Vector3.one * K;
-            }
             tutorialChanges.gameObject.SetActive(TutorialStudio && !string.IsNullOrEmpty(tutorialChanges.text));
             Place(tutorialChanges.rectTransform,212,8,Mathf.Max(1,size.x-212-closeWidth-20),34);
             if(tabs!=null)Place(tabs,StudioAssembly?212:secondRow?8:180,secondRow?44*K:6,StudioAssembly?450:260,StudioAssembly?38:32*K);
@@ -224,8 +203,8 @@ namespace CookAndRun.Delivery
             if (UsesSectionTabs)
             {
                 float sectionY = (tabs == null ? 45 : 91) * K;
-                LayoutSectionButton(foodTab, "음식 · 재료", 12, sectionY, !showingDelivery, K);
-                LayoutSectionButton(deliveryTab, "배달 조건", 12 + 164 * K, sectionY, showingDelivery, K);
+                LayoutSectionButton(foodTab, "음식 · 재료", 12, sectionY, !showingDelivery, K, art?.SectionKey(false));
+                LayoutSectionButton(deliveryTab, "배달 조건", 12 + 206 * K, sectionY, showingDelivery, K, art?.SectionKey(true));
                 top = sectionY + 48 * K;
             }
             Place(scroll.viewport,8,top,size.x-16,size.y-top-8);
@@ -243,13 +222,14 @@ namespace CookAndRun.Delivery
             button.targetGraphic.color = active ? new Color32(255, 230, 178, 255) : Color.white;
         }
 
-        static void LayoutSectionButton(Button button, string caption, float x, float y, bool active, float scale)
+        static void LayoutSectionButton(Button button, string caption, float x, float y, bool active, float scale, Sprite key)
         {
             SetTabTint(button, active);
-            Place((RectTransform)button.transform, x, y, 154 * scale, 40 * scale);
+            Place((RectTransform)button.transform, x, y, 194 * scale, 40 * scale);
             var label = button.GetComponentInChildren<Text>();
-            label.text = active ? "● " + caption : caption;
+            label.text = caption;
             DeliveryReadableStyle.TextStyle(label, Mathf.RoundToInt(21 * scale));
+            Stage1OrderBoard.LayoutSectionKey(button, key, 194 * scale, 40 * scale, active);
         }
         void DrawSection()
         {

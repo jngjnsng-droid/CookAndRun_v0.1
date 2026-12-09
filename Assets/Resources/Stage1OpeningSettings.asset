@@ -47,24 +47,21 @@ MonoBehaviour:
   invoiceSize: {x: 480, y: 510}
   openingHoldSeconds: 1.2
   frameSeconds:
-  - 0.5
-  - 0.5
-  - 0.5
-  - 0.5
-  - 0.6
-  - 0.6
-  - 0.6
-  - 0.6
+  - 0.25
+  - 0.25
+  - 0.25
+  - 0.25
+  - 0.35
+  - 0.35
+  - 0.35
+  - 0.35
   - 0.8
   - 0.8
   - 0.8
   - 0.8
+  afterSighHoldSeconds: 1
   returnCameraSeconds: 1.2
-  bannerHoldSeconds: 3
-  bannerFadeSeconds: 0
   characterCameraHeight: 0.9
   overviewPadding: 1.03
-  bannerSize: {x: 760, y: 190}
-  bannerPosition: {x: 0, y: -56}
   stampSound: {fileID: 8300000, guid: c82bd6c2217148f98fa8e05984992baa, type: 3}
   resolveSound: {fileID: 8300000, guid: dcbda8d5c6df44c0876f55d4225f9892, type: 3}
