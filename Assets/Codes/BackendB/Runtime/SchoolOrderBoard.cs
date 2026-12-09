@@ -23,6 +23,9 @@ namespace CookAndRun.Delivery
         /// <summary>튜토리얼 주방·조립의 Stage형 주문창 폭(UI 단위). 재료를 3열로 줄여 상단 안내 카드·버튼과 나란히 둔다.</summary>
         public const int TutorialStudioWidth = 800;
         Text tutorialChanges;
+        RectTransform numberLesson;
+        bool showNumberLesson;
+        const float NumberLessonWidth = 300;
         bool TutorialStudio => StudioAssembly && run != null && run.IsTutorial;
         bool cooking;
         int studioHeight;
@@ -113,6 +116,22 @@ namespace CookAndRun.Delivery
             }
             LayoutHeader();
         }
+        internal void SetNumberLessonVisible(bool visible)
+        {
+            showNumberLesson = visible;
+            if (visible && numberLesson == null)
+            {
+                numberLesson = Rect(transform, "OrderNumberLesson", 0, 0, NumberLessonWidth, 36);
+                DeliverySharedArtwork.Panel(numberLesson.gameObject);
+                numberLesson.GetComponent<Image>().raycastTarget = false;
+                for (int i = 0; i < 3; i++)
+                    DeliverySharedArtwork.Picture(numberLesson, "Key" + (i + 1), art?.OrderNumberKey(i),
+                        new Vector2(22 + i * 33 - NumberLessonWidth / 2, 0), new Vector2(30, 30));
+                Label(numberLesson, "Caption", "숫자키로 주문 바꾸기", 110, 0, 184, 36, 20);
+            }
+            if (numberLesson != null) numberLesson.gameObject.SetActive(visible && !destinationMode);
+            if (visible) dirty = true;
+        }
         /// <summary>HUD가 배달 상호작용 중 실제 배달지 ID로 호출한다. 자동 모드에서는 해당 집/반의 주문만 표시한다.
         /// 주문이 없으면 false이므로 HUD가 닫는다. 선택 탭/전달 대상/정산에는 영향을 주지 않는다.</summary>
         public bool SetDestinationMode(bool automatic,string id)
@@ -120,6 +139,7 @@ namespace CookAndRun.Delivery
             if(destinationMode!=automatic || destinationId!=id){dirty=true;recipeHelp=false;showingDelivery=false;}
             destinationMode=automatic;destinationId=id;
             if(tabs!=null)tabs.gameObject.SetActive(!automatic);
+            if (numberLesson != null) numberLesson.gameObject.SetActive(showNumberLesson && !automatic);
             return !automatic || (id!=null && run?.Batch!=null && run.Batch.OrderIds.Any(key=>
                 run.Batch.Delivery.ReadOrder(key).destinationId==id && (run.stageData==null || !run.Batch.Delivery.IsCompleted(key))));
         }
@@ -191,6 +211,11 @@ namespace CookAndRun.Delivery
             float closeHeight = 34 * K;
             float closeWidth = closeArt == null ? closeHeight : closeHeight * closeArt.rect.width / closeArt.rect.height;
             Place(closeRect,size.x-closeWidth-8,5*K,closeWidth,closeHeight);
+            if (numberLesson != null)
+            {
+                Place(numberLesson, size.x - closeWidth - 16 - NumberLessonWidth * K, 5 * K, NumberLessonWidth, 36);
+                numberLesson.localScale = Vector3.one * K;
+            }
             tutorialChanges.gameObject.SetActive(TutorialStudio && !string.IsNullOrEmpty(tutorialChanges.text));
             Place(tutorialChanges.rectTransform,212,8,Mathf.Max(1,size.x-212-closeWidth-20),34);
             if(tabs!=null)Place(tabs,StudioAssembly?212:secondRow?8:180,secondRow?44*K:6,StudioAssembly?450:260,StudioAssembly?38:32*K);

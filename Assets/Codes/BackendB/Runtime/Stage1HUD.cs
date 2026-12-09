@@ -174,6 +174,7 @@ namespace CookAndRun.Delivery
         Stage1Batch announcedBatch;
         int announcedBatchNumber=-1;
         bool unreadOrders;
+        bool numberLessonSeen;
         float arrivalAge;
         readonly Vector3[] reservedCorners=new Vector3[4];
         void OnEnable() {BindDisplayFlow();RefreshVisibility();}
@@ -483,23 +484,38 @@ namespace CookAndRun.Delivery
             orders.targetGraphic=requestImage;
             var requestLabel=orders.GetComponentInChildren<Text>(true);if(requestLabel!=null)requestLabel.gameObject.SetActive(false);
             modeLabel.gameObject.SetActive(false);
-            orderBoard=ordersPanel.AddComponent<Stage1OrderBoard>();orderBoard.Initialize(run,ordersText,ordersClose);
+            orderBoard=ordersPanel.AddComponent<Stage1OrderBoard>();orderBoard.Initialize(run,ordersText,ordersClose,keyboardClose:true);
             BindDisplayFlow();
             travel.onClick.AddListener(()=>run.Travel(GameplayLoadingBridge.IsKitchenScene(SceneManager.GetActiveScene().name)?run.DeliveryScene:"Kitchen"));
-            clear.gameObject.SetActive(false);orders.onClick.AddListener(()=> { if(ordersPanel.activeSelf) CloseOrders(); else OpenOrders(); });
+            clear.gameObject.SetActive(false);orders.onClick.AddListener(()=> { if(!ordersPanel.activeSelf) OpenOrders(); });
             retry.onClick.AddListener(run.Retry);resume.onClick.AddListener(()=>Flow.Instance.SetPaused(false));
             menu.onClick.AddListener(()=> { if(Flow.Instance.IsStageClearPending) Flow.Instance.ConfirmStageClear(run.AttemptToken); else if(run.IsTutorial) Flow.Instance.ReturnToMenu(); else Flow.Instance.ReturnToStageSelection(); });
-            menu.GetComponentInChildren<Text>(true).text=run.IsTutorial?"메인 메뉴":"스테이지 선택";ordersClose.onClick.AddListener(CloseOrders);
+            menu.GetComponentInChildren<Text>(true).text=run.IsTutorial?"메인 메뉴":"스테이지 선택";
         }
-        /// <summary>씬 전환/닫기 버튼에서 호출. 주문 조회는 시간을 멈추지 않으며 이전 정지 토큰도 해제한다.</summary>
-        public void CloseOrders() {destinationOrdersCollapsed=automaticDestinationView;if(ordersPanel.activeSelf && Flow.Instance!=null && Flow.Instance.Session.State==SessionState.Playing)GameAudio.Play(SoundCue.Cancel);ordersPanel.SetActive(false);if(Flow.Instance!=null)Flow.Instance.SetBusinessClockSuspended(this,false);}
+        /// <summary>E 입력, 씬 전환 또는 화면 정리 시 호출한다. 인자·반환 없음. 주문 조회를 닫고 이전 정지 토큰을 해제한다.</summary>
+        public void CloseOrders() {
+            destinationOrdersCollapsed=automaticDestinationView;
+            if(ordersPanel.activeSelf && Flow.Instance!=null && Flow.Instance.Session.State==SessionState.Playing)GameAudio.Play(SoundCue.Cancel);
+            orderBoard?.SetNumberLessonVisible(false);
+            ordersPanel.SetActive(false);
+            if(Flow.Instance!=null)Flow.Instance.SetBusinessClockSuspended(this,false);
+        }
         /// <summary>오프닝/주문 버튼에서 호출. 현재 묶음의 도착 안내를 확인 처리하고 기존 주문창을 연다.
         /// 주문·정산 상태는 바꾸지 않으며 조회 중 영업 시간은 흐른다.</summary>
         public void OpenOrders() {
             if(packingOverlayVisible)return;
             if (!ordersPanel.activeSelf) OrderLessonPage = 0;
             destinationOrdersCollapsed=false;
-            if(!ordersPanel.activeSelf)GameAudio.Play(SoundCue.OrderPaper);
+            if(!ordersPanel.activeSelf)
+            {
+                GameAudio.Play(SoundCue.OrderPaper);
+                if (!numberLessonSeen && run != null && !run.IsTutorial && run.StageNumber == 1 &&
+                    !automaticDestinationView && run.Batch?.OrderIds.Length > 1)
+                {
+                    numberLessonSeen = true;
+                    orderBoard.SetNumberLessonVisible(true);
+                }
+            }
             ordersPanel.SetActive(true);
             // 오프닝에서 이미 알린 첫 주문이나 직접 열어 확인한 주문은 다시 도착 알림을 내지 않는다.
             announcedBatch=run?.Batch;announcedBatchNumber=run?.Batch?.BatchNumber ?? -1;
@@ -578,12 +594,7 @@ namespace CookAndRun.Delivery
                 orderSpaceReleased = !pressed;
             }
             else orderSpaceReleased = false;
-            ordersClose.interactable = AllowsOrderInput;
             if(UnityEngine.InputSystem.Keyboard.current?.eKey.wasPressedThisFrame==true)ToggleOrders();
-            if(AllowsOrderInput && playing && ordersPanel.activeSelf && (!automaticDestinationView || run.StageNumber!=1) && !s.IsPaused && UnityEngine.InputSystem.Keyboard.current!=null &&
-                UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame && !f.PauseShortcutConsumedThisFrame) {
-                f.ConsumePauseShortcut();CloseOrders();
-            }
             RefreshVisibility();
             if(displayFlow!=f)BindDisplayFlow();
             RefreshCounters();
@@ -646,6 +657,12 @@ namespace CookAndRun.Delivery
                 }))+"\n\n보유 봉투 "+run.Batch.Delivery.BagCount+"개";
             }
             f.SetBusinessClockSuspended(this,false);
+            if (kitchen && !assembly && !packingOverlayVisible && !ReadingChefDialogue && canvas.enabled &&
+                !GameplayLoadingBridge.IsSystemMenuOpen && !GameplayLoadingBridge.IsTransitionActive &&
+                travel.isActiveAndEnabled && travel.IsInteractable() &&
+                UnityEngine.InputSystem.Keyboard.current?.spaceKey.wasPressedThisFrame == true &&
+                UnityEngine.EventSystems.EventSystem.current?.currentSelectedGameObject?.GetComponentInParent<InputField>() == null)
+                travel.onClick.Invoke();
         }
         void SetResultArtwork(bool success)
         {

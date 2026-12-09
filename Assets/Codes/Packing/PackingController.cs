@@ -168,7 +168,7 @@ namespace CookAndRun.Cooking
             view.SetHudVisible(IsOpen);
             if (CanUseOpenPacking)
             {
-                view.ReadOrderNumberShortcut();
+                view.ReadOrderShortcuts();
                 if (GameplayLoadingBridge.IsTutorialMode) ReadTutorialPackingInput();
             }
         }

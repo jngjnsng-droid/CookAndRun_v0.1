@@ -41,6 +41,7 @@ namespace CookAndRun.Cooking
         private readonly Dictionary<BurgerIngredient,Sprite> ingredientIcons=new Dictionary<BurgerIngredient,Sprite>();
         private int detailRows;
         private CookAndRun.Delivery.Stage1OrderBoard packingOrders;
+        private GameObject packingOrderTab;
         private readonly List<Text> bagNoteLabels=new List<Text>();
         private readonly List<Button> noteButtons=new List<Button>();
         private KitchenInventoryView coveredKitchenInventory;
@@ -304,21 +305,16 @@ namespace CookAndRun.Cooking
             var close=Rect("Close",memo,Vector2.one*.5f,Vector2.zero,Vector2.one);close.gameObject.AddComponent<Image>();
             var closeButton=close.gameObject.AddComponent<Button>();
             packingOrders=memo.gameObject.AddComponent<CookAndRun.Delivery.Stage1OrderBoard>();
-            packingOrders.Initialize(run,legacy,closeButton);
+            packingOrders.Initialize(run,legacy,closeButton,keyboardClose:true);
             packingOrders.SetReadingWidth(480);
             var openOrder = Rect("OpenPackingOrder", root, Vector2.one*.5f, new Vector2(-817,350), new Vector2(228,46));
             var openImage = Picture(openOrder, Stage1OrderBoard.CollapsedButtonArtwork);
             openImage.raycastTarget = true;
             var openButton = openOrder.gameObject.AddComponent<Button>();
             openButton.targetGraphic = openImage;
-            closeButton.onClick.AddListener(() => { memo.gameObject.SetActive(false); openOrder.gameObject.SetActive(true); });
-            openButton.onClick.AddListener(() =>
-            {
-                openOrder.gameObject.SetActive(false);
-                memo.gameObject.SetActive(true);
-                packingOrders.Refresh();
-            });
-            openOrder.gameObject.SetActive(false);
+            openButton.onClick.AddListener(() => SetPackingOrdersOpen(true));
+            packingOrderTab = openOrder.gameObject;
+            packingOrderTab.SetActive(false);
             Label("NoteHint",root,new Vector2(-695,-155),new Vector2(460,50),23).text="다음 봉투에 붙일 배달지 메모";
             for(int i=0;i<6;i++) {
                 if (i > 0 && string.IsNullOrEmpty(run.BagNoteDestination(i - 1))) break;
@@ -359,7 +355,19 @@ namespace CookAndRun.Cooking
 
         internal void ToggleFocusedFood()
         {
-            if (focusedSlot >= 0) owner.ToggleSelection(slotIndices[focusedSlot]);
+            if (focusedSlot < 0) return;
+            int item = slotIndices[focusedSlot];
+            if (!owner.ToggleSelection(item) || !owner.IsSelected(item)) return;
+
+            const int slotsPerCategory = 10;
+            int nextCategory = (focusedSlot / slotsPerCategory + 1) * slotsPerCategory;
+            for (int slot = nextCategory; slot < slotIndices.Length; slot++)
+            {
+                int nextItem = slotIndices[slot];
+                if (nextItem < 0 || owner.IsSelected(nextItem)) continue;
+                FocusFoodSlot(slot);
+                break;
+            }
         }
 
         private void FocusFoodSlot(int slot)
@@ -373,10 +381,10 @@ namespace CookAndRun.Cooking
             if (keyboardFocus == null)
             {
                 keyboardFocus = Rect("PackingKeyboardFocus", foodSlots[slot].transform, Vector2.zero, Vector2.zero, Vector2.zero);
-                FocusEdge(Vector2.zero, Vector2.right, new Vector2(0, 3));
-                FocusEdge(Vector2.up, Vector2.one, new Vector2(0, -3));
-                FocusEdge(Vector2.zero, Vector2.up, new Vector2(3, 0));
-                FocusEdge(Vector2.right, Vector2.one, new Vector2(-3, 0));
+                FocusEdge(Vector2.zero, Vector2.right, new Vector2(0, 5));
+                FocusEdge(Vector2.up, Vector2.one, new Vector2(0, -5));
+                FocusEdge(Vector2.zero, Vector2.up, new Vector2(5, 0));
+                FocusEdge(Vector2.right, Vector2.one, new Vector2(-5, 0));
             }
             keyboardFocus.SetParent(foodSlots[slot].transform, false);
             keyboardFocus.anchorMin = Vector2.zero;
@@ -394,11 +402,25 @@ namespace CookAndRun.Cooking
             edge.rectTransform.anchorMax = max;
             edge.rectTransform.offsetMin = Vector2.Min(Vector2.zero, inward);
             edge.rectTransform.offsetMax = Vector2.Max(Vector2.zero, inward);
-            edge.color = new Color(1f, .94f, .43f);
+            edge.color = new Color32(191, 74, 17, 255);
             edge.raycastTarget = false;
         }
 
-        internal void ReadOrderNumberShortcut() => packingOrders?.ReadNumberShortcut();
+        internal void ReadOrderShortcuts()
+        {
+            if (packingOrders == null) return;
+            if (UnityEngine.InputSystem.Keyboard.current?.eKey.wasPressedThisFrame == true)
+                SetPackingOrdersOpen(!packingOrders.gameObject.activeSelf);
+            else
+                packingOrders.ReadNumberShortcut();
+        }
+
+        private void SetPackingOrdersOpen(bool open)
+        {
+            packingOrders.gameObject.SetActive(open);
+            packingOrderTab.SetActive(!open);
+            if (open) packingOrders.Refresh();
+        }
         static string NoteCaption(Stage1Run run, int index)
         {
             if (index == 0) return "없음";

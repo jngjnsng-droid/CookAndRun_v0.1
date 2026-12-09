@@ -14,17 +14,21 @@ namespace CookAndRun.Delivery
         private Text legacy;
         private Button closeButton;
         private bool showingStudio;
+        private bool keyboardClose;
         private readonly System.Collections.Generic.Dictionary<GameObject, bool> kitchenVisuals = new System.Collections.Generic.Dictionary<GameObject, bool>();
         private readonly System.Collections.Generic.Dictionary<GameObject, bool> deliveryVisuals = new System.Collections.Generic.Dictionary<GameObject, bool>();
 
-        /// <summary>HUD/포장이 생성한 패널에 현재 회차와 닫기 버튼을 한 번 연결한다.</summary>
-        public void Initialize(Stage1Run run, Text legacyLabel, Button close)
+        /// <summary>HUD/포장이 패널 생성 시 현재 회차·기존 본문·닫기 버튼을 연결한다.
+        /// keyboardClose가 true면 닫기 버튼을 E 키 안내로 표시한다. 소유 화면이 실제 키 입력을 처리한다. 반환값 없음.</summary>
+        public void Initialize(Stage1Run run, Text legacyLabel, Button close, bool keyboardClose = false)
         {
             source = run; legacy = legacyLabel; closeButton = close;
+            this.keyboardClose = keyboardClose;
             var existing = new System.Collections.Generic.HashSet<Transform>();
             foreach (Transform child in transform) existing.Add(child);
             board = gameObject.AddComponent<SchoolOrderBoard>();
             board.Initialize(run, legacyLabel, close);
+            if (keyboardClose) ShowKeyboardClose();
             foreach (Transform child in transform)
                 if (!existing.Contains(child) && child.name != "CasualFrame") kitchenVisuals.Add(child.gameObject, child.gameObject.activeSelf);
         }
@@ -48,6 +52,7 @@ namespace CookAndRun.Delivery
                     foreach (Transform child in transform) existing.Add(child);
                     studioBoard = gameObject.AddComponent<StudioOrderBoard>();
                     studioBoard.Initialize(source, legacy, closeButton);
+                    if (keyboardClose) ShowKeyboardClose();
                     foreach (Transform child in transform)
                         if (!existing.Contains(child)) deliveryVisuals.Add(child.gameObject, child.gameObject.activeSelf);
                 }
@@ -62,11 +67,27 @@ namespace CookAndRun.Delivery
             }
         }
 
+        private void ShowKeyboardClose()
+        {
+            closeButton.enabled = false;
+            closeButton.image.enabled = false;
+            closeButton.image.raycastTarget = false;
+            if (closeButton.transform.Find("CloseKey") != null) return;
+            var cap = new GameObject("CloseKey", typeof(RectTransform)).GetComponent<RectTransform>();
+            cap.SetParent(closeButton.transform, false);
+            DeliverySharedArtwork.Place(cap, Vector2.zero, new Vector2(26, 22));
+            DeliverySharedArtwork.Panel(cap.gameObject);
+            cap.GetComponent<Image>().raycastTarget = false;
+            var key = DeliverySharedArtwork.Label(cap, "Key", "E", Vector2.zero, cap.sizeDelta, 16);
+            key.alignment = TextAnchor.MiddleCenter;
+        }
+
         /// <summary>배치 담당이 현재 주문과 화면 상태에 맞는 패널 너비와 높이(UI 단위)를 읽는다.</summary>
         public Vector2 PanelSize => UseStudio ? studioBoard.PanelSize : board.PanelSize;
         internal void SetTutorialKitchenSize(Vector2 size) { if (!UseStudio) board.SetTutorialKitchenSize(size); }
         internal void SetCookingLayoutHeight(int height) { if (!UseStudio) board.SetCookingLayoutHeight(height); }
         internal void SetCooking(bool cooking) { if (!UseStudio) board.SetCooking(cooking); }
+        internal void SetNumberLessonVisible(bool visible) => board.SetNumberLessonVisible(visible);
         /// <summary>포장 담당이 연결 후 사용할 주문서 너비(UI 단위)를 지정한다.</summary>
         public void SetReadingWidth(float width) { if (UseStudio) studioBoard.SetReadingWidth(width); else board.SetReadingWidth(width); }
         /// <summary>포장 창의 접힌 요청사항 버튼이 사용하는 기존 HUD 원화.</summary>

@@ -108,6 +108,9 @@ public sealed class Stage1OpeningTests
             Assert.IsTrue(Field<CanvasGroup>(preparation,"invoiceGroup").gameObject.activeSelf,"페이드가 걷히기 전에 고지서 첫 컷을 준비한다.");
             Assert.IsFalse(GameObject.Find("RentChef").GetComponent<SpriteRenderer>().enabled,"고지서 전에 인물이 깜빡이지 않는다.");
         }
+        var transition=GameObject.Find("SceneTransition").GetComponentsInChildren<CanvasGroup>().Single();
+        yield return Until(() => transition.alpha < 1);
+        double paperAt=Time.realtimeSinceStartupAsDouble;
         yield return Until(() => SceneManager.GetActiveScene().name == "Kitchen" && !flow.IsSwitchingScene && !GameplayLoadingBridge.IsTransitionActive);
         yield return Until(() => Object.FindFirstObjectByType(OpeningType) != null && GameObject.Find("RentChef") != null && Stage1Run.Instance!=null && Stage1Run.Instance.Batch!=null);
         var run = Stage1Run.Instance;
@@ -130,7 +133,6 @@ public sealed class Stage1OpeningTests
         var settings=Resources.Load<ScriptableObject>("Stage1OpeningSettings");
         Assert.AreSame(Field<Sprite>(settings,"invoice"),invoice.sprite);
         Assert.IsFalse(GameObject.Find("RentChef").GetComponent<SpriteRenderer>().enabled);
-        double paperAt=Time.realtimeSinceStartupAsDouble;
         yield return Until(()=>invoice.sprite==Field<Sprite>(settings,"overdueInvoice"));
         Assert.That(Time.realtimeSinceStartupAsDouble-paperAt,Is.InRange(.85,1.2),"종이 표시 후 약 1초에 도장이 찍혀야 한다.");
         Assert.IsTrue(GameObject.Find("RentStampTool").activeInHierarchy);

@@ -25,6 +25,9 @@ namespace CookAndRun.Delivery
             }
         }
         public Sprite[] foods, actions;
+        [SerializeField] Sprite[] orderNumberKeys;
+        internal Sprite OrderNumberKey(int index) =>
+            orderNumberKeys != null && index < orderNumberKeys.Length ? orderNumberKeys[index] : null;
         /// <summary>주문서/영수증 표시 담당: 기존 주방 스프라이트의 올리브·케첩·머스터드·마요네즈 순서다.
         /// Food(id)로 읽으며 원본을 해제하거나 음식 판정에 사용하지 않는다.</summary>
         public Sprite[] extraIngredients;

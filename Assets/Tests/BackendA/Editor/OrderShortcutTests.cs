@@ -8,6 +8,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 using Object=UnityEngine.Object;
 
 public sealed class OrderShortcutTests
@@ -34,8 +35,20 @@ public sealed class OrderShortcutTests
         try
         {
             hud.CloseOrders();Press(hud,keyboard,Key.E);Assert.IsTrue(hud.ordersPanel.activeSelf);
+            var lesson = hud.ordersPanel.transform.Find("OrderNumberLesson");
+            Assert.IsNotNull(lesson);
+            Assert.IsTrue(lesson.gameObject.activeInHierarchy);
+            for (int number = 1; number <= 3; number++)
+            {
+                var key = lesson.Find("Key" + number).GetComponent<Image>();
+                Assert.AreEqual("Key" + number, key.sprite.name);
+                Assert.IsFalse(key.raycastTarget);
+            }
             double remaining=flow.Session.RemainingSeconds;long wallet=flow.Session.Wallet;
             AssertOrderNumbers(hud, keyboard, run);
+            hud.CloseOrders();
+            Press(hud, keyboard, Key.E);
+            Assert.IsFalse(lesson.gameObject.activeSelf, "주문창을 다시 열 때 숫자키 안내를 반복하지 않는다.");
             controller.player.position=controller.doors[run.Batch.Rooms[0]-101].position;
             yield return null;yield return null;
             Assert.IsTrue(controller.playerMovement.enabled,"주문 조회는 이동을 잠그지 않는다");

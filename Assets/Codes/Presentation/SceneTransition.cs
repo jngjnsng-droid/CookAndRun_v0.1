@@ -307,7 +307,11 @@ namespace CookAndRun.Presentation
                         // 완전한 검정 프레임을 표시한 뒤 주방을 서서히 밝힌다.
                         yield return null;
                         IsKitchenRevealActive = true;
-                        yield return Fade(1, 0, revealFade, startingTutorial);
+                        // 1번 고지서는 완전히 보이는 첫 컷부터 도장까지 약 1초로 맞춘다.
+                        if (sceneName == "Kitchen" && GameplayLoadingBridge.IsStage1OpeningPending)
+                            group.alpha = 0;
+                        else
+                            yield return Fade(1, 0, revealFade, startingTutorial);
                     }
                     else yield return Fade(1, 0, fade);
                 }
