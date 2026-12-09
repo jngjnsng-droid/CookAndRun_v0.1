@@ -16,11 +16,52 @@ public sealed class Stage3TugPlayTests
 {
     [SetUp] public void Save()=>TutorialTestActions.BeginSavedProfile(nameof(Stage3TugPlayTests),63);
     [TearDown] public void Restore()=>TutorialTestActions.EndSavedProfile(nameof(Stage3TugPlayTests));
-    [UnityTearDown] public IEnumerator Exit(){if(Application.isPlaying)yield return new ExitPlayMode();}
+    [UnityTearDown] public IEnumerator Exit(){GameplayLoadingBridge.SceneLoader=null;if(Application.isPlaying)yield return new ExitPlayMode();}
     [UnityTest] public IEnumerator NormalFirstPassHeldWinExistingBagAndRoundTrip(){EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);yield return new EnterPlayMode();yield return Journey(false);yield return new ExitPlayMode();}
     [UnityTest] public IEnumerator PracticeFirstPassHeldWinExistingBagAndImmediateGameOver(){EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);yield return new EnterPlayMode();yield return Journey(true);yield return new ExitPlayMode();}
     [UnityTest] public IEnumerator PoleHoldUsesActualPoleContact(){EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);yield return new EnterPlayMode();yield return TerrainJourney(ThiefClimbKind.Pole);yield return new ExitPlayMode();}
     [UnityTest] public IEnumerator WallHoldStandsOnActualWallTop(){EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);yield return new EnterPlayMode();yield return TerrainJourney(ThiefClimbKind.Wall);yield return new ExitPlayMode();}
+    [UnityTest]
+    public IEnumerator ChaseKeepsFinalRunFramesMovingWhileOrdersAreBlocked()
+    {
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);yield return new EnterPlayMode();
+        foreach(var frame in StudioTestSteps.Frames(ChaseRunJourney()))yield return frame;
+        yield return new ExitPlayMode();
+    }
+    static IEnumerator ChaseRunJourney()
+    {
+        GameplayLoadingBridge.SceneLoader=Load;
+        yield return Load("Stage3_Delivery_Practice");
+        var flow=GameFlowController.EnsureExists();
+        yield return Until(()=>Stage1Run.Instance?.Batch!=null && flow.CanAcceptActions);
+        var run=Stage1Run.Instance;var c=Object.FindFirstObjectByType<Stage1DeliveryController>();
+        yield return null;yield return null;
+        float plaza=Mathf.Lerp(c.doors[1].position.x,c.doors[2].position.x,.52f);
+        c.player.position=new Vector3(plaza,c.player.position.y,0);
+        yield return Until(()=>run.Tug.Phase==ThiefEncounterPhase.Chasing);
+        Assert.IsFalse(flow.CanAcceptActions,"도둑 추격 중 주문 입력은 금지");
+        var presentation=c.player.GetComponent<CourierRunPresentation>();
+        Assert.IsNotNull(presentation);
+        var chase=c.GetComponent<Stage3TugView>();
+        // 실제 키보드 입력 없는 자동 검사에서는 이동 입력 갱신이 매 프레임 정지 포즈를 덮지 않게 한다.
+        // 추격 상태·표시·일시정지는 실제 씬 코드를 실행하고 달리기 입력 상태만 고정한다.
+        typeof(Stage3TugView).GetField("movementEnabled",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic).SetValue(chase,false);
+        c.playerMovement.enabled=false;
+        var frames=new System.Collections.Generic.HashSet<string>();
+        for(int i=0;i<1800 && frames.Count<6;i++)
+        {
+            c.playerAnimator.SetBool("isWalking",true);c.playerAnimator.SetFloat("SpeedY",1);
+            c.playerAnimator.Play("Run",0,.2f);c.playerAnimator.Update(0);
+            chase.SendMessage("LateUpdate");
+            presentation.SetMovementSpeed(7);presentation.SendMessage("LateUpdate");
+            Assert.IsTrue(presentation.IsUsingRunFrames);
+            frames.Add(presentation.RunRenderer.sprite.name);
+            Assert.AreSame(c.player.GetComponent<SpriteRenderer>().sprite.texture,presentation.RunRenderer.sprite.texture,"옷만 기존 텍스처");
+            yield return null;
+        }
+        Assert.AreEqual(6,frames.Count,"실제 추격 씬에서도 결승의 6컷 전체 재생");
+        GameplayLoadingBridge.SceneLoader=null;
+    }
     static IEnumerator TerrainJourney(ThiefClimbKind kind)
     {
         Time.captureFramerate=60;Application.runInBackground=true;GameplayLoadingBridge.SceneLoader=Load;

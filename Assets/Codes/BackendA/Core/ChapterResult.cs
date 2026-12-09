@@ -10,8 +10,10 @@ namespace CookAndRun.Progression
         public int ChapterNumber { get; }
         public long RevenueTarget { get; }
         public int MinimumAccuracyPercent { get; }
-        /// <summary>결과 표시 담당 읽기: 정산 후 마감할 주문 수(건). 양수이면 모든 주문이 정확해야 통과한다. 0이면 수익·정확도 기준이다.</summary>
+        /// <summary>결과 표시 담당 읽기: 정산 후 마감할 주문 수(건). 0이면 수익·정확도 기준이다.</summary>
         public int CompletedOrderTarget { get; }
+        /// <summary>결과 프론트/B 읽기: 확정 당시 최소 성공 건수(건). ChapterEnded 수신 또는 새 화면에서 LastResult로 읽고, 통과 여부는 Passed를 사용한다. 재화는 다시 지급하지 않는다.</summary>
+        public int RequiredAccurateOrders { get; }
         public long BaseRewardTotal { get; }
         public long DiscountTotal { get; }
         public long ChangeLossTotal { get; }
@@ -24,7 +26,7 @@ namespace CookAndRun.Progression
         public int CompletedOrders { get; }
         public int AccurateOrders { get; }
         public double AccuracyPercent { get; }
-        /// <summary>A가 판정한 통과 여부. 주문 수 목표가 있으면 목표 건수의 모든 주문이 정확해야 한다. 없으면 기존 수익·정확도 기준이다. 강제 실패가 우선하며 UI에서 재계산하지 않는다.</summary>
+        /// <summary>A가 판정한 통과 여부. 주문 수 목표가 있으면 처리 목표와 최소 성공 건수를 모두 충족해야 한다. 없으면 기존 수익·정확도 기준이다. 강제 실패가 우선하며 UI에서 재계산하지 않는다.</summary>
         public bool Passed { get; }
         /// <summary>결과 표시 담당: 발각 등 강제 실패 사유. 일반 시간/수익 판정이면 null이다.</summary>
         public string FailureReason { get; }
@@ -40,6 +42,7 @@ namespace CookAndRun.Progression
             RevenueTarget = rules.RevenueTarget;
             MinimumAccuracyPercent = rules.MinimumAccuracyPercent;
             CompletedOrderTarget = studioWon.HasValue ? Stage5DeliveryRace.RoomCount : rules.CompletedOrderTarget;
+            RequiredAccurateOrders = studioWon.HasValue ? Stage5DeliveryRace.RoomCount : rules.RequiredAccurateOrders;
             BaseRewardTotal = baseRewardTotal;
             DiscountTotal = discountTotal;
             ChangeLossTotal = changeLossTotal;
@@ -55,7 +58,7 @@ namespace CookAndRun.Progression
                 : (long)AccurateOrders * 100 >= (long)CompletedOrders * rules.MinimumAccuracyPercent;
             FailureReason = failureReason;
             Passed = string.IsNullOrEmpty(failureReason) && (studioWon ?? (rules.CompletedOrderTarget > 0
-                ? CompletedOrders >= rules.CompletedOrderTarget && AccurateOrders == CompletedOrders
+                ? CompletedOrders >= rules.CompletedOrderTarget && AccurateOrders >= rules.RequiredAccurateOrders
                 : NetRevenue >= rules.RevenueTarget && accuracyPassed));
             ClearBonus = Passed ? System.Math.Min(rules.ClearBonus, long.MaxValue - System.Math.Max(wallet, 0)) : 0;
             WalletAtFinish = wallet + ClearBonus;

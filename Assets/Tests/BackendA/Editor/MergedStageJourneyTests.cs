@@ -13,6 +13,19 @@ using Object = UnityEngine.Object;
 
 public sealed class MergedStageJourneyTests
 {
+    [Test] public void GameplaySettingsRequireThreeSettlementsAndTwoSuccessesExceptFinal()
+    {
+        var settings=ScriptableObject.CreateInstance<ProgressionSettings>();
+        try
+        {
+            foreach(var rule in settings.BuildRules())
+            {
+                Assert.AreEqual(3,rule.CompletedOrderTarget);
+                Assert.AreEqual(rule.ChapterNumber==5?3:2,rule.RequiredAccurateOrders);
+            }
+        }
+        finally { Object.DestroyImmediate(settings); }
+    }
     [SetUp] public void Save() => TutorialTestActions.BeginSavedProfile(nameof(MergedStageJourneyTests), 15);
     [UnityTearDown] public IEnumerator StopPlay() { if(Application.isPlaying)yield return new ExitPlayMode(); }
     [TearDown] public void Restore() => TutorialTestActions.EndSavedProfile(nameof(MergedStageJourneyTests));
@@ -132,6 +145,9 @@ public sealed class MergedStageJourneyTests
             Assert.AreEqual(i==2,flow.IsStageClearPending);
         }
         Debug.Log("Merged three orders complete: "+stage);
+        yield return null;
+        Assert.AreEqual("3건 모두 성공",run.hud.targetValue.text);
+        StringAssert.Contains("3건 모두 성공!",run.hud.resultText.text);
         long wallet=flow.Session.Wallet;
         flow.PublishStage1Settlement();Assert.AreEqual(1,ended);
         Assert.IsTrue(flow.Session.LastResult.Passed);Assert.IsFalse(flow.CanAcceptActions);

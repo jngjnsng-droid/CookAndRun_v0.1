@@ -1,5 +1,29 @@
 # 백엔드 A 작동 코드 연결 안내
 
+## 2026-12-09 두 번째 주문 실패 시 즉시 종료
+
+- Stage1~4는 두 번째 실패 정산이 확정되면 남은 한 주문을 기다리지 않고 실패 화면으로 전환한다. 한 건 실패는 계속 진행하며, 두 건 성공만으로는 조기 클리어하지 않는다. Stage5의 기존 판정은 유지한다.
+- B는 기존대로 봉투 소비/완료를 확정한 뒤 `PublishStage1Settlement`를 한 번 호출한다. A가 `TryClearStage1~4`와 `Session.TryFinishEarly`로 최소 성공 달성 불가능을 판정하고 결과·`ChapterEnded`를 한 번 확정한다. `Session.OrderSuccessTargetUnreachable`은 읽기 전용이며 화면에서 직접 마감·재화·시간을 변경하지 않는다.
+- 조기 실패 결과의 `CompletedOrderTarget`은 여전히 3건이지만 실제 `CompletedOrders`/영수증 수는 2건이다. 이미 정산한 수익은 유지하고 클리어 보상은 지급하지 않는다. 추가 주문·중복 종료는 거절하며 재도전은 기존 지갑 보존 규칙을 사용한다.
+- 학교는 두 번째 실패 시 학생 반응/문 닫힘의 표시 대기를 즉시 해제한다. B의 뒤늦은 대기 해제 요청은 기존대로 false·무변경이며 재정산하지 않는다. 새 화면은 현재 LastResult/대기 상태를 즉시 읽고, Changed/ChapterEnded는 OnEnable 구독·OnDisable 해제한다.
+- 검증: 격리 Unity 프로젝트에서 최소 성공·두 실패 조기 종료 검사 16개, 기존 5번 판정 검사 8개, 실제 아파트·학교의 조기 실패 화면/재도전 검사 2개가 통과했다(26/26). 결과는 `UserSettings/TestLatestStageValidation/UserSettings/EarlyFailureTests.xml`에 있다.
+
+## 2026-12-09 Stage1~4 최소 성공 건수 완화
+
+이 절이 아래의 ‘세 주문 모두 정확해야 클리어’ 규칙보다 우선한다. Stage1~4의 성공 판정은 **세 건을 모두 처리한 뒤 두 건 이상 성공하면** 통과한다. 두 건을 먼저 성공해도 마지막 주문을 계속 진행한다. 두 번째 실패는 위의 조기 종료 규칙을 따른다. 시간 초과·발각·가방 탈취 등 기존 종료/강제 실패 규칙과 Stage4의 직원 포획 조건은 유지한다. Stage5의 세 방 성공·경쟁 판정은 변경하지 않는다.
+
+- 프론트/B는 `Session.CurrentRules.CompletedOrderTarget`(처리 목표 3건), `RequiredAccurateOrders`(최소 성공 2건), `Session.CompletedOrders`(처리 수), `Session.AccurateOrders`(성공 수)를 읽는다. 결과에서는 `LastResult`의 같은 목표 값과 `Passed`를 읽는다. 사용자 후속 요청에 따라 기존 결과 화면의 클리어 항목과 하단 성공 안내도 실제 성공 수로 연결했다. 두 건 성공은 ‘3건 중 2건 성공’, 세 건 성공은 ‘3건 모두 성공’으로 표시한다. 새 화면·씬·에셋은 만들지 않는다.
+- 달리기 표시는 기존 원화의 자세와 프레임별 발 보정을 사용한다. 표시 코드에서 추가로 더하던 사인파 상하 이동을 제거해 몸이 반복해서 들렸다 내려가는 현상을 줄였다. 이동 속도·물리·애니메이션 순서는 유지한다.
+- 후속 표시 수정: 결과 화면의 확인/재도전 버튼은 원화 표와 같은 갈색 테두리·양피지색·작은 계단 모서리를 사용한다. 1~4번 주방/배달 달리기는 5번과 같은 0→5 정순, 이동 5유닛당 한 바퀴로 맞췄다. 앞선 역순 재생 안내보다 이 규칙이 우선하며 기존 스테이지 의상은 유지한다.
+- 최종 결과 배치: 단색 ‘원화 버튼 덮개’를 원화의 빈 종이 설명 칸으로 교체했다. 안내와 버튼을 같은 원화 테두리 안에 담고, 성공 시 초록색 ‘계속하기’ 원화를 하단 중앙에 하나만 표시한다. 원화의 오른쪽 ‘메뉴로’는 가린다. 기존 `menu.onClick`의 클리어 확인·엔딩/선택 복귀 처리는 유지한다.
+- 달리기 통합: `CourierRunFrames`를 일반 의상과 `Stage5CostumeMotion`이 함께 사용한다. `CourierRunPresentation`은 PlayerMovement가 연결하며 결승에서는 기존 코스튬 표시를 그대로 사용한다. 일반 스테이지는 결승 원화의 프레임 영역·머리 중심·행별 바닥·일정한 배율·거리당 컷 선택을 사용하고 원래 의상 텍스처만 입힌다. 정지/걷기는 원래 표시로 복귀하며 이동 물리는 바꾸지 않는다. 기존 프레임별 키/발 재보정은 달리기 중 사용하지 않는다.
+- 추격 재생 수정: 일반 주문 입력의 `GameFlowController.CanAcceptActions`는 도둑 추격 중 false이므로 달리기 재생 조건으로 사용하지 않는다. 모든 스테이지는 공통 `CourierRunFrames.CanAdvance`/`AdvanceDistance`로 세션·일시정지·로딩·메뉴·연출 정지와 거리 누적을 처리한다. 추격 중에는 6컷이 계속 재생되며, 가방 제거 셰이더도 실제 표시 중인 공통 컷 영역을 읽는다. PlayerMovement가 현재 이동 속도를 표시 컴포넌트에 전달한다. 씬 진입부터 달리고 있어도 기본 키/발 기준을 캡처하며 정지 상태를 기다리지 않는다.
+- 달리기 검증: 격리 Unity 프로젝트에서 0~5번 공통 박자·정지 검사 6개, 추격 상태 재생 검사 1개, 의상 간 결승 프레임 정렬 검사 1개, 실제 Stage3 추격 씬 검사 1개가 통과했다(총 9개). 실제 씬에서는 `CanAcceptActions=false`인 추격 중에도 기존 의상으로 6컷 전부 재생됨을 확인했다. 결과는 `UserSettings/CourierRunValidation.json`에 모았으며 원래 작업 중인 씬은 변경하지 않았다.
+- 상태 변경은 기존 `GameFlowController`의 정산·마감·포획 함수를 사용한다. `TryClearStage1~4`의 true는 마감 수락이며 성공 여부는 `LastResult.Passed`다. `Changed`/`OrderSettled`/`ChapterEnded`는 OnEnable에서 구독하고 OnDisable에서 해제한다. 새 화면에서는 이벤트를 기다리지 않고 현재 Session/LastResult를 즉시 읽는다.
+- 주문별 정산과 성공 시 별도 4,000원 보상은 그대로다. 세 건 모두 성공하면 세 건의 정상 주문 수익을 받는다. 두 건 성공·한 건 실패 때는 해당 실패의 기존 감액을 적용한다. 화면에서 돈·시간·보상을 중복 변경하지 않는다. 연습의 저장 분리와 보상 제외도 유지한다.
+- `ChapterRules`의 선택 인자 `requiredAccurateOrders`는 최소 성공 건수이며 생략 시 기존처럼 처리 목표 전체를 요구한다. 0~처리 목표 범위 밖이면 구성 예외다. 주문 수 목표가 없는 수익·정확도 모드에는 기존 판정을 사용한다.
+- 결과 판정 검증: BackendA의 `TwoOfThreeStageClearTests` 12개와 `StudioRaceSessionTests` 8개를 UI 없이 .NET에서 직접 실행해 통과했다. 실패 주문 위치·0~3건 성공·보상·시간 초과·강제 실패·5번 기존 판정을 포함한다. 당시 결과 화면·클리어 연동의 Unity 검증은 라이선스 연결 오류로 실행하지 못했다. 후속 달리기의 Unity 검증 결과는 위 항목과 구분한다.
+
 ## 2026-11-30 상점·클리어 보상과 배달 시계
 
 - 본편 Stage1~5의 성공 결과가 확정되면 주문별 수익과 별도로 4,000원을 지급한다. 튜토리얼과 배달 연습은 0원이다. 결과 화면은 `LastResult.ClearBonus`에 기록된 실제 지급액과 `WalletAtFinish`를 읽는다. 판정 수익은 `NetRevenue`를 읽는다.
@@ -1447,7 +1471,7 @@ Stage2만 `stage2`의 학교 주문·포장 시계·C 즉시 은신·F부터 1�
 - **포장 선택 표시**: 선택한 음식 칸은 모든 스테이지에서 `PackingView.SelectedSlotColor`(진한 주황)로 채운다. 선택·포장 판정은 `PackingController`가 그대로 담당한다.
 - **달리기 재생 속도 (2026-12-06 되돌림)**: 12-05의 키 기준 보폭 계산(`RunCyclesPerSecond`, `RunStrideBodyHeights`)을 없애고 이전 규칙으로 되돌렸다. 주방과 모든 배달은 `입력 × runSpeed ÷ 5`(이동 5유닛에 6컷 한 바퀴)로 `RunCycle`을 진행한다.
 - **튜토리얼 배달 = 2번 배달**: `GameplayMovementSpeeds("Tutorial_delivery")`는 본편 배달과 같은 걷기 5/달리기 7을 반환한다. 튜토리얼 주방(`Kitchen`, 챕터 0 이하)만 4/5.6을 유지한다. 튜토리얼 배달도 `DeliveryCharacterPresentation`의 달리기 들썩임을 쓴다. 카메라(Cinemachine 따라가기)는 바꾸지 않았다.
-- **달리기 컷 순서**: 주방 `Player0_run`과 배달 `TutorialPlayer_Delivery_Run` 원화는 6컷이 공중→중간→착지 순서라 정방향으로 재생하면 깡충 뛰는(한 발로 뛰는) 느낌이 난다. `PlayerMovement.RunFrameTime(진행도)`가 `1 − 진행도`를 Animator `RunCycle`에 넣어 5→0 역순(착지→중간→공중, 결승 원화와 같은 순서)으로 재생한다. 클립·원화·컨트롤러는 바꾸지 않았다. 결승(`Stage5CostumeMotion`)은 Animator를 쓰지 않으므로 영향이 없다.
+- **달리기 컷 순서(2026-12-09 수정)**: `PlayerMovement.RunFrameTime(진행도)`는 진행도를 그대로 Animator `RunCycle`에 넣는다. 결승 `Stage5CostumeMotion`의 `FloorToInt(distance / 5 * 6) % 6`과 같은 0→5 정순·이동 5유닛당 한 바퀴다. 이전 역순 재생은 제거했다. 클립·원화·컨트롤러와 스테이지별 의상은 유지한다.
 - **들썩임 위상**: `DeliveryCharacterPresentation`은 `sin²(2π(RunCycle − 1/3))`로 발 보정을 더한다. 공중 컷(0·3번)에서 가장 높고 착지→중간 컷 사이에서 바닥에 닿는다. 크기(0.06 × 균일 배율)와 달리기 판정(`SpeedY > 0.8`)은 그대로다. `RunCycle`을 직접 쓰는 다른 코드는 `RunFrameTime`을 거친 값임을 전제로 한다.
 - **튜토리얼 배달 행동 안내 문구**: "○○ 버튼을 클릭하거나 N번 키를 누르세요"의 버튼 이름은 `TutorialDeliveryView.actionLabels`에 저장된 버튼 라벨(원화에 새겨진 이름, 예: `문 앞에 놓기`)을 그대로 쓴다. 라벨이 비어 있을 때만 `DeliveryJudge.ActionName`을 쓴다. 버튼 원화를 바꾸면 해당 라벨 텍스트도 같은 이름으로 맞춘다.
 - **학교 현금 결제 확정 버튼**: `거스름돈 주고 전달`은 공용 확정 버튼 크기(154×48) 안에 두 줄로 들어가도록 16pt로 표시한다.

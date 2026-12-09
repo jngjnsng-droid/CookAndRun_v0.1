@@ -364,9 +364,11 @@ namespace CookAndRun.Progression
             var gameplayRules = rules.Select(rule =>
             {
                 bool standardDelivery = rule.ChapterNumber is >= 1 and <= 3;
+                bool relaxedDelivery = rule.ChapterNumber is >= 1 and <= 4;
                 return new ChapterRules(rule.ChapterNumber, standardDelivery ? 180 : rule.DurationSeconds,
-                    rule.RevenueTarget, rule.MinimumAccuracyPercent, standardDelivery ? 3 : rule.CompletedOrderTarget,
-                    studioPractice || IsDeliveryPractice || rule.ChapterNumber == 0 ? 0 : 4000);
+                    rule.RevenueTarget, rule.MinimumAccuracyPercent, relaxedDelivery ? 3 : rule.CompletedOrderTarget,
+                    studioPractice || IsDeliveryPractice || rule.ChapterNumber == 0 ? 0 : 4000,
+                    relaxedDelivery ? 2 : rule.RequiredAccurateOrders);
             }).ToArray();
             return new GameSession(Session.Wallet, Settings.allowNegativeWallet, gameplayRules, Session.PurchaseLevels, Session.AppliedLevels);
         }
@@ -1226,14 +1228,17 @@ namespace CookAndRun.Progression
 
             OrderSettled?.Invoke();Publish();
         }
-        /// <summary>결과 프론트 읽기: 세 주문 모두 정확히 성공한 뒤 배달 맵의 클리어 확인 대기. 실패 결과는 false다.
+        /// <summary>결과 프론트 읽기: 세 주문 처리·두 건 이상 성공 뒤 배달 맵의 클리어 확인 대기. 실패 결과는 false다.
         /// Changed를 OnEnable 구독/OnDisable 해제하고 새 화면에서 즉시 읽는다. 재화·시간을 변경하지 않는다.</summary>
         public bool IsStageClearPending { get; private set; }
         bool PrepareStageClear()
         {
             if(IsStageClearPending || !Session.TryFinishEarly())return false;
+            // 두 실패로 조기 마감한 학교는 남은 학생 반응/문 닫힘을 기다리지 않고 실패 화면을 연다.
+            if(Session.ChapterNumber==2 && !Session.LastResult.Passed && Session.CompletedOrders<Session.CurrentRules.CompletedOrderTarget)
+                stage2DeliveryPresentationOwner=null;
             if (Session.LastResult.ClearBonus > 0) SaveProgress();
-            // 4번은 기존 세 건 정확 배달 + 포획 판정 이후 엔딩을 먼저 보여 준다.
+            // 4번은 세 건 처리·두 건 이상 성공 + 포획 판정 이후 엔딩을 먼저 보여 준다.
             bool parkEnding=Session.ChapterNumber==4 && Session.LastResult.Passed && !IsDeliveryPractice;
             IsGenericEndingPending=parkEnding;
             IsStageClearPending=Session.LastResult.Passed && !parkEnding;
@@ -1265,18 +1270,20 @@ namespace CookAndRun.Progression
         /// <summary>엔딩 프론트/B 읽기: 주문 세 건 정산 후 연출 대기 여부.
         /// Changed를 OnEnable 구독/OnDisable 해제하고 새 화면은 즉시 이 값을 읽는다. 시간/돈을 직접 바꾸지 않는다.</summary>
         public bool IsStage1EndingPending { get; private set; }
-        /// <summary>B 정산 확정 뒤 자동 호출. 세 건 처리 후 마감을 수락하면 true이며 전부 정확할 때만 클리어한다.
+        /// <summary>B 정산 확정 뒤 자동 호출. 세 건 처리 또는 두 번째 실패 뒤 마감 수락은 true이며 두 건 이상 성공하면 클리어한다.
         /// 실패면 LastResult.Passed=false, 미달·중복·종료면 false다. 성공 보상은 마감 시 한 번 기록한다.</summary>
         public bool TryClearStage1()
         {
-            if(!Stage1Mode || Session.ChapterNumber != 1 || !CanAcceptActions || Session.CompletedOrders < 3)return false;
+            if(!Stage1Mode || Session.ChapterNumber != 1 || !CanAcceptActions ||
+                (Session.CompletedOrders < 3 && !Session.OrderSuccessTargetUnreachable))return false;
             return PrepareStageClear();
         }
-        /// <summary>B 공원 담당: 세 건 정산 직후 또는 포획 확정 직후 호출한다.
-        /// 세 건 성공 후 미포획이면 진행을 유지한다. 마감 수락은 true, 중복은 false다.</summary>
+        /// <summary>B 공원 담당: 세 건 정산 직후, 두 번째 실패 직후 또는 포획 확정 직후 호출한다.
+        /// 세 건 처리·두 건 이상 성공 후 미포획이면 진행을 유지한다. 마감 수락은 true, 중복은 false다.</summary>
         public bool TryClearStage4()
         {
-            if (!Stage1Mode || Session.ChapterNumber != 4 || !CanAcceptActions || Session.CompletedOrders < 3)
+            if (!Stage1Mode || Session.ChapterNumber != 4 || !CanAcceptActions ||
+                (Session.CompletedOrders < 3 && !Session.OrderSuccessTargetUnreachable))
                 return false;
             return PrepareStageClear();
         }
@@ -1285,7 +1292,7 @@ namespace CookAndRun.Progression
         /// <summary>공통 엔딩 프론트 읽기. Changed를 OnEnable 구독/OnDisable 해제하고 즉시 이 값을 읽는다.
         /// 주문 세 건 완료 후 암전 대기 상태이며 화면에서 시간/재화를 변경하지 않는다.</summary>
         public bool IsGenericEndingPending { get; private set; }
-        /// <summary>4번 엔딩 프론트 읽기: 세 건 정확 배달과 비서 포획을 기존 모델이 성공 판정한 뒤 예약한다.
+        /// <summary>4번 엔딩 프론트 읽기: 세 건 처리·두 건 이상 성공과 비서 포획을 모델이 성공 판정한 뒤 예약한다.
         /// Changed를 OnEnable 구독/OnDisable 해제하고 새 화면은 즉시 읽는다. Session은 표시만 하며 보상을 변경하지 않는다.</summary>
         public bool IsStage4EndingPending => IsGenericEndingPending && HasRun && Session.ChapterNumber==4 &&
             Session.State==SessionState.Result && Session.LastResult?.Passed==true;
@@ -1345,12 +1352,12 @@ namespace CookAndRun.Progression
             }
             Publish();return true;
         }
-        /// <summary>B 정산 확정 후 호출. 2번 세 건 정산 후 마감 수락은 true. 전부 정확하면 클리어 확인, 오배달이 있으면 실패·재도전이다.
+        /// <summary>B 정산 확정 후 호출. 2번 세 건 정산 또는 두 번째 실패 뒤 마감 수락은 true. 두 실패는 학생 반응 대기를 해제하고 즉시 실패·재도전을 표시한다.
         /// 인자 없음. 미달/다른 단계/정지/중복은 false다. 성공 보상은 마감 시 한 번 기록한다.</summary>
         public bool TryClearStage2()
         {
             if(!Stage1Mode || Session.ChapterNumber!=2 || !CanAcceptActions ||
-                Session.CompletedOrders < 3)return false;
+                (Session.CompletedOrders < 3 && !Session.OrderSuccessTargetUnreachable))return false;
             return PrepareStageClear();
         }
         /// <summary>2번 엔딩 암전 후 저장한 RunId로 주방 복귀 요청. 현재 예약만 true, 이전 토큰/로딩/씬 누락은 false.</summary>
@@ -1375,12 +1382,12 @@ namespace CookAndRun.Progression
         }
         /// <summary>3번 엔딩 예약 여부. Changed를 OnEnable 구독/OnDisable 해제하며 시간·돈은 직접 바꾸지 않는다.</summary>
         public bool IsStage3EndingPending { get; private set; }
-        /// <summary>B 정산 확정 후 호출. 3번 세 건 정산 후 마감 수락은 true. 전부 정확하면 클리어 확인, 오배달이 있으면 실패·재도전이다.
+        /// <summary>B 정산 확정 후 호출. 3번 세 건 정산 또는 두 번째 실패 뒤 마감 수락은 true. 두 건 이상 성공하면 클리어 확인, 두 실패는 즉시 실패·재도전이다.
         /// 인자 없음. 미달/다른 단계/정지/중복은 false다. 성공 보상은 마감 시 한 번 기록한다.</summary>
         public bool TryClearStage3()
         {
             if(!Stage1Mode || Session.ChapterNumber!=3 || !CanAcceptActions ||
-                Session.CompletedOrders < 3)return false;
+                (Session.CompletedOrders < 3 && !Session.OrderSuccessTargetUnreachable))return false;
             return PrepareStageClear();
         }
         /// <summary>3번 엔딩 암전 후 저장한 RunId로 주방 복귀 요청. 현재 예약만 true, 이전 토큰/로딩/씬 누락은 false.</summary>

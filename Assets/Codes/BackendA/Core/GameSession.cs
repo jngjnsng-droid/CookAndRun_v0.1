@@ -79,6 +79,11 @@ namespace CookAndRun.Progression
         public int CompletedOrders => settledOrders.Count;
         /// <summary>모든 요청을 지키고 결제/시간 페널티가 없는 완료 주문 수.</summary>
         public int AccurateOrders { get; private set; }
+        /// <summary>프론트/B 읽기: 1~4번 최소 성공 건수 모드에서 남은 주문을 모두 성공해도 통과할 수 없는지 여부.
+        /// 두 번째 실패 정산 뒤 Flow가 마감한다. 화면은 직접 종료·정산하지 않고 LastResult/ChapterEnded를 읽는다.</summary>
+        public bool OrderSuccessTargetUnreachable => ChapterNumber>=1 && ChapterNumber<=4 &&
+            CurrentRules.CompletedOrderTarget>0 && CurrentRules.RequiredAccurateOrders<CurrentRules.CompletedOrderTarget &&
+            CompletedOrders-AccurateOrders>CurrentRules.CompletedOrderTarget-CurrentRules.RequiredAccurateOrders;
         /// <summary>0~100 범위의 정확도. 소수점 표시는 프론트가 정하되 통과 여부는 LastResult.Passed를 읽는다.</summary>
         public double AccuracyPercent => CompletedOrders == 0 ? 0 : 100.0 * AccurateOrders / CompletedOrders;
         /// <summary>프론트 일시정지 패널 표시 기준. 변경은 관리자 SetPaused를 사용한다.</summary>
@@ -97,9 +102,10 @@ namespace CookAndRun.Progression
         public NeighborhoodTugState Stage4CourierChase {get;private set;}
         /// <summary>B 공원 표시 읽기: 현재 회차의 경쟁사 직원 포박 여부. 변경은 Flow를 호출한다.</summary>
         public bool Stage4CourierBound { get; private set; }
-        /// <summary>B 공원 안내 읽기: 주문 세 건 성공 후 포획 대기 상태인지 읽는다.</summary>
+        /// <summary>B 공원 안내 읽기: 세 건 처리·최소 성공 건수 달성 후 포획 대기 상태인지 읽는다. Changed 구독 직후와 새 화면에서 읽고 비활성화 시 해제한다.</summary>
         public bool Stage4AwaitingCourierCapture => State == SessionState.Playing && ChapterNumber == 4 &&
-            CompletedOrders >= 3 && AccurateOrders == CompletedOrders && !Stage4CourierBound;
+            CompletedOrders >= 3 && (CurrentRules.CompletedOrderTarget > 0
+                ? AccurateOrders >= CurrentRules.RequiredAccurateOrders : AccurateOrders == CompletedOrders) && !Stage4CourierBound;
         /// <summary>현재 챕터의 목표 수익/제한 시간/정확도 기준. 안내 텍스트에 사용한다.</summary>
         public ChapterRules CurrentRules => rules[ChapterNumber - rules[0].ChapterNumber];
         /// <summary>이번 챕터의 읽기 전용 영수증 목록. OrderSettled 시 마지막 항목을 읽어 배달 결과를 표시한다.</summary>
@@ -385,11 +391,17 @@ namespace CookAndRun.Progression
         }
 
         /// <summary>A 내부 마감: 주문 수 목표를 처리했거나 기존 수익·정확도 조건을 충족하면 결과를 확정한다.
-        /// true는 마감 수락이며 통과 여부는 LastResult.Passed로 읽는다. 주문 수 모드에서는 오배달이 있으면 실패 결과가 된다. 거부는 false·무변경이다.</summary>
+        /// true는 마감 수락이며 통과 여부는 LastResult.Passed로 읽는다. 최소 성공이 불가능해진 경우 남은 주문을 기다리지 않고 실패한다.
+        /// 두 건 성공만으로는 조기 통과하지 않는다. 거부는 false·무변경이다.</summary>
         public bool TryFinishEarly()
         {
             if(ChapterNumber == 0 || StudioRace != null || !CanAcceptActions || Stage4AwaitingCourierCapture) return false;
-            if(CurrentRules.CompletedOrderTarget > 0) { if(CompletedOrders < CurrentRules.CompletedOrderTarget)return false; }
+            if(CurrentRules.CompletedOrderTarget > 0)
+            {
+                if(OrderSuccessTargetUnreachable && CompletedOrders<CurrentRules.CompletedOrderTarget)
+                {FinishChapter($"주문 {CompletedOrders-AccurateOrders}건을 실패해 클리어할 수 없어요.");return true;}
+                if(CompletedOrders < CurrentRules.CompletedOrderTarget)return false;
+            }
             else if(ChapterRevenue < CurrentRules.RevenueTarget || AccuracyPercent < CurrentRules.MinimumAccuracyPercent)return false;
             FinishChapter();return true;
         }

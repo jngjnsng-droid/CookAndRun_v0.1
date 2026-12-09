@@ -43,6 +43,9 @@ namespace CookAndRun.Delivery
         bool AssemblyOpen => CookAndRun.Cooking.BurgerAssemblyHud.Active != null || SceneManager.GetActiveScene().name=="Making_Burger";
         bool packingOverlayVisible, ordersBeforePacking;
         Image clearConditionPlate;
+        Image resultFooter;
+        Sprite footerPaper;
+        Sprite continueArtwork;
         /// <summary>포장 담당이 창을 열거나 닫을 때 알려 준다. 포장 중에는 포장 화면의 주문창만 표시한다.</summary>
         public void SetPackingOverlayVisible(bool visible)
         {
@@ -471,6 +474,15 @@ namespace CookAndRun.Delivery
             foreach(var value in new[]{targetValue,revenueValue,completedValue})DeliveryReadableStyle.TextStyle(value,27,true);
             DeliveryReadableStyle.TextStyle(resultText,20);
             foreach(var button in new[]{retry,menu,orders,clear,resume})DeliveryReadableStyle.SkinButton(button);
+            foreach(var button in new[]{retry,menu})
+            {
+                button.transform.Find("PixelFrame").GetComponent<DeliveryPixelButton>().UseResultPalette();
+                var colors=button.colors;
+                colors.highlightedColor=new Color(1,.97f,.89f);colors.selectedColor=colors.highlightedColor;
+                colors.pressedColor=new Color(.84f,.77f,.64f);button.colors=colors;
+                var caption=button.GetComponentInChildren<Text>(true);
+                caption.resizeTextMaxSize=24;
+            }
             if(!HasCounterPanels)DeliveryReadableStyle.FramePanel(status.transform.parent.gameObject);
             BuildTimer();
             orders.transform.SetParent(transform,false);
@@ -602,20 +614,31 @@ namespace CookAndRun.Delivery
             if(s.LastResult!=null) {
                 var r=s.LastResult;
                 SetResultArtwork(r.Passed);
-                targetValue.text="3건 모두 성공";revenueValue.text=$"{r.NetRevenue:N0}원";completedValue.text=$"{r.CompletedOrders}건 (성공 {r.AccurateOrders})";
+                int totalOrders=r.CompletedOrderTarget>0?r.CompletedOrderTarget:r.CompletedOrders;
+                string successSummary=totalOrders>0 && r.AccurateOrders==totalOrders
+                    ?$"{totalOrders}건 모두 성공":$"{totalOrders}건 중 {r.AccurateOrders}건 성공";
+                targetValue.text=successSummary;revenueValue.text=$"{r.NetRevenue:N0}원";completedValue.text=$"{r.CompletedOrders}건 (성공 {r.AccurateOrders})";
                 targetValue.rectTransform.anchoredPosition=new Vector2(130,r.Passed?63:84);
                 revenueValue.rectTransform.anchoredPosition=new Vector2(130,r.Passed?-5:15);
                 completedValue.rectTransform.anchoredPosition=new Vector2(130,r.Passed?-76:-55);
                 resultText.rectTransform.anchoredPosition=new Vector2(0,r.Passed?-143:-137);
                 resultText.text=(run.stageData!=null || run.IsStudio) && run.practiceMode?"연습 결과 · 일반 저장/해금에 반영되지 않습니다.\n"+(r.Passed?"연습 배달 완료":"연습에 다시 도전하세요."):
                     $"보유 {r.WalletAtFinish:N0}원\n"+(r.Passed?
-                        (s.ChapterNumber==4?"3건 모두 성공! 확인하면 스테이지 선택으로 돌아갑니다.":"3건 모두 성공! 확인하면 엔딩을 시작합니다."):
+                        successSummary+"! "+(s.ChapterNumber==4?"계속하면 스테이지 선택으로 돌아갑니다.":"계속하면 엔딩을 시작합니다."):
                         $"성공 {r.AccurateOrders} / 3건 · 다시 도전하세요.");
                 if (run.IsStudio && r.Passed && !run.practiceMode) resultText.text = $"세 대기실 모두 정확히 배달했어요!\n보유 {r.WalletAtFinish:N0}원";
                 if (r.ClearBonus > 0) resultText.text += $"\n클리어 보상 +{r.ClearBonus:N0}원";
                 menu.GetComponentInChildren<Text>(true).text=f.IsStageClearPending?"확인":"스테이지 선택";
+                var menuImage=menu.GetComponent<Image>();
+                var menuFrame=menu.transform.Find("PixelFrame");
+                menu.GetComponentInChildren<Text>(true).gameObject.SetActive(!r.Passed);
+                if(menuFrame!=null)menuFrame.gameObject.SetActive(!r.Passed);
+                menuImage.enabled=r.Passed;
+                if(r.Passed){menuImage.sprite=continueArtwork;menuImage.type=Image.Type.Simple;menuImage.preserveAspect=true;menuImage.color=Color.white;menu.targetGraphic=menuImage;}
+                else if(menuFrame!=null)menu.targetGraphic=menuFrame.GetComponent<DeliveryPixelButton>();
                 retry.gameObject.SetActive(!r.Passed);
                 menu.GetComponent<RectTransform>().anchoredPosition=new Vector2(r.Passed?0:125,-220);
+                menu.GetComponent<RectTransform>().sizeDelta=new Vector2(r.Passed?280:245,r.Passed?82:60);
             }
             if(ordersPanel.activeSelf) {
                 orderBoard.Refresh();
@@ -636,6 +659,34 @@ namespace CookAndRun.Delivery
             if(clearConditionPlate!=null && resultImage.sprite==sprite)return;
             resultImage.sprite=sprite;
             if(sprite==null)return;
+            if(success && continueArtwork==null)
+            {
+                var art=sprite.rect;
+                continueArtwork=Sprite.Create(sprite.texture,new Rect(art.x+art.width*.095f,art.y+art.height*.061f,
+                    art.width*.438f,art.height*.130f),Vector2.one*.5f,sprite.pixelsPerUnit);
+            }
+            // 기존 단색 '원화 버튼 덮개' 대신 결과 원화의 빈 설명 칸 자체를
+            // 하단 전체에 이어 붙인다. 설명과 확인 버튼을 하나의 원화 테두리 안에 담는다.
+            if(resultFooter==null)
+            {
+                var cover=resultPanel.transform.Find("원화 버튼 덮개");
+                if(cover==null)cover=DeliveryAssetLayout.Container(resultPanel.transform,"원화 버튼 덮개");
+                resultFooter=cover.GetComponent<Image>();
+                if(resultFooter==null)resultFooter=cover.gameObject.AddComponent<Image>();
+                cover.SetSiblingIndex(resultText.transform.GetSiblingIndex());
+                resultFooter.raycastTarget=false;
+            }
+            if(footerPaper!=null)Destroy(footerPaper);
+            var paper=sprite.rect;
+            float footerTop=success?.673f:.657f, footerHeight=success?.123f:.114f;
+            footerPaper=Sprite.Create(sprite.texture,new Rect(paper.x+paper.width*.089f,paper.y+paper.height*(1-footerTop-footerHeight),
+                paper.width*.822f,paper.height*footerHeight),Vector2.one*.5f,sprite.pixelsPerUnit,0,SpriteMeshType.FullRect,
+                new Vector4(18,18,18,18));
+            resultFooter.sprite=footerPaper;resultFooter.type=Image.Type.Sliced;resultFooter.color=Color.white;
+            resultFooter.pixelsPerUnitMultiplier=paper.width/resultImage.rectTransform.rect.width;
+            DeliveryAssetLayout.Place(resultFooter.rectTransform,resultImage,new Rect(
+                sprite.rect.x+paper.width*.089f,sprite.texture.height-sprite.rect.yMax+paper.height*footerTop,
+                paper.width*.822f,paper.height*(success?.274f:.270f)));
             if(clearConditionPlate==null)
             {
                 var plate=DeliveryAssetLayout.Container(resultPanel.transform,"ClearConditionPlate");
@@ -648,6 +699,7 @@ namespace CookAndRun.Delivery
             DeliveryAssetLayout.Place(clearConditionPlate.rectTransform,resultImage,
                 success?new Rect(165,449,285,75):new Rect(217,424,234,70));
         }
+        void OnDestroy(){if(footerPaper!=null)Destroy(footerPaper);if(continueArtwork!=null)Destroy(continueArtwork);}
         void OnDisable()
         {
             RestoreTitleCanvases();

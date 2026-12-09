@@ -136,34 +136,10 @@ namespace CookAndRun.Stage5
 
         void BuildRunFrames(Texture2D idle, Rect idleBounds, Texture2D sheet)
         {
-            var pixels = sheet.GetPixels32();
-            int width = sheet.width / 3, cellHeight = sheet.height / 2;
-            var bounds = new Rect[6];
-            var hats = new Rect[6];
-            var floors = new[] { float.MaxValue, float.MaxValue };
-            for (int i = 0; i < 6; i++)
-            {
-                var cell = new Rect(i % 3 * width, (1 - i / 3) * cellHeight, width, cellHeight);
-                bounds[i] = PixelBounds(pixels, sheet.width, cell);
-                if (bounds[i].width <= 0) { Debug.LogError("Stage5: 달리기 프레임이 비어 있습니다.", this); return; }
-                hats[i] = PixelBounds(pixels, sheet.width, new Rect(cell.x, bounds[i].yMax - bounds[i].height * .35f, cell.width, bounds[i].height * .35f));
-                floors[i / 3] = Mathf.Min(floors[i / 3], bounds[i].yMin - cell.y);
-            }
             var idleHat = PixelBounds(idle.GetPixels32(), idle.width,
                 new Rect(idleBounds.x, idleBounds.yMax - idleBounds.height * .35f, idleBounds.width, idleBounds.height * .35f));
-            float referencePixels = 0;
-            foreach (var item in bounds) referencePixels = Mathf.Max(referencePixels, item.height);
-            runFrames = new Sprite[6];
-            for (int i = 0; i < 6; i++)
-            {
-                var cell = new Rect(i % 3 * width, (1 - i / 3) * cellHeight, width, cellHeight);
-                // 기존 6컷의 동일 배율을 유지한다. 정지 원화 기준 키와 행별 바닥에 맞추고 자세 변화는 보존한다.
-                float ppu = 100 * referencePixels / idleBounds.height;
-                float idleHeadOffset = idleHat.center.x - idleBounds.center.x;
-                float pivotX = (hats[i].center.x - cell.x - idleHeadOffset * ppu / 100) / width;
-                runFrames[i] = Sprite.Create(sheet, cell, new Vector2(pivotX, floors[i / 3] / cellHeight), ppu, 0, SpriteMeshType.FullRect);
-                runFrames[i].name = (rival ? "Rival" : "Protagonist") + "Run" + i;
-            }
+            runFrames = CookAndRun.Delivery.CourierRunFrames.Build(sheet, sheet, idleBounds.height / 100f,
+                (idleHat.center.x - idleBounds.center.x) / 100f, rival ? "Rival" : "Protagonist");
         }
 
         static Rect PixelBounds(Color32[] pixels, int textureWidth, Rect area)
@@ -202,7 +178,7 @@ namespace CookAndRun.Stage5
             var flow = GameplayLoadingBridge.BusinessFlow;
             float speed = Time.deltaTime > 0 ? Mathf.Abs(dx) / Time.deltaTime : 0;
             bool moving = speed > .15f && speed < 40 && Time.deltaTime > 0;
-            bool active = flow != null && flow.CanAcceptActions && !flow.IsClockSuspended && !Suspended &&
+            bool active = flow != null && CookAndRun.Delivery.CourierRunFrames.CanAdvance(flow.Session,flow.IsSwitchingScene,flow.IsSystemMenuOpen,flow.IsClockSuspended) && !Suspended &&
                 !(rival && flow.Session.KitchenFoul?.IsPenalized == true);
             if (!moving) speed = 0;
             var body = rival ? null : GetComponentInParent<Rigidbody2D>();
@@ -223,7 +199,7 @@ namespace CookAndRun.Stage5
                 showingWalk = walkFrames != null && walking;
                 stillSeconds = moving ? 0 : stillSeconds + Time.deltaTime;
                 showingRun = runFrames != null && (moving || (rival && showingRun && stillSeconds < .08f));
-                if (moving) runDistance += speed * Time.deltaTime;
+                if (moving) runDistance = CookAndRun.Delivery.CourierRunFrames.AdvanceDistance(runDistance,speed,Time.deltaTime,true,active);
                 else if (!showingRun) runDistance = 0;
                 smoothSpeed = Mathf.Lerp(smoothSpeed, speed, 1 - Mathf.Exp(-12 * Time.deltaTime));
                 workAmount = Mathf.MoveTowards(workAmount, rival && Working && !moving ? 1 : 0, Time.deltaTime * 6);
@@ -254,7 +230,7 @@ namespace CookAndRun.Stage5
             material.color = actor.color;
             actor.forceRenderingOff = !showingRun;
             var frames = showingWalk ? walkFrames : runFrames;
-            actor.sprite = showingRun ? frames[Mathf.FloorToInt(runDistance / (showingWalk ? 2.5f : 5f) * 6) % 6] : costume;
+            actor.sprite = showingRun ? frames[(showingWalk ? Mathf.FloorToInt(runDistance / 2.5f * 6) % 6 : CookAndRun.Delivery.CourierRunFrames.Frame(runDistance))] : costume;
         }
 
         void OnDestroy()
