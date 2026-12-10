@@ -33,7 +33,18 @@ namespace CookAndRun.Delivery
         const float ContactTime = 2.22f;
         bool reached;
 
-        internal RectTransform Opening => opening;
+        readonly StudioMiniatureCity miniature;
+        internal RectTransform Opening => miniature != null ? miniature.Actor : opening;
+
+        internal void TickGuest(float dt) => miniature?.Tick(dt);
+
+        internal bool AdvanceOpening(float seconds)
+        {
+            Swing(Mathf.InverseLerp(.18f, .78f, seconds));
+            return miniature != null ? miniature.AdvanceOpening(seconds) : seconds >= .78f;
+        }
+
+        internal void Retreat(float progress) => miniature?.Frame(1 - Mathf.Clamp01(progress));
         internal StudioGuestDoorway(RectTransform desk, int room, Stage1DeliveryController scene)
         {
             this.room = room;
@@ -43,20 +54,24 @@ namespace CookAndRun.Delivery
             const float zoom = 2.85f;
             const float floor = -266;
             doorSize = door.size * zoom;
-            // 방 번호와 원래 문틀, 카펫을 같은 픽셀 비율로 유지한다. 3번 문 밖은 같은 벽 원화를 반사해 연장한다.
+            // 방 번호, 문틀과 바닥은 복도 원화의 픽셀 비율을 유지한다.
             var center = new Vector2((1086 - door.center.x) * zoom, floor + (door.yMax - 362) * zoom);
             var hallSize = new Vector2(2172, 724) * zoom;
-            Raw(desk, "StudioHall", hall, new Rect(0,0,1,1), center, hallSize);
-            Raw(desk, "HallEnd", hall, new Rect(1,0,-1,1), center + Vector2.right * hallSize.x, hallSize);
+            var corridor = Raw(desk, "StudioHall", hall, new Rect(0,0,1,1), center, hallSize);
+            if (room == 3) ExtendThirdRoomWall(corridor);
+            else Raw(desk, "HallEnd", hall, new Rect(1,0,-1,1), center + Vector2.right * hallSize.x, hallSize);
             var doorCenter = new Vector2(0, floor + doorSize.y / 2);
             opening = Node(desk, "Doorway", doorCenter, doorSize);
             opening.gameObject.AddComponent<RectMask2D>();
             var interior = Interiors[room-1];
             float width = interior.height * door.width / door.height;
             var crop = new Rect(interior.center.x - width/2, interior.y, width, interior.height);
-            Raw(opening, "Inside", hall, UV(crop), Vector2.zero, doorSize).color = new Color(.79f,.76f,.72f);
+            var inside = Raw(opening, "Inside", hall, UV(crop), Vector2.zero, doorSize);
+            inside.color = new Color(.79f,.76f,.72f);
             Sprite parcel = scene.view.assetPack.envelope;
-            if (room != 2)
+            if (room == 3)
+                miniature = new StudioMiniatureCity(opening, inside, corridor.rectTransform, owned);
+            else if (room != 2)
             {
                 var idle = cast.Guest(room, StudioGuestPose.Idle);
                 const int legPixels = 46;
@@ -105,10 +120,31 @@ namespace CookAndRun.Delivery
             hands.gameObject.SetActive(false); envelope.gameObject.SetActive(false);
             // 숙인 얼굴이 문 윗부분까지 올라오는 2번 방은 말풍선을 문틀 위에 둔다.
             float speechHeight = room == 2 ? 62 : 84;
-            bubble = Node(desk,"Reaction",new Vector2(0,room == 2 ? 325 : 243),new Vector2(380,speechHeight));
+            bubble = Node(desk,"Reaction",new Vector2(0,room == 2 ? 325 : room == 3 ? 275 : 243),new Vector2(380,speechHeight));
             StudioFirstPersonHandOff.DarkPanel(bubble);
             line = StudioFirstPersonHandOff.Caption(bubble,"Line","",Vector2.zero,new Vector2(358,room == 2 ? 54 : 72),21);
             bubble.gameObject.SetActive(false);
+        }
+
+        static void ExtendThirdRoomWall(RawImage corridor)
+        {
+            // 러너의 금색 테두리가 꺾이기 직전에 빈 벽을 연장하고, 원래 모서리는 마지막에 한 번만 붙인다.
+            const int joinX = 2132, stripPixels = 28, stripCount = 4;
+            var hall = corridor.rectTransform;
+            float width = corridor.texture.width;
+            float scale = hall.rect.width / width;
+            float x = hall.rect.xMin + joinX * scale;
+            var size = new Vector2(stripPixels * scale, hall.rect.height);
+            for (int i = 0; i < stripCount; i++)
+            {
+                var uv = i % 2 == 0 ? new Rect(joinX / width, 0, -stripPixels / width, 1)
+                    : new Rect((joinX - stripPixels) / width, 0, stripPixels / width, 1);
+                Raw(hall, "EndWallStrip" + i, corridor.texture, uv, new Vector2(x + size.x / 2, 0), size);
+                x += size.x;
+            }
+            var capUv = new Rect(joinX / width, 0, (width - joinX) / width, 1);
+            var capSize = new Vector2((width - joinX) * scale, hall.rect.height);
+            Raw(hall, "EndWallCap", corridor.texture, capUv, new Vector2(x + capSize.x / 2, 0), capSize);
         }
 
         internal void Swing(float open)
@@ -146,7 +182,7 @@ namespace CookAndRun.Delivery
             if (!reached)
             {
                 HideSpeech();
-                if (room != 2) SetPose(StudioGuestPose.Reach);
+                if (room == 1) SetPose(StudioGuestPose.Reach);
                 reached = true;
             }
             float contact = .68f, start = 0;
@@ -156,6 +192,11 @@ namespace CookAndRun.Delivery
                 contact = ContactTime / ChoiHandoffDuration;
                 start = .55f / ChoiHandoffDuration;
                 choi.uvRect = ChoiCell(progress >= contact ? Holding : Mathf.Min(BowEnd, Mathf.RoundToInt(elapsed * 50)));
+            }
+            if (miniature != null)
+            {
+                miniature.Offer(progress);
+                contact = .5f / 1.08f; // 수령 시트의 네 번째 셀부터 봉투가 손에 그려져 있다.
             }
             float offering = Mathf.InverseLerp(start, contact, progress);
             float rise = Mathf.SmoothStep(0, 1, offering);
@@ -172,8 +213,16 @@ namespace CookAndRun.Delivery
             }
             else
             {
-                target = Vector2.Lerp(new Vector2(0,-382), new Vector2(30,-85), rise);
-                envelope.gameObject.SetActive(true);
+                var gripTarget = new Vector2(30, -85);
+                if (miniature != null)
+                {
+                    var resident = miniature.Actor;
+                    // 수령 시트의 두 손 사이로 봉투가 닿도록 카메라 좌표로 변환한다.
+                    var handContact = new Vector2(-2, 65) * (resident.rect.height / 384f);
+                    gripTarget = (Vector2)opening.parent.InverseTransformPoint(resident.TransformPoint(handContact));
+                }
+                target = Vector2.Lerp(new Vector2(0,-382), gripTarget, rise);
+                envelope.gameObject.SetActive(miniature == null || progress < contact);
                 hands.gameObject.SetActive(true);
                 envelope.rectTransform.localScale = Vector3.one * Mathf.Lerp(1.6f, .88f, rise);
             }
@@ -196,7 +245,7 @@ namespace CookAndRun.Delivery
             {
                 1 => "기자 회견은 잠깐 미루죠.\n버거부터 받을게요.",
                 2 => "여기요, 조금만 위로요.\n아, 제가 손을 내릴게요.",
-                _ => "사장님, 어디 한번 볼까요?\n봉투 이쪽으로 줘 봐요."
+                _ => "저 잘 보이시죠?"
             };
             bubble.gameObject.SetActive(true);
         }
@@ -207,6 +256,7 @@ namespace CookAndRun.Delivery
         {
             hands.gameObject.SetActive(false); envelope.gameObject.SetActive(false);
             if (choi != null) choi.uvRect = ChoiCell(result.Success ? Smile : Upset);
+            else if (miniature != null) miniature.React(result.Success);
             else SetPose(result.Success ? StudioGuestPose.Happy : StudioGuestPose.Displeased);
             bool paymentError = result.PaymentPenaltyPercent > 0 && result.FoodMatches;
             line.text = room switch
@@ -215,8 +265,7 @@ namespace CookAndRun.Delivery
                     paymentError ? "자비스, 영수증 띄워 줘.\n계산이 안 맞는데?" : "자비스, 이게 내 버거야?\n주문 기록 다시 띄워 줘.",
                 2 => result.Success ? "딱 맞네요. 어, 발이 먼저!\n또 춤추게 생겼네." :
                     paymentError ? "계산이 한 박자 어긋났네요.\n같이 다시 세 볼까요?" : "잠깐, 제 봉투 맞아요?\n세리머니부터 할 뻔했네.",
-                _ => result.Success ? "패티 즙을 빵이 딱 받아 주네.\n사장님, 이거 또 먹겠는데요?" :
-                    paymentError ? "사장님, 음식은 맞는데유.\n영수증하고 계산이 달라요." : "사장님, 봉투 한번 봐 봐유.\n제가 적은 거랑 다르잖아요."
+                _ => result.Success ? "딱 제 거네요! 감독님,\n한입만 먹고 갈게요!" : "잠깐만요! 제가 주문한 거랑\n다른데요?"
             };
             bubble.gameObject.SetActive(true);
         }

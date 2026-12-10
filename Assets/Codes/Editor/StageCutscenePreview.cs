@@ -1,4 +1,5 @@
 using CookAndRun.Progression;
+using CookAndRun.Delivery;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -11,6 +12,12 @@ public static class StageCutscenePreview
 {
     const string Pending="CookAndRun.CutscenePreview.Pending", Ending="CookAndRun.CutscenePreview.Ending", Previous="CookAndRun.CutscenePreview.Previous";
     const string PlayStage="CookAndRun.CutscenePreview.PlayStage";
+    const int Room3DeliveryRequest = -4;
+    const string Room3Menu = "CookAndRun/연출 미리보기/5 최종전/제3대기실 배달";
+    [MenuItem(Room3Menu,false,102)]
+    static void OpenRoom3Delivery() => Launch("Assets/Scenes/Stage5_Delivery_Practice.unity",Room3DeliveryRequest,-1);
+    [MenuItem(Room3Menu,true)]
+    static bool CanOpenRoom3Delivery() => CanPreview();
     static StageCutscenePreview(){EditorApplication.playModeStateChanged+=Changed;}
     [MenuItem("CookAndRun/플레이/0 튜토리얼",false,1)] static void Play0()=>OpenStage(0);
     [MenuItem("CookAndRun/플레이/1 아파트",false,2)] static void Play1()=>OpenStage(1);
@@ -81,7 +88,10 @@ public static class StageCutscenePreview
             int stage=SessionState.GetInt(PlayStage,-1);
             if(stage>=0) {
                 if(!GameplayLoadingBridge.BeginEditorStagePlay(stage))EditorApplication.update+=Prepare;
-            } else {GameplayLoadingBridge.BeginEditorCutscenePreview(0);EditorApplication.update+=Prepare;}
+            } else {
+                if(SessionState.GetInt(Ending,0)!=Room3DeliveryRequest) GameplayLoadingBridge.BeginEditorCutscenePreview(0);
+                EditorApplication.update+=Prepare;
+            }
         }
         if(state==PlayModeStateChange.EnteredEditMode){
             EditorApplication.update-=Prepare;
@@ -94,7 +104,7 @@ public static class StageCutscenePreview
     {
         EditorUtility.DisplayDialog("CookAndRun 메뉴 안내",
             "플레이: 튜토리얼과 1~5스테이지를 오프닝부터 실제 게임까지 실행합니다. 개별 플레이의 재화·클리어는 저장하지 않습니다.\n\n" +
-            "연출 미리보기: 오프닝이나 엔딩만 확인합니다. 4스테이지는 엔딩 후 결산까지, 튜토리얼은 완료 후 지도 소개를 보여 줍니다.\n\n" +
+            "연출 미리보기: 오프닝과 엔딩을 확인합니다. 5 최종전의 제3대기실 배달은 문 앞에서 시작해 직접 봉투를 전달합니다. 4스테이지는 엔딩 후 결산까지, 튜토리얼은 완료 후 지도 소개를 보여 줍니다.\n\n" +
             "개발 도구: 기존 씬·에셋을 연결하거나 재구성하는 제작용 명령입니다. 플레이하려면 위의 플레이 메뉴를 사용하세요. 이전 버전 작업은 별도로 묶었습니다.\n\n" +
             "개별 플레이와 미리보기는 Unity 재생 중지로 종료합니다. 원래 열린 씬과 Play 시작 씬 설정으로 돌아옵니다.", "확인");
     }
@@ -107,7 +117,46 @@ public static class StageCutscenePreview
             return;
         }
         int request=SessionState.GetInt(Ending,0);
+        if(request==Room3DeliveryRequest) {
+            var flow=GameplayLoadingBridge.BusinessFlow;
+            var run=Stage1Run.Instance;
+            if(SceneManager.GetActiveScene().name!="Stage5_Delivery_Practice" || flow==null || !flow.IsDeliveryPractice ||
+                !flow.CanAcceptActions || flow.IsClockSuspended || GameplayLoadingBridge.IsTransitionActive ||
+                run?.Batch?.Delivery.BagCount!=3)return;
+            var hall=Object.FindFirstObjectByType<StudioDeliveryHall>();
+            if(hall==null)return;
+            EditorApplication.update-=Prepare;
+            if(!PrepareRoom3(run,hall.GetComponent<Stage1DeliveryController>()))
+                Debug.LogError("제3대기실 연습 회차를 준비할 수 없습니다.");
+            return;
+        }
         if(request>0 && SceneManager.GetActiveScene().name!="Kitchen")return;
         if(GameplayLoadingBridge.BeginEditorCutscenePreview(request))EditorApplication.update-=Prepare;
     }
+    // 전용 연습 회차의 앞 두 배달만 정산한다. 마지막 봉투와 문 앞 F 입력은 실제 플레이 흐름에 남긴다.
+    static bool PrepareRoom3(Stage1Run run, Stage1DeliveryController scene)
+    {
+        var flow=GameplayLoadingBridge.BusinessFlow;
+        var delivery=run.Batch.Delivery;
+        for(int room=1;room<=3;room++)
+        {
+            if(!flow.RecordStudioEncounter(run.AttemptToken,room) || !flow.ResolveStudioEncounter(run.AttemptToken,room,true))return false;
+            if(room==3)break;
+            int index=System.Array.IndexOf(run.Batch.Rooms,100+room);
+            if(index<0)return false;
+            string id=run.Batch.OrderIds[index];
+            var order=delivery.ReadOrder(id);
+            int? change=order.payment==DeliveryPayment.Cash ? (int?)(order.cashReceived-order.displayPrice) : null;
+            if(!delivery.TryDeliverAccepted(id,id,DeliveryAction.Hand,delivery.Revision,true,
+                result=>run.Settle(result,100+room,run.AttemptToken),null,out _,out _,change,order.payment))return false;
+            run.NotifyChanged();
+            flow.PublishStage1Settlement();
+        }
+        var position=scene.player.position;
+        position.x=scene.doors[2].position.x;
+        scene.playerBody.position=position;
+        scene.player.position=position;
+        return true;
+    }
+
 }

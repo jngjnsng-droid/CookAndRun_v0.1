@@ -607,7 +607,7 @@ public sealed class Stage5HallPlayTests
                 Assert.IsTrue(guest.transform.Find("Desk/Receipt").gameObject.activeInHierarchy);
                 var speech = guest.transform.Find("Desk/StudioScene/Reaction").GetComponentInChildren<Text>();
                 CheckGuestTextBounds(guest, speech);
-                Assert.That(speech.text, Does.Contain(room == 1 ? "기자 회견" : room == 2 ? "손을 내릴게요" : "사장님"));
+                Assert.That(speech.text, Does.Contain(room == 1 ? "기자 회견" : room == 2 ? "손을 내릴게요" : "저 잘 보이시죠?"));
                 var leaf=guest.transform.Find("Desk/StudioScene/Doorway/DoorLeaf");
                 Assert.AreEqual(Vector3.one, leaf.localScale, "문을 가로로 찌그러뜨리지 않는다.");
                 var doorImage = leaf.GetComponent<RawImage>();
@@ -779,7 +779,7 @@ public sealed class Stage5HallPlayTests
                         yield break;
                     }
                 }
-                else Assert.That(speech.text, Does.Contain(room == 1 ? "재주문 버튼" : "패티 즙"));
+                else Assert.That(speech.text, Does.Contain(room == 1 ? "재주문 버튼" : "딱 제 거네요! 감독님,\n한입만 먹고 갈게요!"));
                 if(room<3)
                 {
                     yield return Until(() => guest.transform.Find("Desk/DeliveryResult")!=null);
@@ -893,9 +893,15 @@ public sealed class Stage5HallPlayTests
         Assert.LessOrEqual(speechBounds.xMax,desk.rect.xMax);
         Assert.LessOrEqual(speechBounds.yMax,desk.rect.yMax);
         var opening=(RectTransform)guest.transform.Find("Desk/StudioScene/Doorway");
-        var doorBounds=DeliveryUiLayout.Bounds(opening,desk);
+        // 세 번째 방은 문을 지나 인물에 가까워지므로 대사는 인물을 기준으로 확인한다.
+        var resident=opening.Find("Resident") as RectTransform;
+        bool miniature=opening.Find("DoorSill")!=null;
+        var doorBounds=DeliveryUiLayout.Bounds(miniature ? resident : opening,desk);
+        if(miniature) Assert.That(doorBounds.center.x,Is.EqualTo(desk.rect.center.x).Within(1));
         Assert.That(speechBounds.center.x,Is.EqualTo(doorBounds.center.x).Within(1),"두 번째 문도 다른 문처럼 인물 위 중앙에 대사를 표시한다.");
-        Assert.Greater(speechBounds.yMin,doorBounds.center.y+doorBounds.height*.25f);
+        // 제3대기실 수령 스프라이트의 머리는 384px 셀의 아래에서 224px 지점에 있다.
+        float headTop = miniature ? doorBounds.yMin + doorBounds.height * (224f/384f) : doorBounds.center.y+doorBounds.height*.25f;
+        Assert.Greater(speechBounds.yMin,headTop);
 
         var bags=guest.transform.Find("Desk/DeliveryBags");
         var instruction=bags.Find("Instruction").GetComponent<Text>();

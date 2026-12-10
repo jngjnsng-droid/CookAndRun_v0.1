@@ -93,10 +93,11 @@ namespace CookAndRun.Delivery
             art = Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork");
             pack = scene.view.assetPack;
             // 공용 배달처럼 왼쪽에 가방/내용을 나란히 두고, 문·인계 동작은 한 묶음으로 오른쪽에 배치한다.
-            var presentation = Rect(layout,"StudioScene",new Vector2(210,0),new Vector2(1280,720));
+            var presentation = Rect(layout,"StudioScene",room == 3 ? Vector2.zero : new Vector2(210,0),new Vector2(1280,720));
             doorway = new StudioGuestDoorway(presentation,room,scene);
             receipt = Rect(layout,"Receipt",new Vector2(-416,232),new Vector2(424,228));
             DarkPanel(receipt);
+            receipt.gameObject.SetActive(room != 3);
             var title = Caption(receipt,"Destination","주문 요청사항 · " + run.DestinationLabel(order.destinationId),
                 new Vector2(0,83),new Vector2(390,36),24);
             title.color=Gold; title.alignment=TextAnchor.MiddleLeft;
@@ -310,6 +311,7 @@ namespace CookAndRun.Delivery
             }
             if (flow.IsSystemMenuOpen || flow.Session.IsPaused) return;
             float dt=Time.unscaledDeltaTime;
+            doorway.TickGuest(dt);
             if (reacting)
             {
                 handoffAge+=dt;
@@ -341,8 +343,14 @@ namespace CookAndRun.Delivery
             {
                 if(!CanEdit)return;
                 openingAge+=dt;
-                doorway.Swing(Mathf.Clamp01((openingAge-.18f)/.60f));
-                if(openingAge>=.78f){doorReady=true;ShowBags();doorway.Greet();GameAudio.Play(SoundCue.BagOpen);}
+                if (doorway.AdvanceOpening(openingAge))
+                {
+                    doorReady = true;
+                    receipt.gameObject.SetActive(true);
+                    ShowBags();
+                    doorway.Greet();
+                    GameAudio.Play(SoundCue.BagOpen);
+                }
                 return;
             }
             if (!CanEdit) return;
@@ -371,6 +379,14 @@ namespace CookAndRun.Delivery
                 elapsed = reachAge - reachDuration;
                 doorway.PullWithFreeHand(Mathf.Clamp01(reachAge / reachDuration), Mathf.Clamp01(elapsed / closeDuration));
                 if (elapsed < 0) return;
+            }
+            if (room == 3)
+            {
+                const float returnSeconds = 1.2f;
+                doorway.HideSpeech();
+                doorway.Retreat(elapsed / returnSeconds);
+                if (elapsed < returnSeconds) return;
+                elapsed -= returnSeconds;
             }
             if (!doorClosing) { doorClosing = true; GameAudio.Play(SoundCue.DoorClose); }
             doorway.Shut(Mathf.Clamp01(elapsed / closeDuration));
