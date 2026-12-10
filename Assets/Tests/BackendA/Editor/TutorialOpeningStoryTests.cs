@@ -125,6 +125,12 @@ public sealed class TutorialOpeningStoryTests
         Assert.Greater(exclamation.transform.position.x,actor.transform.position.x);Capture("FirstOrder");
         yield return Line("startLine");Assert.IsFalse(exclamation.enabled);Capture("LetsBegin");
         }
+        yield return Until(() => GameObject.Find("Stage0Banner") != null);
+        var banner = GameObject.Find("Stage0Banner");
+        Assert.AreEqual("새로운 출발", banner.transform.Find("StageBannerTitle").GetComponent<Text>().text);
+        Assert.AreEqual(new Vector2(570, 142.5f), ((RectTransform)banner.transform).sizeDelta);
+        Assert.IsFalse(flow.CanAcceptActions);
+        Capture(skip ? "SkippedStageZeroTitle" : "StageZeroTitle");
         yield return TutorialTestActions.AcceptBriefing();
         yield return Until(()=>flow.CanAcceptActions && Stage1HUD.OpeningOrderReady);
         Assert.AreEqual(wallet,flow.Session.Wallet);Assert.AreEqual(0,flow.Session.CompletedOrders);

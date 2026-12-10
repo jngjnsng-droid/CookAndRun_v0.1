@@ -19,7 +19,17 @@ namespace CookAndRun.Delivery
         {
             var area=Area(image,pixels);target.anchorMin=target.anchorMax=target.pivot=Vector2.one*.5f;
             var parent=target.parent as RectTransform;
-            target.anchoredPosition=(Vector2)target.parent.InverseTransformPoint(image.rectTransform.TransformPoint(area.center))-(parent!=null?parent.rect.center:Vector2.zero);target.sizeDelta=area.size;
+            target.anchoredPosition=(Vector2)target.parent.InverseTransformPoint(image.rectTransform.TransformPoint(area.center))-(parent!=null?parent.rect.center:Vector2.zero);
+            target.sizeDelta=area.size;
+            if (target.TryGetComponent<Text>(out var label))
+            {
+                target.sizeDelta -= new Vector2(Mathf.Min(10, area.width * .08f), Mathf.Min(4, area.height * .12f));
+                label.horizontalOverflow = HorizontalWrapMode.Wrap;
+                label.verticalOverflow = VerticalWrapMode.Truncate;
+                label.resizeTextForBestFit = true;
+                label.resizeTextMaxSize = label.fontSize;
+                label.resizeTextMinSize = Mathf.Max(8, Mathf.FloorToInt(label.fontSize * .65f));
+            }
         }
         /// <summary>표시 담당: 기존 영역에 세로 스크롤과 마스크를 준비한다. 음식/주문 상태는 변경하지 않는다.</summary>
         public static ScrollRect Scroll(RectTransform viewport,RectTransform content)

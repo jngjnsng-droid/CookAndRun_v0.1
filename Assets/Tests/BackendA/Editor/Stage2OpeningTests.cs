@@ -84,7 +84,13 @@ public sealed class Stage2OpeningTests
         Assert.IsFalse(flow.CompleteStage2Opening(token-1));
         Assert.AreEqual(actor.transform.localScale.x,actor.transform.localScale.y);
         var opening=Object.FindFirstObjectByType(OpeningType);
-        if(skip)OpeningType.GetMethod("Skip").Invoke(opening,null);
+        if(skip)
+        {
+            OpeningType.GetMethod("Skip").Invoke(opening,null);
+            yield return Until(() => GameObject.Find("Stage2Banner") != null);
+            Assert.IsFalse(flow.CanAcceptActions);
+            Assert.AreEqual(0, run.Batch.BatchNumber);
+        }
         else
         {
             var settings=Resources.Load<ScriptableObject>("Stage2OpeningSettings");

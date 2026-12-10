@@ -27,18 +27,43 @@ public sealed class TutorialLessonRevisionTests
     static void Capture(string name,int width=1280,int height=720) {
         Runtime("CookAndRun.Delivery.Editor.DeliveryGraphicsAudit").GetMethod("CaptureScene").Invoke(null,new object[]{"Documentation/TutorialPolishValidation/"+name+".png",width,height});
     }
-    [Test] public void RulesConfirmedBeforeControlsDoNotRepeatAfterRunning()
+    [Test] public void RunningLeadsDirectlyToCooking()
     {
-        var state=new TutorialGuideState();state.Reset();Assert.IsTrue(state.ConfirmRules());Assert.IsFalse(state.ConfirmRules());
+        var state=new TutorialGuideState();state.Reset();
         Assert.IsTrue(state.Observe(new TutorialGuideObservation {orderChecked=true}));
         Assert.IsTrue(state.Observe(new TutorialGuideObservation {walkedDistance=1}));
         Assert.IsTrue(state.Observe(new TutorialGuideObservation {ranDistance=1}));
-        Assert.AreEqual(TutorialGuideStep.CookPatty,state.Step);state.Reset();Assert.IsFalse(state.RulesExplained);
+        Assert.AreEqual(TutorialGuideStep.CookPatty,state.Step);
         var normal=new GrillSlotState();normal.TryInteract(null);normal.Tick(7.99,8,5);Assert.AreEqual(PattyState.Cooking,normal.State);
         normal.Tick(.01,8,5);Assert.AreEqual(PattyState.Cooked,normal.State);normal.Tick(4.99,8,5);Assert.AreEqual(PattyState.Cooked,normal.State);
         normal.Tick(.02,8,5);Assert.AreEqual(PattyState.Burnt,normal.State);
     }
-    [UnityTest] public IEnumerator FirstFriesBurnAfterDrinkThenRetryAllowsSkipAndMouseAssembly()
+    [Test]
+    public void BurntPattyAndFriesReplaceTheYellowGaugeEvenDuringTheReadyFlash()
+    {
+        var config = Resources.Load("KitchenCookingConfig", Runtime("CookAndRun.Cooking.KitchenCookingConfig"));
+        foreach (float width in new[] { .8f, 1.1f })
+        {
+            var slot = new GameObject("CookingGauge");
+            try
+            {
+                var visual = slot.AddComponent(Runtime("CookAndRun.Cooking.GrillSlotVisual"));
+                Call(visual, "Initialize", config, 0, 0, width, -.28f, .35f);
+                var frame = slot.transform.Find("GaugeFrame").GetComponent<SpriteRenderer>();
+                var fill = slot.transform.Find("GaugeFill").GetComponent<SpriteRenderer>();
+                Call(visual, "Refresh", PattyState.Cooking, 1d, 2f, 1f);
+                Assert.AreSame(Field(config, "gaugeYellow"), fill.sprite);
+                Call(visual, "Refresh", PattyState.Cooked, 2d, 2f, 1f);
+                Call(visual, "Refresh", PattyState.Burnt, 3d, 2f, 1f);
+                Assert.AreSame(Field(config, "gaugeRed"), fill.sprite);
+                Assert.IsTrue(fill.enabled);
+                Assert.Less(frame.color.g, frame.color.r * .55f);
+            }
+            finally { Object.DestroyImmediate(slot); }
+        }
+    }
+
+    [UnityTest] public IEnumerator FirstFriesBurnThenKeyboardFinishesAndPacksTheTutorialOrder()
     {
         yield return new EnterPlayMode();
         yield return WithGameInput(FriesAndAssemblyJourney());
@@ -94,7 +119,11 @@ public sealed class TutorialLessonRevisionTests
         InputSystem.Update();
 
         PlaceRemainingIngredients(assembly);
-        Assert.IsTrue((bool)Call(assembly, "TryCompleteBurger"));
+        yield return Until(() => GameObject.Find("TutorialButtonShortcut") != null);
+        CheckShortcutHint(guide, "스페이스바를 눌러 햄버거를 완성할 수 있어요!");
+        Capture("AssemblyButtonShortcut", 960, 540);
+        yield return TapShortcut(assembly, Key.Space);
+        Assert.IsTrue((bool)Property(assembly, "TutorialExitReady"));
         ((Button)Property(assembly, "TutorialBackButton")).onClick.Invoke();
         yield return Until(() => flow.TutorialGuide.Step == TutorialGuideStep.DepositFoods);
         var packing = Find("CookAndRun.Cooking.PackingController");
@@ -103,12 +132,33 @@ public sealed class TutorialLessonRevisionTests
         Assert.AreEqual(3, Call(packing, "TryDeposit"));
         yield return Until(() => flow.TutorialGuide.Step == TutorialGuideStep.PackBag);
         Assert.IsTrue((bool)Call(packing, "SetOpen", true));
+        yield return null;
+        StringAssert.Contains("주택", ((Text)Field(guide, "instruction")).text);
+        StringAssert.Contains("봉투에 이름", ((Text)Field(guide, "instruction")).text);
+        Assert.AreEqual("BagNote1", ((RectTransform)Field(guide, "uiTarget")).name);
         var burgerSlot = GameObject.Find("PackingFood0").GetComponent<Button>();
         var friesSlot = GameObject.Find("PackingFood10").GetComponent<Button>();
         var drinkSlot = GameObject.Find("PackingFood20").GetComponent<Button>();
-        burgerSlot.onClick.Invoke();
-        friesSlot.onClick.Invoke();
-        drinkSlot.onClick.Invoke();
+        var packingOrders = GameObject.Find("PackingOrder");
+        yield return TapShortcut(packing, Key.R);
+        Assert.IsFalse(packingOrders.activeSelf);
+        yield return TapShortcut(packing, Key.R);
+        Assert.IsTrue(packingOrders.activeSelf);
+        var focus = burgerSlot.transform.Find("PackingKeyboardFocus");
+        Assert.IsNotNull(focus);
+        Assert.AreEqual((Color)new Color32(249, 143, 31, 255), focus.GetChild(0).GetComponent<Image>().color);
+        yield return TapShortcut(packing, Key.LeftArrow);
+        Assert.AreEqual("BagNote1", focus.parent.name);
+        StringAssert.Contains("주택", focus.parent.GetComponentInChildren<Text>().text);
+        yield return TapShortcut(packing, Key.F);
+        Assert.AreEqual(101, Property(packing, "BagNoteRoom"));
+        yield return TapShortcut(packing, Key.RightArrow);
+        Assert.AreSame(burgerSlot.transform, focus.parent);
+        yield return TapShortcut(packing, Key.F);
+        Assert.AreSame(friesSlot.transform, focus.parent);
+        yield return TapShortcut(packing, Key.F);
+        Assert.AreSame(drinkSlot.transform, focus.parent);
+        yield return TapShortcut(packing, Key.F);
         Assert.AreEqual(friesSlot.targetGraphic.color, burgerSlot.targetGraphic.color);
         Assert.AreEqual(drinkSlot.targetGraphic.color, burgerSlot.targetGraphic.color);
         Assert.Greater(burgerSlot.targetGraphic.color.a, 0);
@@ -116,8 +166,73 @@ public sealed class TutorialLessonRevisionTests
         var burgerArt = Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork").Food("burger");
         Assert.IsNotNull(burgerArt);
         Assert.AreSame(burgerArt, burgerIcon.sprite, "투명 배경의 햄버거 아이콘이 선택 배경을 가리지 않는다.");
-        burgerSlot.onClick.Invoke();
+        yield return TapShortcut(packing, Key.W);
+        Assert.AreEqual((Color)new Color32(187, 100, 16, 255), focus.GetChild(0).GetComponent<Image>().color);
+        yield return TapShortcut(packing, Key.UpArrow);
+        yield return TapShortcut(packing, Key.F);
         Assert.AreEqual(Color.clear, burgerSlot.targetGraphic.color);
+        yield return TapShortcut(packing, Key.F);
+        yield return TapShortcut(packing, Key.DownArrow);
+        yield return TapShortcut(packing, Key.DownArrow);
+        yield return TapShortcut(packing, Key.DownArrow);
+        Assert.AreEqual("PackSelected", focus.parent.name);
+        CheckShortcutHint(guide, "스페이스바를 눌러 포장을 할 수 있어요!");
+        Capture("PackingButtonShortcut", 960, 540);
+        yield return TapShortcut(packing, Key.Space);
+        Assert.AreEqual(1, Property(packing, "TotalBagCount"));
+        Assert.AreEqual("주택", Stage1Run.Instance.ReadBagNote(((PackingState)Property(packing, "State")).Bags[0].Id));
+        yield return Until(() => flow.TutorialGuide.Step == TutorialGuideStep.Deliver);
+        Assert.IsTrue((bool)Call(packing, "SetOpen", false));
+        yield return Until(() => ((Text)Field(guide, "instruction")).text.Contains("환경설정"));
+
+        var pauseMenu = Find("CookAndRun.Presentation.GlobalPauseMenu");
+        yield return TapShortcut(pauseMenu, Key.Escape);
+        yield return Until(() => GameObject.Find("PauseChoice3") != null);
+        var quit = (RectTransform)GameObject.Find("PauseChoice5").transform;
+        var pauseWindow = (RectTransform)quit.parent.Find("Window");
+        Assert.That(DeliveryUiLayout.Bounds(quit, pauseWindow).yMin, Is.GreaterThan(pauseWindow.rect.yMin + 16));
+        GameObject.Find("PauseChoice3").GetComponent<Button>().onClick.Invoke();
+        Assert.IsNotNull(GameObject.Find("MusicVolume"));
+        Assert.IsNull(GameObject.Find("PackingSelectBinding"));
+        var controlsTab = GameObject.Find("ControlsTab").GetComponent<Button>();
+        var controlsLabel = controlsTab.GetComponentInChildren<Text>();
+        Assert.Greater(((RectTransform)controlsTab.transform).rect.height, 48);
+        Assert.AreEqual(TextAnchor.MiddleCenter, controlsLabel.alignment);
+        GameObject.Find("ControlsTab").GetComponent<Button>().onClick.Invoke();
+        Assert.IsNull(GameObject.Find("MusicVolume"));
+        var resetLabel = GameObject.Find("ResetControls").GetComponentInChildren<Text>();
+        Assert.AreEqual("기본 조작키 복원", resetLabel.text);
+        Assert.That(resetLabel.preferredHeight, Is.LessThanOrEqualTo(resetLabel.rectTransform.rect.height));
+        var bind = GameObject.Find("PackingSelectBinding").GetComponent<Button>();
+        string preference = "CookAndRun.TutorialControls.PackingSelect";
+        bool existed = PlayerPrefs.HasKey(preference);
+        int saved = PlayerPrefs.GetInt(preference);
+        try
+        {
+            bind.onClick.Invoke();
+            yield return TapShortcut(pauseMenu, Key.G);
+            Assert.AreEqual("G", bind.GetComponentInChildren<Text>().text);
+            Assert.AreEqual((int)Key.G, PlayerPrefs.GetInt(preference));
+            yield return TapShortcut(pauseMenu, Key.Escape);
+            Assert.IsNotNull(GameObject.Find("PauseChoice3"));
+            GameObject.Find("PauseChoice3").GetComponent<Button>().onClick.Invoke();
+            Assert.IsNotNull(GameObject.Find("MusicVolume"), "설정을 다시 열면 사운드가 먼저 표시된다.");
+            yield return TapShortcut(pauseMenu, Key.Escape);
+            yield return TapShortcut(pauseMenu, Key.Escape);
+            yield return Until(() => !flow.IsSystemMenuOpen && ((Text)Field(guide, "instruction")).text.Contains("배달 시작"));
+        }
+        finally
+        {
+            if (existed) PlayerPrefs.SetInt(preference, saved);
+            else PlayerPrefs.DeleteKey(preference);
+            PlayerPrefs.Save();
+        }
+        StringAssert.Contains("스페이스바", ((Text)Field(guide, "instruction")).text);
+        StringAssert.Contains("배달 시작 버튼을 누르거나", ((Text)Field(guide, "instruction")).text);
+        Assert.That(Mathf.DeltaAngle(-90, ((Image)Field(guide, "targetArrow")).rectTransform.localEulerAngles.z),
+            Is.EqualTo(0).Within(1));
+        yield return TapShortcut(Stage1Run.Instance.hud, Key.Space);
+        yield return Until(() => SceneManager.GetActiveScene().name == Stage1Run.Instance.DeliveryScene);
     }
 
     static IEnumerator FryAndTakeDrink(Component player, int basketIndex, bool checkLayout = false)
@@ -204,6 +319,59 @@ public sealed class TutorialLessonRevisionTests
         dialogue.GetComponentInChildren<Button>().onClick.Invoke();
         yield return null;
     }
+    [UnityTest] public IEnumerator EarlyOpeningSkipStopsWalkingAndWaitsForKitchenHandoff()
+    {
+        yield return new EnterPlayMode();
+        yield return EarlyOpeningSkipJourney();
+        yield return new ExitPlayMode();
+    }
+
+    static IEnumerator EarlyOpeningSkipJourney()
+    {
+        bool finishLoading = false;
+        IEnumerator LoadKitchen(string scene)
+        {
+            yield return Load(scene);
+            while (scene == "Kitchen" && !finishLoading) yield return null;
+        }
+
+        Application.runInBackground = true;
+        GameplayLoadingBridge.SceneLoader = LoadKitchen;
+        var flow = GameFlowController.EnsureExists();
+        Assert.IsTrue(flow.StartTutorialGame());
+        try
+        {
+            yield return Until(() => GameObject.Find("TutorialHint") != null);
+            var opening = Find("CookAndRun.Opening.KitchenOpening");
+            var animator = GameObject.Find("Player").GetComponent<Animator>();
+            Assert.IsTrue(flow.IsSwitchingScene);
+            Assert.IsTrue(animator.GetBool("isWalking"));
+            opening.SendMessage("Skip");
+            Assert.IsFalse(animator.enabled, "스킵을 수락한 프레임에 오프닝 걷기를 멈춘다.");
+            yield return new WaitForSecondsRealtime(.4f);
+            Assert.IsFalse(flow.TutorialBriefingConfirmed);
+            Assert.IsFalse(flow.CanAcceptActions);
+
+            finishLoading = true;
+            yield return Until(() => flow.CanAcceptActions && Stage1HUD.OpeningOrderReady);
+            Assert.IsTrue(flow.TutorialBriefingConfirmed);
+            Assert.IsTrue(animator.enabled);
+            Assert.IsFalse(animator.GetBool("isWalking"));
+            Assert.IsFalse(flow.Session.CurrentRules.HasTimeLimit);
+            Assert.IsTrue(flow.ObserveTutorialGuide(new TutorialGuideObservation { orderChecked = true }));
+            Assert.IsTrue(flow.ObserveTutorialGuide(new TutorialGuideObservation { walkedDistance = 1 }));
+            Assert.IsTrue(flow.ObserveTutorialGuide(new TutorialGuideObservation { ranDistance = 1 }));
+            yield return null;
+            Assert.AreEqual(TutorialGuideStep.CookPatty, flow.TutorialGuide.Step);
+            Assert.IsNull(GameObject.Find("TutorialRules"));
+        }
+        finally
+        {
+            finishLoading = true;
+            GameplayLoadingBridge.SceneLoader = null;
+        }
+    }
+
     [UnityTest] public IEnumerator StoryRulesControlsAndInstantCookingLessonsKeepButtonsAndStationsVisible()
     {
         yield return new EnterPlayMode();
@@ -234,7 +402,7 @@ public sealed class TutorialLessonRevisionTests
         var flow=GameFlowController.EnsureExists();Assert.IsTrue(flow.StartTutorialGame());
         yield return Until(()=>GameObject.Find("TutorialHint")!=null);
         var skipLabel = GameObject.Find("TutorialHint").GetComponent<Text>();
-        Assert.AreEqual("space:skip", skipLabel.text);
+        Assert.AreEqual("스페이스바-skip", skipLabel.text);
         Assert.AreEqual(Color.white, skipLabel.color);
         var ring = GameObject.Find("SkipProgress").transform.Find("Fill").GetComponent<Image>();
         var keyboard = Keyboard.current;
@@ -261,7 +429,6 @@ public sealed class TutorialLessonRevisionTests
         Assert.Less(box.yMax, root.rect.center.y);
         Assert.Greater(DeliveryUiLayout.Bounds(portrait.rectTransform, root).yMax, box.yMax);
         Assert.IsFalse(panel.activeSelf);
-        Assert.IsFalse(Stage1Run.Instance.hud.ToggleOrders());
         yield return Click(Mouse.current, dialogueNext);
         Assert.IsTrue(panel.activeSelf);
         Assert.IsTrue(Stage1Run.Instance.hud.ToggleOrders());
@@ -270,7 +437,7 @@ public sealed class TutorialLessonRevisionTests
         Assert.AreEqual(1, panel.GetComponent<CanvasGroup>().alpha);
         var hud = Stage1Run.Instance.hud;
         var nextPrompt = panel.transform.Find("InstructionPanel/NextHint").GetComponent<Text>();
-        Assert.AreEqual("space-다음으로", nextPrompt.text);
+        Assert.AreEqual("스페이스바 · 다음으로", nextPrompt.text);
         Assert.AreEqual(FontStyle.Bold, nextPrompt.fontStyle);
         var changes = hud.ordersPanel.GetComponent<SchoolOrderBoard>().TutorialChangesRow;
         Assert.IsNotNull(changes);
@@ -308,7 +475,12 @@ public sealed class TutorialLessonRevisionTests
         Assert.IsFalse(DeliveryUiLayout.Bounds(cardRect, root).Overlaps(DeliveryUiLayout.Bounds(
             (RectTransform)hud.ordersPanel.transform, root)), "상단 설명이 주문서의 재료나 닫기 버튼을 가리지 않아야 한다.");
         Capture("OrderIngredients");
-        Assert.IsFalse(hud.ToggleOrders(), "재료 설명 도중 E로 닫을 수 없다.");
+        Assert.IsTrue(hud.ToggleOrders(), "재료 설명 중에도 R로 주문서를 닫을 수 있다.");
+        yield return null;
+        Assert.AreEqual(TutorialGuideStep.ReadOrder, flow.TutorialGuide.Step);
+        Assert.IsTrue(hud.ToggleOrders());
+        Assert.AreEqual(0, hud.OrderLessonPage);
+        yield return null;
         yield return PressSpace();
         Assert.AreEqual(1, hud.OrderLessonPage);
         Assert.That(dialogue.text, Does.Contain("감자튀김"));
@@ -320,10 +492,16 @@ public sealed class TutorialLessonRevisionTests
         AssertTopRightBesideOrders(cardRect, root);
         Assert.AreEqual(DeliveryUiLayout.Bounds(cardRect, root).yMax, DeliveryUiLayout.Bounds(lower, root).yMax, 1f, "닫기 안내도 카드 맨 위에 표시한다.");
         Assert.IsFalse(DeliveryUiLayout.Bounds(cardRect, root).Overlaps(DeliveryUiLayout.Bounds((RectTransform)hud.ordersPanel.transform, root)), "닫기 안내가 주문서를 가리지 않는다.");
+        var orderGuidePosition = cardRect.anchoredPosition;
         Assert.IsTrue(hud.ToggleOrders());
+        guide.SendMessage("LateUpdate");
+        Assert.IsFalse(panel.activeSelf, "주문서를 접은 프레임에 기존 설명도 숨긴다.");
+        Assert.AreEqual(orderGuidePosition, cardRect.anchoredPosition);
         yield return Until(()=>flow.TutorialGuide.Step==TutorialGuideStep.Move);
         yield return null;
         yield return Click(Mouse.current, dialogueNext);
+        Assert.IsTrue(hud.ToggleOrders(), "이동 연습 중에도 주문서를 펼칠 수 있다.");
+        Assert.IsTrue(hud.ToggleOrders());
         CaptureKeys(guide,TutorialGuideStep.Move,"MovementKeys",true,false,true,false,false);
         CaptureKeys(guide,TutorialGuideStep.Move,"MovementRightKeys",false,true,false,true,false);
         Assert.IsTrue(flow.ObserveTutorialGuide(new TutorialGuideObservation {walkedDistance=1}));yield return null;
@@ -500,6 +678,18 @@ public sealed class TutorialLessonRevisionTests
         } finally {camera.transform.position=original;guide.SendMessage("LateUpdate");}
     }
     static IEnumerator PressSpace(float seconds = 0) => PressKey(Key.Space, seconds);
+    static IEnumerator TapShortcut(Component receiver, Key key)
+    {
+        yield return null;
+        var keyboard = Keyboard.current;
+        InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
+        InputSystem.Update();
+        Assert.IsTrue(keyboard[key].wasPressedThisFrame);
+        receiver.SendMessage("Update");
+        InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+        InputSystem.Update();
+        yield return null;
+    }
     static IEnumerator PressKey(Key key, float seconds = 0) {
         var keyboard=Keyboard.current??InputSystem.AddDevice<Keyboard>();
         InputSystem.QueueStateEvent(keyboard,new KeyboardState());InputSystem.Update();yield return null;
@@ -523,7 +713,10 @@ public sealed class TutorialLessonRevisionTests
     {
         var bounds = DeliveryUiLayout.Bounds(panel, root);
         Assert.AreEqual(root.rect.xMax - 16, bounds.xMax, 1f);
-        Assert.AreEqual(root.rect.yMax - 24, bounds.yMax, 1f);
+        var orders = DeliveryUiLayout.Bounds((RectTransform)Stage1Run.Instance.hud.ordersPanel.transform, root);
+        float available = root.rect.xMax - orders.xMax - 28;
+        float top = available >= panel.rect.width * .45f ? root.rect.yMax - 24 : orders.yMin - 12;
+        Assert.AreEqual(top, bounds.yMax, 1f);
     }
     static void AssertTopCenter(RectTransform panel, RectTransform root)
     {
@@ -537,10 +730,11 @@ public sealed class TutorialLessonRevisionTests
         var panel=((GameObject)Field(guide,"panel")).transform as RectTransform;
         Assert.IsTrue(DeliveryUiLayout.Visible(panel));
         if(assembling) {
-            // 조립 중에는 위쪽 Stage형 주문창과 재료 통을 피해 조리대 왼쪽 아래 빈 공간에 둔다.
-            var card=DeliveryUiLayout.Bounds(panel, root);
-            Assert.AreEqual(root.rect.xMin + 16, card.xMin, 1f);
-            Assert.AreEqual(root.rect.yMin + 16, card.yMin, 1f);
+            var card = DeliveryUiLayout.Bounds(panel, root);
+            var assembly = Find("CookAndRun.Cooking.BurgerAssemblyController");
+            var back = (Button)Property(assembly, "TutorialBackButton");
+            Assert.AreEqual(root.rect.xMax - 16, card.xMax, 1f);
+            Assert.Less(card.yMax, DeliveryUiLayout.Bounds((RectTransform)back.transform, root).yMin);
         }
         else AssertTopCenter(panel, root);
         var packing=Find("CookAndRun.Cooking.PackingView");
@@ -558,6 +752,22 @@ public sealed class TutorialLessonRevisionTests
                     Assert.IsFalse(bounds.Overlaps(DeliveryUiLayout.Bounds(button.transform as RectTransform,root)),"안내가 기존 버튼을 가리지 않는다: "+button.name);
         }
     }
+    static void CheckShortcutHint(Component guide, string expected)
+    {
+        var hint = GameObject.Find("TutorialButtonShortcut").GetComponent<Text>();
+        Assert.AreEqual(expected, hint.text);
+        Assert.AreEqual(Color.white, hint.color);
+        Assert.AreEqual(Color.black, hint.GetComponent<Outline>().effectColor);
+        var root = (RectTransform)guide.transform;
+        var hintBounds = DeliveryUiLayout.Bounds(hint.rectTransform, root);
+        var arrowBounds = DeliveryUiLayout.Bounds(((Image)Field(guide, "targetArrow")).rectTransform, root);
+        Assert.IsFalse(hintBounds.Overlaps(arrowBounds), $"문구 {hintBounds}, 화살표 {arrowBounds}");
+        var dx = Mathf.Max(0, hintBounds.xMin - arrowBounds.xMax, arrowBounds.xMin - hintBounds.xMax);
+        var dy = Mathf.Max(0, hintBounds.yMin - arrowBounds.yMax, arrowBounds.yMin - hintBounds.yMax);
+        Assert.Less(Mathf.Sqrt(dx * dx + dy * dy), 64, "안내 문구는 화살표 바로 옆에 표시한다.");
+        Assert.IsTrue(root.rect.Contains(hintBounds.min) && root.rect.Contains(hintBounds.max));
+    }
+
     static void CheckLesson(Component station,bool fries)
     {
         var lesson=Find("CookAndRun.Presentation.TutorialCookingLesson");var card=(RectTransform)Property(lesson,"Panel");var root=(RectTransform)lesson.transform;

@@ -56,8 +56,10 @@ public sealed class MainMenuPointerTests
                 Assert.IsNull(GameObject.Find("gamerule"));
 
                 yield return Click(mouse, GameObject.Find("SettingButton").GetComponent<Button>());
-                yield return Ready("Setting");
-                yield return DirectLoad(menu); yield return null;
+                Assert.AreEqual(menu, SceneManager.GetActiveScene().name);
+                var settingsBack = GameObject.Find("BackToPause").GetComponent<Button>();
+                yield return Click(mouse, settingsBack);
+                Assert.IsFalse(GameplayLoadingBridge.IsSystemMenuOpen);
                 yield return Click(mouse, GameObject.Find("StartButton").GetComponent<Button>());
                 if (GameplayLoadingBridge.HasBusinessRun)
                     yield return Click(mouse, GameObject.Find("StartGameChoices/Choices/Continue").GetComponent<Button>());
@@ -65,7 +67,8 @@ public sealed class MainMenuPointerTests
                 {
                     var fresh = GameObject.Find("StartGameChoices/Choices/Fresh").GetComponent<Button>();
                     yield return Click(mouse, fresh);
-                    if (fresh.GetComponentInChildren<Text>().text == "초기화하고 시작") yield return Click(mouse, fresh);
+                    GameObject.Find("StartGameChoices/Choices/PlayerName").GetComponent<InputField>().text = "버거 셰프";
+                    yield return Click(mouse, fresh);
                 }
                 yield return Ready("Kitchen");
                 Assert.IsTrue(GameFlowController.EnsureExists().TutorialMode);

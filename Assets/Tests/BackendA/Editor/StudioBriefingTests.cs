@@ -56,7 +56,7 @@ public class StudioBriefingTests
         yield return Until(() => flow.CanAcceptActions);
         var hud = run.hud;
         yield return Until(() => hud.ordersPanel.activeInHierarchy && hud.ordersClose.isActiveAndEnabled);
-        hud.ordersClose.onClick.Invoke();
+        hud.CloseOrders();
         yield return Until(() => hud.orders.isActiveAndEnabled && hud.orders.interactable);
         AssertStudioHeaderHidden(hud);
         Canvas.ForceUpdateCanvases();
@@ -74,7 +74,7 @@ public class StudioBriefingTests
         var gauge = GameObject.Find("사장 진행도")?.GetComponent<RectTransform>();
         Assert.IsTrue(DeliveryUiLayout.Visible(gauge));
         Assert.IsFalse(orderPanel.Overlaps(DeliveryUiLayout.Bounds(gauge, root)));
-        hud.ordersClose.onClick.Invoke();
+        hud.CloseOrders();
         Assert.IsFalse(hud.ordersPanel.activeSelf);
 
         Assert.IsTrue(run.Travel("Making_Burger"));
@@ -87,7 +87,7 @@ public class StudioBriefingTests
         AssertStudioHeaderHidden(hud);
         Assert.IsTrue(hud.ordersPanel.activeInHierarchy);
         AssertInsideHud((RectTransform)hud.ordersPanel.transform, root);
-        hud.ordersClose.onClick.Invoke();
+        hud.CloseOrders();
         back.onClick.Invoke();
         yield return Until(() => SceneManager.GetActiveScene().name == "Stage5_Kitchen" && flow.CanAcceptActions &&
             !GameplayLoadingBridge.IsTransitionActive);
@@ -106,7 +106,7 @@ public class StudioBriefingTests
         yield return Until(() => hud.orders.isActiveAndEnabled && hud.orders.interactable);
         hud.orders.onClick.Invoke();
         Assert.IsTrue(hud.ordersPanel.activeInHierarchy);
-        hud.ordersClose.onClick.Invoke();
+        hud.CloseOrders();
         Assert.IsFalse(hud.ordersPanel.activeSelf);
         AssertInsideHud((RectTransform)hud.orders.transform, (RectTransform)hud.transform);
         Assert.IsTrue(flow.LoadGameplayScene("Kitchen"));

@@ -14,6 +14,7 @@ namespace CookAndRun.Presentation
         RectTransform panel;
         Text title, description;
         Button fresh, resume, back;
+        InputField playerName;
         bool confirming, busy;
         Sprite buttonSprite, backSprite;
         const float PanelWidth = 620, PanelHeight = 720;
@@ -30,12 +31,15 @@ namespace CookAndRun.Presentation
         void ShowChoices()
         {
             confirming = false;
+            playerName.gameObject.SetActive(false);
             title.text = "게임 시작";
             bool canContinue = GameplayLoadingBridge.CanContinueGame;
             description.text = canContinue
                 ? "처음부터 새로 시작하거나 이전 진행을 이어가세요.\n재실행 후에는 저장된 스테이지 선택부터 이어집니다.\n튜토리얼 미완료 시에는 튜토리얼부터 시작합니다."
                 : "새로운 이야기를 시작해 보세요.\n아직 이어갈 저장 기록이 없습니다.";
             fresh.GetComponentInChildren<Text>().text = "처음부터";
+            ((RectTransform)fresh.transform).anchoredPosition = new Vector2(0, 22);
+            fresh.interactable = true;
             resume.gameObject.SetActive(true); resume.interactable = canContinue;
             back.GetComponentInChildren<Text>().text = "뒤로";
             Select(canContinue ? resume : fresh);
@@ -44,18 +48,27 @@ namespace CookAndRun.Presentation
         void StartFresh()
         {
             if (busy) return;
-            if (!confirming && GameplayLoadingBridge.CanContinueGame)
+            if (!confirming)
             {
                 confirming = true;
-                title.text = "처음부터 시작할까요?";
-                description.text = "기존 재화, 구매, 스테이지 해금 기록이 초기화됩니다.\n튜토리얼부터 다시 시작합니다.";
-                fresh.GetComponentInChildren<Text>().text = "초기화하고 시작";
+                bool replacesSave = GameplayLoadingBridge.CanContinueGame;
+                title.text = "주인공 이름을 입력하세요";
+                description.text = replacesSave
+                    ? "기존 재화, 구매, 스테이지 해금 기록이 초기화됩니다.\n튜토리얼부터 다시 시작합니다."
+                    : "입력한 이름은 주인공 대사창에 표시됩니다.";
+                fresh.GetComponentInChildren<Text>().text = replacesSave ? "초기화하고 시작" : "시작하기";
+                ((RectTransform)fresh.transform).anchoredPosition = new Vector2(0, -62);
                 resume.gameObject.SetActive(false);
                 back.GetComponentInChildren<Text>().text = "취소";
-                Select(back); return;
+                playerName.SetTextWithoutNotify("");
+                playerName.gameObject.SetActive(true);
+                fresh.interactable = false;
+                playerName.Select();
+                playerName.ActivateInputField();
+                return;
             }
             var oldRun = Stage1Run.Instance;
-            if (!GameplayLoadingBridge.StartFreshTutorial()) return;
+            if (!GameplayLoadingBridge.StartFreshTutorial(playerName.text)) return;
             // A가 새 회차를 수락한 뒤 이전 B/HUD를 제거한다. 새 시작 씬이 새 Run을 생성한다.
             if (oldRun != null) Destroy(oldRun.gameObject);
             CookAndRun.Opening.KitchenOpening.AllowReplay();
@@ -76,7 +89,12 @@ namespace CookAndRun.Presentation
             Accepted();
         }
 
-        void Accepted() { busy = true; fresh.interactable = resume.interactable = back.interactable = false; }
+        void Accepted()
+        {
+            busy = true;
+            playerName.DeactivateInputField();
+            playerName.interactable = fresh.interactable = resume.interactable = back.interactable = false;
+        }
         void Back() { if (busy) return; if (confirming) ShowChoices(); else view.SetActive(false); }
         static void Select(Button button) { if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(button.gameObject); }
 
@@ -85,7 +103,12 @@ namespace CookAndRun.Presentation
             if (view == null || !view.activeSelf) return;
             var root = (RectTransform)view.transform;
             panel.localScale = Vector3.one * Mathf.Max(.1f, Mathf.Min(1, (root.rect.width - 32) / PanelWidth, (root.rect.height - 32) / PanelHeight));
-            if (!busy && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) Back();
+            var keyboard = Keyboard.current;
+            if (busy || keyboard == null) return;
+            if (keyboard.escapeKey.wasPressedThisFrame) Back();
+            else if (confirming && fresh.interactable && string.IsNullOrEmpty(Input.compositionString) &&
+                (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame))
+                StartFresh();
         }
 
         void Build()
@@ -112,12 +135,35 @@ namespace CookAndRun.Presentation
             description.color = new Color(.94f, .85f, .67f);
             description.lineSpacing = 1.25f;
             fresh = MakeButton("Fresh", "처음부터", 22, StartFresh);
+            BuildNameField();
             resume = MakeButton("Continue", "이어하기", -78, Continue);
             back = MakeButton("Back", "뒤로", -224, Back);
             back.GetComponent<Image>().sprite = backSprite;
             back.GetComponent<RectTransform>().sizeDelta = new Vector2(280, 62);
             back.GetComponentInChildren<Text>().rectTransform.sizeDelta = new Vector2(240, 50);
             back.GetComponentInChildren<Text>().fontSize = 25;
+        }
+
+        void BuildNameField()
+        {
+            var rect = Rect("PlayerName", panel, new Vector2(0, 44), new Vector2(440, 56));
+            var frame = rect.gameObject.AddComponent<Image>();
+            frame.sprite = buttonSprite;
+            playerName = rect.gameObject.AddComponent<InputField>();
+            playerName.targetGraphic = frame;
+            playerName.characterLimit = GameplayLoadingBridge.PlayerNameLimit;
+            playerName.lineType = InputField.LineType.SingleLine;
+
+            var input = Label("NameText", rect, Vector2.zero, new Vector2(396, 38), 24);
+            input.color = DeliveryReadableStyle.Ink;
+            input.supportRichText = false;
+            var placeholder = Label("Placeholder", rect, Vector2.zero, new Vector2(396, 38), 22);
+            placeholder.color = new Color(.44f, .35f, .25f);
+            placeholder.text = "이름 입력";
+            playerName.textComponent = input;
+            playerName.placeholder = placeholder;
+            playerName.onValueChanged.AddListener(value => fresh.interactable = !string.IsNullOrWhiteSpace(value));
+            playerName.gameObject.SetActive(false);
         }
 
         Button MakeButton(string name, string text, float y, UnityEngine.Events.UnityAction action)

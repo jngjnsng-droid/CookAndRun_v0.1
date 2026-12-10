@@ -43,7 +43,7 @@ public sealed class InputAndReceiptRegressionTests
             Assert.IsTrue(Stage1Run.Instance.hud.ToggleOrders());
             Assert.IsTrue((bool)Read(opening,"IsOrderChecked"));
         } else ((Button)Read(opening,"OrderReceiptButton")).onClick.Invoke();
-        Stage1Run.Instance.hud.ordersClose.onClick.Invoke();
+        Stage1Run.Instance.hud.CloseOrders();
         yield return Until(()=>flow.TutorialGuide.Step==TutorialGuideStep.Move);
     }
     static void KeyPress(Component target,Keyboard keyboard,Key key)
@@ -66,7 +66,7 @@ public sealed class InputAndReceiptRegressionTests
         var highlight=assembly.transform.Find("SelectionHighlight");Assert.IsNotNull(highlight);
         Assert.IsTrue((bool)Read(assembly,"TutorialNeedsOrderReview"));Assert.IsFalse(highlight.gameObject.activeSelf);
         var text=string.Join("\n",guide.GetComponentsInChildren<Text>().Select(t=>t.text));
-        StringAssert.Contains("모든 재료가 하나씩",text);StringAssert.Contains("E 키",text);
+        StringAssert.Contains("모든 재료가 하나씩",text);StringAssert.Contains("R 키",text);
         Assert.IsTrue(hud.ToggleOrders());yield return null;yield return null;
         Assert.IsFalse((bool)Read(assembly,"TutorialNeedsOrderReview"));Assert.IsTrue(highlight.gameObject.activeSelf);
         Assert.IsTrue((bool)Call(assembly,"TryPlaceSelectedIngredient"));yield return null;
@@ -96,26 +96,42 @@ public sealed class InputAndReceiptRegressionTests
         settings.backgroundBehavior=InputSettings.BackgroundBehavior.IgnoreFocus;InputSystem.settings=settings;
         var keyboard=InputSystem.AddDevice<Keyboard>();InputSystem.EnableDevice(keyboard);keyboard.MakeCurrent();
         try {
+            var hud = Stage1Run.Instance.hud;
+            KeyPress(hud, keyboard, Key.R);
+            Assert.IsTrue(hud.ordersPanel.activeSelf);
             KeyPress(assembly,keyboard,Key.F);Assert.AreEqual(1,Read(assembly,"LayerCount"));yield return null;
             KeyPress(assembly,keyboard,Key.Backspace);Assert.AreEqual(0,Read(assembly,"LayerCount"));yield return null;
-            // 안내 재료와 다른 선택으로 이동해도 튜토리얼 F는 안내된 다음 재료를 한 번만 올린다.
-            KeyPress(assembly,keyboard,Key.A);yield return null;
-            for (int i = 0; i < 11; i++)
+            KeyPress(assembly, keyboard, Key.A);
+            KeyPress(assembly, keyboard, Key.F);
+            Assert.AreEqual(0, Read(assembly, "LayerCount"), "안내와 다른 재료는 F로 올릴 수 없다.");
+            for (int step = 0; step < 20 && !(bool)Read(assembly, "TutorialRecipeReady"); step++)
             {
-                if (i == 3 || i == 6)
+                int count = (int)Read(assembly, "LayerCount");
+                int next = (int)Read(assembly, "NextTutorialIngredientIndex");
+                if (Stage1HUD.ReadingChefDialogue)
                 {
-                    yield return Until(() => Stage1HUD.ReadingChefDialogue);
                     var dialogue = Stage1HUD.ChefDialogue;
-                    Assert.AreEqual(i == 3 ? "치즈를 하나 더 올리고..." : "양파는 빼고...",
+                    StringAssert.Contains(next < 0 ? "앗! 실수로 양파를 넣어버렸네" : "치즈를 하나 더 올리고",
                         dialogue.transform.Find("Dialogue").GetComponent<Text>().text);
                     KeyPress(assembly, keyboard, Key.F);
-                    Assert.AreEqual(i, Read(assembly, "LayerCount"));
-                    Capture(i == 3 ? "ExtraCheese" : "SkipOnion", 1280, 720);
+                    Assert.AreEqual(count, Read(assembly, "LayerCount"));
+                    Capture(next < 0 ? "SkipOnion" : "ExtraCheese", 1280, 720);
                     dialogue.GetComponentInChildren<Button>().onClick.Invoke();
                     yield return null;
                 }
-                KeyPress(assembly,keyboard,Key.F);
-                Assert.AreEqual(i+1,Read(assembly,"LayerCount"));
+                if (next < 0)
+                {
+                    KeyPress(assembly, keyboard, Key.Backspace);
+                    Assert.AreEqual(count - 1, Read(assembly, "LayerCount"));
+                }
+                else
+                {
+                    for (int turn = 0; turn < 10 && (int)Read(assembly, "SelectedIngredientIndex") != next; turn++)
+                        KeyPress(assembly, keyboard, Key.D);
+                    Assert.AreEqual(next, Read(assembly, "SelectedIngredientIndex"));
+                    KeyPress(assembly, keyboard, Key.F);
+                    Assert.AreEqual(count + 1, Read(assembly, "LayerCount"));
+                }
                 yield return null;
             }
             Assert.IsTrue((bool)Read(assembly,"TutorialRecipeReady"));
@@ -143,8 +159,12 @@ public sealed class InputAndReceiptRegressionTests
             Assert.AreEqual(11,burger.Layers.Count);Assert.AreEqual(0,burger.CountOf(BurgerIngredient.Onion));
             Assert.AreEqual(0,tray.GetType().GetProperty("Count").GetValue(tray));
             var overlay=assembly.GetComponentInParent(Runtime("CookAndRun.Cooking.BurgerAssemblyOverlay"));
-            KeyPress(overlay,keyboard,Key.Escape);yield return null;
-            Assert.IsNull(Find("CookAndRun.Cooking.BurgerAssemblyController"),"ESC로 조립 종료");
+            KeyPress(overlay, keyboard, Key.Escape);
+            yield return null;
+            Assert.IsNull(Find("CookAndRun.Cooking.BurgerAssemblyController"), "ESC로 조립 종료");
+            Assert.IsTrue(hud.ordersPanel.activeSelf, "조립만 닫히고 주문서는 계속 보인다.");
+            hud.ordersClose.onClick.Invoke();
+            Assert.IsFalse(hud.ordersPanel.activeSelf);
             Assert.IsNotNull(Call(inventory,"GetBurger",0),"나가도 완성한 버거 유지");
         } finally {InputSystem.RemoveDevice(keyboard);InputSystem.settings=original;Object.DestroyImmediate(settings);}
     }
@@ -156,7 +176,7 @@ public sealed class InputAndReceiptRegressionTests
     {
         yield return StartTutorial();
         var flow=GameFlowController.Instance;
-        var observed=new TutorialGuideObservation {walkedDistance=1,ranDistance=1,cookedPatties=1,trayPatties=1,friesStarted=true,rulesRead=true};
+        var observed=new TutorialGuideObservation {walkedDistance=1,ranDistance=1,cookedPatties=1,trayPatties=1,friesStarted=true};
         for(int i=0;i<5;i++)flow.ObserveTutorialGuide(observed);
         Assert.AreEqual(TutorialGuideStep.TakeDrink,flow.TutorialGuide.Step);
         yield return Load("Tutorial_delivery");yield return null;yield return null;
@@ -171,7 +191,7 @@ public sealed class InputAndReceiptRegressionTests
         Assert.AreEqual(TutorialGuideStep.TakeDrink,flow.TutorialGuide.Step,"표시 숨김이 진행 상태를 강제로 바꾸지 않음");
         hud.orders.onClick.Invoke();yield return null;yield return null;
         Assert.IsTrue(hud.ordersPanel.activeInHierarchy);Assert.IsTrue(hud.ordersClose.gameObject.activeSelf);
-        hud.ordersClose.onClick.Invoke();yield return null;
+        hud.CloseOrders();yield return null;
         Assert.IsFalse(hud.ordersPanel.activeSelf);
         yield return TutorialTestActions.AcceptChefLine("튜토리얼 주택이구나?");
         Capture("DeliveryClosed",1280,720);

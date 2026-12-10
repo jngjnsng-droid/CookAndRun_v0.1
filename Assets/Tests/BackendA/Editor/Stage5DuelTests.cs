@@ -395,7 +395,7 @@ public sealed class Stage5DuelTests
         Assert.IsTrue(Flow.Instance.IsStage5OpeningPending);
         Assert.AreEqual(0, Flow.Instance.Session.ElapsedSeconds, .001);
         var titleLabels = GameObject.Find("Stage3TitleCanvas").GetComponentsInChildren<UnityEngine.UI.Text>();
-        Assert.IsTrue(titleLabels.Any(t => t.text == "경쟁사와 승부"));
+        Assert.IsTrue(titleLabels.Any(t => t.text == "정면 승부"));
         var leftChef = GameObject.Find("Stage5 Costume").transform;
         var rivalChef = GameObject.Find("Boss Chef").transform;
         Assert.IsTrue(Camera.main.WorldToViewportPoint(leftChef.position).x > 0);

@@ -178,7 +178,7 @@ public sealed class Stage1VideoFormatTests
             yield return null;
         }
         Assert.AreEqual(selected,run.SelectedOrder,"탭은 조회만 변경한다.");
-        Capture("Stage1WideRequests");run.hud.ordersClose.onClick.Invoke();yield return null;
+        Capture("Stage1WideRequests");run.hud.CloseOrders();yield return null;
         Assert.IsFalse(run.hud.ordersPanel.activeSelf);
 
         c.player.position=c.doors[run.Batch.Rooms[0]-101].position;yield return null;

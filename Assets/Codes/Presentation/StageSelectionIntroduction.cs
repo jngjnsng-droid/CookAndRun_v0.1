@@ -2,6 +2,7 @@ using System.Collections;
 using CookAndRun.Delivery;
 using CookAndRun.Progression;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -79,7 +80,9 @@ namespace CookAndRun.Presentation
             panel=Rect("StageIntroductionCard",overlay.transform,Vector2.zero,new Vector2(1160,300));DeliveryReadableStyle.FramePanel(panel.gameObject);
             heading=Label("Heading",panel,34,true);body=Label("Body",panel,26,false);progress=Label("Progress",panel,19,true);
             artRow=Rect("Motif",panel,new Vector2(-455,10),new Vector2(160,160));
-            next=DeliveryReadableStyle.CreateButton(panel,"IntroductionNext","다음");next.onClick.AddListener(Advance);
+            next=DeliveryReadableStyle.CreateButton(panel,"IntroductionNext","다음으로");
+            next.navigation = new Navigation { mode = Navigation.Mode.None };
+            next.onClick.AddListener(Advance);
             Layout();
         }
         void ShowTour()
@@ -91,12 +94,19 @@ namespace CookAndRun.Presentation
         {
             page=index;var data=content.pages[index];heading.text=data.title;body.text=data.body;
             progress.text=(index+1)+" / "+content.pages.Length;
-            next.gameObject.SetActive(true);next.GetComponentInChildren<Text>().text=data.buttonLabel;
+            next.gameObject.SetActive(true);next.GetComponentInChildren<Text>().text="스페이스바 · "+data.buttonLabel;
             foreach(Transform child in artRow)Destroy(child.gameObject);
             bool final=data.motif==StageIntroductionContent.Motif.Journey;
             artRow.gameObject.SetActive(!final);
             if(!final)DrawMotif(data.motif);
             Layout();
+        }
+        void Update()
+        {
+            if (!IsVisible || IsTouring || page < 0) return;
+            var keyboard = Keyboard.current;
+            if (keyboard != null && (keyboard.spaceKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame ||
+                keyboard.numpadEnterKey.wasPressedThisFrame)) Advance();
         }
         void Advance()
         {
@@ -108,7 +118,7 @@ namespace CookAndRun.Presentation
         void DrawMotif(StageIntroductionContent.Motif motif)
         {
             if(motif==StageIntroductionContent.Motif.Stages) {
-                var icon=Label("StageSteps",artRow,38,true);icon.text="1~4";icon.rectTransform.sizeDelta=new Vector2(200,70);
+                var icon=Label("StageSteps",artRow,38,true);icon.text="1~5";icon.rectTransform.sizeDelta=new Vector2(200,70);
                 var caption=Label("StageStepsCaption",artRow,20,true);caption.text="자유롭게 선택";caption.rectTransform.anchoredPosition=new Vector2(0,-54);caption.rectTransform.sizeDelta=new Vector2(200,38);
             } else if(motif==StageIntroductionContent.Motif.Wallet) {
                 var coin=Label("Savings",artRow,60,true);coin.text="₩";coin.color=new Color(.8f,.40f,.04f);coin.rectTransform.sizeDelta=new Vector2(150,90);
@@ -135,8 +145,9 @@ namespace CookAndRun.Presentation
             heading.rectTransform.sizeDelta=new Vector2(final||IsTouring?1080:860,52);
             body.rectTransform.anchoredPosition=new Vector2(final||IsTouring?0:95,IsTouring?-28:final?12:-9);
             body.rectTransform.sizeDelta=new Vector2(final||IsTouring?1080:860,final?148:IsTouring?50:124);
-            var rect=(RectTransform)next.transform;rect.anchorMin=rect.anchorMax=Vector2.one*.5f;
-            rect.anchoredPosition=new Vector2(0,-height*.5f+48);rect.sizeDelta=new Vector2(320,58);
+            var rect=(RectTransform)next.transform;
+            rect.anchorMin=rect.anchorMax=rect.pivot=Vector2.right;
+            rect.anchoredPosition=new Vector2(-26,20);rect.sizeDelta=new Vector2(288,56);
         }
         static RectTransform Rect(string name,Transform parent,Vector2 position,Vector2 size)
         {
