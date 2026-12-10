@@ -20,8 +20,6 @@ namespace CookAndRun.Delivery
         // 384px 셀의 보이는 인물은 220px이다. 마지막 구도에서 화면 높이의 약 2/3를 차지한다.
         const float CloseActorHeight = 840f;
         static readonly float ActorZoomExponent = Mathf.Log(FinalMagnification) / Mathf.Log(CloseDepthScale / StartingDepthScale);
-        // 문 안쪽 배경의 좌우 구도와 카펫 앞쪽을 기준으로 확대한다.
-        static readonly Vector2 InteriorPivot = new Vector2(.55f, .3815f);
         readonly RectTransform shoeShadow;
         readonly Vector2 wideFeet, widePortal, closeFeet;
         readonly Image actor;
@@ -65,15 +63,14 @@ namespace CookAndRun.Delivery
         }
 
         internal StudioMiniatureCity(RectTransform opening, RawImage roomPlate, RectTransform hall,
-            List<Sprite> owned)
+            Rect doorInHall, List<Sprite> owned)
         {
             this.opening = opening;
             this.hall = hall;
             openingOrigin = opening.anchoredPosition;
             hallOrigin = hall.anchoredPosition;
-            // 큰 창은 복도 원화에 그려져 있다. 카펫 실내는 열린 문 안쪽에만 표시한다.
+            // 복도 쇼윈도와 열린 문 안쪽은 같은 빈 대기실 원화를 사용한다.
             roomPlate.uvRect = new Rect(0, 0, 1, 1);
-            roomPlate.rectTransform.pivot = InteriorPivot;
             roomPlate.texture = Resources.Load<Texture2D>(Directory + "Room3CarpetInterior");
             roomPlate.material = Resources.Load<Material>("Stage5/Room3CarpetSurface");
             roomPlate.raycastTarget = false;
@@ -123,10 +120,15 @@ namespace CookAndRun.Delivery
             discoveryBubble.texture = bubbleTexture;
             discoveryBubble.raycastTarget = false;
             discoveryBubble.enabled = false;
+            // 복도 원화에서 창 안에 그린 실내의 왼쪽·위쪽 원점과 폭(픽셀).
+            const float windowLeft = 1430f, roomTop = 320.5f, roomWidth = 459f;
+            float hallPixel = opening.rect.height / doorInHall.height;
+            float roomHeight = roomWidth * roomPlate.texture.height / roomPlate.texture.width;
+            float doorX = Mathf.Repeat(doorInHall.center.x - windowLeft, roomWidth);
             var plate = roomPlate.rectTransform;
-            float width = stage.rect.height * (1000f / 506f) / RoomScale;
-            plate.sizeDelta = new Vector2(width, width * roomPlate.texture.height / roomPlate.texture.width);
-            plate.anchoredPosition = stance;
+            plate.pivot = new Vector2(.5f, 1f);
+            plate.sizeDelta = new Vector2(roomWidth, roomHeight) * hallPixel;
+            plate.anchoredPosition = new Vector2(roomWidth * .5f - doorX, doorInHall.center.y - roomTop) * hallPixel;
             Frame(0);
         }
 
