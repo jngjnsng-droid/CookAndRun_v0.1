@@ -684,6 +684,22 @@ namespace CookAndRun.Delivery
             message.text=nextAction ?? "";resultScroll.verticalNormalizedPosition=1;
         }
         public void AllowResultAcknowledge() { primary.interactable = true; }
+        internal void ShowEarlyClearChoice(Action finish, bool capturePending)
+        {
+            var primaryRect = (RectTransform)primary.transform;
+            var row = primaryRect.anchoredPosition;
+            var size = new Vector2((primaryRect.rect.width - 10) / 2, primaryRect.rect.height);
+            var offset = Vector2.right * (size.x + 10) * .5f;
+            primaryRect.anchoredPosition = row + offset;
+            primaryRect.sizeDelta = size;
+            ResultRect((RectTransform)secondary.transform, row - offset, size, Vector2.one * .5f);
+            DeliverySharedArtwork.Button(secondary, true);
+            secondaryLabel.text = capturePending ? "직원 잡고 종료" : "여기서 클리어";
+            secondary.onClick.AddListener(() => finish());
+            secondary.interactable = true;
+            secondary.gameObject.SetActive(true);
+            primaryLabel.text = "계속 배달";
+        }
         internal void ShowNextDeliveryShortcut() =>
             nextDeliveryShortcut = DeliverySharedArtwork.ShowNextDeliveryShortcut(primary, primaryLabel);
 

@@ -583,7 +583,7 @@ namespace CookAndRun.Delivery
             if (!run.IsStudio) SetTimer(seconds);
             travelLabel.text=(run.stageData!=null || run.IsStudio) && run.practiceMode?"연습 종료 · 스테이지 선택":apartment?"가게로 돌아가기":"배달 시작";
             bool assembly=AssemblyOpen;
-            travel.gameObject.SetActive(!assembly && !packingOverlayVisible);
+            travel.gameObject.SetActive(!assembly && !packingOverlayVisible && !s.Stage4EarlyClearRequested);
             clear.gameObject.SetActive(false);
             bool encounterBusy=delivery!=null && (delivery.GetComponent<Stage3TugView>()?.IsShowing??false);
             travel.interactable=(!GuidedKitchen || GameplayLoadingBridge.GuideStep == TutorialGuideStep.Deliver) && playing && f.CanAcceptActions && !encounterBusy && (apartment || kitchen);

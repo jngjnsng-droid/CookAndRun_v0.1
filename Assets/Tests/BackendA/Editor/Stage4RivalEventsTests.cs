@@ -23,6 +23,41 @@ public sealed class Stage4RivalEventsTests
     [TearDown] public void Restore() => TutorialTestActions.EndSavedProfile(Scope);
     [UnityTearDown] public IEnumerator StopPlay() { if (Application.isPlaying) yield return new ExitPlayMode(); }
 
+    [UnityTest] public IEnumerator EarlyClearStillRequiresCatchingTheParkRival()
+    {
+        yield return new EnterPlayMode();
+        GameplayLoadingBridge.SceneLoader = Direct;
+        try
+        {
+            yield return Direct("Stage_Select");
+            var flow = GameFlowController.Instance;
+            Assert.IsTrue(flow.TrySelectStage(4));
+            yield return Ready("Kitchen");
+            var run = Stage1Run.Instance;
+            yield return Until(() => run?.Batch?.OrderIds.Length == 3 && flow.CanAcceptActions);
+            Assert.IsTrue(flow.LoadGameplayScene(run.DeliveryScene));
+            yield return Ready("Stage4_Delivery");
+            int token = run.AttemptToken;
+            for (int i = 0; i < 2; i++)
+            {
+                Assert.IsTrue(flow.TrySettleStage1Order(new OrderOutcome(token, 4, run.Batch.OrderIds[i], 8000)));
+                flow.PublishStage1Settlement();
+            }
+            Assert.IsTrue(flow.TryFinishAfterMinimumOrders(token));
+            Assert.IsTrue(flow.Session.Stage4AwaitingCourierCapture);
+            Assert.IsNull(flow.Session.LastResult);
+
+            var delivery = Object.FindFirstObjectByType<Stage1DeliveryController>();
+            var rival = Find("CookAndRun.Delivery.RivalDeliveryPursuit");
+            yield return CaptureParkRival(delivery, rival);
+            Assert.IsTrue(flow.Session.LastResult.Passed);
+            Assert.AreEqual(2, flow.Session.LastResult.CompletedOrders);
+            Assert.IsTrue(flow.IsStage4EndingPending);
+        }
+        finally { GameplayLoadingBridge.SceneLoader = null; }
+        yield return new ExitPlayMode();
+    }
+
     [UnityTest] public IEnumerator DraftsRecoverFromSabotageAndDeliverWhileRivalCanBeCaught()
     {
         if(!Application.isPlaying) UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene,UnityEditor.SceneManagement.NewSceneMode.Single);

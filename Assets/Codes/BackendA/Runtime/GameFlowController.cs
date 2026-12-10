@@ -1239,12 +1239,32 @@ namespace CookAndRun.Progression
 
             OrderSettled?.Invoke();Publish();
         }
-        /// <summary>결과 프론트 읽기: 세 주문 처리·두 건 이상 성공 뒤 배달 맵의 클리어 확인 대기. 실패 결과는 false다.
+        /// <summary>결과 프론트 읽기: 성공 마감 뒤 배달 맵의 클리어 확인 대기. 실패 결과는 false다.
         /// Changed를 OnEnable 구독/OnDisable 해제하고 새 화면에서 즉시 읽는다. 재화·시간을 변경하지 않는다.</summary>
         public bool IsStageClearPending { get; private set; }
         bool PrepareStageClear()
         {
             if(IsStageClearPending || !Session.TryFinishEarly())return false;
+            PublishStageClearResult();
+            return true;
+        }
+
+        /// <summary>배달 건별 결과의 종료 버튼이 현재 회차 ID(단위 없음)와 함께 호출한다.
+        /// true는 수락이며, 공원에서 포획이 남으면 먼저 포획을 진행한다. 이전 회차·로딩·미달·중복은 false다.
+        /// Changed는 화면 OnEnable/OnDisable에서 구독·해제하고 현재 Session과 LastResult를 즉시 읽는다. 버튼에서 보상을 계산하지 않는다.</summary>
+        public bool TryFinishAfterMinimumOrders(int runId)
+        {
+            if (!Stage1Mode || Session.RunId != runId || !CanAcceptActions || IsSystemMenuOpen ||
+                Stage2DeliveryPresentationHeld || GameplayLoadingBridge.IsTransitionActive ||
+                !IsResultDeliveryScene() || !Session.TryChooseEarlyClear()) return false;
+
+            if (Session.State == SessionState.Result) PublishStageClearResult();
+            else Publish();
+            return true;
+        }
+
+        void PublishStageClearResult()
+        {
             // 두 실패로 조기 마감한 학교는 남은 학생 반응/문 닫힘을 기다리지 않고 실패 화면을 연다.
             if(Session.ChapterNumber==2 && !Session.LastResult.Passed && Session.CompletedOrders<Session.CurrentRules.CompletedOrderTarget)
                 stage2DeliveryPresentationOwner=null;
@@ -1255,7 +1275,6 @@ namespace CookAndRun.Progression
             IsStageClearPending=Session.LastResult.Passed && !parkEnding;
             ActiveOrderId=null;Phase=OrderPhase.AwaitingOrder;
             Publish();if(!parkEnding)ChapterEnded?.Invoke(Session.LastResult);
-            return true;
         }
         /// <summary>기존 클리어 이미지의 확인 버튼 담당: 현재 RunId(단위 없음)로 1~3번 엔딩을 한 번 시작한다. 4번은 엔딩 후 결산을 닫고 선택 화면으로 돌아간다.
         /// 현재 1~4번 배달 맵·성공 결과에서만 true. 이전 회차/중복/로딩은 false. 보상은 다시 지급하지 않는다.</summary>
@@ -1263,7 +1282,7 @@ namespace CookAndRun.Progression
         {
             if(!IsStageClearPending || Stage2DeliveryPresentationHeld || Session.RunId!=runId || IsSwitchingScene || Session.LoadingDepth>0 ||
                 GameplayLoadingBridge.IsTransitionActive || Session.LastResult?.Passed!=true ||
-                (SceneManager.GetActiveScene().name!=ResultDeliveryScene() && !(IsEditorCutscenePreview && Session.ChapterNumber==4)))return false;
+                (!IsResultDeliveryScene() && !(IsEditorCutscenePreview && Session.ChapterNumber==4)))return false;
             if(Session.ChapterNumber==4)
             {
                 return ReturnToStageSelection();
@@ -1278,6 +1297,12 @@ namespace CookAndRun.Progression
         string ResultDeliveryScene() => "Stage" + Session.ChapterNumber
             + "_Delivery" + (IsDeliveryPractice && (Session.ChapterNumber == 3 || Session.ChapterNumber == 5) ? "_Practice" : "");
 
+        bool IsResultDeliveryScene()
+        {
+            string scene = SceneManager.GetActiveScene().name;
+            return scene == ResultDeliveryScene() || Session.ChapterNumber == 1 && scene == "Stage1_Delivery_Practice";
+        }
+
         /// <summary>엔딩 프론트/B 읽기: 주문 세 건 정산 후 연출 대기 여부.
         /// Changed를 OnEnable 구독/OnDisable 해제하고 새 화면은 즉시 이 값을 읽는다. 시간/돈을 직접 바꾸지 않는다.</summary>
         public bool IsStage1EndingPending { get; private set; }
@@ -1290,11 +1315,11 @@ namespace CookAndRun.Progression
             return PrepareStageClear();
         }
         /// <summary>B 공원 담당: 세 건 정산 직후, 두 번째 실패 직후 또는 포획 확정 직후 호출한다.
-        /// 세 건 처리·두 건 이상 성공 후 미포획이면 진행을 유지한다. 마감 수락은 true, 중복은 false다.</summary>
+        /// 성공 기준 충족 후 미포획이면 진행을 유지한다. 마감 수락은 true, 중복은 false다.</summary>
         public bool TryClearStage4()
         {
             if (!Stage1Mode || Session.ChapterNumber != 4 || !CanAcceptActions ||
-                (Session.CompletedOrders < 3 && !Session.OrderSuccessTargetUnreachable))
+                (Session.CompletedOrders < 3 && !Session.OrderSuccessTargetUnreachable && !Session.Stage4EarlyClearRequested))
                 return false;
             return PrepareStageClear();
         }

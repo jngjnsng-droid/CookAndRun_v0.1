@@ -13,7 +13,7 @@ namespace CookAndRun.Progression
         public int MinimumAccuracyPercent { get; }
         /// <summary>표시 담당 읽기: 정산 후 마감할 주문 수(건). 실패 주문도 처리 수에 포함한다. 0이면 기존 수익·정확도 규칙이다.</summary>
         public int CompletedOrderTarget { get; }
-        /// <summary>프론트/B 읽기: 주문 수 모드의 최소 성공 건수. 마감은 CompletedOrderTarget건 처리 후이며 이 값만 달성해 조기 종료하지 않는다. 상태 변경은 Flow에 요청한다.</summary>
+        /// <summary>프론트/B 읽기: 주문 수 모드의 최소 성공 건수. 생략할 주문이 남아 있다면 조기 마감 요청은 Flow에 전달한다.</summary>
         public int RequiredAccurateOrders { get; }
         /// <summary>결과 표시 담당 읽기. 클리어 시 주문 정산과 별도로 지급하는 보상(원)이다.</summary>
         public int ClearBonus { get; }

@@ -84,6 +84,11 @@ namespace CookAndRun.Progression
         public bool OrderSuccessTargetUnreachable => ChapterNumber>=1 && ChapterNumber<=4 &&
             CurrentRules.CompletedOrderTarget>0 && CurrentRules.RequiredAccurateOrders<CurrentRules.CompletedOrderTarget &&
             CompletedOrders-AccurateOrders>CurrentRules.CompletedOrderTarget-CurrentRules.RequiredAccurateOrders;
+        /// <summary>배달 결과 담당 읽기: 1~4번에서 최소 성공 건수를 채웠고 남은 주문을 선택할 수 있는 상태다.
+        /// 새 결과 창과 Changed 알림에서 읽고, 종료 요청은 GameFlowController를 사용한다.</summary>
+        public bool CanChooseEarlyClear => CanAcceptActions && ChapterNumber >= 1 && ChapterNumber <= 4 &&
+            CurrentRules.RequiredAccurateOrders > 0 && AccurateOrders >= CurrentRules.RequiredAccurateOrders &&
+            CompletedOrders < CurrentRules.CompletedOrderTarget && !Stage4EarlyClearRequested;
         /// <summary>0~100 범위의 정확도. 소수점 표시는 프론트가 정하되 통과 여부는 LastResult.Passed를 읽는다.</summary>
         public double AccuracyPercent => CompletedOrders == 0 ? 0 : 100.0 * AccurateOrders / CompletedOrders;
         /// <summary>프론트 일시정지 패널 표시 기준. 변경은 관리자 SetPaused를 사용한다.</summary>
@@ -102,9 +107,11 @@ namespace CookAndRun.Progression
         public NeighborhoodTugState Stage4CourierChase {get;private set;}
         /// <summary>B 공원 표시 읽기: 현재 회차의 경쟁사 직원 포박 여부. 변경은 Flow를 호출한다.</summary>
         public bool Stage4CourierBound { get; private set; }
-        /// <summary>B 공원 안내 읽기: 세 건 처리·최소 성공 건수 달성 후 포획 대기 상태인지 읽는다. Changed 구독 직후와 새 화면에서 읽고 비활성화 시 해제한다.</summary>
+        /// <summary>B 공원 읽기: 남은 주문을 건너뛰고 직원 포획으로 진행하기로 확정했다. 새 화면 또는 Changed에서 읽는다.</summary>
+        public bool Stage4EarlyClearRequested { get; private set; }
+        /// <summary>B 공원 안내 읽기: 주문 처리를 마쳤고 포획이 남아 있는지 읽는다. Changed 구독 직후와 새 화면에서 읽고 비활성화 시 해제한다.</summary>
         public bool Stage4AwaitingCourierCapture => State == SessionState.Playing && ChapterNumber == 4 &&
-            CompletedOrders >= 3 && (CurrentRules.CompletedOrderTarget > 0
+            (Stage4EarlyClearRequested || CompletedOrders >= 3) && (CurrentRules.CompletedOrderTarget > 0
                 ? AccurateOrders >= CurrentRules.RequiredAccurateOrders : AccurateOrders == CompletedOrders) && !Stage4CourierBound;
         /// <summary>현재 챕터의 목표 수익/제한 시간/정확도 기준. 안내 텍스트에 사용한다.</summary>
         public ChapterRules CurrentRules => rules[ChapterNumber - rules[0].ChapterNumber];
@@ -236,7 +243,7 @@ namespace CookAndRun.Progression
         /// <summary>A 내부 정산. B는 주문 단계 검사까지 수행하는 관리자 TryCompleteOrder로 결과를 전달한다.</summary>
         public bool TrySettleOrder(OrderOutcome outcome)
         {
-            return StudioRace == null && TryCommitOrder(outcome);
+            return StudioRace == null && !Stage4EarlyClearRequested && TryCommitOrder(outcome);
         }
 
         /// <summary>A 내부. 현재 회차의 방 직전 트리거로 조우를 시작한다. 방 번호는 1~3이며 중복·이전 회차·정지 중에는 false다.</summary>
@@ -376,6 +383,7 @@ namespace CookAndRun.Progression
             StudioRace = ChapterNumber == 5 ? new Stage5DeliveryRace(RivalCookingSeconds + RivalDeliverySeconds) : null;
             Stage4CourierChase=new NeighborhoodTugState();
             Stage4CourierBound = false;
+            Stage4EarlyClearRequested = false;
             KitchenFoul = null; RivalElapsedSeconds = 0;
             RemainingSeconds = CurrentRules.DurationSeconds;
             ElapsedSeconds = 0;
@@ -392,10 +400,15 @@ namespace CookAndRun.Progression
 
         /// <summary>A 내부 마감: 주문 수 목표를 처리했거나 기존 수익·정확도 조건을 충족하면 결과를 확정한다.
         /// true는 마감 수락이며 통과 여부는 LastResult.Passed로 읽는다. 최소 성공이 불가능해진 경우 남은 주문을 기다리지 않고 실패한다.
-        /// 두 건 성공만으로는 조기 통과하지 않는다. 거부는 false·무변경이다.</summary>
+        /// 공원에서 조기 마감을 골랐다면 포획이 끝난 뒤 확정한다. 거부는 false·무변경이다.</summary>
         public bool TryFinishEarly()
         {
             if(ChapterNumber == 0 || StudioRace != null || !CanAcceptActions || Stage4AwaitingCourierCapture) return false;
+            if (Stage4EarlyClearRequested)
+            {
+                FinishChapter(acceptedEarlyClear: true);
+                return true;
+            }
             if(CurrentRules.CompletedOrderTarget > 0)
             {
                 if(OrderSuccessTargetUnreachable && CompletedOrders<CurrentRules.CompletedOrderTarget)
@@ -404,6 +417,16 @@ namespace CookAndRun.Progression
             }
             else if(ChapterRevenue < CurrentRules.RevenueTarget || AccuracyPercent < CurrentRules.MinimumAccuracyPercent)return false;
             FinishChapter();return true;
+        }
+
+        /// <summary>A 내부에서 현재 회차의 선택 마감을 수락한다. 공원에서 포획이 남으면 포획만 대기한다.
+        /// 인자 없음. 미달·중복·정지 중이면 false이며 결과와 정산을 유지한다.</summary>
+        public bool TryChooseEarlyClear()
+        {
+            if (!CanChooseEarlyClear) return false;
+            if (ChapterNumber == 4 && !Stage4CourierBound) Stage4EarlyClearRequested = true;
+            else FinishChapter(acceptedEarlyClear: true);
+            return true;
         }
         /// <summary>실패한 현재 챕터만 재준비. preserveWallet=true는 이미 정산한 재화를 유지한다. 기본 false는 종전 모델 검증용 진입 잔액 복구다.</summary>
         public bool RetryChapter(bool preserveWallet=false)
@@ -473,7 +496,7 @@ namespace CookAndRun.Progression
         /// <summary>A 내부 스토리 연결: Playing 3번 회차의 승리 뒤 정체 공개를 한 번 수락한다.
         /// B는 GameFlowController.TryRevealStage3Spy를 사용한다. 정지/로딩/미승리/중복은 false이며 재화·주문은 변경하지 않는다.</summary>
         public bool TryRevealStage3Spy() => State==SessionState.Playing && ChapterNumber==3 && !IsPaused && LoadingDepth==0 && Stage3Tug.RevealIdentity();
-        private void FinishChapter(string failureReason = null)
+        private void FinishChapter(string failureReason = null, bool acceptedEarlyClear = false)
         {
             if (string.IsNullOrEmpty(failureReason) && Stage4AwaitingCourierCapture)
                 failureReason = "제한 시간 안에 경쟁사 직원을 잡지 못했어요.";
@@ -481,7 +504,7 @@ namespace CookAndRun.Progression
             IsPaused = false;
             LastResult = new ChapterResult(RunId, CurrentRules, baseRewardTotal, discountTotal,
                 changeLossTotal, ChapterRevenue, Wallet, AccurateOrders, settledOrders, failureReason,
-                StudioRace == null ? (bool?)null : StudioRace.Phase == Stage5RacePhase.Won);
+                StudioRace == null ? (bool?)null : StudioRace.Phase == Stage5RacePhase.Won, acceptedEarlyClear);
             Wallet = LastResult.WalletAtFinish;
             State = SessionState.Result;
         }

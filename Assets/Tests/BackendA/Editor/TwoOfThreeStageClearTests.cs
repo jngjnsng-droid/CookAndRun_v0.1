@@ -60,6 +60,46 @@ public sealed class TwoOfThreeStageClearTests
     }
 
     [TestCase(1)] [TestCase(2)] [TestCase(3)] [TestCase(4)]
+    public void TwoSuccessesAllowElectionWithoutGivingThirdOrderReward(int stage)
+    {
+        var session = Start(stage);
+        Assert.IsFalse(session.TryChooseEarlyClear());
+        for (int i = 0; i < 2; i++)
+            Assert.IsTrue(session.TrySettleOrder(new OrderOutcome(session.RunId, stage, "order-" + i, 10000)));
+        Assert.IsTrue(session.CanChooseEarlyClear);
+        Assert.IsFalse(session.TryFinishEarly(), "자동 마감은 플레이어의 선택을 기다린다.");
+        Assert.IsTrue(session.TryChooseEarlyClear());
+        if (stage == 4)
+        {
+            Assert.IsTrue(session.Stage4AwaitingCourierCapture);
+            Assert.IsNull(session.LastResult);
+            Assert.IsFalse(session.TrySettleOrder(new OrderOutcome(session.RunId, stage, "skipped", 10000)));
+            Assert.IsTrue(session.TryBeginStage4CourierChase(0, 0, -100, 100));
+            Assert.IsTrue(session.TryBindStage4Courier());
+            Assert.IsTrue(session.TryFinishEarly());
+        }
+        Assert.IsTrue(session.LastResult.Passed);
+        Assert.AreEqual(2, session.LastResult.CompletedOrders);
+        Assert.AreEqual(20000, session.LastResult.NetRevenue);
+        Assert.AreEqual(24000, session.Wallet);
+        Assert.IsFalse(session.TryChooseEarlyClear());
+        Assert.IsFalse(session.TryFinishEarly());
+        Assert.AreEqual(24000, session.Wallet);
+    }
+
+    [Test]
+    public void ParkEarlyChoiceStillFailsIfCaptureTimesOut()
+    {
+        var session = Start(4);
+        for (int i = 0; i < 2; i++)
+            Assert.IsTrue(session.TrySettleOrder(new OrderOutcome(session.RunId, 4, "park-" + i, 10000)));
+        Assert.IsTrue(session.TryChooseEarlyClear());
+        session.AdvanceTime(session.CurrentRules.DurationSeconds);
+        Assert.IsFalse(session.LastResult.Passed);
+        Assert.AreEqual(0, session.LastResult.ClearBonus);
+    }
+
+    [TestCase(1)] [TestCase(2)] [TestCase(3)] [TestCase(4)]
     public void FirstTwoFailuresEndWithTwoReceiptsAndNoRemainingOrderOrClearBonus(int stage)
     {
         var session=Start(stage);int token=session.RunId;

@@ -115,7 +115,8 @@ namespace CookAndRun.Delivery
         /// <summary>프론트/B 읽기: 가까운 문에서 F 안내와 메뉴 진입이 공유하는 조건. NPC가 안에 있어도 동작하며
         /// 다른 창·일시정지·로딩·등장·결과 중은 false다. 공원 주민은 도둑 포획 전에도 응대할 수 있다.
         /// 반경은 Inspector의 doorInteractionRadius(월드 단위)다.</summary>
-        public bool CanStartInteraction => stage==0 && CanAct && !view.IsReceiptOpen && !view.window.activeSelf && !emerging &&
+        public bool CanStartInteraction => stage==0 && CanAct && !Flow.Instance.Session.Stage4EarlyClearRequested &&
+            !view.IsReceiptOpen && !view.window.activeSelf && !emerging &&
             Vector2.Distance(player.position,InteractionTarget.position)<=doorInteractionRadius;
         internal bool UsesParkInteraction => run?.StageNumber == 4;
         internal bool ParkDeliveryUiFocused => UsesParkInteraction && (ActiveDestinationId != null ||
@@ -253,6 +254,7 @@ namespace CookAndRun.Delivery
                 view.primary.onClick.Invoke();
                 return;
             }
+            if (stage == 5 && finishedReaction && CanAct && view.secondary.isActiveAndEnabled && view.ReadKeyboardActions()) return;
             if (CanAct && (stage == 2 || stage == 4 || stage == 6) && view.ReadKeyboardActions()) return;
             if (k.fKey.wasPressedThisFrame && rival != null && rival.TryCapture())
             {
@@ -537,8 +539,19 @@ namespace CookAndRun.Delivery
             view.primary.onClick.RemoveAllListeners();view.primary.onClick.AddListener(AcknowledgeResult);
             view.primaryLabel.gameObject.SetActive(true);view.primaryLabel.text="확인 · 다음 배달";
             if(IsSchoolDelivery)DeliverySharedArtwork.Button(view.primary);
-            view.ShowNextDeliveryShortcut();
+            var session = Flow.Instance.Session;
+            if (session.CanChooseEarlyClear)
+                view.ShowEarlyClearChoice(FinishAfterMinimumOrders, session.ChapterNumber == 4 && !session.Stage4CourierBound);
+            else
+                view.ShowNextDeliveryShortcut();
             presentationRoutine=null;
+        }
+
+        void FinishAfterMinimumOrders()
+        {
+            if (!CanAct || stage != 5 || !finishedReaction ||
+                !Flow.Instance.TryFinishAfterMinimumOrders(run.AttemptToken)) return;
+            if (Flow.Instance.Session.Stage4AwaitingCourierCapture) AcknowledgeResult();
         }
         string ResidentReply(bool success)
         {
