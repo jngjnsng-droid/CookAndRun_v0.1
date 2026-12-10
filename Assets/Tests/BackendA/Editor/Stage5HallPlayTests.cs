@@ -138,6 +138,7 @@ public sealed class Stage5HallPlayTests
         var deliveryTitle = (Text)typeof(StudioOrderBoard).GetField("title", flags).GetValue(delivery);
         Assert.IsTrue(deliveryTitle.gameObject.activeSelf);
         Assert.IsFalse(kitchenTitle.gameObject.activeSelf);
+        yield return CheckOrderBoardTabInput(run);
 
         yield return SceneManager.LoadSceneAsync("Stage5_Kitchen");
         yield return Until(() => GameFlowController.Instance.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive);
@@ -147,6 +148,38 @@ public sealed class Stage5HallPlayTests
         Assert.AreSame(kitchen, panel.GetComponent<SchoolOrderBoard>());
         Assert.IsTrue(kitchenTitle.gameObject.activeSelf, "주방으로 돌아오면 Test의 기존 주문서를 복원해야 한다.");
         Assert.IsFalse(deliveryTitle.gameObject.activeSelf);
+    }
+
+    static IEnumerator CheckOrderBoardTabInput(Stage1Run run)
+    {
+        var original = InputSystem.settings;
+        var settings = Object.Instantiate(original);
+        settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+        InputSystem.settings = settings;
+        var keyboard = InputSystem.AddDevice<Keyboard>();
+        keyboard.MakeCurrent();
+        try
+        {
+            int deliveryOrder = run.SelectedOrder;
+            yield return Tap(run.hud, keyboard, Key.Q);
+            Assert.AreEqual(2, run.ViewedOrderIndex);
+            yield return Tap(run.hud, keyboard, Key.E);
+            Assert.AreEqual(0, run.ViewedOrderIndex);
+            yield return Tap(run.hud, keyboard, Key.E);
+            Assert.AreEqual(1, run.ViewedOrderIndex);
+            yield return Tap(run.hud, keyboard, Key.E);
+            Assert.AreEqual(2, run.ViewedOrderIndex);
+            yield return Tap(run.hud, keyboard, Key.E);
+            Assert.AreEqual(0, run.ViewedOrderIndex);
+            Assert.AreEqual(deliveryOrder, run.SelectedOrder);
+        }
+        finally
+        {
+            InputSystem.RemoveDevice(keyboard);
+            InputSystem.settings = original;
+            Object.DestroyImmediate(settings);
+        }
     }
 
     static IEnumerator PlayHall(bool loseBag, bool mistimeAndMispay = false, bool failKick = false, bool practice = false, bool wrongChoiBag = false)
@@ -783,7 +816,9 @@ public sealed class Stage5HallPlayTests
                 if(room<3)
                 {
                     yield return Until(() => guest.transform.Find("Desk/DeliveryResult")!=null);
-                    Click(guest,"Next");
+                    var shortcut = guest.transform.Find("Desk/DeliveryResult/Next/NextDeliveryShortcut").GetComponent<Text>();
+                    Assert.AreEqual("스페이스바", shortcut.text);
+                    yield return Tap(guest, keyboard, Key.Space);
                 }
                 yield return Until(() => race.CompletedRooms == room && (guest == null || !guest.IsOpen));
                 if (room < 3)
@@ -949,7 +984,7 @@ public sealed class Stage5HallPlayTests
         yield return null;
     }
 
-    static IEnumerator Tap(StudioDeliveryHall hall, Keyboard keyboard, Key key)
+    static IEnumerator Tap(Component receiver, Keyboard keyboard, Key key)
     {
         // 배치 에디터에서도 창 포커스와 무관하게 키 이벤트와 실제 Update를 같은 프레임에 처리한다.
         // 방해 등장 프레임의 F는 문 진입 키와 겹쳐 제외하므로 실제 다음 플레이어 프레임까지 기다린다.
@@ -958,7 +993,7 @@ public sealed class Stage5HallPlayTests
         InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
         InputSystem.Update();
         Assert.IsTrue(keyboard[key].wasPressedThisFrame);
-        hall.SendMessage("Update");
+        receiver.SendMessage("Update");
         InputSystem.QueueStateEvent(keyboard, new KeyboardState());
         InputSystem.Update();
         yield return null;

@@ -135,6 +135,18 @@ public sealed class DeliveryPauseMovementTests
                 Call(movement, "FixedUpdate");
                 Assert.AreEqual(0f, body.linearVelocity.x, name);
                 var choices = (GameObject)Read(menu, "choices");
+                choices.transform.Find("PauseChoice3").GetComponent<Button>().onClick.Invoke();
+                var settingsPanel = (GameObject)Read(menu, "settingsPanel");
+                Assert.IsTrue(settingsPanel.activeInHierarchy, name);
+                Assert.IsTrue(settingsPanel.transform.Find("SoundSettings").gameObject.activeInHierarchy, name);
+                var controlsTab = settingsPanel.transform.Find("ControlsTab").GetComponent<Button>();
+                Assert.IsTrue(controlsTab.gameObject.activeInHierarchy && controlsTab.interactable, name);
+                controlsTab.onClick.Invoke();
+                Assert.IsTrue(settingsPanel.transform.Find("ControlSettings/ResetControls").gameObject.activeInHierarchy, name);
+                var soundTab = settingsPanel.transform.Find("SoundTab").GetComponent<Button>();
+                soundTab.onClick.Invoke();
+                Assert.IsTrue(settingsPanel.transform.Find("SoundSettings").gameObject.activeInHierarchy, name);
+                settingsPanel.transform.Find("BackToPause").GetComponent<Button>().onClick.Invoke();
                 choices.transform.Find("PauseChoice0").GetComponent<Button>().onClick.Invoke();
                 Assert.IsFalse(flow.IsSystemMenuOpen, name);
                 Assert.AreEqual(1f, Time.timeScale, name);

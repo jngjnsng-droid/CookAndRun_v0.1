@@ -1,5 +1,6 @@
 using System.Collections;
 using CookAndRun.Progression;
+using CookAndRun.Delivery;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -122,99 +123,21 @@ namespace CookAndRun.Opening
         }
         IEnumerator ShowStageBanner()
         {
-            if(!Current || skip || settings.stageBanner==null)yield break;
+            if (!Current) yield break;
+            showingTitle = true;
+            if (skip)
+            {
+                presentation.SetActive(true);
+                view.transform.position = cameraPosition;
+                view.orthographicSize = cameraSize;
+                fade.color = Color.clear;
+                RestoreActor();
+                if (meeting != null) meeting.enabled = false;
+            }
+            skipRing.SetVisible(false);
             Say(null);
-            // 1·2번과 동일한 상단 중앙 앵커/피벗, 크기, 여백, 유지/페이드를 사용한다.
-            var previous=Resources.Load<Stage2OpeningSettings>("Stage2OpeningSettings");
-            var banner=Rect("Stage"+GameplayLoadingBridge.CurrentChapterNumber+"Banner",fade.transform.parent,new Vector2(.5f,1),
-                previous!=null?previous.bannerPosition:new Vector2(0,-56),
-                previous!=null?previous.bannerSize:new Vector2(760,190)).gameObject.AddComponent<Image>();
-            banner.rectTransform.pivot=new Vector2(.5f,1);
-            banner.sprite=settings.stageBanner;banner.preserveAspect=true;banner.raycastTarget=false;
-            System.Action<float> fadeBanner=t=>banner.color=new Color(1,1,1,1-t);
-            if(!string.IsNullOrEmpty(settings.stageTitle))
-            {
-                var opacity=banner.gameObject.AddComponent<CanvasGroup>();
-                opacity.interactable=false;opacity.blocksRaycasts=false;
-                string number = "STAGE " + GameplayLoadingBridge.CurrentChapterNumber;
-                if (!IsStage4 && previous != null && previous.stageBanner != null)
-                {
-                    banner.sprite = previous.stageBanner;
-                    ShowStage2BannerArt(banner);
-                    BannerLabel(banner.rectTransform, "StageBannerNumber", number, 39, 54,
-                        new Vector2(270, 74), new Color32(180, 7, 3, 255), previous.dialogueFont);
-                    BannerLabel(banner.rectTransform, "StageBannerTitle", settings.stageTitle, -25, 66,
-                        new Vector2(520, 86), new Color32(50, 23, 8, 255), previous.dialogueFont);
-                }
-                else
-                {
-                    var labelSize = new Vector2(460, 60);
-                    BannerLabel(banner.rectTransform, "StageBannerNumber", number, 18, 30,
-                        labelSize, new Color(.69f,.13f,.07f));
-                    BannerLabel(banner.rectTransform, "StageBannerTitle", settings.stageTitle, -12, 36,
-                        labelSize, CookAndRun.Delivery.DeliveryReadableStyle.Ink);
-                }
-                fadeBanner=t=>opacity.alpha=1-t;
-            }
-            yield return Animate(previous!=null?previous.bannerHoldSeconds:3f,null);
-            yield return Animate(previous!=null?previous.bannerFadeSeconds:1f,fadeBanner);
-            banner.gameObject.SetActive(false);
-        }
-        static void ShowStage2BannerArt(Image banner)
-        {
-            // 원본 팻말의 글자 부분만 같은 높이의 빈 바탕으로 대체한다.
-            // 조각이 겹치지 않아 페이드 중에도 원본 글자가 비치지 않는다.
-            const float artWidth = 2056;
-            const float artHeight = 505;
-            var sprite = banner.sprite;
-            var parent = banner.rectTransform;
-            var texture = sprite.texture;
-            var source = sprite.rect;
-            var size = parent.sizeDelta;
-            float scale = Mathf.Min(size.x / artWidth, size.y / artHeight);
-            var artOrigin = new Vector2(-artWidth * scale * .5f, size.y * .5f - artHeight * scale);
-            var anchor = Vector2.one * .5f;
-
-            void Draw(float x, float y, float width, float height, float sourceX, float sourceWidth)
-            {
-                var position = artOrigin + new Vector2(x + width * .5f, y + height * .5f) * scale;
-                var piece = Rect("BannerArt", parent, anchor, position, new Vector2(width, height) * scale)
-                    .gameObject.AddComponent<RawImage>();
-                piece.texture = texture;
-                piece.uvRect = new Rect(
-                    (source.x + sourceX * source.width / artWidth) / texture.width,
-                    (source.y + y * source.height / artHeight) / texture.height,
-                    sourceWidth * source.width / artWidth / texture.width,
-                    height * source.height / artHeight / texture.height);
-                piece.raycastTarget = false;
-            }
-
-            void DrawTextBand(float y, float height, float left, float right, float blank)
-            {
-                Draw(0, y, left, height, 0, left);
-                Draw(left, y, right - left, height, blank, 16);
-                Draw(right, y, artWidth - right, height, right, artWidth - right);
-            }
-
-            banner.enabled = false;
-            Draw(0, 0, artWidth, 90, 0, artWidth);
-            DrawTextBand(90, 192, 560, 1512, 1530);
-            Draw(0, 282, artWidth, 1, 0, artWidth);
-            DrawTextBand(283, 137, 702, 1378, 670);
-            Draw(0, 420, artWidth, artHeight - 420, 0, artWidth);
-        }
-
-        static void BannerLabel(RectTransform parent, string name, string words, float y, int size,
-            Vector2 labelSize, Color color, Font font = null)
-        {
-            var text = Rect(name, parent, Vector2.one * .5f, new Vector2(0, y), labelSize)
-                .gameObject.AddComponent<Text>();
-            CookAndRun.Delivery.DeliveryReadableStyle.TextStyle(text, size);
-            if (font != null) text.font = font;
-            text.text = words;
-            text.alignment = TextAnchor.MiddleCenter;
-            text.color = color;
-            text.raycastTarget = false;
+            var banner = StageOpeningBanner.Create((RectTransform)fade.transform.parent, GameplayLoadingBridge.CurrentChapterNumber);
+            yield return StageOpeningBanner.Present(banner);
         }
     }
 }

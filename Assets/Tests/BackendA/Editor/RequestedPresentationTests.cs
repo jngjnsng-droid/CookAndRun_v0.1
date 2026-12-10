@@ -26,9 +26,7 @@ public sealed class RequestedPresentationTests
         Assert.AreEqual(TutorialGuideStep.Run,guide.Step);
         Assert.IsFalse(guide.Observe(new TutorialGuideObservation {walkedDistance=100}));
         Assert.IsTrue(guide.Observe(new TutorialGuideObservation {ranDistance=1}));
-        Assert.AreEqual(TutorialGuideStep.StageRules,guide.Step);
-        Assert.IsFalse(guide.Observe(new TutorialGuideObservation {cookedPatties=1}));
-        Assert.IsTrue(guide.Observe(new TutorialGuideObservation {rulesRead=true}));
+        Assert.AreEqual(TutorialGuideStep.CookPatty,guide.Step);
         Assert.IsFalse(guide.Observe(new TutorialGuideObservation {cookedPatties=1,holdCurrentCard=true}));
         // 안내 읽는 사이 패티를 트레이로 옮겨도 이미 수행한 굽기/회수 기록은 보존한다.
         Assert.IsTrue(guide.Observe(new TutorialGuideObservation {trayPatties=1}));

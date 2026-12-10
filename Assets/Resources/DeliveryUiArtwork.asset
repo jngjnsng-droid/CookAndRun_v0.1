@@ -15,6 +15,8 @@ MonoBehaviour:
   stageInfoPanel: {fileID: -7043859890972430173, guid: 6dcd0bfc2c3f6944b9d5fa478b791617, type: 3}
   tutorialPanelSource: {fileID: 2800000, guid: 15320c52c3094ca3943358c086242880, type: 3}
   deliveryPixelShader: {fileID: 4800000, guid: 27eb980805d683244bff87cd84278f1b, type: 3}
+  foodSectionKey: {fileID: -6724147595020016450, guid: 267a1ecf991b7304fb72baf7f2807d97, type: 3}
+  deliverySectionKey: {fileID: 5523030435245760469, guid: 267a1ecf991b7304fb72baf7f2807d97, type: 3}
   receipt: {fileID: 8689129604628786623, guid: 19dcba98d5a89d947ab7c1cf49faeb38, type: 3}
   bag: {fileID: -2476387719830013798, guid: 4e78d908f908d7a45864b7aaa9a0dcbc, type: 3}
   tooltip: {fileID: -8118286791663184854, guid: b583e0045301d8f4ca8d2a36ce6ae853, type: 3}
@@ -44,6 +46,12 @@ MonoBehaviour:
   - {fileID: 7014655625196121076, guid: 0c9e42a8abe55c548a036e535031cf19, type: 3}
   - {fileID: -1989346244029894738, guid: 0c9e42a8abe55c548a036e535031cf19, type: 3}
   - {fileID: 8761747564592080417, guid: 0c9e42a8abe55c548a036e535031cf19, type: 3}
+  specialIngredients:
+  - {fileID: -1989346244029894738, guid: b9403eca1132454a9b8f740c442bcef2, type: 3}
+  - {fileID: -1989346244029894738, guid: 64b0c774340d4d0fb0e9268abbc1a2fb, type: 3}
+  - {fileID: -1989346244029894738, guid: 279d25473394447ab979e8825a6dcda4, type: 3}
+  - {fileID: -1989346244029894738, guid: eff480cc2e004e799c19c1a7e4e9aa7d, type: 3}
+  - {fileID: -1989346244029894738, guid: 6637d5a3763b4d13b015ceb5b04a7100, type: 3}
   condimentSource: {fileID: -3651590269769983516, guid: ced5555689ac4b943973f263059952b2, type: 3}
   actions:
   - {fileID: 4057536364796946410, guid: acc6ef2e21a8a224d93c5f92594dba92, type: 3}

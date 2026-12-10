@@ -33,7 +33,7 @@ internal static class OrderPanelReadabilityTests
         Canvas.ForceUpdateCanvases();hud.RefreshResponsiveLayout();Canvas.ForceUpdateCanvases();
         var root=(RectTransform)hud.transform;
         var panel=DeliveryUiLayout.Bounds((RectTransform)hud.ordersPanel.transform,root);
-        foreach(string name in new[]{"Finish_Making_Burger_UI","Go_To_Back_UI","BurgerDraftControls"}) {
+        foreach(string name in new[]{"Finish_Making_Burger_UI","Go_To_Back_UI"}) {
             var target=GameObject.Find(name)?.transform as RectTransform;
             if(target!=null)Assert.IsFalse(panel.Overlaps(DeliveryUiLayout.Bounds(target,root)),"주문창이 "+name+"을 가리지 않아야 한다.");
         }

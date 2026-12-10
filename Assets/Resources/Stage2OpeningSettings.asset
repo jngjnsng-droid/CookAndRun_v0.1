@@ -56,11 +56,7 @@ MonoBehaviour:
   finalHoldSeconds: 0.5
   returnCameraSeconds: 1.2
   actorBlendSeconds: 0.35
-  bannerHoldSeconds: 3
-  bannerFadeSeconds: 1
   referenceHeightPixels: 292
   cameraPadding: 1.2
   characterScale: 0.97
-  bannerSize: {x: 760, y: 190}
-  bannerPosition: {x: 0, y: -56}
   allowSpaceSkip: 1

@@ -1,7 +1,100 @@
+using System.Collections.Generic;
+using CookAndRun.Progression;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 namespace CookAndRun.Delivery
 {
+    // 각 배달 창의 현재 버튼만 훑는다. F는 클릭과 같은 콜백을 한 번 실행한다.
+    internal sealed class DeliveryKeyboardFocus
+    {
+        Button focused;
+        RectTransform marker;
+        internal bool HasFocusWithin(Transform root) => focused != null && focused.transform.IsChildOf(root);
+
+        internal void Clear()
+        {
+            focused = null;
+            if (marker != null) marker.gameObject.SetActive(false);
+        }
+
+        internal bool Read(IEnumerable<Button> buttons)
+        {
+            var keyboard = Keyboard.current;
+            if (keyboard == null || GameplayLoadingBridge.IsSystemMenuOpen) return false;
+            var selected = EventSystem.current?.currentSelectedGameObject;
+            if (selected != null && selected.GetComponentInParent<InputField>() != null) return false;
+            Vector2 direction = new Vector2(
+                (keyboard.rightArrowKey.wasPressedThisFrame ? 1 : 0) - (keyboard.leftArrowKey.wasPressedThisFrame ? 1 : 0),
+                (keyboard.upArrowKey.wasPressedThisFrame ? 1 : 0) - (keyboard.downArrowKey.wasPressedThisFrame ? 1 : 0));
+            bool activate = keyboard.fKey.wasPressedThisFrame;
+            if (direction == Vector2.zero && !activate) return false;
+
+            var available = new List<Button>();
+            foreach (var button in buttons)
+                if (button != null && button.isActiveAndEnabled && button.IsInteractable()) available.Add(button);
+            if (available.Count == 0) { Clear(); return false; }
+            if (!available.Contains(focused)) SetFocus(available[0]);
+            if (direction != Vector2.zero)
+            {
+                Vector2 start = Center(focused);
+                Button next = focused;
+                float best = float.PositiveInfinity;
+                direction.Normalize();
+                foreach (var button in available)
+                {
+                    Vector2 delta = Center(button) - start;
+                    float forward = Vector2.Dot(delta, direction);
+                    if (forward <= 1) continue;
+                    float sideways = (delta - direction * forward).magnitude;
+                    float score = forward + sideways * 2;
+                    if (score < best) { next = button; best = score; }
+                }
+                SetFocus(next);
+            }
+            if (activate) focused.onClick.Invoke();
+            return true;
+        }
+
+        static Vector2 Center(Button button)
+        {
+            var rect = (RectTransform)button.transform;
+            return rect.TransformPoint(rect.rect.center);
+        }
+
+        void SetFocus(Button button)
+        {
+            focused = button;
+            if (marker == null)
+            {
+                marker = new GameObject("DeliveryKeyboardFocus", typeof(RectTransform)).GetComponent<RectTransform>();
+                Edge(Vector2.zero, Vector2.right, new Vector2(0, 3));
+                Edge(Vector2.up, Vector2.one, new Vector2(0, -3));
+                Edge(Vector2.zero, Vector2.up, new Vector2(3, 0));
+                Edge(Vector2.right, Vector2.one, new Vector2(-3, 0));
+            }
+            marker.SetParent(button.transform, false);
+            marker.anchorMin = Vector2.zero;
+            marker.anchorMax = Vector2.one;
+            marker.offsetMin = marker.offsetMax = Vector2.zero;
+            marker.SetAsLastSibling();
+            marker.gameObject.SetActive(true);
+        }
+
+        void Edge(Vector2 min, Vector2 max, Vector2 inward)
+        {
+            var edge = new GameObject("Edge", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            edge.transform.SetParent(marker, false);
+            edge.rectTransform.anchorMin = min;
+            edge.rectTransform.anchorMax = max;
+            edge.rectTransform.offsetMin = Vector2.Min(Vector2.zero, inward);
+            edge.rectTransform.offsetMax = Vector2.Max(Vector2.zero, inward);
+            edge.color = new Color32(255, 192, 64, 255);
+            edge.raycastTarget = false;
+        }
+    }
+
     // 표시 전용: 공용 원화의 SpriteSwap·9-slice를 재사용한다. 입력/판정/시간을 변경하지 않는다.
     public static class DeliverySharedArtwork
     {
@@ -33,8 +126,38 @@ namespace CookAndRun.Delivery
             button.targetGraphic=image;button.transition=Selectable.Transition.SpriteSwap;
             button.spriteState=new SpriteState {highlightedSprite=gold?ui.highlightedButton:ui.confirmation,
                 selectedSprite=gold?ui.highlightedButton:ui.confirmation,pressedSprite=gold?ui.pressedButton:ui.result,disabledSprite=image.sprite};
-            var label=button.GetComponentInChildren<Text>(true);if(label!=null){label.gameObject.SetActive(true);DeliveryReadableStyle.TextStyle(label,20);}
+            var label=button.GetComponentInChildren<Text>(true);
+            if(label!=null)
+            {
+                label.gameObject.SetActive(true);
+                DeliveryReadableStyle.TextStyle(label,20);
+                var rect = label.rectTransform;
+                rect.anchorMin = Vector2.zero;
+                rect.anchorMax = Vector2.one;
+                rect.offsetMin = new Vector2(9, 4);
+                rect.offsetMax = new Vector2(-9, -4);
+                label.alignment = TextAnchor.MiddleCenter;
+                label.resizeTextForBestFit = true;
+                label.resizeTextMinSize = 12;
+                label.resizeTextMaxSize = 20;
+            }
         }
+        internal static Text ShowNextDeliveryShortcut(Button button, Text caption)
+        {
+            var hint = button.transform.Find("NextDeliveryShortcut")?.GetComponent<Text>();
+            if (hint == null)
+                hint = Label(button.transform, "NextDeliveryShortcut", "스페이스바", Vector2.zero, Vector2.zero, 14);
+            hint.color = caption.color;
+            hint.alignment = TextAnchor.MiddleRight;
+            var key = hint.rectTransform;
+            key.anchorMin = key.anchorMax = key.pivot = new Vector2(1, .5f);
+            key.anchoredPosition = new Vector2(-12, 0);
+            key.sizeDelta = new Vector2(75, 24);
+            caption.rectTransform.offsetMax = new Vector2(-92, caption.rectTransform.offsetMax.y);
+            hint.gameObject.SetActive(true);
+            return hint;
+        }
+
         /// <summary>봉투 슬롯 담당이 읽기 라벨을 한 번 구성한다. 어두운 글씨와 밝은 바탕을 사용하며 클릭은 슬롯이 받는다.</summary>
         public static void BagTag(Text label, Vector2 position, Vector2 size, int fontSize)
         {

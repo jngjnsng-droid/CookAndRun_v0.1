@@ -124,12 +124,12 @@ public static class StageSelectionSetup
         var panel=Rect(root,"PausePanel",0,0,0,0);Stretch(panel);menu.panel=panel.gameObject;
         var raw=Rect(panel,"BlurredBackground",0,0,0,0);Stretch(raw);menu.background=raw.gameObject.AddComponent<RawImage>();
         var tint=Box(panel,"Dim",0,0,0,0,new Color(0,0,0,.4f));Stretch(tint.rectTransform);tint.raycastTarget=false;
-        var choices=Rect(panel,"Choices",0,0,540,600);menu.choices=choices.gameObject;
-        var border=Box(choices,"Window",0,0,540,600,Color.white);border.sprite=pauseArt.Single(s=>s.name.EndsWith("_0",StringComparison.Ordinal));border.raycastTarget=false;
-        Label(choices,"Title","일시정지",0,210,480,64,42,Cream);
+        var choices=Rect(panel,"Choices",0,0,540,700);menu.choices=choices.gameObject;
+        var border=Box(choices,"Window",0,0,540,700,Color.white);border.sprite=pauseArt.Single(s=>s.name.EndsWith("_0",StringComparison.Ordinal));border.raycastTarget=false;
+        Label(choices,"Title","일시정지",0,215,480,64,42,Cream);
         string[] names={"게임 재개","스테이지 재도전","스테이지 선택","환경설정","메인메뉴","게임 종료"};
         UnityEngine.Events.UnityAction[] actions={menu.ResumeGame,menu.RetryCurrentStage,menu.SelectStage,menu.OpenSettings,menu.MainMenu,menu.QuitGame};
-        for(int i=0;i<6;i++){var b=Button(choices,"PauseChoice"+i,names[i],0,130-i*70,392,60);var picture=b.GetComponent<Image>();picture.sprite=pauseButton;picture.color=Color.white;UnityEventTools.AddPersistentListener(b.onClick,actions[i]);}
+        for(int i=0;i<6;i++){var b=Button(choices,"PauseChoice"+i,names[i],0,145-i*78,444,68);var picture=b.GetComponent<Image>();picture.sprite=pauseButton;picture.color=Color.white;UnityEventTools.AddPersistentListener(b.onClick,actions[i]);}
         var settings=Rect(panel,"EnvironmentSettings",0,0,620,460);menu.settingsPanel=settings.gameObject;
         Box(settings,"Window",0,0,620,460,new Color(.18f,.11f,.06f,.98f)).raycastTarget=false;
         Label(settings,"Title","환경설정",0,166,560,60,40,Cream);

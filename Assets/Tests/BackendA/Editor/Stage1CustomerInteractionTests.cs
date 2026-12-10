@@ -10,6 +10,9 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.UI;
 using UnityEngine.TestTools;
 using Object=UnityEngine.Object;
 
@@ -54,7 +57,7 @@ public sealed class Stage1CustomerInteractionTests
         yield return new WaitForSecondsRealtime(.12f);
         Assert.Less(GameFlowController.Instance.Session.RemainingSeconds,seconds,"수동 주문 조회 중 시간 진행");
         Capture("ManualDeliveryRequests",960,540);
-        run.hud.ordersClose.onClick.Invoke();yield return null;yield return null;
+        run.hud.CloseOrders();yield return null;yield return null;
         Assert.IsFalse(run.hud.ordersPanel.activeSelf);Assert.IsTrue(run.hud.orders.gameObject.activeSelf);
         // 수동 주문 선택 없이 다섯 집을 왕복하고 직전 집의 표시가 남지 않는지 확인한다.
         foreach(int room in new[]{105,102,104,101,103,105}) {
@@ -153,14 +156,17 @@ public sealed class Stage1CustomerInteractionTests
     static IEnumerator Run(IEnumerator routine,Action finished){yield return routine;finished();}
     [UnityTest] public IEnumerator RealOrdersConsumeAndSettleOnceThenReturnToTheNextDelivery()
     {yield return new EnterPlayMode();yield return OrderJourney();yield return new ExitPlayMode();}
-    static IEnumerator OrderJourney()
+    [UnityTest] public IEnumerator CanClearFromTheSecondDeliveryResult()
+    {yield return new EnterPlayMode();yield return OrderJourney(finishEarly: true);yield return new ExitPlayMode();}
+    static IEnumerator OrderJourney(bool finishEarly = false)
     {
         yield return Load();var c=Object.FindFirstObjectByType<Stage1DeliveryController>();var run=Stage1Run.Instance;var f=GameFlowController.Instance;
         c.playerBody.simulated=false;Time.captureDeltaTime=.05f;
         for(int i=0;i<3;i++) {
             var order=run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[i]);int room=run.Batch.Rooms[i];
             c.player.position=c.doors[room-101].position;yield return null;c.OpenInteraction();yield return null;
-            Assert.IsTrue(c.firstPerson.IsOpen);Assert.AreEqual(i,c.firstPerson.Stage1CustomerIndex);
+            Assert.IsTrue(c.firstPerson.IsOpen);
+            Assert.AreEqual(room - 101, c.firstPerson.Stage1CustomerIndex, "현관 응대는 주문 탭 순서와 무관하게 해당 호수의 주민을 표시한다.");
             if((order.required&DeliveryAction.Hand)!=0) {
                 Assert.IsTrue(c.ActivateInteractionSlot((order.required&DeliveryAction.Bell)!=0?2:1));
                 Assert.IsFalse(c.ActivateInteractionSlot(1));
@@ -174,15 +180,94 @@ public sealed class Stage1CustomerInteractionTests
             Assert.AreEqual((i+1)*8000,f.Session.ChapterRevenue);
             if(i==2)break; // 목표를 채운 마지막 배달은 다음 주문 대신 자동 엔딩으로 이어진다.
             yield return Until(()=>c.ReactionFinished);Assert.IsFalse(c.firstPerson.IsOpen);Assert.IsTrue(c.firstPerson.DoorIsClosed);
-            c.AcknowledgeResult();yield return null;
+            Assert.AreEqual(i == 1, c.view.secondary.gameObject.activeSelf);
+            if (i == 1 && finishEarly)
+            {
+                Assert.IsTrue(c.view.secondary.interactable);
+                Assert.AreEqual("여기서 클리어", c.view.secondaryLabel.text);
+                Assert.AreEqual("계속 배달", c.view.primaryLabel.text);
+                var panel = (RectTransform)c.view.window.transform;
+                var finishButton = DeliveryUiLayout.Bounds((RectTransform)c.view.secondary.transform, panel);
+                var continueButton = DeliveryUiLayout.Bounds((RectTransform)c.view.primary.transform, panel);
+                Assert.IsFalse(finishButton.Overlaps(continueButton));
+                c.view.secondary.onClick.Invoke();
+                Assert.IsTrue(f.IsStageClearPending);
+                Assert.IsTrue(f.Session.LastResult.Passed);
+                Assert.AreEqual(2, f.Session.LastResult.CompletedOrders);
+                Assert.AreEqual(16000, f.Session.LastResult.NetRevenue);
+                Assert.IsFalse(f.TryFinishAfterMinimumOrders(run.AttemptToken));
+                yield break;
+            }
+            c.view.primary.onClick.Invoke();yield return null;
         }
         Assert.AreEqual(1,run.Batch.BatchNumber);Assert.AreEqual(3,f.Session.CompletedOrders);
-        Assert.IsTrue(f.IsStage1EndingPending);Assert.IsFalse(run.NextBatch());
+        Assert.IsTrue(f.IsStageClearPending);Assert.IsFalse(run.NextBatch());
         long wallet=f.Session.Wallet;
-        Assert.IsTrue(f.CompleteStage1Ending(run.AttemptToken));Assert.IsFalse(f.CompleteStage1Ending(run.AttemptToken));
         yield return null;
         Assert.IsTrue(run.Ended);Assert.IsTrue(f.Session.LastResult.Passed);Assert.AreEqual(wallet,f.Session.Wallet);
         Assert.IsFalse(c.firstPerson.IsOpen);Assert.AreEqual(0,run.Batch.Delivery.BagCount);
+    }
+    [UnityTest]
+    public IEnumerator SpaceAcknowledgesStageOneDeliveryResultWithoutSettlingAgain()
+    {
+        if (!Application.isPlaying) EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        yield return new EnterPlayMode();
+        foreach (var frame in StudioTestSteps.Frames(VerifyStageOneResultShortcut())) yield return frame;
+        yield return new ExitPlayMode();
+    }
+
+    static IEnumerator VerifyStageOneResultShortcut()
+    {
+        yield return Load();
+        var c = Object.FindFirstObjectByType<Stage1DeliveryController>();
+        Assert.IsNotNull(c);
+        Time.captureDeltaTime = .05f;
+        var batch = Stage1Run.Instance.Batch;
+        c.playerBody.simulated = false;
+        c.player.position = c.doors[batch.Rooms[0] - 101].position;
+        yield return null;
+        c.OpenInteraction();
+        yield return null;
+        c.ChooseDelivery(DeliveryAction.Door);
+        c.SelectBag(batch.Delivery.BagIds[0]);
+        c.OpenConfirmation();
+        c.Confirm();
+        yield return Until(() => c.ReactionFinished);
+        int settled = GameFlowController.Instance.Session.CompletedOrders;
+        var shortcut = c.view.primary.transform.Find("NextDeliveryShortcut").GetComponent<Text>();
+        Assert.AreEqual("스페이스바", shortcut.text);
+        Assert.IsTrue(shortcut.gameObject.activeInHierarchy);
+        Assert.Greater(shortcut.rectTransform.anchorMin.x, .5f);
+        Capture("ResultShortcut", 960, 540);
+        AcknowledgeWithSpace(c);
+        Assert.IsNull(c.LastResult);
+        Assert.IsFalse(shortcut.gameObject.activeInHierarchy);
+        Assert.AreEqual(settled, GameFlowController.Instance.Session.CompletedOrders);
+        yield return null;
+    }
+
+    static void AcknowledgeWithSpace(Stage1DeliveryController controller)
+    {
+        var original = InputSystem.settings;
+        var settings = Object.Instantiate(original);
+        settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+        settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        InputSystem.settings = settings;
+        var keyboard = InputSystem.AddDevice<Keyboard>();
+        keyboard.MakeCurrent();
+        try
+        {
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Space));
+            InputSystem.Update();
+            Assert.IsTrue(keyboard.spaceKey.wasPressedThisFrame);
+            controller.SendMessage("Update");
+        }
+        finally
+        {
+            InputSystem.RemoveDevice(keyboard);
+            InputSystem.settings = original;
+            Object.Destroy(settings);
+        }
     }
     [UnityTest] public IEnumerator PauseAndDisableStopTheCallWithoutLeavingInputLocked()
     {yield return new EnterPlayMode();yield return AbortJourney();yield return new ExitPlayMode();}

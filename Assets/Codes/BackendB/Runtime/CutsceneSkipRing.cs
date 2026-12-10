@@ -1,11 +1,12 @@
+using CookAndRun.Progression;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace CookAndRun.Presentation
 {
-    // 오프닝 애니메이션을 건너뛸 때 누른 실제 시간을 표시한다.
-    internal sealed class TutorialSkipRing : MonoBehaviour
+    /// <summary>컷신 표시 담당이 기존 Canvas에 붙이는 튜토리얼 스킵 안내와 진행 링.</summary>
+    public sealed class CutsceneSkipRing : MonoBehaviour
     {
         const double HoldSeconds = 1.5;
         double startedAt = -1;
@@ -14,17 +15,20 @@ namespace CookAndRun.Presentation
         Texture2D texture;
         Sprite sprite;
 
-        internal static TutorialSkipRing Create(RectTransform parent, Font font)
+        /// <summary>컷신 화면 구성 시 부모 RectTransform과 표시 글꼴을 전달한다.
+        /// 배율은 1920 기준 1이며, 부모가 파괴되면 반환된 링과 임시 이미지도 정리된다.</summary>
+        public static CutsceneSkipRing Create(RectTransform parent, Font font, float scale = 1)
         {
             var group = new GameObject("HoldToSkip", typeof(RectTransform)).GetComponent<RectTransform>();
             group.SetParent(parent, false);
             group.anchorMin = group.anchorMax = group.pivot = Vector2.right;
-            group.anchoredPosition = new Vector2(-28, 24);
+            group.anchoredPosition = new Vector2(-28, 24) * scale;
+            group.localScale = Vector3.one * scale;
             var label = new GameObject("TutorialHint", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
             label.transform.SetParent(group, false);
             label.font = font;
             label.fontSize = 30;
-            label.text = "space:skip";
+            label.text = "스페이스바-skip";
             label.color = Color.white;
             label.alignment = TextAnchor.MiddleRight;
             label.raycastTarget = false;
@@ -41,7 +45,7 @@ namespace CookAndRun.Presentation
             track.rectTransform.sizeDelta = Vector2.one * 32;
             track.color = new Color(1, 1, 1, .48f);
             track.raycastTarget = false;
-            var ring = track.gameObject.AddComponent<TutorialSkipRing>();
+            var ring = track.gameObject.AddComponent<CutsceneSkipRing>();
             // 투명한 가운데를 유지한 링 Sprite를 바탕과 진행 이미지가 공유한다.
             const int size = 64;
             var pixels = new Color32[size * size];
@@ -68,10 +72,20 @@ namespace CookAndRun.Presentation
             ring.fill.fillClockwise = true;
             ring.fill.fillAmount = 0;
             ring.fill.raycastTarget = false;
+            ring.SetVisible(false);
             return ring;
         }
 
-        internal bool Poll()
+        /// <summary>컷신이 매 프레임 재생 중이면 true를 전달한다. 시스템 메뉴에서는 안내와 진행을 초기화한다.
+        /// Space를 실제 시간 1.5초 연속으로 누른 순간에만 true를 반환한다.</summary>
+        public bool PollWhile(bool playing)
+        {
+            bool visible = playing && !GameplayLoadingBridge.IsSystemMenuOpen;
+            SetVisible(visible);
+            return visible && Poll();
+        }
+
+        bool Poll()
         {
             var space = Keyboard.current?.spaceKey;
             if (space == null || !space.isPressed)
@@ -89,7 +103,8 @@ namespace CookAndRun.Presentation
             return true;
         }
 
-        internal void SetVisible(bool visible) => transform.parent.gameObject.SetActive(visible);
+        /// <summary>연출 종료나 전환 시 false로 숨긴다. 누르고 있던 시간도 초기화된다. 반환값 없음.</summary>
+        public void SetVisible(bool visible) => transform.parent.gameObject.SetActive(visible);
 
         void ResetProgress()
         {

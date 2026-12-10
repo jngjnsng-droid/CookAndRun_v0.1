@@ -59,7 +59,7 @@ namespace CookAndRun.Delivery
         /// <summary>포장 메모 프론트가 실제 배달지 ID의 표시 이름을 읽는다. 공원은 주문번호를 보여준다.</summary>
         public string BagNoteLabel(string destination)
         {
-            if (IsTutorial) return TutorialSource.DestinationLabel;
+            if (IsTutorial) return "주택";
             if (StageNumber != 4) return DestinationLabel(destination);
             int index = Array.FindIndex(Batch.OrderIds, id => Batch.Delivery.ReadOrder(id).destinationId == destination);
             return index >= 0 ? $"주문 {index + 1}" : "";
@@ -294,7 +294,7 @@ namespace CookAndRun.Delivery
         /// <summary>저장된 이동 버튼 연결. 씬 왕복에서 주문·가방·시간은 보존하며 로딩만 타이머에서 제외한다.</summary>
         public bool Travel(string scene)
         {
-            if(Ended || !Flow.Instance.CanAcceptActions)return false;
+            if(Ended || !Flow.Instance.CanAcceptActions || Flow.Instance.Session.Stage4EarlyClearRequested)return false;
             if((stageData!=null || IsStudio) && practiceMode && scene!=DeliveryScene)return Flow.Instance.ReturnToStageSelection();
             if(GameplayLoadingBridge.IsKitchenScene(SceneManager.GetActiveScene().name) && !GameplayLoadingBridge.IsKitchenScene(scene) && scene!="Making_Burger" && scene!=DeliveryScene)return false;
             if(scene==DeliveryScene && GameplayLoadingBridge.IsKitchenScene(SceneManager.GetActiveScene().name) && !practiceMode) {

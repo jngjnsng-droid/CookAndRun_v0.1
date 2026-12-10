@@ -25,9 +25,17 @@ namespace CookAndRun.Delivery
             }
         }
         public Sprite[] foods, actions;
+        [SerializeField] Sprite foodSectionKey, deliverySectionKey;
+        internal Sprite SectionKey(bool delivery) => delivery ? deliverySectionKey : foodSectionKey;
         /// <summary>주문서/영수증 표시 담당: 기존 주방 스프라이트의 올리브·케첩·머스터드·마요네즈 순서다.
         /// Food(id)로 읽으며 원본을 해제하거나 음식 판정에 사용하지 않는다.</summary>
         public Sprite[] extraIngredients;
+        [SerializeField] Sprite[] specialIngredients;
+        static readonly string[] ExtraIngredientIds = { "olives", "ketchup", "mustard", "mayonnaise" };
+        static readonly string[] SpecialIngredientIds = { "toycar", "kimchi", "doenjang", "tofu", "seaweed" };
+
+        internal Sprite BagIngredient(string id) => Food(id is "top-bun" or "bottom-bun" ? "bun" : id);
+
         /// <summary>주문서 표시 담당: 조립대 원본 그림. 소스 병 부분을 한 번 잘라 공용 아이콘으로 사용한다.
         /// Food가 반환한 Sprite는 이 에셋 소유이므로 화면에서 해제하지 않는다. 미연결 시 extraIngredients를 사용한다.</summary>
         public Sprite condimentSource;
@@ -40,9 +48,11 @@ namespace CookAndRun.Delivery
         static void ResetProvider() { beverageProvider=null; }
         public Sprite Food(string id)
         {
-            int extra=System.Array.IndexOf(new[]{"olives","ketchup","mustard","mayonnaise"},id);
+            int extra=System.Array.IndexOf(ExtraIngredientIds,id);
             if(extra>0 && condimentSource!=null)return CondimentIcon(extra-1);
             if(extra>=0)return extraIngredients!=null && extra<extraIngredients.Length?extraIngredients[extra]:null;
+            int special = System.Array.IndexOf(SpecialIngredientIds, id);
+            if (special >= 0) return specialIngredients != null && special < specialIngredients.Length ? specialIngredients[special] : null;
             int beverage=id=="cola"?0:id=="cola-bottle"?1:id=="zero-cola"?2:id=="zero-cola-bottle"?3:-1;
             if(beverage>=0)return beverageProvider?.Invoke(beverage);
             string[] ids = { "bag", "burger", "cola", "fries", "bun", "patty", "cheese", "lettuce", "tomato", "onion", "success", "failure" };

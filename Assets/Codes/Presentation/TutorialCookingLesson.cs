@@ -38,6 +38,7 @@ namespace CookAndRun.Presentation
                 Image(Panel,"StateImage"+i,pictures[i],new Vector2(x,-82),new Vector2(75,64));
                 Label(Panel,"StateLabel"+i,captions[i],new Vector2(x,-130),new Vector2(182,36),22,true);
                 var gauge=Image(Panel,"Gauge"+i,config.gaugeFrame,new Vector2(x,-169),new Vector2(144,54));
+                if (i == 2) gauge.color = GrillSlotVisual.BurntFrame;
                 var fill=Image(gauge.transform,"Fill",i==0?yellow:red,Vector2.zero,new Vector2(115,15.6f));
                 fill.transform.SetAsFirstSibling();fill.rectTransform.anchorMin=fill.rectTransform.anchorMax=Vector2.one*.5f;
                 fill.preserveAspect=false;fill.type=UnityEngine.UI.Image.Type.Filled;fill.fillMethod=UnityEngine.UI.Image.FillMethod.Horizontal;fill.fillAmount=i==0?.65f:i==1?.25f:1;

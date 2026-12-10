@@ -27,13 +27,6 @@ namespace CookAndRun.Audio
             if (!Valid(channel)) return;
             PlayerPrefs.SetInt(Key(channel, "Muted"), value ? 1 : 0); Notify();
         }
-        /// <summary>향후 선택형 상세 안내 담당: 화면을 열 때 읽는 ON/OFF 값. 기본 OFF이며 필수 튜토리얼 진행과 별개다.</summary>
-        public static bool PlayGuideEnabled => PlayerPrefs.GetInt("CookAndRun.PlayGuide", 0) != 0;
-        /// <summary>설정 버튼 담당: 상세 안내 사용 여부를 저장한다. 현재는 옵션만 제공하며 미구현 안내/난이도/진행을 변경하지 않는다.</summary>
-        public static void SetPlayGuideEnabled(bool enabled)
-        {
-            PlayerPrefs.SetInt("CookAndRun.PlayGuide", enabled ? 1 : 0); Notify();
-        }
         static bool Valid(string channel) => channel == "Master" || channel == "Music" || channel == "Effects";
         static void Notify() { Changed?.Invoke(); }
     }

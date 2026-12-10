@@ -35,7 +35,7 @@ public sealed class TutorialGuidanceTests
         yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen"&&flow.CanAcceptActions);
         var opening=Find("CookAndRun.Opening.KitchenOpening");
         ((Button)Property(opening,"OrderReceiptButton")).onClick.Invoke();
-        Stage1Run.Instance.hud.ordersClose.onClick.Invoke();
+        Stage1Run.Instance.hud.CloseOrders();
         yield return Until(()=>flow.TutorialGuide.Step==TutorialGuideStep.Move);
         yield return Until(() => GameObject.Find("DialogueNext") != null);
         GameObject.Find("DialogueNext").GetComponent<Button>().onClick.Invoke();
@@ -63,7 +63,7 @@ public sealed class TutorialGuidanceTests
     {
         var data=AssetDatabase.LoadAssetAtPath<TutorialDeliveryData>("Assets/Codes/BackendB/TutorialZeroCola.asset");
         var plan=TutorialBurgerPlan.FromOrder(data.order.expected.burgers[0]);Assert.IsNotNull(plan);
-        CollectionAssert.AreEqual(new[]{BurgerIngredient.BottomBun,BurgerIngredient.Patty,BurgerIngredient.Cheese,BurgerIngredient.Cheese,BurgerIngredient.Lettuce,BurgerIngredient.Tomato,BurgerIngredient.Olives,BurgerIngredient.Ketchup,BurgerIngredient.Mustard,BurgerIngredient.Mayonnaise,BurgerIngredient.TopBun},plan.Layers);
+        CollectionAssert.AreEqual(new[]{BurgerIngredient.BottomBun,BurgerIngredient.Patty,BurgerIngredient.Lettuce,BurgerIngredient.Tomato,BurgerIngredient.Cheese,BurgerIngredient.Cheese,BurgerIngredient.Olives,BurgerIngredient.Ketchup,BurgerIngredient.Mustard,BurgerIngredient.Mayonnaise,BurgerIngredient.TopBun},plan.Layers);
         Assert.IsFalse(plan.Layers.Contains(BurgerIngredient.Onion));
         Assert.IsFalse(plan.IsComplete(new[]{BurgerIngredient.BottomBun,BurgerIngredient.Patty}));
         Assert.IsFalse(plan.MatchesPrefix(new[]{BurgerIngredient.BottomBun,BurgerIngredient.Onion}));
@@ -103,12 +103,12 @@ public sealed class TutorialGuidanceTests
         var guide=Find("CookAndRun.Presentation.GuidedKitchenTutorial");Assert.IsNotNull(guide);yield return null;
         var opening=Find("CookAndRun.Opening.KitchenOpening");
         var receipt=(Button)Property(opening,"OrderReceiptButton");Assert.IsNotNull(receipt);receipt.onClick.Invoke();
-        var run=Stage1Run.Instance;Assert.IsTrue(run.hud.ordersPanel.activeSelf);run.hud.ordersClose.onClick.Invoke();
+        var run=Stage1Run.Instance;Assert.IsTrue(run.hud.ordersPanel.activeSelf);run.hud.CloseOrders();
         yield return Until(()=>flow.TutorialGuide.Step==TutorialGuideStep.Move);yield return Until(() => GameObject.Find("DialogueNext") != null);
         GameObject.Find("DialogueNext").GetComponent<Button>().onClick.Invoke();yield return null;Capture("Movement");
         Assert.IsTrue(flow.ObserveTutorialGuide(new TutorialGuideObservation {walkedDistance=1}));
         Assert.IsTrue(flow.ObserveTutorialGuide(new TutorialGuideObservation {ranDistance=1}));
-        yield return TutorialTestActions.AcceptStageRules();
+        Assert.AreEqual(TutorialGuideStep.CookPatty, flow.TutorialGuide.Step);
         var player=Find("PlayerMovement");player.GetComponent<Rigidbody2D>().simulated=false;
         var grill=Find("CookAndRun.Cooking.GrillSystem");var grillPoint=(Vector3)Property(grill,"TutorialTargetPosition");
         player.transform.position=new Vector3(grillPoint.x+4,player.transform.position.y,0);yield return null;

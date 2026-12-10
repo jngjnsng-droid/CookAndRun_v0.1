@@ -21,7 +21,7 @@ namespace CookAndRun.Opening
         private readonly Dictionary<Canvas, bool> inventoryVisibility = new Dictionary<Canvas, bool>();
         private Camera view;
         private CinemachineBrain brain;
-        private bool brainWasEnabled, animatorWasEnabled, holding, restored;
+        private bool brainWasEnabled, animatorWasEnabled, holding, restored, showingTitle;
         private AnimatorUpdateMode animatorUpdateMode;
         private Animator animator;
         private SpriteRenderer actor, playerRenderer;
@@ -47,8 +47,7 @@ namespace CookAndRun.Opening
         private Image blocker;
         private TutorialPortraitDialogue dialogueCard;
         private GuidedTutorialArt portraitArt;
-        private Text money;
-        private TutorialSkipRing skipRing;
+        private CutsceneSkipRing skipRing;
         private SpriteRenderer notice;
         private Button receipt;
         private Font font;
@@ -70,7 +69,7 @@ namespace CookAndRun.Opening
         {
             SceneManager.sceneLoaded -= SceneLoaded;
             SceneManager.sceneLoaded += SceneLoaded;
-            // 같은 실행에서 새 0번 회차를 다시 선택해도 스토리 뒤 규칙/예고를 다시 표시한다.
+            // 같은 실행에서 새 0번 회차를 다시 선택해도 오프닝과 첫 주문을 다시 표시한다.
             GameplayLoadingBridge.RunReset -= AllowReplay;
             GameplayLoadingBridge.RunReset += AllowReplay;
         }
@@ -202,7 +201,7 @@ namespace CookAndRun.Opening
                 yield return ShowPhone(settings.walletPhone,settings.walletReadSeconds);
                 yield return PhonePose(3);yield return PhonePose(6);yield return PhonePose(7);
             }
-            Say(settings.balanceLine, portraitArt.surprised);
+            else Say(settings.balanceLine, portraitArt.surprised);
             SetFrame(sigh[0]); yield return WaitForPresentation(0.5f);
             SetFrame(sigh[1]); yield return WaitForPresentation(0.6f);
             SetFrame(sigh[2]); yield return WaitForPresentation(0.6f);
@@ -222,7 +221,7 @@ namespace CookAndRun.Opening
             }
             SetFrame(resolve[0]);Say(settings.resolveLine, portraitArt.confident);
             yield return WaitForPresentation(ReadSeconds(settings.resolveLine,settings.resolveSeconds));
-            Say(null); money.gameObject.SetActive(false);
+            Say(null);
             // 같은 공간의 배경 전체가 들어오도록 실제 카메라를 뒤로 이동한다.
             Bounds shop = ShopBounds();
             var widePosition = new Vector3(shop.center.x, shop.center.y, cameraPosition.z);
@@ -241,16 +240,31 @@ namespace CookAndRun.Opening
             SetFrame(resolve[3]); yield return WaitForPresentation(Mathf.Max(0,ReadSeconds(settings.startLine,settings.startSeconds)-.45f));
             Say(null);
             yield return MoveCamera(closePosition, closeSize, cameraPosition, cameraSize, 0.8f);
+            yield return FinishSceneTransition();
+            yield return ShowStageBanner();
             CompleteOpening();
+        }
+
+        private static IEnumerator FinishSceneTransition()
+        {
+            while (GameplayLoadingBridge.IsSceneSwitching || GameplayLoadingBridge.IsTransitionActive)
+                yield return null;
+        }
+
+        private IEnumerator ShowStageBanner()
+        {
+            showingTitle = true;
+            skipRing.SetVisible(false);
+            actor.gameObject.SetActive(false);
+            playerRenderer.sprite = originalSprite;
+            playerRenderer.enabled = playerWasVisible;
+            var banner = CookAndRun.Delivery.StageOpeningBanner.Create((RectTransform)canvas.transform, 0);
+            yield return CookAndRun.Delivery.StageOpeningBanner.Present(banner);
         }
 
         private void CompleteOpening()
         {
-            if (GameplayLoadingBridge.IsTutorialMode)
-            {
-                GameplayLoadingBridge.ConfirmTutorialRules();
-                GameplayLoadingBridge.ConfirmTutorialBriefing();
-            }
+            if (GameplayLoadingBridge.IsTutorialMode) GameplayLoadingBridge.ConfirmTutorialBriefing();
             Restore();
             skipRing.SetVisible(false);
             blocker.raycastTarget = false;
@@ -417,9 +431,7 @@ namespace CookAndRun.Opening
             blocker.color = Color.clear;
             portraitArt = Resources.Load<GuidedTutorialArt>("GuidedTutorialArt");
             dialogueCard = TutorialPortraitDialogue.Create(ui.transform, "OpeningDialogueCard");
-            money = Label("MoneyPlaceholder", ui.transform, new Vector2(0.5f, 0), new Vector2(0, 200), new Vector2(820, 80), 32);
-            money.text = "첫 주문으로 가게의 하루를 시작해 보자!"; money.color = new Color(1, 0.88f, 0.45f); money.gameObject.SetActive(false);
-            skipRing = TutorialSkipRing.Create((RectTransform)ui.transform, font);
+            skipRing = CutsceneSkipRing.Create((RectTransform)ui.transform, font);
             var exclamation=new GameObject("FirstOrderExclamation");exclamation.transform.SetParent(transform,false);
             notice=exclamation.AddComponent<SpriteRenderer>();notice.sprite=settings.orderExclamation;
             notice.sortingLayerID=actor.sortingLayerID;notice.sortingOrder=actor.sortingOrder+1;notice.enabled=false;
@@ -446,14 +458,6 @@ namespace CookAndRun.Opening
             rect.SetParent(parent, false); rect.anchorMin = rect.anchorMax = anchor;
             rect.anchoredPosition = position; rect.sizeDelta = size; return rect;
         }
-        private Text Label(string name, Transform parent, Vector2 anchor, Vector2 position, Vector2 size, int fontSize)
-        {
-            var text = Rect(name, parent, anchor, position, size).gameObject.AddComponent<Text>();
-            text.font = font; text.fontSize = fontSize; text.alignment = TextAnchor.MiddleCenter;
-            text.color = new Color(0.22f, 0.1f, 0.04f); text.raycastTarget = false;
-            text.horizontalOverflow=HorizontalWrapMode.Wrap;text.verticalOverflow=VerticalWrapMode.Truncate;
-            text.resizeTextForBestFit=true;text.resizeTextMinSize=18;text.resizeTextMaxSize=fontSize;return text;
-        }
         private void Say(string text, Texture2D face = null)
         {
             if (string.IsNullOrEmpty(text))
@@ -466,11 +470,12 @@ namespace CookAndRun.Opening
         /// <summary>프론트 입력 담당: 오프닝 중 호출. 인자/반환 없음. 현재 화면을 짧게 페이드 아웃/인한 뒤 연출을 건너뛴다. 전환 중 중복/시스템 메뉴 요청은 무시하고 첫 주문 확인은 유지한다.</summary>
         public void Skip()
         {
-            if (!holding || restored || skip || GameplayLoadingBridge.IsSystemMenuOpen) return;
-            skip = true;
+            if (!holding || restored || skip || showingTitle || GameplayLoadingBridge.IsSystemMenuOpen) return;
             if (blocker == null) return;
-            // 진행 중인 연출의 끝 좌표로 순간 이동하지 않고 현재 구도에서 전환한다.
+            skip = true;
+            // 걷기는 별도 Animator에서 재생되므로 스토리 코루틴과 함께 바로 멈춘다.
             StopAllCoroutines();
+            if (animator != null) animator.enabled = false;
             StartCoroutine(SkipToFirstOrder());
         }
         private IEnumerator SkipToFirstOrder()
@@ -481,7 +486,6 @@ namespace CookAndRun.Opening
             Say(null);
             phoneCut.alpha = 0;
             phoneCut.gameObject.SetActive(false);
-            money.gameObject.SetActive(false);
             notice.enabled = false;
             playerTransform.position = playerStartPosition;
             view.transform.position = cameraPosition;
@@ -489,7 +493,17 @@ namespace CookAndRun.Opening
             actor.gameObject.SetActive(false);
             playerRenderer.sprite = originalSprite;
             playerRenderer.enabled = playerWasVisible;
+            if (animator != null && animatorWasEnabled)
+            {
+                animator.updateMode = animatorUpdateMode;
+                animator.enabled = true;
+                animator.Rebind();
+                animator.Update(0);
+            }
+            // 주방 로딩이 먼저 끝나야 첫 주문을 받을 수 있다.
+            yield return FinishSceneTransition();
             yield return FadeSkip(1, 0, .4f);
+            yield return ShowStageBanner();
             // 화면이 밝아질 때까지 기존 로딩 잠금을 유지해 이동/첫 주문 입력을 차단한다.
             CompleteOpening();
         }
@@ -509,10 +523,7 @@ namespace CookAndRun.Opening
         }
         private void Update()
         {
-            if (skipRing == null) return;
-            bool visible = holding && !restored && !skip && !GameplayLoadingBridge.IsSystemMenuOpen;
-            skipRing.SetVisible(visible);
-            if (visible && skipRing.Poll()) Skip();
+            if (skipRing != null && skipRing.PollWhile(holding && !restored && !skip && !showingTitle)) Skip();
         }
         private void LateUpdate()=>PositionNotice();
         private void PositionNotice()

@@ -124,9 +124,13 @@ namespace CookAndRun.Progression
 
         /// <summary>시작 선택 프론트가 열릴 때 읽는 이어하기 가능 여부. 저장/진행 없음은 false, 조회만 하며 이벤트 구독 불필요.</summary>
         public static bool CanContinueGame => GameFlowController.EnsureExists().CanContinueGame;
-        /// <summary>처음부터 확인 버튼 담당 호출. 인자 없음. true면 저장 진행을 초기화하고 튜토리얼 시작,
-        /// false면 전환 중/씬 누락으로 무변경. true일 때만 이전 B/조리 데이터를 정리한다.</summary>
-        public static bool StartFreshTutorial() => GameFlowController.EnsureExists().StartFreshTutorial();
+        /// <summary>새 게임 이름 입력창이 읽는 최대 길이(자). 이름과 진행은 입력을 확정할 때만 저장한다.</summary>
+        public static int PlayerNameLimit => GameFlowController.PlayerNameLimit;
+        /// <summary>주인공 대사 표시 담당이 창을 열 때 읽는다. 진행 관리자나 저장 이름이 없으면 기본 이름을 반환한다.</summary>
+        public static string PlayerName => GameFlowController.Instance?.PlayerName ?? GameFlowController.DefaultPlayerName;
+        /// <summary>처음부터 확인 버튼이 이름(1~16자)을 전달한다. true면 이름을 저장하고 기존 진행을 초기화해 튜토리얼을 시작한다.
+        /// 이름 오류/전환 중/씬 누락은 false로 무변경. true일 때만 이전 B/조리 데이터를 정리한다.</summary>
+        public static bool StartFreshTutorial(string name) => GameFlowController.EnsureExists().StartFreshTutorial(name);
         /// <summary>이어하기 버튼 담당 호출. 인자 없음. true면 현재 회차 재개 또는 저장 해금 선택 화면/미완료 튜토리얼 로드.
         /// false면 저장 없음/전환 중/씬 누락이므로 메뉴 유지. 화면에서 재화·시간을 추가 변경하지 않는다.</summary>
         public static bool ContinueSavedGame() => GameFlowController.EnsureExists().ContinueSavedGame();
@@ -168,9 +172,6 @@ namespace CookAndRun.Progression
         /// <summary>튜토리얼 오프닝 종료 담당 호출. true면 현재 설명 확인 수락, false면 중복/전환/다른 화면으로 무변경.
         /// 시계 잠금은 A가 관리하므로 프론트가 timeScale/시간을 직접 변경하지 않는다.</summary>
         public static bool ConfirmTutorialBriefing() => GameFlowController.EnsureExists().ConfirmTutorialBriefing();
-        /// <summary>스토리 종료 또는 규칙 확인 담당 호출. true면 규칙 확인 기록, false면 중복/잘못된 단계다.
-        /// 소유 로딩 잠금은 설명창이 End로 해제하며 시간·재화를 직접 바꾸지 않는다.</summary>
-        public static bool ConfirmTutorialRules() => GameFlowController.EnsureExists().ConfirmTutorialRules();
         /// <summary>안내가 재연결 시 읽는 0번 패티 S 요청 기록. 자동 완성 조건으로 쓰지 않으며 본편은 false다.</summary>
         public static bool TutorialPattyLessonRead => IsTutorialMode && GameFlowController.Instance.TutorialPattyLessonRead;
         /// <summary>안내가 재연결 시 읽는 0번 재시도 튀김 S 요청 기록. 자동 완성 조건으로 쓰지 않으며 본편은 false다.</summary>

@@ -90,13 +90,6 @@ namespace CookAndRun.Cooking
             if (Time.timeScale <= 0 || GameplayLoadingBridge.IsLoading) { Close(); return; }
             if (Keyboard.current == null || !Keyboard.current.escapeKey.wasPressedThisFrame) return;
             CookAndRun.Audio.GameAudio.Play(CookAndRun.Audio.SoundCue.Cancel);
-            var hud = CookAndRun.Delivery.Stage1Run.Instance == null ? null : CookAndRun.Delivery.Stage1Run.Instance.hud;
-            if (hud != null && hud.ordersPanel.activeInHierarchy)
-            {
-                hud.CloseOrders();
-                GameplayLoadingBridge.ConsumePauseShortcut();
-                return;
-            }
             var details = FindFirstObjectByType<BurgerDetailsPanel>();
             if (details != null)
             {
