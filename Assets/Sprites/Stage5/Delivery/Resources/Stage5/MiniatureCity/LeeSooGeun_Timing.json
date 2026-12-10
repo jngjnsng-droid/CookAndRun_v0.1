@@ -1,0 +1,70 @@
+{
+  "frameSizePx": [
+    384,
+    384
+  ],
+  "cellOrder": "left-to-right",
+  "logicalPixelSizePx": [
+    1,
+    1
+  ],
+  "origin": "top-left",
+  "groundEdgeY": 380,
+  "pivotNormalizedBottomLeft": [
+    0.5,
+    0
+  ],
+  "animations": {
+    "Idle": {
+      "file": "LeeSooGeun_Idle.png",
+      "frameCount": 2,
+      "durationsMs": [
+        1160,
+        120
+      ],
+      "loop": true,
+      "end": "loop"
+    },
+    "Receive": {
+      "file": "LeeSooGeun_Receive.png",
+      "frameCount": 5,
+      "durationsMs": [
+        160,
+        140,
+        200,
+        160,
+        420
+      ],
+      "loop": false,
+      "end": "hold last frame"
+    },
+    "Dance": {
+      "file": "LeeSooGeun_Dance.png",
+      "frameCount": 9,
+      "durationsMs": [
+        140,
+        120,
+        180,
+        120,
+        180,
+        120,
+        150,
+        300,
+        340
+      ],
+      "loop": false,
+      "end": "hold last frame"
+    },
+    "Disappointed": {
+      "file": "LeeSooGeun_Disappointed.png",
+      "frameCount": 3,
+      "durationsMs": [
+        180,
+        280,
+        680
+      ],
+      "loop": false,
+      "end": "hold last frame"
+    }
+  }
+}
