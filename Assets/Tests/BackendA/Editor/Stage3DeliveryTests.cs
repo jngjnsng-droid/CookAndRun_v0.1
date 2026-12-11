@@ -152,8 +152,10 @@ public sealed class Stage3DeliveryTests
         var presentation=controller.firstPerson;
         yield return Until(()=>presentation.BagGrounded);
         var rect=presentation.envelope.rectTransform;
-        var visible=Vector2.Scale(rect.rect.size,presentation.stage3Art.bagOpaque.size/presentation.envelope.sprite.rect.size);
-        Assert.AreEqual(93,visible.x,.01f);Assert.AreEqual(97.5f,visible.y,.01f);
+        Assert.AreSame(Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork").Food("bag"),presentation.envelope.sprite);
+        var visible=rect.rect.size;
+        Assert.AreEqual(rect.rect.width/presentation.envelope.sprite.rect.width,rect.rect.height/presentation.envelope.sprite.rect.height,.001f);
+        Assert.AreEqual(97.5f,visible.y,.01f);
         Assert.AreEqual(presentation.stage3Art.houses[slot].groundBag.y-102.75f,rect.anchoredPosition.y-visible.y*.5f,.01f);
         Assert.IsTrue(presentation.groundShadow.gameObject.activeInHierarchy);
         Assert.Less(presentation.groundShadow.transform.GetSiblingIndex(),rect.GetSiblingIndex());
@@ -195,6 +197,46 @@ public sealed class Stage3DeliveryTests
         detailsButton.OnPointerExit(pointer);
         controller.AcknowledgeResult();yield return null;
         Assert.IsFalse(presentation.groundShadow.gameObject.activeInHierarchy);
+    }
+    [UnityTest] public IEnumerator EveryDoorstepShowsTheWholeBagAboveTheFloorAndInFrontOfDoors()
+    {
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        yield return new EnterPlayMode();
+        yield return Load("Stage3_Delivery_Practice");
+        yield return Until(()=>Stage1Run.Instance?.Batch!=null && GameFlowController.EnsureExists().CanAcceptActions);
+        var p=Object.FindFirstObjectByType<Stage1DeliveryController>().firstPerson;
+        var session=new DeliverySession();var meal=new Meal {foods={new Amount("cola","콜라")}};
+        Assert.IsTrue(session.AddOrder(new DeliveryOrder {orderId="doorstep-visual",customerId="resident",destinationId="10",expected=meal,required=DeliveryAction.Door}));
+        Assert.IsTrue(session.AddBag(new Bag {id="doorstep-visual",contents=meal}));
+        Assert.IsTrue(session.TryDeliver("doorstep-visual","doorstep-visual",DeliveryAction.Door,session.Revision,true,out var result,out var reason),reason);
+        for(int slot=0;slot<p.stage3Art.houses.Length;slot++) {
+            p.SelectStage3House(slot);p.Open(false);
+            yield return p.Deliver(result,"");yield return null;
+            var house=p.stage3Art.houses[slot];var bag=p.envelope.rectTransform;
+            Assert.AreSame(Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork").Food("bag"),p.envelope.sprite,"사용자가 지정한 온전한 공용 봉투 원화를 사용한다.");
+            var pixels=new Rect(Vector2.zero,p.envelope.sprite.rect.size);
+            Assert.AreEqual(bag.rect.width/p.envelope.sprite.rect.width,bag.rect.height/p.envelope.sprite.rect.height,.001f);
+            var local=new Rect(Vector2.Scale(pixels.min/p.envelope.sprite.rect.size-bag.pivot,bag.rect.size),
+                Vector2.Scale(pixels.size/p.envelope.sprite.rect.size,bag.rect.size));
+            var root=(RectTransform)p.overlay.transform;
+            var bounds=DeliveryUiLayout.Bounds(bag,local,root);
+            Assert.GreaterOrEqual(bounds.yMin,root.rect.yMin+15,"봉투 밑면/접지 그림자가 확대 화면 아래에 잘리지 않는다: "+house.address);
+            Assert.LessOrEqual(bounds.yMax,root.rect.yMax);
+            Assert.GreaterOrEqual(bounds.xMin,root.rect.xMin);Assert.LessOrEqual(bounds.xMax,root.rect.xMax);
+            Assert.Greater(bag.GetSiblingIndex(),p.door.transform.GetSiblingIndex(),"문짝보다 봉투를 먼저 보여 준다.");
+            Assert.Greater(bag.GetSiblingIndex(),p.stage3LeftDoor.transform.GetSiblingIndex());
+            Assert.Greater(bag.GetSiblingIndex(),p.stage3GateLeft.transform.parent.GetSiblingIndex());
+            Assert.Greater(bag.GetSiblingIndex(),p.stage3GateRight.transform.parent.GetSiblingIndex());
+            Assert.Less(p.groundShadow.transform.GetSiblingIndex(),bag.GetSiblingIndex());
+            Assert.AreEqual(house.groundBag.y-102.75f,bag.anchoredPosition.y-48.75f,.01f,"구도를 바꿔도 보도와 봉투의 접점은 고정한다.");
+            Assert.IsTrue(p.BagGrounded);Assert.Greater(p.GroundReleaseTick,p.GroundContactTick);
+            Stage3TugPlayTests.Capture("DoorstepWholeBag_"+house.address);
+            p.Close();p.Open(false);yield return null;
+            float fit=Mathf.Min(root.rect.width/1280,root.rect.height/720);
+            Assert.AreEqual(house.framingOffset.y*fit,p.composition.anchoredPosition.y,.01f,"다음 상호작용은 기존 구도로 복원한다.");
+            p.Close();
+        }
+        yield return new ExitPlayMode();
     }
     static IEnumerator Journey()
     {

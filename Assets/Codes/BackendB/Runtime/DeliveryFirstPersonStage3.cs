@@ -21,6 +21,8 @@ namespace CookAndRun.Delivery
         public Image stage3GateLeft,stage3GateRight;
         int stage3House;
         float stage3Idle;
+        bool stage3DoorstepView;
+        Rect stage3DoorstepBag;
         DeliveryInsideKnob insideKnob;
         Stage3DeliveryArt.House House3 => stage3Art.houses[stage3House];
         /// <summary>프론트/B: F 진입 직전 실제 집 슬롯(0~4)을 지정. 다른 스테이지는 무시하며 주문/호출 기록은 변경하지 않는다.</summary>
@@ -64,6 +66,7 @@ namespace CookAndRun.Delivery
         void OpenStage3(bool available)
         {
             RestoreStage3BellHand();Stage3SpokenLine="";Stage3ReadingSeconds=0;
+            stage3DoorstepView=false;
             BellPressTick=BellSoundTick=-1;
             var h=House3;overlay.SetActive(true);stage3Background.sprite=h.background;
             if(insideKnob==null) {
@@ -95,6 +98,13 @@ namespace CookAndRun.Delivery
             var area=((RectTransform)overlay.transform).rect;
             float fit=Mathf.Min(area.width/1280,area.height/720);
             composition.localScale=Vector3.one*(fit*House3.framingScale);composition.anchoredPosition=House3.framingOffset*fit;
+            if(stage3DoorstepView) {
+                // 확대 구도에서도 봉투 밑면과 접지 그림자가 화면 안에 남도록 장면 전체의 시선을 내린다.
+                // 봉투만 위로 옮기면 바닥에서 뜨므로 문/보도/봉투의 상대 좌표는 그대로 유지한다.
+                float bottom=stage3DoorstepBag.yMin*composition.localScale.y+composition.anchoredPosition.y;
+                float safeBottom=area.yMin+24*fit;
+                composition.anchoredPosition+=Vector2.up*Mathf.Max(0,safeBottom-bottom);
+            }
             if(Phase==DeliveryPresentationPhase.Choosing && npc.gameObject.activeSelf) {
                 stage3Idle+=Time.deltaTime;int[] blink={0,1,2,1,0};
                 Pose3(stage3Idle%4<.5f?blink[Mathf.Min(4,(int)(stage3Idle%4/.1f))]:0);
@@ -165,9 +175,16 @@ namespace CookAndRun.Delivery
             Phase=DeliveryPresentationPhase.Offering;Sound(deliverySound,SoundCue.Handoff);
             // 벽 옆 등록점에서 문 쪽으로 옮기고 보도 앞쪽에 내려놓아 깊이를 구분한다.
             Rect b=h.receivedBag;Vector2 target=ground?h.groundBag+new Vector2(-86,-54):h.foot+(b.center-h.feet[19])*h.npcScale;
-            var r=envelope.rectTransform;r.pivot=Vector2.one*.5f;r.sizeDelta=ground?new Vector2(93,97.5f):b.size*h.npcScale;
-            envelope.sprite=stage3Art.bag;
-            var visible=stage3Art.bagOpaque;
+            // 수령 원화에서 잘라낸 소품은 옆면이 없으므로 바닥에는 기존의 온전한 내려놓기 시트를 쓴다.
+            var groundSprite=ground?DoorstepBagSprite:null;
+            var visible=ground?new Rect(Vector2.zero,groundSprite.rect.size):stage3Art.bagOpaque;
+            Vector2 bagSize=ground?new Vector2(97.5f*visible.width/visible.height,97.5f):b.size*h.npcScale;
+            if(ground) {
+                stage3DoorstepBag=new Rect(target-bagSize*.5f,bagSize);
+                stage3DoorstepView=true;TickStage3();BringDoorstepBagForward();
+            }
+            var r=envelope.rectTransform;r.pivot=Vector2.one*.5f;r.sizeDelta=bagSize;
+            envelope.sprite=ground?groundSprite:stage3Art.bag;
             if(visible.width>0){
                 Vector2 size=r.sizeDelta;float a=Mathf.Abs(ground?0:h.receivedBagAngle)*Mathf.Deg2Rad,c=Mathf.Cos(a),s=Mathf.Sin(a);
                 Vector2 local=new Vector2((size.x*c-size.y*s)/(c*c-s*s),(size.y*c-size.x*s)/(c*c-s*s));
@@ -181,7 +198,7 @@ namespace CookAndRun.Delivery
                 yield return Animate(.2f,t=>{r.anchoredPosition=Vector2.Lerp(a,z,t);Stage1Hand(ground?m.place:m.handoff,f,ground?m.placeGripPixels[f]:m.handGripPixels[f],ground?m.placeScale:m.handoffScale,r.anchoredPosition);});
             }
             if(!ground){Phase=DeliveryPresentationPhase.Receiving;Pose3(19);envelope.gameObject.SetActive(false);EnvelopeOwnedByNpc=true;SharedSupportSeconds=.16f;}
-            else {BagGrounded=true;GroundContactTick=Time.frameCount;ShowPlacedBagShadow(target+Vector2.down*48.75f,93);}
+            else {BagGrounded=true;GroundContactTick=Time.frameCount;ShowPlacedBagShadow(target+Vector2.down*(bagSize.y*.5f),bagSize.x);}
             yield return Animate(.16f,t=>{});
             Phase=DeliveryPresentationPhase.Retracting;
             for(int i=4;i<8;i++) {

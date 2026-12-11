@@ -150,13 +150,15 @@ namespace CookAndRun.Delivery
         }
         void BagViewV4(int frame,Vector3 point)
         {
-            var s=motionPack.bagViews[frame];envelope.sprite=s;var r=envelope.rectTransform;r.pivot=s.pivot/s.rect.size;r.sizeDelta=s.rect.size*motionPack.bagPixelWorldScale;
+            var s=DoorstepBagSprite;envelope.sprite=s;var r=envelope.rectTransform;r.pivot=new Vector2(.5f,0);
+            r.sizeDelta=s.rect.size*(motionPack.bagOpaque[frame].height*motionPack.bagPixelWorldScale/s.rect.height);
             r.anchoredPosition=motionPack.Project(point,lookPitch,out float scale);r.localScale=Vector3.one*scale;r.localRotation=Quaternion.identity;
         }
         void FixBagToGroundV4()
         {
             LayoutViewV4();var before=new Vector3[4];envelope.rectTransform.GetWorldCorners(before);
             envelope.transform.SetParent(groundAnchor,true);var r=envelope.rectTransform;r.anchorMin=r.anchorMax=Vector2.one*.5f;r.anchoredPosition=Vector2.zero;r.localScale=Vector3.one;
+            BringDoorstepBagForward();
             var after=new Vector3[4];r.GetWorldCorners(after);for(int i=0;i<4;i++)GroundTransferError=Mathf.Max(GroundTransferError,Vector2.Distance(InComposition(before[i]),InComposition(after[i])));
             CookAndRun.Feedback.GameFeedback.Contact(envelope);
             BagGrounded=true;GroundContactTick=Time.frameCount;groundShadow.gameObject.SetActive(true);Phase=DeliveryPresentationPhase.GroundContact;
@@ -190,6 +192,7 @@ namespace CookAndRun.Delivery
         IEnumerator DeliverV4(DeliveryResult result,string response)
         {
             bool doorDelivery=(result.Actions&DeliveryAction.Door)!=0;OpenV4(!doorDelivery);v4DoorAccepted=doorDelivery;v4Failed=!result.Success;Sound(deliverySound, CookAndRun.Audio.SoundCue.Handoff);
+            if(doorDelivery)BringDoorstepBagForward();
             if(doorDelivery)yield return PlaceV4();else yield return HandoffV4();
             Phase=DeliveryPresentationPhase.Reacting;if(!doorDelivery)SetNpcV3(result.Success?5:6);
             notice.text=DeliveryReadableStyle.DisplayText((doorDelivery?"":response+"\n")+(result.Success?"배달 완료":"배달 완료 · 요청 확인")+"\n"+string.Join("\n",result.Reasons));

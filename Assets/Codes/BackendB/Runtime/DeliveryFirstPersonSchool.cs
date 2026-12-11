@@ -94,6 +94,7 @@ namespace CookAndRun.Delivery
             bool atDoor=(result.Actions&DeliveryAction.Door)!=0;
             OpenSchool(!atDoor,false);Phase=DeliveryPresentationPhase.Offering;stage1Failed=!result.Success;
             Sound(deliverySound,SoundCue.Handoff);var m=stage1Art.playerHands;
+            if(atDoor)BringDoorstepBagForward();
             if(atDoor && UseTutorialDoorstepPlacement)yield return PlaceAtSchoolDoor();
             else {
             Rect bag=atDoor?new Rect(stage1Art.doorway.xMax+12,-284,142,152):SchoolBagBounds();
@@ -131,19 +132,23 @@ namespace CookAndRun.Delivery
         {
             var m=stage1Art.playerHands;var er=envelope.rectTransform;
             npc.gameObject.SetActive(false);envelope.gameObject.SetActive(true);Phase=DeliveryPresentationPhase.Placing;
-            stage1GroundPoint=new Vector2(stage1Art.doorway.xMax+83,stage1Art.doorway.yMin);
+            // 문턱/걸레받이 높이가 아닌 앞쪽 타일에 둔다. 기울어진 밑면의 높은 쪽도 벽 아래로 내려온다.
+            stage1GroundPoint=new Vector2(stage1Art.doorway.xMax+83,stage1Art.doorway.yMin-40);
             Vector2 from=new Vector2(30,-290),contact=Vector2.zero,release=Vector2.zero;bool retracting=false;
             yield return Timeline(2.12f,t=>{
                 int pose=t<.18f?0:t<.46f?1:t<.81f?2:t<1.24f?3:t<1.40f?4:t<1.72f?5:t<1.94f?6:7;
                 if(!BagGrounded) {
                     float u=Mathf.SmoothStep(0,1,t/1.05f),height=Mathf.Lerp(222,152,u);
                     lookPitch=14*u;LayoutSchool();
-                    int bagFrame=Mathf.Min(3,pose);var sprite=m.bagViews[bagFrame];var bounds=m.bagOpaque[bagFrame];
+                    var sprite=DoorstepBagSprite;var bounds=new Rect(Vector2.zero,sprite.rect.size);
                     envelope.sprite=sprite;er.pivot=new Vector2(bounds.center.x,bounds.yMin)/sprite.rect.size;
                     er.sizeDelta=sprite.rect.size*(height/bounds.height);er.localScale=Vector3.one;
                     er.anchoredPosition=Vector2.Lerp(from,stage1GroundPoint,u);
                     contact=er.anchoredPosition+Vector2.up*(height*.8f);
-                    if(t>=1.05f){BagGrounded=true;GroundContactTick=Time.frameCount;Phase=DeliveryPresentationPhase.GroundContact;}
+                    if(t>=1.05f){
+                        BagGrounded=true;GroundContactTick=Time.frameCount;Phase=DeliveryPresentationPhase.GroundContact;
+                        ShowSlopedPlacedBagShadow(stage1GroundPoint,bounds.width*height/bounds.height,height);
+                    }
                 }
                 if(t>=1.40f && GroundReleaseTick<0){GroundReleaseTick=Time.frameCount;Phase=DeliveryPresentationPhase.Releasing;}
                 Vector2 anchor=contact;

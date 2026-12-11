@@ -78,6 +78,17 @@ namespace CookAndRun.Delivery
             gripping=false;if(rightHand!=null)rightHand.gameObject.SetActive(false);
             if(speechTail!=null)speechTail.gameObject.SetActive(false);Phase=DeliveryPresentationPhase.Closed;if(audioSource!=null)audioSource.Stop();
         }
+        // 사용자가 지정한 공용 봉투 원본. 손/인물에서 잘라낸 소품을 바닥에 사용하지 않는다.
+        Sprite DoorstepBagSprite=>Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork").Food("bag");
+        // 기존 표시 레이어만 정렬한다. 바닥 봉투는 문/벽보다 앞, 지지하는 손은 봉투보다 앞에 둔다.
+        void BringDoorstepBagForward()
+        {
+            Transform layer=envelope.transform;
+            while(layer.parent!=null && layer.parent!=composition)layer=layer.parent;
+            if(layer.parent==composition)layer.SetAsLastSibling();
+            hands.transform.SetAsLastSibling();
+            if(rightHand!=null)rightHand.transform.SetAsLastSibling();
+        }
         void ShowPlacedBagShadow(Vector2 floorContact,float bagWidth)
         {
             if(groundShadow==null)
@@ -92,6 +103,15 @@ namespace CookAndRun.Delivery
             rect.SetSiblingIndex(envelope.transform.GetSiblingIndex());
             groundShadow.color=new Color(.12f,.08f,.04f,.65f);
             groundShadow.raycastTarget=false;groundShadow.gameObject.SetActive(true);
+        }
+        void ShowSlopedPlacedBagShadow(Vector2 floorContact,float bagWidth,float bagHeight)
+        {
+            ShowPlacedBagShadow(floorContact,bagWidth);
+            // 지정 봉투는 밑면이 오른쪽으로 올라간다. 그림자를 그 접힌 바닥면 아래에 붙인다.
+            var rect=groundShadow.rectTransform;
+            rect.anchoredPosition+=new Vector2(bagWidth*.06f,bagHeight*.08f);
+            rect.sizeDelta=new Vector2(bagWidth*.94f,14);
+            rect.localRotation=Quaternion.Euler(0,0,12);
         }
         /// <summary>Controller가 닫힘 완료 후 호출. passed는 실제 결과. 기존 ReturnToShop 요청 버튼만 표시한다.</summary>
         public void ShowReturn(bool passed) {returnButton.gameObject.SetActive(true);returnButton.GetComponentInChildren<Text>().text=passed?"스테이지 선택하기":"주방에서 다시 준비하기";}
@@ -216,6 +236,7 @@ namespace CookAndRun.Delivery
             if(motionPack!=null){yield return DeliverV4(result,response);yield break;}
             if(animationPack!=null){yield return DeliverV3(result,response);yield break;}
             bool atDoor=(result.Actions&DeliveryAction.Door)!=0;Open(!atDoor);Phase=DeliveryPresentationPhase.Offering;
+            if(atDoor)BringDoorstepBagForward();
             envelope.gameObject.SetActive(true);Sound(deliverySound, CookAndRun.Audio.SoundCue.Handoff);
             Vector2 from=new Vector2(-120,-270),target=atDoor?new Vector2(-120,-306):InComposition(npcGrip.position);
             envelope.rectTransform.anchoredPosition=from+Vector2.down*90;envelope.rectTransform.localScale=Vector3.one;
