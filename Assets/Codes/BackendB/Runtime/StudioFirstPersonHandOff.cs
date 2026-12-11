@@ -1,7 +1,6 @@
 using System.Linq;
 using CookAndRun.Audio;
 using CookAndRun.Progression;
-using CookAndRun.Stage5;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -19,8 +18,6 @@ namespace CookAndRun.Delivery
         bool NeedsChange => chosenPayment == DeliveryPayment.Cash && order.payment == DeliveryPayment.Cash;
         DeliveryOrder order;
         RectTransform layout, bags;
-        RectTransform presentation;
-        Vector2 deliveryFraming;
         RectTransform receipt, contents, methods;
         DeliveryItemList contentsList;
         readonly System.Collections.Generic.Dictionary<string, Image> bagChecks = new System.Collections.Generic.Dictionary<string, Image>();
@@ -97,11 +94,10 @@ namespace CookAndRun.Delivery
             layout.gameObject.AddComponent<RectMask2D>();
             art = Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork");
             pack = scene.view.assetPack;
-            deliveryFraming = room == 3 ? Vector2.zero : new Vector2(210,0);
-            presentation = Rect(layout,"StudioScene",deliveryFraming,new Vector2(1280,720));
+            // 공용 배달처럼 왼쪽에 가방/내용을 나란히 두고, 문·인계 동작은 한 묶음으로 오른쪽에 배치한다.
+            var presentation = Rect(layout,"StudioScene",room == 3 ? Vector2.zero : new Vector2(210,0),new Vector2(1280,720));
             doorway = new StudioGuestDoorway(presentation,room,scene);
-            receipt = Rect(layout,"Receipt",new Vector2(-624,344),new Vector2(424,228));
-            receipt.pivot = new Vector2(0,1);
+            receipt = Rect(layout,"Receipt",new Vector2(-416,232),new Vector2(424,228));
             DarkPanel(receipt);
             receipt.gameObject.SetActive(room != 3);
             var title = Caption(receipt,"Destination","주문 요청사항 · " + run.DestinationLabel(order.destinationId),
@@ -124,42 +120,47 @@ namespace CookAndRun.Delivery
                 request.fontSize=19;
             }
 
-            bags = Rect(layout,"DeliveryBags",Vector2.zero,DeliveryUiLayout.BagWindowSize);
+            bags = Rect(layout,"DeliveryBags",new Vector2(-454,-119),new Vector2(340,450));
             ApplyPanel(bags.gameObject.AddComponent<Image>(), pack.bagPanel);
-            DeliverySharedArtwork.Picture(bags,"BagArt",pack.bag,new Vector2(0,10),new Vector2(340,293));
+            DeliverySharedArtwork.Picture(bags,"BagArt",pack.bag,new Vector2(0,9),new Vector2(304,262));
             var ids = run.Batch.Delivery.PackedBagIds;
             for (int i=0;i<ids.Length;i++)
             {
                 var id=ids[i];
-                var slot=Button(bags,"Bag"+(i+1),"",new Vector2(i<3?(i-1)*82:(i==3?-58:58),i<3?6:-70),new Vector2(64,70),()=>Select(id));
+                var slot=Button(bags,"Bag"+(i+1),"",new Vector2(i<3?(i-1)*73:(i==3?-52:52),i<3?5:-63),new Vector2(58,63),()=>Select(id));
                 slot.GetComponent<Image>().color=Color.clear;
                 slot.transition=Selectable.Transition.None;
-                slot.navigation = new Navigation { mode = Navigation.Mode.None };
-                DeliverySharedArtwork.Picture(slot.transform,"Envelope",pack.envelope,Vector2.zero,new Vector2(58,64));
-                DeliverySharedArtwork.Picture(slot.transform,"Selection",pack.selection,Vector2.zero,new Vector2(69,73),false);
+                DeliverySharedArtwork.Picture(slot.transform,"Envelope",pack.envelope,Vector2.zero,new Vector2(52,57));
+                DeliverySharedArtwork.Picture(slot.transform,"Selection",pack.selection,Vector2.zero,new Vector2(62,66),false);
                 string note=run.ReadBagNote(id);
                 var label=Caption(slot.transform,"Number",string.IsNullOrEmpty(note)?DeliverySharedArtwork.BagHeading(i+1,null):note.Replace("학년 ","-"),Vector2.zero,new Vector2(62,22),17);
-                DeliverySharedArtwork.BagTag(label,new Vector2(0,-23),new Vector2(64,22),17);
-                bagChecks[id]=DeliverySharedArtwork.Picture(slot.transform,"SelectedCheck",pack.check,new Vector2(27,25),new Vector2(22,22),false);
+                DeliverySharedArtwork.BagTag(label,new Vector2(0,-21),new Vector2(62,22),17);
+                bagChecks[id]=DeliverySharedArtwork.Picture(slot.transform,"SelectedCheck",pack.check,new Vector2(24,22),new Vector2(20,20),false);
             }
             instruction=Caption(bags,"Instruction","",new Vector2(0,-128),new Vector2(300,30),17);
             // 원화의 가방 아래 안내 칸(원본 PNG 픽셀)에 맞춘다. 짧은 선택 문구와 긴 안내 모두 칸 안에서만 줄인다.
             DeliveryAssetLayout.Place(instruction.rectTransform,bags.GetComponent<Image>(),new Rect(160,1052,830,46));
             instruction.resizeTextForBestFit=true;
             instruction.resizeTextMinSize=10; instruction.resizeTextMaxSize=17;
-            var review=Button(bags,"Review","전달 확인",new Vector2(0,-198),new Vector2(310,52),ShowMethods);
+            var review=Button(bags,"Review","전달 확인",new Vector2(0,-180),new Vector2(286,42),ShowMethods);
             pack.review.Apply(review); ApplyButtonPalette(review);
-            var close=Button(bags,"Close","",new Vector2(150,154),new Vector2(30,30),Close);
+            var close=Button(bags,"Close","",new Vector2(137,177),new Vector2(27,27),Close);
             pack.close.Apply(close);
 
             // 다른 배달 씬에 저장된 내용 창과 실제 음식·햄버거 재료 표시기를 그대로 재사용한다.
             contents=Instantiate(scene.view.tooltip,layout,false).GetComponent<RectTransform>();
             contents.name="Contents";
+            contents.localScale=Vector3.one;
+            const float contentsWidth = 380;
+            float contentsHeight = contentsWidth * pack.contentsPanel.rect.height / pack.contentsPanel.rect.width;
+            DeliverySharedArtwork.Place(contents, new Vector2(-12, -344 + contentsHeight / 2), new Vector2(contentsWidth, contentsHeight));
             contentsTitle=ClonedComponent(scene.view.contentsTitle,scene.view.tooltip.transform,contents);
             contentsList=ClonedComponent(scene.view.contents,scene.view.tooltip.transform,contents);
             contentsList.art=art;
             ApplyPanel(contents.GetComponent<Image>(),pack.contentsPanel);
+            DeliveryAssetLayout.Place(contentsTitle.rectTransform,contents.GetComponent<Image>(),new Rect(128,278,805,72));
             contentsTitle.color=Ivory;
+            contentsList.LayoutArtwork(contents.GetComponent<Image>());
 
             methods=Rect(layout,"DeliveryMethods",new Vector2(-280,-80),new Vector2(360,240));
             DarkPanel(methods);
@@ -182,15 +183,8 @@ namespace CookAndRun.Delivery
         void ShowBags()
         {
             if (!CanEdit) return;
-            keyboardFocus.Clear();
             doorway.ResetChoiHandoff();
-            if (room != 3) presentation.anchoredPosition = new Vector2(420, 0);
             payment.Hide(); methods.gameObject.SetActive(false); bags.gameObject.SetActive(true); contents.gameObject.SetActive(false);
-            receipt.gameObject.SetActive(true);
-            receipt.localScale = Vector3.one * 1.17f;
-            var obstacles = new System.Collections.Generic.List<Rect>();
-            doorway.ReserveBagPreviewSpace(obstacles, layout);
-            DeliveryUiLayout.PlaceBagStack(bags, receipt, layout, obstacles);
             foreach (var check in bagChecks.Values)
             {
                 check.gameObject.SetActive(false);
@@ -198,25 +192,23 @@ namespace CookAndRun.Delivery
             }
             selectedBag = null; change = 0;
             instruction.text = run.Batch.Delivery.BagCount == 0 ? "배달할 봉투가 없어요." : "전달할 봉투를 골라 주세요.";
-            var first = run.Batch.Delivery.PackedBagIds.FirstOrDefault();
-            if (first != null) Select(first, announce:false);
         }
 
-        void Select(string id, bool announce = true)
+        void Select(string id)
         {
             if (!CanEdit || !bags.gameObject.activeSelf) return;
             var session = run.Batch.Delivery;
             var bag = session.ReadBag(id);
             if (bag == null) return;
             int number = System.Array.IndexOf(session.PackedBagIds, id) + 1;
-            if (announce) doorway.HideSpeech();
+            doorway.HideSpeech();
             selectedBag = id; selectedRevision = session.Revision;
             contents.gameObject.SetActive(true);
-            keyboardFocus.FollowSelection(bagChecks[id].GetComponentInParent<Button>());
             string note = run.ReadBagNote(id);
             contentsTitle.text=DeliverySharedArtwork.BagHeading(number,note);
             contentsList.Show(bag.contents);
-            LayoutContents(refreshRows:true);
+            contentsList.LayoutArtwork(contents.GetComponent<Image>());
+            foreach(var text in contents.GetComponentsInChildren<Text>(true)) text.color=Ivory;
             // 공용 재료 스크롤의 밝은 바탕만 5번 톤으로 맞춘다. 음식·선택 체크의 원색은 유지한다.
             foreach(var image in contents.GetComponentsInChildren<Image>(true))
                 if(image.sprite==null && image.color.a>.5f) image.color=Charcoal;
@@ -226,7 +218,7 @@ namespace CookAndRun.Delivery
                 check.Value.transform.parent.Find("Selection").gameObject.SetActive(check.Key==id);
             }
             instruction.text = $"봉투 {number} 선택";
-            if (announce) GameAudio.Play(SoundCue.BagOpen);
+            GameAudio.Play(SoundCue.BagOpen);
         }
 
         static T ClonedComponent<T>(T original,Transform originalRoot,Transform cloneRoot) where T:Component
@@ -240,9 +232,7 @@ namespace CookAndRun.Delivery
         {
             if(!CanEdit || !bags.gameObject.activeSelf)return;
             if(selectedBag==null){instruction.text="먼저 봉투를 골라 주세요.";GameAudio.Play(SoundCue.Rejected);return;}
-            keyboardFocus.Clear();
             bags.gameObject.SetActive(false);contents.gameObject.SetActive(false);
-            presentation.anchoredPosition = deliveryFraming;
             if (room == 2)
             {
                 // 봉투를 건네는 동안은 선택만 보관한다. 실제 차감·정산은 결제 확정에서 한 번 수행한다.
@@ -383,7 +373,7 @@ namespace CookAndRun.Delivery
             else
             {
                 var current = payment.IsOpen ? payment.transform : methods.gameObject.activeSelf ? methods : bags;
-                keyboardFocus.Read(current.GetComponentsInChildren<Button>(), current == bags ? IsBagButton : null);
+                keyboardFocus.Read(current.GetComponentsInChildren<Button>());
             }
         }
 
@@ -417,28 +407,7 @@ namespace CookAndRun.Delivery
             else ShowSummary();
         }
 
-        bool IsBagButton(Button button) => button.transform.Find("SelectedCheck") != null;
-
-        void LateUpdate()
-        {
-            Fit();
-            if (contents.gameObject.activeSelf) LayoutContents();
-        }
-
-        void LayoutContents(bool refreshRows = false)
-        {
-            var obstacles = new System.Collections.Generic.List<Rect>();
-            DeliveryUiLayout.Reserve(obstacles, receipt, layout);
-            DeliveryUiLayout.Reserve(obstacles, Stage5RivalGauge.VisiblePanel, layout);
-            doorway.ReserveBagPreviewSpace(obstacles, layout);
-            var panel = contents.GetComponent<Image>();
-            Vector2 previousSize = contents.rect.size;
-            if (!DeliveryUiLayout.PlaceBagContents(panel, bags, layout, obstacles)) return;
-            if (!refreshRows && (contents.rect.size - previousSize).sqrMagnitude < .01f) return;
-            DeliveryAssetLayout.Place(contentsTitle.rectTransform,panel,new Rect(128,278,805,72));
-            contentsList.LayoutPreviewArtwork(panel);
-            foreach(var text in contents.GetComponentsInChildren<Text>(true)) text.color=Ivory;
-        }
+        void LateUpdate() => Fit();
         void Fit()
         {
             var area = ((RectTransform)transform).rect;

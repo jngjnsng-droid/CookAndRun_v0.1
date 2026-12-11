@@ -36,21 +36,6 @@ namespace CookAndRun.Delivery
         readonly StudioMiniatureCity miniature;
         internal RectTransform Opening => miniature != null ? miniature.Actor : opening;
 
-        internal void ReserveBagPreviewSpace(List<Rect> obstacles, RectTransform root)
-        {
-            if (miniature != null)
-            {
-                // 제3대기실은 접근 연출을 마치면 문틀이 화면 밖으로 확대된다. 384px 대기 셀의 인물 외곽만 예약한다.
-                var actor = miniature.Actor;
-                var cell = actor.rect;
-                var body = new Rect(cell.xMin + cell.width * 138 / 384, cell.yMin + cell.height * 4 / 384,
-                    cell.width * 116 / 384, cell.height * 220 / 384);
-                DeliveryUiLayout.ReserveBounds(obstacles, DeliveryUiLayout.Bounds(actor, body, root));
-            }
-            else DeliveryUiLayout.Reserve(obstacles, opening, root, 24); // 열린 문짝이 왼쪽 문틀 바깥으로 나오는 폭까지 확보한다.
-            DeliveryUiLayout.Reserve(obstacles, bubble, root);
-        }
-
         internal void TickGuest(float dt) => miniature?.Tick(dt);
 
         internal bool AdvanceOpening(float seconds)
@@ -85,7 +70,7 @@ namespace CookAndRun.Delivery
             inside.color = new Color(.79f,.76f,.72f);
             Sprite parcel = scene.view.assetPack.envelope;
             if (room == 3)
-                miniature = new StudioMiniatureCity(opening, inside, corridor.rectTransform, door, owned);
+                miniature = new StudioMiniatureCity(opening, inside, corridor.rectTransform, owned);
             else if (room != 2)
             {
                 var idle = cast.Guest(room, StudioGuestPose.Idle);

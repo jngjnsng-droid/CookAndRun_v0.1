@@ -275,7 +275,7 @@ namespace CookAndRun.Delivery
                     float freeHeight = Mathf.Max(1, trayTop - panelTop - 8 - (tutorialAssembly ? TutorialArrowBand : 0));
                     float usableWidth = width - 16 - Mathf.Max(16, width * .065f);
                     if (tutorialAssembly && assemblyHud != null && DeliveryUiLayout.Visible(assemblyHud.FinishButton))
-                        usableWidth = Mathf.Max(1, InHudSpace(assemblyHud.FinishButton, root).xMin - root.rect.xMin - 16 - 220);
+                        usableWidth = Mathf.Max(1, InHudSpace(assemblyHud.FinishButton, root).xMin - root.rect.xMin - 16 - 12);
                     usableWidth = LeftOfRivalGauge(root, usableWidth);
                     float panelWidth = tutorialAssembly ? SchoolOrderBoard.TutorialStudioWidth : SchoolOrderBoard.StudioWidth;
                     float minimumHeight = tutorialAssembly ? 196f : 164f;
@@ -598,7 +598,7 @@ namespace CookAndRun.Delivery
                 ? tutorial?.LastResult == null && (!apartment || !ordersPanel.activeSelf)
                 : !automaticDestinationView && !ordersPanel.activeSelf && (delivery == null || !delivery.IsModalOpen);
             orders.gameObject.SetActive(playing && !packingOverlayVisible && !s.IsPaused && requestButtonVisible);
-            if(navigation!=null)navigation.SetActive(playing && !s.IsPaused && (kitchen || apartment || run.IsTutorial || !ordersPanel.activeSelf) && !tutorialModal && (delivery==null || !delivery.IsModalOpen));
+            if(navigation!=null)navigation.SetActive(playing && !s.IsPaused && (apartment || run.IsTutorial || !ordersPanel.activeSelf) && !tutorialModal && (delivery==null || !delivery.IsModalOpen));
             if(kitchen)UpdateOrderArrival(playing && f.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive &&
                 canvas!=null && canvas.enabled && orders.gameObject.activeSelf);
             else orderArrivalVisible=false;

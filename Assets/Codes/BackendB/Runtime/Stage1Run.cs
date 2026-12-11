@@ -51,9 +51,7 @@ namespace CookAndRun.Delivery
         /// <summary>포장 창에서 0 기반 배달지 슬롯의 실제 ID를 읽는다. 범위 밖은 빈 문자열이다.</summary>
         public string BagNoteDestination(int slot)
         {
-            // 튜토리얼 주택은 오프닝/씬 전환에서 주문 묶음이 아직 만들어지지 않아도 고정이다.
-            if (IsTutorial) return slot == 0 ? TutorialSource?.order?.destinationId ?? "" : "";
-            if (StageNumber == 4)
+            if (IsTutorial || StageNumber == 4)
                 return Batch != null && slot >= 0 && slot < Batch.OrderIds.Length
                     ? Batch.Delivery.ReadOrder(Batch.OrderIds[slot]).destinationId : "";
             return Address(slot);

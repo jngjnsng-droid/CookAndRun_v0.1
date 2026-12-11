@@ -427,7 +427,7 @@ namespace CookAndRun.Delivery
             }
             if(!CanDeliver || view.IsReceiptOpen || (stage!=1&&stage!=2&&stage!=4))return;
             if(paymentView!=null)paymentView.Hide();
-            stage=2;selectedBag=null;view.ShowBags(run.Batch.Delivery,Order,run.Batch.CallsAt(targetRoom)|method);
+            stage=2;view.ShowBags(run.Batch.Delivery,Order,IsSchoolDelivery?schoolPlan:run.Batch.CallsAt(targetRoom)|method);
 
         }
         // 기존 씬의 영수증 선택 안내와 배경은 표시하지 않는다. 요청사항은 HUD 한 곳에서 표시한다.

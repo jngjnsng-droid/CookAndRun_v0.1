@@ -292,7 +292,8 @@ namespace CookAndRun.Delivery
         public void OpenBag()
         {
             if(ReceiptOpen || !CanDeliver || (stage!=1 && stage!=2 && stage!=4)) return;
-            stage=2; selectedBag=null; LockPlayer(); view.ShowBags(session,data.order,SelectedPlan);
+            stage=2; LockPlayer(); view.ShowBags(session,data.order,SelectedPlan);
+            if(selectedBag!=null && session.ReadBag(selectedBag)!=null) view.Highlight(selectedBag);
         }
         public void SelectBag(string id)
         {

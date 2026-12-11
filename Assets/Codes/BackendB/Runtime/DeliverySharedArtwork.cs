@@ -19,9 +19,7 @@ namespace CookAndRun.Delivery
             if (marker != null) marker.gameObject.SetActive(false);
         }
 
-        internal void FollowSelection(Button button) => SetFocus(button, showMarker:false);
-
-        internal bool Read(IEnumerable<Button> buttons, System.Predicate<Button> selectsBag = null)
+        internal bool Read(IEnumerable<Button> buttons)
         {
             var keyboard = Keyboard.current;
             if (keyboard == null || GameplayLoadingBridge.IsSystemMenuOpen) return false;
@@ -37,8 +35,7 @@ namespace CookAndRun.Delivery
             foreach (var button in buttons)
                 if (button != null && button.isActiveAndEnabled && button.IsInteractable()) available.Add(button);
             if (available.Count == 0) { Clear(); return false; }
-            Button previous = focused;
-            if (!available.Contains(focused)) focused = available[0];
+            if (!available.Contains(focused)) SetFocus(available[0]);
             if (direction != Vector2.zero)
             {
                 Vector2 start = Center(focused);
@@ -54,11 +51,9 @@ namespace CookAndRun.Delivery
                     float score = forward + sideways * 2;
                     if (score < best) { next = button; best = score; }
                 }
-                focused = next;
+                SetFocus(next);
             }
-            bool bag = selectsBag?.Invoke(focused) == true;
-            SetFocus(focused, showMarker:!bag);
-            if (activate || (bag && focused != previous)) focused.onClick.Invoke();
+            if (activate) focused.onClick.Invoke();
             return true;
         }
 
@@ -68,14 +63,9 @@ namespace CookAndRun.Delivery
             return rect.TransformPoint(rect.rect.center);
         }
 
-        void SetFocus(Button button, bool showMarker)
+        void SetFocus(Button button)
         {
             focused = button;
-            if (!showMarker)
-            {
-                if (marker != null) marker.gameObject.SetActive(false);
-                return;
-            }
             if (marker == null)
             {
                 marker = new GameObject("DeliveryKeyboardFocus", typeof(RectTransform)).GetComponent<RectTransform>();

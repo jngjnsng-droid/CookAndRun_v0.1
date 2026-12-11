@@ -121,8 +121,6 @@ public sealed class Stage0JourneyTests
         Assert.AreEqual(3, Call(packing, "TryDeposit"));
         Assert.IsTrue((bool)Call(packing, "SetOpen", true));
         for (int i = 0; i < 3; i++)Assert.IsTrue((bool)Call(packing, "ToggleSelection", i));
-        Assert.IsFalse((bool)Call(packing, "TryPackSelected"),"튜토리얼 첫 봉투는 주택 메모를 선택한 뒤 포장한다.");
-        Assert.IsTrue((bool)Call(packing, "SelectBagNote", 101));
         Assert.IsTrue((bool)Call(packing, "TryPackSelected"));
         Assert.IsTrue((bool)Call(packing, "SetOpen", false));
     }

@@ -19,7 +19,6 @@ namespace CookAndRun.Delivery
         public void Bind(TutorialDeliveryView owner, Bag value)
         {
             view = owner; bag = value; button.onClick.RemoveAllListeners();
-            button.navigation = new Navigation { mode = Navigation.Mode.None };
             gameObject.SetActive(value != null);
             if (value == null) return;
             label.text = owner.FriendlyBagName(value.id); selection.enabled = false;

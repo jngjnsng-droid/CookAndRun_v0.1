@@ -212,11 +212,8 @@ namespace CookAndRun.Delivery
         internal bool ReadKeyboardActions()
         {
             if (!window.activeInHierarchy || IsReceiptOpen) return false;
-            return keyboardFocus.Read(KeyboardButtons(), IsBagButton);
+            return keyboardFocus.Read(KeyboardButtons());
         }
-
-        bool IsBagButton(Button button) => bagArea.activeInHierarchy &&
-            button.TryGetComponent<DeliveryBagSlot>(out var slot) && slot.BagId != null;
 
         System.Collections.Generic.IEnumerable<Button> KeyboardButtons()
         {
@@ -338,8 +335,6 @@ namespace CookAndRun.Delivery
             Buttons("전달 확인", controller.OpenConfirmation, DeliverySharedArtwork.BackToCorridor, controller.Close);
             if(assetPack!=null) { PackWindow(assetPack.bagPanel,assetPack.review,null); title.gameObject.SetActive(false); }
             currentActions = plan; RefreshBags(); UpdateActions(plan);
-            if (slots.Length > 0 && slots[0].BagId is string firstBag)
-                SelectBag(firstBag);
         }
         void EnsureSchoolMethods() {
             if(schoolMethods!=null)return;
@@ -378,21 +373,12 @@ namespace CookAndRun.Delivery
             Highlight(selectedId); count.text = "남은 봉투 " + session.BagCount;
             previousPage.gameObject.SetActive(page > 0); nextPage.gameObject.SetActive((page + 1) * slots.Length < ids.Length);
         }
-        public void SelectBag(string id)
-        {
-            controller.SelectBag(id);
-            if (id != null && selectedId == id)
-            {
-                var slot = Array.Find(slots, candidate => candidate.BagId == id);
-                if (slot != null) keyboardFocus.FollowSelection(slot.button);
-            }
-        }
+        public void SelectBag(string id) { controller.SelectBag(id); }
         public void Highlight(string id)
         {
             bool changed=selectedId!=id; selectedId = id; foreach (var slot in slots) {
                 bool selected=id!=null && slot.BagId==id; slot.selection.enabled=selected;
-                if(changed&&selected)
-                    keyboardFocus.FollowSelection(slot.button);
+                if(changed&&selected)CookAndRun.Feedback.GameFeedback.Pulse(slot.selection.rectTransform);
                 if(slot.selectedCheck!=null) slot.selectedCheck.enabled=selected;
             }
             selectedBagIcon.gameObject.SetActive(assetPack==null && id != null);
@@ -404,7 +390,8 @@ namespace CookAndRun.Delivery
         public void ShowTooltip(Bag bag)
         {
             // 클릭 선택한 봉투는 다른 슬롯을 스쳐도 유지한다. 내용물 창의 음식에 접근할 수 있다.
-            if(selectedId!=null && bag.id!=selectedId && bagArea.activeInHierarchy)return;
+            bool tutorial=controller is TutorialDeliveryController && Stage1Run.Instance!=null && Stage1Run.Instance.IsTutorial;
+            if(!tutorial && selectedId!=null && bag.id!=selectedId && bagArea.activeInHierarchy)return;
             hoverPending = false; hoveredId = bag.id;
             string heading=DeliverySharedArtwork.BagHeading(BagNumber(bag.id),Stage1Run.Instance?.ReadBagNote(bag.id));
             tooltipText.text=contentsTitle.text=heading;
@@ -875,31 +862,21 @@ namespace CookAndRun.Delivery
             LayoutReceiptArtwork();
             ((RectTransform)skip.transform).anchoredPosition = new Vector2(0, area.yMin + 42);
             var r = window.GetComponent<RectTransform>();
-            bool choosingBag = window.activeSelf && bagArea.activeInHierarchy;
-            System.Collections.Generic.List<Rect> doorwaySpace = null;
-            if (choosingBag)
+            float scale = Mathf.Min(1, (area.width - 32) / r.rect.width, (area.height - 124) / r.rect.height);
+            // 공원과 마찬가지로 현관 인물이 보이는 가방 선택은 주문창 아래에 가방을 맞춰, 오른쪽에 봉투 내용 창을 둘 공간을 남긴다.
+            bool fitBagUnderOrder = bagArea.activeSelf && firstPerson != null && firstPerson.IsOpen && DeliveryUiLayout.Visible(firstPerson.npc.rectTransform);
+            if (window.activeSelf && (controller is Stage1DeliveryController { ParkDeliveryUiFocused: true } || fitBagUnderOrder) &&
+                flowHud != null && flowHud.ordersPanel.transform is RectTransform orderPanel &&
+                DeliveryUiLayout.Visible(orderPanel))
             {
-                var root = (RectTransform)transform;
-                doorwaySpace = new System.Collections.Generic.List<Rect>();
-                if (firstPerson != null && firstPerson.IsOpen)
-                    firstPerson.ReserveBagPreviewSpace(doorwaySpace, root);
-                else ReserveWorldDeliverySpace(doorwaySpace);
-                DeliveryUiLayout.PlaceBagStack(r, flowHud?.ordersPanel.transform as RectTransform, root, doorwaySpace);
+                float orderBottom = DeliveryUiLayout.Bounds(orderPanel, (RectTransform)transform).yMin;
+                float heightBelowOrder = orderBottom - area.yMin - 32;
+                if (heightBelowOrder >= r.rect.height * .55f) scale = Mathf.Min(scale, heightBelowOrder / r.rect.height);
             }
-            else
-            {
-                float scale = Mathf.Min(1, (area.width - 32) / r.rect.width, (area.height - 124) / r.rect.height);
-                if (window.activeSelf && controller is Stage1DeliveryController { ParkDeliveryUiFocused: true } &&
-                    flowHud != null && flowHud.ordersPanel.transform is RectTransform orderPanel && DeliveryUiLayout.Visible(orderPanel))
-                {
-                    float heightBelowOrder = DeliveryUiLayout.Bounds(orderPanel, (RectTransform)transform).yMin - area.yMin - 32;
-                    if (heightBelowOrder >= r.rect.height * .55f) scale = Mathf.Min(scale, heightBelowOrder / r.rect.height);
-                }
-                r.localScale = Vector3.one * Mathf.Max(.1f,scale);
-                var lowerLeft = new Vector2(confirmationScrollLayout ? area.center.x : area.xMin+16+r.rect.width*r.localScale.x*.5f,area.yMin+16+r.rect.height*r.localScale.y*.5f);
-                if (GuidedTutorial && resultLayout) SetCenter(r,lowerLeft);
-                else PlacePanel(r,lowerLeft);
-            }
+            r.localScale = Vector3.one * Mathf.Max(.1f,scale);
+            var lowerLeft = new Vector2(confirmationScrollLayout ? area.center.x : area.xMin+16+r.rect.width*r.localScale.x*.5f,area.yMin+16+r.rect.height*r.localScale.y*.5f);
+            if (GuidedTutorial && resultLayout) SetCenter(r,lowerLeft);
+            else PlacePanel(r,lowerLeft);
             if(SchoolDelivery && schoolMethods!=null && schoolMethods.gameObject.activeSelf)LayoutFixedDeliveryMenu(schoolMethods,area,schoolLayout:true);
             if (actionArea.activeSelf) {
                 var menu=(RectTransform)actionArea.transform;
@@ -951,28 +928,16 @@ namespace CookAndRun.Delivery
                 SetCenter(promptRect,DeliveryUiLayout.Place(area,promptRect.rect.size,p,obstacles,!park));
             }
             var tr = tooltip.GetComponent<RectTransform>();
-            var contentsBackground = tooltip.GetComponent<Image>();
-            bool contentsFits = true;
-            if (tooltip.activeSelf && choosingBag)
-            {
-                var root = (RectTransform)transform;
-                var obstacles = DeliveryUiLayout.HudObstacles(root, tr, includeGuide:true);
-                obstacles.AddRange(doorwaySpace);
-                contentsFits = DeliveryUiLayout.PlaceBagContents(contentsBackground, r, root, obstacles);
-            }
-            else
-            {
-                const float contentsWidth=400;
-                tr.sizeDelta = assetPack!=null?new Vector2(contentsWidth,contentsWidth*assetPack.contentsPanel.rect.height/assetPack.contentsPanel.rect.width):new Vector2(245,390);
-                tr.localScale = Vector3.one * Mathf.Min(1,(area.height-32)/tr.rect.height,(area.width-32)/tr.rect.width);
-                PlacePanel(tr,new Vector2(area.xMax-16-tr.rect.width*tr.localScale.x*.5f,area.yMin+16+tr.rect.height*tr.localScale.x*.5f));
-            }
-            if(assetPack!=null && tooltip.activeSelf && contentsFits) {
+            const float contentsWidth=400;
+            tr.sizeDelta = assetPack!=null?new Vector2(contentsWidth,contentsWidth*assetPack.contentsPanel.rect.height/assetPack.contentsPanel.rect.width):new Vector2(245,390);
+            tr.localScale = Vector3.one * Mathf.Min(1,(area.height-32)/tr.rect.height,(area.width-32)/tr.rect.width);
+            if(assetPack!=null && tooltip.activeSelf) {
                 DeliveryReadableStyle.TextStyle(contentsTitle,18,true);contentsTitle.alignment=TextAnchor.MiddleCenter;
-                DeliveryAssetLayout.Place(contentsTitle.rectTransform,contentsBackground,new Rect(128,278,805,72));
-                if (choosingBag) contents.LayoutPreviewArtwork(contentsBackground);
-                else contents.LayoutArtwork(contentsBackground);
+                DeliveryAssetLayout.Place(contentsTitle.rectTransform,tooltip.GetComponent<Image>(),new Rect(128,278,805,72));
+                contents.LayoutArtwork(tooltip.GetComponent<Image>());
             }
+            if (tooltip.activeSelf && bagArea.activeInHierarchy && window.activeSelf) PlaceBesideBag(tr, r, area);
+            else PlacePanel(tr,new Vector2(area.xMax-16-tr.rect.width*tr.localScale.x*.5f,area.yMin+16+tr.rect.height*tr.localScale.x*.5f));
             var rr = receiptPanel.GetComponent<RectTransform>();
             float rs = Mathf.Min(1, (area.height - 100) / 740f, (area.width - 32) / 470f);
             rr.localScale = Vector3.one * rs;
@@ -1084,15 +1049,32 @@ namespace CookAndRun.Delivery
             }
             SetCenter(rect,DeliveryUiLayout.Place(root.rect,Vector2.Scale(rect.rect.size,rect.localScale),preferred,obstacles));
         }
-        void ReserveWorldDeliverySpace(System.Collections.Generic.List<Rect> obstacles)
+        // 봉투 내용 창은 튜토리얼처럼 가방 바로 오른쪽(공간이 없으면 왼쪽)에 같은 배율로 붙여 가방과 봉투 클릭 위치를 가리지 않는다.
+        void PlaceBesideBag(RectTransform contentsRect, RectTransform bagRect, Rect area)
         {
-            if (controller.CustomerState == DeliveryCustomerState.Available && controller.Customer != null &&
-                controller.Customer.TryGetComponent<SpriteRenderer>(out var resident) && resident.enabled)
+            var root = (RectTransform)transform;
+            Rect bag = DeliveryUiLayout.Bounds(bagRect, root);
+            const float gap = 12;
+            float rightRoom = area.xMax - bag.xMax - gap * 2;
+            float leftRoom = bag.xMin - area.xMin - gap * 2;
+            bool right = rightRoom >= Mathf.Min(leftRoom, contentsRect.rect.width * .65f);
+            float width = right ? rightRoom : leftRoom;
+            float top = area.yMax - gap;
+            if (flowHud != null && flowHud.ordersPanel.transform is RectTransform orders && DeliveryUiLayout.Visible(orders))
             {
-                Vector2 min = WorldPoint(resident.bounds.min);
-                Vector2 max = WorldPoint(resident.bounds.max);
-                DeliveryUiLayout.ReserveBounds(obstacles, Rect.MinMaxRect(min.x,min.y,max.x,max.y));
+                Rect order = DeliveryUiLayout.Bounds(orders, root);
+                bool sharesSide = right ? order.xMax > bag.xMax + gap : order.xMin < bag.xMin - gap;
+                if (sharesSide && order.yMin > bag.yMin + gap) top = order.yMin - gap;
             }
+            float bottom = Mathf.Max(area.yMin + gap, bag.yMin);
+            float scale = Mathf.Clamp(Mathf.Min(contentsRect.localScale.x, width / contentsRect.rect.width,
+                (top - bottom) / contentsRect.rect.height), .25f, 1);
+            contentsRect.localScale = Vector3.one * scale;
+            Vector2 size = contentsRect.rect.size * scale;
+            float x = right ? bag.xMax + gap + size.x * .5f : bag.xMin - gap - size.x * .5f;
+            x = Mathf.Clamp(x, area.xMin + gap + size.x * .5f, area.xMax - gap - size.x * .5f);
+            float y = Mathf.Clamp(bag.yMin + size.y * .5f, area.yMin + gap + size.y * .5f, area.yMax - gap - size.y * .5f);
+            SetCenter(contentsRect, new Vector2(x, y));
         }
         float ReservedTop(Rect area)
         {

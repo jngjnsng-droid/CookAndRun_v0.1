@@ -45,9 +45,9 @@ namespace CookAndRun.Cooking
         public int TotalBagCount => (shared?.Bags.Count??0)+(CookAndRun.Delivery.Stage1Run.Instance?.Batch?.Delivery.BagCount??0);
         /// <summary>프론트가 현재 포장 창 표시 여부를 읽는다. 새 창이 열렸을 때 이 값과 State를 즉시 읽어 갱신한다.</summary>
         public bool IsOpen { get; private set; }
-        /// <summary>포장 프론트의 다음 봉투용 메모. 0은 없음, 101~105는 배달지 슬롯 번호다. 튜토리얼의 101은 주택이다.</summary>
+        /// <summary>학교 포장 프론트의 다음 봉투용 수동 메모. 0은 없음, 101~105는 학년/반이다. 음식 판정에는 사용하지 않는다.</summary>
         public int BagNoteRoom {get;private set;}
-        /// <summary>열린 포장창에서 다음 봉투의 배달지 슬롯을 고른다. 잘못된 슬롯/닫힌 창/일시정지는 false이며 기존 메모를 보존한다.</summary>
+        /// <summary>열린 학교 포장창에서 반 이름을 고른다. 잘못된 반/닫힌 창/일시정지는 false이며 기존 메모를 보존한다.</summary>
         public bool SelectBagNote(int room) {
             var run = CookAndRun.Delivery.Stage1Run.Instance;
             if (!CanUseOpenPacking || run == null || (room != 0 &&
@@ -226,27 +226,19 @@ namespace CookAndRun.Cooking
             if (!selected.Add(index)) selected.Remove(index);
             NotifyChanged(); return true;
         }
-        /// <summary>포장 버튼 담당이 호출. 빈 선택/가방 만원/닫힌 창/튜토리얼 주택 메모 미선택이면 false이며 음식은 유지된다.
+        /// <summary>포장 버튼 담당이 호출. 빈 선택/가방 만원/닫힌 창이면 false이며 음식은 유지된다.
         /// 성공 시 선택 음식만 종이봉투 하나로 저장하고 선택을 비운다. 실제 주문/재화/시간 판정은 변경하지 않는다.</summary>
         public bool TryPackSelected()
         {
             if (!CanUseOpenPacking) return false;
-            var run = CookAndRun.Delivery.Stage1Run.Instance;
-            if (run?.IsTutorial == true && GameplayLoadingBridge.GuideStep == TutorialGuideStep.PackBag && BagNoteRoom == 0)
-            {
-                GameAudio.Play(SoundCue.Rejected);
-                view.ShowMessage("‘주택’ 메모지를 먼저 고르세요.");
-                return false;
-            }
             if (TotalBagCount >= shared.BagCapacity) {GameAudio.Play(SoundCue.Rejected);view.ShowMessage("배달 가방이 가득 찼어요. 먼저 배달을 완료해 주세요.");return false;}
             var snapshot=view.CapturePacking();
             if (!shared.TryPack(new SortedSet<int>(selected), out var bag))
             { GameAudio.Play(SoundCue.Rejected); view.ShowMessage(shared.Bags.Count >= shared.BagCapacity ? "배달 가방이 가득 찼어요. 음식은 그대로 유지됩니다." : "봉투에 함께 담을 음식을 먼저 선택해 주세요."); return false; }
+            var run=CookAndRun.Delivery.Stage1Run.Instance;
             string destination = BagNoteRoom == 0 ? null : run?.BagNoteDestination(BagNoteRoom - 101);
             run?.SetBagNote(bag.Id, destination);
-            GameAudio.Play(SoundCue.Packed); selected.Clear(); NotifyChanged();
-            view.FocusNextBag();
-            view.PlayPacking(snapshot,TotalBagCount-1);
+            GameAudio.Play(SoundCue.Packed); selected.Clear(); NotifyChanged(); view.PlayPacking(snapshot,TotalBagCount-1);
             view.ShowMessage(bag.Contents.Count + "개를 종이봉투에 담았어요." + (destination == null ? "" : "  ·  " + run.ReadBagNote(bag.Id)));
             return true;
         }

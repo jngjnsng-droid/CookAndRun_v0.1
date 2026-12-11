@@ -20,12 +20,12 @@ namespace CookAndRun.Delivery
             DeliveryReadableStyle.TextStyle(notice,20);notice.text=text;notice.alignment=TextAnchor.MiddleLeft;
             notice.horizontalOverflow=HorizontalWrapMode.Wrap;noticeBubble.preserveAspect=false;LayoutStage3Speech();
         }
-        Rect Stage3BodyBounds(RectTransform root)
+        Rect Stage3BodyBounds()
         {
             var h=House3;bool twice=DoubleGatePose>=0;int frame=twice?DoubleGatePose:VisibleNpcFrame;
             var b=twice?h.doubleOpaque[frame]:h.npcOpaque[frame];var foot=twice?h.doubleFeet[frame]:h.feet[frame];
             float scale=twice?h.doubleScale:h.npcScale;
-            return DeliveryUiLayout.Bounds(npc.rectTransform,new Rect((b.min-foot)*scale,b.size*scale),root);
+            return DeliveryUiLayout.Bounds(npc.rectTransform,new Rect((b.min-foot)*scale,b.size*scale),composition);
         }
         void BeginStage3Reaction(DeliveryResult result)
         {
@@ -48,7 +48,7 @@ namespace CookAndRun.Delivery
         void LayoutStage3Speech()
         {
             bool resident=npc.gameObject.activeSelf;
-            var outline=resident?Stage3BodyBounds(composition):House3.opening;
+            var outline=resident?Stage3BodyBounds():House3.opening;
             Vector2 target=resident?new Vector2(outline.xMin-12,outline.yMax-outline.height*.22f):
                 new Vector2(House3.opening.xMin+12,House3.opening.yMax-64);
             LayoutResidentSpeech(outline,target);

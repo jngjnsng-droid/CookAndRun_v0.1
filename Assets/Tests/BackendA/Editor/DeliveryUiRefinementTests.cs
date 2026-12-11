@@ -147,7 +147,8 @@ public sealed class DeliveryUiRefinementTests
             yield return null;yield return null;Canvas.ForceUpdateCanvases();
             Rect cardBounds=DeliveryUiLayout.Bounds(card,root);
             var toolbarButton = (Button)assembly.GetType().GetProperty("TutorialFinishButton").GetValue(assembly);
-            Assert.Less(cardBounds.xMax, DeliveryUiLayout.Bounds((RectTransform)toolbarButton.transform, root).xMin);
+            Assert.Greater(cardBounds.center.x, root.rect.center.x);
+            Assert.Less(cardBounds.yMax, DeliveryUiLayout.Bounds((RectTransform)toolbarButton.transform, root).yMin);
             foreach(var button in Object.FindObjectsByType<Button>(FindObjectsSortMode.None))
                 if(DeliveryUiLayout.Visible(button.transform as RectTransform))
                     Assert.IsFalse(cardBounds.Overlaps(DeliveryUiLayout.Bounds(button.transform as RectTransform,root)),"조립 설명이 버튼을 가리지 않는다: "+button.name);
@@ -194,16 +195,12 @@ public sealed class DeliveryUiRefinementTests
                     yield return null;yield return null;
                 }
                 var orderPanel = (RectTransform)Stage1Run.Instance.hud.ordersPanel.transform;
-                Assert.GreaterOrEqual(orderPanel.localScale.x, .6f, "조립 주문서는 읽을 수 있는 배율을 유지한다.");
+                Assert.GreaterOrEqual(orderPanel.localScale.x, .85f, "조립 주문서는 읽을 수 있는 배율을 유지한다.");
                 Assert.AreEqual(SchoolOrderBoard.TutorialStudioWidth, orderPanel.GetComponent<SchoolOrderBoard>().PanelSize.x, "튜토리얼도 Stage형 주방 주문창을 쓴다.");
                 Assert.IsNotNull(orderPanel.Find("OrderViewport/Details/CookingHeading"));
                 var board = orderPanel.GetComponent<SchoolOrderBoard>();
                 Assert.That(board.TutorialChangesRow.GetComponent<Text>().text, Does.Contain("양파 빼기").And.Contain("치즈 1개 추가"));
-                var orderBounds=DeliveryUiLayout.Bounds(orderPanel,root);
-                var cardBounds=DeliveryUiLayout.Bounds(card,root);
-                Assert.Greater(cardBounds.xMin,orderBounds.xMax);
-                Assert.That(cardBounds.yMax,Is.EqualTo(orderBounds.yMax).Within(.5f));
-                Assert.That(cardBounds.yMin,Is.EqualTo(orderBounds.yMin).Within(.5f));
+                Assert.IsFalse(DeliveryUiLayout.Bounds(orderPanel, root).Overlaps(DeliveryUiLayout.Bounds(card, root)));
                 var arrow=((Image)Field(guide,"targetArrow")).rectTransform;
                 var camera=Find("BurgerAssemblyOverlay").GetComponentInChildren<Camera>();
                 var guideCanvas=guide.GetComponent<Canvas>();
@@ -214,7 +211,6 @@ public sealed class DeliveryUiRefinementTests
                 // 재료 이름은 안내 카드 제목에 있으므로 화살표만 표시하고 주문창을 가리지 않는다.
                 Assert.IsFalse(((RectTransform)Field(guide,"targetLabelPanel")).gameObject.activeSelf);
                 Assert.IsFalse(DeliveryUiLayout.Bounds(arrow,root).Overlaps(DeliveryUiLayout.Bounds(orderPanel,root)),"다음 재료 화살표가 주문창을 가리지 않는다.");
-                Assert.IsFalse(DeliveryUiLayout.Bounds(arrow,root).Overlaps(DeliveryUiLayout.Bounds(card,root)),"다음 재료 화살표와 조립 안내 사이에 여백을 둔다.");
             }
             Assert.IsTrue((bool)Call(assembly,"TryPlaceSelectedIngredient"));
         }
@@ -222,13 +218,6 @@ public sealed class DeliveryUiRefinementTests
         var finish=(Button)assembly.GetType().GetProperty("TutorialFinishButton").GetValue(assembly);
         foreach(var size in new[]{new Vector2Int(960,540),new Vector2Int(1280,720)})using(new LayoutSize(size.x,size.y)) {
             yield return null;yield return null;MarkerPointsAt(guide,DeliveryUiLayout.ImageBounds(finish.image,root));
-            var hint=(Text)Field(guide,"shortcutHint");
-            var arrow=(Image)Field(guide,"targetArrow");
-            var hintBounds=DeliveryUiLayout.Bounds(hint.rectTransform,root);
-            Assert.Greater(hintBounds.xMin,DeliveryUiLayout.Bounds((RectTransform)hud.ordersPanel.transform,root).xMax);
-            Assert.Less(hintBounds.xMax,DeliveryUiLayout.Bounds((RectTransform)finish.transform,root).xMin);
-            Assert.IsFalse(hintBounds.Overlaps(DeliveryUiLayout.Bounds(arrow.rectTransform,root)));
-            Inside(hintBounds,DeliveryUiLayout.Bounds(card,root));
             Assert.Greater(guide.GetComponent<Canvas>().sortingOrder,finish.GetComponentInParent<Canvas>().sortingOrder);
             Assert.IsFalse(guide.GetComponent<GraphicRaycaster>().enabled);
 

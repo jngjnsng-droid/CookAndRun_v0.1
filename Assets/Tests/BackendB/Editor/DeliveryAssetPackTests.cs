@@ -69,7 +69,7 @@ public sealed class DeliveryAssetPackTests
         UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(v.slots[0].gameObject);
         Assert.IsTrue(v.tooltip.activeSelf,"키보드 UI 포커스에서도 봉투 내용 표시");Assert.AreEqual(5,c.RemainingBags);
         UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(null);
-        yield return new WaitForSecondsRealtime(.2f);Assert.IsTrue(v.tooltip.activeSelf,"첫 봉투가 선택된 상태로 내용 창을 유지한다.");
+        yield return new WaitForSecondsRealtime(.2f);Assert.IsFalse(v.tooltip.activeSelf);
         yield return new ExitPlayMode();
     }
 }

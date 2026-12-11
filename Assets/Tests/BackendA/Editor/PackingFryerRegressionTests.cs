@@ -128,10 +128,7 @@ public sealed class PackingFryerRegressionTests
         yield return new WaitForSecondsRealtime(.2f);Assert.AreEqual(elapsed,model.ElapsedSeconds,"실제 일시정지는 정지");Flow.Instance.SetPaused(false);
         // 포장 이후 남은 슬롯 인덱스에 맞춰 상세 내용도 다시 계산한다.
         Hover(buttons[0],true);Assert.IsTrue((bool)Call(packing,"ToggleSelection",0));Assert.IsTrue(description.gameObject.activeInHierarchy,"선택만 바뀌면 상세 창을 유지한다.");
-        Call(view,"MoveFoodFocus",0,1);
-        Assert.IsNotNull(buttons[20].transform.Find("PackingKeyboardFocus"));
         Assert.IsTrue((bool)Call(packing,"TryPackSelected"));
-        Assert.IsNotNull(buttons[0].transform.Find("PackingKeyboardFocus"),"포장 직후 남은 첫 햄버거에 초점을 둔다.");
         Assert.IsTrue(ingredientNames.Where(t=>t.gameObject.activeSelf).Any(t=>t.text=="양파"),"포장 후 같은 칸의 새 버거를 호버 재진입 없이 표시한다.");
         Assert.IsFalse(ingredientNames.Where(t=>t.gameObject.activeSelf).Any(t=>t.text=="치즈"));
         Assert.IsTrue(ingredientCounts.Where(t=>t.gameObject.activeSelf).Any(t=>t.text=="× 2"));Assert.AreEqual(5,state.Count);
