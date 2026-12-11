@@ -182,6 +182,7 @@ namespace CookAndRun.Delivery
             if((stage==1 && !CanOpenMenu) || ((stage==2 || stage==4) && !CanDeliver)) Close();
             if(Keyboard.current==null) return;
             if(Keyboard.current.escapeKey.wasPressedThisFrame && !CookAndRun.Progression.GameplayLoadingBridge.PauseShortcutConsumedThisFrame) { if(ReceiptOpen || stage!=0)Flow.Instance?.ConsumePauseShortcut();if(ReceiptOpen) {GameAudio.Play(SoundCue.Cancel);view.CloseReceipts();} else Close(); return; }
+            if (CanAct && (stage == 2 || stage == 4 || stage == 6) && view.ReadKeyboardActions()) return;
             if(stage==0 && Keyboard.current.fKey.wasPressedThisFrame && (run == null || GuidedTravelReady) && CanStartInteraction)
             {
                 if (run != null && !guidedDoorDialogueRead) GuidedDoorDialoguePending = true;

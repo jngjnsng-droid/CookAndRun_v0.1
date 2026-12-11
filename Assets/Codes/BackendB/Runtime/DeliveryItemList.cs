@@ -23,8 +23,10 @@ namespace CookAndRun.Delivery
         public Button burgerPrevious, burgerNext;
         public Text burgerLabel;
         Meal shown;
-        bool actualContents, showLayerOrder;
+        bool showLayerOrder, pagingConnected;
+        const float IngredientRowHeight = 24;
         Image artworkBackground;
+        DeliveryArtAssets sharedIngredientArtwork;
         /// <summary>튜토리얼 표시 담당: 햄버거 재료 제목과 본문만 root Canvas 단위로 읽는다.
         /// LayoutArtwork 이후 호출하며 음식 목록·봉투 요약은 제외한다. 에셋이 없으면 재료 스크롤 영역을 반환한다. 실제 재료/스크롤은 변경하지 않는다.</summary>
         public Rect IngredientsGuideBounds(RectTransform root)
@@ -32,18 +34,27 @@ namespace CookAndRun.Delivery
             return artworkBackground!=null ? DeliveryUiLayout.Bounds(artworkBackground.rectTransform,
                 DeliveryAssetLayout.Area(artworkBackground,new Rect(78,780,912,620)),root) : DeliveryUiLayout.Bounds(scroll.viewport,root);
         }
-        /// <summary>음식 호버 표시 담당 읽기: 현재 호버한 실제 음식 ID. null은 호버 없음이며 햄버거 재료/스크롤을 변경하지 않는다.</summary>
+        /// <summary>배달 안내가 상세 레이아웃 갱신 후 읽는다. 재료가 한 화면에 모두 들어가지 않을 때 true다.</summary>
+        public bool RequiresIngredientScroll => shown != null && shown.burgers.Count > 0 && content.rect.height > scroll.viewport.rect.height + 1;
+        /// <summary>음식 호버 표시 담당 읽기: 현재 호버한 실제 음식 ID. null은 호버 없음이다.</summary>
         public string HoveredFoodId { get; private set; }
         readonly List<Entry> entries = new List<Entry>();
-        struct Entry { public string id, text; public int quantity; public bool ingredient,heading; public Entry(string id, string text, int quantity, bool ingredient = false,bool heading=false) { this.id = id; this.text = text; this.quantity = quantity; this.ingredient = ingredient;this.heading=heading; } }
+        struct Entry { public string id, text; public int quantity; public bool heading; public Entry(string id, string text, int quantity, bool heading=false) { this.id = id; this.text = text; this.quantity = quantity; this.heading=heading; } }
         readonly List<Entry> foodEntries=new List<Entry>();
-        /// <summary>봉투 선택/상세 표시 담당: 실제 Meal과 actual 여부를 전달하면 음식 및 모든 햄버거 재료를 즉시 교체한다.
+        /// <summary>봉투 선택/상세 표시 담당: 실제 Meal을 전달하면 음식 및 모든 햄버거 재료를 즉시 교체한다.
         /// 수량 단위는 개. includeLayerOrder=true면 저장된 실제 조립 순서도 표시한다.
         /// 이전 호버/스크롤은 새 봉투에서 초기화하며 주문·봉투 원본은 변경하지 않는다.</summary>
-        public void Show(Meal meal, bool actual, bool includeLayerOrder = false)
+        public void Show(Meal meal, bool includeLayerOrder = false)
         {
             ApplyReadableRows();
-            shown=meal;actualContents=actual;showLayerOrder=includeLayerOrder;
+            if (sharedIngredientArtwork == null) sharedIngredientArtwork = Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork");
+            shown=meal;showLayerOrder=includeLayerOrder;
+            if (!pagingConnected && previous != null && next != null)
+            {
+                pagingConnected = true;
+                previous.onClick.AddListener(() => ChangeIngredientPage(-1));
+                next.onClick.AddListener(() => ChangeIngredientPage(1));
+            }
             HoveredFoodId=null;BuildEntries();gameObject.SetActive(true);
         }
         void BuildEntries()
@@ -52,14 +63,14 @@ namespace CookAndRun.Delivery
             foreach (var food in shown.foods.GroupBy(f => f.id)) entries.Add(new Entry(food.Key, DisplayName(food), food.Sum(f => f.count)));
             if(foodRows!=null && foodRows.Length>0) { foodEntries.AddRange(entries); entries.Clear(); }
             for(int burger=0;burger<shown.burgers.Count;burger++) {
-                if(shown.burgers.Count>1)entries.Add(new Entry(null,"햄버거 "+(burger+1),0,false,true));
+                if(shown.burgers.Count>1)entries.Add(new Entry(null,"햄버거 "+(burger+1),0,true));
                 var recipe=shown.burgers[burger];
                 if(showLayerOrder && recipe.layers?.Count>0)
-                    entries.Add(new Entry(null,"아래→위: "+DeliveryJudge.LayerDescription(recipe),0,false,true));
+                    entries.Add(new Entry(null,"아래→위: "+DeliveryJudge.LayerDescription(recipe),0,true));
                 var ingredients = recipe.ingredients;
                 foreach (var ingredient in ingredients.GroupBy(a => a.id)) {
                     int quantity = ingredients.Where(a => a.id == ingredient.Key).Sum(a => a.count);
-                    entries.Add(new Entry(ingredient.Key, DisplayName(ingredient), quantity, actualContents));
+                    entries.Add(new Entry(ingredient.Key, DisplayName(ingredient), quantity));
                 }
             }
             if (burgerLabel != null) burgerLabel.text=shown.burgers.Count==0?"햄버거 없음":shown.burgers.Count==1?"햄버거 1":"햄버거 "+shown.burgers.Count+"개";
@@ -131,14 +142,50 @@ namespace CookAndRun.Delivery
             DeliveryAssetLayout.Place(burgerLabel.rectTransform,background,new Rect(230,920,600,64));
             if(burgerPrevious!=null)DeliveryAssetLayout.Place(burgerPrevious.transform as RectTransform,background,new Rect(125,920,75,64));
             if(burgerNext!=null)DeliveryAssetLayout.Place(burgerNext.transform as RectTransform,background,new Rect(865,920,75,64));
-            DeliveryAssetLayout.Place(scroll.viewport,background,new Rect(125,1015,810,272));
-            DeliveryAssetLayout.Place(previous.transform as RectTransform,background,new Rect(175,1325,160,65));
-            DeliveryAssetLayout.Place(pageLabel.rectTransform,background,new Rect(365,1325,330,65));
-            DeliveryAssetLayout.Place(next.transform as RectTransform,background,new Rect(735,1325,160,65));
+            DeliveryAssetLayout.Place(scroll.viewport,background,new Rect(125,993,810,308));
+            DeliveryAssetLayout.Place(previous.transform as RectTransform,background,new Rect(135,1321,185,52));
+            DeliveryAssetLayout.Place(pageLabel.rectTransform,background,new Rect(335,1321,390,52));
+            DeliveryAssetLayout.Place(next.transform as RectTransform,background,new Rect(740,1321,185,52));
             foreach(var row in foodRows) row.icon.rectTransform.sizeDelta=new Vector2(23,23);
             LayoutRows(foodRows,foodContent,foodViewport.rect.width,true);
-            LayoutRows(rows,content,scroll.viewport.rect.width);
+            LayoutIngredients(scroll.viewport.rect.width);
+            RefreshScrollHint();
         }
+        void LayoutIngredients(float width)
+        {
+            var layout = content.GetComponent<VerticalLayoutGroup>();
+            if (layout != null) layout.enabled = false;
+            int columns = Mathf.Clamp(Mathf.FloorToInt(width / 112), 1, 3);
+            float columnWidth = width / columns, y = 0;
+            int column = 0;
+            const float height = IngredientRowHeight;
+            for (int i = 0; i < entries.Count; i++)
+            {
+                var row = rows[i];
+                bool heading = entries[i].heading;
+                if (heading && column != 0) { y += height; column = 0; }
+                float rowWidth = heading ? width : columnWidth;
+                var root = (RectTransform)row.root.transform;
+                root.anchorMin = root.anchorMax = root.pivot = new Vector2(0, 1);
+                root.anchoredPosition = new Vector2(column * columnWidth, -y);
+                root.sizeDelta = new Vector2(rowWidth, height);
+                DeliverySharedArtwork.Place(row.label.rectTransform, Vector2.zero,
+                    new Vector2(Mathf.Max(1, rowWidth - (heading ? 12 : 52)), height - 2));
+                row.label.alignment = heading ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
+                row.label.resizeTextForBestFit = true;
+                row.label.resizeTextMinSize = 11;
+                row.label.resizeTextMaxSize = 16;
+                DeliverySharedArtwork.Place(row.icon.rectTransform, new Vector2(-rowWidth / 2 + 11, 0), new Vector2(19, 19));
+                DeliverySharedArtwork.Place(row.quantity.rectTransform, new Vector2(rowWidth / 2 - 13, 0), new Vector2(25, 22));
+                row.quantity.fontSize = 14;
+                if (heading || ++column == columns) { y += height; column = 0; }
+            }
+            content.anchorMin = content.anchorMax = content.pivot = new Vector2(.5f, 1);
+            content.sizeDelta = new Vector2(width, Mathf.Max(1, y + (column == 0 ? 0 : height)));
+            scroll.vertical = RequiresIngredientScroll;
+            if (!scroll.vertical) scroll.verticalNormalizedPosition = 1;
+        }
+
         static void LayoutRows(Row[] source,RectTransform container,float width,bool compact=false)
         {
             var layout=container.GetComponent<VerticalLayoutGroup>();if(layout!=null)layout.enabled=false;
@@ -183,14 +230,59 @@ namespace CookAndRun.Delivery
                 if (i >= visible) continue;
                 var entry = entries[i]; rows[i].label.text = entry.heading?"<b>"+entry.text+"</b>":entry.text;rows[i].label.supportRichText=true;
                 if(foodRows!=null && foodRows.Length>0) ((RectTransform)rows[i].root.transform).anchoredPosition=new Vector2(0,-i*rowHeight);
-                rows[i].icon.sprite = art.Food(entry.id); rows[i].icon.enabled = rows[i].icon.sprite != null;rows[i].icon.preserveAspect=true;
+                var icon = rows[i].icon;
+                icon.sprite = entry.heading ? null : art.BagIngredient(entry.id) ?? sharedIngredientArtwork?.BagIngredient(entry.id);
+                icon.enabled = icon.sprite != null;
+                icon.preserveAspect = true;
                 if (rows[i].quantity != null) rows[i].quantity.text = entry.heading?"":entry.quantity > 0 ? "×" + entry.quantity : "—";
-                if (rows[i].status != null) { rows[i].status.gameObject.SetActive(entry.ingredient); rows[i].status.sprite = art.Food(entry.quantity > 0 ? "success" : "failure"); }
+                if (rows[i].status != null) rows[i].status.gameObject.SetActive(false);
             }
             content.sizeDelta = new Vector2(content.sizeDelta.x, Mathf.Max(1, visible * rowHeight));
             scroll.StopMovement();content.anchoredPosition=Vector2.zero;scroll.verticalNormalizedPosition=1;
             if(foodContent!=null && foodContent.parent.GetComponent<ScrollRect>() is ScrollRect foodScroll){foodScroll.StopMovement();foodContent.anchoredPosition=Vector2.zero;foodScroll.verticalNormalizedPosition=1;}
-            previous.gameObject.SetActive(false);next.gameObject.SetActive(false);pageLabel.text="";
+            previous.gameObject.SetActive(false);next.gameObject.SetActive(false);
+            RefreshScrollHint();
+        }
+        float IngredientPageStep =>
+            Mathf.Max(IngredientRowHeight, Mathf.Floor(scroll.viewport.rect.height / IngredientRowHeight) * IngredientRowHeight);
+
+        float IngredientOverflow => Mathf.Max(0, content.rect.height - scroll.viewport.rect.height);
+
+        void ChangeIngredientPage(int direction)
+        {
+            float overflow = IngredientOverflow;
+            if (overflow <= 1) return;
+            float step = IngredientPageStep;
+            int current = Mathf.Approximately(scroll.verticalNormalizedPosition, 0)
+                ? Mathf.CeilToInt(overflow / step)
+                : Mathf.RoundToInt(content.anchoredPosition.y / step);
+            float offset = Mathf.Clamp((current + direction) * step, 0, overflow);
+            scroll.StopMovement();
+            scroll.verticalNormalizedPosition = 1 - offset / overflow;
+            RefreshScrollHint();
+        }
+
+        void RefreshScrollHint()
+        {
+            bool overflow = RequiresIngredientScroll;
+            bool pages = overflow && artworkBackground != null && pagingConnected;
+            previous.gameObject.SetActive(pages);
+            next.gameObject.SetActive(pages);
+            if (pages)
+            {
+                int last = Mathf.CeilToInt(IngredientOverflow / IngredientPageStep);
+                int index = scroll.verticalNormalizedPosition <= .001f ? last :
+                    Mathf.Clamp(Mathf.RoundToInt(content.anchoredPosition.y / IngredientPageStep), 0, last);
+                previous.interactable = index > 0;
+                next.interactable = index < last;
+                pageLabel.text = $"{index + 1} / {last + 1}";
+            }
+            else pageLabel.text = overflow ? "마우스 휠로 재료 보기" : "";
+            DeliveryReadableStyle.TextStyle(pageLabel, 15);
+            pageLabel.alignment = TextAnchor.MiddleCenter;
+            pageLabel.resizeTextForBestFit = true;
+            pageLabel.resizeTextMinSize = 10;
+            pageLabel.resizeTextMaxSize = 15;
         }
         /// <summary>음식 행 호버 담당: 실제 음식 ID의 호버 이력만 갱신한다. 재료 표시는 Show에서 선택 봉투로만 갱신하며 스크롤도 유지한다.</summary>
         public void InspectFood(string id)

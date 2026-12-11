@@ -23,6 +23,9 @@ namespace CookAndRun.Delivery
         }
 
         bool compactBorder;
+        bool resultPalette;
+        /// <summary>결과 화면 표시 담당: 기존 버튼을 결과 원화의 짙은 갈색 테두리·양피지색·작은 계단 모서리로 맞춘다. 클릭 연결과 판정은 변경하지 않는다.</summary>
+        public void UseResultPalette() { resultPalette = true; SetVerticesDirty(); }
         /// <summary>조립 도구막대의 낮은 버튼에 맞춰 테두리 두께를 줄인다.</summary>
         public void FitBorderToHeight() { compactBorder = true; SetVerticesDirty(); }
 
@@ -32,6 +35,16 @@ namespace CookAndRun.Delivery
             var rect = GetPixelAdjustedRect();
             float unit = Mathf.Min(1f, Mathf.Min(rect.width, rect.height) / (compactBorder ? 56f : 44f));
             if (unit <= 0) return;
+
+            if (resultPalette)
+            {
+                // 결과 표의 테두리처럼 좁은 계단 모서리와 차분한 종이색을 사용한다.
+                Layer(mesh, rect, BorderGrain, 0, 5 * unit, new Color32(70, 48, 32, 255));
+                Layer(mesh, rect, BorderGrain, 2 * unit, 3 * unit, new Color32(199, 174, 132, 255));
+                Layer(mesh, rect, BorderGrain, 4 * unit, 2 * unit, new Color32(142, 113, 79, 255));
+                Layer(mesh, rect, ReferenceCream, 6 * unit, unit, color);
+                return;
+            }
 
             Layer(mesh, rect, BorderGrain, 0, 13 * unit, new Color32(61, 24, 8, 255));
             Layer(mesh, rect, BorderGrain, 2.5f * unit, 10.5f * unit, new Color32(255, 209, 78, 255));

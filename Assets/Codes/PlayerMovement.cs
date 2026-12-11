@@ -50,6 +50,7 @@ public class PlayerMovement : MonoBehaviour
     private Rigidbody2D rb;
     private SpriteRenderer spriteRenderer;
     private Animator animator;
+    private CookAndRun.Delivery.CourierRunPresentation runPresentation;
 
     private float moveX;
     private float runCycle;
@@ -76,6 +77,9 @@ public class PlayerMovement : MonoBehaviour
         }
         currentSpeed = walkSpeed;
         if (!TryGetComponent<PlayerMotionFeedback>(out _)) gameObject.AddComponent<PlayerMotionFeedback>();
+        if (!TryGetComponent(out runPresentation))
+            runPresentation=gameObject.AddComponent<CookAndRun.Delivery.CourierRunPresentation>();
+        runPresentation.SetMovementSpeed(runSpeed);
     }
 
     private void Update()
@@ -100,6 +104,7 @@ public class PlayerMovement : MonoBehaviour
                          Input.GetKey(KeyCode.LeftShift);
 
         currentSpeed = isRunning ? runSpeed : walkSpeed;
+        runPresentation.SetMovementSpeed(currentSpeed);
 
         // 방향 전환
         if (moveX > 0f)
@@ -132,9 +137,9 @@ public class PlayerMovement : MonoBehaviour
     }
 
     /// <summary>검증/표시 담당 읽기: 달리기 진행도(0~1, 이동 5유닛에 1바퀴)를 Animator RunCycle 값(0~1, 컷 k는 k/6~(k+1)/6)으로 바꾼다.
-    /// 주방 Player0_run과 배달 TutorialPlayer_Delivery_Run 원화는 6컷이 공중→중간→착지 순서로 그려져 있어 정방향이면 깡충 뛰는 느낌이 난다.
-    /// 결승 원화와 같은 착지→중간→공중 순서가 되도록 역순(5→0)으로 재생한다. 진행도 0(정지)은 0을 반환하며 이동·판정은 변경하지 않는다.</summary>
-    public static float RunFrameTime(float runProgress) => Mathf.Repeat(1f - runProgress, 1f);
+    /// 5번 Stage5CostumeMotion과 같은 정순(0→5), 이동 5유닛당 한 바퀴를 사용한다.
+    /// 기존 스테이지 의상은 유지하고 팔·다리의 진행 방향과 박자를 결승에 맞춘다. 이동·판정은 변경하지 않는다.</summary>
+    public static float RunFrameTime(float runProgress) => Mathf.Repeat(runProgress, 1f);
 
     private void FixedUpdate()
     {

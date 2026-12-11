@@ -25,7 +25,7 @@ namespace CookAndRun.Delivery
         DeliveryArtAssets art;
         DeliveryAssetPack pack;
         float openingAge, handoffAge;
-        bool doorReady, positive, showedReaction, doorClosing;
+        bool doorReady, offering, positive, showedReaction, doorClosing;
         static StudioFirstPersonHandOff delivering;
         static Color32 Charcoal => StudioBriefing.Charcoal;
         internal static Color32 Ivory => StudioBriefing.Ivory;
@@ -35,11 +35,13 @@ namespace CookAndRun.Delivery
         Renderer[] playerRenderers;
         GameObject courierCostume;
         Text instruction, contentsTitle;
+        Button nextDelivery;
         StudioPaymentView payment;
         readonly System.Collections.Generic.List<Material> methodTextMaterials = new System.Collections.Generic.List<Material>();
         bool reacting;
         float reactionRemaining;
         int paymentFrame;
+        readonly DeliveryKeyboardFocus keyboardFocus = new DeliveryKeyboardFocus();
 
         /// <summary>복도 담당이 이동 입력 전에 읽는다. 봉투 선택부터 반응 종료까지 true다.</summary>
         public bool IsOpen => isActiveAndEnabled;
@@ -93,10 +95,11 @@ namespace CookAndRun.Delivery
             art = Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork");
             pack = scene.view.assetPack;
             // 공용 배달처럼 왼쪽에 가방/내용을 나란히 두고, 문·인계 동작은 한 묶음으로 오른쪽에 배치한다.
-            var presentation = Rect(layout,"StudioScene",new Vector2(210,0),new Vector2(1280,720));
+            var presentation = Rect(layout,"StudioScene",room == 3 ? Vector2.zero : new Vector2(210,0),new Vector2(1280,720));
             doorway = new StudioGuestDoorway(presentation,room,scene);
             receipt = Rect(layout,"Receipt",new Vector2(-416,232),new Vector2(424,228));
             DarkPanel(receipt);
+            receipt.gameObject.SetActive(room != 3);
             var title = Caption(receipt,"Destination","주문 요청사항 · " + run.DestinationLabel(order.destinationId),
                 new Vector2(0,83),new Vector2(390,36),24);
             title.color=Gold; title.alignment=TextAnchor.MiddleLeft;
@@ -148,7 +151,9 @@ namespace CookAndRun.Delivery
             contents=Instantiate(scene.view.tooltip,layout,false).GetComponent<RectTransform>();
             contents.name="Contents";
             contents.localScale=Vector3.one;
-            DeliverySharedArtwork.Place(contents,new Vector2(-123,-90),new Vector2(310,310*pack.contentsPanel.rect.height/pack.contentsPanel.rect.width));
+            const float contentsWidth = 380;
+            float contentsHeight = contentsWidth * pack.contentsPanel.rect.height / pack.contentsPanel.rect.width;
+            DeliverySharedArtwork.Place(contents, new Vector2(-12, -344 + contentsHeight / 2), new Vector2(contentsWidth, contentsHeight));
             contentsTitle=ClonedComponent(scene.view.contentsTitle,scene.view.tooltip.transform,contents);
             contentsList=ClonedComponent(scene.view.contents,scene.view.tooltip.transform,contents);
             contentsList.art=art;
@@ -172,12 +177,13 @@ namespace CookAndRun.Delivery
             Fit();
         }
 
-        bool CanEdit => IsOpen && !reacting && run != null && !run.Ended && token == run.AttemptToken &&
+        bool CanEdit => IsOpen && !offering && !reacting && run != null && !run.Ended && token == run.AttemptToken &&
             GameFlowController.Instance != null && GameFlowController.Instance.CanAcceptActions;
 
         void ShowBags()
         {
             if (!CanEdit) return;
+            doorway.ResetChoiHandoff();
             payment.Hide(); methods.gameObject.SetActive(false); bags.gameObject.SetActive(true); contents.gameObject.SetActive(false);
             foreach (var check in bagChecks.Values)
             {
@@ -200,7 +206,7 @@ namespace CookAndRun.Delivery
             contents.gameObject.SetActive(true);
             string note = run.ReadBagNote(id);
             contentsTitle.text=DeliverySharedArtwork.BagHeading(number,note);
-            contentsList.Show(bag.contents,true);
+            contentsList.Show(bag.contents);
             contentsList.LayoutArtwork(contents.GetComponent<Image>());
             foreach(var text in contents.GetComponentsInChildren<Text>(true)) text.color=Ivory;
             // 공용 재료 스크롤의 밝은 바탕만 5번 톤으로 맞춘다. 음식·선택 체크의 원색은 유지한다.
@@ -224,9 +230,18 @@ namespace CookAndRun.Delivery
 
         void ShowMethods()
         {
-            if(!CanEdit)return;
+            if(!CanEdit || !bags.gameObject.activeSelf)return;
             if(selectedBag==null){instruction.text="먼저 봉투를 골라 주세요.";GameAudio.Play(SoundCue.Rejected);return;}
-            bags.gameObject.SetActive(false);contents.gameObject.SetActive(false);methods.gameObject.SetActive(true);
+            bags.gameObject.SetActive(false);contents.gameObject.SetActive(false);
+            if (room == 2)
+            {
+                // 봉투를 건네는 동안은 선택만 보관한다. 실제 차감·정산은 결제 확정에서 한 번 수행한다.
+                offering = true;
+                handoffAge = 0;
+                doorway.Handoff(0);
+                GameAudio.Play(SoundCue.Handoff);
+            }
+            else methods.gameObject.SetActive(true);
         }
 
         void Choose(DeliveryPayment choice)
@@ -264,8 +279,11 @@ namespace CookAndRun.Delivery
                 return;
             }
             reacting = true; delivering = this; positive = result.Success; payment.Hide();
-            doorway.Handoff(0);
-            GameAudio.Play(SoundCue.Handoff);
+            if (room != 2)
+            {
+                doorway.Handoff(0);
+                GameAudio.Play(SoundCue.Handoff);
+            }
             accepted = result;
             run.NotifyChanged();
             GameFlowController.Instance.PublishStage1Settlement();
@@ -282,7 +300,8 @@ namespace CookAndRun.Delivery
             Caption(summary,"Room",run.DestinationLabel(order.destinationId),new Vector2(0,54),new Vector2(320,35),21);
             Caption(summary,"Result","음식 · 배달 조건 일치",new Vector2(0,10),new Vector2(320,40),22);
             Caption(summary,"Count",$"정확한 배달   {room} / 3",new Vector2(0,-36),new Vector2(320,36),20);
-            Button(summary,"Next","확인 · 다음 배달",new Vector2(0,-94),new Vector2(288,46),Close);
+            nextDelivery = Button(summary,"Next","확인 · 다음 배달",new Vector2(0,-94),new Vector2(288,46),Close);
+            DeliverySharedArtwork.ShowNextDeliveryShortcut(nextDelivery, nextDelivery.GetComponentInChildren<Text>());
         }
         void Update()
         {
@@ -292,41 +311,53 @@ namespace CookAndRun.Delivery
             if (summary != null)
             {
                 if(run.Ended || flow.Session.State==SessionState.Result) Close();
-                else if(flow.CanAcceptActions && Keyboard.current?.fKey.wasPressedThisFrame==true) Close();
+                else if (flow.CanAcceptActions && Keyboard.current is Keyboard resultKeyboard &&
+                    (resultKeyboard.fKey.wasPressedThisFrame || resultKeyboard.spaceKey.wasPressedThisFrame))
+                    nextDelivery.onClick.Invoke();
                 return;
             }
             if (flow.IsSystemMenuOpen || flow.Session.IsPaused) return;
             float dt=Time.unscaledDeltaTime;
+            doorway.TickGuest(dt);
             if (reacting)
             {
                 handoffAge+=dt;
-                float handoffDuration = room == 2 ? 2.15f : 1.5f;
-                if(handoffAge<handoffDuration){ doorway.Handoff(handoffAge/handoffDuration); return; }
+                if(room != 2 && handoffAge < 1.5f){ doorway.Handoff(handoffAge / 1.5f); return; }
                 if(!showedReaction)
                 {
                     showedReaction=true; doorway.React(accepted);
                     reactionRemaining=Mathf.Max(2.25f,GameAudio.PlayDelivery(accepted,positive,NpcVoice.Male,this));
                 }
                 reactionRemaining-=dt;
-                if(reactionRemaining<=0)
-                {
-                    if(!doorClosing){doorClosing=true;GameAudio.Play(SoundCue.DoorClose);}
-                    doorway.Shut(Mathf.Clamp01(-reactionRemaining/.48f));
-                    if(reactionRemaining<=-.48f)
-                    {
-                        if(run.Ended || flow.Session.State==SessionState.Result) Close();
-                        else ShowSummary();
-                    }
-                }
+                if(reactionRemaining<=0) FinishVisit(-reactionRemaining);
                 return;
             }
             if(run.Ended){ Close(); return; }
+            if (offering)
+            {
+                if (!flow.CanAcceptActions) return;
+                handoffAge += dt;
+                float progress = Mathf.Clamp01(handoffAge / StudioGuestDoorway.ChoiHandoffDuration);
+                doorway.Handoff(progress);
+                if (progress >= 1)
+                {
+                    offering = false;
+                    methods.gameObject.SetActive(true);
+                }
+                return;
+            }
             if(!doorReady)
             {
                 if(!CanEdit)return;
                 openingAge+=dt;
-                doorway.Swing(Mathf.Clamp01((openingAge-.18f)/.60f));
-                if(openingAge>=.78f){doorReady=true;ShowBags();doorway.Greet();GameAudio.Play(SoundCue.BagOpen);}
+                if (doorway.AdvanceOpening(openingAge))
+                {
+                    doorReady = true;
+                    receipt.gameObject.SetActive(true);
+                    ShowBags();
+                    doorway.Greet();
+                    GameAudio.Play(SoundCue.BagOpen);
+                }
                 return;
             }
             if (!CanEdit) return;
@@ -338,7 +369,42 @@ namespace CookAndRun.Delivery
                 Close();
             }
             else if (payment.IsOpen && !NeedsChange && Time.frameCount != paymentFrame &&
-                     keyboard.fKey.wasPressedThisFrame) Confirm();
+                     keyboard.fKey.wasPressedThisFrame && !keyboardFocus.HasFocusWithin(payment.transform)) Confirm();
+            else
+            {
+                var current = payment.IsOpen ? payment.transform : methods.gameObject.activeSelf ? methods : bags;
+                keyboardFocus.Read(current.GetComponentsInChildren<Button>());
+            }
+        }
+
+        void FinishVisit(float elapsed)
+        {
+            float closeDuration = .48f, closedHold = 0;
+            if (room == 2)
+            {
+                if (!doorClosing) doorway.StandWithParcel(elapsed);
+                closeDuration = .64f;
+                closedHold = .14f;
+                float reachAge = elapsed - StudioGuestDoorway.ChoiStandDuration;
+                if (reachAge < 0) return;
+                const float reachDuration = .25f;
+                elapsed = reachAge - reachDuration;
+                doorway.PullWithFreeHand(Mathf.Clamp01(reachAge / reachDuration), Mathf.Clamp01(elapsed / closeDuration));
+                if (elapsed < 0) return;
+            }
+            if (room == 3)
+            {
+                const float returnSeconds = 1.2f;
+                doorway.HideSpeech();
+                doorway.Retreat(elapsed / returnSeconds);
+                if (elapsed < returnSeconds) return;
+                elapsed -= returnSeconds;
+            }
+            if (!doorClosing) { doorClosing = true; GameAudio.Play(SoundCue.DoorClose); }
+            doorway.Shut(Mathf.Clamp01(elapsed / closeDuration));
+            if (elapsed < closeDuration + closedHold) return;
+            if (run.Ended || GameFlowController.Instance.Session.State == SessionState.Result) Close();
+            else ShowSummary();
         }
 
         void LateUpdate() => Fit();

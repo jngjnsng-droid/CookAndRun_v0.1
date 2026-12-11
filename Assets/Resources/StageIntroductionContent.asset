@@ -20,18 +20,18 @@ MonoBehaviour:
   pages:
   - id: stages
     title: "원하는 스테이지에 도전하세요"
-    body: "튜토리얼과 스테이지 1~4는 원하는 순서로 선택할 수 있어요.\n본편에서는 주문 3건을 정확하게 배달해 보세요."
-    buttonLabel: "다음"
+    body: "튜토리얼과 스테이지 1~5는 원하는 순서로 선택할 수 있어요.\n각 스테이지에서 새로운 조리와 배달에 도전해 보세요."
+    buttonLabel: "다음으로"
     motif: 0
   - id: wallet
     title: "한 번의 클리어로 끝나지 않아요"
     body: "번 돈은 자동으로 저장돼요.\n클리어한 스테이지도 다시 도전해서 돈을 모을 수 있어요."
-    buttonLabel: "다음"
+    buttonLabel: "다음으로"
     motif: 1
   - id: shop
     title: "모은 돈으로 주방을 더 든든하게"
-    body: "상점에서는 주방 장비를 업그레이드하고\n도움이 되는 아이템을 준비할 수 있어요.\n자세한 상점 이용법은 다음에 함께 알아봐요!"
-    buttonLabel: "다음"
+    body: "상점에서 주방 장비를 업그레이드할 수 있어요.\n안내를 마치면 오른쪽 위 상점 버튼을 눌러 둘러보세요."
+    buttonLabel: "다음으로"
     motif: 2
   - id: journey
     title: "이제, 여러분의 차례예요!"

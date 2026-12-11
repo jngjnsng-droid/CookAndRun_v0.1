@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using CookAndRun.Progression;
+using CookAndRun.Presentation;
 using Flow=CookAndRun.Progression.GameFlowController;
 
 namespace CookAndRun.Delivery
@@ -43,6 +44,9 @@ namespace CookAndRun.Delivery
         bool AssemblyOpen => CookAndRun.Cooking.BurgerAssemblyHud.Active != null || SceneManager.GetActiveScene().name=="Making_Burger";
         bool packingOverlayVisible, ordersBeforePacking;
         Image clearConditionPlate;
+        Image resultFooter;
+        Sprite footerPaper;
+        Sprite continueArtwork;
         /// <summary>포장 담당이 창을 열거나 닫을 때 알려 준다. 포장 중에는 포장 화면의 주문창만 표시한다.</summary>
         public void SetPackingOverlayVisible(bool visible)
         {
@@ -65,13 +69,10 @@ namespace CookAndRun.Delivery
         float residentialOrderFit=1;
         string fittedDestination;
         Vector2 fittedLayoutSize;
-        const float Stage5TitleSeconds=3;
         /// <summary>튜토리얼 조립에서 재료 통 위에 남기는 다음 재료 화살표 띠 높이(HUD UI 단위).
         /// 화살표 간격 10 + 길이 78 + 왕복 20(1920 기준 안내 캔버스)을 HUD 1280 기준으로 바꾼 약 72에 여유 12를 더한다.</summary>
         const float TutorialArrowBand=84;
         Canvas titleOnlyCanvas;
-        RectTransform titleOnlyBanner;
-        RectTransform titleOnlyFrame;
         readonly System.Collections.Generic.Dictionary<Canvas,bool> titleHiddenCanvases=new System.Collections.Generic.Dictionary<Canvas,bool>();
         Stage1OrderBoard orderBoard;
         /// <summary>5번 프론트 시작 담당이 잠금 유지 중 호출. 기존 3초 제목 배너를 재사용한다. 시간/주문 변경 없음.</summary>
@@ -79,68 +80,35 @@ namespace CookAndRun.Delivery
         {
             if(run==null || run.StageNumber!=5 || !HasStagePanel)yield break;
             int attempt=run.AttemptToken;
-            float titleAge=0;
             CloseOrders();
-            BuildTitleOnlyCanvas(5, "경쟁사와 승부");
+            var banner = BuildTitleOnlyCanvas();
             try {
-                while(run!=null && !run.Ended && run.AttemptToken==attempt && titleAge<Stage5TitleSeconds) {
-                    HideOtherTitleCanvases();
-                    LayoutTitleOnly();
-                    RefreshVisibility();
-                    RefreshResponsiveLayout();
-                    yield return null;
-                    if (!GameplayLoadingBridge.IsSystemMenuOpen) titleAge+=Time.unscaledDeltaTime;
-                }
+                yield return StageOpeningBanner.Present(banner,
+                    () => run != null && !run.Ended && run.AttemptToken == attempt,
+                    () =>
+                    {
+                        HideOtherTitleCanvases();
+                        RefreshVisibility();
+                        RefreshResponsiveLayout();
+                    });
             } finally {
                 RestoreTitleCanvases();
                 RefreshVisibility();
                 RefreshResponsiveLayout();
             }
         }
-        void BuildTitleOnlyCanvas(int stage, string title)
+        CanvasGroup BuildTitleOnlyCanvas()
         {
-            var host=new GameObject("Stage3TitleCanvas",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));
-            titleOnlyCanvas=host.GetComponent<Canvas>();
-            titleOnlyCanvas.renderMode=RenderMode.ScreenSpaceOverlay;titleOnlyCanvas.sortingOrder=280;titleOnlyCanvas.pixelPerfect=true;
-            var scaler=host.GetComponent<CanvasScaler>();scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution=new Vector2(1280,720);scaler.matchWidthOrHeight=.5f;
-            titleOnlyBanner=new GameObject("Stage3TitleBanner",typeof(RectTransform)).GetComponent<RectTransform>();
-            titleOnlyBanner.SetParent(host.transform,false);
-            titleOnlyFrame=TitleDecoration("TitleFrame",Vector2.one*.5f,Vector2.zero,Vector2.zero,Color.white);
-            var frame=titleOnlyFrame.GetComponent<Image>();frame.sprite=stagePanel.sprite;frame.preserveAspect=false;
-            TitleText("StageNumber","STAGE " + stage,27,new Vector2(0,22),new Color(.69f,.13f,.07f));
-            TitleText("StageName",title,32,new Vector2(0,-17),new Color(.19f,.10f,.05f));
-            for(int side=0;side<2;side++) {
-                float sign=side==0?-1:1;
-                var diamond=TitleDecoration("Diamond"+side,new Vector2(.5f+sign*.425f,.5f),Vector2.zero,new Vector2(13,13),new Color(.48f,.27f,.07f));
-                diamond.localRotation=Quaternion.Euler(0,0,45);
-                var fill=TitleDecoration("DiamondGold",Vector2.one*.5f,Vector2.zero,new Vector2(9,9),new Color(1,.70f,.14f));
-                fill.SetParent(diamond,false);
-                TitleDecoration("StageLine"+side,Vector2.one*.5f,new Vector2(sign*148,22),new Vector2(74,3),new Color(.75f,.61f,.41f));
-            }
-            LayoutTitleOnly();
-        }
-        void TitleText(string name,string value,int font,Vector2 position,Color color)
-        {
-            var rect=new GameObject(name,typeof(RectTransform),typeof(Text)).GetComponent<RectTransform>();
-            rect.SetParent(titleOnlyBanner,false);rect.anchoredPosition=position;rect.sizeDelta=new Vector2(380,42);
-            var label=rect.GetComponent<Text>();DeliveryReadableStyle.TextStyle(label,font,true);
-            label.text=value;label.color=color;label.alignment=TextAnchor.MiddleCenter;label.raycastTarget=false;
-        }
-        RectTransform TitleDecoration(string name,Vector2 anchor,Vector2 position,Vector2 size,Color color)
-        {
-            var rect=new GameObject(name,typeof(RectTransform),typeof(Image)).GetComponent<RectTransform>();
-            rect.SetParent(titleOnlyBanner,false);rect.anchorMin=rect.anchorMax=anchor;rect.anchoredPosition=position;rect.sizeDelta=size;
-            var image=rect.GetComponent<Image>();image.color=color;image.raycastTarget=false;return rect;
-        }
-        void LayoutTitleOnly()
-        {
-            if(titleOnlyBanner==null || titleOnlyCanvas==null)return;
-            float width=Mathf.Min(560,((RectTransform)titleOnlyCanvas.transform).rect.width-32);
-            titleOnlyBanner.anchorMin=titleOnlyBanner.anchorMax=titleOnlyBanner.pivot=new Vector2(.5f,1);
-            titleOnlyBanner.anchoredPosition=new Vector2(0,-24);titleOnlyBanner.sizeDelta=new Vector2(width,width*124/560);
-            // StageInfo_UI 원본의 위아래 투명 여백을 보정해 두 줄 제목이 프레임 안에 놓이게 한다.
-            titleOnlyFrame.sizeDelta=new Vector2(width,titleOnlyBanner.sizeDelta.y*1.85f);
+            var host = new GameObject("Stage3TitleCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
+            titleOnlyCanvas = host.GetComponent<Canvas>();
+            titleOnlyCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            titleOnlyCanvas.sortingOrder = 280;
+            titleOnlyCanvas.pixelPerfect = true;
+            var scaler = host.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = .5f;
+            return StageOpeningBanner.Create((RectTransform)host.transform, 5);
         }
         void HideOtherTitleCanvases()
         {
@@ -155,7 +123,7 @@ namespace CookAndRun.Delivery
             foreach(var entry in titleHiddenCanvases)if(entry.Key!=null)entry.Key.enabled=entry.Value;
             titleHiddenCanvases.Clear();
             if(titleOnlyCanvas!=null){titleOnlyCanvas.gameObject.SetActive(false);Destroy(titleOnlyCanvas.gameObject);}
-            titleOnlyCanvas=null;titleOnlyBanner=null;titleOnlyFrame=null;
+            titleOnlyCanvas=null;
         }
         bool automaticDestinationView;
         bool destinationOrdersCollapsed, ordersBeforeDestination;
@@ -166,7 +134,7 @@ namespace CookAndRun.Delivery
         public RectTransform TimerRect => UseCounterPanels ? timerPanel.rectTransform : timerRoot;
         Image[] timerDigits;
         int shownSeconds=-1;
-        RectTransform kitchenInventory, burgerFinish;
+        RectTransform burgerFinish, kitchenInventory;
         bool orderArrivalVisible;
         Stage1Batch announcedBatch;
         int announcedBatchNumber=-1;
@@ -208,7 +176,7 @@ namespace CookAndRun.Delivery
             }
             previousDestination=id;
             bool exists=orderBoard.SetDestinationMode(automaticDestinationView,id);
-            ordersClose.gameObject.SetActive(!automaticDestinationView);
+            ordersClose.gameObject.SetActive(!automaticDestinationView || run.IsTutorial);
             var residential=DeliveryUiLayout.ResidentialFirstPerson;
             bool residentSpeaking=residential!=null && residential.Phase==DeliveryPresentationPhase.Reacting;
             // 튜토리얼도 내부 스테이지 번호는 1이다. 아파트 컨트롤러 조건을 적용하면
@@ -223,7 +191,6 @@ namespace CookAndRun.Delivery
         /// Canvas 루트나 주인공/맵 Scale은 변경하지 않는다. 시간·돈·주문 상태에는 영향이 없다.</summary>
         public void RefreshResponsiveLayout()
         {
-            LayoutTitleOnly();
             var root=(RectTransform)transform;
             float width=root.rect.width,height=root.rect.height;
             if(width<1 || height<1)return;
@@ -262,22 +229,25 @@ namespace CookAndRun.Delivery
             }
             if(navigation!=null) {
                 var nav=(RectTransform)navigation.transform;
-                nav.anchorMin=Vector2.zero;nav.anchorMax=new Vector2(1,0);nav.pivot=new Vector2(.5f,0);
-                float bottom=12;
-                if(kitchen || assembly) {
-                    if(kitchenInventory==null)kitchenInventory=GameObject.Find("CookInven")?.transform as RectTransform;
-                    // 별도 Canvas 배율도 고려해 실제 보관함 윗변보다 위에 배치한다. 요리 UI 자체는 이동하지 않는다.
-                    if(kitchenInventory!=null)bottom=Mathf.Max(bottom,InHudSpace(kitchenInventory,root).yMax+height*.5f+12);
-                }
-                nav.anchoredPosition=new Vector2(0,bottom);nav.sizeDelta=new Vector2(0,56);
-                var buttons=assembly?Array.Empty<Button>():run!=null && run.IsTutorial?new[]{travel}:new[]{travel};
                 float buttonWidth=Mathf.Min(260,(width-56)/3);
-                for(int i=0;i<buttons.Length;i++) {
-                    var rect=(RectTransform)buttons[i].transform;
-                    rect.anchorMin=rect.anchorMax=rect.pivot=new Vector2(.5f,.5f);
-                    float x=assembly?-nav.rect.width*.5f+16+buttonWidth*.5f:(i-(buttons.Length-1)*.5f)*(buttonWidth+12);
-                    rect.anchoredPosition=new Vector2(x,0);rect.sizeDelta=new Vector2(buttonWidth,52);
+                nav.anchorMin=nav.anchorMax=nav.pivot=new Vector2(.5f,0);
+                nav.anchoredPosition=new Vector2(0,12);
+                if (kitchen)
+                {
+                    if (kitchenInventory == null) kitchenInventory = GameObject.Find("CookInven")?.transform as RectTransform;
+                    var inventory = kitchenInventory != null ? InHudSpace(kitchenInventory, root) : new Rect();
+                    float available = root.rect.xMax - inventory.xMax - 28;
+                    nav.anchorMin = nav.anchorMax = nav.pivot = new Vector2(1, 0);
+                    if (available >= 112)
+                    {
+                        buttonWidth = Mathf.Min(buttonWidth, available);
+                        nav.anchoredPosition = new Vector2(inventory.xMax + 12 + buttonWidth - root.rect.xMax,
+                            Mathf.Max(12, inventory.center.y - root.rect.yMin - 28));
+                    }
+                    else nav.anchoredPosition = new Vector2(-16, Mathf.Max(12, inventory.yMax - root.rect.yMin + 8));
                 }
+                nav.sizeDelta=new Vector2(buttonWidth,56);
+                DeliverySharedArtwork.Place((RectTransform)travel.transform, Vector2.zero, new Vector2(buttonWidth,52));
             }
             var orderRect=(RectTransform)ordersPanel.transform;
             // 주방과 조립에서 같은 순서로 주문 음식, 조리 규칙, 재료를 표시한다.
@@ -471,6 +441,15 @@ namespace CookAndRun.Delivery
             foreach(var value in new[]{targetValue,revenueValue,completedValue})DeliveryReadableStyle.TextStyle(value,27,true);
             DeliveryReadableStyle.TextStyle(resultText,20);
             foreach(var button in new[]{retry,menu,orders,clear,resume})DeliveryReadableStyle.SkinButton(button);
+            foreach(var button in new[]{retry,menu})
+            {
+                button.transform.Find("PixelFrame").GetComponent<DeliveryPixelButton>().UseResultPalette();
+                var colors=button.colors;
+                colors.highlightedColor=new Color(1,.97f,.89f);colors.selectedColor=colors.highlightedColor;
+                colors.pressedColor=new Color(.84f,.77f,.64f);button.colors=colors;
+                var caption=button.GetComponentInChildren<Text>(true);
+                caption.resizeTextMaxSize=24;
+            }
             if(!HasCounterPanels)DeliveryReadableStyle.FramePanel(status.transform.parent.gameObject);
             BuildTimer();
             orders.transform.SetParent(transform,false);
@@ -479,36 +458,49 @@ namespace CookAndRun.Delivery
             var generatedFrame=orders.transform.Find("PixelFrame");if(generatedFrame!=null)generatedFrame.gameObject.SetActive(false);
             orders.targetGraphic=requestImage;
             var requestLabel=orders.GetComponentInChildren<Text>(true);if(requestLabel!=null)requestLabel.gameObject.SetActive(false);
+            Stage1OrderBoard.AddRequestKeycap(requestImage.rectTransform);
             modeLabel.gameObject.SetActive(false);
             orderBoard=ordersPanel.AddComponent<Stage1OrderBoard>();orderBoard.Initialize(run,ordersText,ordersClose);
             BindDisplayFlow();
             travel.onClick.AddListener(()=>run.Travel(GameplayLoadingBridge.IsKitchenScene(SceneManager.GetActiveScene().name)?run.DeliveryScene:"Kitchen"));
-            clear.gameObject.SetActive(false);orders.onClick.AddListener(()=> { if(ordersPanel.activeSelf) CloseOrders(); else OpenOrders(); });
+            clear.gameObject.SetActive(false);orders.onClick.AddListener(()=> { if(!ordersPanel.activeSelf) OpenOrders(); });
+            ordersClose.onClick.AddListener(FoldOrdersFromInput);
             retry.onClick.AddListener(run.Retry);resume.onClick.AddListener(()=>Flow.Instance.SetPaused(false));
             menu.onClick.AddListener(()=> { if(Flow.Instance.IsStageClearPending) Flow.Instance.ConfirmStageClear(run.AttemptToken); else if(run.IsTutorial) Flow.Instance.ReturnToMenu(); else Flow.Instance.ReturnToStageSelection(); });
-            menu.GetComponentInChildren<Text>(true).text=run.IsTutorial?"메인 메뉴":"스테이지 선택";ordersClose.onClick.AddListener(CloseOrders);
+            menu.GetComponentInChildren<Text>(true).text=run.IsTutorial?"메인 메뉴":"스테이지 선택";
         }
-        /// <summary>씬 전환/닫기 버튼에서 호출. 주문 조회는 시간을 멈추지 않으며 이전 정지 토큰도 해제한다.</summary>
-        public void CloseOrders() {destinationOrdersCollapsed=automaticDestinationView;if(ordersPanel.activeSelf && Flow.Instance!=null && Flow.Instance.Session.State==SessionState.Playing)GameAudio.Play(SoundCue.Cancel);ordersPanel.SetActive(false);if(Flow.Instance!=null)Flow.Instance.SetBusinessClockSuspended(this,false);}
+        /// <summary>닫기 버튼, R 입력, 씬 전환 또는 화면 정리 시 호출한다. 인자·반환 없음. 주문 조회를 닫고 이전 정지 토큰을 해제한다.</summary>
+        public void CloseOrders() {
+            FirstOrderTemporarilyFolded = false;
+            destinationOrdersCollapsed=automaticDestinationView;
+            if(ordersPanel.activeSelf && Flow.Instance!=null && Flow.Instance.Session.State==SessionState.Playing)GameAudio.Play(SoundCue.Cancel);
+            ordersPanel.SetActive(false);
+            if(Flow.Instance!=null)Flow.Instance.SetBusinessClockSuspended(this,false);
+        }
+        void FoldOrdersFromInput()
+        {
+            bool resumeLesson = ReadingFirstOrder && OrderLessonPage < 2;
+            CloseOrders();
+            FirstOrderTemporarilyFolded = resumeLesson;
+        }
         /// <summary>오프닝/주문 버튼에서 호출. 현재 묶음의 도착 안내를 확인 처리하고 기존 주문창을 연다.
         /// 주문·정산 상태는 바꾸지 않으며 조회 중 영업 시간은 흐른다.</summary>
         public void OpenOrders() {
             if(packingOverlayVisible)return;
-            if (!ordersPanel.activeSelf) OrderLessonPage = 0;
+            if (!ordersPanel.activeSelf && !FirstOrderTemporarilyFolded) OrderLessonPage = 0;
             destinationOrdersCollapsed=false;
-            if(!ordersPanel.activeSelf)GameAudio.Play(SoundCue.OrderPaper);
+            if (!ordersPanel.activeSelf) GameAudio.Play(SoundCue.OrderPaper);
             ordersPanel.SetActive(true);
             // 오프닝에서 이미 알린 첫 주문이나 직접 열어 확인한 주문은 다시 도착 알림을 내지 않는다.
             announcedBatch=run?.Batch;announcedBatchNumber=run?.Batch?.BatchNumber ?? -1;
             unreadOrders=false;orderArrivalVisible=false;
         }
-        /// <summary>주문 버튼/E키 담당: 현재 요청사항 표시만 전환한다. 재화·시간·배달 상태는 변경하지 않는다.
+        /// <summary>R 키 담당: 현재 요청사항 표시만 전환한다. 재화·시간·배달 상태는 변경하지 않는다.
         /// 준비 전/정지/로딩/종료/비활성 화면/문자 입력 중은 false로 유지한다. 인자·단위 없음.</summary>
         public bool ToggleOrders()
         {
             var f=Flow.Instance;var canvas=GetComponent<Canvas>();
             var selected=UnityEngine.EventSystems.EventSystem.current?.currentSelectedGameObject;
-            if (!AllowsOrderInput) return false;
             if(packingOverlayVisible || run?.Batch==null || f==null || !f.CanAcceptActions || f.IsSystemMenuOpen ||
                 (run.IsStudio && delivery!=null && delivery.IsModalOpen) ||
                 GameplayLoadingBridge.IsTransitionActive || canvas==null || !canvas.enabled ||
@@ -517,21 +509,31 @@ namespace CookAndRun.Delivery
                 if(!OpeningOrderReady || !orders.interactable)return false;
                 orders.onClick.Invoke();return true;
             }
-            if(ordersPanel.activeSelf)CloseOrders();else OpenOrders();
+            if(ordersPanel.activeSelf)FoldOrdersFromInput();else OpenOrders();
             return true;
         }
         /// <summary>튜토리얼 표시 담당이 주문창 대사를 그릴 때 읽는다. 0은 재료, 1은 사이드, 2는 닫기 안내다.</summary>
         public int OrderLessonPage { get; private set; }
-        /// <summary>튜토리얼 프론트가 생성 직후 등록하고 파괴할 때 해제하는 하단 대사창. 입력 담당은 활성 상태 동안 주문서 키와 이동을 보류한다.</summary>
+        /// <summary>튜토리얼 안내가 첫 주문의 설명 도중 접었는지 읽는다. 참이면 다시 열 때 설명을 이어 간다.</summary>
+        public bool FirstOrderTemporarilyFolded { get; private set; }
+        /// <summary>튜토리얼 프론트가 생성 직후 등록하고 파괴할 때 해제하는 하단 대사창. 입력 담당은 대사 중 일부 플레이 조작을 보류한다.</summary>
         public static GameObject ChefDialogue { get; set; }
         /// <summary>주방 입력 담당이 매 프레임 읽는다. 대사가 보이면 true이며 창 등록 전과 닫은 후에는 false다.</summary>
         public static bool ReadingChefDialogue => ChefDialogue != null && ChefDialogue.activeInHierarchy;
         bool orderSpaceReleased;
         bool GuidedKitchen => run != null && run.IsTutorial && SceneManager.GetActiveScene().name == "Kitchen";
         bool ReadingFirstOrder => GuidedKitchen && GameplayLoadingBridge.GuideStep == TutorialGuideStep.ReadOrder;
-        bool AllowsOrderInput => GuidedKitchen ? !ReadingChefDialogue && (AssemblyOpen || GameplayLoadingBridge.GuideStep == TutorialGuideStep.AssembleBurger ||
-            (ReadingFirstOrder && (!ordersPanel.activeSelf || OrderLessonPage == 2))) :
-            run == null || !run.IsTutorial || SceneManager.GetActiveScene().name != run.DeliveryScene || !ReadingChefDialogue;
+        /// <summary>키보드 입력 담당이 Q와 E를 처리하기 직전에 읽는다. 일반 주문 탭이 보이면 true이며
+        /// 조작을 잠근 상태나 현관 자동 주문서에서는 false다. 조회할 주문만 바꿀 수 있다.</summary>
+        public bool OrderTabShortcutsActive =>
+            isActiveAndEnabled && run?.Batch != null && !OpeningOrderPending &&
+            !packingOverlayVisible && !automaticDestinationView && ordersPanel.activeInHierarchy &&
+            GetComponent<Canvas>().enabled && Flow.Instance?.CanAcceptActions == true &&
+            !GameplayLoadingBridge.IsSystemMenuOpen && !GameplayLoadingBridge.IsTransitionActive &&
+            (delivery == null || !delivery.IsModalOpen) &&
+            (schoolDelivery == null || !schoolDelivery.Choosing);
+
+        SchoolDeliveryController schoolDelivery;
         void Update()
         {
             var canvas=GetComponent<Canvas>();
@@ -546,7 +548,7 @@ namespace CookAndRun.Delivery
                 if(statusGroup!=null)statusGroup.gameObject.SetActive(false);
                 if(navigation!=null)navigation.SetActive(false);
                 ordersPanel.SetActive(false);
-                if(ready && UnityEngine.InputSystem.Keyboard.current?.eKey.wasPressedThisFrame==true)ToggleOrders();
+                if(ready && UnityEngine.InputSystem.Keyboard.current?.rKey.wasPressedThisFrame==true)ToggleOrders();
                 return;
             }
             RefreshVisibility();
@@ -564,12 +566,8 @@ namespace CookAndRun.Delivery
                 orderSpaceReleased = !pressed;
             }
             else orderSpaceReleased = false;
-            ordersClose.interactable = AllowsOrderInput;
-            if(UnityEngine.InputSystem.Keyboard.current?.eKey.wasPressedThisFrame==true)ToggleOrders();
-            if(AllowsOrderInput && playing && ordersPanel.activeSelf && (!automaticDestinationView || run.StageNumber!=1) && !s.IsPaused && UnityEngine.InputSystem.Keyboard.current!=null &&
-                UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame && !f.PauseShortcutConsumedThisFrame) {
-                f.ConsumePauseShortcut();CloseOrders();
-            }
+            ordersClose.interactable = playing && f.CanAcceptActions;
+            if(UnityEngine.InputSystem.Keyboard.current?.rKey.wasPressedThisFrame==true)ToggleOrders();
             RefreshVisibility();
             if(displayFlow!=f)BindDisplayFlow();
             RefreshCounters();
@@ -578,23 +576,28 @@ namespace CookAndRun.Delivery
             // 이동 중에는 전체 주문을 직접 조회하고, 현관 상호작용 중에는 그 집의 주문만 자동 표시한다.
             var tutorial=run.IsTutorial?UnityEngine.Object.FindFirstObjectByType<TutorialDeliveryController>():null;
             SyncDestinationOrders();
+            if (run.IsSchool && apartment && schoolDelivery == null)
+                schoolDelivery = UnityEngine.Object.FindFirstObjectByType<SchoolDeliveryController>();
+            if (OrderTabShortcutsActive) orderBoard.ReadTabShortcut(apartment && (tutorial == null || tutorial.InteractionStage == 0));
             int seconds=run.IsTutorial?(int)s.ElapsedSeconds:(int)Math.Ceiling(s.RemainingSeconds);
             if (!run.IsStudio) SetTimer(seconds);
             travelLabel.text=(run.stageData!=null || run.IsStudio) && run.practiceMode?"연습 종료 · 스테이지 선택":apartment?"가게로 돌아가기":"배달 시작";
             bool assembly=AssemblyOpen;
-            travel.gameObject.SetActive(!assembly && !packingOverlayVisible);
+            travel.gameObject.SetActive(!assembly && !packingOverlayVisible && !s.Stage4EarlyClearRequested);
             clear.gameObject.SetActive(false);
             bool encounterBusy=delivery!=null && (delivery.GetComponent<Stage3TugView>()?.IsShowing??false);
             travel.interactable=(!GuidedKitchen || GameplayLoadingBridge.GuideStep == TutorialGuideStep.Deliver) && playing && f.CanAcceptActions && !encounterBusy && (apartment || kitchen);
             clear.interactable=false;
-            orders.interactable=AllowsOrderInput && playing && f.CanAcceptActions && !encounterBusy;
+            orders.interactable=playing && f.CanAcceptActions && !encounterBusy;
             pausePanel.SetActive(playing && s.IsPaused && !f.IsSystemMenuOpen);
             resultPanel.SetActive(!StudioFirstPersonHandOff.ShowingHandoff && s.State==SessionState.Result && !f.IsEndingPending && !f.Stage2DeliveryPresentationHeld &&
                 (run.IsStudio || f.IsStageClearPending || s.LastResult?.Passed==false));
             if(delivery==null)delivery=UnityEngine.Object.FindFirstObjectByType<Stage1DeliveryController>();
             bool tutorialModal=tutorial!=null && (tutorial.ReceiptOpen || tutorial.view.window.activeSelf || tutorial.LastResult!=null || (tutorial.firstPerson!=null && tutorial.firstPerson.IsOpen));
-            orders.gameObject.SetActive(playing && !packingOverlayVisible && !automaticDestinationView && !s.IsPaused && (run.IsTutorial && !apartment || !ordersPanel.activeSelf) && !tutorialModal &&
-                (delivery==null || !delivery.IsModalOpen));
+            bool requestButtonVisible = run.IsTutorial
+                ? tutorial?.LastResult == null && (!apartment || !ordersPanel.activeSelf)
+                : !automaticDestinationView && !ordersPanel.activeSelf && (delivery == null || !delivery.IsModalOpen);
+            orders.gameObject.SetActive(playing && !packingOverlayVisible && !s.IsPaused && requestButtonVisible);
             if(navigation!=null)navigation.SetActive(playing && !s.IsPaused && (apartment || run.IsTutorial || !ordersPanel.activeSelf) && !tutorialModal && (delivery==null || !delivery.IsModalOpen));
             if(kitchen)UpdateOrderArrival(playing && f.CanAcceptActions && !GameplayLoadingBridge.IsTransitionActive &&
                 canvas!=null && canvas.enabled && orders.gameObject.activeSelf);
@@ -602,20 +605,31 @@ namespace CookAndRun.Delivery
             if(s.LastResult!=null) {
                 var r=s.LastResult;
                 SetResultArtwork(r.Passed);
-                targetValue.text="3건 모두 성공";revenueValue.text=$"{r.NetRevenue:N0}원";completedValue.text=$"{r.CompletedOrders}건 (성공 {r.AccurateOrders})";
+                int totalOrders=r.CompletedOrderTarget>0?r.CompletedOrderTarget:r.CompletedOrders;
+                string successSummary=totalOrders>0 && r.AccurateOrders==totalOrders
+                    ?$"{totalOrders}건 모두 성공":$"{totalOrders}건 중 {r.AccurateOrders}건 성공";
+                targetValue.text=successSummary;revenueValue.text=$"{r.NetRevenue:N0}원";completedValue.text=$"{r.CompletedOrders}건 (성공 {r.AccurateOrders})";
                 targetValue.rectTransform.anchoredPosition=new Vector2(130,r.Passed?63:84);
                 revenueValue.rectTransform.anchoredPosition=new Vector2(130,r.Passed?-5:15);
                 completedValue.rectTransform.anchoredPosition=new Vector2(130,r.Passed?-76:-55);
                 resultText.rectTransform.anchoredPosition=new Vector2(0,r.Passed?-143:-137);
                 resultText.text=(run.stageData!=null || run.IsStudio) && run.practiceMode?"연습 결과 · 일반 저장/해금에 반영되지 않습니다.\n"+(r.Passed?"연습 배달 완료":"연습에 다시 도전하세요."):
                     $"보유 {r.WalletAtFinish:N0}원\n"+(r.Passed?
-                        (s.ChapterNumber==4?"3건 모두 성공! 확인하면 스테이지 선택으로 돌아갑니다.":"3건 모두 성공! 확인하면 엔딩을 시작합니다."):
+                        successSummary+"! "+(s.ChapterNumber==4?"계속하면 스테이지 선택으로 돌아갑니다.":"계속하면 엔딩을 시작합니다."):
                         $"성공 {r.AccurateOrders} / 3건 · 다시 도전하세요.");
                 if (run.IsStudio && r.Passed && !run.practiceMode) resultText.text = $"세 대기실 모두 정확히 배달했어요!\n보유 {r.WalletAtFinish:N0}원";
                 if (r.ClearBonus > 0) resultText.text += $"\n클리어 보상 +{r.ClearBonus:N0}원";
                 menu.GetComponentInChildren<Text>(true).text=f.IsStageClearPending?"확인":"스테이지 선택";
+                var menuImage=menu.GetComponent<Image>();
+                var menuFrame=menu.transform.Find("PixelFrame");
+                menu.GetComponentInChildren<Text>(true).gameObject.SetActive(!r.Passed);
+                if(menuFrame!=null)menuFrame.gameObject.SetActive(!r.Passed);
+                menuImage.enabled=r.Passed;
+                if(r.Passed){menuImage.sprite=continueArtwork;menuImage.type=Image.Type.Simple;menuImage.preserveAspect=true;menuImage.color=Color.white;menu.targetGraphic=menuImage;}
+                else if(menuFrame!=null)menu.targetGraphic=menuFrame.GetComponent<DeliveryPixelButton>();
                 retry.gameObject.SetActive(!r.Passed);
                 menu.GetComponent<RectTransform>().anchoredPosition=new Vector2(r.Passed?0:125,-220);
+                menu.GetComponent<RectTransform>().sizeDelta=new Vector2(r.Passed?280:245,r.Passed?82:60);
             }
             if(ordersPanel.activeSelf) {
                 orderBoard.Refresh();
@@ -629,6 +643,12 @@ namespace CookAndRun.Delivery
                 }))+"\n\n보유 봉투 "+run.Batch.Delivery.BagCount+"개";
             }
             f.SetBusinessClockSuspended(this,false);
+            if (kitchen && !assembly && !packingOverlayVisible && !ReadingChefDialogue && canvas.enabled &&
+                !GameplayLoadingBridge.IsSystemMenuOpen && !GameplayLoadingBridge.IsTransitionActive &&
+                travel.isActiveAndEnabled && travel.IsInteractable() &&
+                UnityEngine.InputSystem.Keyboard.current?.spaceKey.wasPressedThisFrame == true &&
+                UnityEngine.EventSystems.EventSystem.current?.currentSelectedGameObject?.GetComponentInParent<InputField>() == null)
+                travel.onClick.Invoke();
         }
         void SetResultArtwork(bool success)
         {
@@ -636,6 +656,34 @@ namespace CookAndRun.Delivery
             if(clearConditionPlate!=null && resultImage.sprite==sprite)return;
             resultImage.sprite=sprite;
             if(sprite==null)return;
+            if(success && continueArtwork==null)
+            {
+                var art=sprite.rect;
+                continueArtwork=Sprite.Create(sprite.texture,new Rect(art.x+art.width*.095f,art.y+art.height*.061f,
+                    art.width*.438f,art.height*.130f),Vector2.one*.5f,sprite.pixelsPerUnit);
+            }
+            // 기존 단색 '원화 버튼 덮개' 대신 결과 원화의 빈 설명 칸 자체를
+            // 하단 전체에 이어 붙인다. 설명과 확인 버튼을 하나의 원화 테두리 안에 담는다.
+            if(resultFooter==null)
+            {
+                var cover=resultPanel.transform.Find("원화 버튼 덮개");
+                if(cover==null)cover=DeliveryAssetLayout.Container(resultPanel.transform,"원화 버튼 덮개");
+                resultFooter=cover.GetComponent<Image>();
+                if(resultFooter==null)resultFooter=cover.gameObject.AddComponent<Image>();
+                cover.SetSiblingIndex(resultText.transform.GetSiblingIndex());
+                resultFooter.raycastTarget=false;
+            }
+            if(footerPaper!=null)Destroy(footerPaper);
+            var paper=sprite.rect;
+            float footerTop=success?.673f:.657f, footerHeight=success?.123f:.114f;
+            footerPaper=Sprite.Create(sprite.texture,new Rect(paper.x+paper.width*.089f,paper.y+paper.height*(1-footerTop-footerHeight),
+                paper.width*.822f,paper.height*footerHeight),Vector2.one*.5f,sprite.pixelsPerUnit,0,SpriteMeshType.FullRect,
+                new Vector4(18,18,18,18));
+            resultFooter.sprite=footerPaper;resultFooter.type=Image.Type.Sliced;resultFooter.color=Color.white;
+            resultFooter.pixelsPerUnitMultiplier=paper.width/resultImage.rectTransform.rect.width;
+            DeliveryAssetLayout.Place(resultFooter.rectTransform,resultImage,new Rect(
+                sprite.rect.x+paper.width*.089f,sprite.texture.height-sprite.rect.yMax+paper.height*footerTop,
+                paper.width*.822f,paper.height*(success?.274f:.270f)));
             if(clearConditionPlate==null)
             {
                 var plate=DeliveryAssetLayout.Container(resultPanel.transform,"ClearConditionPlate");
@@ -648,6 +696,7 @@ namespace CookAndRun.Delivery
             DeliveryAssetLayout.Place(clearConditionPlate.rectTransform,resultImage,
                 success?new Rect(165,449,285,75):new Rect(217,424,234,70));
         }
+        void OnDestroy(){if(footerPaper!=null)Destroy(footerPaper);if(continueArtwork!=null)Destroy(continueArtwork);}
         void OnDisable()
         {
             RestoreTitleCanvases();

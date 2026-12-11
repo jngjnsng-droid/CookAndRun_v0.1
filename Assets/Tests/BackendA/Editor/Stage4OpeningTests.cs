@@ -129,7 +129,13 @@ public sealed class Stage4OpeningTests
             player.sprite.bounds.min.y+player.sprite.bounds.size.y*(knownPlayer?32f/295f:0),0));
         Assert.Less(Vector3.Distance(playerFoot,actor.transform.position),.001f,"연출과 실제 플레이어의 접지점이 같아야 한다.");
         if(skipDuringCut)yield return Until(()=>GameObject.Find("Stage3Meeting")!=null);
-        if(skip)OpeningType.GetMethod("Skip").Invoke(opening,null);
+        if(skip)
+        {
+            OpeningType.GetMethod("Skip").Invoke(opening,null);
+            yield return Until(() => GameObject.Find("Stage4Banner") != null);
+            Assert.AreEqual("그림자의 정체", GameObject.Find("Stage4Banner").transform.Find("StageBannerTitle").GetComponent<Text>().text);
+            Assert.IsFalse(flow.CanAcceptActions);
+        }
         else
         {
             var seen=new System.Collections.Generic.HashSet<Sprite>();
@@ -176,11 +182,10 @@ public sealed class Stage4OpeningTests
                 if(banner!=null) {
                     bannerSeen=true;
                     var rect=banner.GetComponent<RectTransform>();
-                    var reference=Resources.Load<ScriptableObject>("Stage2OpeningSettings");
                     Assert.AreEqual(new Vector2(.5f,1),rect.anchorMin);
                     Assert.AreEqual(new Vector2(.5f,1),rect.pivot);
-                    Assert.AreEqual(Field<Vector2>(reference,"bannerPosition"),rect.anchoredPosition);
-                    Assert.AreEqual(Field<Vector2>(reference,"bannerSize"),rect.sizeDelta);
+                    Assert.AreEqual(new Vector2(0, -56),rect.anchoredPosition);
+                    Assert.AreEqual(new Vector2(570, 142.5f),rect.sizeDelta);
                     Assert.AreEqual(closeSize,Camera.main.orthographicSize,.001f,"팻말 표시 중 카메라 고정");
                     if(last!="banner") {Assert.AreEqual(8,lineIndex);Capture("Banner");last="banner";}
                 }

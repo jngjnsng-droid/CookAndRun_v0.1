@@ -24,14 +24,45 @@ public sealed class DeliveryPauseMovementTests
     [UnityTearDown] public IEnumerator Leave() { if (Application.isPlaying) yield return new ExitPlayMode(); }
 
     [Test]
-    public void RunFramesPlayLandingToFlightLikeFinalStage()
+    public void NormalClothingUsesExactlyTheFinalRunGeometry()
     {
-        // 주방·배달 달리기 원화(0~5번 컷)는 공중→중간→착지 순서다. 진행도가 늘면 5→0 역순(착지→중간→공중)으로 보여야 한다.
+        var geometry=Resources.Load<Texture2D>("Stage5/ProtagonistRunV3");
+        var clothing=UnityEditor.AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/Player/Player_Sprite_run0.png");
+        var final=CookAndRun.Delivery.CourierRunFrames.Build(geometry,geometry,1,0,"Final");
+        var normal=CookAndRun.Delivery.CourierRunFrames.Build(geometry,clothing,1,0,"Normal");
+        try
+        {
+            Assert.IsNotNull(final);Assert.IsNotNull(normal);Assert.AreEqual(6,normal.Length);
+            for(int i=0;i<6;i++)
+            {
+                Assert.AreEqual(final[i].rect,normal[i].rect);
+                Assert.AreEqual(final[i].pivot,normal[i].pivot);
+                Assert.AreEqual(final[i].pixelsPerUnit,normal[i].pixelsPerUnit);
+                Assert.AreSame(clothing,normal[i].texture);
+                Assert.AreEqual(normal[0].pixelsPerUnit,normal[i].pixelsPerUnit,"컷마다 키를 늘이거나 줄이지 않는다");
+            }
+        }
+        finally
+        {
+            if(final!=null)foreach(var frame in final)if(frame!=null)Object.DestroyImmediate(frame);
+            if(normal!=null)foreach(var frame in normal)if(frame!=null)Object.DestroyImmediate(frame);
+        }
+    }
+
+    [Test]
+    public void RunFramesUseFinalStageForwardOrderAndStride()
+    {
+        // 결승은 FloorToInt(distance / 5 * 6)으로 0→5 정순 재생한다. 같은 자세의 일반 의상도 동일하게 재생한다.
         var frameTime = Runtime("PlayerMovement").GetMethod("RunFrameTime", BindingFlags.Static | BindingFlags.Public);
         Assert.IsNotNull(frameTime);
         Assert.AreEqual(0f, (float)frameTime.Invoke(null, new object[] { 0f }), 1e-6f, "정지 상태는 0이다.");
         var shown = Enumerable.Range(0, 6).Select(i => Mathf.FloorToInt((float)frameTime.Invoke(null, new object[] { (i + .5f) / 6f }) * 6f)).ToArray();
-        CollectionAssert.AreEqual(new[] { 5, 4, 3, 2, 1, 0 }, shown);
+        CollectionAssert.AreEqual(new[] { 0, 1, 2, 3, 4, 5 }, shown);
+        foreach(float distance in new[]{0f,.2f,1f,2.6f,4.9f,5f,8.2f,10.3f})
+        {
+            int frame=Mathf.FloorToInt((float)frameTime.Invoke(null,new object[]{distance/5f})*6f);
+            Assert.AreEqual(Mathf.FloorToInt(distance/5f*6f)%6,frame,"결승과 같은 이동 거리당 프레임");
+        }
         // 튜토리얼 배달도 2번 배달과 같은 걷기/달리기 속도를 쓰므로 다리 속도도 같다.
         Assert.AreEqual(new Vector2(5f, 7f), GameplayLoadingBridge.GameplayMovementSpeeds("Tutorial_delivery"));
         Assert.AreEqual(GameplayLoadingBridge.GameplayMovementSpeeds("Stage2_Delivery"), GameplayLoadingBridge.GameplayMovementSpeeds("Tutorial_delivery"));
@@ -104,6 +135,18 @@ public sealed class DeliveryPauseMovementTests
                 Call(movement, "FixedUpdate");
                 Assert.AreEqual(0f, body.linearVelocity.x, name);
                 var choices = (GameObject)Read(menu, "choices");
+                choices.transform.Find("PauseChoice3").GetComponent<Button>().onClick.Invoke();
+                var settingsPanel = (GameObject)Read(menu, "settingsPanel");
+                Assert.IsTrue(settingsPanel.activeInHierarchy, name);
+                Assert.IsTrue(settingsPanel.transform.Find("SoundSettings").gameObject.activeInHierarchy, name);
+                var controlsTab = settingsPanel.transform.Find("ControlsTab").GetComponent<Button>();
+                Assert.IsTrue(controlsTab.gameObject.activeInHierarchy && controlsTab.interactable, name);
+                controlsTab.onClick.Invoke();
+                Assert.IsTrue(settingsPanel.transform.Find("ControlSettings/ResetControls").gameObject.activeInHierarchy, name);
+                var soundTab = settingsPanel.transform.Find("SoundTab").GetComponent<Button>();
+                soundTab.onClick.Invoke();
+                Assert.IsTrue(settingsPanel.transform.Find("SoundSettings").gameObject.activeInHierarchy, name);
+                settingsPanel.transform.Find("BackToPause").GetComponent<Button>().onClick.Invoke();
                 choices.transform.Find("PauseChoice0").GetComponent<Button>().onClick.Invoke();
                 Assert.IsFalse(flow.IsSystemMenuOpen, name);
                 Assert.AreEqual(1f, Time.timeScale, name);

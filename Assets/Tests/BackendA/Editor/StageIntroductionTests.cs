@@ -7,6 +7,8 @@ using CookAndRun.Progression;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -67,6 +69,29 @@ public sealed class StageIntroductionTests
     {
         yield return new EnterPlayMode();yield return Journey();yield return new ExitPlayMode();
     }
+    static void Press(Component intro, Key key)
+    {
+        var originalSettings = InputSystem.settings;
+        var settings = Object.Instantiate(originalSettings);
+        settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+        settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+        InputSystem.settings = settings;
+        var keyboard = InputSystem.AddDevice<Keyboard>();
+        keyboard.MakeCurrent();
+        try
+        {
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
+            InputSystem.Update();
+            Assert.IsTrue(keyboard[key].wasPressedThisFrame);
+            intro.SendMessage("Update");
+        }
+        finally
+        {
+            InputSystem.RemoveDevice(keyboard);
+            InputSystem.settings = originalSettings;
+            Object.Destroy(settings);
+        }
+    }
     static IEnumerator Journey()
     {
         Application.runInBackground=true;GameplayLoadingBridge.SceneLoader=Load;
@@ -96,13 +121,25 @@ public sealed class StageIntroductionTests
         Assert.GreaterOrEqual(maximumSeen,.99f);Assert.AreEqual(0,(float)Read(map,"Offset"),1);
         Assert.AreEqual(before,flow.Session.Wallet);Assert.IsFalse(flow.HasRun);
         Assert.AreEqual("stages",Read(intro,"CurrentPageId"));Capture("StageRules");Capture("StageRulesSmall",960,540);
-        var button=(Button)Read(intro,"NextButton");button.onClick.Invoke();
+        Assert.AreEqual("1~5", GameObject.Find("StageSteps").GetComponent<Text>().text);
+        var button=(Button)Read(intro,"NextButton");
+        var buttonRect = (RectTransform)button.transform;
+        Assert.AreEqual(Vector2.right, buttonRect.anchorMin);
+        Assert.Less(buttonRect.anchoredPosition.x, 0);
+        Assert.Greater(buttonRect.anchoredPosition.y, 0);
+        Press(intro, Key.Space);
         Assert.AreEqual("wallet",Read(intro,"CurrentPageId"));Capture("SavingsSmall",960,540);
         button.onClick.Invoke();Assert.AreEqual("shop",Read(intro,"CurrentPageId"));Capture("ShopPreviewSmall",960,540);
+        StringAssert.Contains("상점 버튼을 눌러", GameObject.Find("StageIntroductionCard/Body").GetComponent<Text>().text);
         button.onClick.Invoke();Assert.AreEqual("journey",Read(intro,"CurrentPageId"));Capture("Encouragement");Capture("EncouragementSmall",960,540);
-        StringAssert.Contains("계속하기",button.GetComponentInChildren<Text>().text);button.onClick.Invoke();yield return null;
+        StringAssert.Contains("계속하기",button.GetComponentInChildren<Text>().text);Press(intro, Key.Enter);yield return null;
         Assert.IsFalse(flow.StageIntroductionPending);Assert.IsTrue(GameObject.Find("Stage1Button").GetComponent<Button>().IsInteractable());
         Assert.IsFalse(flow.ConfirmStageIntroduction());
+        GameObject.Find("ShopButton").GetComponent<Button>().onClick.Invoke();
+        yield return Until(()=>SceneManager.GetActiveScene().name=="Store"&&!flow.IsSwitchingScene);
+        Assert.AreEqual(before, flow.Session.Wallet);
+        Assert.IsTrue(flow.ReturnToStageSelection());
+        yield return Until(()=>SceneManager.GetActiveScene().name=="Stage_Select"&&!flow.IsSwitchingScene);
         Assert.IsTrue(flow.TrySelectStage(1));yield return Until(()=>SceneManager.GetActiveScene().name=="Kitchen"&&flow.CanAcceptActions&&flow.Stage1Mode);
         int attempt=flow.Session.RunId;var outcome=new OrderOutcome(attempt,1,"stage-intro-first",24000);
         Assert.IsTrue(flow.TrySettleStage1Order(outcome));Assert.IsFalse(flow.TrySettleStage1Order(outcome));Assert.AreEqual(before+24000,flow.Session.Wallet);

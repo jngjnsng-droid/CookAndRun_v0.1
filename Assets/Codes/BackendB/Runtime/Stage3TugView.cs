@@ -292,7 +292,8 @@ namespace CookAndRun.Delivery
                 thief.sprite=chasePoses[1];float t=(float)run.Tug.PhaseSeconds/.16f;
                 thief.transform.position=Vector3.Lerp(new Vector3(benchX,seatY-characterHeight*65/235,0),thief.transform.position,t*t*(3-2*t));
             }
-            // 추격에는 원래 Renderer/Animator/발 보정을 그대로 쓴다. 새 2프레임 달리기는 사용하지 않는다.
+            // 추격 입력은 원래 PlayerMovement를 사용하고, 달리기 표시는 CourierRunPresentation이
+            // 결승과 공통인 6컷·배율·발 기준으로 처리한다. 주문 입력 금지로 표시를 멈추지 않는다.
             UpdatePlayerVisibility();
             float surprise=Mathf.Clamp01((float)run.Tug.PhaseSeconds/(float)NeighborhoodTugState.SurpriseSeconds);
             float[] poseTimes={0,.08f,.16f,.24f,.32f,.40f,.48f,.62f,.82f,.96f,1.10f,1.24f,1.38f,1.52f,1.64f,1.74f};

@@ -21,7 +21,7 @@ namespace CookAndRun.Delivery
         {
             this.image = image;
             row = Mathf.Clamp(room - 1, 0, 2);
-            image.texture = Resources.Load<Texture2D>("Stage5/StudioDoorsV4");
+            image.texture = Resources.Load<Texture2D>(room == 2 ? "Stage5/ChoiDoorHinge" : "Stage5/StudioDoorsV4");
             image.maskable = false;
             // 생성 직후 이미 출입구 RectMask2D에 등록되어 있다. maskable의 setter는
             // 기존 클리핑 등록을 해제하지 않으므로 명시적으로 재계산해야 한다.
@@ -35,12 +35,26 @@ namespace CookAndRun.Delivery
             // 닫힌 컷의 왼쪽 여백(8px)을 더하면 열린 문과 문틀 사이에 틈이 생긴다.
             // 세 대기실 모두 자기 출입구의 왼쪽 가장자리를 같은 기준으로 사용한다.
             hingePosition = new Vector2(-closedSize.x / 2, 0);
+            if (room == 2)
+            {
+                // 검토본의 224×392 개구부와 왼쪽 경첩 여백 10px은 모든 컷에서 같다.
+                var leaf = image.rectTransform;
+                leaf.pivot = new Vector2(10f / 234, .5f);
+                leaf.sizeDelta = new Vector2(closedSize.x * 234 / 224, closedSize.y);
+                leaf.anchoredPosition = hingePosition;
+            }
             SetOpen(0);
         }
 
         internal void SetOpen(float progress)
         {
             float eased = Mathf.SmoothStep(0, 1, Mathf.Clamp01(progress));
+            if (row == 1)
+            {
+                int angle = Mathf.RoundToInt(eased * 31);
+                image.uvRect = new Rect((angle % 8) / 8f, (3 - angle / 8) / 4f, 1f / 8, 1f / 4);
+                return;
+            }
             int frame = Mathf.Clamp(Mathf.RoundToInt(eased * 3), 0, 3);
             var rect = image.rectTransform;
             // 각 셀의 실제 경첩 중심을 피벗으로 등록한다. 투명 여백/셀 폭 차이로

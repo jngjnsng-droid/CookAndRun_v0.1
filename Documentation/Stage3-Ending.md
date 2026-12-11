@@ -14,7 +14,7 @@
 - `fadeSeconds`, `zoomSeconds`, `zoomRatio`: 초 단위 페이드/카메라 시간과 확대 비율. 도둑 장면 전환은 별도 `thiefTransitionSeconds`로 조절한다.
 - `actorOffset`, `characterScale`, `referenceHeightPixels`: 발 기준 위치/균일 크기. X/Y는 항상 같은 스케일이며 프레임마다 확대하지 않는다.
 - `faceLeft`: 기존 `KitchenOpening`이 잡는 왼쪽 입구 방향에 맞춘 수평 반전. 원본 주방 배경에는 별도 문 그림이 없어 기존 입장 동선을 기준으로 삼았다.
-- `allowSpaceSkip`: 기존 엔딩과 동일한 Space 전체 스킵. 버튼을 추가하지 않으며 기존 외부 스킵 연결은 `Stage3Ending.Skip()`을 호출할 수 있다.
+- `allowSpaceSkip`: Space를 1.5초 길게 눌러 전체 스킵. 버튼을 추가하지 않으며 기존 외부 스킵 연결은 `Stage3Ending.Skip()`을 호출할 수 있다.
 
 원본은 `Assets/Sprites/stage3/걱정하는 픽셀 캐릭터의 무대 엔딩.png`(디스크 이름은 분해형 한글), 1448×1086 RGBA다. 362×362 셀, 4열×3행, PPU 100, Point/None/Mipmap Off다. 발의 실제 알파 픽셀 바닥과 마지막 12px 범위의 중심으로 피벗을 맞췄다. 머리·몸통·다리 비율과 원본 투명도를 보존했다. 주인공 구간에는 뉴스/가방을 추가하지 않았다. 이후 도둑 구간은 아래 추가 연출을 따른다. 기존 Kitchen의 BGMPlayer가 없으면 무음으로도 완료된다.
 

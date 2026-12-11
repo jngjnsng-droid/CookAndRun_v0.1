@@ -11,6 +11,7 @@ namespace CookAndRun.Cooking
         private PattyState previous;
         private bool observed;
         private float readyFlash;
+        internal static readonly Color BurntFrame = new Color(.90f, .46f, .50f);
         /// <summary>설치 담당이 이미지/정렬과 월드 너비·게이지/연기 Y 오프셋을 연결한다. displayWidth 음수는 패티 기본 너비. 상태는 변경하지 않는다.</summary>
         public void Initialize(KitchenCookingConfig settings, int sortingLayer, int order,
             float displayWidth = -1, float gaugeOffsetY = -0.28f, float smokeOffsetY = 0.35f)
@@ -67,7 +68,7 @@ namespace CookAndRun.Cooking
                 innerCenter + new Vector3(-innerWidth * (1 - progress) / 2, 0, 0));
             // 마지막 25%의 기존 태움 유예 구간만 표시한다. 조리 판정/시간은 바꾸지 않는다.
             bool warning = state == PattyState.Cooked && progress >= .75f;
-            frame.color = warning ? Color.Lerp(Color.white, new Color(1,.35f,.12f), .5f+.5f*Mathf.Sin(Time.time*10)) :
+            frame.color = state == PattyState.Burnt ? BurntFrame : warning ? Color.Lerp(Color.white, new Color(1,.35f,.12f), .5f+.5f*Mathf.Sin(Time.time*10)) :
                 Time.unscaledTime < readyFlash ? new Color(1,1,.35f) : Color.white;
             smoke.enabled = state == PattyState.Cooking || state == PattyState.Burnt;
             smoke.sprite = ((int)(Time.time * 4) % 2 == 0) ? config.smokeA : config.smokeB;

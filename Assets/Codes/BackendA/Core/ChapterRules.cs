@@ -11,13 +11,19 @@ namespace CookAndRun.Progression
         public bool HasTimeLimit => DurationSeconds > 0;
         public long RevenueTarget { get; }
         public int MinimumAccuracyPercent { get; }
-        /// <summary>표시 담당 읽기: 정산 후 마감할 주문 수(건). 전부 정확해야 통과하며, 실패 주문도 처리 수에는 포함한다. 0이면 기존 수익·정확도 규칙이다.</summary>
+        /// <summary>표시 담당 읽기: 정산 후 마감할 주문 수(건). 실패 주문도 처리 수에 포함한다. 0이면 기존 수익·정확도 규칙이다.</summary>
         public int CompletedOrderTarget { get; }
+        /// <summary>프론트/B 읽기: 주문 수 모드의 최소 성공 건수. 생략할 주문이 남아 있다면 조기 마감 요청은 Flow에 전달한다.</summary>
+        public int RequiredAccurateOrders { get; }
         /// <summary>결과 표시 담당 읽기. 클리어 시 주문 정산과 별도로 지급하는 보상(원)이다.</summary>
         public int ClearBonus { get; }
 
+        /// <summary>A 구성 담당이 세션 생성 전에 호출한다. 시간은 초, 금액은 원, 주문 목표는 건 단위다.
+        /// requiredAccurateOrders 생략 시 처리 목표 전체를 성공해야 한다. 명시 값은 0~completedOrderTarget이며 범위 오류는 예외다.
+        /// 프론트/B는 생성·수정 대신 Session.CurrentRules를 읽고 상태 변경은 GameFlowController에 요청한다.</summary>
         public ChapterRules(int chapterNumber, double durationSeconds, long revenueTarget,
-            int minimumAccuracyPercent = 0, int completedOrderTarget = 0, int clearBonus = 0)
+            int minimumAccuracyPercent = 0, int completedOrderTarget = 0, int clearBonus = 0,
+            int? requiredAccurateOrders = null)
         {
             if (chapterNumber < 0) throw new ArgumentOutOfRangeException(nameof(chapterNumber));
             if (double.IsNaN(durationSeconds) || double.IsInfinity(durationSeconds) || durationSeconds < 0 ||
@@ -28,8 +34,11 @@ namespace CookAndRun.Progression
                 throw new ArgumentOutOfRangeException(nameof(minimumAccuracyPercent));
 
             if (completedOrderTarget < 0) throw new ArgumentOutOfRangeException(nameof(completedOrderTarget));
+            if (requiredAccurateOrders.HasValue && (requiredAccurateOrders.Value < 0 || requiredAccurateOrders.Value > completedOrderTarget))
+                throw new ArgumentOutOfRangeException(nameof(requiredAccurateOrders));
             if (clearBonus < 0) throw new ArgumentOutOfRangeException(nameof(clearBonus));
             CompletedOrderTarget = completedOrderTarget;
+            RequiredAccurateOrders = requiredAccurateOrders ?? completedOrderTarget;
             ClearBonus = clearBonus;
             ChapterNumber = chapterNumber;
             DurationSeconds = chapterNumber == 5 ? 0 : durationSeconds;

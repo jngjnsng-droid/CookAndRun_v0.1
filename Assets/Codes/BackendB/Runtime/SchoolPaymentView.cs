@@ -11,6 +11,7 @@ namespace CookAndRun.Delivery
         bool studio;
         Text heading,details,total,message;
         GameObject choices,cash;
+        readonly DeliveryKeyboardFocus keyboardFocus = new DeliveryKeyboardFocus();
         public bool IsOpen => gameObject.activeSelf;
         public void Bind(Stage1DeliveryController controller)
         {
@@ -47,7 +48,7 @@ namespace CookAndRun.Delivery
             var giveChange=Button(cash.transform,"Confirm","거스름돈 주고 전달",Vector2.zero,new Vector2(154,48),confirm);
             DeliverySharedArtwork.PlaceFinalAction(giveChange,true,actionY);
             // 공용 확정 버튼(154×48) 안에 두 줄 문구가 잘리지 않도록 글자만 한 단계 줄인다.
-            giveChange.GetComponentInChildren<Text>().fontSize=16;
+            giveChange.GetComponentInChildren<Text>().resizeTextMaxSize=16;
             SchoolIllustratedGuide.Picture(transform,"CashIcon",SchoolGuideArt.Load().cash,new Vector2(-128,153),new Vector2(40,36));
             heading.rectTransform.anchoredPosition=new Vector2(20,153);heading.rectTransform.sizeDelta=new Vector2(250,42);
             if (studio)
@@ -62,6 +63,7 @@ namespace CookAndRun.Delivery
         }
         public void ShowChoice()
         {
+            keyboardFocus.Clear();
             gameObject.SetActive(true);transform.SetAsLastSibling();choices.SetActive(true);cash.SetActive(false);
             heading.text="선결제 전달";
             details.text=studio?"선택한 봉투를 손님에게 건네주세요.":"선택한 봉투를\n학생에게 건네주세요.";
@@ -69,6 +71,7 @@ namespace CookAndRun.Delivery
         }
         public void ShowCash(DeliveryOrder order,int change)
         {
+            keyboardFocus.Clear();
             gameObject.SetActive(true);transform.SetAsLastSibling();choices.SetActive(false);cash.SetActive(true);
             heading.text="현금 결제";details.text=$"주문 금액  {order.displayPrice:N0}원\n받은 돈  {order.cashReceived:N0}원";
             UpdateCash(change);
@@ -86,6 +89,14 @@ namespace CookAndRun.Delivery
         }
         public void ShowMessage(string value) {message.text=value;}
         public void Hide() {gameObject.SetActive(false);}
+        internal bool ReadKeyboardActions()
+        {
+            if (!IsOpen) return false;
+            var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            if (choices.activeSelf && keyboard?.fKey.wasPressedThisFrame == true && !keyboardFocus.HasFocusWithin(transform))
+                return false; // 선결제 화면의 기존 F 확정은 방향키로 버튼을 가리키기 전까지 유지한다.
+            return keyboardFocus.Read(GetComponentsInChildren<Button>());
+        }
         void LateUpdate()
         {
             var root=(RectTransform)transform.parent;
@@ -115,7 +126,7 @@ namespace CookAndRun.Delivery
         {
             var b=DeliveryReadableStyle.CreateButton(parent,name,caption);Place((RectTransform)b.transform,position,dimensions);b.onClick.AddListener(()=>action());
             DeliverySharedArtwork.Button(b,name=="Confirm");
-            var label=b.GetComponentInChildren<Text>();label.fontSize=dimensions.x<120?16:dimensions.x<170?18:20;
+            var label=b.GetComponentInChildren<Text>();label.resizeTextMaxSize=dimensions.x<120?16:dimensions.x<170?18:20;
             return b;
         }
         static void Place(RectTransform r,Vector2 position,Vector2 dimensions)
