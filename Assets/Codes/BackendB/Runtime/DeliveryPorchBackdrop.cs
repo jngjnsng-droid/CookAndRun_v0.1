@@ -6,6 +6,7 @@ namespace CookAndRun.Delivery
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class DeliveryPorchBackdrop : MaskableGraphic
     {
+        const float FrameLeft = 392, FrameRight = 1277;
         public Texture texture;
         public Vector2 sourceSize=new Vector2(1672,941),position=new Vector2(-10,30);
         public Rect openingPixels=new Rect(473,13,704,862);
@@ -23,6 +24,15 @@ namespace CookAndRun.Delivery
         }
         /// <summary>표시/검증 담당: 원본 배경 좌표를 실제 방 좌표로 읽는다.</summary>
         public Vector2 Point(Vector2 p)=>position+(new Vector2(MapPixelX(p.x),p.y)-sourceSize*.5f)*pixelScale;
+        internal Rect FrameBounds
+        {
+            get
+            {
+                Vector2 min = Point(new Vector2(FrameLeft, 0));
+                Vector2 max = Point(new Vector2(FrameRight, sourceSize.y));
+                return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+            }
+        }
         /// <summary>표시 담당: 같은 시선 리그의 수직 이동량(현관 픽셀)을 적용한다. 전경 프레임은 roomRoot가 이미 이동한다.</summary>
         public void SetPan(float value){if(Mathf.Abs(value-pan)<.001f)return;pan=value;SetVerticesDirty();}
         void Quad(VertexHelper vh,Rect pixels,Rect source,bool remap=true)
@@ -37,7 +47,7 @@ namespace CookAndRun.Delivery
         {
             vh.Clear();if(texture==null)return;
             if(frameOnly){
-                Quad(vh,new Rect(392,0,81,941),new Rect(392,0,81,941));Quad(vh,new Rect(1177,0,100,941),new Rect(1177,0,100,941));
+                Quad(vh,new Rect(FrameLeft,0,81,941),new Rect(FrameLeft,0,81,941));Quad(vh,new Rect(FrameRight-100,0,100,941),new Rect(FrameRight-100,0,100,941));
                 Quad(vh,new Rect(473,875,704,66),new Rect(473,875,704,66));Quad(vh,new Rect(473,0,704,13),new Rect(473,0,704,13));return;
             }
             Rect view=rectTransform.rect;float wallBottom=Point(Vector2.zero).y;

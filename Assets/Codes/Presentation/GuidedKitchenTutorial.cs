@@ -60,9 +60,8 @@ namespace CookAndRun.Presentation
         bool doorVisible;
         enum DeliveryLesson { Opening, OpenRequests, ReadDestination, DestinationDialogue, Travel }
         DeliveryLesson deliveryLesson;
-        Outline deliveryArrowOutline;
         System.Action finishDeliveryDialogue;
-        enum FocusArea { Control, ReceiptButton, Ingredients }
+        enum FocusArea { Control, ReceiptButton, Ingredients, PackingNote }
         enum MarkerSide { Above, Below, Left, Right }
         FocusArea focusArea;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatic(){instance=null;}
@@ -83,10 +82,6 @@ namespace CookAndRun.Presentation
             patty=Crop(0,747,753,247);fries=Crop(776,747,729,247);drink=Crop(28,492,726,249);assembly=Crop(780,491,726,253);
             packing=Crop(29,235,726,249);store=Crop(780,235,739,249);deposit=Crop(29,15,823,215);
             targetArrow.sprite=art.directionArrow!=null?art.directionArrow:Crop(1210,57,135,123);
-            deliveryArrowOutline = targetArrow.gameObject.AddComponent<Outline>();
-            deliveryArrowOutline.effectColor = new Color(.17f,.08f,.04f,.9f);
-            deliveryArrowOutline.effectDistance = new Vector2(3,-3);
-            deliveryArrowOutline.enabled = false;
             var darkBacking=panel.transform.Find("CardBacking");if(darkBacking!=null)darkBacking.gameObject.SetActive(false);
             instructionPanel = CreatePanel("InstructionPanel");
             progress.transform.SetParent(instructionPanel, false);
@@ -219,7 +214,6 @@ namespace CookAndRun.Presentation
             {
                 guidedDelivery = null;
             }
-            deliveryArrowOutline.enabled = deliveryGuide;
             if(deliveryGuide) {
                 trackedPlayer=null;assemblyController=null;
                 UpdateDeliveryGuide(delivery,run);return;
@@ -430,7 +424,7 @@ namespace CookAndRun.Presentation
                 keyName=contents?(selectedBagSeenFor<2?"bag-contents":"bag-review"):"bag";
                 text=contents?(selectedBagSeenFor<2?(view.contents.RequiresIngredientScroll ?
                     "봉투 내용 아래의 이전·다음 버튼으로\n햄버거 재료를 확인하세요." :
-                    "오른쪽 봉투 내용에서\n햄버거 재료를 주문과 비교하세요.") :"전달 확인 버튼을 클릭하거나\n방향키로 가리킨 뒤 F 키를 누르세요."):"봉투를 클릭하거나 방향키로 가리킨 뒤\nF 키를 눌러 선택하세요.";
+                    "오른쪽 봉투 내용에서\n햄버거 재료를 주문과 비교하세요.") :"전달 확인 버튼을 클릭하거나\n방향키로 가리킨 뒤 F 키를 누르세요."):"봉투를 클릭하거나 방향키로 이동하면\n오른쪽에 내용이 바로 표시돼요.";
                 hint=contents?text:"봉투를 선택한 뒤 오른쪽에서 재료를 확인하세요.";
                 uiTarget=contents?(selectedBagSeenFor<2?view.contents.scroll.viewport:view.primary.transform as RectTransform):null;
                 if(contents && selectedBagSeenFor<2)focusArea=FocusArea.Ingredients;
@@ -584,7 +578,7 @@ namespace CookAndRun.Presentation
                             Target(assemblyController.TutorialBackButton,"뒤로 가기를 눌러 주방으로 돌아가세요.");
                         } else if(!ordersOpen && !assemblyController.TutorialRecipeReady) {
                             title="주문 요청사항 확인";
-                            body="기본 버거에는 모든 재료가 하나씩 들어가요.\nR 키로 왼쪽 위 주문서를 펼쳐\n이번에 뺄 재료와 더할 재료를 확인하세요.";
+                            body="R 키로 주문서를 열고\n뺄 재료와 더할 재료를 확인하세요.";
                             Target(run.hud?.orders,"요청사항을 펼친 채 노란 하이라이트를 따라 만들어요.");
                         } else {
                             var next = assemblyController.NextTutorialLayer;
@@ -592,7 +586,7 @@ namespace CookAndRun.Presentation
                             {
                                 image = assemblyController.IngredientArtwork(next.Value);
                                 title = BurgerRecipe.GetIngredientName(next.Value) + " 올리기";
-                                body = "노란 테두리 재료를 마우스로 클릭해 올리세요.\n← / → 또는 A / D 키로 고른 뒤\nF 키로 올릴 수도 있어요.";
+                                body = "마우스로 클릭해 올리세요.\n← / → 또는 A / D로 고르고\nF로 올릴 수도 있어요.";
                                 Target(assemblyController.TutorialTargetPosition, title);
                             }
                             else
@@ -601,7 +595,7 @@ namespace CookAndRun.Presentation
                                 title = "햄버거 완성!";
                                 body = "햄버거 완성하기 버튼을 눌러 주세요.";
                                 Target(assemblyController.TutorialFinishButton, "");
-                                shortcutText = TutorialControls.Label(TutorialControl.AssemblyFinish) + "를 눌러 햄버거를 완성할 수 있어요!";
+                                shortcutText = TutorialControls.Label(TutorialControl.AssemblyFinish) + "로 완성하기";
                             }
                         }
                     }
@@ -622,10 +616,12 @@ namespace CookAndRun.Presentation
                         var packingView = pack.GetComponent<PackingView>();
                         if (pack.BagNoteRoom == 0 && packingView.TutorialHomeNote != null)
                         {
-                            title = "봉투에 배달지 메모를 붙여요";
-                            body = "‘주택’을 클릭하거나 왼쪽 방향키로 메모를 가리킨 뒤 " +
-                                TutorialControls.Label(TutorialControl.PackingSelect) + " 키를 누르세요.\n포장하면 봉투에 이름이 붙어요.";
+                            title = "‘주택’ 메모지를 골라요";
+                            body = "어디로 배달할지 쉽게 확인할 수 있도록 봉투에 메모지를 붙이세요.\n" +
+                                "‘주택’을 클릭하거나 방향키로 이동한 뒤 " +
+                                TutorialControls.Label(TutorialControl.PackingSelect) + " 키를 누르세요.";
                             Target(packingView.TutorialHomeNote, "");
+                            focusArea = FocusArea.PackingNote;
                         }
                         else
                         {
@@ -654,7 +650,12 @@ namespace CookAndRun.Presentation
                 case TutorialGuideStep.Deliver:
                     title="이제 배달해 볼까요?";
                     var delivery=Object.FindFirstObjectByType<TutorialDeliveryController>();
-                    if(delivery==null&&pack!=null&&pack.IsOpen){title="포장 창을 닫아요";body="포장 창의 닫기 버튼을 클릭하세요.\nC 키나 Esc 키로도 닫을 수 있어요.";Target(GameObject.Find("ClosePacking")?.GetComponent<Button>(),"포장 창을 닫아 주세요.");}
+                    if(delivery==null&&pack!=null&&pack.IsOpen)
+                    {
+                        title="봉투에 ‘주택’ 메모를 붙였어요";
+                        body="배달가방의 새 봉투에서 메모를 확인하세요.\nC 키나 Esc 키로 포장 창을 닫을 수 있어요.";
+                        Target(pack.GetComponent<PackingView>().TutorialPackedBag, "");
+                    }
                     else if (delivery == null && !GlobalPauseMenu.TutorialControlsViewed)
                     {
                         title = "출발 전에 조작법을 확인해 볼까요?";
@@ -694,23 +695,21 @@ namespace CookAndRun.Presentation
         void LayoutCard(Sprite image, bool hasNext)
         {
             var rect = (RectTransform)panel.transform;
-            float canvasWidth = ((RectTransform)transform).rect.width;
-            bool assembling = assemblyController != null;
-            // 조립 안내는 오른쪽 도구막대 아래의 빈 공간에 맞춘다.
-            float width = assembling ? Mathf.Min(430, canvasWidth * .3f) : Mathf.Min(560, canvasWidth - 48);
-            progress.fontSize = assembling ? 26 : 32;
+            var root = (RectTransform)transform;
+            if (assemblyController != null) return; // 최종 주문창·버튼 배치는 LateUpdate에서 읽는다.
+            float width = Mathf.Min(560, root.rect.width - 48);
+            progress.fontSize = 32;
             // 한 줄 제목은 줄인 글자 크기에서 반올림 오차로 잘리지 않도록 세로 넘침을 허용한다.
             progress.verticalOverflow = VerticalWrapMode.Overflow;
-            instruction.fontSize = assembling ? 21 : 28;
+            instruction.fontSize = 28;
             float inner = Mathf.Max(1, width - 48);
             float y = 18;
             PlaceText(progress, inner, ref y);
             if (image != null)
             {
-                bool ingredient = assembling;
-                float h = ingredient ? 104 : Mathf.Min(155, inner * image.rect.height / image.rect.width);
+                float h = Mathf.Min(155, inner * image.rect.height / image.rect.width);
                 card.rectTransform.anchoredPosition = new Vector2(0, -y);
-                card.rectTransform.sizeDelta = new Vector2(ingredient ? 166 : inner, h);
+                card.rectTransform.sizeDelta = new Vector2(inner, h);
                 y += h + 8;
             }
             instruction.gameObject.SetActive(true);
@@ -725,30 +724,12 @@ namespace CookAndRun.Presentation
             }
             instructionPanel.sizeDelta = new Vector2(width, y + 10);
             rect.sizeDelta = instructionPanel.sizeDelta;
-            if (!deliveryGuide) PositionKitchenCard(rect, assembling);
+            if (!deliveryGuide) PositionKitchenCard(rect);
         }
 
-        void PositionKitchenCard(RectTransform rect, bool assembling)
+        void PositionKitchenCard(RectTransform rect)
         {
             var root = (RectTransform)transform;
-            if (assembling)
-            {
-                var hud = BurgerAssemblyHud.Active;
-                var toolbar = hud != null ? hud.ToolbarBottom : null;
-                var bounds = toolbar != null ? DeliveryUiLayout.Bounds(toolbar, root) : new Rect(0, root.rect.yMax - 64, 0, 0);
-                float top = root.rect.yMax - bounds.yMin + 12;
-                float trayTop = hud != null ? hud.IngredientTopIn(root) : root.rect.height * .43f;
-                float room = Mathf.Max(1, trayTop - top - 8);
-                var orders = Stage1Run.Instance?.hud?.ordersPanel.transform as RectTransform;
-                float rightRoom = DeliveryUiLayout.Visible(orders)
-                    ? root.rect.xMax - DeliveryUiLayout.Bounds(orders, root).xMax - 28
-                    : rect.rect.width;
-                rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one;
-                rect.anchoredPosition = new Vector2(-16, -top);
-                float fit = Mathf.Min(room / Mathf.Max(1, rect.rect.height), rightRoom / Mathf.Max(1, rect.rect.width));
-                rect.localScale = Vector3.one * Mathf.Clamp(fit, .35f, 1f);
-                return;
-            }
             rect.localScale = Vector3.one;
             var run = Stage1Run.Instance;
             bool ordersOpen = run != null && run.IsTutorial && run.hud != null && DeliveryUiLayout.Visible(run.hud.ordersPanel.transform as RectTransform);
@@ -768,6 +749,80 @@ namespace CookAndRun.Presentation
                 }
             }
             else DeliveryUiLayout.AlignTutorialCard(rect);
+        }
+
+        void LayoutAssemblyCard(RectTransform root, RectTransform rect)
+        {
+            var hud = Stage1Run.Instance?.hud;
+            var orders = hud?.ordersPanel.transform as RectTransform;
+            bool ordersOpen = DeliveryUiLayout.Visible(orders);
+            if (!ordersOpen) orders = hud?.orders.transform as RectTransform;
+            var assemblyHud = BurgerAssemblyHud.Active;
+            var finish = assemblyHud?.FinishButton;
+            var button = finish != null ? DeliveryUiLayout.Bounds(finish, root) :
+                new Rect(root.rect.xMax - 200, root.rect.yMax - 110, 180, 40);
+            Rect request = DeliveryUiLayout.Bounds(orders, root);
+            float right = button.xMin - 12;
+            float left = DeliveryUiLayout.Visible(orders) ? request.xMax + 12 : root.rect.xMin + 16;
+            float top = ordersOpen ? request.yMax : button.yMax;
+            float trayTop = assemblyHud != null ? assemblyHud.IngredientTopIn(root) : root.rect.height * .43f;
+            float bottom = ordersOpen ? request.yMin : root.rect.yMax - trayTop + 78 + ArrowTravel + 18;
+            float width = Mathf.Max(1, right - left);
+            if (!ordersOpen) width = Mathf.Min(280,width);
+            float height = Mathf.Max(1,top-bottom);
+            rect.anchorMin = rect.anchorMax = Vector2.one * .5f;
+            rect.pivot = Vector2.one;
+            rect.localScale = Vector3.one;
+            rect.anchoredPosition = new Vector2(right,top) - root.rect.center;
+            rect.sizeDelta = instructionPanel.sizeDelta = new Vector2(width,height);
+
+            const float padding = 12;
+            float inner = Mathf.Max(1,width - padding*2);
+            bool hasImage = card.gameObject.activeSelf;
+            bool hasShortcut = !string.IsNullOrEmpty(shortcutText);
+            shortcutHint.transform.SetParent(hasShortcut ? instructionPanel : transform,false);
+            shortcutHint.rectTransform.localScale = Vector3.one;
+            nextHint.gameObject.SetActive(false);
+            shortcutHint.text = shortcutText;
+            progress.verticalOverflow = VerticalWrapMode.Overflow;
+            instruction.gameObject.SetActive(true);
+            if (hasShortcut)
+            {
+                var shortcutRect = shortcutHint.rectTransform;
+                shortcutRect.anchorMin = shortcutRect.anchorMax = new Vector2(.5f,1);
+                shortcutRect.pivot = new Vector2(.5f,1);
+                shortcutHint.color = DeliveryReadableStyle.Ink;
+                shortcutHint.GetComponent<Outline>().enabled = false;
+            }
+
+            float textHeight;
+            int font = 24;
+            do
+            {
+                progress.fontSize = font+2;
+                instruction.fontSize = font;
+                shortcutHint.fontSize = font-2;
+                textHeight = TextBlockHeight(progress,inner) + TextBlockHeight(instruction,inner);
+                if (hasShortcut) textHeight += TextBlockHeight(shortcutHint,inner);
+            } while (--font >= 14 && textHeight + padding*2 + (hasImage ? 40 : 0) > height);
+
+            float y = padding;
+            PlaceText(progress,inner,ref y);
+            if (hasImage)
+            {
+                float imageHeight = Mathf.Clamp(height - textHeight - padding*2 - 8, 0, 112);
+                card.rectTransform.anchoredPosition = new Vector2(0,-y);
+                card.rectTransform.sizeDelta = new Vector2(inner,imageHeight);
+                y += imageHeight + 8;
+            }
+            PlaceText(instruction,inner,ref y);
+            if (hasShortcut) PlaceText(shortcutHint,inner,ref y);
+        }
+
+        static float TextBlockHeight(Text label, float width)
+        {
+            label.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,width);
+            return Mathf.Ceil(label.preferredHeight) + 10;
         }
 
         static void PlaceText(Text label, float width, ref float top)
@@ -826,7 +881,11 @@ namespace CookAndRun.Presentation
                 hasTarget=RectTransformUtility.ScreenPointToLocalPointInRectangle(canvas,camera.WorldToScreenPoint(worldTarget.Value),canvasCamera,out point);
             if(uiTarget==null)focus=new Rect(point,Vector2.zero);
             if(deliveryGuide)DeliveryUiLayout.PositionDeliveryGuide(true);
-            else if(panel.activeSelf)PositionKitchenCard((RectTransform)panel.transform,assemblyController!=null);
+            else if(panel.activeSelf)
+            {
+                if (assemblyController != null) LayoutAssemblyCard(canvas,(RectTransform)panel.transform);
+                else PositionKitchenCard((RectTransform)panel.transform);
+            }
             var arrow=targetArrow.rectTransform;
             arrow.anchorMin=arrow.anchorMax=arrow.pivot=Vector2.one*.5f;
             float bob=Mathf.Sin(Time.unscaledTime*4)*ArrowTravel*.5f;
@@ -915,7 +974,7 @@ namespace CookAndRun.Presentation
         void PositionTargetMarker(RectTransform root,Rect focus,RectTransform cardRect)
         {
             bool ingredient=assemblyController!=null && uiTarget==null;
-            var preferred=focusOrderRow?MarkerSide.Right:(ingredient || arrowFromAbove)?MarkerSide.Above:focusArea==FocusArea.ReceiptButton?MarkerSide.Below:
+            var preferred=focusOrderRow || focusArea==FocusArea.PackingNote?MarkerSide.Right:(ingredient || arrowFromAbove)?MarkerSide.Above:focusArea==FocusArea.ReceiptButton?MarkerSide.Below:
                 focusArea==FocusArea.Ingredients?(focus.center.x>0?MarkerSide.Left:MarkerSide.Right):
                 focus.center.y>root.rect.yMax-200?MarkerSide.Below:MarkerSide.Above;
             float length=ingredient?78:StandardArrowLength;
@@ -923,6 +982,8 @@ namespace CookAndRun.Presentation
             var sprite=targetArrow.sprite;
             arrow.sizeDelta=new Vector2(length,length*sprite.rect.height/sprite.rect.width);
             var obstacles=DeliveryUiLayout.HudObstacles(root);
+            if (focusArea == FocusArea.PackingNote)
+                DeliveryUiLayout.Reserve(obstacles, Object.FindFirstObjectByType<PackingView>()?.PackingOrdersRect, root, 8);
             if(assemblyController!=null) {
                 DeliveryUiLayout.Reserve(obstacles,assemblyController.TutorialFinishButton.transform as RectTransform,root,8);
                 DeliveryUiLayout.Reserve(obstacles,GameObject.Find("Go_To_Back_UI")?.transform as RectTransform,root,8);
@@ -930,6 +991,7 @@ namespace CookAndRun.Presentation
             // 정보 구역을 포함하는 부모 창은 제외하되 실제 대상 외곽과 다른 버튼은 계속 피한다.
             obstacles.RemoveAll(r=>r.Contains(focus.center));
             DeliveryUiLayout.Reserve(obstacles,cardRect,root,10);
+            bool assemblyShortcut = assemblyController != null && shortcutHint.gameObject.activeSelf;
             var targetObstacle=focus;targetObstacle.min-=Vector2.one*6;targetObstacle.max+=Vector2.one*6;obstacles.Add(targetObstacle);
             var sides=new[]{preferred,MarkerSide.Above,MarkerSide.Below,MarkerSide.Left,MarkerSide.Right};
             Vector2 best=focus.center;MarkerSide selected=preferred;float bestScore=float.PositiveInfinity;
@@ -952,7 +1014,7 @@ namespace CookAndRun.Presentation
             arrow.localEulerAngles=new Vector3(0,0,Mathf.Atan2(-normal.y,-normal.x)*Mathf.Rad2Deg);
             float offset = (Mathf.Sin(Time.unscaledTime * 4) + 1) * ArrowTravel * .5f;
             arrow.anchoredPosition = best + normal * offset;
-            if (!targetLabelPanel.gameObject.activeSelf && !shortcutHint.gameObject.activeSelf) return;
+            if (assemblyShortcut || (!targetLabelPanel.gameObject.activeSelf && !shortcutHint.gameObject.activeSelf)) return;
             // 문구는 화살표의 왕복 범위 바깥에 고정한다.
             var arrowBounds = DeliveryUiLayout.Bounds(arrow, root);
             arrowBounds.center += normal * (ArrowTravel * .5f - offset);
@@ -976,6 +1038,11 @@ namespace CookAndRun.Presentation
             const float gap = 8;
             shortcutHint.text = shortcutText;
             var label = shortcutHint.rectTransform;
+            label.SetParent(transform,false);
+            shortcutHint.fontSize = 24;
+            shortcutHint.color = Color.white;
+            shortcutHint.GetComponent<Outline>().enabled = true;
+            label.localScale = Vector3.one;
             float width = Mathf.Min(shortcutHint.preferredWidth + 12, root.rect.width * .48f);
             label.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
             label.sizeDelta = new Vector2(width, Mathf.Ceil(shortcutHint.preferredHeight) + 6);

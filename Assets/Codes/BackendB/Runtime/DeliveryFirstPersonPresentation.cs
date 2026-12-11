@@ -41,6 +41,46 @@ namespace CookAndRun.Delivery
         int doorFrame;
         bool gripping;
         float releaseDrop;
+
+        internal void ReserveBagPreviewSpace(System.Collections.Generic.List<Rect> obstacles, RectTransform root)
+        {
+            if (!IsOpen) return;
+            if (IsParkView)
+            {
+                if (DeliveryUiLayout.Visible(npc.rectTransform))
+                    DeliveryUiLayout.ReserveBounds(obstacles, ParkBodyBounds(root));
+                return;
+            }
+
+            if (stage3Art != null)
+            {
+                DeliveryUiLayout.ReserveBounds(obstacles, DeliveryUiLayout.Bounds(composition, House3.opening, root));
+                if (stage3LeftDoor != null && DeliveryUiLayout.Visible(stage3LeftDoor.rectTransform))
+                    DeliveryUiLayout.ReserveBounds(obstacles, DeliveryUiLayout.ImageBounds(stage3LeftDoor, root));
+            }
+            else if (stage1Art != null)
+                DeliveryUiLayout.ReserveBounds(obstacles, DeliveryUiLayout.Bounds(composition, stage1Art.doorway, root));
+
+            if (DeliveryUiLayout.Visible(door.rectTransform))
+            {
+                var cutscene = stage1Art == null && stage3Art == null ? motionPack?.cutscenePack : null;
+                if (cutscene != null)
+                {
+                    // 전경 문틀과 현재 문짝의 실제 영역을 함께 비워 둔다.
+                    if (frontFrame != null && DeliveryUiLayout.Visible(frontFrame.rectTransform))
+                        DeliveryUiLayout.ReserveBounds(obstacles, DeliveryUiLayout.Bounds(frontFrame.rectTransform, frontFrame.FrameBounds, root));
+                    var leaf = door.rectTransform;
+                    Rect opaque = cutscene.doorOpaque[CutsceneDoorPose];
+                    float scale = leaf.rect.width / door.sprite.rect.width;
+                    DeliveryUiLayout.ReserveBounds(obstacles,
+                        DeliveryUiLayout.Bounds(leaf, new Rect(leaf.rect.min + opaque.min * scale, opaque.size * scale), root));
+                }
+                else DeliveryUiLayout.ReserveBounds(obstacles, DeliveryUiLayout.ImageBounds(door, root));
+            }
+            if (DeliveryUiLayout.Visible(npc.rectTransform))
+                DeliveryUiLayout.ReserveBounds(obstacles, stage3Art != null ? Stage3BodyBounds(root) : DeliveryUiLayout.ImageBounds(npc, root));
+        }
+
         /// <summary>Controller가 F/재개 시 호출. available은 기존 고객 등장 여부. 표시만 초기화하고 호출 기록은 보존한다.</summary>
         public void Open(bool available)
         {

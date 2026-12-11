@@ -663,8 +663,18 @@ public sealed class Stage5HallPlayTests
                 {
                     // 먼저 잘못 고른 뒤 되돌아가거나 응대를 취소해도 봉투/정산이 변하지 않는다.
                     int originalBags = run.Batch.Delivery.BagCount;
-                    Assert.IsFalse(guest.transform.Find("Desk/Contents").gameObject.activeInHierarchy);
+                    Assert.IsTrue(guest.transform.Find("Desk/Contents").gameObject.activeInHierarchy);
+                    Assert.IsTrue(guest.transform.Find("Desk/DeliveryBags/Bag1/SelectedCheck").gameObject.activeSelf);
                     Assert.IsFalse(guest.GetComponentInChildren<StudioPaymentView>(true).IsOpen);
+                    yield return Tap(guest, keyboard, Key.RightArrow);
+                    var secondBag = guest.transform.Find("Desk/DeliveryBags/Bag2");
+                    Assert.IsTrue(secondBag.Find("Selection").gameObject.activeSelf);
+                    Assert.IsTrue(secondBag.Find("SelectedCheck").gameObject.activeSelf);
+                    Assert.IsNull(secondBag.Find("DeliveryKeyboardFocus"));
+                    Assert.IsTrue(guest.transform.Find("Desk/Contents").gameObject.activeInHierarchy);
+                    yield return Tap(guest, keyboard, Key.LeftArrow);
+                    Assert.IsFalse(secondBag.Find("SelectedCheck").gameObject.activeSelf);
+                    Assert.IsTrue(guest.transform.Find("Desk/DeliveryBags/Bag1/SelectedCheck").gameObject.activeSelf);
                     Click(guest, "Bag" + bagIndex);
                     Click(guest, "Review");
                     Click(guest, "Cash");
@@ -683,6 +693,18 @@ public sealed class Stage5HallPlayTests
                 yield return null;
                 Assert.IsTrue(guest.transform.Find("Desk/Contents").gameObject.activeInHierarchy);
                 var rows=guest.transform.Find("Desk/Contents");
+                var selectionDesk=(RectTransform)rows.parent;
+                var bagBounds=DeliveryUiLayout.Bounds((RectTransform)selectionDesk.Find("DeliveryBags"),selectionDesk);
+                var contentsBounds=DeliveryUiLayout.Bounds((RectTransform)rows,selectionDesk);
+                Assert.That(bagBounds.xMin-selectionDesk.rect.xMin,Is.EqualTo(16).Within(.5f));
+                Assert.That(bagBounds.yMin-selectionDesk.rect.yMin,Is.EqualTo(16).Within(.5f));
+                Assert.Greater(contentsBounds.xMin,bagBounds.xMax);
+                Assert.Greater(contentsBounds.width,250);
+                var requestsBounds=DeliveryUiLayout.Bounds((RectTransform)selectionDesk.Find("Receipt"),selectionDesk);
+                Assert.Greater(bagBounds.height / selectionDesk.rect.height,.30f);
+                Assert.Less(bagBounds.yMax,requestsBounds.yMin);
+                if(room!=3) Assert.IsFalse(contentsBounds.Overlaps(
+                    DeliveryUiLayout.Bounds((RectTransform)selectionDesk.Find("StudioScene/Doorway"),selectionDesk)));
                 Assert.AreSame(scene.view.assetPack.contentsPanel, rows.GetComponent<Image>().sprite);
                 Assert.AreSame(scene.view.assetPack.bagPanel, guest.transform.Find("Desk/DeliveryBags").GetComponent<Image>().sprite);
                 Assert.AreEqual("CookAndRun/Stage5 Delivery Panel", rows.GetComponent<Image>().material.shader.name);

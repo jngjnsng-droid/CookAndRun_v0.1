@@ -25,6 +25,7 @@ namespace CookAndRun.Delivery
         Meal shown;
         bool showLayerOrder, pagingConnected;
         const float IngredientRowHeight = 24;
+        float displayedIngredientRowHeight = IngredientRowHeight;
         Image artworkBackground;
         DeliveryArtAssets sharedIngredientArtwork;
         /// <summary>튜토리얼 표시 담당: 햄버거 재료 제목과 본문만 root Canvas 단위로 읽는다.
@@ -132,7 +133,12 @@ namespace CookAndRun.Delivery
         }
         /// <summary>봉투 상세 배치 담당: 원본의 음식/재료 제목을 피해 각 본문과 햄버거 번호를 별도 칸에 둔다.
         /// 실제 표시 중인 행의 높이를 측정하며 스크롤/페이지/실제 봉투 데이터는 유지한다.</summary>
-        public void LayoutArtwork(Image background)
+        public void LayoutArtwork(Image background) => LayoutArtwork(background, 1, false);
+
+        internal void LayoutPreviewArtwork(Image background) =>
+            LayoutArtwork(background, Mathf.Clamp(background.rectTransform.rect.width / 365f, 1, 1.22f), true);
+
+        void LayoutArtwork(Image background, float itemScale, bool preview)
         {
             artworkBackground=background;
             if(foodContent==null || foodRows==null || foodRows.Length==0)return;
@@ -146,19 +152,26 @@ namespace CookAndRun.Delivery
             DeliveryAssetLayout.Place(previous.transform as RectTransform,background,new Rect(135,1321,185,52));
             DeliveryAssetLayout.Place(pageLabel.rectTransform,background,new Rect(335,1321,390,52));
             DeliveryAssetLayout.Place(next.transform as RectTransform,background,new Rect(740,1321,185,52));
-            foreach(var row in foodRows) row.icon.rectTransform.sizeDelta=new Vector2(23,23);
+            foreach (var row in foodRows)
+            {
+                row.icon.rectTransform.sizeDelta = Vector2.one * (23 * itemScale);
+                row.label.fontSize = row.quantity.fontSize = Mathf.RoundToInt(18 * itemScale);
+            }
             LayoutRows(foodRows,foodContent,foodViewport.rect.width,true);
-            LayoutIngredients(scroll.viewport.rect.width);
+            LayoutIngredients(scroll.viewport.rect.size, itemScale, preview);
             RefreshScrollHint();
         }
-        void LayoutIngredients(float width)
+        void LayoutIngredients(Vector2 viewport, float itemScale, bool preview)
         {
             var layout = content.GetComponent<VerticalLayoutGroup>();
             if (layout != null) layout.enabled = false;
+            float width = viewport.x;
             int columns = Mathf.Clamp(Mathf.FloorToInt(width / 112), 1, 3);
             float columnWidth = width / columns, y = 0;
             int column = 0;
-            const float height = IngredientRowHeight;
+            // 좁은 화면에도 일반 재료 다섯 줄을 표시하고 긴 목록은 스크롤로 이어서 읽는다.
+            float height = preview ? Mathf.Clamp(viewport.y / 5, 20, IngredientRowHeight) : IngredientRowHeight;
+            displayedIngredientRowHeight = height;
             for (int i = 0; i < entries.Count; i++)
             {
                 var row = rows[i];
@@ -174,10 +187,10 @@ namespace CookAndRun.Delivery
                 row.label.alignment = heading ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
                 row.label.resizeTextForBestFit = true;
                 row.label.resizeTextMinSize = 11;
-                row.label.resizeTextMaxSize = 16;
-                DeliverySharedArtwork.Place(row.icon.rectTransform, new Vector2(-rowWidth / 2 + 11, 0), new Vector2(19, 19));
-                DeliverySharedArtwork.Place(row.quantity.rectTransform, new Vector2(rowWidth / 2 - 13, 0), new Vector2(25, 22));
-                row.quantity.fontSize = 14;
+                row.label.resizeTextMaxSize = Mathf.RoundToInt(16 * itemScale);
+                DeliverySharedArtwork.Place(row.icon.rectTransform, new Vector2(-rowWidth / 2 + 12, 0), Vector2.one * Mathf.Min(height - 1, 19 * itemScale));
+                DeliverySharedArtwork.Place(row.quantity.rectTransform, new Vector2(rowWidth / 2 - 13, 0), new Vector2(25, height - 2));
+                row.quantity.fontSize = Mathf.RoundToInt(14 * itemScale);
                 if (heading || ++column == columns) { y += height; column = 0; }
             }
             content.anchorMin = content.anchorMax = content.pivot = new Vector2(.5f, 1);
@@ -198,7 +211,7 @@ namespace CookAndRun.Delivery
                     caption.anchoredPosition=new Vector2(0,caption.anchoredPosition.y);
                     caption.sizeDelta=new Vector2(width-16,caption.sizeDelta.y);
                 }
-                float height=Mathf.Max(compact?25:34,row.label.preferredHeight+(compact?2:6));
+                float height=Mathf.Max(compact?row.icon.rectTransform.rect.height+2:34,row.label.preferredHeight+(compact?2:6));
                 var root=row.root.transform as RectTransform;root.anchorMin=root.anchorMax=root.pivot=new Vector2(.5f,1);root.anchoredPosition=new Vector2(0,-y);root.sizeDelta=new Vector2(width,height);
                 foreach(var rect in new[]{row.icon.rectTransform,row.label.rectTransform,row.quantity.rectTransform})rect.anchoredPosition=new Vector2(rect.anchoredPosition.x,-height*.5f);
                 row.label.rectTransform.sizeDelta=new Vector2(row.label.rectTransform.sizeDelta.x,height-(compact?2:4));
@@ -244,7 +257,7 @@ namespace CookAndRun.Delivery
             RefreshScrollHint();
         }
         float IngredientPageStep =>
-            Mathf.Max(IngredientRowHeight, Mathf.Floor(scroll.viewport.rect.height / IngredientRowHeight) * IngredientRowHeight);
+            Mathf.Max(displayedIngredientRowHeight, Mathf.Floor(scroll.viewport.rect.height / displayedIngredientRowHeight) * displayedIngredientRowHeight);
 
         float IngredientOverflow => Mathf.Max(0, content.rect.height - scroll.viewport.rect.height);
 

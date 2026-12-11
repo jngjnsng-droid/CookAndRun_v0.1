@@ -90,8 +90,13 @@ public sealed class BusinessClockTests
         Assert.IsFalse(run.Travel("Stage1_Delivery"), "실제 봉투 없는 배달 출발 거부");
         var order = run.Batch.Delivery.ReadOrder(run.Batch.OrderIds[0]);
         Assert.IsTrue(run.TryReceiveCookedBag(new Bag { id = "clock-test", contents = order.expected }, token));
+        hud.OpenOrders();
+        yield return null;
+        Assert.IsTrue(hud.ordersPanel.activeInHierarchy);
+        Assert.IsTrue(hud.travel.isActiveAndEnabled && hud.travel.IsInteractable());
         before = session.RemainingSeconds;
-        Assert.IsTrue(run.Travel("Stage1_Delivery"));
+        hud.travel.onClick.Invoke();
+        Assert.IsTrue(flow.IsSwitchingScene);
         double loadingTime = session.RemainingSeconds;
         float loadingDeadline = Time.realtimeSinceStartup + 40;
         while (flow.IsSwitchingScene || session.LoadingDepth > 0)

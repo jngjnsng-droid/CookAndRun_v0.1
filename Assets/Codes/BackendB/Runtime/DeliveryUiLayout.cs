@@ -1,10 +1,109 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 namespace CookAndRun.Delivery
 {
     /// <summary>표시 전용 배치 도우미. 서로 다른 Canvas의 실제 사각형을 같은 좌표로 바꾸며 게임 상태는 변경하지 않는다.</summary>
     public static class DeliveryUiLayout
     {
+        internal static readonly Vector2 BagWindowSize = new Vector2(380, 450);
+        const float BagMargin = 16;
+
+        // 주문서는 왼쪽 위에서 문과 인물의 외곽까지 맞추고, 가방은 그 아래 실제 여백을 사용한다.
+        internal static void PlaceBagStack(RectTransform bag, RectTransform orders, RectTransform root, List<Rect> obstacles)
+        {
+            Rect viewport = root.rect;
+            float fit = Mathf.Min(viewport.width / 1280f, viewport.height / 720f);
+            float margin = BagMargin * fit;
+            var corner = viewport.min + Vector2.one * margin;
+            float top = viewport.yMax - margin;
+            if (Visible(orders))
+            {
+                Rect orderBounds = Bounds(orders, root);
+                float room = orderBounds.yMax - corner.y - 228 * fit;
+                float scaleLimit = Mathf.Min(1, room / orderBounds.height);
+                scaleLimit = FitFromLeft(new Vector2(orderBounds.xMin,orderBounds.yMax), orderBounds.size,
+                    scaleLimit, obstacles, growsUp:false, sideClearance:24*fit);
+                orders.localScale *= Mathf.Max(.1f,scaleLimit);
+                top = Bounds(orders,root).yMin - 12 * fit;
+            }
+            float scale = Mathf.Min(fit, (top - corner.y) / BagWindowSize.y);
+            scale = Mathf.Max(.1f * fit, FitFromLeft(corner, BagWindowSize, scale, obstacles, growsUp:true));
+            bag.localScale = Vector3.one * scale;
+            DeliverySharedArtwork.Place(bag, corner - viewport.center + BagWindowSize * (scale * .5f), BagWindowSize);
+        }
+
+        static float FitFromLeft(Vector2 corner, Vector2 size, float scale, List<Rect> obstacles, bool growsUp, float sideClearance = 0)
+        {
+            foreach (Rect obstacle in obstacles)
+            {
+                if (obstacle.xMax <= corner.x || (growsUp ? obstacle.yMax <= corner.y : obstacle.yMin >= corner.y)) continue;
+                float horizontal = (obstacle.xMin - corner.x - sideClearance) / size.x;
+                float vertical = (growsUp ? obstacle.yMin - corner.y : corner.y - obstacle.yMax) / size.y;
+                scale = Mathf.Min(scale, Mathf.Max(horizontal,vertical));
+            }
+            return scale;
+        }
+
+        // 가방 오른쪽에서 문·인물과 HUD를 피하는 가장 큰 영역에 원화 비율로 배치한다.
+        internal static bool PlaceBagContents(Image panel, RectTransform bag, RectTransform root, List<Rect> reserved)
+        {
+            Rect area = root.rect;
+            float gap = BagMargin * Mathf.Min(area.width / 1280f, area.height / 720f);
+            area.xMin = Bounds(bag, root).xMax + gap;
+            area.xMax -= gap;
+            area.yMin += gap;
+            area.yMax -= gap;
+            float aspect = panel.sprite != null ? panel.sprite.rect.width / panel.sprite.rect.height : 245f / 390f;
+            float maxWidth = 480 * gap / BagMargin;
+            var edges = new List<float> { area.xMin, area.xMax };
+            reserved.Sort((a, b) => a.yMin.CompareTo(b.yMin));
+            foreach (var obstacle in reserved)
+            {
+                if (!area.Overlaps(obstacle)) continue;
+                edges.Add(Mathf.Max(area.xMin, obstacle.xMin));
+                edges.Add(Mathf.Min(area.xMax, obstacle.xMax));
+            }
+
+            Rect best = default;
+            foreach (float left in edges)
+            foreach (float right in edges)
+            {
+                if (right - left < best.width || right <= left) continue;
+                float bottom = area.yMin;
+                foreach (var obstacle in reserved)
+                {
+                    if (obstacle.xMin >= right || obstacle.xMax <= left || obstacle.yMax <= bottom) continue;
+                    float top = Mathf.Min(area.yMax, obstacle.yMin);
+                    ConsiderContents(ref best, left, right, bottom, top, aspect, maxWidth);
+                    bottom = Mathf.Max(bottom, obstacle.yMax);
+                    if (bottom >= area.yMax) break;
+                }
+                ConsiderContents(ref best, left, right, bottom, area.yMax, aspect, maxWidth);
+            }
+            var rect = panel.rectTransform;
+            rect.localScale = Vector3.one;
+            DeliverySharedArtwork.Place(rect, best.center - root.rect.center, best.size);
+            return best.width > 0;
+        }
+
+        static void ConsiderContents(ref Rect best, float left, float right, float bottom, float top, float aspect, float maxWidth)
+        {
+            float width = Mathf.Min(maxWidth, right - left, (top - bottom) * aspect);
+            if (width <= 0 || width < best.width) return;
+            float height = width / aspect;
+            var candidate = new Rect(right - width, bottom, width, height);
+            if (width > best.width || candidate.yMin < best.yMin || (candidate.yMin == best.yMin && right > best.xMax))
+                best = candidate;
+        }
+
+        internal static void ReserveBounds(List<Rect> obstacles, Rect bounds, float gap = 12)
+        {
+            bounds.min -= Vector2.one * gap;
+            bounds.max += Vector2.one * gap;
+            obstacles.Add(bounds);
+        }
+
         /// <summary>공통 배치 담당 읽기: 현재 주택가 1인칭. 없으면 null. 주문·시간·정산에는 관여하지 않는다.</summary>
         public static DeliveryFirstPersonPresentation ResidentialFirstPerson {
             get {foreach(var p in Object.FindObjectsByType<DeliveryFirstPersonPresentation>(FindObjectsSortMode.None))if((p.stage3Art!=null || p.IsParkView) && p.IsOpen)return p;return null;}
@@ -106,7 +205,7 @@ namespace CookAndRun.Delivery
         /// <summary>표시 담당: 활성 대상만 여유 gap(Canvas 단위)를 포함해 장애물 목록에 추가한다. target 자체는 이동하지 않는다.</summary>
         public static void Reserve(List<Rect> obstacles,RectTransform target,RectTransform root,float gap=12)
         {
-            if(!Visible(target))return;var r=Bounds(target,root);r.min-=Vector2.one*gap;r.max+=Vector2.one*gap;obstacles.Add(r);
+            if(Visible(target)) ReserveBounds(obstacles, Bounds(target,root), gap);
         }
         /// <summary>표시 담당: 현재 타이머·주문창·배달 모달의 실제 영역을 수집한다. exclude는 배치 중인 자신의 패널이다.</summary>
         public static List<Rect> HudObstacles(RectTransform root,RectTransform exclude=null,bool includeGuide=false)
