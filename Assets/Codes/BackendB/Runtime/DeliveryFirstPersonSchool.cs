@@ -122,8 +122,9 @@ namespace CookAndRun.Delivery
             if(!atDoor){Stage1Pose(4);yield return Animate(.12f,t=>{});Stage1Pose(result.Success?5:6);}
             }
             Phase=DeliveryPresentationPhase.Reacting;
-            notice.text=DeliveryReadableStyle.DisplayText((atDoor?"":response+"\n")+(result.Success?"배달 완료":"배달 완료 · 요청 확인")+"\n"+string.Join("\n",result.Reasons));
-            noticeBubble.gameObject.SetActive(true);yield return Animate(Mathf.Max(1.6f,ReactionAudio(result)),t=>LayoutSpeech());
+            // 1번 배달과 같이 인물 대사 한 줄만 말풍선에 띄운다. 틀린 항목 목록은 이어서 열리는 공용 결과 창이 표시한다.
+            ShowStage1ResidentHint(response);
+            yield return Animate(Mathf.Max(Mathf.Clamp(response.Length*.045f,2.1f,2.6f),ReactionAudio(result)),t=>LayoutSpeech());
             noticeBubble.gameObject.SetActive(false);notice.gameObject.SetActive(false);speechTail.gameObject.SetActive(false);
             if(!atDoor)yield return CloseSchoolDoor();
             Phase=DeliveryPresentationPhase.Finished;
