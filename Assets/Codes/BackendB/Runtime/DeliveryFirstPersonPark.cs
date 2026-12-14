@@ -124,7 +124,9 @@ namespace CookAndRun.Delivery
             var sprite = parkHolding ? parkResident.Pose(parkAngry ? 18 : 16) :
                 parkReceiving ? parkReach : parkResident.ConversationSprite(parkBreath);
             int poseState = parkHolding ? (parkAngry ? 3 : 2) : parkReceiving ? 1 : 0;
-            if (parkPoseState >= 0 && parkPoseState != poseState) BeginParkPoseBlend();
+            // 대화(왼쪽 보기)에서 수령(정면)으로 돌아설 때는 좌우가 뒤집힌 얼굴이 겹치지 않게 바로 바꾼다.
+            // 정면 자세끼리(손 내밀기·받기·반응)만 겹쳐서 넘긴다.
+            if (parkPoseState > 0 && parkPoseState != poseState) BeginParkPoseBlend();
             parkPoseState = poseState;
             if (npc.sprite != sprite)
             {
@@ -173,7 +175,9 @@ namespace CookAndRun.Delivery
             }
             var source = npc.rectTransform;
             var target = parkPoseBlend.rectTransform;
+            // 이전 자세는 항상 새 자세 바로 뒤에 둔다. 두 번째 전환부터 앞쪽으로 끼어들지 않게 인물을 다시 위로 올린다.
             target.SetSiblingIndex(source.GetSiblingIndex());
+            source.SetSiblingIndex(target.GetSiblingIndex() + 1);
             target.anchorMin = source.anchorMin; target.anchorMax = source.anchorMax;
             target.pivot = source.pivot; target.sizeDelta = source.sizeDelta;
             target.anchoredPosition = source.anchoredPosition;
@@ -189,7 +193,9 @@ namespace CookAndRun.Delivery
             if (parkPoseBlend == null || !parkPoseBlend.gameObject.activeSelf) return;
             parkPoseBlendAge += Time.deltaTime;
             float blend = Mathf.SmoothStep(0, 1, parkPoseBlendAge / .18f);
-            parkPoseBlend.color = new Color(1, 1, 1, 1 - blend);
+            // 이전 자세는 끝까지 불투명하게 받치고 새 자세만 위에서 나타나게 한다.
+            // 두 그림을 함께 흐리게 하면 중간에 인물 뒤 공원 배경이 비쳐 깜빡이는 것처럼 보인다.
+            parkPoseBlend.color = Color.white;
             npc.color = new Color(1, 1, 1, blend);
             if (parkHolding && EnvelopeOwnedByNpc && Phase == DeliveryPresentationPhase.Receiving) {
                 envelope.color = new Color(1, 1, 1, 1 - blend);

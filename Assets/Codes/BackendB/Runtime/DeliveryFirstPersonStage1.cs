@@ -95,9 +95,9 @@ namespace CookAndRun.Delivery
             r.pivot=sprite.pivot/sprite.rect.size;r.sizeDelta=sprite.rect.size*scale;
             r.anchoredPosition=target-(grips[previous]-sprite.pivot)*scale;r.localScale=Vector3.one;
         }
-        void Stage1Envelope(Rect footprint)
+        void Stage1Envelope(Rect footprint,Rect? opaquePixels=null)
         {
-            var opaque=envelope.sprite==stage1CarriedBag?new Rect(Vector2.zero,stage1CarriedBag.rect.size):stage1Art.bagOpaque;
+            var opaque=opaquePixels??(envelope.sprite==stage1CarriedBag?new Rect(Vector2.zero,stage1CarriedBag.rect.size):stage1Art.bagOpaque);
             if(opaque.width<=0 || opaque.height<=0)opaque=new Rect(Vector2.zero,envelope.sprite.rect.size);
             var scale=footprint.size/opaque.size;
             envelope.rectTransform.sizeDelta=envelope.sprite.rect.size*scale;
@@ -221,13 +221,16 @@ namespace CookAndRun.Delivery
             OpenStage1(!atDoor);Phase=DeliveryPresentationPhase.Offering;stage1Failed=!result.Success;
             Sound(deliverySound,SoundCue.Handoff);var m=stage1Art.playerHands;
             if(!atDoor)PrepareStage1HandoffArt();
-            Rect bag=atDoor?new Rect(stage1Art.doorway.xMax+18,-326,106.5f,114):Stage1BagBounds();
+            var groundSprite=atDoor?DoorstepBagSprite:null;
+            var groundPixels=atDoor?new Rect(Vector2.zero,groundSprite.rect.size):default;
+            Rect bag=atDoor?new Rect(stage1Art.doorway.xMax+18,-326,114*groundPixels.width/groundPixels.height,114):Stage1BagBounds();
             var er=envelope.rectTransform;
-            envelope.sprite=!atDoor?stage1CarriedBag:stage1Art.bag!=null?stage1Art.bag:Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork").Food("bag");
+            // 문 앞에는 손님 손에 가려진 수령 그림의 잘라낸 봉투 대신, 옆면/밑면이 온전한 기존 내려놓기 원화를 사용한다.
+            envelope.sprite=atDoor?groundSprite:stage1CarriedBag;
             envelope.color=Color.white;envelope.preserveAspect=false;er.pivot=Vector2.one*.5f;
             er.localScale=Vector3.one;envelope.gameObject.SetActive(true);
             // 현관/벽 이미지보다 앞에서 봉투를 그리고 손만 그 위에 지지한다.
-            er.SetAsLastSibling();hands.transform.SetAsLastSibling();rightHand.transform.SetAsLastSibling();
+            BringDoorstepBagForward();
             var frames=atDoor?m.place:m.handoff;var grips=atDoor?m.placeGripPixels:m.handGripPixels;
             float handScale=atDoor?m.placeScale:m.handoffScale;
             Vector2 target=bag.center,from=new Vector2(0,-420);
@@ -236,7 +239,7 @@ namespace CookAndRun.Delivery
             yield return Animate(1.04f,progress=>{
                 if(!atDoor)Stage1Pose(progress<.55f?0:2);
                 Vector2 point=Vector2.Lerp(Vector2.Lerp(from,lift,progress),Vector2.Lerp(lift,target,progress),progress);
-                Stage1Envelope(new Rect(point-bag.size*.5f,bag.size));
+                Stage1Envelope(new Rect(point-bag.size*.5f,bag.size),atDoor?(Rect?)groundPixels:null);
                 // 잡고 있는 동안은 같은 원화를 같은 접점으로 이동한다. 프레임별 손목/소매 위치가 튀지 않는다.
                 if(atDoor)Stage1Hand(frames,3,grips[3],handScale,point);
                 else Stage1HeldHands(point,handScale,0);

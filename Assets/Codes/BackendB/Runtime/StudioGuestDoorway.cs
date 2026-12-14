@@ -70,7 +70,7 @@ namespace CookAndRun.Delivery
             inside.color = new Color(.79f,.76f,.72f);
             Sprite parcel = scene.view.assetPack.envelope;
             if (room == 3)
-                miniature = new StudioMiniatureCity(opening, inside, corridor.rectTransform, door, owned);
+                miniature = new StudioMiniatureCity(opening, inside, corridor.rectTransform, owned);
             else if (room != 2)
             {
                 var idle = cast.Guest(room, StudioGuestPose.Idle);

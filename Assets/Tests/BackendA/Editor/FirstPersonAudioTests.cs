@@ -36,6 +36,12 @@ public sealed class FirstPersonAudioTests
             var p=c.firstPerson;float deadline=Time.realtimeSinceStartup+20;
             while(p.Phase!=DeliveryPresentationPhase.Reacting && Time.realtimeSinceStartup<deadline)yield return null;
             Assert.AreEqual(DeliveryPresentationPhase.Reacting,p.Phase);
+            if(!hand) {
+                Assert.AreSame(Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork").Food("bag"),p.envelope.sprite,"튜토리얼도 지정한 온전한 공용 봉투 원화를 사용한다.");
+                var bag=p.envelope.rectTransform;
+                Assert.AreEqual(bag.rect.width/p.envelope.sprite.rect.width,bag.rect.height/p.envelope.sprite.rect.height,.001f);
+                Assert.IsTrue(p.BagGrounded);Assert.Less(p.GroundProjectionError,.01f);
+            }
             Assert.AreEqual(hand?DeliveryAction.Hand:DeliveryAction.Door,c.LastResult.Actions & (DeliveryAction.Hand|DeliveryAction.Door));
             Assert.AreEqual(c.customerVoice,Read(p,"reactionVoice"));
             var audio=Object.FindFirstObjectByType<GameAudio>();var source=(AudioSource)Read(audio,"speech");

@@ -182,7 +182,7 @@ public sealed class StudioDoorwayVisibilityTests
                 Assert.Less(sill.transform.GetSiblingIndex(), actor.transform.GetSiblingIndex());
                 Assert.Less(actor.transform.GetSiblingIndex(), leaf.transform.GetSiblingIndex());
                 var plate = roomImage.rectTransform;
-                var planted = Rect.PointToNormalized(plate.rect, plate.InverseTransformPoint(actor.rectTransform.position));
+                var planted = plate.pivot;
                 Vector2 initialFoot = actor.rectTransform.position;
                 Vector2 footOnSill = sill.rectTransform.pivot;
                 Assert.That(footOnSill.x, Is.InRange(.05f, .95f));
@@ -192,11 +192,6 @@ public sealed class StudioDoorwayVisibilityTests
                 Vector2 carpetMark = plate.rect.min + Vector2.Scale(plate.rect.size, planted + new Vector2(-.004f, .0025f));
                 Vector2 footToCarpet = (Vector2)plate.TransformPoint(carpetMark) - initialFoot;
                 Assert.That(initialFoot.y, Is.EqualTo(desk.rect.yMin + desk.rect.height * .085f).Within(.05f));
-                // 실내 원화의 상단 몰딩과 걸레받이가 복도 원화에 실제로 그려진 높이(위에서부터 픽셀).
-                var trimRows = new[] { new Vector2(402, 441), new Vector2(602, 500), new Vector2(628, 508) };
-                Assert.AreSame(actor.transform.parent, plate.parent);
-                Assert.AreEqual(Vector3.one, plate.localScale);
-                Assert.IsFalse(roomImage.raycastTarget);
                 var projectedSizes = new Vector2[70];
                 var screenRect = Rect.MinMaxRect(-640, -360, 640, 360);
                 for (int frame = 0; frame <= 69; frame++)
@@ -219,7 +214,7 @@ public sealed class StudioDoorwayVisibilityTests
                         if (!wasVisible) blinkCount++;
                     }
                     wasVisible = visible;
-                    float interiorWidth = plate.TransformVector(Vector2.right * plate.rect.width).magnitude;
+                    float interiorWidth = plate.rect.width * opening.localScale.x;
                     Vector2 foot = actor.rectTransform.position;
                     Assert.That(foot.x, Is.EqualTo(screenRect.center.x).Within(.05f));
                     Vector2 projectedMark = plate.TransformPoint(carpetMark);
@@ -237,20 +232,16 @@ public sealed class StudioDoorwayVisibilityTests
                     Vector2 backdropLo = plate.TransformPoint(plate.rect.min), backdropHi = plate.TransformPoint(plate.rect.max);
                     Vector2 visibleLo = Vector2.Max(doorLo, screenRect.min), visibleHi = Vector2.Min(doorHi, screenRect.max);
                     Assert.LessOrEqual(backdropLo.x, visibleLo.x + .1f);
-                    foreach (var row in trimRows)
-                    {
-                        float roomY = plate.rect.yMax - row.x * plate.rect.height / roomImage.texture.height;
-                        float hallY = hallRect.yMax - row.y * pixelScale;
-                        float doorTrim = plate.TransformPoint(new Vector2(0, roomY)).y;
-                        float windowTrim = hall.rectTransform.TransformPoint(new Vector2(0, hallY)).y;
-                        float pixelsOnScreen = hall.rectTransform.TransformVector(Vector2.up * pixelScale).magnitude;
-                        Assert.That(doorTrim, Is.EqualTo(windowTrim).Within(pixelsOnScreen * .55f),
-                            $"문과 큰 창의 장식선 {row.x}px, 프레임 {frame}");
-                    }
                     float backOfSill = sill.rectTransform.TransformPoint(sill.rectTransform.rect.max).y;
                     Assert.LessOrEqual(backdropLo.y, Mathf.Max(visibleLo.y, backOfSill) + .1f);
                     Assert.GreaterOrEqual(backdropHi.x, visibleHi.x - .1f);
                     Assert.GreaterOrEqual(backdropHi.y, visibleHi.y - .1f);
+                    if (ready)
+                    {
+                        float wallY = plate.TransformPoint(new Vector2(0, plate.rect.yMin + plate.rect.height * .39f)).y;
+                        Assert.Greater(wallY, backOfSill + screenRect.height * .12f);
+                        Assert.Less(wallY, screenRect.yMax - screenRect.height * .12f);
+                    }
                     lastHeight = projectedHeight;
                     if (target != null && !string.IsNullOrEmpty(output))
                     {

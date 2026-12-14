@@ -736,6 +736,39 @@ public sealed partial class Stage2SchoolTests
         Assert.IsFalse(flow.IsStageClearPending,"세 건 중 노크 요청을 틀린 한 건이 있으면 클리어할 수 없다.");
         Assert.IsFalse(flow.Session.LastResult.Passed);Assert.IsFalse(flow.IsStage2EndingPending);
     }
+    [UnityTest] public IEnumerator DoorstepPresentationKeepsCompleteBagAndFloorShadowInFrontOfDoor()
+    {
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
+        yield return new EnterPlayMode();yield return LoadSchool();
+        var p=Object.FindFirstObjectByType<Stage1DeliveryController>().firstPerson;
+        var session=new DeliverySession();var meal=new Meal {foods={new Amount("cola","콜라")}};
+        Assert.IsTrue(session.AddOrder(new DeliveryOrder {orderId="visual",customerId="student",destinationId="101",expected=meal,required=DeliveryAction.Door}));
+        Assert.IsTrue(session.AddBag(new Bag {id="visual",contents=meal}));
+        Assert.IsTrue(session.TryDeliver("visual","visual",DeliveryAction.Door,session.Revision,true,out var result,out var reason),reason);
+        p.SelectStage1Customer(0);p.Open(false);yield return p.Deliver(result,"");yield return null;
+        Assert.AreSame(Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork").Food("bag"),p.envelope.sprite);
+        Assert.IsTrue(p.BagGrounded);Assert.Greater(p.GroundReleaseTick,p.GroundContactTick);
+        Assert.Less(p.GroundProjectionError,.01f);
+        Assert.Greater(p.envelope.transform.GetSiblingIndex(),p.door.transform.GetSiblingIndex());
+        Assert.IsTrue(p.groundShadow.gameObject.activeInHierarchy);
+        Assert.Less(p.groundShadow.transform.GetSiblingIndex(),p.envelope.transform.GetSiblingIndex());
+        var bag=p.envelope.rectTransform;var pixels=new Rect(Vector2.zero,p.envelope.sprite.rect.size);
+        Assert.AreEqual(bag.rect.width/p.envelope.sprite.rect.width,bag.rect.height/p.envelope.sprite.rect.height,.001f);
+        var local=new Rect(Vector2.Scale(pixels.min/p.envelope.sprite.rect.size-bag.pivot,bag.rect.size),
+            Vector2.Scale(pixels.size/p.envelope.sprite.rect.size,bag.rect.size));
+        var root=(RectTransform)p.overlay.transform;var bounds=DeliveryUiLayout.Bounds(bag,local,root);
+        Assert.GreaterOrEqual(bounds.xMin,root.rect.xMin);Assert.LessOrEqual(bounds.xMax,root.rect.xMax);
+        Assert.GreaterOrEqual(bounds.yMin,root.rect.yMin+15);Assert.LessOrEqual(bounds.yMax,root.rect.yMax);
+        Assert.Less(bag.anchoredPosition.y+local.yMin+local.height*.2f,p.stage1Art.doorway.yMin,
+            "기울어진 봉투 밑면 전체가 문턱/걸레받이 아래 타일 위에 놓인다.");
+        var shadow=DeliveryUiLayout.Bounds(p.groundShadow.rectTransform,root);
+        var lowerBag=new Rect(bounds.xMin,bounds.yMin,bounds.width,bounds.height*.25f);
+        Assert.IsTrue(shadow.Overlaps(lowerBag),"그림자가 봉투 밑면에 붙어 있어야 한다.");
+        Assert.Less(shadow.yMax,DeliveryUiLayout.Bounds(p.composition,
+            new Rect(0,p.stage1Art.doorway.yMin,1,1),root).yMin,"접지 그림자도 벽 위로 올라가지 않는다.");
+        Capture("CompleteDoorstepBag");Capture("CompleteDoorstepBag_960",960,540);
+        p.Close();yield return new ExitPlayMode();
+    }
     static IEnumerator WaitSchoolStudent(Stage1DeliveryController c)
     {
         yield return Until(()=>c.CustomerState==DeliveryCustomerState.Available && c.firstPerson.Phase==DeliveryPresentationPhase.Choosing && Object.FindFirstObjectByType<SchoolPaymentView>()?.IsOpen==true);

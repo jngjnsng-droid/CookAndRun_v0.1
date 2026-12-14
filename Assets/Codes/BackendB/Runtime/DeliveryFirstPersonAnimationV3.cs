@@ -131,6 +131,7 @@ namespace CookAndRun.Delivery
         IEnumerator DeliverV3(DeliveryResult result,string response)
         {
             bool atDoor=(result.Actions&DeliveryAction.Door)!=0;OpenV3(!atDoor);Phase=DeliveryPresentationPhase.Offering;Sound(deliverySound, CookAndRun.Audio.SoundCue.Handoff);
+            if(atDoor)BringDoorstepBagForward();
             Vector2 target=atDoor?new Vector2(0,-300):InComposition(npcGrip.position);float x=target.x;
             envelope.gameObject.SetActive(true);envelope.rectTransform.anchoredPosition=new Vector2(x,-430);envelope.rectTransform.localScale=Vector3.one*1.10f;
             yield return OfferV3(0,new Vector2(x,-278),.16f,1.10f);

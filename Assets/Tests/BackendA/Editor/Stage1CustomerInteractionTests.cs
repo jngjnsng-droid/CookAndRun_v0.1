@@ -332,7 +332,7 @@ public sealed class Stage1CustomerInteractionTests
         c.ChooseDelivery(DeliveryAction.Door);Assert.IsFalse(c.view.bagArea.activeInHierarchy);
         c.Close();
     }
-    [UnityTest] public IEnumerator DoorstepBagIsLargerBesideTheDoorAndPersistsInCorridor()
+    [UnityTest] public IEnumerator DoorstepBagIsFullyVisibleBesideTheDoorAndPersistsInCorridor()
     {yield return new EnterPlayMode();yield return DoorstepJourney();yield return new ExitPlayMode();}
     static IEnumerator DoorstepJourney()
     {
@@ -342,9 +342,20 @@ public sealed class Stage1CustomerInteractionTests
         c.ChooseDelivery(DeliveryAction.Door);c.SelectBag(run.Batch.Delivery.BagIds[0]);c.OpenConfirmation();c.Confirm();
         yield return Until(()=>p.Phase==DeliveryPresentationPhase.Reacting);
         Assert.IsTrue(p.BagGrounded);Assert.IsTrue(p.envelope.gameObject.activeSelf);Assert.IsFalse(p.npc.gameObject.activeSelf);
-        Assert.Greater(p.envelope.rectTransform.sizeDelta.y,140);
-        Assert.AreEqual(p.stage1Art.doorway.xMax+12,p.envelope.rectTransform.anchoredPosition.x-p.envelope.rectTransform.sizeDelta.x/2,.01f);
-        Assert.Greater(p.noticeBubble.rectTransform.anchoredPosition.y-p.noticeBubble.rectTransform.sizeDelta.y/2,p.envelope.rectTransform.anchoredPosition.y+p.envelope.rectTransform.sizeDelta.y/2,"배달 안내가 문 옆 봉투를 가리지 않는다.");
+        Assert.AreSame(Resources.Load<DeliveryArtAssets>("DeliveryUiArtwork").Food("bag"),p.envelope.sprite,"사용자가 지정한 옆면이 온전한 공용 봉투를 사용한다.");
+        var rect=p.envelope.rectTransform;var pixels=new Rect(Vector2.zero,p.envelope.sprite.rect.size);
+        Assert.AreEqual(rect.rect.width/p.envelope.sprite.rect.width,rect.rect.height/p.envelope.sprite.rect.height,.001f,"봉투 원화 비율 보존");
+        var local=new Rect(Vector2.Scale(pixels.min/p.envelope.sprite.rect.size-rect.pivot,rect.rect.size),
+            Vector2.Scale(pixels.size/p.envelope.sprite.rect.size,rect.rect.size));
+        var root=(RectTransform)p.overlay.transform;
+        var visible=DeliveryUiLayout.Bounds(rect,local,root);
+        Assert.Greater(local.height,90,"투명 셀 여백이 아닌 실제 봉투 높이를 확인한다.");
+        Assert.GreaterOrEqual(visible.yMin,root.rect.yMin+15,"봉투 밑면이 화면에 잘리지 않는다.");
+        Assert.LessOrEqual(visible.xMax,root.rect.xMax);Assert.GreaterOrEqual(visible.xMin,root.rect.xMin);
+        Assert.GreaterOrEqual(rect.anchoredPosition.x+local.xMin,p.stage1Art.doorway.xMax,"봉투가 문 옆 바닥에 놓인다.");
+        Assert.Greater(rect.GetSiblingIndex(),p.door.transform.GetSiblingIndex());
+        Assert.Less(p.groundShadow.transform.GetSiblingIndex(),rect.GetSiblingIndex());
+        Assert.IsFalse(visible.Overlaps(DeliveryUiLayout.Bounds(p.noticeBubble.rectTransform,root)),"배달 안내가 봉투를 가리지 않는다.");
         Capture("DoorstepBag-Closeup");yield return Until(()=>c.ReactionFinished);c.AcknowledgeResult();yield return null;yield return null;
         Assert.IsTrue(c.doorBags[room-101].enabled);Capture("DoorstepBag-Corridor");
     }
